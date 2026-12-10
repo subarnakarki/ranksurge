@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { shareLicense } from '../game/share';
 import { bindEcho, createRng, finishBreach, MONSTERS, RARITY_NAMES, unitName, type Side } from '@ranksurge/battle';
 import { loadSave, logEvent, today, writeSave } from '../game/store';
 
@@ -59,6 +60,15 @@ export class ResultScene extends Phaser.Scene {
         bind.t.setFontSize(36);
         if (r.bound) this.cameras.main.flash(300, 245, 184, 61);
       }, true);
+    }
+    if (out.won && (out.firstClear || out.rankAfter !== out.rankBefore)) {
+      // Brag moment: share the Hunter License card.
+      const bg = this.add.rectangle(W / 2, 1435, 520, 100, 0x1e1a17).setStrokeStyle(3, 0xe39b2e).setInteractive();
+      const t = this.add.text(W / 2, 1435, 'Share my license', { fontFamily: 'sans-serif', fontSize: '36px', color: '#ffe7b0' }).setOrigin(0.5);
+      bg.on('pointerdown', () => {
+        t.setText('Preparing…');
+        shareLicense(save, 'result').then((how) => t.setText(`${how} ✓`)).catch((e) => { t.setText('Share cancelled'); console.warn(e); });
+      });
     }
     button(1560, out.won ? 'Back to Old Market' : 'Retreat to map', () => this.scene.start('map'));
   }

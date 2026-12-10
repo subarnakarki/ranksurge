@@ -9,7 +9,7 @@
     "cap:sync": "npm run build && cap sync",
     "smoke": "node scripts/smoke.mjs",
     "test": "node --test scripts/*.test.ts",
-    "prebuild": "npm run build -w @ranksurge/battle"
+    "prebuild": "npm run build -w @ranksurge/battle && npm run build -w @ranksurge/license-card"
   },
   "keywords": [],
   "author": "",
@@ -21,7 +21,8 @@
     "@capacitor/ios": "^8.6.3",
     "@capacitor/share": "^8.0.3",
     "@ranksurge/battle": "*",
-    "phaser": "^4.2.1"
+    "phaser": "^4.2.1",
+    "@ranksurge/license-card": "*"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
