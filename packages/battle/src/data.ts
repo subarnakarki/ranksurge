@@ -67,7 +67,7 @@ export const HUNTERS: Record<string, HunterData> = {
     ],
   },
   toma: {
-    id: 'toma', name: 'Toma Ryu', rank: 'D', weapon: 'gauntlets', role: 'Bruiser, shields', glow: '#fb923c', spd: 100, hpMul: 1.15,
+    id: 'toma', name: 'Bram Okoro', rank: 'D', weapon: 'gauntlets', role: 'Bruiser, shields', glow: '#fb923c', spd: 100, hpMul: 1.15,
     skills: [
       s({ name: 'Jab', kind: 'single', mult: 1, fx: 'punch' }, 'basic'),
       s({ name: 'Iron Body', kind: 'shield', value: 0.14, cooldown: 4, fx: 'shield' }, 'skill'),
@@ -91,7 +91,7 @@ export const HUNTERS: Record<string, HunterData> = {
     ],
   },
   mina: {
-    id: 'mina', name: 'Mina Seo', rank: 'B', weapon: 'staff', role: 'Healer', glow: '#34d399', spd: 104,
+    id: 'mina', name: 'Narae Seol', rank: 'B', weapon: 'staff', role: 'Healer', glow: '#34d399', spd: 104,
     skills: [
       s({ name: 'Spirit Bolt', kind: 'single', ranged: true, mult: 0.85, fx: 'spirit' }, 'basic'),
       s({ name: 'Mend', kind: 'heal', value: 0.12, cooldown: 3, fx: 'heal' }, 'skill'),
@@ -99,7 +99,7 @@ export const HUNTERS: Record<string, HunterData> = {
     ],
   },
   doha: {
-    id: 'doha', name: 'Doha Kang', rank: 'B', weapon: 'shield', role: 'Tank, shields', glow: '#fbbf24', spd: 92, hpMul: 1.4, defMul: 1.4,
+    id: 'doha', name: 'Gunho Pyo', rank: 'B', weapon: 'shield', role: 'Tank, shields', glow: '#fbbf24', spd: 92, hpMul: 1.4, defMul: 1.4,
     skills: [
       s({ name: 'Shield Bash', kind: 'single', mult: 0.9, fx: 'punch' }, 'basic'),
       s({ name: 'Bulwark', kind: 'shield', value: 0.18, cooldown: 4, fx: 'shield' }, 'skill'),
@@ -107,7 +107,7 @@ export const HUNTERS: Record<string, HunterData> = {
     ],
   },
   aya: {
-    id: 'aya', name: 'Aya Shirogane', rank: 'A', weapon: 'lance', role: 'Ice, slows', glow: '#67e8f9', spd: 110,
+    id: 'aya', name: 'Aya Fuyuno', rank: 'A', weapon: 'lance', role: 'Ice, slows', glow: '#67e8f9', spd: 110,
     skills: [
       s({ name: 'Frost Thrust', kind: 'single', mult: 1, fx: 'ice' }, 'basic'),
       s({ name: 'Glacial Lance', kind: 'single', mult: 2, push: 30, cooldown: 3, fx: 'ice' }, 'skill'),

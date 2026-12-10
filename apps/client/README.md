@@ -1,6 +1,6 @@
 # Ranksurge client: engine test
 
-One portrait battle (Kai, Sera Vance, Mina Seo, Doha Kang vs 2 goblins, a breach wolf and the Goblin Warlord) in **Phaser 4**, wrapped with **Capacitor 8**, to check the engine-test pass bar on real phones:
+One portrait battle (Kai, Sera Vance, Narae Seol, Gunho Pyo vs 2 goblins, a breach wolf and the Goblin Warlord) in **Phaser 4**, wrapped with **Capacitor 8**, to check the engine-test pass bar on real phones:
 
 - a steady 60 fps on a mid-range Android phone with 8 units, effects and an ultimate cut-in
 - cold start under 5 seconds, taps that respond without lag
@@ -14,7 +14,7 @@ Art in `public/art/` is Kai's approved Gemini set from Drive (placeholder art fo
 
 Two battle modes:
 
-- **Play** (from the map): the real rules from `@ranksurge/battle`, using the saved strike team (Kai, Sera Vance, Mina Seo, Doha Kang) at their saved levels. Tap an enemy, then a skill. Buttons show each hunter's skill names and cooldowns. `?auto=1` starts on Auto.
+- **Play** (from the map): the real rules from `@ranksurge/battle`, using the saved strike team (Kai, Sera Vance, Narae Seol, Gunho Pyo) at their saved levels. Tap an enemy, then a skill. Buttons show each hunter's skill names and cooldowns. `?auto=1` starts on Auto.
 - **Benchmark** (Run 60s test or `?bench=1`): `src/battle/benchBattle.ts`, a fixed 4 v 4 stress battle (8 units, as the bar asks; real breaches have at most 3 enemies) that forces an ultimate cut-in about every 6 seconds. It emits the same event shapes as the real module but is not the game's rules.
 
 `npm run build` builds `@ranksurge/battle` first (the client imports its `dist/`).

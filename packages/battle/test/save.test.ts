@@ -10,7 +10,7 @@ const win = (save: PlayerSave, d: number, g: number, seed = 1, today?: string) =
 const clearTo = (save: PlayerSave, n: number) => { let s = save; while (s.cleared < n) s = win(s, Math.floor(s.cleared / 4), s.cleared % 4, s.cleared).save; return s; };
 
 describe('newSave', () => {
-  it('starts the slice: Kai plus Sera, Mina and Doha on the team, nothing cleared', () => {
+  it('starts the slice: Kai plus Sera, Narae and Gunho on the team, nothing cleared', () => {
     const s = newSave();
     expect(s.team).toEqual(['kai', 'sera', 'mina', 'doha']);
     expect(s.cleared).toBe(0);
@@ -158,7 +158,7 @@ describe('License card data', () => {
     const card = licenseCard(s);
     expect(card).toMatchObject({ name: 'Kai', rank: 'E', breachesCleared: 4, district: 'Harbor 7', hunters: 3, echoes: 1 });
     expect(card.bestEcho).toMatchObject({ key: 'echo:goblin', name: 'Goblin Echo', rank: 'E' });
-    expect(card.team.map((t) => t.name)).toEqual(['Kai', 'Sera Vance', 'Mina Seo', 'Doha Kang']);
+    expect(card.team.map((t) => t.name)).toEqual(['Kai', 'Sera Vance', 'Narae Seol', 'Gunho Pyo']);
     expect(card.power).toBe(teamPower(s));
   });
   it('has no best echo before the first bind', () => {

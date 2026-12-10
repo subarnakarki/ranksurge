@@ -5,6 +5,7 @@ import { createBenchBattle } from '../battle/benchBattle';
 import { unitColor } from '../battle/setup';
 import { loadSave, logEvent } from '../game/store';
 import { buzz } from '../game/haptics';
+import { cutinKey, preloadArt, roundKey, spriteKey } from '../game/art';
 import { systemHint, tutorial, type HintId } from '../game/tutorial';
 import { perf, type BenchResult } from '../perf';
 
@@ -72,9 +73,8 @@ export class BattleScene extends Phaser.Scene {
   }
 
   preload() {
-    // Kai's approved art (Drive: 09_kai_icon_approved, 06_kai_tether_storm_key_art_approved).
-    if (!this.textures.exists('kai-round')) this.load.image('kai-round', 'art/kai-round.webp');
-    if (!this.textures.exists('kai-cutin')) this.load.image('kai-cutin', 'art/kai-cutin.webp');
+    // Approved Gemini placeholder art from Drive (see src/game/art.ts).
+    preloadArt(this.load, this.textures);
   }
 
   create() {
@@ -137,14 +137,12 @@ export class BattleScene extends Phaser.Scene {
   }
 
   private drawBackground() {
+    // Old Market street at night with the breach in the sky (Gemini placeholder art).
+    this.add.image(W / 2, H / 2, 'old-market-bg').setDisplaySize(W, H);
+    // Darken so units, numbers and buttons stay readable; a little more at the bottom for the HUD.
     const g = this.add.graphics();
-    g.fillGradientStyle(0x1b1030, 0x1b1030, 0x0b0b12, 0x0b0b12, 1).fillRect(0, 0, W, H);
-    // Old Market placeholder: stall silhouettes and a breach rift.
-    g.fillStyle(0x24183a, 1);
-    for (let i = 0; i < 7; i++) g.fillRect(i * 160 - 20, 380 + (i % 2) * 40, 140, 260);
-    g.fillStyle(0x3a1f4f, 1).fillTriangle(540, 220, 470, 460, 610, 460);
-    this.add.image(540, 340, 'glow').setScale(4, 3).setTint(0x9b5cff).setBlendMode('ADD').setAlpha(0.8);
-    g.fillStyle(0x15121c, 1).fillRect(0, 1000, W, 700);
+    g.fillStyle(0x0b0b12, 0.35).fillRect(0, 0, W, H);
+    g.fillGradientStyle(0x0b0b12, 0x0b0b12, 0x0b0b12, 0x0b0b12, 0, 0, 0.8, 0.8).fillRect(0, 1450, W, 470);
     // Ambient embers: always-on particles, part of the load being tested.
     this.add.particles(0, 0, 'spark', {
       x: { min: 0, max: W }, y: H, speedY: { min: -60, max: -160 }, speedX: { min: -20, max: 20 },
@@ -157,12 +155,20 @@ export class BattleScene extends Phaser.Scene {
     const c = this.add.container(pos.x, pos.y).setDepth(pos.y);
     const ring = this.add.image(0, 60 * scale, 'ring').setScale(scale).setTint(u.side === 'ally' ? GOLD : 0xff4040).setAlpha(0);
     const aura = this.add.image(0, 0, 'glow').setScale(1.8 * scale).setTint(this.colors.get(u.id)!).setBlendMode('ADD');
-    const isKai = u.defId === 'kai';
-    const body = isKai
-      ? this.add.image(0, 0, 'kai-round').setScale((130 / 256) * scale)
-      : this.add.image(0, 0, 'unit').setScale(scale).setTint(this.colors.get(u.id)!);
-    if (isKai) c.add(this.add.circle(0, 0, 68 * scale).setStrokeStyle(5, GOLD));
-    const name = this.add.text(0, -100 * scale, u.name, { fontFamily: 'sans-serif', fontSize: '28px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
+    const round = roundKey(u), sprite = spriteKey(u);
+    let body: Phaser.GameObjects.Image;
+    if (round) {
+      body = this.add.image(0, 0, round).setScale((130 / 256) * scale);
+      c.add(this.add.circle(0, 0, 68 * scale).setStrokeStyle(5, u.defId === 'kai' ? GOLD : this.colors.get(u.id)!));
+    } else if (sprite) {
+      // Full-body monster cut-out, feet near the HP bar; ~200 px tall (boss scales up).
+      const tex = this.textures.get(sprite).getSourceImage();
+      body = this.add.image(0, 70 * scale, sprite).setOrigin(0.5, 1).setScale((200 * scale) / tex.height);
+    } else {
+      body = this.add.image(0, 0, 'unit').setScale(scale).setTint(this.colors.get(u.id)!);
+    }
+    if (sprite) aura.setAlpha(0.35);
+    const name = this.add.text(0, (sprite ? -150 : -100) * scale, u.name, { fontFamily: 'sans-serif', fontSize: '28px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
     const bw = 160 * Math.min(scale, 1.3);
     const hpBg = this.add.rectangle(0, 90 * scale, bw, 14, 0x000000, 0.7);
     const hpFill = this.add.rectangle(-bw / 2, 90 * scale, bw, 14, u.side === 'ally' ? 0x4cd964 : 0xff3b30).setOrigin(0, 0.5);
@@ -457,7 +463,7 @@ export class BattleScene extends Phaser.Scene {
     // Warm-up: draw everything once, nearly invisible, so textures and shaders are ready
     // before the first ultimate. Battle start is already a loading moment.
     for (const { who, name } of texts.values()) { who.setPosition(W / 2, H / 2); name.setPosition(W / 2, H / 2); }
-    portrait.setTexture('kai-cutin').setPosition(W / 2, H / 2);
+    for (const k of ['kai-cutin', 'sera-cutin', 'mina-cutin', 'doha-cutin', 'warlord-cutin']) portrait.setTexture(k).setPosition(W / 2, H / 2);
     layer.setAlpha(0.01);
     this.time.delayedCall(50, () => {
       layer.setVisible(false).setAlpha(1);
@@ -481,10 +487,11 @@ export class BattleScene extends Phaser.Scene {
     c.band.setFillStyle(color, 0.95).setX(-W);
     c.bandEdge.setX(-W);
     // Units with real art show it; the rest keep the tinted placeholder disc.
-    if (u.defId === 'kai') c.portrait.setTexture('kai-cutin').clearTint().setScale(1.3);
+    const art = cutinKey(u);
+    if (art) c.portrait.setTexture(art).clearTint().setScale(1.3);
     else c.portrait.setTexture('unit').setTint(color).setScale(3.2);
     c.portrait.setPosition(W + 300, H / 2 - 40).setAlpha(1);
-    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(u.defId === 'kai' ? 0.5 : 1);
+    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(art ? 0.5 : 1);
     who.setX(-600);
     name.setX(-600);
     c.layer.setVisible(true);
@@ -535,7 +542,8 @@ export class BattleScene extends Phaser.Scene {
       icon.setVisible(!!id);
       if (!id) return;
       const k = i === 0 ? 1.1 : 0.85;
-      if (this.battle.getUnit(id).defId === 'kai') icon.setTexture('kai-round').clearTint().setScale((80 / 256) * k).setAlpha(1);
+      const r = roundKey(this.battle.getUnit(id));
+      if (r) icon.setTexture(r).clearTint().setScale((80 / 256) * k).setAlpha(1);
       else icon.setTexture('icon').setTint(this.colors.get(id)!).setScale(k).setAlpha(id.startsWith('a') ? 1 : 0.85);
     });
   }
