@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { BattleScene } from './scenes/BattleScene';
 import { MapScene } from './scenes/MapScene';
 import { ResultScene } from './scenes/ResultScene';
+import { HunterScene } from './scenes/HunterScene';
 import { logEvent } from './game/store';
 import { perf } from './perf';
 
@@ -25,5 +26,5 @@ new Phaser.Game({
   render: { antialias: true, powerPreference: 'high-performance' },
   input: { activePointers: 2 },
   // The benchmark (?bench=1) starts straight in battle; everything else starts on the map.
-  scene: perf.benching ? [BattleScene, MapScene, ResultScene] : [MapScene, BattleScene, ResultScene],
+  scene: perf.benching ? [BattleScene, MapScene, ResultScene, HunterScene] : [MapScene, BattleScene, ResultScene, HunterScene],
 });
