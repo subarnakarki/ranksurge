@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`createRng > is pinned to known values so a platform or refactor change is caught 1`] = `
+[
+  "0.97972827",
+  "0.30675226",
+  "0.48420542",
+]
+`;
