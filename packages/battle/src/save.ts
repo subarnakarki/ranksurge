@@ -55,7 +55,8 @@ export class SaveError extends Error {
 }
 
 const ones = (): SkillLevels => [1, 1, 1];
-const clone = (s: PlayerSave): PlayerSave => structuredClone(s);
+// Saves are plain JSON, so a JSON round-trip is a full deep copy on every runtime.
+const clone = <T>(s: T): T => JSON.parse(JSON.stringify(s)) as T;
 
 export function newSave(opts: { hunters?: readonly string[]; crystals?: number } = {}): PlayerSave {
   const hunters = [...(opts.hunters ?? SLICE_HUNTERS)];
@@ -427,7 +428,7 @@ export function parseSave(raw: unknown): PlayerSave {
   if (!Array.isArray(o.inventory)) throw new SaveError('Bad inventory');
   for (const id of Object.keys(o.hunters)) if (!HUNTERS[id]) throw new SaveError(`Unknown hunter in save: ${id}`);
   for (const id of Object.keys(o.echoes)) if (!MONSTERS[id]) throw new SaveError(`Unknown echo in save: ${id}`);
-  const save = structuredClone(o) as PlayerSave;
+  const save = clone(o) as PlayerSave;
   for (const k of save.team) if (k && !ownsUnit(save, k)) throw new SaveError(`Team has a unit the save doesn't own: ${k}`);
   return save;
 }
