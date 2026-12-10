@@ -16,7 +16,7 @@ perf.attachHud(document.getElementById('hud') as HTMLDivElement);
 const tick = (ts: number) => { perf.frame(ts); requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.WEBGL,
   parent: 'game',
   backgroundColor: '#0b0b12',
@@ -28,3 +28,8 @@ new Phaser.Game({
   // The benchmark (?bench=1) starts straight in battle; everything else starts on the map.
   scene: perf.benching ? [BattleScene, MapScene, ResultScene, HunterScene] : [MapScene, BattleScene, ResultScene, HunterScene],
 });
+
+// Time each Phaser step (update + render) so slow frames can be split into "our code" vs "the phone".
+let stepStart = 0;
+game.events.on(Phaser.Core.Events.PRE_STEP, () => { stepStart = performance.now(); });
+game.events.on(Phaser.Core.Events.POST_RENDER, () => { perf.recordStep(performance.now() - stepStart); });
