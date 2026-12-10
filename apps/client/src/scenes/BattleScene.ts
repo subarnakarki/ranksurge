@@ -414,13 +414,14 @@ export class BattleScene extends Phaser.Scene {
 
   private showResult(r: BenchResult) {
     const layer = this.add.container(0, 0).setDepth(2000);
-    const bg = this.add.rectangle(W / 2, H / 2, W - 80, 1100, 0x0b0b12, 0.95).setStrokeStyle(4, r.pass ? 0x4cd964 : 0xff3b30);
+    const bg = this.add.rectangle(W / 2, H / 2, W - 80, 1180, 0x0b0b12, 0.95).setStrokeStyle(4, !r.valid ? 0xffcc00 : r.pass ? 0x4cd964 : 0xff3b30);
     const lines = [
-      r.pass ? 'PASS' : 'MISS',
+      !r.valid ? 'RERUN (app was paused)' : r.pass ? 'PASS' : 'MISS',
       `Avg ${r.avgFps} fps  (display ${r.refreshHz} Hz)`,
       `1% low ${r.low1Fps} fps`,
-      `Slow frames ${r.slowPct}%   >50ms: ${r.hitches}`,
+      `Frames over 25ms ${r.slowPct}%   >50ms: ${r.hitches}`,
       `Worst frame ${r.worstMs} ms`,
+      `Measured ${r.activeSeconds}s   paused ${r.pausedSeconds}s (${r.pauses}x)`,
       `First battle frame ${r.firstFrameMs} ms`,
       `Tap response ${r.tapMedianMs ?? '–'} ms`,
       `Cut-ins ${r.cutIns}   Frames ${r.frames}`,
