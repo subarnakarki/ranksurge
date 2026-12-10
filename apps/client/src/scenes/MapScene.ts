@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { DISTRICTS, BREACHES_PER_DISTRICT, isBreachOpen, rankOf, teamPower, unitName, breachLevel } from '@ranksurge/battle';
+import { DISTRICTS, BREACHES_PER_DISTRICT, OATHS, isBreachOpen, rankOf, teamPower, unitName, breachLevel, type OathId } from '@ranksurge/battle';
 import { loadSave, logEvent, resetSave } from '../game/store';
 import { perf } from '../perf';
 
@@ -9,6 +9,9 @@ const GOLD = 0xf2b134;
 
 /** Old Market district map: four breaches opened in order, the last one is the boss. */
 export class MapScene extends Phaser.Scene {
+  /** Oaths chosen for the next breach; kept for the session. */
+  private oaths = new Set<OathId>();
+
   constructor() { super('map'); }
 
   create() {
@@ -28,7 +31,7 @@ export class MapScene extends Phaser.Scene {
     this.add.text(W / 2, 470, `Strike team: ${team}`, { fontFamily: 'sans-serif', fontSize: '30px', color: '#c8c8d8', align: 'center', wordWrap: { width: W - 120 } }).setOrigin(0.5, 0);
 
     // Breach nodes along a winding path, bottom to top.
-    const nodes = [{ x: 300, y: 1450 }, { x: 760, y: 1200 }, { x: 320, y: 950 }, { x: 640, y: 700 }];
+    const nodes = [{ x: 300, y: 1360 }, { x: 760, y: 1130 }, { x: 320, y: 900 }, { x: 640, y: 680 }];
     g.lineStyle(10, 0x3a2a55, 1);
     for (let i = 1; i < nodes.length; i++) g.lineBetween(nodes[i - 1]!.x, nodes[i - 1]!.y, nodes[i]!.x, nodes[i]!.y);
 
@@ -52,19 +55,32 @@ export class MapScene extends Phaser.Scene {
         node.setInteractive({ useHandCursor: true }).on('pointerdown', (p: Phaser.Input.Pointer) => {
           perf.tap(p.event.timeStamp);
           node.setScale(0.94);
-          logEvent('breach_start', { district: 0, breach: b, kaiLevel: save.kai.level, power: teamPower(save) });
-          this.scene.start('battle', { breach: b });
+          const oaths = [...this.oaths];
+          logEvent('breach_start', { district: 0, breach: b, kaiLevel: save.kai.level, power: teamPower(save), oaths });
+          this.scene.start('battle', { breach: b, oaths });
         });
       }
     }
 
-    // Small utility row: benchmark and (playtest builds) save reset.
+    // Oaths: optional handicaps for bonus attack (rules live in @ranksurge/battle).
+    this.add.text(W / 2, 1610, 'Oaths for the next breach', { fontFamily: 'sans-serif', fontSize: '30px', color: '#b9a8d8' }).setOrigin(0.5);
+    (Object.keys(OATHS) as OathId[]).forEach((id, i) => {
+      const o = OATHS[id];
+      const x = 200 + i * 340;
+      const on = this.oaths.has(id);
+      const bg = this.add.rectangle(x, 1700, 310, 100, on ? 0x3a1020 : 0x15121c).setStrokeStyle(3, on ? 0xff5a7a : 0x444455).setInteractive();
+      this.add.text(x, 1700, `${o.name.replace('Oath of ', '')}\n+${Math.round(o.attackBonus * 100)}% atk`, { fontFamily: 'sans-serif', fontSize: '28px', color: on ? '#ffd0d8' : '#aaaabb', align: 'center' }).setOrigin(0.5);
+      bg.on('pointerdown', () => { if (on) this.oaths.delete(id); else this.oaths.add(id); this.scene.restart(); });
+    });
+
+    // Utility row: roster, benchmark and (playtest builds) save reset.
     const small = (x: number, text: string, fn: () => void) =>
       this.add.text(x, 1820, text, { fontFamily: 'sans-serif', fontSize: '30px', color: '#aaaabb', backgroundColor: '#00000088', padding: { x: 20, y: 12 } })
         .setOrigin(0.5).setInteractive().on('pointerdown', fn);
-    small(300, 'Run 60s test', () => { perf.startBench(); this.scene.start('battle', { auto: true, speed: 2 }); });
+    small(170, 'Hunters', () => this.scene.start('hunters'));
+    small(470, 'Run 60s test', () => { perf.startBench(); this.scene.start('battle', { auto: true, speed: 2 }); });
     let armed = false;
-    const reset = small(780, 'Reset save', () => {
+    const reset = small(820, 'Reset save', () => {
       if (!armed) { armed = true; reset.setText('Tap again to reset'); return; }
       resetSave();
       this.scene.restart();

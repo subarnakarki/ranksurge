@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { createBattle, teamSetup } from '@ranksurge/battle';
+import { createBattle, teamSetup, type OathId } from '@ranksurge/battle';
 import type { Action, BattleEvent, BattleLike, SkillSlot, UnitState } from '../battle/types';
 import { createBenchBattle } from '../battle/benchBattle';
 import { unitColor } from '../battle/setup';
@@ -41,6 +41,7 @@ export class BattleScene extends Phaser.Scene {
   private nextForcedUlt = 0;
   private running = true;
   private breach = 3;
+  private oaths: OathId[] = [];
   private turns = 0;
   private startedAt = 0;
   private cut!: {
@@ -52,8 +53,9 @@ export class BattleScene extends Phaser.Scene {
 
   constructor() { super('battle'); }
 
-  init(data: { auto?: boolean; speed?: number; breach?: number }) {
+  init(data: { auto?: boolean; speed?: number; breach?: number; oaths?: OathId[] }) {
     this.breach = data.breach ?? this.breach;
+    this.oaths = data.oaths ?? this.oaths;
     this.turns = 0;
     this.auto = data.auto ?? (perf.benching || new URLSearchParams(location.search).has('auto'));
     this.speed = data.speed ?? (perf.benching ? 2 : 1);
@@ -81,7 +83,7 @@ export class BattleScene extends Phaser.Scene {
     }).setDepth(51);
 
     // Benchmark: fixed 4 v 4 stress battle. Play: the real rules, Old Market boss breach.
-    this.battle = perf.benching ? createBenchBattle() : createBattle(teamSetup(loadSave(), 0, this.breach, Date.now() % 1_000_000));
+    this.battle = perf.benching ? createBenchBattle() : createBattle(teamSetup(loadSave(), 0, this.breach, Date.now() % 1_000_000, this.oaths));
     this.startedAt = performance.now();
     const units = this.battle.getState().units;
     for (const u of units) this.colors.set(u.id, unitColor(u));
