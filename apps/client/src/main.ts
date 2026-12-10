@@ -3,6 +3,7 @@ import { BattleScene } from './scenes/BattleScene';
 import { MapScene } from './scenes/MapScene';
 import { ResultScene } from './scenes/ResultScene';
 import { HunterScene } from './scenes/HunterScene';
+import { TitleScene } from './scenes/TitleScene';
 import { logEvent } from './game/store';
 import { perf } from './perf';
 
@@ -25,8 +26,8 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true, powerPreference: 'high-performance' },
   input: { activePointers: 2 },
-  // The benchmark (?bench=1) starts straight in battle; everything else starts on the map.
-  scene: perf.benching ? [BattleScene, MapScene, ResultScene, HunterScene] : [MapScene, BattleScene, ResultScene, HunterScene],
+  // The benchmark (?bench=1) starts straight in battle; everything else starts on the title screen.
+  scene: perf.benching ? [BattleScene, MapScene, ResultScene, HunterScene, TitleScene] : [TitleScene, MapScene, BattleScene, ResultScene, HunterScene],
 });
 
 // Time each Phaser step (update + render) so slow frames can be split into "our code" vs "the phone".

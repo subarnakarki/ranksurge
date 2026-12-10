@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { DISTRICTS, BREACHES_PER_DISTRICT, OATHS, isBreachOpen, rankOf, teamPower, unitName, breachLevel, type OathId } from '@ranksurge/battle';
 import { loadSave, logEvent, resetSave } from '../game/store';
+import { systemHint, tutorial } from '../game/tutorial';
 import { perf } from '../perf';
 
 const W = 1080;
@@ -70,19 +71,28 @@ export class MapScene extends Phaser.Scene {
       const on = this.oaths.has(id);
       const bg = this.add.rectangle(x, 1700, 310, 100, on ? 0x3a1020 : 0x15121c).setStrokeStyle(3, on ? 0xff5a7a : 0x444455).setInteractive();
       this.add.text(x, 1700, `${o.name.replace('Oath of ', '')}\n+${Math.round(o.attackBonus * 100)}% atk`, { fontFamily: 'sans-serif', fontSize: '28px', color: on ? '#ffd0d8' : '#aaaabb', align: 'center' }).setOrigin(0.5);
-      bg.on('pointerdown', () => { if (on) this.oaths.delete(id); else this.oaths.add(id); this.scene.restart(); });
+      bg.on('pointerdown', () => { tutorial.done('oaths'); if (on) this.oaths.delete(id); else this.oaths.add(id); this.scene.restart(); });
     });
 
     // Utility row: roster, benchmark and (playtest builds) save reset.
     const small = (x: number, text: string, fn: () => void) =>
       this.add.text(x, 1820, text, { fontFamily: 'sans-serif', fontSize: '30px', color: '#aaaabb', backgroundColor: '#00000088', padding: { x: 20, y: 12 } })
         .setOrigin(0.5).setInteractive().on('pointerdown', fn);
-    small(170, 'Hunters', () => this.scene.start('hunters'));
+    small(170, 'Hunters', () => { tutorial.done('hunters'); this.scene.start('hunters'); });
     small(470, 'Run 60s test', () => { perf.startBench(); this.scene.start('battle', { auto: true, speed: 2 }); });
+
+    // First-session hints, one at a time, after the first and second clears.
+    if (save.cleared >= 1 && !tutorial.seen('hunters')) {
+      systemHint(this, 1480, 'Breach cleared! Spend your gold in Hunters to train your team and upgrade skills.', { x: 170, y: 1748 });
+    } else if (save.cleared >= 2 && !tutorial.seen('oaths')) {
+      systemHint(this, 1460, 'Oaths: swear a handicap for the next breach (like no healing) and your team hits harder.', { x: 540, y: 1590 });
+    }
+
     let armed = false;
     const reset = small(820, 'Reset save', () => {
       if (!armed) { armed = true; reset.setText('Tap again to reset'); return; }
       resetSave();
+      tutorial.reset();
       this.scene.restart();
     });
   }

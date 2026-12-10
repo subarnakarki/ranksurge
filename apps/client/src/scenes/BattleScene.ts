@@ -4,6 +4,7 @@ import type { Action, BattleEvent, BattleLike, SkillSlot, UnitState } from '../b
 import { createBenchBattle } from '../battle/benchBattle';
 import { unitColor } from '../battle/setup';
 import { loadSave, logEvent } from '../game/store';
+import { systemHint, tutorial, type HintId } from '../game/tutorial';
 import { perf, type BenchResult } from '../perf';
 
 const W = 1080;
@@ -43,6 +44,7 @@ export class BattleScene extends Phaser.Scene {
   private breach = 3;
   private oaths: OathId[] = [];
   private turns = 0;
+  private playerTurns = 0;
   private startedAt = 0;
   private cut!: {
     layer: Phaser.GameObjects.Container; dim: Phaser.GameObjects.Rectangle; band: Phaser.GameObjects.Rectangle;
@@ -57,6 +59,7 @@ export class BattleScene extends Phaser.Scene {
     this.breach = data.breach ?? this.breach;
     this.oaths = data.oaths ?? this.oaths;
     this.turns = 0;
+    this.playerTurns = 0;
     this.auto = data.auto ?? (perf.benching || new URLSearchParams(location.search).has('auto'));
     this.speed = data.speed ?? (perf.benching ? 2 : 1);
     this.views.clear();
@@ -65,6 +68,12 @@ export class BattleScene extends Phaser.Scene {
     this.skillButtons = [];
     this.awaitingPlayer = null;
     this.running = true;
+  }
+
+  preload() {
+    // Kai's approved art (Drive: 09_kai_icon_approved, 06_kai_tether_storm_key_art_approved).
+    if (!this.textures.exists('kai-round')) this.load.image('kai-round', 'art/kai-round.webp');
+    if (!this.textures.exists('kai-cutin')) this.load.image('kai-cutin', 'art/kai-cutin.webp');
   }
 
   create() {
@@ -147,7 +156,11 @@ export class BattleScene extends Phaser.Scene {
     const c = this.add.container(pos.x, pos.y).setDepth(pos.y);
     const ring = this.add.image(0, 60 * scale, 'ring').setScale(scale).setTint(u.side === 'ally' ? GOLD : 0xff4040).setAlpha(0);
     const aura = this.add.image(0, 0, 'glow').setScale(1.8 * scale).setTint(this.colors.get(u.id)!).setBlendMode('ADD');
-    const body = this.add.image(0, 0, 'unit').setScale(scale).setTint(this.colors.get(u.id)!);
+    const isKai = u.defId === 'kai';
+    const body = isKai
+      ? this.add.image(0, 0, 'kai-round').setScale((130 / 256) * scale)
+      : this.add.image(0, 0, 'unit').setScale(scale).setTint(this.colors.get(u.id)!);
+    if (isKai) c.add(this.add.circle(0, 0, 68 * scale).setStrokeStyle(5, GOLD));
     const name = this.add.text(0, -100 * scale, u.name, { fontFamily: 'sans-serif', fontSize: '28px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
     const bw = 160 * Math.min(scale, 1.3);
     const hpBg = this.add.rectangle(0, 90 * scale, bw, 14, 0x000000, 0.7);
@@ -158,7 +171,7 @@ export class BattleScene extends Phaser.Scene {
     c.setSize(160 * scale, 200 * scale).setInteractive();
     c.on('pointerdown', (p: Phaser.Input.Pointer) => this.onUnitTap(u.id, p));
     // Idle breathing so every unit animates every frame.
-    this.tweens.add({ targets: body, scaleY: scale * 1.05, duration: 900 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: body, scaleY: body.scaleY * 1.05, duration: 900 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
     this.tweens.add({ targets: aura, alpha: 0.4, duration: 1200, yoyo: true, repeat: -1 });
     this.views.set(u.id, { id: u.id, container: c, body, hpFill, shieldFill, ultFill, home: pos, ring });
   }
@@ -241,6 +254,23 @@ export class BattleScene extends Phaser.Scene {
     this.awaitingPlayer({ actorId: this.currentActor, skillId: id, targetId: target });
   }
 
+  // ---------- first-session hints ----------
+
+  /** Shows the next unseen battle hint for this player turn, if any (never in the benchmark). */
+  private tutorialHint(unitId: string): { id: HintId; box: Phaser.GameObjects.Container } | null {
+    if (perf.benching) return null;
+    const u = this.battle.getUnit(unitId);
+    const skill = u.skills.find((k) => k.id === 'skill');
+    const ult = u.skills.find((k) => k.id === 'ultimate');
+    const at = (i: number) => ({ x: 220 + i * 320, y: 1520 });
+    const show = (id: HintId, text: string, arrow: { x: number; y: number }) => ({ id, box: systemHint(this, 1010, text, arrow) });
+    if (!tutorial.seen('strike')) return show('strike', `${u.name}'s turn. Tap an enemy to target it, then tap ${u.skills[0]?.name ?? 'Strike'}.`, at(0));
+    if (!tutorial.seen('ultimate') && ult?.ready) return show('ultimate', `Ultimate charged! ${ult.name} is ready. Use it.`, at(2));
+    if (!tutorial.seen('skill') && skill?.ready) return show('skill', `${skill.name} hits harder, then needs a few turns to recharge.`, at(1));
+    if (!tutorial.seen('auto') && tutorial.seen('skill') && this.playerTurns >= 4) return show('auto', 'Tip: Auto fights for you, and Speed makes fights faster. You can take over any time.', { x: 200, y: 1700 });
+    return null;
+  }
+
   // ---------- battle loop ----------
 
   private wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(ms, r)); }
@@ -266,9 +296,12 @@ export class BattleScene extends Phaser.Scene {
         await this.wait(150);
       } else {
         this.views.get(unitId)!.ring.setAlpha(1);
+        const hint = this.tutorialHint(unitId);
         action = await new Promise<Action>((resolve) => { this.awaitingPlayer = resolve; this.syncButtons(); });
         this.awaitingPlayer = null;
         this.views.get(unitId)!.ring.setAlpha(0);
+        if (hint) { hint.box.destroy(); tutorial.done(hint.id); }
+        this.playerTurns++;
       }
       this.syncButtons();
       if (!this.running) return;
@@ -422,6 +455,7 @@ export class BattleScene extends Phaser.Scene {
     // Warm-up: draw everything once, nearly invisible, so textures and shaders are ready
     // before the first ultimate. Battle start is already a loading moment.
     for (const { who, name } of texts.values()) { who.setPosition(W / 2, H / 2); name.setPosition(W / 2, H / 2); }
+    portrait.setTexture('kai-cutin').setPosition(W / 2, H / 2);
     layer.setAlpha(0.01);
     this.time.delayedCall(50, () => {
       layer.setVisible(false).setAlpha(1);
@@ -444,8 +478,11 @@ export class BattleScene extends Phaser.Scene {
     c.dim.setAlpha(0);
     c.band.setFillStyle(color, 0.95).setX(-W);
     c.bandEdge.setX(-W);
-    c.portrait.setTint(color).setPosition(W + 300, H / 2 - 40).setAlpha(1);
-    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(1);
+    // Units with real art show it; the rest keep the tinted placeholder disc.
+    if (u.defId === 'kai') c.portrait.setTexture('kai-cutin').clearTint().setScale(1.3);
+    else c.portrait.setTexture('unit').setTint(color).setScale(3.2);
+    c.portrait.setPosition(W + 300, H / 2 - 40).setAlpha(1);
+    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(u.defId === 'kai' ? 0.5 : 1);
     who.setX(-600);
     name.setX(-600);
     c.layer.setVisible(true);
@@ -493,7 +530,10 @@ export class BattleScene extends Phaser.Scene {
     this.orderIcons.forEach((icon, i) => {
       const id = order[i];
       icon.setVisible(!!id);
-      if (id) icon.setTint(this.colors.get(id)!).setScale(i === 0 ? 1.1 : 0.85).setAlpha(id.startsWith('a') ? 1 : 0.85);
+      if (!id) return;
+      const k = i === 0 ? 1.1 : 0.85;
+      if (this.battle.getUnit(id).defId === 'kai') icon.setTexture('kai-round').clearTint().setScale((80 / 256) * k).setAlpha(1);
+      else icon.setTexture('icon').setTint(this.colors.get(id)!).setScale(k).setAlpha(id.startsWith('a') ? 1 : 0.85);
     });
   }
 
