@@ -1,4 +1,4 @@
-# @ranksurge/battle API (v0.1.0)
+# @ranksurge/battle API (v0.1.1)
 
 The contract between the battle rules and every other lane. The client renders the events this
 module returns and never computes damage, turn order or odds itself.
@@ -94,3 +94,30 @@ Each `act` returns events in the order they happen. Every list starts with `turn
 - Recruitment: `recruit(rng, pity, count)`, `RECRUIT_ODDS`, `S_RANK_GUARANTEE`, `recruitsUntilGuarantee(pity)`. Long-run S-Rank rate with the guarantee is about 2.83%.
 - `estimateBattleSeconds(events, speed)`, `PACING`: battle length model, to be replaced by measured animation times.
 - `createRng(seed)`: use it for anything random outside battles too, so runs can be replayed.
+
+## Save, breach flow and progression (added in 0.1.1)
+
+Pure functions over a JSON-safe `PlayerSave`. Each returns a new save and never mutates its input;
+invalid actions throw `SaveError` with a message fit to show. The client owns storage.
+
+```ts
+let save = parseSaveOrNew(localStorage.getItem('save'));   // parseSave(raw) throws SaveError on a bad save
+const setup = teamSetup(save, 0, save.cleared, seed, oaths); // throws if the breach is locked
+const battle = createBattle(setup);                          // ...play it...
+const out = finishBreach(save, { district: 0, breach: g, winner: battle.outcome!, today: '2026-12-14' }, rng);
+save = out.save;                                             // out: rewards, loot, level-ups, rank change, echoOffer
+if (out.echoOffer && playerTapsBind) ({ save, bound } = bindEcho(save, 0, rng));
+store(serializeSave(save));
+```
+
+| Call | Notes |
+|---|---|
+| `newSave({ hunters?, crystals? })` | Defaults to the slice: Kai plus Sera, Mina, Doha, and a Worn Chain Blade. |
+| `parseSave(raw)`, `serializeSave(save)` | Version and shape checked; future versions migrate in `parseSave`. |
+| `isBreachOpen(save, d, b)`, `teamSetup(save, d, b, seed, oaths?)` | Breaches open in order. |
+| `finishBreach(save, { district, breach, winner, today? }, rng)` | Returns `BreachOutcome`. A loss only bumps counters and drops the run's loot. |
+| `bindEcho(save, district, rng)` | 70%; only after that boss is cleared and before its echo is owned. |
+| `setTeam`, `spendStatPoints`, `train`/`trainCost`, `upgradeSkill`/`skillUpgradeCost` | Kai levels only by fighting; skill level n+1 needs unit level 5n. |
+| `equip(save, itemId, key \| null)`, `autoEquip`, `enhance`, `salvage` | Equipping swaps out whatever that unit wore in the slot. |
+| `unitDef(save, key)`, `teamPower(save)`, `rosterKeys`, `unitName`, `gearOf` | Unit keys: `'kai'`, a hunter id, or `'echo:<monsterId>'`. |
+| `licenseCard(save)` | Data for the License card: name, rank, level, power, team, best echo, breaches cleared, district, counts. |
