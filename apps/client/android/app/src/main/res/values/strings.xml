@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Ranksurge Test</string>
+    <string name="title_activity_main">Ranksurge Test</string>
+    <string name="package_name">com.ranksurge.enginetest</string>
+    <string name="custom_url_scheme">com.ranksurge.enginetest</string>
+</resources>
