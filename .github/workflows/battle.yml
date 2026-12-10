@@ -1,0 +1,33 @@
+name: battle
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/battle/**', 'package*.json', '.github/workflows/battle.yml']
+  pull_request:
+    paths: ['packages/battle/**', 'package*.json', '.github/workflows/battle.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run ci -w @ranksurge/battle
+
+  targets:
+    # GDD design targets (battle and campaign length). Reported, not gating, until the
+    # week-3 balance pass. A red result here is expected for now: read it, don't skip it.
+    name: Design targets (report only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run test:targets -w @ranksurge/battle
