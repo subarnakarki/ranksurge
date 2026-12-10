@@ -10,13 +10,14 @@ on:
 
 jobs:
   web:
-    name: Typecheck, build and smoke test
+    name: Unit tests, typecheck, build and smoke test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - run: npm test -w @ranksurge/client
       - run: npm run client:build
       - run: npm run client:smoke
       - uses: actions/upload-artifact@v4

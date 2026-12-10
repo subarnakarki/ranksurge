@@ -3,9 +3,14 @@
 // Frame rates here are meaningless (software GPU); real numbers come from phones.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
+import { createRequire } from 'node:module';
+import path from 'node:path';
+
+const viteBin = path.join(path.dirname(createRequire(import.meta.url).resolve('vite/package.json')), 'bin/vite.js');
 
 const chrome = process.env.CHROME_PATH || '/usr/bin/google-chrome';
-const server = spawn('npx', ['vite', 'preview', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
+// Run vite directly (not through npx) so killing the server really stops it.
+const server = spawn(process.execPath, [viteBin, 'preview', '--port', '4173', '--strictPort'], { stdio: 'inherit' });
 await new Promise((r) => setTimeout(r, 3000));
 const browser = await chromium.launch({ executablePath: chrome, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const errors = [];

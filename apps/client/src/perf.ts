@@ -4,8 +4,14 @@
 //  - tap-to-visible-response latency
 // Results are shown on screen so you can read them off the phone (or screenshot them).
 
+import { scoreBench, PAUSE_MS } from './benchScore';
+
 export interface BenchResult {
   seconds: number;
+  activeSeconds: number;
+  pauses: number;
+  pausedSeconds: number;
+  valid: boolean;
   frames: number;
   refreshHz: number;
   avgFps: number;
@@ -41,11 +47,12 @@ class Perf {
     if (!this.firstFrameMs) this.firstFrameMs = Math.round(performance.now());
     if (this.lastFrameTs) {
       const d = ts - this.lastFrameTs;
-      this.window.push(d);
+      if (d <= PAUSE_MS) this.window.push(d);
       if (this.window.length > 120) this.window.shift();
-      this.deltas.push(d);
+      if (d <= PAUSE_MS) this.deltas.push(d);
       if (this.deltas.length > 600) this.deltas.shift();
       this.benchDeltas?.push(d);
+      if (this.benching && d <= PAUSE_MS) this.benchActiveMs += d;
     }
     this.lastFrameTs = ts;
     if (this.pendingTap !== null) { this.taps.push(performance.now() - this.pendingTap); if (this.taps.length > 50) this.taps.shift(); this.pendingTap = null; }
@@ -74,37 +81,25 @@ class Perf {
   }
 
   get benching() { return this.benchDeltas !== null; }
-  get benchElapsed() { return this.benching ? (performance.now() - this.benchStart) / 1000 : 0; }
+  /** Seconds of actual drawing since the benchmark started (pauses excluded). */
+  get benchElapsed() { return this.benching ? this.benchActiveMs / 1000 : 0; }
+  private benchActiveMs = 0;
 
-  startBench() { this.benchDeltas = []; this.benchStart = performance.now(); this.cutIns = 0; }
+  startBench() { this.benchDeltas = []; this.benchStart = performance.now(); this.benchActiveMs = 0; this.cutIns = 0; }
 
   endBench(): BenchResult {
     const d = this.benchDeltas ?? [];
     this.benchDeltas = null;
     const seconds = (performance.now() - this.benchStart) / 1000;
     const refreshHz = this.refreshHz;
-    const interval = 1000 / refreshHz;
-    const sorted = [...d].sort((a, b) => b - a);
-    const onePct = sorted.slice(0, Math.max(1, Math.floor(d.length / 100)));
-    const avg1 = onePct.reduce((a, b) => a + b, 0) / onePct.length;
-    const avgFps = d.length / seconds;
-    const slowPct = (d.filter((x) => x > interval * 1.5).length / Math.max(1, d.length)) * 100;
-    const low1Fps = 1000 / avg1;
-    const target = Math.min(60, refreshHz);
+    const sc = scoreBench(d, refreshHz);
     const r: BenchResult = {
+      ...sc,
       seconds: +seconds.toFixed(1),
-      frames: d.length,
       refreshHz,
-      avgFps: +avgFps.toFixed(1),
-      low1Fps: +low1Fps.toFixed(1),
-      slowPct: +slowPct.toFixed(2),
-      hitches: d.filter((x) => x > 50).length,
-      worstMs: Math.round(sorted[0] ?? 0),
       firstFrameMs: this.firstFrameMs,
       tapMedianMs: this.tapMedianMs,
       cutIns: this.cutIns,
-      // "Steady 60": average at or above 95% of target, at most 2% slow frames, 1% lows above 45 fps.
-      pass: avgFps >= target * 0.95 && slowPct <= 2 && low1Fps >= 45,
       ua: navigator.userAgent,
     };
     try { localStorage.setItem('ranksurge.lastBench', JSON.stringify(r)); } catch { /* ignore */ }

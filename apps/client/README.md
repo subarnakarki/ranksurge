@@ -14,7 +14,7 @@ The battle rules come from `src/battle/stub.ts`, a stand-in for `@ranksurge/batt
 
 - Top-left meter: live fps, worst frame, detected display Hz, first battle frame (ms since the WebView started) and median tap response.
 - **Run 60s test**: restarts the battle on Auto at 2×, forces an ultimate cut-in about every 6 seconds, and after 60 seconds shows PASS or MISS with the numbers. Screenshot that card.
-- PASS means: average fps at or above 95% of min(60, display Hz), at most 2% slow frames (longer than 1.5 display intervals), and 1% lows above 45 fps.
+- PASS means, over at least 45 s of real drawing: average fps at or above 95% of min(60, display Hz), at most 2% of frames over 25 ms (a dropped frame at 60 fps), and 1% lows above 45 fps. Frame gaps over 1 s (app backgrounded, screen off) are excluded and shown as pauses; if they eat too much of the run it says RERUN. Scoring lives in `src/benchScore.ts` with unit tests in `scripts/benchScore.test.ts`.
 - Cold start: the meter's "first frame" covers only the web part. Also time it from tapping the app icon to seeing the battle (force-close the app first).
 
 ## Run locally
