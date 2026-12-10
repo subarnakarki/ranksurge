@@ -138,11 +138,19 @@ export class BattleScene extends Phaser.Scene {
 
   private drawBackground() {
     // Old Market street at night with the breach in the sky (Gemini placeholder art).
-    this.add.image(W / 2, H / 2, 'old-market-bg').setDisplaySize(W, H);
     // Darken so units, numbers and buttons stay readable; a little more at the bottom for the HUD.
-    const g = this.add.graphics();
-    g.fillStyle(0x0b0b12, 0.35).fillRect(0, 0, W, H);
-    g.fillGradientStyle(0x0b0b12, 0x0b0b12, 0x0b0b12, 0x0b0b12, 0, 0, 0.8, 0.8).fillRect(0, 1450, W, 470);
+    // Image, overlay and gradient are baked once into one texture, so each frame pays for one
+    // full-screen layer instead of three (the GPU fill cost showed up as slow frames on Android).
+    if (!this.textures.exists('battle-bg-baked')) {
+      const img = this.make.image({ x: W / 2, y: H / 2, key: 'old-market-bg' } as Phaser.Types.GameObjects.Sprite.SpriteConfig, false).setDisplaySize(W, H);
+      const g = this.make.graphics({}, false);
+      g.fillStyle(0x0b0b12, 0.35).fillRect(0, 0, W, H);
+      g.fillGradientStyle(0x0b0b12, 0x0b0b12, 0x0b0b12, 0x0b0b12, 0, 0, 0.8, 0.8).fillRect(0, 1450, W, 470);
+      const dt = this.textures.addDynamicTexture('battle-bg-baked', W, H);
+      dt?.draw([img, g]).render();
+      img.destroy(); g.destroy();
+    }
+    this.add.image(W / 2, H / 2, 'battle-bg-baked');
     // Ambient embers: always-on particles, part of the load being tested.
     this.add.particles(0, 0, 'spark', {
       x: { min: 0, max: W }, y: H, speedY: { min: -60, max: -160 }, speedX: { min: -20, max: 20 },
@@ -443,7 +451,7 @@ export class BattleScene extends Phaser.Scene {
     const lines = this.add.particles(0, 0, 'streak', {
       x: { min: 0, max: W }, y: { min: H / 2 - 300, max: H / 2 + 300 }, speedX: { min: -3000, max: -1800 },
       lifespan: 400, alpha: { start: 0.8, end: 0 }, scaleY: { min: 0.5, max: 1.5 }, angle: 0, rotate: 90,
-      frequency: 8, quantity: 3, blendMode: 'ADD', emitting: false,
+      frequency: 16, quantity: 2, blendMode: 'ADD', emitting: false,
     });
     layer.add([dim, band, bandEdge, portraitGlow, portrait, lines]);
     // One pre-rendered name/skill pair per unit.
@@ -491,7 +499,7 @@ export class BattleScene extends Phaser.Scene {
     if (art) c.portrait.setTexture(art).clearTint().setScale(1.3);
     else c.portrait.setTexture('unit').setTint(color).setScale(3.2);
     c.portrait.setPosition(W + 300, H / 2 - 40).setAlpha(1);
-    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(art ? 0.5 : 1);
+    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(1).setVisible(!art);
     who.setX(-600);
     name.setX(-600);
     c.layer.setVisible(true);
@@ -594,7 +602,7 @@ export class BattleScene extends Phaser.Scene {
       `1% low ${r.low1Fps} fps`,
       `Frames over 25ms ${r.slowPct}%   >50ms: ${r.hitches}`,
       `Slow frames at: ${r.slowCauses || 'none'}`,
-      `Slow frames from: game code ${r.slowCode}, phone ${r.slowDevice}`,
+      `Slow frames from: game code ${r.slowCode}, GPU/OS ${r.slowDevice}`,
       `Worst frame ${r.worstMs} ms`,
       `Measured ${r.activeSeconds}s   paused ${r.pausedSeconds}s (${r.pauses}x)`,
       `First battle frame ${r.firstFrameMs} ms`,
