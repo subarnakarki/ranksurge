@@ -1,11 +1,15 @@
 import Phaser from 'phaser';
 import { BattleScene } from './scenes/BattleScene';
+import { MapScene } from './scenes/MapScene';
+import { ResultScene } from './scenes/ResultScene';
+import { logEvent } from './game/store';
 import { perf } from './perf';
 
 // ?bench=1 starts the benchmark on launch; ?secs=N shortens it (for CI smoke runs).
 const q = new URLSearchParams(location.search);
 if (q.get('secs')) perf.benchSeconds = +q.get('secs')!;
 if (q.get('bench')) perf.startBench();
+logEvent('session_start', { ua: navigator.userAgent, w: innerWidth, h: innerHeight });
 perf.attachHud(document.getElementById('hud') as HTMLDivElement);
 // Independent rAF loop so frame timing is measured outside Phaser's own loop.
 const tick = (ts: number) => { perf.frame(ts); requestAnimationFrame(tick); };
@@ -20,5 +24,6 @@ new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   render: { antialias: true, powerPreference: 'high-performance' },
   input: { activePointers: 2 },
-  scene: [BattleScene],
+  // The benchmark (?bench=1) starts straight in battle; everything else starts on the map.
+  scene: perf.benching ? [BattleScene, MapScene, ResultScene] : [MapScene, BattleScene, ResultScene],
 });
