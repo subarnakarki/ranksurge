@@ -8,7 +8,9 @@ One portrait battle (Kai, Sera Vance, Mina Seo, Doha Kang vs 2 goblins, a breach
 
 Art is placeholder shapes; the load is real: 8 animated units, always-on ember particles, hit sparks, chain "tether" lines, floating damage numbers, camera shake/flash, and a full-screen ultimate cut-in with a glow filter and speed-line particles.
 
-The app opens on the **Old Market map**: four breaches that open in order, the last is the Goblin Warlord. Winning applies rewards, xp, loot and rank-ups through `@ranksurge/battle`'s `finishBreach`; beating the Warlord offers the echo bind. Progress is saved locally (`src/game/store.ts`), and a playtest event log (session_start, breach_start, breach_end, breach_quit, echo_bind) is kept in localStorage under `ranksurge.events`. **Reset save** on the map (tap twice) starts over.
+The app opens on a **title screen** (Kai's key art). On a first run, tapping it shows a short System intro and drops straight into Breach 1, with one-time hints for targeting, skills, ultimates and Auto, then Hunters and Oaths on the map. Hints are tracked in localStorage `ranksurge.tutorial` and logged as `tutorial` events. Later runs go from the title to the **Old Market map**: four breaches that open in order, the last is the Goblin Warlord. Winning applies rewards, xp, loot and rank-ups through `@ranksurge/battle`'s `finishBreach`; beating the Warlord offers the echo bind. Progress is saved locally (`src/game/store.ts`), and a playtest event log (session_start, tutorial, breach_start, breach_end, breach_quit, echo_bind, progress) is kept in localStorage under `ranksurge.events`. **Reset save** on the map (tap twice) starts over, tutorial included.
+
+Art in `public/art/` is Kai's approved Gemini set from Drive (placeholder art for the playtest; final store art gets an artist rework, per the art brief).
 
 Two battle modes:
 
