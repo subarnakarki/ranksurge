@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import type { Action, Battle, BattleEvent, SkillId, UnitState } from '../battle/api';
-import { createBattle } from '../battle/stub';
+import { createBattle } from '@ranksurge/battle';
+import type { Action, BattleEvent, BattleLike, SkillSlot, UnitState } from '../battle/types';
+import { createBenchBattle } from '../battle/benchBattle';
+import { oldMarketSetup, unitColor } from '../battle/setup';
 import { perf, type BenchResult } from '../perf';
-import { ALLIES, ENEMIES } from './roster';
 
 const W = 1080;
 const H = 1920;
@@ -20,7 +21,7 @@ interface UnitView {
 }
 
 export class BattleScene extends Phaser.Scene {
-  private battle!: Battle;
+  private battle!: BattleLike;
   private views = new Map<string, UnitView>();
   private colors = new Map<string, number>();
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
@@ -32,7 +33,7 @@ export class BattleScene extends Phaser.Scene {
   private awaitingPlayer: ((a: Action) => void) | null = null;
   private currentActor: string | null = null;
   private selectedTarget: string | null = null;
-  private skillButtons: { id: SkillId; bg: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }[] = [];
+  private skillButtons: { id: SkillSlot; bg: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }[] = [];
   private autoBtn!: Phaser.GameObjects.Text;
   private speedBtn!: Phaser.GameObjects.Text;
   private benchBtn!: Phaser.GameObjects.Text;
@@ -48,7 +49,7 @@ export class BattleScene extends Phaser.Scene {
   constructor() { super('battle'); }
 
   init(data: { auto?: boolean; speed?: number }) {
-    this.auto = data.auto ?? perf.benching;
+    this.auto = data.auto ?? (perf.benching || new URLSearchParams(location.search).has('auto'));
     this.speed = data.speed ?? (perf.benching ? 2 : 1);
     this.views.clear();
     this.dmgPool = [];
@@ -73,14 +74,22 @@ export class BattleScene extends Phaser.Scene {
       blendMode: 'ADD', emitting: false, angle: { min: 0, max: 360 },
     }).setDepth(51);
 
-    const setup = { seed: 1234, allies: ALLIES, enemies: ENEMIES };
-    this.battle = createBattle(setup);
-    [...ALLIES, ...ENEMIES].forEach((u) => this.colors.set(u.id, u.color));
+    // Benchmark: fixed 4 v 4 stress battle. Play: the real rules, Old Market boss breach.
+    this.battle = perf.benching ? createBenchBattle() : createBattle(oldMarketSetup(3, Date.now() % 1_000_000));
+    const units = this.battle.getState().units;
+    for (const u of units) this.colors.set(u.id, unitColor(u));
 
-    const enemyPos = [{ x: 220, y: 760 }, { x: 860, y: 760 }, { x: 540, y: 880 }, { x: 540, y: 560 }];
     const allyPos = [{ x: 540, y: 1390 }, { x: 200, y: 1270 }, { x: 880, y: 1270 }, { x: 540, y: 1170 }];
-    ALLIES.forEach((u, i) => this.makeUnit(this.battle.getState().units.find((s) => s.id === u.id)!, allyPos[i]));
-    ENEMIES.forEach((u, i) => this.makeUnit(this.battle.getState().units.find((s) => s.id === u.id)!, enemyPos[i], u.role === 'boss' ? 1.6 : 1));
+    const enemyPos: Record<number, { x: number; y: number }[]> = {
+      1: [{ x: 540, y: 640 }],
+      2: [{ x: 320, y: 720 }, { x: 760, y: 720 }],
+      3: [{ x: 220, y: 780 }, { x: 540, y: 600 }, { x: 860, y: 780 }],
+      4: [{ x: 220, y: 760 }, { x: 540, y: 560 }, { x: 860, y: 760 }, { x: 540, y: 880 }],
+    };
+    const allies = units.filter((u) => u.side === 'ally');
+    const enemies = units.filter((u) => u.side === 'enemy');
+    allies.forEach((u, i) => this.makeUnit(u, allyPos[i]!));
+    enemies.forEach((u, i) => this.makeUnit(u, enemyPos[enemies.length]![i]!, u.boss ? 1.6 : 1));
 
     this.buildCutIn();
     this.makeHud();
@@ -150,11 +159,11 @@ export class BattleScene extends Phaser.Scene {
     this.add.rectangle(W / 2, 130, W - 40, 110, 0x000000, 0.45).setStrokeStyle(2, GOLD, 0.6);
     for (let i = 0; i < 8; i++) this.orderIcons.push(this.add.image(110 + i * 123, 130, 'icon').setScale(0.9));
 
-    const labels: Record<SkillId, string> = { basic: 'Strike', skill: 'Skill', ultimate: 'Ultimate' };
-    (['basic', 'skill', 'ultimate'] as SkillId[]).forEach((id, i) => {
+    const labels: Record<SkillSlot, string> = { basic: 'Strike', skill: 'Skill', ultimate: 'Ultimate' };
+    (['basic', 'skill', 'ultimate'] as SkillSlot[]).forEach((id, i) => {
       const x = 220 + i * 320;
       const bg = this.add.rectangle(x, 1640, 280, 150, 0x221a10, 0.9).setStrokeStyle(4, GOLD).setInteractive();
-      const label = this.add.text(x, 1640, labels[id], { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffe7b0', fontStyle: 'bold' }).setOrigin(0.5);
+      const label = this.add.text(x, 1640, labels[id], { fontFamily: 'sans-serif', fontSize: '34px', color: '#ffe7b0', fontStyle: 'bold', align: 'center', wordWrap: { width: 250 } }).setOrigin(0.5);
       bg.on('pointerdown', (p: Phaser.Input.Pointer) => this.onSkillTap(id, p));
       this.skillButtons.push({ id, bg, label });
     });
@@ -177,9 +186,14 @@ export class BattleScene extends Phaser.Scene {
     this.speedBtn.setText(`Speed ${this.speed}×`);
     this.benchBtn.setText(perf.benching ? 'Benchmark…' : 'Run 60s test');
     const waiting = !!this.awaitingPlayer;
-    const actor = this.currentActor ? this.battle.getState().units.find((u) => u.id === this.currentActor) : null;
+    const actor = this.currentActor ? this.battle.getUnit(this.currentActor) : null;
     for (const b of this.skillButtons) {
-      const enabled = waiting && (b.id !== 'ultimate' || (actor?.ultCharge ?? 0) >= 1);
+      const info = actor?.side === 'ally' ? actor.skills.find((k) => k.id === b.id) : undefined;
+      const enabled = waiting && !!info?.ready;
+      if (info) {
+        const why = info.ready ? '' : info.blockedBy === 'cooldown' ? `\n(${info.cooldownLeft})` : info.blockedBy === 'oath' ? '\n(oath)' : '';
+        b.label.setText(info.name + why);
+      }
       b.bg.setAlpha(enabled ? 1 : 0.35);
       b.label.setAlpha(enabled ? 1 : 0.35);
     }
@@ -193,22 +207,23 @@ export class BattleScene extends Phaser.Scene {
   // ---------- input ----------
 
   private onUnitTap(id: string, p: Phaser.Input.Pointer) {
-    const u = this.battle.getState().units.find((x) => x.id === id)!;
+    const u = this.battle.getUnit(id);
     if (u.side !== 'enemy' || !u.alive) return;
     this.selectedTarget = id;
-    for (const v of this.views.values()) if (this.battle.getState().units.find((x) => x.id === v.id)!.side === 'enemy') v.ring.setAlpha(v.id === id ? 1 : 0);
+    for (const v of this.views.values()) if (v.id.startsWith('e')) v.ring.setAlpha(v.id === id ? 1 : 0);
     perf.tap(p.event.timeStamp);
   }
 
-  private onSkillTap(id: SkillId, p: Phaser.Input.Pointer) {
+  private onSkillTap(id: SkillSlot, p: Phaser.Input.Pointer) {
     const b = this.skillButtons.find((x) => x.id === id)!;
     b.bg.setScale(0.94);
     this.time.delayedCall(90, () => b.bg.setScale(1));
     perf.tap(p.event.timeStamp);
     if (!this.awaitingPlayer || !this.currentActor) return;
-    const actor = this.battle.getState().units.find((u) => u.id === this.currentActor)!;
-    if (id === 'ultimate' && actor.ultCharge < 1) return;
-    this.awaitingPlayer({ actorId: this.currentActor, skillId: id, targetId: this.selectedTarget ?? undefined });
+    const skill = this.battle.getUnit(this.currentActor).skills.find((k) => k.id === id);
+    if (!skill?.ready) return;
+    const target = this.selectedTarget && this.battle.getUnit(this.selectedTarget).alive ? this.selectedTarget : undefined;
+    this.awaitingPlayer({ actorId: this.currentActor, skillId: id, targetId: target });
   }
 
   // ---------- battle loop ----------
@@ -216,16 +231,16 @@ export class BattleScene extends Phaser.Scene {
   private wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(ms, r)); }
 
   private async loop() {
-    while (this.running && !this.battle.getState().over) {
-      const { unitId, events } = this.battle.nextActor();
+    let unitId: string | null;
+    while (this.running && (unitId = this.battle.nextActor())) {
       this.currentActor = unitId;
-      this.updateTurnOrder(unitId);
-      await this.play(events);
-      const actor = this.battle.getState().units.find((u) => u.id === unitId)!;
+      this.updateTurnOrder();
+      const actor = this.battle.getUnit(unitId);
+      this.tweens.add({ targets: this.views.get(unitId)!.container, scale: 1.08, duration: 120, yoyo: true });
 
-      if (perf.benching && performance.now() > this.nextForcedUlt) {
+      if (perf.benching && this.battle.forceUltimate && performance.now() > this.nextForcedUlt) {
         // Benchmark: force an ultimate cut-in roughly every 6 s of wall time.
-        actor.ultCharge = 1;
+        this.battle.forceUltimate(unitId);
         this.nextForcedUlt = performance.now() + 6000;
       }
 
@@ -246,30 +261,30 @@ export class BattleScene extends Phaser.Scene {
     }
     if (!this.running) return;
     await this.wait(1200);
-    // Loop the battle so the benchmark keeps running.
+    // Loop the battle (the benchmark keeps running; play starts a fresh breach).
     if (this.running) this.scene.restart({ auto: this.auto, speed: this.speed });
   }
 
+  /** Renders one action's events. A 'skill' event and the hits after it play as one move. */
   private async play(events: BattleEvent[]) {
-    // Group simultaneous hits (ultimates hit everyone at once).
     for (let i = 0; i < events.length; i++) {
-      const e = events[i];
+      const e = events[i]!;
       if (!this.running) return;
       switch (e.type) {
-        case 'turn': {
-          const v = this.views.get(e.unitId)!;
-          this.tweens.add({ targets: v.container, scale: 1.08, duration: 120, yoyo: true });
+        case 'turn':
           break;
-        }
         case 'ultimate':
-          await this.cutIn(e.unitId, e.skillName);
+          await this.cutIn(e.unitId);
           break;
-        case 'damage': {
-          const batch = [e];
-          while (events[i + 1]?.type === 'damage' && (events[i + 1] as typeof e).skillId === 'ultimate' && e.skillId === 'ultimate') batch.push(events[++i] as typeof e);
-          await this.attack(e.sourceId, batch);
+        case 'skill': {
+          const hits: Extract<BattleEvent, { type: 'damage' }>[] = [];
+          while (events[i + 1]?.type === 'damage') hits.push(events[++i] as (typeof hits)[number]);
+          if (hits.length) await this.attack(e.unitId, e.fx, hits);
           break;
         }
+        case 'damage':
+          await this.attack(e.sourceId, '', [e]);
+          break;
         case 'heal':
           this.floatText(e.targetId, `+${e.amount}`, '#7dffb0', false);
           this.sparks.setParticleTint(0x7dffb0);
@@ -281,7 +296,7 @@ export class BattleScene extends Phaser.Scene {
           await this.wait(80);
           break;
         case 'turnMeterPush':
-          this.floatText(e.targetId, 'Turn −30%', '#c9a8ff', false);
+          this.floatText(e.targetId, `Turn −${Math.round(e.amount * 100)}%`, '#c9a8ff', false);
           break;
         case 'death': {
           perf.tag('death', 500);
@@ -299,11 +314,13 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  private async attack(sourceId: string, hits: Extract<BattleEvent, { type: 'damage' }>[]) {
+  private async attack(sourceId: string, fx: string, hits: Extract<BattleEvent, { type: 'damage' }>[]) {
     const src = this.views.get(sourceId)!;
-    const first = this.views.get(hits[0].targetId)!;
+    const first = this.views.get(hits[0]!.targetId)!;
     const color = this.colors.get(sourceId)!;
-    const isKai = sourceId === 'kai';
+    // Kai's fx keys (chain, surge-hook, tether-storm) all draw gold tethers.
+    const isKai = fx === 'chain' || fx === 'surge-hook' || fx === 'tether-storm';
+    const tethered = isKai || hits.length > 1 || fx === 'volt' || fx === 'arrow';
     // Lunge toward the (first) target.
     const dx = (first.home.x - src.home.x) * 0.35;
     const dy = (first.home.y - src.home.y) * 0.35;
@@ -311,7 +328,7 @@ export class BattleScene extends Phaser.Scene {
 
     for (const h of hits) {
       const t = this.views.get(h.targetId)!;
-      if (h.skillId !== 'basic' || isKai) this.tether(src.home, t.home, isKai ? GOLD : color);
+      if (tethered) this.tether(src.home, t.home, isKai ? GOLD : color);
       this.sparks.setParticleTint(isKai ? GOLD : color);
       this.sparks.explode(h.crit ? 40 : 22, t.home.x, t.home.y);
       if (isKai) this.gold.explode(20, t.home.x, t.home.y);
@@ -363,7 +380,9 @@ export class BattleScene extends Phaser.Scene {
     // deliberately part of the load being tested).
     const texts = new Map<string, { who: Phaser.GameObjects.Text; name: Phaser.GameObjects.Text }>();
     for (const u of this.battle.getState().units) {
-      const name = this.add.text(-600, H / 2 + 40, u.ultimateName.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '96px', fontStyle: 'bold italic', color: '#ffffff', stroke: '#000000', strokeThickness: 10 }).setOrigin(0.5).setAngle(-12);
+      const ult = u.skills.find((k) => k.id === 'ultimate');
+      if (!ult) continue;
+      const name = this.add.text(-600, H / 2 + 40, ult.name.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '96px', fontStyle: 'bold italic', color: '#ffffff', stroke: '#000000', strokeThickness: 10 }).setOrigin(0.5).setAngle(-12);
       const who = this.add.text(-600, H / 2 - 80, u.name, { fontFamily: 'sans-serif', fontSize: '52px', fontStyle: 'bold', color: '#ffe7b0' }).setOrigin(0.5).setAngle(-12);
       name.enableFilters();
       name.filters?.internal.addGlow(u.side === 'ally' ? GOLD : 0xff3020, 6, 0, 1, false, 10, 12);
@@ -382,13 +401,15 @@ export class BattleScene extends Phaser.Scene {
   }
 
   /** Full-screen ultimate cut-in: dim, angled band, portrait slide, name with glow, speed lines, flash. */
-  private async cutIn(unitId: string, _skillName: string) {
+  private async cutIn(unitId: string) {
     perf.cutIns++;
     perf.tag('cut-in', 1600 / this.speed);
     const c = this.cut;
-    const u = this.battle.getState().units.find((x) => x.id === unitId)!;
+    const u = this.battle.getUnit(unitId);
     const color = this.colors.get(unitId)!;
-    const { who, name } = c.texts.get(unitId)!;
+    const pair = c.texts.get(unitId);
+    if (!pair) return;
+    const { who, name } = pair;
     for (const t of c.texts.values()) { t.who.setVisible(t.who === who); t.name.setVisible(t.name === name); }
     c.dim.setAlpha(0);
     c.band.setFillStyle(color, 0.95).setX(-W);
@@ -437,15 +458,12 @@ export class BattleScene extends Phaser.Scene {
     }
   }
 
-  private updateTurnOrder(current: string) {
-    const alive = this.battle.getState().units.filter((u) => u.alive);
-    const order = alive
-      .map((u) => ({ u, t: u.id === current ? -1 : (1 - u.turnMeter) / u.speed }))
-      .sort((a, b) => a.t - b.t);
+  private updateTurnOrder() {
+    const order = this.battle.turnOrder(this.orderIcons.length);
     this.orderIcons.forEach((icon, i) => {
-      const o = order[i];
-      icon.setVisible(!!o);
-      if (o) icon.setTint(this.colors.get(o.u.id)!).setScale(i === 0 ? 1.1 : 0.85).setAlpha(o.u.side === 'ally' ? 1 : 0.85);
+      const id = order[i];
+      icon.setVisible(!!id);
+      if (id) icon.setTint(this.colors.get(id)!).setScale(i === 0 ? 1.1 : 0.85).setAlpha(id.startsWith('a') ? 1 : 0.85);
     });
   }
 
