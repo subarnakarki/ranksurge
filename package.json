@@ -10,6 +10,7 @@
     "client:build": "npm run build -w @ranksurge/client",
     "client:smoke": "npm run smoke -w @ranksurge/client",
     "battle:test": "npm run ci -w @ranksurge/battle",
-    "battle:targets": "npm run test:targets -w @ranksurge/battle"
+    "battle:targets": "npm run test:targets -w @ranksurge/battle",
+    "card:test": "npm run ci -w @ranksurge/license-card"
   }
 }
