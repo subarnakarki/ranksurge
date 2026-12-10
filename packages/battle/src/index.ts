@@ -2,7 +2,7 @@
  * @ranksurge/battle public API. Anything not exported here is internal.
  * See API.md for the contract and versioning rules.
  */
-export const API_VERSION = '0.1.0';
+export const API_VERSION = '0.1.1';
 
 export { createRng, type Rng } from './rng.js';
 export { Battle, createBattle, runBattle, replayBattle, RULES, type BattleResult } from './battle.js';
@@ -27,3 +27,11 @@ export {
 } from './gear.js';
 export { estimateBattleSeconds, PACING } from './pacing.js';
 export type * from './types.js';
+export {
+  newSave, parseSave, serializeSave, SaveError, SAVE_VERSION, TEAM_SIZE, MAX_SKILL_LEVEL, SKILL_LEVEL_REQ, SLICE_HUNTERS,
+  ownsUnit, unitName, rosterKeys, gearOf, unitDef, teamPower, isBreachOpen,
+  teamSetup, finishBreach, bindEcho,
+  setTeam, spendStatPoints, trainCost, train, skillUpgradeCost, upgradeSkill, equip, autoEquip, enhance, salvage,
+  licenseCard,
+  type PlayerSave, type HunterProgress, type EchoProgress, type OwnedGear, type UnitKey, type BreachOutcome, type LicenseCard, type SkillSlotName,
+} from './save.js';

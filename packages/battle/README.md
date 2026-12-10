@@ -24,6 +24,7 @@ Extracted from the playable prototype, with the approved Kai redesign (chain bla
 | `test/recruit.test.ts` | Odds add to 100%, S-Rank within 50 (1,000 simulated players), sampled odds, effective rate |
 | `test/content.test.ts` | Kai redesign, banned-term guard, Old Market layout, echoes |
 | `test/progression.test.ts` | Ranks, xp, rewards, gear |
+| `test/save.test.ts` | Save model, breach flow, echo bind, progression actions, License card data, a full Old Market playthrough |
 | `test/balance/` | Difficulty guards that pin today's curve; update deliberately |
 | `test/targets/` | GDD targets; see the note at the top of that file |
 | `test/sim/campaign.ts` | The "average free player" model used for campaign pacing |
