@@ -38,6 +38,12 @@ export class BattleScene extends Phaser.Scene {
   private benchBtn!: Phaser.GameObjects.Text;
   private nextForcedUlt = 0;
   private running = true;
+  private cut!: {
+    layer: Phaser.GameObjects.Container; dim: Phaser.GameObjects.Rectangle; band: Phaser.GameObjects.Rectangle;
+    bandEdge: Phaser.GameObjects.Rectangle; portrait: Phaser.GameObjects.Image; portraitGlow: Phaser.GameObjects.Image;
+    lines: Phaser.GameObjects.Particles.ParticleEmitter;
+    texts: Map<string, { who: Phaser.GameObjects.Text; name: Phaser.GameObjects.Text }>;
+  };
 
   constructor() { super('battle'); }
 
@@ -53,6 +59,7 @@ export class BattleScene extends Phaser.Scene {
   }
 
   create() {
+    perf.tag('battle start', 1500);
     this.makeTextures();
     this.drawBackground();
 
@@ -75,6 +82,7 @@ export class BattleScene extends Phaser.Scene {
     ALLIES.forEach((u, i) => this.makeUnit(this.battle.getState().units.find((s) => s.id === u.id)!, allyPos[i]));
     ENEMIES.forEach((u, i) => this.makeUnit(this.battle.getState().units.find((s) => s.id === u.id)!, enemyPos[i], u.role === 'boss' ? 1.6 : 1));
 
+    this.buildCutIn();
     this.makeHud();
     this.refreshBars();
     this.loop();
@@ -276,6 +284,7 @@ export class BattleScene extends Phaser.Scene {
           this.floatText(e.targetId, 'Turn −30%', '#c9a8ff', false);
           break;
         case 'death': {
+          perf.tag('death', 500);
           const v = this.views.get(e.unitId)!;
           this.sparks.setParticleTint(this.colors.get(e.unitId)!);
           this.sparks.explode(60, v.home.x, v.home.y);
@@ -332,45 +341,81 @@ export class BattleScene extends Phaser.Scene {
     this.tweens.add({ targets: t, y: t.y - 140, alpha: 0, scale: 1, duration: 800, ease: 'Cubic.out', onComplete: () => { t.setVisible(false); this.dmgPool.push(t); } });
   }
 
-  /** Full-screen ultimate cut-in: dim, angled band, portrait slide, name with glow, speed lines, flash. */
-  private async cutIn(unitId: string, skillName: string) {
-    perf.cutIns++;
-    const u = this.battle.getState().units.find((x) => x.id === unitId)!;
-    const color = this.colors.get(unitId)!;
+  /**
+   * Builds the ultimate cut-in once per battle and keeps it hidden. Creating text, a glow filter
+   * and a particle emitter at the moment of the ultimate uploads textures and compiles shaders
+   * mid-animation, which shows up as a dropped frame at every cut-in.
+   */
+  private buildCutIn() {
     const layer = this.add.container(0, 0).setDepth(1000);
-    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0).setOrigin(0.5);
-    const band = this.add.rectangle(-W, H / 2, W * 1.6, 420, color, 0.95).setAngle(-12);
+    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 1).setAlpha(0);
+    const band = this.add.rectangle(-W, H / 2, W * 1.6, 420, 0xffffff, 0.95).setAngle(-12);
     const bandEdge = this.add.rectangle(-W, H / 2 + 220, W * 1.6, 12, 0xffffff, 1).setAngle(-12);
-    const portrait = this.add.image(W + 300, H / 2 - 40, 'unit').setScale(3.2).setTint(color);
-    const portraitGlow = this.add.image(W + 300, H / 2 - 40, 'glow').setScale(7).setTint(u.side === 'ally' ? GOLD : 0xff3020).setBlendMode('ADD');
-    const name = this.add.text(-600, H / 2 + 40, skillName.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '96px', fontStyle: 'bold italic', color: '#ffffff', stroke: '#000000', strokeThickness: 10 }).setOrigin(0.5).setAngle(-12);
-    const who = this.add.text(-600, H / 2 - 80, u.name, { fontFamily: 'sans-serif', fontSize: '52px', fontStyle: 'bold', color: '#ffe7b0' }).setOrigin(0.5).setAngle(-12);
-    // Glow filter on the skill name: a GPU post-process, deliberately part of the load.
-    name.enableFilters();
-    name.filters?.internal.addGlow(u.side === 'ally' ? GOLD : 0xff3020, 6, 0, 1, false, 10, 12);
+    const portrait = this.add.image(W + 300, H / 2 - 40, 'unit').setScale(3.2);
+    const portraitGlow = this.add.image(W + 300, H / 2 - 40, 'glow').setScale(7).setBlendMode('ADD');
     const lines = this.add.particles(0, 0, 'streak', {
       x: { min: 0, max: W }, y: { min: H / 2 - 300, max: H / 2 + 300 }, speedX: { min: -3000, max: -1800 },
       lifespan: 400, alpha: { start: 0.8, end: 0 }, scaleY: { min: 0.5, max: 1.5 }, angle: 0, rotate: 90,
-      frequency: 8, quantity: 3, blendMode: 'ADD',
+      frequency: 8, quantity: 3, blendMode: 'ADD', emitting: false,
     });
-    layer.add([dim, band, bandEdge, portraitGlow, portrait, lines, who, name]);
+    layer.add([dim, band, bandEdge, portraitGlow, portrait, lines]);
+    // One pre-rendered name/skill pair per unit, each with its glow filter (a GPU post-process,
+    // deliberately part of the load being tested).
+    const texts = new Map<string, { who: Phaser.GameObjects.Text; name: Phaser.GameObjects.Text }>();
+    for (const u of this.battle.getState().units) {
+      const name = this.add.text(-600, H / 2 + 40, u.ultimateName.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '96px', fontStyle: 'bold italic', color: '#ffffff', stroke: '#000000', strokeThickness: 10 }).setOrigin(0.5).setAngle(-12);
+      const who = this.add.text(-600, H / 2 - 80, u.name, { fontFamily: 'sans-serif', fontSize: '52px', fontStyle: 'bold', color: '#ffe7b0' }).setOrigin(0.5).setAngle(-12);
+      name.enableFilters();
+      name.filters?.internal.addGlow(u.side === 'ally' ? GOLD : 0xff3020, 6, 0, 1, false, 10, 12);
+      layer.add([who, name]);
+      texts.set(u.id, { who, name });
+    }
+    // Warm-up: draw everything once, nearly invisible, so textures and shaders are ready
+    // before the first ultimate. Battle start is already a loading moment.
+    for (const { who, name } of texts.values()) { who.setPosition(W / 2, H / 2); name.setPosition(W / 2, H / 2); }
+    layer.setAlpha(0.01);
+    this.time.delayedCall(50, () => {
+      layer.setVisible(false).setAlpha(1);
+      for (const { who, name } of texts.values()) { who.setX(-600); name.setX(-600); }
+    });
+    this.cut = { layer, dim, band, bandEdge, portrait, portraitGlow, lines, texts };
+  }
+
+  /** Full-screen ultimate cut-in: dim, angled band, portrait slide, name with glow, speed lines, flash. */
+  private async cutIn(unitId: string, _skillName: string) {
+    perf.cutIns++;
+    perf.tag('cut-in', 1600 / this.speed);
+    const c = this.cut;
+    const u = this.battle.getState().units.find((x) => x.id === unitId)!;
+    const color = this.colors.get(unitId)!;
+    const { who, name } = c.texts.get(unitId)!;
+    for (const t of c.texts.values()) { t.who.setVisible(t.who === who); t.name.setVisible(t.name === name); }
+    c.dim.setAlpha(0);
+    c.band.setFillStyle(color, 0.95).setX(-W);
+    c.bandEdge.setX(-W);
+    c.portrait.setTint(color).setPosition(W + 300, H / 2 - 40).setAlpha(1);
+    c.portraitGlow.setTint(u.side === 'ally' ? GOLD : 0xff3020).setPosition(W + 300, H / 2 - 40).setAlpha(1);
+    who.setX(-600);
+    name.setX(-600);
+    c.layer.setVisible(true);
+    c.lines.start();
 
     const tw = (cfg: Phaser.Types.Tweens.TweenBuilderConfig) => new Promise<void>((r) => this.tweens.add({ ...cfg, onComplete: () => r() }));
-    this.tweens.add({ targets: dim, fillAlpha: 0.65, duration: 150 });
+    this.tweens.add({ targets: c.dim, alpha: 0.65, duration: 150 });
     await Promise.all([
-      tw({ targets: [band, bandEdge], x: W / 2, duration: 220, ease: 'Cubic.out' }),
-      tw({ targets: [portrait, portraitGlow], x: W * 0.68, duration: 260, ease: 'Cubic.out' }),
+      tw({ targets: [c.band, c.bandEdge], x: W / 2, duration: 220, ease: 'Cubic.out' }),
+      tw({ targets: [c.portrait, c.portraitGlow], x: W * 0.68, duration: 260, ease: 'Cubic.out' }),
       tw({ targets: [name, who], x: W * 0.4, duration: 280, ease: 'Back.out', delay: 60 }),
     ]);
-    await tw({ targets: [portrait, portraitGlow], x: W * 0.62, duration: 600 });
+    await tw({ targets: [c.portrait, c.portraitGlow], x: W * 0.62, duration: 600 });
     this.cameras.main.flash(180, 255, 240, 200);
     await Promise.all([
-      tw({ targets: [band, bandEdge, name, who], x: '-=1600', duration: 200, ease: 'Cubic.in' }),
-      tw({ targets: [portrait, portraitGlow], x: '+=900', alpha: 0, duration: 200, ease: 'Cubic.in' }),
-      tw({ targets: dim, fillAlpha: 0, duration: 220 }),
+      tw({ targets: [c.band, c.bandEdge, name, who], x: '-=1600', duration: 200, ease: 'Cubic.in' }),
+      tw({ targets: [c.portrait, c.portraitGlow], x: '+=900', alpha: 0, duration: 200, ease: 'Cubic.in' }),
+      tw({ targets: c.dim, alpha: 0, duration: 220 }),
     ]);
-    lines.stop();
-    layer.destroy();
+    c.lines.stop();
+    c.layer.setVisible(false);
     // Impact burst on the opposing side.
     const foes = this.battle.getState().units.filter((x) => x.side !== u.side);
     for (const f of foes) { const v = this.views.get(f.id)!; this.gold.explode(30, v.home.x, v.home.y); }
@@ -414,12 +459,13 @@ export class BattleScene extends Phaser.Scene {
 
   private showResult(r: BenchResult) {
     const layer = this.add.container(0, 0).setDepth(2000);
-    const bg = this.add.rectangle(W / 2, H / 2, W - 80, 1180, 0x0b0b12, 0.95).setStrokeStyle(4, !r.valid ? 0xffcc00 : r.pass ? 0x4cd964 : 0xff3b30);
+    const bg = this.add.rectangle(W / 2, H / 2, W - 80, 1260, 0x0b0b12, 0.95).setStrokeStyle(4, !r.valid ? 0xffcc00 : r.pass ? 0x4cd964 : 0xff3b30);
     const lines = [
       !r.valid ? 'RERUN (app was paused)' : r.pass ? 'PASS' : 'MISS',
       `Avg ${r.avgFps} fps  (display ${r.refreshHz} Hz)`,
       `1% low ${r.low1Fps} fps`,
       `Frames over 25ms ${r.slowPct}%   >50ms: ${r.hitches}`,
+      `Slow frames at: ${r.slowCauses || 'none'}`,
       `Worst frame ${r.worstMs} ms`,
       `Measured ${r.activeSeconds}s   paused ${r.pausedSeconds}s (${r.pauses}x)`,
       `First battle frame ${r.firstFrameMs} ms`,

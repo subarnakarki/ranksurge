@@ -22,6 +22,7 @@ export interface BenchResult {
   firstFrameMs: number;
   tapMedianMs: number | null;
   cutIns: number;
+  slowCauses: string;
   pass: boolean;
   ua: string;
 }
@@ -35,6 +36,12 @@ class Perf {
   private benchStart = 0;
   private benchDeltas: number[] | null = null;
   cutIns = 0;
+  private tagLabel = '';
+  private tagUntil = 0;
+  private causes = new Map<string, number>();
+
+  /** Labels what is happening for the next few ms, so slow frames can be attributed to a cause. */
+  tag(label: string, ms: number) { this.tagLabel = label; this.tagUntil = performance.now() + ms; }
   benchSeconds = 60;
   hud!: HTMLDivElement;
   private lastHud = 0;
@@ -52,7 +59,13 @@ class Perf {
       if (d <= PAUSE_MS) this.deltas.push(d);
       if (this.deltas.length > 600) this.deltas.shift();
       this.benchDeltas?.push(d);
-      if (this.benching && d <= PAUSE_MS) this.benchActiveMs += d;
+      if (this.benching && d <= PAUSE_MS) {
+        this.benchActiveMs += d;
+        if (d > 25) {
+          const k = performance.now() < this.tagUntil ? this.tagLabel : 'other';
+          this.causes.set(k, (this.causes.get(k) ?? 0) + 1);
+        }
+      }
     }
     this.lastFrameTs = ts;
     if (this.pendingTap !== null) { this.taps.push(performance.now() - this.pendingTap); if (this.taps.length > 50) this.taps.shift(); this.pendingTap = null; }
@@ -85,7 +98,7 @@ class Perf {
   get benchElapsed() { return this.benching ? this.benchActiveMs / 1000 : 0; }
   private benchActiveMs = 0;
 
-  startBench() { this.benchDeltas = []; this.benchStart = performance.now(); this.benchActiveMs = 0; this.cutIns = 0; }
+  startBench() { this.benchDeltas = []; this.benchStart = performance.now(); this.benchActiveMs = 0; this.cutIns = 0; this.causes.clear(); }
 
   endBench(): BenchResult {
     const d = this.benchDeltas ?? [];
@@ -100,6 +113,7 @@ class Perf {
       firstFrameMs: this.firstFrameMs,
       tapMedianMs: this.tapMedianMs,
       cutIns: this.cutIns,
+      slowCauses: [...this.causes].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', '),
       ua: navigator.userAgent,
     };
     try { localStorage.setItem('ranksurge.lastBench', JSON.stringify(r)); } catch { /* ignore */ }
