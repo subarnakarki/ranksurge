@@ -112,7 +112,7 @@ store(serializeSave(save));
 
 | Call | Notes |
 |---|---|
-| `newSave({ hunters?, crystals? })` | Defaults to the slice: Kai plus Sera, Mina, Doha, and a Worn Chain Blade. |
+| `newSave({ hunters?, crystals? })` | Defaults to the slice: Kai plus Sera, Narae (id mina), Gunho (id doha), and a Worn Chain Blade. |
 | `parseSave(raw)`, `serializeSave(save)` | Version and shape checked; future versions migrate in `parseSave`. |
 | `isBreachOpen(save, d, b)`, `teamSetup(save, d, b, seed, oaths?)` | Breaches open in order. |
 | `finishBreach(save, { district, breach, winner, today? }, rng)` | Returns `BreachOutcome`. A loss only bumps counters and drops the run's loot. |

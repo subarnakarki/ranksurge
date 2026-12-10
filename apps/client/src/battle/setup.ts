@@ -4,7 +4,7 @@ const MONSTER_COLORS: Record<string, number> = { goblin: 0x7a9a3a, wolf: 0x6b5f8
 
 /** Placeholder colour for a unit: the hunter's glow, or a fixed monster colour. Bosses are rust red. */
 export function unitColor(u: Pick<UnitState, 'kind' | 'defId' | 'boss'>): number {
-  // Doha's glow is amber like Kai's; keep placeholder circles distinct until real art lands.
+  // Gunho's glow is amber like Kai's; keep placeholder circles distinct until real art lands.
   if (u.kind === 'hunter' && u.defId === 'doha') return 0x5b8def;
   if (u.kind === 'hunter') {
     const glow = HUNTERS[u.defId]?.glow;

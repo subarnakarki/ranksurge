@@ -27,7 +27,7 @@ describe('licenseCardSvg', () => {
     const svg = licenseCardSvg(card, { licenseNo: 'K-0001', issued: '2026-12-14' });
     expect(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')).toBe(true);
     expect(svg).toContain(`width="${CARD_WIDTH}" height="${CARD_HEIGHT}"`);
-    for (const s of ['HUNTER LICENSE', 'Kai', 'Sera Vance', 'Mina Seo', 'Doha Kang', 'Goblin Echo', 'Harbor 7', '4 cleared', 'NO. K-0001', 'ISSUED 2026-12-14']) expect(svg).toContain(s);
+    for (const s of ['HUNTER LICENSE', 'Kai', 'Sera Vance', 'Narae Seol', 'Gunho Pyo', 'Goblin Echo', 'Harbor 7', '4 cleared', 'NO. K-0001', 'ISSUED 2026-12-14']) expect(svg).toContain(s);
     expect(balanced(svg)).toBe(true);
   });
   it('handles a brand-new save: no echo, placeholder portrait, empty slot', () => {
