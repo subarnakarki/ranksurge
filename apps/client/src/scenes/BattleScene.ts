@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
-import { createBattle } from '@ranksurge/battle';
+import { createBattle, teamSetup } from '@ranksurge/battle';
 import type { Action, BattleEvent, BattleLike, SkillSlot, UnitState } from '../battle/types';
 import { createBenchBattle } from '../battle/benchBattle';
-import { oldMarketSetup, unitColor } from '../battle/setup';
+import { unitColor } from '../battle/setup';
+import { loadSave, logEvent } from '../game/store';
 import { perf, type BenchResult } from '../perf';
 
 const W = 1080;
@@ -39,6 +40,9 @@ export class BattleScene extends Phaser.Scene {
   private benchBtn!: Phaser.GameObjects.Text;
   private nextForcedUlt = 0;
   private running = true;
+  private breach = 3;
+  private turns = 0;
+  private startedAt = 0;
   private cut!: {
     layer: Phaser.GameObjects.Container; dim: Phaser.GameObjects.Rectangle; band: Phaser.GameObjects.Rectangle;
     bandEdge: Phaser.GameObjects.Rectangle; portrait: Phaser.GameObjects.Image; portraitGlow: Phaser.GameObjects.Image;
@@ -48,7 +52,9 @@ export class BattleScene extends Phaser.Scene {
 
   constructor() { super('battle'); }
 
-  init(data: { auto?: boolean; speed?: number }) {
+  init(data: { auto?: boolean; speed?: number; breach?: number }) {
+    this.breach = data.breach ?? this.breach;
+    this.turns = 0;
     this.auto = data.auto ?? (perf.benching || new URLSearchParams(location.search).has('auto'));
     this.speed = data.speed ?? (perf.benching ? 2 : 1);
     this.views.clear();
@@ -75,7 +81,8 @@ export class BattleScene extends Phaser.Scene {
     }).setDepth(51);
 
     // Benchmark: fixed 4 v 4 stress battle. Play: the real rules, Old Market boss breach.
-    this.battle = perf.benching ? createBenchBattle() : createBattle(oldMarketSetup(3, Date.now() % 1_000_000));
+    this.battle = perf.benching ? createBenchBattle() : createBattle(teamSetup(loadSave(), 0, this.breach, Date.now() % 1_000_000));
+    this.startedAt = performance.now();
     const units = this.battle.getState().units;
     for (const u of units) this.colors.set(u.id, unitColor(u));
 
@@ -176,7 +183,13 @@ export class BattleScene extends Phaser.Scene {
     };
     this.autoBtn = btn(200, '', () => { this.auto = !this.auto; this.syncButtons(); if (this.auto && this.awaitingPlayer && this.currentActor) this.awaitingPlayer(this.battle.autoAction(this.currentActor)); });
     this.speedBtn = btn(500, '', () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.applySpeed(); this.syncButtons(); });
-    this.benchBtn = btn(840, '', () => { if (!perf.benching) { perf.startBench(); this.scene.restart({ auto: true, speed: 2 }); } });
+    this.benchBtn = btn(840, '', () => {
+      if (perf.benching) return;
+      // Leaving mid-breach: no rewards, no loss on the record, but logged for the playtest.
+      this.running = false;
+      logEvent('breach_quit', { district: 0, breach: this.breach, turns: this.turns });
+      this.scene.start('map');
+    });
     this.applySpeed();
     this.syncButtons();
   }
@@ -184,7 +197,7 @@ export class BattleScene extends Phaser.Scene {
   private syncButtons() {
     this.autoBtn.setText(`Auto: ${this.auto ? 'ON' : 'off'}`);
     this.speedBtn.setText(`Speed ${this.speed}×`);
-    this.benchBtn.setText(perf.benching ? 'Benchmark…' : 'Run 60s test');
+    this.benchBtn.setText(perf.benching ? 'Benchmark…' : 'Retreat');
     const waiting = !!this.awaitingPlayer;
     const actor = this.currentActor ? this.battle.getUnit(this.currentActor) : null;
     for (const b of this.skillButtons) {
@@ -234,6 +247,7 @@ export class BattleScene extends Phaser.Scene {
     let unitId: string | null;
     while (this.running && (unitId = this.battle.nextActor())) {
       this.currentActor = unitId;
+      this.turns++;
       this.updateTurnOrder();
       const actor = this.battle.getUnit(unitId);
       this.tweens.add({ targets: this.views.get(unitId)!.container, scale: 1.08, duration: 120, yoyo: true });
@@ -261,8 +275,16 @@ export class BattleScene extends Phaser.Scene {
     }
     if (!this.running) return;
     await this.wait(1200);
-    // Loop the battle (the benchmark keeps running; play starts a fresh breach).
-    if (this.running) this.scene.restart({ auto: this.auto, speed: this.speed });
+    if (!this.running) return;
+    if (perf.benching) {
+      // The benchmark loops battles until its 60 s are up.
+      this.scene.restart({ auto: this.auto, speed: this.speed });
+      return;
+    }
+    this.scene.start('result', {
+      breach: this.breach, winner: this.battle.outcome ?? 'enemy', turns: this.turns,
+      seconds: (performance.now() - this.startedAt) / 1000,
+    });
   }
 
   /** Renders one action's events. A 'skill' event and the hits after it play as one move. */
@@ -490,10 +512,10 @@ export class BattleScene extends Phaser.Scene {
       `Tap response ${r.tapMedianMs ?? '–'} ms`,
       `Cut-ins ${r.cutIns}   Frames ${r.frames}`,
       '',
-      'Screenshot this, then tap to play again',
+      'Screenshot this, then tap for the map',
     ];
     const txt = this.add.text(W / 2, H / 2, lines.join('\n'), { fontFamily: 'sans-serif', fontSize: '46px', color: '#ffffff', align: 'center', lineSpacing: 18 }).setOrigin(0.5);
     layer.add([bg, txt]);
-    bg.setInteractive().on('pointerdown', () => this.scene.restart({ auto: false, speed: 1 }));
+    bg.setInteractive().on('pointerdown', () => this.scene.start('map'));
   }
 }

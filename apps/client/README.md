@@ -8,9 +8,11 @@ One portrait battle (Kai, Sera Vance, Mina Seo, Doha Kang vs 2 goblins, a breach
 
 Art is placeholder shapes; the load is real: 8 animated units, always-on ember particles, hit sparks, chain "tether" lines, floating damage numbers, camera shake/flash, and a full-screen ultimate cut-in with a glow filter and speed-line particles.
 
-Two modes:
+The app opens on the **Old Market map**: four breaches that open in order, the last is the Goblin Warlord. Winning applies rewards, xp, loot and rank-ups through `@ranksurge/battle`'s `finishBreach`; beating the Warlord offers the echo bind. Progress is saved locally (`src/game/store.ts`), and a playtest event log (session_start, breach_start, breach_end, breach_quit, echo_bind) is kept in localStorage under `ranksurge.events`. **Reset save** on the map (tap twice) starts over.
 
-- **Play** (default): the real rules from `@ranksurge/battle`, Old Market boss breach (2 guards and the Goblin Warlord) with Kai, Sera Vance, Mina Seo and Doha Kang. Tap an enemy, then a skill. Buttons show each hunter's skill names and cooldowns. `?auto=1` starts on Auto.
+Two battle modes:
+
+- **Play** (from the map): the real rules from `@ranksurge/battle`, using the saved strike team (Kai, Sera Vance, Mina Seo, Doha Kang) at their saved levels. Tap an enemy, then a skill. Buttons show each hunter's skill names and cooldowns. `?auto=1` starts on Auto.
 - **Benchmark** (Run 60s test or `?bench=1`): `src/battle/benchBattle.ts`, a fixed 4 v 4 stress battle (8 units, as the bar asks; real breaches have at most 3 enemies) that forces an ultimate cut-in about every 6 seconds. It emits the same event shapes as the real module but is not the game's rules.
 
 `npm run build` builds `@ranksurge/battle` first (the client imports its `dist/`).
