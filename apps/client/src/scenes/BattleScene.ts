@@ -4,6 +4,7 @@ import type { Action, BattleEvent, BattleLike, SkillSlot, UnitState } from '../b
 import { createBenchBattle } from '../battle/benchBattle';
 import { unitColor } from '../battle/setup';
 import { loadSave, logEvent } from '../game/store';
+import { buzz } from '../game/haptics';
 import { systemHint, tutorial, type HintId } from '../game/tutorial';
 import { perf, type BenchResult } from '../perf';
 
@@ -370,6 +371,7 @@ export class BattleScene extends Phaser.Scene {
         }
         case 'end':
           this.banner(e.winner === 'ally' ? 'BREACH CLEARED' : 'DEFEATED');
+          if (e.winner === 'ally') buzz('win');
           break;
       }
       this.refreshBars();
@@ -397,7 +399,7 @@ export class BattleScene extends Phaser.Scene {
       this.tweens.add({ targets: t.container, x: t.home.x + (h.crit ? 24 : 12), duration: 40, yoyo: true, repeat: 2 });
       this.floatText(h.targetId, `${h.amount}${h.crit ? '!' : ''}`, h.crit ? '#ffd23f' : '#ffffff', h.crit);
     }
-    if (hits.some((h) => h.crit) || hits.length > 1) this.cameras.main.shake(160, 0.006);
+    if (hits.some((h) => h.crit) || hits.length > 1) { this.cameras.main.shake(160, 0.006); buzz('hit'); }
     this.tweens.add({ targets: src.container, x: src.home.x, y: src.home.y, duration: 200, ease: 'Quad.in' });
     await this.wait(260);
   }
@@ -508,6 +510,7 @@ export class BattleScene extends Phaser.Scene {
     const foes = this.battle.getState().units.filter((x) => x.side !== u.side);
     for (const f of foes) { const v = this.views.get(f.id)!; this.gold.explode(30, v.home.x, v.home.y); }
     this.cameras.main.shake(300, 0.012);
+    buzz('ultimate');
   }
 
   private banner(text: string) {
