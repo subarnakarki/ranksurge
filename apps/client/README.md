@@ -1,0 +1,45 @@
+# Ranksurge client: engine test
+
+One portrait battle (Kai, Sera Vance, Mina Seo, Doha Kang vs 2 goblins, a breach wolf and the Goblin Warlord) in **Phaser 4**, wrapped with **Capacitor 8**, to check the engine-test pass bar on real phones:
+
+- a steady 60 fps on a mid-range Android phone with 8 units, effects and an ultimate cut-in
+- cold start under 5 seconds, taps that respond without lag
+- builds for both platforms from CI
+
+Art is placeholder shapes; the load is real: 8 animated units, always-on ember particles, hit sparks, chain "tether" lines, floating damage numbers, camera shake/flash, and a full-screen ultimate cut-in with a glow filter and speed-line particles.
+
+The battle rules come from `src/battle/stub.ts`, a stand-in for `@ranksurge/battle` with the same shape (`createBattle`, `nextActor`, `act`, `autoAction`).
+
+## On the phone
+
+- Top-left meter: live fps, worst frame, detected display Hz, first battle frame (ms since the WebView started) and median tap response.
+- **Run 60s test**: restarts the battle on Auto at 2×, forces an ultimate cut-in about every 6 seconds, and after 60 seconds shows PASS or MISS with the numbers. Screenshot that card.
+- PASS means: average fps at or above 95% of min(60, display Hz), at most 2% slow frames (longer than 1.5 display intervals), and 1% lows above 45 fps.
+- Cold start: the meter's "first frame" covers only the web part. Also time it from tapping the app icon to seeing the battle (force-close the app first).
+
+## Run locally
+
+```sh
+npm install              # at the repo root
+npm run client:dev       # http://localhost:5173, ?bench=1 starts the test, ?secs=N shortens it
+npm run client:smoke     # headless smoke test used by CI
+```
+
+## Install on Android
+
+1. Open the latest green **client** run in GitHub Actions and download the `ranksurge-engine-test-apk` artifact (a zip with `app-debug.apk`).
+2. Copy the APK to the phone (or download it on the phone), open it, and allow installing from that source.
+3. Open **Ranksurge Test**, tap **Run 60s test**, and screenshot the result.
+
+Or with a cable: `adb install -r app-debug.apk`. Chrome on your computer can inspect the WebView at `chrome://inspect` (debugging is on in this test build).
+
+## Install on iPhone
+
+CI proves the iOS project compiles but can't sign it. To put it on your phone you need a Mac with Xcode:
+
+1. `npm install && npm run client:build && cd apps/client && npx cap sync ios && npx cap open ios`
+2. In Xcode: select the **App** target, Signing & Capabilities, choose your Apple ID team (a free personal team works for 7 days), and change the bundle id if Xcode asks.
+3. Plug in the iPhone, enable Developer Mode on it (Settings, Privacy & Security), pick it as the run target and press Run.
+4. Run the 60s test and screenshot the result.
+
+Once the Apple Developer account exists, CI can upload signed builds to TestFlight instead.

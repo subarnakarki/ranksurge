@@ -1,0 +1,434 @@
+import Phaser from 'phaser';
+import type { Action, Battle, BattleEvent, SkillId, UnitState } from '../battle/api';
+import { createBattle } from '../battle/stub';
+import { perf, type BenchResult } from '../perf';
+import { ALLIES, ENEMIES } from './roster';
+
+const W = 1080;
+const H = 1920;
+const GOLD = 0xf2b134;
+
+interface UnitView {
+  id: string;
+  container: Phaser.GameObjects.Container;
+  body: Phaser.GameObjects.Image;
+  hpFill: Phaser.GameObjects.Rectangle;
+  shieldFill: Phaser.GameObjects.Rectangle;
+  ultFill: Phaser.GameObjects.Rectangle;
+  home: { x: number; y: number };
+  ring: Phaser.GameObjects.Image;
+}
+
+export class BattleScene extends Phaser.Scene {
+  private battle!: Battle;
+  private views = new Map<string, UnitView>();
+  private colors = new Map<string, number>();
+  private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private gold!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private dmgPool: Phaser.GameObjects.Text[] = [];
+  private orderIcons: Phaser.GameObjects.Image[] = [];
+  private auto = false;
+  private speed = 1;
+  private awaitingPlayer: ((a: Action) => void) | null = null;
+  private currentActor: string | null = null;
+  private selectedTarget: string | null = null;
+  private skillButtons: { id: SkillId; bg: Phaser.GameObjects.Rectangle; label: Phaser.GameObjects.Text }[] = [];
+  private autoBtn!: Phaser.GameObjects.Text;
+  private speedBtn!: Phaser.GameObjects.Text;
+  private benchBtn!: Phaser.GameObjects.Text;
+  private nextForcedUlt = 0;
+  private running = true;
+
+  constructor() { super('battle'); }
+
+  init(data: { auto?: boolean; speed?: number }) {
+    this.auto = data.auto ?? perf.benching;
+    this.speed = data.speed ?? (perf.benching ? 2 : 1);
+    this.views.clear();
+    this.dmgPool = [];
+    this.orderIcons = [];
+    this.skillButtons = [];
+    this.awaitingPlayer = null;
+    this.running = true;
+  }
+
+  create() {
+    this.makeTextures();
+    this.drawBackground();
+
+    // Shared particle emitters (pooled by Phaser).
+    this.sparks = this.add.particles(0, 0, 'spark', {
+      speed: { min: 200, max: 700 }, lifespan: 450, scale: { start: 1.2, end: 0 },
+      blendMode: 'ADD', emitting: false, angle: { min: 0, max: 360 },
+    }).setDepth(50);
+    this.gold = this.add.particles(0, 0, 'spark', {
+      speed: { min: 80, max: 400 }, lifespan: 700, scale: { start: 1.6, end: 0 }, tint: GOLD,
+      blendMode: 'ADD', emitting: false, angle: { min: 0, max: 360 },
+    }).setDepth(51);
+
+    const setup = { seed: 1234, allies: ALLIES, enemies: ENEMIES };
+    this.battle = createBattle(setup);
+    [...ALLIES, ...ENEMIES].forEach((u) => this.colors.set(u.id, u.color));
+
+    const enemyPos = [{ x: 220, y: 760 }, { x: 860, y: 760 }, { x: 540, y: 880 }, { x: 540, y: 560 }];
+    const allyPos = [{ x: 540, y: 1390 }, { x: 200, y: 1270 }, { x: 880, y: 1270 }, { x: 540, y: 1170 }];
+    ALLIES.forEach((u, i) => this.makeUnit(this.battle.getState().units.find((s) => s.id === u.id)!, allyPos[i]));
+    ENEMIES.forEach((u, i) => this.makeUnit(this.battle.getState().units.find((s) => s.id === u.id)!, enemyPos[i], u.role === 'boss' ? 1.6 : 1));
+
+    this.makeHud();
+    this.refreshBars();
+    this.loop();
+  }
+
+  update() {
+    if (perf.benching && perf.benchElapsed >= perf.benchSeconds) this.finishBench();
+  }
+
+  // ---------- art (procedural placeholders) ----------
+
+  private makeTextures() {
+    if (this.textures.exists('spark')) return;
+    const g = this.make.graphics({}, false);
+    g.fillStyle(0xffffff, 1).fillCircle(8, 8, 8).generateTexture('spark', 16, 16).clear();
+    // Soft disc used for units, rings and glows.
+    for (let r = 64; r > 0; r -= 4) g.fillStyle(0xffffff, (1 - r / 64) * 0.25).fillCircle(64, 64, r);
+    g.generateTexture('glow', 128, 128).clear();
+    g.fillStyle(0xffffff, 1).fillCircle(70, 70, 60).fillStyle(0x000000, 0.25).fillCircle(70, 90, 42)
+      .lineStyle(6, 0xffffff, 1).strokeCircle(70, 70, 64).generateTexture('unit', 140, 140).clear();
+    g.lineStyle(6, 0xffffff, 1).strokeEllipse(90, 30, 170, 50).generateTexture('ring', 180, 60).clear();
+    g.fillStyle(0xffffff, 1).fillRect(0, 0, 4, 120).generateTexture('streak', 4, 120).clear();
+    g.fillStyle(0xffffff, 1).fillCircle(40, 40, 36).generateTexture('icon', 80, 80).destroy();
+  }
+
+  private drawBackground() {
+    const g = this.add.graphics();
+    g.fillGradientStyle(0x1b1030, 0x1b1030, 0x0b0b12, 0x0b0b12, 1).fillRect(0, 0, W, H);
+    // Old Market placeholder: stall silhouettes and a breach rift.
+    g.fillStyle(0x24183a, 1);
+    for (let i = 0; i < 7; i++) g.fillRect(i * 160 - 20, 380 + (i % 2) * 40, 140, 260);
+    g.fillStyle(0x3a1f4f, 1).fillTriangle(540, 220, 470, 460, 610, 460);
+    this.add.image(540, 340, 'glow').setScale(4, 3).setTint(0x9b5cff).setBlendMode('ADD').setAlpha(0.8);
+    g.fillStyle(0x15121c, 1).fillRect(0, 1000, W, 700);
+    // Ambient embers: always-on particles, part of the load being tested.
+    this.add.particles(0, 0, 'spark', {
+      x: { min: 0, max: W }, y: H, speedY: { min: -60, max: -160 }, speedX: { min: -20, max: 20 },
+      lifespan: 9000, scale: { start: 0.5, end: 0 }, alpha: { start: 0.7, end: 0 },
+      tint: [0x9b5cff, GOLD, 0xff7a3a], blendMode: 'ADD', frequency: 60,
+    });
+  }
+
+  private makeUnit(u: UnitState, pos: { x: number; y: number }, scale = 1) {
+    const c = this.add.container(pos.x, pos.y).setDepth(pos.y);
+    const ring = this.add.image(0, 60 * scale, 'ring').setScale(scale).setTint(u.side === 'ally' ? GOLD : 0xff4040).setAlpha(0);
+    const aura = this.add.image(0, 0, 'glow').setScale(1.8 * scale).setTint(this.colors.get(u.id)!).setBlendMode('ADD');
+    const body = this.add.image(0, 0, 'unit').setScale(scale).setTint(this.colors.get(u.id)!);
+    const name = this.add.text(0, -100 * scale, u.name, { fontFamily: 'sans-serif', fontSize: '28px', color: '#ffffff', fontStyle: 'bold' }).setOrigin(0.5);
+    const bw = 160 * Math.min(scale, 1.3);
+    const hpBg = this.add.rectangle(0, 90 * scale, bw, 14, 0x000000, 0.7);
+    const hpFill = this.add.rectangle(-bw / 2, 90 * scale, bw, 14, u.side === 'ally' ? 0x4cd964 : 0xff3b30).setOrigin(0, 0.5);
+    const shieldFill = this.add.rectangle(-bw / 2, 82 * scale, bw, 5, 0xbfe3ff).setOrigin(0, 0.5);
+    const ultFill = this.add.rectangle(-bw / 2, 102 * scale, bw, 6, GOLD).setOrigin(0, 0.5);
+    c.add([ring, aura, body, name, hpBg, hpFill, shieldFill, ultFill]);
+    c.setSize(160 * scale, 200 * scale).setInteractive();
+    c.on('pointerdown', (p: Phaser.Input.Pointer) => this.onUnitTap(u.id, p));
+    // Idle breathing so every unit animates every frame.
+    this.tweens.add({ targets: body, scaleY: scale * 1.05, duration: 900 + Math.random() * 300, yoyo: true, repeat: -1, ease: 'Sine.inOut' });
+    this.tweens.add({ targets: aura, alpha: 0.4, duration: 1200, yoyo: true, repeat: -1 });
+    this.views.set(u.id, { id: u.id, container: c, body, hpFill, shieldFill, ultFill, home: pos, ring });
+  }
+
+  private makeHud() {
+    // Turn-order bar.
+    this.add.rectangle(W / 2, 130, W - 40, 110, 0x000000, 0.45).setStrokeStyle(2, GOLD, 0.6);
+    for (let i = 0; i < 8; i++) this.orderIcons.push(this.add.image(110 + i * 123, 130, 'icon').setScale(0.9));
+
+    const labels: Record<SkillId, string> = { basic: 'Strike', skill: 'Skill', ultimate: 'Ultimate' };
+    (['basic', 'skill', 'ultimate'] as SkillId[]).forEach((id, i) => {
+      const x = 220 + i * 320;
+      const bg = this.add.rectangle(x, 1640, 280, 150, 0x221a10, 0.9).setStrokeStyle(4, GOLD).setInteractive();
+      const label = this.add.text(x, 1640, labels[id], { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffe7b0', fontStyle: 'bold' }).setOrigin(0.5);
+      bg.on('pointerdown', (p: Phaser.Input.Pointer) => this.onSkillTap(id, p));
+      this.skillButtons.push({ id, bg, label });
+    });
+
+    const btn = (x: number, text: string, fn: (p: Phaser.Input.Pointer) => void) => {
+      const t = this.add.text(x, 1820, text, { fontFamily: 'sans-serif', fontSize: '36px', color: '#ffffff', backgroundColor: '#00000099', padding: { x: 24, y: 16 } })
+        .setOrigin(0.5).setInteractive();
+      t.on('pointerdown', (p: Phaser.Input.Pointer) => { t.setScale(0.92); this.time.delayedCall(80, () => t.setScale(1)); perf.tap(p.event.timeStamp); fn(p); });
+      return t;
+    };
+    this.autoBtn = btn(200, '', () => { this.auto = !this.auto; this.syncButtons(); if (this.auto && this.awaitingPlayer && this.currentActor) this.awaitingPlayer(this.battle.autoAction(this.currentActor)); });
+    this.speedBtn = btn(500, '', () => { this.speed = this.speed === 3 ? 1 : this.speed + 1; this.applySpeed(); this.syncButtons(); });
+    this.benchBtn = btn(840, '', () => { if (!perf.benching) { perf.startBench(); this.scene.restart({ auto: true, speed: 2 }); } });
+    this.applySpeed();
+    this.syncButtons();
+  }
+
+  private syncButtons() {
+    this.autoBtn.setText(`Auto: ${this.auto ? 'ON' : 'off'}`);
+    this.speedBtn.setText(`Speed ${this.speed}×`);
+    this.benchBtn.setText(perf.benching ? 'Benchmark…' : 'Run 60s test');
+    const waiting = !!this.awaitingPlayer;
+    const actor = this.currentActor ? this.battle.getState().units.find((u) => u.id === this.currentActor) : null;
+    for (const b of this.skillButtons) {
+      const enabled = waiting && (b.id !== 'ultimate' || (actor?.ultCharge ?? 0) >= 1);
+      b.bg.setAlpha(enabled ? 1 : 0.35);
+      b.label.setAlpha(enabled ? 1 : 0.35);
+    }
+  }
+
+  private applySpeed() {
+    this.tweens.timeScale = this.speed;
+    this.time.timeScale = this.speed;
+  }
+
+  // ---------- input ----------
+
+  private onUnitTap(id: string, p: Phaser.Input.Pointer) {
+    const u = this.battle.getState().units.find((x) => x.id === id)!;
+    if (u.side !== 'enemy' || !u.alive) return;
+    this.selectedTarget = id;
+    for (const v of this.views.values()) if (this.battle.getState().units.find((x) => x.id === v.id)!.side === 'enemy') v.ring.setAlpha(v.id === id ? 1 : 0);
+    perf.tap(p.event.timeStamp);
+  }
+
+  private onSkillTap(id: SkillId, p: Phaser.Input.Pointer) {
+    const b = this.skillButtons.find((x) => x.id === id)!;
+    b.bg.setScale(0.94);
+    this.time.delayedCall(90, () => b.bg.setScale(1));
+    perf.tap(p.event.timeStamp);
+    if (!this.awaitingPlayer || !this.currentActor) return;
+    const actor = this.battle.getState().units.find((u) => u.id === this.currentActor)!;
+    if (id === 'ultimate' && actor.ultCharge < 1) return;
+    this.awaitingPlayer({ actorId: this.currentActor, skillId: id, targetId: this.selectedTarget ?? undefined });
+  }
+
+  // ---------- battle loop ----------
+
+  private wait(ms: number) { return new Promise<void>((r) => this.time.delayedCall(ms, r)); }
+
+  private async loop() {
+    while (this.running && !this.battle.getState().over) {
+      const { unitId, events } = this.battle.nextActor();
+      this.currentActor = unitId;
+      this.updateTurnOrder(unitId);
+      await this.play(events);
+      const actor = this.battle.getState().units.find((u) => u.id === unitId)!;
+
+      if (perf.benching && performance.now() > this.nextForcedUlt) {
+        // Benchmark: force an ultimate cut-in roughly every 6 s of wall time.
+        actor.ultCharge = 1;
+        this.nextForcedUlt = performance.now() + 6000;
+      }
+
+      let action: Action;
+      if (actor.side === 'enemy' || this.auto) {
+        action = this.battle.autoAction(unitId);
+        await this.wait(150);
+      } else {
+        this.views.get(unitId)!.ring.setAlpha(1);
+        action = await new Promise<Action>((resolve) => { this.awaitingPlayer = resolve; this.syncButtons(); });
+        this.awaitingPlayer = null;
+        this.views.get(unitId)!.ring.setAlpha(0);
+      }
+      this.syncButtons();
+      if (!this.running) return;
+      await this.play(this.battle.act(action));
+      this.refreshBars();
+    }
+    if (!this.running) return;
+    await this.wait(1200);
+    // Loop the battle so the benchmark keeps running.
+    if (this.running) this.scene.restart({ auto: this.auto, speed: this.speed });
+  }
+
+  private async play(events: BattleEvent[]) {
+    // Group simultaneous hits (ultimates hit everyone at once).
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i];
+      if (!this.running) return;
+      switch (e.type) {
+        case 'turn': {
+          const v = this.views.get(e.unitId)!;
+          this.tweens.add({ targets: v.container, scale: 1.08, duration: 120, yoyo: true });
+          break;
+        }
+        case 'ultimate':
+          await this.cutIn(e.unitId, e.skillName);
+          break;
+        case 'damage': {
+          const batch = [e];
+          while (events[i + 1]?.type === 'damage' && (events[i + 1] as typeof e).skillId === 'ultimate' && e.skillId === 'ultimate') batch.push(events[++i] as typeof e);
+          await this.attack(e.sourceId, batch);
+          break;
+        }
+        case 'heal':
+          this.floatText(e.targetId, `+${e.amount}`, '#7dffb0', false);
+          this.sparks.setParticleTint(0x7dffb0);
+          this.sparks.explode(18, this.views.get(e.targetId)!.home.x, this.views.get(e.targetId)!.home.y);
+          await this.wait(120);
+          break;
+        case 'shield':
+          this.floatText(e.targetId, `+${e.amount} shield`, '#bfe3ff', false);
+          await this.wait(80);
+          break;
+        case 'turnMeterPush':
+          this.floatText(e.targetId, 'Turn −30%', '#c9a8ff', false);
+          break;
+        case 'death': {
+          const v = this.views.get(e.unitId)!;
+          this.sparks.setParticleTint(this.colors.get(e.unitId)!);
+          this.sparks.explode(60, v.home.x, v.home.y);
+          this.tweens.add({ targets: v.container, alpha: 0, scale: 0.6, duration: 400 });
+          break;
+        }
+        case 'end':
+          this.banner(e.winner === 'ally' ? 'BREACH CLEARED' : 'DEFEATED');
+          break;
+      }
+      this.refreshBars();
+    }
+  }
+
+  private async attack(sourceId: string, hits: Extract<BattleEvent, { type: 'damage' }>[]) {
+    const src = this.views.get(sourceId)!;
+    const first = this.views.get(hits[0].targetId)!;
+    const color = this.colors.get(sourceId)!;
+    const isKai = sourceId === 'kai';
+    // Lunge toward the (first) target.
+    const dx = (first.home.x - src.home.x) * 0.35;
+    const dy = (first.home.y - src.home.y) * 0.35;
+    await new Promise<void>((r) => this.tweens.add({ targets: src.container, x: src.home.x + dx, y: src.home.y + dy, duration: 140, ease: 'Quad.out', onComplete: () => r() }));
+
+    for (const h of hits) {
+      const t = this.views.get(h.targetId)!;
+      if (h.skillId !== 'basic' || isKai) this.tether(src.home, t.home, isKai ? GOLD : color);
+      this.sparks.setParticleTint(isKai ? GOLD : color);
+      this.sparks.explode(h.crit ? 40 : 22, t.home.x, t.home.y);
+      if (isKai) this.gold.explode(20, t.home.x, t.home.y);
+      this.tweens.add({ targets: t.container, x: t.home.x + (h.crit ? 24 : 12), duration: 40, yoyo: true, repeat: 2 });
+      this.floatText(h.targetId, `${h.amount}${h.crit ? '!' : ''}`, h.crit ? '#ffd23f' : '#ffffff', h.crit);
+    }
+    if (hits.some((h) => h.crit) || hits.length > 1) this.cameras.main.shake(160, 0.006);
+    this.tweens.add({ targets: src.container, x: src.home.x, y: src.home.y, duration: 200, ease: 'Quad.in' });
+    await this.wait(260);
+  }
+
+  /** Kai's chain-blade "tether": a bright line that snaps from source to target and fades. */
+  private tether(a: { x: number; y: number }, b: { x: number; y: number }, color: number) {
+    const g = this.add.graphics().setDepth(60).setBlendMode('ADD');
+    const draw = (p: number) => {
+      g.clear();
+      g.lineStyle(10, color, 0.9 * (1 - p)).lineBetween(a.x, a.y, a.x + (b.x - a.x) * Math.min(1, p * 3), a.y + (b.y - a.y) * Math.min(1, p * 3));
+      g.lineStyle(3, 0xffffff, 1 - p).lineBetween(a.x, a.y, a.x + (b.x - a.x) * Math.min(1, p * 3), a.y + (b.y - a.y) * Math.min(1, p * 3));
+    };
+    this.tweens.addCounter({ from: 0, to: 1, duration: 380, onUpdate: (tw) => draw(tw.getValue() ?? 0), onComplete: () => g.destroy() });
+  }
+
+  private floatText(targetId: string, text: string, color: string, big: boolean) {
+    const v = this.views.get(targetId)!;
+    const t = this.dmgPool.pop() ?? this.add.text(0, 0, '', { fontFamily: 'sans-serif', fontStyle: 'bold', stroke: '#000000', strokeThickness: 8 }).setOrigin(0.5).setDepth(100);
+    t.setText(text).setColor(color).setFontSize(big ? 72 : 48).setPosition(v.home.x + (Math.random() - 0.5) * 60, v.home.y - 40).setAlpha(1).setScale(big ? 1.4 : 1).setVisible(true);
+    this.tweens.add({ targets: t, y: t.y - 140, alpha: 0, scale: 1, duration: 800, ease: 'Cubic.out', onComplete: () => { t.setVisible(false); this.dmgPool.push(t); } });
+  }
+
+  /** Full-screen ultimate cut-in: dim, angled band, portrait slide, name with glow, speed lines, flash. */
+  private async cutIn(unitId: string, skillName: string) {
+    perf.cutIns++;
+    const u = this.battle.getState().units.find((x) => x.id === unitId)!;
+    const color = this.colors.get(unitId)!;
+    const layer = this.add.container(0, 0).setDepth(1000);
+    const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0).setOrigin(0.5);
+    const band = this.add.rectangle(-W, H / 2, W * 1.6, 420, color, 0.95).setAngle(-12);
+    const bandEdge = this.add.rectangle(-W, H / 2 + 220, W * 1.6, 12, 0xffffff, 1).setAngle(-12);
+    const portrait = this.add.image(W + 300, H / 2 - 40, 'unit').setScale(3.2).setTint(color);
+    const portraitGlow = this.add.image(W + 300, H / 2 - 40, 'glow').setScale(7).setTint(u.side === 'ally' ? GOLD : 0xff3020).setBlendMode('ADD');
+    const name = this.add.text(-600, H / 2 + 40, skillName.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '96px', fontStyle: 'bold italic', color: '#ffffff', stroke: '#000000', strokeThickness: 10 }).setOrigin(0.5).setAngle(-12);
+    const who = this.add.text(-600, H / 2 - 80, u.name, { fontFamily: 'sans-serif', fontSize: '52px', fontStyle: 'bold', color: '#ffe7b0' }).setOrigin(0.5).setAngle(-12);
+    // Glow filter on the skill name: a GPU post-process, deliberately part of the load.
+    name.enableFilters();
+    name.filters?.internal.addGlow(u.side === 'ally' ? GOLD : 0xff3020, 6, 0, 1, false, 10, 12);
+    const lines = this.add.particles(0, 0, 'streak', {
+      x: { min: 0, max: W }, y: { min: H / 2 - 300, max: H / 2 + 300 }, speedX: { min: -3000, max: -1800 },
+      lifespan: 400, alpha: { start: 0.8, end: 0 }, scaleY: { min: 0.5, max: 1.5 }, angle: 0, rotate: 90,
+      frequency: 8, quantity: 3, blendMode: 'ADD',
+    });
+    layer.add([dim, band, bandEdge, portraitGlow, portrait, lines, who, name]);
+
+    const tw = (cfg: Phaser.Types.Tweens.TweenBuilderConfig) => new Promise<void>((r) => this.tweens.add({ ...cfg, onComplete: () => r() }));
+    this.tweens.add({ targets: dim, fillAlpha: 0.65, duration: 150 });
+    await Promise.all([
+      tw({ targets: [band, bandEdge], x: W / 2, duration: 220, ease: 'Cubic.out' }),
+      tw({ targets: [portrait, portraitGlow], x: W * 0.68, duration: 260, ease: 'Cubic.out' }),
+      tw({ targets: [name, who], x: W * 0.4, duration: 280, ease: 'Back.out', delay: 60 }),
+    ]);
+    await tw({ targets: [portrait, portraitGlow], x: W * 0.62, duration: 600 });
+    this.cameras.main.flash(180, 255, 240, 200);
+    await Promise.all([
+      tw({ targets: [band, bandEdge, name, who], x: '-=1600', duration: 200, ease: 'Cubic.in' }),
+      tw({ targets: [portrait, portraitGlow], x: '+=900', alpha: 0, duration: 200, ease: 'Cubic.in' }),
+      tw({ targets: dim, fillAlpha: 0, duration: 220 }),
+    ]);
+    lines.stop();
+    layer.destroy();
+    // Impact burst on the opposing side.
+    const foes = this.battle.getState().units.filter((x) => x.side !== u.side);
+    for (const f of foes) { const v = this.views.get(f.id)!; this.gold.explode(30, v.home.x, v.home.y); }
+    this.cameras.main.shake(300, 0.012);
+  }
+
+  private banner(text: string) {
+    const t = this.add.text(W / 2, H / 2, text, { fontFamily: 'sans-serif', fontSize: '110px', fontStyle: 'bold', color: '#ffe7b0', stroke: '#000', strokeThickness: 12 }).setOrigin(0.5).setDepth(900).setScale(0.3);
+    this.tweens.add({ targets: t, scale: 1, duration: 300, ease: 'Back.out' });
+  }
+
+  private refreshBars() {
+    for (const u of this.battle.getState().units) {
+      const v = this.views.get(u.id);
+      if (!v) continue;
+      v.hpFill.scaleX = Math.max(0, u.hp / u.maxHp);
+      v.shieldFill.scaleX = Math.min(1, u.shield / u.maxHp);
+      v.ultFill.scaleX = u.ultCharge;
+    }
+  }
+
+  private updateTurnOrder(current: string) {
+    const alive = this.battle.getState().units.filter((u) => u.alive);
+    const order = alive
+      .map((u) => ({ u, t: u.id === current ? -1 : (1 - u.turnMeter) / u.speed }))
+      .sort((a, b) => a.t - b.t);
+    this.orderIcons.forEach((icon, i) => {
+      const o = order[i];
+      icon.setVisible(!!o);
+      if (o) icon.setTint(this.colors.get(o.u.id)!).setScale(i === 0 ? 1.1 : 0.85).setAlpha(o.u.side === 'ally' ? 1 : 0.85);
+    });
+  }
+
+  // ---------- benchmark ----------
+
+  private finishBench() {
+    this.running = false;
+    const r = perf.endBench();
+    this.showResult(r);
+  }
+
+  private showResult(r: BenchResult) {
+    const layer = this.add.container(0, 0).setDepth(2000);
+    const bg = this.add.rectangle(W / 2, H / 2, W - 80, 1100, 0x0b0b12, 0.95).setStrokeStyle(4, r.pass ? 0x4cd964 : 0xff3b30);
+    const lines = [
+      r.pass ? 'PASS' : 'MISS',
+      `Avg ${r.avgFps} fps  (display ${r.refreshHz} Hz)`,
+      `1% low ${r.low1Fps} fps`,
+      `Slow frames ${r.slowPct}%   >50ms: ${r.hitches}`,
+      `Worst frame ${r.worstMs} ms`,
+      `First battle frame ${r.firstFrameMs} ms`,
+      `Tap response ${r.tapMedianMs ?? '–'} ms`,
+      `Cut-ins ${r.cutIns}   Frames ${r.frames}`,
+      '',
+      'Screenshot this, then tap to play again',
+    ];
+    const txt = this.add.text(W / 2, H / 2, lines.join('\n'), { fontFamily: 'sans-serif', fontSize: '46px', color: '#ffffff', align: 'center', lineSpacing: 18 }).setOrigin(0.5);
+    layer.add([bg, txt]);
+    bg.setInteractive().on('pointerdown', () => this.scene.restart({ auto: false, speed: 1 }));
+  }
+}
