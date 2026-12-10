@@ -16,11 +16,19 @@ export class MapScene extends Phaser.Scene {
 
   constructor() { super('map'); }
 
+  preload() {
+    if (!this.textures.exists('old-market-map')) this.load.image('old-market-map', 'art/old-market-map.webp');
+  }
+
   create() {
     const save = loadSave();
     const d = DISTRICTS[0]!;
+    // Illustrated Old Market map (Gemini placeholder art), dimmed under the UI.
+    if (this.textures.exists('old-market-map')) this.add.image(W / 2, H / 2, 'old-market-map').setDisplaySize(W, H);
     const g = this.add.graphics();
-    g.fillGradientStyle(0x1b1030, 0x1b1030, 0x0b0b12, 0x0b0b12, 1).fillRect(0, 0, W, H);
+    g.fillStyle(0x0b0b12, 0.5).fillRect(0, 0, W, H);
+    g.fillGradientStyle(0x0b0b12, 0x0b0b12, 0x0b0b12, 0x0b0b12, 0.9, 0.9, 0, 0).fillRect(0, 0, W, 620);
+    g.fillGradientStyle(0x0b0b12, 0x0b0b12, 0x0b0b12, 0x0b0b12, 0, 0, 0.9, 0.9).fillRect(0, 1500, W, 420);
 
     // Header: district, Kai's rank and level, team power, currencies.
     this.add.text(W / 2, 150, d.name.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '84px', fontStyle: 'bold', color: '#ffe7b0' }).setOrigin(0.5);
@@ -34,7 +42,7 @@ export class MapScene extends Phaser.Scene {
 
     // Breach nodes along a winding path, bottom to top.
     const nodes = [{ x: 300, y: 1360 }, { x: 760, y: 1130 }, { x: 320, y: 900 }, { x: 640, y: 680 }];
-    g.lineStyle(10, 0x3a2a55, 1);
+    g.lineStyle(8, GOLD, 0.45);
     for (let i = 1; i < nodes.length; i++) g.lineBetween(nodes[i - 1]!.x, nodes[i - 1]!.y, nodes[i]!.x, nodes[i]!.y);
 
     for (let b = 0; b < BREACHES_PER_DISTRICT; b++) {
