@@ -59,3 +59,17 @@ export function scoreBench(deltasMs: number[], refreshHz: number): Score {
     pass,
   };
 }
+
+/**
+ * Phones with adaptive refresh (60/120 Hz) switch rates during a run, so one "display Hz"
+ * number is misleading. Reports the share of frames drawn faster than 80 Hz.
+ */
+export function refreshMix(deltasMs: number[]): { highPct: number; label: string } {
+  const frames = deltasMs.filter((d) => d <= PAUSE_MS);
+  if (!frames.length) return { highPct: 0, label: '?' };
+  const fast = frames.filter((d) => d < 12.5);
+  const highPct = Math.round((fast.length / frames.length) * 100);
+  if (highPct >= 90) return { highPct, label: '90-120 Hz' };
+  if (highPct <= 5) return { highPct, label: '60 Hz' };
+  return { highPct, label: `adaptive, ${highPct}% of frames at 90-120 Hz` };
+}

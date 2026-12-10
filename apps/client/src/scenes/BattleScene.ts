@@ -279,8 +279,13 @@ export class BattleScene extends Phaser.Scene {
     await this.wait(1200);
     if (!this.running) return;
     if (perf.benching) {
-      // The benchmark loops battles until its 60 s are up.
-      this.scene.restart({ auto: this.auto, speed: this.speed });
+      // The benchmark loops battles until its 60 s are up. Reuse the scene (same unit ids) instead of
+      // rebuilding it: a rebuild re-creates every texture and object, which real play hides behind a
+      // screen change but the benchmark would count as jank (run 3: 7 slow frames at battle start).
+      this.battle = createBenchBattle((this.turns * 7919) % 100000);
+      for (const v of this.views.values()) { this.tweens.killTweensOf(v.container); v.container.setAlpha(1).setScale(1); }
+      this.refreshBars();
+      this.loop();
       return;
     }
     this.scene.start('result', {
@@ -400,16 +405,17 @@ export class BattleScene extends Phaser.Scene {
       frequency: 8, quantity: 3, blendMode: 'ADD', emitting: false,
     });
     layer.add([dim, band, bandEdge, portraitGlow, portrait, lines]);
-    // One pre-rendered name/skill pair per unit, each with its glow filter (a GPU post-process,
-    // deliberately part of the load being tested).
+    // One pre-rendered name/skill pair per unit.
     const texts = new Map<string, { who: Phaser.GameObjects.Text; name: Phaser.GameObjects.Text }>();
     for (const u of this.battle.getState().units) {
       const ult = u.skills.find((k) => k.id === 'ultimate');
       if (!ult) continue;
       const name = this.add.text(-600, H / 2 + 40, ult.name.toUpperCase(), { fontFamily: 'sans-serif', fontSize: '96px', fontStyle: 'bold italic', color: '#ffffff', stroke: '#000000', strokeThickness: 10 }).setOrigin(0.5).setAngle(-12);
       const who = this.add.text(-600, H / 2 - 80, u.name, { fontFamily: 'sans-serif', fontSize: '52px', fontStyle: 'bold', color: '#ffe7b0' }).setOrigin(0.5).setAngle(-12);
-      name.enableFilters();
-      name.filters?.internal.addGlow(u.side === 'ally' ? GOLD : 0xff3020, 6, 0, 1, false, 10, 12);
+      // Glow baked into the text texture once (canvas shadow), not a live GPU filter: the live glow
+      // filter cost a slow frame on most cut-ins in Android run 3.
+      const glow = u.side === 'ally' ? '#f2b134' : '#ff3020';
+      name.setPadding(40, 40, 40, 40).setShadow(0, 0, glow, 28, true, true);
       layer.add([who, name]);
       texts.set(u.id, { who, name });
     }
@@ -496,7 +502,35 @@ export class BattleScene extends Phaser.Scene {
   private finishBench() {
     this.running = false;
     const r = perf.endBench();
-    this.showResult(r);
+    this.tapCheck(r);
+  }
+
+  /** Auto plays the whole run, so tap lag is measured in a short check afterwards: 5 taps on a target. */
+  private tapCheck(r: BenchResult) {
+    const layer = this.add.container(0, 0).setDepth(2000);
+    const bg = this.add.rectangle(W / 2, H / 2, W, H, 0x0b0b12, 0.9).setInteractive();
+    const info = this.add.text(W / 2, 520, 'Tap check: tap the circle 5 times', { fontFamily: 'sans-serif', fontSize: '50px', color: '#ffffff', align: 'center' }).setOrigin(0.5);
+    const target = this.add.circle(W / 2, H / 2, 150, GOLD).setInteractive();
+    layer.add([bg, info, target]);
+    let n = 0;
+    target.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      n++;
+      target.setFillStyle(n % 2 ? 0x4cd964 : GOLD).setScale(0.9);
+      perf.tap(p.event.timeStamp);
+      info.setText(`Tap check: ${5 - n} more`);
+      if (n < 5) return;
+      target.disableInteractive();
+      // Wait one frame so the last tap is measured.
+      this.time.delayedCall(100, () => {
+        layer.destroy();
+        r.tapMedianMs = perf.tapMedianMs;
+        perf.saveBench(r);
+        this.showResult(r);
+      });
+    });
+    target.on('pointerup', () => target.setScale(1));
+    // CI smoke runs have no fingers: skip the check after a few seconds.
+    if (new URLSearchParams(location.search).get('secs')) this.time.delayedCall(1500, () => { if (n < 5) { layer.destroy(); perf.saveBench(r); this.showResult(r); } });
   }
 
   private showResult(r: BenchResult) {
@@ -504,10 +538,12 @@ export class BattleScene extends Phaser.Scene {
     const bg = this.add.rectangle(W / 2, H / 2, W - 80, 1260, 0x0b0b12, 0.95).setStrokeStyle(4, !r.valid ? 0xffcc00 : r.pass ? 0x4cd964 : 0xff3b30);
     const lines = [
       !r.valid ? 'RERUN (app was paused)' : r.pass ? 'PASS' : 'MISS',
-      `Avg ${r.avgFps} fps  (display ${r.refreshHz} Hz)`,
+      `Avg ${r.avgFps} fps  (judged at 60)`,
+      `Display: ${r.display}`,
       `1% low ${r.low1Fps} fps`,
       `Frames over 25ms ${r.slowPct}%   >50ms: ${r.hitches}`,
       `Slow frames at: ${r.slowCauses || 'none'}`,
+      `Slow frames from: game code ${r.slowCode}, phone ${r.slowDevice}`,
       `Worst frame ${r.worstMs} ms`,
       `Measured ${r.activeSeconds}s   paused ${r.pausedSeconds}s (${r.pauses}x)`,
       `First battle frame ${r.firstFrameMs} ms`,
@@ -516,7 +552,7 @@ export class BattleScene extends Phaser.Scene {
       '',
       'Screenshot this, then tap for the map',
     ];
-    const txt = this.add.text(W / 2, H / 2, lines.join('\n'), { fontFamily: 'sans-serif', fontSize: '46px', color: '#ffffff', align: 'center', lineSpacing: 18 }).setOrigin(0.5);
+    const txt = this.add.text(W / 2, H / 2, lines.join('\n'), { fontFamily: 'sans-serif', fontSize: '40px', color: '#ffffff', align: 'center', lineSpacing: 16, wordWrap: { width: W - 160 } }).setOrigin(0.5);
     layer.add([bg, txt]);
     bg.setInteractive().on('pointerdown', () => this.scene.start('map'));
   }

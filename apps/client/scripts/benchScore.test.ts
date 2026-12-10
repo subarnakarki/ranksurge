@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreBench } from '../src/benchScore.ts';
+import { refreshMix, scoreBench } from '../src/benchScore.ts';
 
 const frames = (n: number, ms: number) => Array.from({ length: n }, () => ms);
 
@@ -46,4 +46,14 @@ test('3% of frames at 33 ms misses on slow-frame share', () => {
   const s = scoreBench(d, 60);
   assert.equal(s.slowPct > 2, true);
   assert.equal(s.pass, false);
+});
+
+test('refreshMix: adaptive 60/120 Hz phone (Android run 3 reported "60 Hz" with avg 71.8 fps)', () => {
+  // 60 s at a 60/120 mix that averages ~72 fps: 860 frames at 120 Hz, 3450 at 60 Hz.
+  const d = [...Array(860).fill(8.33), ...Array(3450).fill(16.67)];
+  const m = refreshMix(d);
+  assert.equal(m.highPct, 20);
+  assert.match(m.label, /adaptive/);
+  assert.equal(refreshMix(Array(600).fill(16.67)).label, '60 Hz');
+  assert.equal(refreshMix(Array(600).fill(8.33)).label, '90-120 Hz');
 });

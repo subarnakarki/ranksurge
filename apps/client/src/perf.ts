@@ -4,7 +4,7 @@
 //  - tap-to-visible-response latency
 // Results are shown on screen so you can read them off the phone (or screenshot them).
 
-import { scoreBench, PAUSE_MS } from './benchScore';
+import { PAUSE_MS, refreshMix, scoreBench } from './benchScore';
 
 export interface BenchResult {
   seconds: number;
@@ -21,6 +21,9 @@ export interface BenchResult {
   worstMs: number;
   firstFrameMs: number;
   tapMedianMs: number | null;
+  display: string; // refresh mix over the run, e.g. "adaptive, 30% of frames at 90-120 Hz"
+  slowCode: number; // slow frames where the game's own JS step ran long (our code or GC)
+  slowDevice: number; // slow frames with a short JS step (GPU, compositor, OS, thermal)
   cutIns: number;
   slowCauses: string;
   pass: boolean;
@@ -41,6 +44,12 @@ class Perf {
   private causes = new Map<string, number>();
 
   /** Labels what is happening for the next few ms, so slow frames can be attributed to a cause. */
+  private stepMax = 0;
+  private slowCode = 0;
+  private slowDevice = 0;
+  /** Phaser step + render time in ms, reported from game events (see main.ts). */
+  recordStep(ms: number) { if (ms > this.stepMax) this.stepMax = ms; }
+
   tag(label: string, ms: number) { this.tagLabel = label; this.tagUntil = performance.now() + ms; }
   benchSeconds = 60;
   hud!: HTMLDivElement;
@@ -64,10 +73,14 @@ class Perf {
         if (d > 25) {
           const k = performance.now() < this.tagUntil ? this.tagLabel : 'other';
           this.causes.set(k, (this.causes.get(k) ?? 0) + 1);
+          // Our rAF callback is registered before Phaser's, so the steps since the previous
+          // frame() are the ones that could have delayed this frame.
+          if (this.stepMax > 12) this.slowCode++; else this.slowDevice++;
         }
       }
     }
     this.lastFrameTs = ts;
+    this.stepMax = 0;
     if (this.pendingTap !== null) { this.taps.push(performance.now() - this.pendingTap); if (this.taps.length > 50) this.taps.shift(); this.pendingTap = null; }
     if (ts - this.lastHud > 500) { this.lastHud = ts; this.drawHud(); }
   }
@@ -98,7 +111,7 @@ class Perf {
   get benchElapsed() { return this.benching ? this.benchActiveMs / 1000 : 0; }
   private benchActiveMs = 0;
 
-  startBench() { this.benchDeltas = []; this.benchStart = performance.now(); this.benchActiveMs = 0; this.cutIns = 0; this.causes.clear(); }
+  startBench() { this.benchDeltas = []; this.benchStart = performance.now(); this.benchActiveMs = 0; this.cutIns = 0; this.causes.clear(); this.slowCode = 0; this.slowDevice = 0; this.taps = []; }
 
   endBench(): BenchResult {
     const d = this.benchDeltas ?? [];
@@ -112,13 +125,20 @@ class Perf {
       refreshHz,
       firstFrameMs: this.firstFrameMs,
       tapMedianMs: this.tapMedianMs,
+      display: refreshMix(d).label,
+      slowCode: this.slowCode,
+      slowDevice: this.slowDevice,
       cutIns: this.cutIns,
       slowCauses: [...this.causes].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', '),
       ua: navigator.userAgent,
     };
+    return r;
+  }
+
+  /** Saves and logs a finished result (after the tap check has filled in tapMedianMs). */
+  saveBench(r: BenchResult) {
     try { localStorage.setItem('ranksurge.lastBench', JSON.stringify(r)); } catch { /* ignore */ }
     console.log('[bench]', JSON.stringify(r));
-    return r;
   }
 
   private drawHud() {
