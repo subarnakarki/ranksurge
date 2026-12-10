@@ -42,3 +42,23 @@ describe('gear', () => {
     expect(new Set(best.map((i) => i.slot)).size).toBe(best.length);
   });
 });
+
+import { PACING, estimateBattleSeconds, type BattleEvent } from '../src/index.js';
+describe('pacing model', () => {
+  it('adds think + hit per attack, per-ally heal and shield time, and the cut-in', () => {
+    const ev: BattleEvent[] = [
+      { type: 'turn', turn: 1, unitId: 'a0' },
+      { type: 'ultimate', unitId: 'a0', skillName: 'Tether Storm' },
+      { type: 'skill', unitId: 'a0', skillId: 'ultimate', skillName: 'Tether Storm', kind: 'all', fx: 'tether-storm', targetIds: ['e0', 'e1'] },
+      { type: 'damage', sourceId: 'a0', targetId: 'e0', amount: 1, crit: false, absorbed: 0, hp: 1, shield: 0 },
+      { type: 'damage', sourceId: 'a0', targetId: 'e1', amount: 1, crit: false, absorbed: 0, hp: 1, shield: 0 },
+      { type: 'turn', turn: 2, unitId: 'a1' },
+      { type: 'skill', unitId: 'a1', skillId: 'skill', skillName: 'Mend', kind: 'heal', fx: 'heal', targetIds: ['a0', 'a1'] },
+      { type: 'heal', sourceId: 'a1', targetId: 'a0', amount: 1, hp: 1 },
+      { type: 'heal', sourceId: 'a1', targetId: 'a1', amount: 1, hp: 1 },
+    ];
+    const expected = PACING.outro + PACING.ultimateExtra + 2 * PACING.think + PACING.hit + 2 * PACING.perHeal;
+    expect(estimateBattleSeconds(ev, 1)).toBeCloseTo(expected, 10);
+    expect(estimateBattleSeconds(ev, 2)).toBeCloseTo(expected / 2, 10);
+  });
+});
