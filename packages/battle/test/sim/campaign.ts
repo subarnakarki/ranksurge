@@ -11,18 +11,19 @@
  * - Daily quest is ignored (a pure battle count, not days).
  */
 import {
-  breachEnemies, breachLevel, breachRewards, bestGear, createRng, gainXp, gearBonus, hunterStats, recruit, rollLoot, runBattle,
+  breachEnemies, breachLevel, estimateBattleSeconds, breachRewards, bestGear, createRng, gainXp, gearBonus, hunterStats, recruit, rollLoot, runBattle,
   BREACHES_PER_DISTRICT, DISTRICTS, HUNTER_LEVEL_CAP, MAX_STARS, DUPLICATE_REFUND, RECRUIT_COST, STAT_POINTS_PER_LEVEL,
   type GearItem, type UnitDef,
 } from '../../src/index.js';
 
-export interface CampaignResult { battles: number; wins: number; losses: number; kaiLevel: number; cleared: number; recruits: number; finished: boolean }
+export interface CampaignResult { /** Estimated length of every fight at 2x, Auto. */ fightSeconds: number[]; battles: number; wins: number; losses: number; kaiLevel: number; cleared: number; recruits: number; finished: boolean }
 
 interface Owned { level: number; xp: number; stars: number; gear: GearItem[] }
 
 export function simulateCampaign(seed: number, maxBattles = 2000): CampaignResult {
   const rng = createRng(seed);
   const total = DISTRICTS.length * BREACHES_PER_DISTRICT;
+  const fightSeconds: number[] = [];
   let crystals = 1000, pity = 0, recruits = 0, cleared = 0, battles = 0, wins = 0, losses = 0;
   const kai = { level: 1, xp: 0, gear: [] as GearItem[] };
   const roster = new Map<string, Owned>([['toma', { level: 1, xp: 0, stars: 1, gear: [] }], ['lio', { level: 1, xp: 0, stars: 1, gear: [] }]]);
@@ -66,6 +67,7 @@ export function simulateCampaign(seed: number, maxBattles = 2000): CampaignResul
     const enemies = breachEnemies(d, g);
     const res = runBattle({ seed: rng.int(2 ** 31), allies: defs(), enemies });
     battles++;
+    fightSeconds.push(estimateBattleSeconds(res.events));
     if (res.winner !== 'ally') { losses++; replayNext = true; continue; }
     wins++;
     const L = breachLevel(d, g), first = idx === cleared;
@@ -78,5 +80,5 @@ export function simulateCampaign(seed: number, maxBattles = 2000): CampaignResul
     doRecruits();
     equip();
   }
-  return { battles, wins, losses, kaiLevel: kai.level, cleared, recruits, finished: cleared === total };
+  return { fightSeconds, battles, wins, losses, kaiLevel: kai.level, cleared, recruits, finished: cleared === total };
 }

@@ -20,7 +20,7 @@ export const RULES = {
   ultPerAction: 22,
   ultPerHit: 5,
   /** Damage = base * atk * mult * crit * variance * 100 / (100 + def * defFactor). */
-  damageBase: 1.4,
+  damageBase: 1.8,
   critMult: 1.6,
   varianceMin: 0.92,
   varianceSpread: 0.16,

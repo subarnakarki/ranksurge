@@ -11,7 +11,7 @@ Extracted from the playable prototype, with the approved Kai redesign (chain bla
 | Command | What |
 |---|---|
 | `npm test` | Rules, recruitment odds and guarantee, content checks, balance guards. Gates CI. |
-| `npm run test:targets` | GDD design targets (battle length, campaign length). Reported in CI, not gating yet. |
+| `npm run test:targets` | GDD design targets (Auto battle length, campaign length) on 80 simulated players. Gates CI. |
 | `npm run typecheck` | `tsc --noEmit` over source and tests. |
 | `npm run build` | Emits `dist/` (ESM + `.d.ts`). |
 | `npm run ci` | Typecheck, test, build. |
