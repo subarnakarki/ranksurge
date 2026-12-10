@@ -1,0 +1,20 @@
+name: license-card
+
+on:
+  push:
+    branches: [main]
+    paths: ['packages/license-card/**', 'packages/battle/**', 'package*.json', '.github/workflows/license-card.yml']
+  pull_request:
+    paths: ['packages/license-card/**', 'packages/battle/**', 'package*.json', '.github/workflows/license-card.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Typecheck, test and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run ci -w @ranksurge/license-card
