@@ -187,18 +187,25 @@ export function hunterStats(id: string, level: number, stars = 1, points?: StatP
   return { hp: b.hp * k * (h.hpMul ?? 1), atk: b.atk * k, def: b.def * k * (h.defMul ?? 1), spd: h.spd, crit: h.crit ?? 0.12 };
 }
 
+/**
+ * Enemy growth per breach level (L = level - 1). Balance data: tuned against the campaign target.
+ * hp/atk multiplier = 1 + lin * L + quad * L^2; def multiplier = 1 + defLin * L.
+ */
+export const ENEMY_CURVE = { hpLin: 0.23, hpQuad: 0.01, atkLin: 0.24, atkQuad: 0.01, defLin: 0.12, atkMult: 1.25 };
+
 export function monsterStats(id: string, level: number, opts: { boss?: boolean; echo?: boolean } = {}): StatBlock {
   const m = MONSTERS[id];
   if (!m) throw new Error(`Unknown monster: ${id}`);
   const L = level - 1;
   const echo = !!opts.echo;
-  const k = echo ? (1 + 0.1 * L) * 1.25 : 1 + 0.23 * L + 0.004 * L * L;
-  const ka = echo ? k : 1 + 0.24 * L + 0.004 * L * L;
-  const kd = echo ? k : 1 + 0.12 * L;
+  const c = ENEMY_CURVE;
+  const k = echo ? (1 + 0.1 * L) * 1.25 : 1 + c.hpLin * L + c.hpQuad * L * L;
+  const ka = echo ? k : 1 + c.atkLin * L + c.atkQuad * L * L;
+  const kd = echo ? k : 1 + c.defLin * L;
   const b = opts.boss ? { hp: 3.2, atk: 1.3, def: 1.15 } : { hp: 1, atk: 1, def: 1 };
   return {
     hp: m.hp * k * b.hp,
-    atk: m.atk * ka * b.atk * 1.25,
+    atk: m.atk * ka * b.atk * c.atkMult,
     def: m.def * kd * b.def,
     spd: m.spd + (echo ? 0 : Math.min(14, level * 0.6)),
     crit: 0.12,

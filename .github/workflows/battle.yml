@@ -20,11 +20,9 @@ jobs:
       - run: npm run ci -w @ranksurge/battle
 
   targets:
-    # GDD design targets (battle and campaign length). Reported, not gating, until the
-    # week-3 balance pass. A red result here is expected for now: read it, don't skip it.
-    name: Design targets (report only)
+    # GDD design targets (Auto battle length, campaign length) against simulated players.
+    name: Design targets
     runs-on: ubuntu-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
