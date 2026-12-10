@@ -1,0 +1,63 @@
+name: client
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/client/**', 'packages/**', 'package*.json', '.github/workflows/client.yml']
+  pull_request:
+    paths: ['apps/client/**', 'packages/**', 'package*.json', '.github/workflows/client.yml']
+  workflow_dispatch:
+
+jobs:
+  web:
+    name: Typecheck, build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run client:build
+      - run: npm run client:smoke
+      - uses: actions/upload-artifact@v4
+        with: { name: web-dist, path: apps/client/dist }
+
+  android:
+    name: Android debug APK
+    needs: web
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - run: npm run client:build
+      - run: npx cap sync android
+        working-directory: apps/client
+      - run: ./gradlew assembleDebug --no-daemon
+        working-directory: apps/client/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranksurge-engine-test-apk
+          path: apps/client/android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    name: iOS build (unsigned)
+    needs: web
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run client:build
+      - run: npx cap sync ios
+        working-directory: apps/client
+      # Proves the iOS project compiles. Installing on a phone needs signing: see apps/client/README.md.
+      - run: >
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release
+          -sdk iphoneos -destination 'generic/platform=iOS'
+          CODE_SIGNING_ALLOWED=NO build
+        working-directory: apps/client/ios/App

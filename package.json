@@ -1,0 +1,10 @@
+{
+  "name": "ranksurge",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "client:dev": "npm run dev -w @ranksurge/client",
+    "client:build": "npm run build -w @ranksurge/client",
+    "client:smoke": "npm run smoke -w @ranksurge/client"
+  }
+}
