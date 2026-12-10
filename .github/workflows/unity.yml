@@ -1,0 +1,68 @@
+# Unity side of the engine test: builds the same 60 s benchmark battle as an Android APK.
+# Needs repo secrets UNITY_LICENSE (.ulf text), UNITY_EMAIL, UNITY_PASSWORD
+# (https://game.ci/docs/github/activation/). Without them the job skips the build.
+name: Unity engine test
+
+on:
+  push:
+    branches: [main]
+    paths: ['apps/unity/**', '.github/workflows/unity.yml']
+  pull_request:
+    paths: ['apps/unity/**', '.github/workflows/unity.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android APK (Unity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check Unity secrets
+        id: secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
+          else echo "::notice::Unity secrets are not set yet, so the Unity build is skipped."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ok == 'true'
+
+      - name: Free disk space (Unity Android image is large)
+        if: steps.secrets.outputs.ok == 'true'
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: true
+          tool-cache: false
+
+      - uses: actions/cache@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          path: apps/unity/Library
+          key: unity-library-android-${{ hashFiles('apps/unity/Assets/**', 'apps/unity/Packages/**', 'apps/unity/ProjectSettings/**') }}
+          restore-keys: unity-library-android-
+
+      - name: Build APK
+        if: steps.secrets.outputs.ok == 'true'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: apps/unity
+          targetPlatform: Android
+          buildName: ranksurge-unity
+          buildMethod: BuildScript.BuildAndroid
+          androidExportType: androidPackage
+
+      - uses: actions/upload-artifact@v4
+        if: steps.secrets.outputs.ok == 'true'
+        with:
+          name: ranksurge-unity-apk
+          path: build/Android/*.apk
+          if-no-files-found: error
