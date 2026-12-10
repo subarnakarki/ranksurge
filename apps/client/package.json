@@ -9,7 +9,7 @@
     "cap:sync": "npm run build && cap sync",
     "smoke": "node scripts/smoke.mjs",
     "test": "node --test scripts/*.test.ts",
-    "prebuild": "npm run build -w @ranksurge/battle"
+    "prebuild": "npm run build -w @ranksurge/battle && npm run build -w @ranksurge/license-card"
   },
   "keywords": [],
   "author": "",
@@ -17,15 +17,18 @@
   "dependencies": {
     "@capacitor/android": "^8.6.3",
     "@capacitor/core": "^8.6.3",
+    "@capacitor/filesystem": "^8.1.6",
     "@capacitor/ios": "^8.6.3",
+    "@capacitor/share": "^8.0.3",
+    "@ranksurge/battle": "*",
     "phaser": "^4.2.1",
-    "@ranksurge/battle": "*"
+    "@ranksurge/license-card": "*"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
+    "playwright-core": "^1.65.2",
     "typescript": "^7.0.2",
-    "vite": "^8.4.2",
-    "playwright-core": "^1.65.2"
+    "vite": "^8.4.2"
   },
   "private": true,
   "type": "module"

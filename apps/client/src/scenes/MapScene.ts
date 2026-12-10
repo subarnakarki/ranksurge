@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DISTRICTS, BREACHES_PER_DISTRICT, OATHS, isBreachOpen, rankOf, teamPower, unitName, breachLevel, type OathId } from '@ranksurge/battle';
 import { loadSave, logEvent, resetSave } from '../game/store';
 import { systemHint, tutorial } from '../game/tutorial';
+import { exportLog } from '../game/exportLog';
 import { perf } from '../perf';
 
 const W = 1080;
@@ -76,20 +77,24 @@ export class MapScene extends Phaser.Scene {
 
     // Utility row: roster, benchmark and (playtest builds) save reset.
     const small = (x: number, text: string, fn: () => void) =>
-      this.add.text(x, 1820, text, { fontFamily: 'sans-serif', fontSize: '30px', color: '#aaaabb', backgroundColor: '#00000088', padding: { x: 20, y: 12 } })
+      this.add.text(x, 1820, text, { fontFamily: 'sans-serif', fontSize: '28px', color: '#aaaabb', backgroundColor: '#00000088', padding: { x: 20, y: 12 } })
         .setOrigin(0.5).setInteractive().on('pointerdown', fn);
-    small(170, 'Hunters', () => { tutorial.done('hunters'); this.scene.start('hunters'); });
-    small(470, 'Run 60s test', () => { perf.startBench(); this.scene.start('battle', { auto: true, speed: 2 }); });
+    small(135, 'Hunters', () => { tutorial.done('hunters'); this.scene.start('hunters'); });
+    small(395, 'Run 60s test', () => { perf.startBench(); this.scene.start('battle', { auto: true, speed: 2 }); });
 
     // First-session hints, one at a time, after the first and second clears.
     if (save.cleared >= 1 && !tutorial.seen('hunters')) {
-      systemHint(this, 1480, 'Breach cleared! Spend your gold in Hunters to train your team and upgrade skills.', { x: 170, y: 1748 });
+      systemHint(this, 1480, 'Breach cleared! Spend your gold in Hunters to train your team and upgrade skills.', { x: 135, y: 1748 });
     } else if (save.cleared >= 2 && !tutorial.seen('oaths')) {
       systemHint(this, 1460, 'Oaths: swear a handicap for the next breach (like no healing) and your team hits harder.', { x: 540, y: 1590 });
     }
 
     let armed = false;
-    const reset = small(820, 'Reset save', () => {
+    const exp = small(660, 'Export log', () => {
+      exp.setText('Exporting…');
+      exportLog().then((how) => exp.setText(`${how} ✓`)).catch((e) => { exp.setText('Export failed'); console.error(e); });
+    });
+    const reset = small(925, 'Reset save', () => {
       if (!armed) { armed = true; reset.setText('Tap again to reset'); return; }
       resetSave();
       tutorial.reset();

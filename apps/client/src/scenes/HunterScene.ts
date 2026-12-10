@@ -4,6 +4,7 @@ import {
   unitName, upgradeSkill, type PlayerSave,
 } from '@ranksurge/battle';
 import { loadSave, logEvent, writeSave } from '../game/store';
+import { shareLicense } from '../game/share';
 
 const W = 1080;
 const GOLD = 0xf2b134;
@@ -104,6 +105,12 @@ export class HunterScene extends Phaser.Scene {
     fixed.push(this.add.text(W / 2, 215, `${s.gold} gold · Team power ${teamPower(s)}`, { fontFamily: 'sans-serif', fontSize: '34px', color: '#ffd86b' }).setOrigin(0.5));
     this.toast = this.add.text(W / 2, 1720, done ? `${done} ✓` : '', { fontFamily: 'sans-serif', fontSize: '32px', color: '#8fe39b' }).setOrigin(0.5);
     fixed.push(this.toast, ...btn(W / 2, 1830, 420, 'Back to map', () => this.scene.start('map')));
+    const share = btn(W - 140, 140, 220, 'Share license', () => {
+      share[1].setText('Preparing…');
+      shareLicense(this.save, 'hunters').then((how) => share[1].setText(`${how} ✓`)).catch((e) => { share[1].setText('Cancelled'); console.warn(e); });
+    }, true, 64);
+    share[1].setFontSize(24);
+    fixed.push(...share);
     if (this.maxScroll > 0) fixed.push(this.add.text(W - 40, 250, 'drag to scroll', { fontFamily: 'sans-serif', fontSize: '22px', color: '#777788' }).setOrigin(1, 0.5));
     for (const o of fixed) (o as unknown as Phaser.GameObjects.Components.ScrollFactor).setScrollFactor(0);
   }
