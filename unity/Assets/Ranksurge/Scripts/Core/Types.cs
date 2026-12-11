@@ -123,6 +123,8 @@ namespace Ranksurge.Core
         public StatBlock bonus;
         /// <summary>The worn Relic's skill, already scaled, or null.</summary>
         public SkillDef relic;
+        /// <summary>4-piece set effects from worn gear.</summary>
+        public List<SetEffect> setEffects;
 
         public static UnitDef Hunter(string id, int level, int stars = 1) => new UnitDef { kind = UnitKind.Hunter, id = id, level = level, stars = stars };
         public static UnitDef Monster(string id, int level, bool boss = false, string name = null) => new UnitDef { kind = UnitKind.Monster, id = id, level = level, boss = boss, nameOverride = name };

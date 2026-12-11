@@ -508,7 +508,8 @@ namespace Ranksurge.Game
                     break;
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
-                    Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    if (e.amountF < 0) Popup(v, "TURN METER ▲", Palette.SurgeGold, 30, null, -70);
+                    else Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
                     v.SetTurnMeter(e.turnMeter);
                     break;
                 case EventType.StatusAdded:

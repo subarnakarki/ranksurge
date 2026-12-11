@@ -619,6 +619,88 @@ namespace Ranksurge.Tests
             CollectionAssert.AreEquivalent(Gear.Slots, worn);
         }
 
+        static List<GearItem> SetPieces(string set, int count)
+        {
+            var slots = new[] { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots };
+            var list = new List<GearItem>();
+            for (int i = 0; i < count; i++)
+            {
+                var it = Gear.RollItem(new Rng(40 + i), 10, slot: slots[i], minRarity: 1);
+                it.set = set; it.subs.Clear();
+                list.Add(it);
+            }
+            return list;
+        }
+
+        [Test]
+        public void RareDropsBelongToTheirDistrictsSets()
+        {
+            var rng = new Rng(5);
+            for (int i = 0; i < 200; i++)
+            {
+                var it = Gear.RollItem(rng, 10, district: 2);
+                if (it.rarity == 0) Assert.IsNull(it.set);
+                else Assert.AreEqual(2, GearSets.Get(it.set).district);
+            }
+            var s = Progression.NewSave();
+            var old = Gear.RollItem(new Rng(1), 10, minRarity: 2);
+            old.set = null;
+            s.inventory.Add(old);
+            Progression.Migrate(s);
+            Assert.IsNotNull(GearSets.Get(old.set), "Old Rare items get a set");
+            string first = old.set;
+            old.set = null; Progression.Migrate(s);
+            Assert.AreEqual(first, old.set, "and always the same one");
+        }
+
+        [Test]
+        public void TwoSetPiecesAddAStatAndFourChangeSkills()
+        {
+            var b = new StatBlock(1000, 100, 50, 100, 0.1);
+            var none = Gear.GearBonus(b, SetPieces("brawler", 1));
+            var two = Gear.GearBonus(b, SetPieces("brawler", 2));
+            var twoMain = Gear.GearBonus(b, SetPieces("brawler", 2).Select(g => { g.set = null; return g; }));
+            Assert.AreEqual(twoMain.atk + 15, two.atk, 1e-6, "2 pieces: ATK +15% of base");
+            Assert.IsEmpty(GearSets.Effects(SetPieces("brawler", 3)));
+            CollectionAssert.AreEqual(new[] { SetEffect.Execute }, GearSets.Effects(SetPieces("brawler", 4)));
+            Assert.AreEqual(0, none.atk - Gear.GearBonus(b, SetPieces("brawler", 1).Select(g => { g.set = null; return g; })).atk, 1e-6);
+        }
+
+        static Battle Duel(SetEffect? effect, string hunter = "kai", int enemies = 2, int seed = 7)
+        {
+            var setup = new BattleSetup { seed = seed };
+            var me = UnitDef.Hunter(hunter, 20);
+            if (effect != null) me.setEffects = new List<SetEffect> { effect.Value };
+            setup.allies.Add(me);
+            for (int i = 0; i < enemies; i++) setup.enemies.Add(UnitDef.Monster("golem", 20));
+            return new Battle(setup);
+        }
+
+        [Test]
+        public void ChainAndLeechSetsChangeASingleHit()
+        {
+            List<BattleEvent> Basic(Battle b)
+            {
+                var id = b.NextActor();
+                while (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); id = b.NextActor(); }
+                return b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
+            }
+            var plain = Basic(Duel(null)).Count(e => e.type == EventType.Damage);
+            var chain = Basic(Duel(SetEffect.Chain)).Where(e => e.type == EventType.Damage).ToList();
+            Assert.AreEqual(plain + 1, chain.Count, "The hit chains to a second enemy");
+            Assert.AreEqual("e1", chain.Last().targetId);
+            var leech = Basic(Duel(SetEffect.Leech));
+            Assert.IsTrue(leech.Any(e => e.type == EventType.Heal && e.sourceId == e.targetId), "Leech heals the attacker");
+        }
+
+        [Test]
+        public void SetEffectsReachBattleUnitsFromWornGear()
+        {
+            var s = Progression.NewSave();
+            foreach (var it in SetPieces("rail", 4)) { s.inventory.Add(it); Progression.Equip(s, it.id, "kai"); }
+            CollectionAssert.Contains(Progression.UnitDefOf(s, "kai").setEffects, SetEffect.Momentum);
+        }
+
         [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {

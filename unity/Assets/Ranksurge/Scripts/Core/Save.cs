@@ -128,7 +128,9 @@ namespace Ranksurge.Core
         public static UnitDef UnitDefOf(PlayerSave s, string key)
         {
             var def = BareDefOf(s, key);
-            def.relic = Relics.SkillFor(GearOf(s, key).FirstOrDefault(g => g.slot == GearSlot.Relic));
+            var worn = GearOf(s, key).ToList();
+            def.relic = Relics.SkillFor(worn.FirstOrDefault(g => g.slot == GearSlot.Relic));
+            def.setEffects = GearSets.Effects(worn);
             return def;
         }
 
@@ -212,7 +214,7 @@ namespace Ranksurge.Core
 
             var d = GameData.Districts[district];
             var enemies = Breach.Enemies(district, breach).Select(e => e.kind == UnitKind.Monster && e.boss);
-            var loot = Gear.RollLoot(rng, L, enemies, d.bossName);
+            var loot = Gear.RollLoot(rng, L, enemies, d.bossName, district);
             s.inventory.AddRange(loot);
 
             if (firstClear) s.cleared++;
@@ -440,7 +442,12 @@ namespace Ranksurge.Core
             s.hunters = (s.hunters ?? new List<HunterProgress>()).Where(h => h != null && h.id != "kai" && GameData.Hunters.ContainsKey(h.id ?? "")).GroupBy(h => h.id).Select(g => g.First()).ToList();
             s.echoes = (s.echoes ?? new List<EchoProgress>()).Where(e => e != null && GameData.Monsters.ContainsKey(e.id ?? "")).GroupBy(e => e.id).Select(g => g.First()).ToList();
             foreach (var e in s.echoes) EchoRank.Migrate(e);
-            foreach (var g in s.inventory) if (g.slot == GearSlot.Relic && Relics.Get(g.relic) == null) g.relic = Relics.All[0].id;
+            foreach (var g in s.inventory)
+            {
+                if (g.slot == GearSlot.Relic && Relics.Get(g.relic) == null) g.relic = Relics.All[0].id;
+                // Items from before sets: Rare and better get a set fixed by their id.
+                if (GearSets.Carries(g.slot, g.rarity) && GearSets.Get(g.set) == null) g.set = GearSets.ForOldItem(g);
+            }
             foreach (var h in s.hunters) if (h.skillLevels == null || h.skillLevels.Length != 3) h.skillLevels = new[] { 1, 1, 1 };
             foreach (var h in s.hunters)
             {

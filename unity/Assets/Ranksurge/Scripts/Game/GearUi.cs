@@ -203,9 +203,11 @@ namespace Ranksurge.Game
             var it = _focus != null ? _s.inventory.FirstOrDefault(g => g.id == _focus) : null;
             if (it == null)
             {
-                var hint = Ui.Text(p.transform,
+                string sets = SetSummary(Progression.GearOf(_s, _key));
+                var hint = Ui.Text(p.transform, sets.Length > 0 ? sets :
                     $"Tap an item below to put it on {GameData.UnitName(_key)}.\n<size=26><color=#B9B2A6>Tap an item marked ON to take it off. Tap a slot above to show only that slot.</color></size>",
-                    30, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                    sets.Length > 0 ? 24 : 30, Palette.Parchment, sets.Length > 0 ? TextAnchor.UpperLeft : TextAnchor.MiddleCenter, true);
+                hint.horizontalOverflow = HorizontalWrapMode.Wrap;
                 hint.rectTransform.Fill(20, 110, 20, 14);
                 var auto = Ui.Button(p.transform, "Auto-equip best", () => StatSheet.AutoEquipPreview(_s, _key, () =>
                 {
@@ -224,6 +226,12 @@ namespace Ranksurge.Game
                 : it.Equipped ? $"<color=#B9B2A6>On {GameData.UnitName(it.equippedBy)}</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}"
                 : $"<color=#B9B2A6>In stash</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}";
             string desc = GearPicker.Describe(it);
+            var set = GearSets.Get(it.set);
+            if (set != null)
+            {
+                int n = Progression.GearOf(_s, _key).Count(g => g.set == set.id && g.slot != it.slot) + 1;
+                owner += $"  ·  <color=#C4B5FD>{set.name} {Mathf.Min(n, 4)}/4 with this</color>";
+            }
             var up = UpgradePreview.Enhance(it);
             if (up.Count > 0)
             {
@@ -254,6 +262,20 @@ namespace Ranksurge.Game
             }, Ui.Style.Ghost, 24);
             sv.GetComponent<RectTransform>().At(1, 0, -14, 14, 220, 64);
             sv.SetEnabled(!it.Equipped);
+        }
+
+        /// <summary>The sets this unit wears: pieces, the 2-piece stat and the 4-piece change, lit when active.</summary>
+        static string SetSummary(IEnumerable<GearItem> worn)
+        {
+            var lines = new List<string>();
+            foreach (var kv in GearSets.Count(worn).OrderByDescending(kv => kv.Value))
+            {
+                var set = GearSets.Get(kv.Key);
+                string two = kv.Value >= GearSets.TwoPiece ? "<color=#4ADE80>" : "<color=#7A7480>";
+                string four = kv.Value >= GearSets.FourPiece ? "<color=#4ADE80>" : "<color=#7A7480>";
+                lines.Add($"<color=#C4B5FD>{set.name}</color> {kv.Value}/4   {two}2: {Gear.SubLabel(set.two)}</color>   {four}4: {GearSets.EffectText(set.four)}</color>");
+            }
+            return string.Join("\n", lines.Take(4));
         }
 
         void Chips()

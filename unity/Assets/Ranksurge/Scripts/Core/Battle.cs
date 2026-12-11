@@ -63,6 +63,11 @@ namespace Ranksurge.Core
             public int[] cd;
             public List<Status> statuses = new List<Status>();
             public bool Has(StatusId s) => statuses.Any(x => x.id == s);
+            /// <summary>4-piece set effects this unit's gear unlocks.</summary>
+            public List<SetEffect> effects = new List<SetEffect>();
+            public bool Has(SetEffect e) => effects.Contains(e);
+            /// <summary>Share of absorbed damage this unit's shield sends back (a Reflect set's shield).</summary>
+            public double reflect;
         }
 
         public readonly long Seed;
@@ -175,6 +180,7 @@ namespace Ranksurge.Core
                 cd = cd,
                 affinity = GameData.TypeOf(def.id),
                 guard = def.kind == UnitKind.Hunter && GameData.IsGuard(def.id),
+                effects = def.setEffects != null ? new List<SetEffect>(def.setEffects) : new List<SetEffect>(),
             };
         }
 
@@ -316,13 +322,34 @@ namespace Ranksurge.Core
                 double tdef = t.def * (Opts.StatusEffects && t.Has(StatusId.DefDown) ? 1 - Rules.DefDown : 1);
                 int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * (100 / (100 + tdef * Rules.DefFactor)));
+                double exec = a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1;
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(0, t.hp - (d - absorbed));
                 if (t.usesCharge) t.ug = Math.Min(100, t.ug + Rules.UltPerHit);
                 ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = (int)d, crit = crit, matchup = matchup, absorbed = absorbed, hp = t.hp, shield = t.shield, fx = s.fx });
                 hitUnits.Add(t);
+                if (t.shield <= 0) t.reflect = 0;
+                if (absorbed > 0 && t.reflect > 0 && a.hp > 0)
+                {
+                    double back = JsMath.Round(absorbed * t.reflect);
+                    a.hp = Math.Max(0, a.hp - back);
+                    ev.Add(new BattleEvent { type = EventType.Damage, sourceId = t.id, targetId = a.id, amount = (int)back, hp = a.hp, shield = a.shield, fx = "shield" });
+                }
+                if (a.Has(SetEffect.Leech) && a.hp > 0 && d > absorbed)
+                {
+                    double h = JsMath.Round((d - absorbed) * GearSets.LeechShare);
+                    a.hp = Math.Min(a.maxHp, a.hp + h);
+                    ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = a.id, amount = (int)h, hp = a.hp });
+                }
+                if (crit && Opts.StatusEffects && a.Has(SetEffect.Ignite) && t.hp > 0)
+                {
+                    var burn = t.statuses.FirstOrDefault(x => x.id == StatusId.Burn);
+                    if (burn != null) burn.turns = Math.Max(burn.turns, GearSets.IgniteTurns);
+                    else t.statuses.Add(new Status { id = StatusId.Burn, turns = GearSets.IgniteTurns });
+                    ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = StatusId.Burn, turns = GearSets.IgniteTurns });
+                }
                 if (s.push != 0)
                 {
                     double before = t.tm;
@@ -336,11 +363,21 @@ namespace Ranksurge.Core
                 {
                     double v = JsMath.Round(baseOf(t) * share);
                     t.shield = Math.Min(t.maxHp * cap, t.shield + v);
+                    if (a.Has(SetEffect.Reflect)) t.reflect = GearSets.ReflectShare;
                     ev.Add(new BattleEvent { type = EventType.Shield, sourceId = a.id, targetId = t.id, amount = (int)v, shield = t.shield });
                 }
             }
 
-            if (s.kind == SkillKind.Single) Hit(tgt, s.mult != 0 ? s.mult : 1);
+            if (s.kind == SkillKind.Single)
+            {
+                Hit(tgt, s.mult != 0 ? s.mult : 1);
+                if (a.Has(SetEffect.Chain) && a.hp > 0)
+                {
+                    // The chain jumps to the healthiest other enemy, so it never steals a finishing blow.
+                    var next = foes.Where(f => f != tgt && f.hp > 0).OrderByDescending(f => f.hp / f.maxHp).FirstOrDefault();
+                    if (next != null) Hit(next, (s.mult != 0 ? s.mult : 1) * GearSets.ChainShare);
+                }
+            }
             else if (s.kind == SkillKind.All) foreach (var t in foes) Hit(t, s.mult != 0 ? s.mult : 1);
             else if (s.kind == SkillKind.Heal)
             {
@@ -349,6 +386,15 @@ namespace Ranksurge.Core
                     double h = JsMath.Round(t.maxHp * s.value + a.atk * Rules.HealAtkShare);
                     t.hp = Math.Min(t.maxHp, t.hp + h);
                     ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = t.id, amount = (int)h, hp = t.hp });
+                    if (a.Has(SetEffect.Cleanse))
+                    {
+                        var bad = t.statuses.FirstOrDefault(x => x.id == StatusId.Stun || x.id == StatusId.Burn || x.id == StatusId.DefDown);
+                        if (bad != null)
+                        {
+                            t.statuses.Remove(bad);
+                            ev.Add(new BattleEvent { type = EventType.StatusExpired, unitId = t.id, status = bad.id });
+                        }
+                    }
                 }
                 if (s.shieldValue != 0) ShieldAll(s.shieldValue, Rules.HealShieldCap, t => t.maxHp);
             }
@@ -379,9 +425,14 @@ namespace Ranksurge.Core
                 }
             }
 
-            foreach (var t in foes)
+            foreach (var t in foes.Append(a))
                 if (t.hp <= 0 && !ev.Any(e => e.type == EventType.Death && e.unitId == t.id))
                     ev.Add(new BattleEvent { type = EventType.Death, unitId = t.id });
+            if (isUlt && a.Has(SetEffect.Momentum) && a.hp > 0)
+            {
+                a.tm = Math.Min(100, a.tm + GearSets.MomentumMeter);
+                ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = a.id, amountF = -GearSets.MomentumMeter / 100, turnMeter = a.tm / 100 });
+            }
 
             if (Opts.StatusEffects) TickStatuses(a, ev);
             _active = null;

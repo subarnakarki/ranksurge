@@ -23,6 +23,8 @@ namespace Ranksurge.Core
         public int enhance;
         public List<SubRoll> subs = new List<SubRoll>();
         public string name;
+        /// <summary>The gear set it belongs to (see GearSets), or empty.</summary>
+        public string set;
         /// <summary>For a Relic: which Relic skill it carries (see Relics).</summary>
         public string relic;
         /// <summary>Unit key wearing it, or empty.</summary>
@@ -69,7 +71,7 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Rolls one dropped item. Better rarity odds at higher levels and from bosses.</summary>
-        public static GearItem RollItem(Rng rng, int itemLevel, bool boss = false, string bossName = null, int minRarity = 0, GearSlot? slot = null)
+        public static GearItem RollItem(Rng rng, int itemLevel, bool boss = false, string bossName = null, int minRarity = 0, GearSlot? slot = null, int district = -1)
         {
             double x = rng.Next() * 100;
             double b = Math.Min(10, itemLevel * 0.4);
@@ -95,9 +97,10 @@ namespace Ranksurge.Core
                 var k = pool[idx]; pool.RemoveAt(idx);
                 subs.Add(new SubRoll { stat = k, value = RollSub(rng, k) });
             }
+            string set = GearSets.Carries(sl, rarity) ? GearSets.Pick(rng, district) : null;
             string name = rarity == 3 && boss && bossName != null ? $"{bossName}'s {baseName}" : $"{Prefix[rarity]} {baseName}";
             var id = "g" + ToBase36((ulong)Math.Floor(rng.Next() * 4294967296.0));
-            return new GearItem { id = id, slot = sl, rarity = rarity, itemLevel = itemLevel, enhance = 0, subs = subs, name = name, relic = relicId };
+            return new GearItem { id = id, slot = sl, rarity = rarity, itemLevel = itemLevel, enhance = 0, subs = subs, name = name, relic = relicId, set = set };
         }
 
         static string ToBase36(ulong v)
@@ -110,13 +113,13 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Loot for a won battle: 60% per normal monster, 3 items per boss, and sometimes a Relic from a boss.</summary>
-        public static List<GearItem> RollLoot(Rng rng, int itemLevel, IEnumerable<bool> enemyIsBoss, string bossName = null)
+        public static List<GearItem> RollLoot(Rng rng, int itemLevel, IEnumerable<bool> enemyIsBoss, string bossName = null, int district = -1)
         {
             var outList = new List<GearItem>();
             foreach (var boss in enemyIsBoss)
             {
                 int n = boss ? BossDrops : rng.Next() < DropChance ? 1 : 0;
-                for (int k = 0; k < n; k++) outList.Add(RollItem(rng, itemLevel, boss, bossName));
+                for (int k = 0; k < n; k++) outList.Add(RollItem(rng, itemLevel, boss, bossName, district: district));
                 if (boss && rng.Next() < Relics.BossRelicChance) outList.Add(Relics.Roll(rng, itemLevel, true, bossName));
             }
             return outList;
@@ -139,14 +142,16 @@ namespace Ranksurge.Core
             return new StatBlock(0, 0, 0, JsMath.Round((2 + 0.15 * L) * k), JsMath.Fixed((0.025 + 0.002 * L) * k, 3));
         }
 
-        /// <summary>Total bonus from worn gear; percent subs scale off base stats.</summary>
+        /// <summary>Total bonus from worn gear and its 2-piece set bonuses; percent subs scale off base stats.</summary>
         public static StatBlock GearBonus(StatBlock b, IEnumerable<GearItem> items)
         {
             var o = new StatBlock();
-            foreach (var it in items)
+            var list = items.ToList();
+            var rolls = new List<SubRoll>();
+            foreach (var it in list) { o += ItemStats(it); rolls.AddRange(it.subs); }
+            rolls.AddRange(GearSets.TwoPieceBonuses(list));
             {
-                o += ItemStats(it);
-                foreach (var s in it.subs)
+                foreach (var s in rolls)
                 {
                     switch (s.stat)
                     {

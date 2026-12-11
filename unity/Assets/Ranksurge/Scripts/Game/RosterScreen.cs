@@ -629,6 +629,8 @@ namespace Ranksurge.Game
             string subs = string.Join(" · ", it.subs.Select(Gear.SubLabel));
             var relic = Relics.SkillFor(it);
             if (relic != null) subs = $"<color=#F5B83D>{relic.name}</color>, every {relic.cooldown} turns: {relic.description}" + (subs.Length > 0 ? "  ·  " + subs : "");
+            var set = GearSets.Get(it.set);
+            if (set != null) subs = $"<color=#C4B5FD>{set.name} set</color>" + (subs.Length > 0 ? "  ·  " + subs : "");
             string enh = it.enhance > 0 ? $" +{it.enhance}" : "";
             return $"<color={Gear.RarityColors[it.rarity]}>{it.name}{enh}</color>  <size=24><color=#B9B2A6>iLv {it.itemLevel}</color></size>\n<size=26>{main}</size>\n<size=24><color=#B9B2A6>{subs}</color></size>";
         }
