@@ -48,7 +48,7 @@ namespace Ranksurge.Game
             for (int b = 0; b < GameData.BreachesPerDistrict; b++) Node(_nodeLayer, b);
             PlaceNodes();
 
-            Chrome.TopBar(Root, Save, "Kaelport", null);
+            Chrome.TopBar(Root, Save, "Kaelport", () => App.Show(new HomeScreen()));
             Tabs();
             Info();
             DailyButton();
@@ -56,7 +56,7 @@ namespace Ranksurge.Game
             Greet();
         }
 
-        public override void Back() => App.Show(new TitleScreen());
+        public override void Back() => App.Show(new HomeScreen());
 
         /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
         void Greet()

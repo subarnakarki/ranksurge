@@ -8,7 +8,7 @@ namespace Ranksurge.Game
     public sealed class SettingsScreen : GameScreen
     {
         readonly Func<GameScreen> _back;
-        public SettingsScreen(Func<GameScreen> back = null) { _back = back ?? (() => new MapScreen()); }
+        public SettingsScreen(Func<GameScreen> back = null) { _back = back ?? (() => new HomeScreen()); }
 
         public override void Back() => App.Show(_back());
 

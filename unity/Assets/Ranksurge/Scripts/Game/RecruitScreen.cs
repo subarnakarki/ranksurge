@@ -25,7 +25,7 @@ namespace Ranksurge.Game
             _ring.transform.SetParent(World, true);
             _core.transform.SetParent(World, true);
 
-            Chrome.TopBar(Root, Save, "Summoning Rift", () => App.Show(new MapScreen()));
+            Chrome.TopBar(Root, Save, "Summoning Rift", () => App.Show(new HomeScreen()));
 
             var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
             title.rectTransform.Strip(true, -150, 60, 30);
@@ -69,7 +69,7 @@ namespace Ranksurge.Game
                 "New hunters wait for you in Hunters.", top: true);
         }
 
-        public override void Back() => App.Show(new MapScreen());
+        public override void Back() => App.Show(new HomeScreen());
 
         public override void Tick(float dt)
         {

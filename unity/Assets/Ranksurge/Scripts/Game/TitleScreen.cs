@@ -57,7 +57,7 @@ namespace Ranksurge.Game
         void Start()
         {
             Sfx.Play(Sfx.Whoosh, 0.8f);
-            App.Show(new MapScreen());
+            App.Show(new HomeScreen());
         }
     }
 }
