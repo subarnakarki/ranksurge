@@ -411,5 +411,37 @@ namespace Ranksurge.Tests
             Assert.AreEqual(300, Ladder.NextTierAt(150));
             Assert.AreEqual(0, Ladder.NextTierAt(5000));
         }
-    }
+
+        [Test]
+        public void EveryHunterHasALookForItsPortrait()
+        {
+            foreach (var h in GameData.Hunters.Values) Assert.IsNotEmpty(h.look, h.id);
+        }
+
+        [Test]
+        public void UpgradePreviewsMatchWhatTheUpgradeDoes()
+        {
+            var s = Progression.NewSave();
+            s.gold = 1000000;
+            var it = Gear.RollItem(new Rng(5), 10);
+            it.slot = GearSlot.Weapon;
+            s.inventory.Add(it);
+            var up = UpgradePreview.Enhance(it);
+            Assert.AreEqual(1, up.Count);
+            Assert.AreEqual("ATK", up[0].label);
+            Progression.Enhance(s, it.id);
+            Assert.AreEqual(System.Math.Round(Gear.ItemStats(it).atk).ToString("N0"), up[0].to);
+
+            var skill = UpgradePreview.Skill(s, "sera", SkillSlot.Skill);
+            Assert.IsTrue(skill.Exists(c => c.label == "Power"), "a damage skill shows its power");
+            var heal = UpgradePreview.Skill(s, "mina", SkillSlot.Skill);
+            Assert.IsNotEmpty(heal);
+
+            var train = UpgradePreview.Train(s, "sera");
+            var atkNext = train.Find(c => c.label == "ATK").to;
+            Progression.Train(s, "sera");
+            Assert.AreEqual(System.Math.Round(Progression.TotalStats(s, "sera").atk).ToString("N0"), atkNext);
+            Assert.IsEmpty(UpgradePreview.Train(s, "kai"));
+        }
+}
 }

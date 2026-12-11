@@ -274,8 +274,8 @@ namespace Ranksurge.Game
             Chrome.TopBar(Root, Save, "", () => App.Show(new RosterScreen()));
             Header(color);
             Tabs(-980);
-            var content = Ui.Rect(Root, "content").Fill(30, 40, 30, 1090);
-            if (_tab == 0) Stats(content); else Skills(content);
+            if (_tab == 0) Stats(Ui.Rect(Root, "content").Fill(30, 40, 30, 1090));
+            else Skills(Scroll.Make(Root, "skills", 30, 40, 30, 1090).content); // scrolls on short screens
         }
 
         /// <summary>The gear page trades the big portrait for room: a compact header, then gear and stash.</summary>
@@ -433,6 +433,13 @@ namespace Ranksurge.Game
                 }, Ui.Style.Primary, 36);
                 btn.GetComponent<RectTransform>().Strip(true, -y, 110);
                 btn.SetEnabled(!cap && Save.gold >= cost);
+                var gain = UpgradePreview.Train(Save, _key);
+                if (gain.Count > 0)
+                {
+                    var next = Ui.Text(c, "<color=#B9B2A6>At the next level:</color>  " + string.Join("   ", gain.Select(Arrow)), 28, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                    next.rectTransform.Strip(true, -(y + 120), 50);
+                    next.resizeTextForBestFit = true; next.resizeTextMinSize = 18; next.resizeTextMaxSize = 28;
+                }
             }
         }
 
@@ -454,7 +461,7 @@ namespace Ranksurge.Game
             {
                 var slot = s.id;
                 var row = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "skill");
-                row.rectTransform.Strip(true, -y, 250);
+                row.rectTransform.Strip(true, -y, 300);
                 var icon = Ui.Image(row.transform, Art.Circle, Color.Lerp(Palette.Slate, color, 0.4f), "iconbg");
                 icon.rectTransform.At(0, 1, 20, -20, 130, 130);
                 var ic = Ui.Image(icon.transform, Art.S(Chrome.SkillIcon(s.fx, s.kind)), color, "icon");
@@ -464,7 +471,16 @@ namespace Ranksurge.Game
                 var n = Ui.Text(row.transform, $"{s.name}  <size=26><color=#B9B2A6>Lv {s.level} · {kind}</color></size>", 36, Palette.SurgeCore, TextAnchor.UpperLeft, true);
                 n.rectTransform.Fill(170, 150, 20, 20);
                 var d = Ui.Text(row.transform, s.description, 27, Palette.Parchment, TextAnchor.UpperLeft);
-                d.rectTransform.Fill(170, 80, 20, 75);
+                d.rectTransform.Fill(170, 80, 20, 140);
+                // What the next level changes, so the player knows what the gold buys.
+                var change = UpgradePreview.Skill(Save, _key, slot);
+                if (change.Count > 0)
+                {
+                    var next = Ui.Text(row.transform, "<color=#B9B2A6>Next level:</color>  " + string.Join("   ", change.Select(Arrow)), 26, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                    next.rectTransform.At(0, 0, 170, 96, 820, 44);
+                    next.horizontalOverflow = HorizontalWrapMode.Wrap;
+                    next.resizeTextForBestFit = true; next.resizeTextMinSize = 18; next.resizeTextMaxSize = 26;
+                }
                 string block = Progression.SkillUpgradeBlock(Save, _key, slot);
                 int cost = Progression.SkillUpgradeCost(Save, _key, slot);
                 bool max = block == "Max level";
@@ -479,9 +495,13 @@ namespace Ranksurge.Game
                     var why = Ui.Text(row.transform, block, 24, Palette.Hex("#FCA5A5"), TextAnchor.MiddleRight, true);
                     why.rectTransform.At(1, 0, -360, 16, 400, 70);
                 }
-                y += 266;
+                y += 316;
             }
+            c.sizeDelta = new Vector2(0, y);
         }
+
+        /// <summary>"ATK 46 → 52" with the new value in green.</summary>
+        public static string Arrow(StatChange c) => $"{c.label} {c.from} → <color=#4ADE80>{c.to}</color>";
     }
 
     /// <summary>Text for one gear item: name with rarity colour, item level, main stat and substats.</summary>

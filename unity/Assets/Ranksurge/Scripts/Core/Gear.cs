@@ -100,9 +100,12 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Main stats at the item's enhance level.</summary>
-        public static StatBlock ItemStats(GearItem it)
+        public static StatBlock ItemStats(GearItem it) => ItemStats(it, it.enhance);
+
+        /// <summary>Main stats the item would have at the given enhance level.</summary>
+        public static StatBlock ItemStats(GearItem it, int enhance)
         {
-            double k = (1 + 0.1 * it.enhance) * RarityMult[it.rarity];
+            double k = (1 + 0.1 * enhance) * RarityMult[it.rarity];
             double L = it.itemLevel;
             if (it.slot == GearSlot.Weapon) return new StatBlock(0, JsMath.Round((8 + 2 * L) * k), 0, 0, 0);
             if (it.slot == GearSlot.Armor) return new StatBlock(JsMath.Round((60 + 20 * L) * k), 0, JsMath.Round((3 + L) * k), 0, 0);

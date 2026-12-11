@@ -36,14 +36,15 @@ namespace Ranksurge.Game
             return s;
         }
 
-        static readonly HashSet<string> HasPaintedArt = new HashSet<string> { "kai", "sera", "mina", "doha" };
+        /// <summary>True when the hunter has a portrait in Resources/Art (painted, or drawn by tools/portraits).</summary>
+        static bool HasPaintedArt(string hunterId) => Tex(hunterId + "-cutin") != null && Tex(hunterId + "-round") != null;
 
         /// <summary>Half-body art used on the battlefield and in cut-ins. Pivot at the bottom.</summary>
         public static Sprite HeroBody(string hunterId) =>
-            HasPaintedArt.Contains(hunterId) ? Painted(hunterId + "-cutin", 0f) : Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
+            HasPaintedArt(hunterId) ? Painted(hunterId + "-cutin", 0f) : Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
 
         public static Sprite HeroRound(string hunterId) =>
-            HasPaintedArt.Contains(hunterId) ? Painted(hunterId + "-round") : Cached("round-" + hunterId, () => MakeRound(hunterId));
+            HasPaintedArt(hunterId) ? Painted(hunterId + "-round") : Cached("round-" + hunterId, () => MakeRound(hunterId));
 
         public static Sprite MonsterBody(string monsterId, bool boss)
         {
