@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-11: Hunter 3D models come from Meshy (Premium, one test month subscribed by Subarna), multi-view A-pose, auto-rigged, modular weapons/gear socketed and swapped in Unity so equipped items show in battles. Procedural primitive models (PR #36) rejected and superseded. See the [hunter 3D models plan](2026-12-11-hunter-3d-models.md).
 - 2026-12-11: Story voices use free open voices (Piper), made by me once huggingface.co is allowed in the workspace. Until then the scenes play with subtitles.
 - 2026-12-11: Docs-only commits (plans and other Markdown) never start an APK build. Only game code and assets do.
 - 2026-12-11: Every plan lives in `plans/`, and every decision gets its own docs commit pushed straight to main.
