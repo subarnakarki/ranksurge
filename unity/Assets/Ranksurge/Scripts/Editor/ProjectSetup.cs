@@ -104,8 +104,36 @@ namespace Ranksurge.EditorTools
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
             PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.backgroundColor = new Color32(14, 16, 40, 255);
+            Icons();
             if (string.IsNullOrEmpty(PlayerSettings.bundleVersion) || PlayerSettings.bundleVersion == "0.1") PlayerSettings.bundleVersion = "0.2.0";
             EditorUserBuildSettings.buildAppBundle = false;
+        }
+
+        const string IconDir = "Assets/Ranksurge/Icon";
+
+        /// <summary>The app icon, plus Android's adaptive (background and crystal layers), round and legacy icons.</summary>
+        static void Icons()
+        {
+            var full = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "/app-icon.png");
+            if (full == null) return;
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { full }, IconKind.Application);
+#if UNITY_ANDROID
+            var back = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "/app-icon-back.png");
+            var fore = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "/app-icon-fore.png");
+            if (back != null && fore != null)
+            {
+                var adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive);
+                foreach (var icon in adaptive) icon.SetTextures(back, fore);
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive, adaptive);
+            }
+            foreach (var kind in new[] { UnityEditor.Android.AndroidPlatformIconKind.Round, UnityEditor.Android.AndroidPlatformIconKind.Legacy })
+            {
+                var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+                foreach (var icon in icons) icon.SetTexture(full);
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+            }
+#endif
         }
 
         static void Scene()
