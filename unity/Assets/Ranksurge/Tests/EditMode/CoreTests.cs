@@ -1,0 +1,173 @@
+using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using Ranksurge.Core;
+
+namespace Ranksurge.Tests
+{
+    public class RngTests
+    {
+        [Test]
+        public void MatchesTheTypeScriptSequence()
+        {
+            var r = new Rng(12345);
+            Assert.AreEqual("0.97972827", JsMath.Fixed(r.Next(), 8).ToString("0.00000000", System.Globalization.CultureInfo.InvariantCulture));
+            Assert.AreEqual("0.30675226", JsMath.Fixed(r.Next(), 8).ToString("0.00000000", System.Globalization.CultureInfo.InvariantCulture));
+            Assert.AreEqual("0.48420542", JsMath.Fixed(r.Next(), 8).ToString("0.00000000", System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    public class ContentTests
+    {
+        static readonly Regex[] Banned =
+        {
+            new Regex(@"\bgates?\b", RegexOptions.IgnoreCase), new Regex("dungeon break", RegexOptions.IgnoreCase),
+            new Regex(@"\barise\b", RegexOptions.IgnoreCase), new Regex("shadow monarch", RegexOptions.IgnoreCase),
+            new Regex(@"\bshadow\b", RegexOptions.IgnoreCase), new Regex(@"\bmonarch\b", RegexOptions.IgnoreCase),
+        };
+
+        [Test]
+        public void NamesAvoidBorrowedTerms()
+        {
+            var names = GameData.Hunters.Values.SelectMany(h => new[] { h.name, h.title ?? "" }.Concat(h.skills.Select(s => s.name)))
+                .Concat(GameData.Monsters.Values.SelectMany(m => new[] { m.name }.Concat(m.skills.Select(s => s.name))))
+                .Concat(GameData.Districts.SelectMany(d => new[] { d.name, d.bossName }));
+            foreach (var n in names) foreach (var re in Banned) Assert.IsFalse(re.IsMatch(n), n);
+        }
+
+        [Test]
+        public void OldMarketHasFourBreachesEndingInTheWarlord()
+        {
+            CollectionAssert.AreEqual(new[] { 2, 3, 3, 3 }, Enumerable.Range(0, 4).Select(b => Breach.Enemies(0, b).Count).ToArray());
+            var boss = Breach.Enemies(0, 3)[1];
+            Assert.IsTrue(boss.boss);
+            Assert.AreEqual("Goblin Warlord", boss.nameOverride);
+        }
+
+        [Test]
+        public void EveryHunterHasThreeSkillsAndAnEffect()
+        {
+            foreach (var h in GameData.Hunters.Values)
+            {
+                Assert.AreEqual(3, h.skills.Length, h.id);
+                foreach (var s in h.skills) Assert.IsFalse(string.IsNullOrEmpty(s.fx), h.id + " " + s.name);
+            }
+        }
+    }
+
+    public class BattleTests
+    {
+        static BattleSetup Slice(long seed) => new BattleSetup
+        {
+            seed = seed,
+            allies = { UnitDef.Hunter("kai", 6), UnitDef.Hunter("sera", 6), UnitDef.Hunter("mina", 6), UnitDef.Hunter("doha", 6) },
+            enemies = Breach.Enemies(0, 3),
+        };
+
+        [Test]
+        public void SameSeedSameBattle()
+        {
+            var a = Battle.Run(Slice(77));
+            var b = Battle.Run(Slice(77));
+            CollectionAssert.AreEqual(a.events.Select(e => e.ToString()).ToArray(), b.events.Select(e => e.ToString()).ToArray());
+        }
+
+        [Test]
+        public void EveryBattleEnds()
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var r = Battle.Run(Slice(seed));
+                Assert.AreEqual(EventType.End, r.events.Last().type);
+                Assert.Less(r.turns, 400);
+            }
+        }
+
+        [Test]
+        public void StatusEffectsShowUpAndCanBeTurnedOff()
+        {
+            var on = Enumerable.Range(1, 30).SelectMany(s => Battle.Run(Slice(s)).events).ToList();
+            Assert.IsTrue(on.Any(e => e.type == EventType.StatusAdded));
+            var off = Enumerable.Range(1, 30).SelectMany(s => Battle.Run(Slice(s), new Battle.Options { StatusEffects = false }).events).ToList();
+            Assert.IsFalse(off.Any(e => e.type == EventType.StatusAdded || e.type == EventType.Stunned || e.type == EventType.StatusTick));
+        }
+
+        [Test]
+        public void ManualChoicesAreRespected()
+        {
+            var b = new Battle(Slice(5));
+            string id;
+            while ((id = b.NextActor()) != null)
+            {
+                var u = b.GetUnit(id);
+                if (u.side == Side.Ally && u.skills[(int)SkillSlot.Skill].blockedBy == BlockedBy.None)
+                {
+                    var ev = b.Act(new BattleAction(id, SkillSlot.Skill));
+                    Assert.IsTrue(ev.Any(e => e.type == EventType.Skill && e.skill == SkillSlot.Skill));
+                    return;
+                }
+                b.Act(b.AutoAction(id));
+            }
+            Assert.Fail("No ally skill was ever ready");
+        }
+    }
+
+    public class ProgressionTests
+    {
+        [Test]
+        public void NewSaveIsValid()
+        {
+            var s = Progression.NewSave();
+            Progression.Validate(s);
+            CollectionAssert.AreEqual(new[] { "kai", "sera", "mina", "doha" }, s.team);
+            Assert.AreEqual(1000, s.crystals);
+        }
+
+        [Test]
+        public void StarterTeamCanClearOldMarketWithStatusEffects()
+        {
+            var s = Progression.NewSave();
+            var rng = new Rng(3);
+            for (int step = 0; step < 40 && s.cleared < 4; step++)
+            {
+                int idx = s.cleared;
+                var setup = Progression.TeamSetup(s, 0, idx, 100 + step);
+                var r = Battle.Run(setup);
+                Progression.FinishBreach(s, 0, idx, r.winner, rng);
+                foreach (var k in s.team.ToList()) if (k != "") Progression.AutoEquip(s, k);
+                while (s.kai.unspentPoints > 0) Progression.SpendStatPoint(s, "str");
+            }
+            Assert.AreEqual(4, s.cleared, "Old Market should be clearable with the starter team");
+        }
+
+        [Test]
+        public void RecruitAddsHuntersAndKeepsPity()
+        {
+            var s = Progression.NewSave(crystals: 100000);
+            var rng = new Rng(11);
+            int sSeen = 0;
+            for (int i = 0; i < 10; i++)
+            {
+                var res = Progression.Recruit(s, 10, rng);
+                Assert.AreEqual(10, res.Count);
+                sSeen += res.Count(r => r.rank == HunterRank.S);
+            }
+            Assert.GreaterOrEqual(sSeen, 2, "100 recruits must give at least two S-Rank results");
+            Assert.Less(s.pity, Recruit.SRankGuarantee);
+            Progression.Validate(s);
+            Assert.AreEqual(100, s.stats.recruits);
+            Assert.GreaterOrEqual(s.crystals, 100000 - 10 * Recruit.CostTen);
+        }
+
+        [Test]
+        public void TeamRules()
+        {
+            var s = Progression.NewSave();
+            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "sera", "kai", "mina", "" }));
+            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "kai", "sera", "sera", "" }));
+            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "kai", "yuna", "", "" }));
+            Progression.SetTeam(s, new[] { "kai", "mina", "", "" });
+            Assert.AreEqual("mina", s.team[1]);
+        }
+    }
+}

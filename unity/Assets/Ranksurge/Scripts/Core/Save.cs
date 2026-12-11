@@ -1,0 +1,370 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Ranksurge.Core
+{
+    [Serializable] public sealed class KaiProgress { public int level = 1, xp, unspentPoints; public StatPoints statPoints; public int[] skillLevels = { 1, 1, 1 }; }
+    [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; }
+    [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; public int[] skillLevels = { 1, 1, 1 }; }
+    [Serializable] public sealed class DailyState { public string day = ""; public int clears; public bool claimed; }
+    [Serializable] public sealed class SaveStats { public int battles, wins, losses, bindAttempts, recruits; }
+
+    /// <summary>
+    /// The player's save, ported from packages/battle/src/save.ts. Plain serializable data (JsonUtility-friendly):
+    /// lists instead of dictionaries. Unit keys: "kai", a hunter id ("sera") or "echo:" + monster id.
+    /// </summary>
+    [Serializable]
+    public sealed class PlayerSave
+    {
+        public const int Version = 1;
+        public int version = Version;
+        public KaiProgress kai = new KaiProgress();
+        public List<HunterProgress> hunters = new List<HunterProgress>();
+        public List<EchoProgress> echoes = new List<EchoProgress>();
+        /// <summary>Four slots, slot 0 always "kai". Empty string = free slot.</summary>
+        public List<string> team = new List<string>();
+        /// <summary>Breaches cleared in order: 4 = Old Market done, 24 = all six districts.</summary>
+        public int cleared;
+        public int crystals, gold, pity;
+        public List<GearItem> inventory = new List<GearItem>();
+        public DailyState daily = new DailyState();
+        public SaveStats stats = new SaveStats();
+        public bool tutorialDone;
+        public int gearCounter;
+
+        public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
+        public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
+    }
+
+    public sealed class BreachOutcome
+    {
+        public bool won, firstClear;
+        public int crystals, gold, xp, kaiLevelsGained, statPointsGained, dailyQuestCrystals;
+        public List<GearItem> loot = new List<GearItem>();
+        public string rankBefore, rankAfter;
+        public List<string> leveledUp = new List<string>();
+        public int districtCleared = -1;
+        /// <summary>Monster id whose echo the player may now try to bind, or null.</summary>
+        public string echoOffer;
+    }
+
+    /// <summary>Everything that changes the save between battles. Each action validates first, then mutates.</summary>
+    public static class Progression
+    {
+        public const int TeamSize = 4;
+        public const int MaxSkillLevel = 5;
+        public const int SkillLevelReq = 5;
+        /// <summary>The vertical slice starts the player with these three hunters.</summary>
+        public static readonly string[] StarterHunters = { "sera", "mina", "doha" };
+
+        public static PlayerSave NewSave(int crystals = 1000)
+        {
+            var s = new PlayerSave { crystals = crystals };
+            foreach (var id in StarterHunters) s.hunters.Add(new HunterProgress { id = id });
+            s.team = new List<string> { "kai" };
+            s.team.AddRange(StarterHunters.Take(TeamSize - 1));
+            while (s.team.Count < TeamSize) s.team.Add("");
+            s.inventory.Add(new GearItem { id = "starter-blade", slot = GearSlot.Weapon, rarity = 0, itemLevel = 1, name = "Worn Chain Blade", equippedBy = "kai" });
+            return s;
+        }
+
+        // ---------- reading ----------
+
+        public static bool Owns(PlayerSave s, string key) =>
+            key == "kai" || (key.StartsWith("echo:") ? s.EchoOf(key.Substring(5)) != null : s.Hunter(key) != null);
+
+        public static List<string> RosterKeys(PlayerSave s)
+        {
+            var keys = new List<string> { "kai" };
+            keys.AddRange(s.hunters.Select(h => h.id));
+            keys.AddRange(s.echoes.Select(e => "echo:" + e.id));
+            return keys;
+        }
+
+        public static int LevelOf(PlayerSave s, string key) => key == "kai" ? s.kai.level : key.StartsWith("echo:") ? Echo(s, key).level : Hunter(s, key).level;
+        public static int[] SkillLevelsOf(PlayerSave s, string key) => key == "kai" ? s.kai.skillLevels : key.StartsWith("echo:") ? Echo(s, key).skillLevels : Hunter(s, key).skillLevels;
+        public static int StarsOf(PlayerSave s, string key) => key == "kai" || key.StartsWith("echo:") ? 1 : Hunter(s, key).stars;
+
+        static HunterProgress Hunter(PlayerSave s, string key) => s.Hunter(key) ?? throw new RulesException("Not owned: " + key);
+        static EchoProgress Echo(PlayerSave s, string key) => s.EchoOf(key.Substring(5)) ?? throw new RulesException("Not owned: " + key);
+
+        public static StatBlock BaseStats(PlayerSave s, string key)
+        {
+            if (key == "kai") return GameData.HunterStats("kai", s.kai.level, 1, s.kai.statPoints);
+            if (key.StartsWith("echo:")) return GameData.MonsterStats(key.Substring(5), Echo(s, key).level, echo: true);
+            var h = Hunter(s, key);
+            return GameData.HunterStats(key, h.level, h.stars);
+        }
+
+        public static IEnumerable<GearItem> GearOf(PlayerSave s, string key) => s.inventory.Where(g => g.equippedBy == key);
+
+        public static StatBlock TotalStats(PlayerSave s, string key) { var b = BaseStats(s, key); return b + Gear.GearBonus(b, GearOf(s, key)); }
+
+        /// <summary>Battle definition for an owned unit, with gear applied.</summary>
+        public static UnitDef UnitDefOf(PlayerSave s, string key)
+        {
+            var bonus = Gear.GearBonus(BaseStats(s, key), GearOf(s, key));
+            if (key == "kai") return new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
+            if (key.StartsWith("echo:")) { var e = Echo(s, key); return new UnitDef { kind = UnitKind.Echo, id = e.id, level = e.level, skillLevels = (int[])e.skillLevels.Clone(), bonus = bonus }; }
+            var h = Hunter(s, key);
+            return new UnitDef { kind = UnitKind.Hunter, id = key, level = h.level, stars = h.stars, skillLevels = (int[])h.skillLevels.Clone(), bonus = bonus };
+        }
+
+        /// <summary>Power of one unit (prototype formula).</summary>
+        public static int Power(PlayerSave s, string key)
+        {
+            var b = BaseStats(s, key);
+            var g = Gear.GearBonus(b, GearOf(s, key));
+            return JsMath.RoundInt(JsMath.Round(b.hp + g.hp) / 10 + JsMath.Round(b.atk + g.atk) * 2 + JsMath.Round(b.def + g.def));
+        }
+
+        public static int TeamPower(PlayerSave s) => s.team.Where(k => !string.IsNullOrEmpty(k)).Sum(k => Power(s, k));
+
+        static int Index(int district, int breach) => district * GameData.BreachesPerDistrict + breach;
+
+        public static bool IsBreachOpen(PlayerSave s, int district, int breach) =>
+            breach >= 0 && breach < GameData.BreachesPerDistrict && district >= 0 && district < GameData.Districts.Length && Index(district, breach) <= s.cleared;
+
+        public static bool IsBreachCleared(PlayerSave s, int district, int breach) => Index(district, breach) < s.cleared;
+
+        // ---------- breach flow ----------
+
+        public static BattleSetup TeamSetup(PlayerSave s, int district, int breach, long seed, IEnumerable<OathId> oaths = null)
+        {
+            if (!IsBreachOpen(s, district, breach)) throw new RulesException($"Breach {district}:{breach} is locked");
+            return new BattleSetup
+            {
+                seed = seed,
+                allies = s.team.Where(k => !string.IsNullOrEmpty(k)).Select(k => UnitDefOf(s, k)).ToList(),
+                enemies = Breach.Enemies(district, breach),
+                oaths = (oaths ?? Enumerable.Empty<OathId>()).ToList(),
+            };
+        }
+
+        /// <summary>Applies a finished battle. On a loss only counters change. today drives the daily quest (null skips it).</summary>
+        public static BreachOutcome FinishBreach(PlayerSave s, int district, int breach, Side winner, Rng rng, string today = null)
+        {
+            if (!IsBreachOpen(s, district, breach)) throw new RulesException($"Breach {district}:{breach} is locked");
+            var o = new BreachOutcome { rankBefore = GameData.RankOf(s.kai.level) };
+            o.rankAfter = o.rankBefore;
+            s.stats.battles++;
+            if (winner != Side.Ally) { s.stats.losses++; return o; }
+
+            s.stats.wins++;
+            int idx = Index(district, breach), L = GameData.BreachLevel(district, breach);
+            bool firstClear = idx == s.cleared;
+            var rw = Breach.Rewards(L, firstClear);
+            s.crystals += rw.crystals;
+            s.gold += rw.gold;
+
+            int kl = s.kai.level, kx = s.kai.xp;
+            int gained = Breach.GainXp(ref kl, ref kx, rw.xp);
+            s.kai.level = kl; s.kai.xp = kx;
+            s.kai.unspentPoints += gained * GameData.StatPointsPerLevel;
+
+            foreach (var key in s.team)
+            {
+                if (string.IsNullOrEmpty(key) || key == "kai") continue;
+                if (key.StartsWith("echo:"))
+                {
+                    var e = Echo(s, key); int l = e.level, x = e.xp;
+                    if (Breach.GainXp(ref l, ref x, rw.xp, Breach.HunterLevelCap) > 0) o.leveledUp.Add(key);
+                    e.level = l; e.xp = x;
+                }
+                else
+                {
+                    var h = Hunter(s, key); int l = h.level, x = h.xp;
+                    if (Breach.GainXp(ref l, ref x, rw.xp, Breach.HunterLevelCap) > 0) o.leveledUp.Add(key);
+                    h.level = l; h.xp = x;
+                }
+            }
+
+            var d = GameData.Districts[district];
+            var enemies = Breach.Enemies(district, breach).Select(e => e.kind == UnitKind.Monster && e.boss);
+            var loot = Gear.RollLoot(rng, L, enemies, d.bossName);
+            s.inventory.AddRange(loot);
+
+            if (firstClear) s.cleared++;
+            bool isBoss = breach == GameData.BreachesPerDistrict - 1;
+
+            if (today != null)
+            {
+                if (s.daily.day != today) s.daily = new DailyState { day = today };
+                s.daily.clears++;
+                if (s.daily.clears >= Breach.DailyQuestBreaches && !s.daily.claimed)
+                {
+                    s.daily.claimed = true;
+                    s.crystals += Breach.DailyQuestCrystals;
+                    o.dailyQuestCrystals = Breach.DailyQuestCrystals;
+                }
+            }
+
+            o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
+            o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.RankOf(s.kai.level);
+            o.districtCleared = isBoss && firstClear ? district : -1;
+            o.echoOffer = isBoss && s.EchoOf(d.bossMonsterId) == null ? d.bossMonsterId : null;
+            return o;
+        }
+
+        /// <summary>Tries to bind a district boss's echo after clearing its boss breach (70%).</summary>
+        public static bool BindEcho(PlayerSave s, int district, Rng rng)
+        {
+            if (district < 0 || district >= GameData.Districts.Length) throw new RulesException("Unknown district: " + district);
+            var d = GameData.Districts[district];
+            if (s.cleared < Index(district, GameData.BreachesPerDistrict - 1) + 1) throw new RulesException(d.bossName + " has not been defeated");
+            if (s.EchoOf(d.bossMonsterId) != null) throw new RulesException(d.bossName + "'s echo is already bound");
+            s.stats.bindAttempts++;
+            bool bound = rng.Next() < Breach.EchoBindChance;
+            if (bound) s.echoes.Add(new EchoProgress { id = d.bossMonsterId, level = GameData.BreachLevel(district, GameData.BreachesPerDistrict - 1), rank = d.rank });
+            return bound;
+        }
+
+        // ---------- progression actions ----------
+
+        public static void SetTeam(PlayerSave s, IList<string> team)
+        {
+            if (team.Count != TeamSize || team[0] != "kai") throw new RulesException("Team needs 4 slots with Kai in slot 1");
+            var used = team.Where(k => !string.IsNullOrEmpty(k)).ToList();
+            if (used.Distinct().Count() != used.Count) throw new RulesException("A unit can only be in one slot");
+            foreach (var k in used) if (!Owns(s, k)) throw new RulesException("Not owned: " + k);
+            s.team = team.Select(k => k ?? "").ToList();
+        }
+
+        public static void SpendStatPoint(PlayerSave s, string stat, int count = 1)
+        {
+            if (count < 1) throw new RulesException("Count must be a positive whole number");
+            if (s.kai.unspentPoints < count) throw new RulesException("Not enough stat points");
+            var p = s.kai.statPoints;
+            if (stat == "str") p.str += count; else if (stat == "vit") p.vit += count; else if (stat == "agi") p.agi += count;
+            else throw new RulesException("Unknown stat: " + stat);
+            s.kai.statPoints = p;
+            s.kai.unspentPoints -= count;
+        }
+
+        public static int TrainCost(PlayerSave s, string key)
+        {
+            if (key == "kai") throw new RulesException("Kai levels up only by fighting");
+            return JsMath.RoundInt(GameData.XpToNext(LevelOf(s, key)) * 3);
+        }
+
+        public static void Train(PlayerSave s, string key)
+        {
+            int cost = TrainCost(s, key);
+            if (LevelOf(s, key) >= Breach.HunterLevelCap) throw new RulesException("Already at the level cap");
+            if (s.gold < cost) throw new RulesException("Not enough gold");
+            s.gold -= cost;
+            if (key.StartsWith("echo:")) { var e = Echo(s, key); e.level++; e.xp = 0; }
+            else { var h = Hunter(s, key); h.level++; h.xp = 0; }
+        }
+
+        public static int SkillUpgradeCost(PlayerSave s, string key, SkillSlot slot)
+        {
+            int lv = SkillLevelsOf(s, key)[(int)slot];
+            return JsMath.RoundInt(250 * lv * lv * (slot == SkillSlot.Ultimate ? 1.5 : 1));
+        }
+
+        /// <summary>Why a skill can't be upgraded now, or null if it can.</summary>
+        public static string SkillUpgradeBlock(PlayerSave s, string key, SkillSlot slot)
+        {
+            int lv = SkillLevelsOf(s, key)[(int)slot];
+            if (lv >= MaxSkillLevel) return "Max level";
+            if (LevelOf(s, key) < lv * SkillLevelReq) return $"Needs Lv {lv * SkillLevelReq}";
+            if (s.gold < SkillUpgradeCost(s, key, slot)) return "Not enough gold";
+            return null;
+        }
+
+        public static void UpgradeSkill(PlayerSave s, string key, SkillSlot slot)
+        {
+            var why = SkillUpgradeBlock(s, key, slot);
+            if (why != null) throw new RulesException(why);
+            s.gold -= SkillUpgradeCost(s, key, slot);
+            SkillLevelsOf(s, key)[(int)slot]++;
+        }
+
+        static GearItem Item(PlayerSave s, string itemId) => s.inventory.FirstOrDefault(g => g.id == itemId) ?? throw new RulesException("No item " + itemId);
+
+        /// <summary>Equips an item (replacing what that unit wore in the slot), or unequips it with null.</summary>
+        public static void Equip(PlayerSave s, string itemId, string key)
+        {
+            var it = Item(s, itemId);
+            if (!string.IsNullOrEmpty(key) && !Owns(s, key)) throw new RulesException("Not owned: " + key);
+            if (!string.IsNullOrEmpty(key)) foreach (var g in s.inventory) if (g.equippedBy == key && g.slot == it.slot) g.equippedBy = "";
+            it.equippedBy = key ?? "";
+        }
+
+        public static void AutoEquip(PlayerSave s, string key)
+        {
+            if (!Owns(s, key)) throw new RulesException("Not owned: " + key);
+            var pool = s.inventory.Where(g => !g.Equipped || g.equippedBy == key).ToList();
+            var best = new HashSet<string>(Gear.BestGear(pool).Select(g => g.id));
+            foreach (var g in pool) g.equippedBy = best.Contains(g.id) ? key : "";
+        }
+
+        public static void Enhance(PlayerSave s, string itemId)
+        {
+            var it = Item(s, itemId);
+            if (it.enhance >= Gear.MaxEnhance) throw new RulesException("Item is at max enhance");
+            int cost = Gear.EnhanceCost(it);
+            if (s.gold < cost) throw new RulesException("Not enough gold");
+            s.gold -= cost;
+            it.enhance++;
+        }
+
+        public static void Salvage(PlayerSave s, string itemId)
+        {
+            var it = Item(s, itemId);
+            if (it.Equipped) throw new RulesException("Unequip the item first");
+            s.gold += Gear.SalvageValue(it);
+            s.inventory.Remove(it);
+        }
+
+        /// <summary>
+        /// Spends crystals on recruits. New hunters join the roster; duplicates add a star (up to 5),
+        /// then refund crystals. Unity-side addition: the TypeScript slice had no recruit in the save.
+        /// </summary>
+        public static List<RecruitResult> Recruit(PlayerSave s, int count, Rng rng)
+        {
+            int cost = count == 10 ? Core.Recruit.CostTen : Core.Recruit.CostSingle * count;
+            if (count < 1) throw new RulesException("Count must be at least 1");
+            if (s.crystals < cost) throw new RulesException("Not enough crystals");
+            s.crystals -= cost;
+            int pity = s.pity;
+            var results = Core.Recruit.Roll(rng, ref pity, count);
+            s.pity = pity;
+            s.stats.recruits += count;
+            for (int i = 0; i < results.Count; i++)
+            {
+                var r = results[i];
+                var h = s.Hunter(r.hunterId);
+                if (h == null)
+                {
+                    h = new HunterProgress { id = r.hunterId };
+                    s.hunters.Add(h);
+                    r.isNew = true;
+                    // Fill an empty team slot with the newcomer.
+                    int free = s.team.IndexOf("");
+                    if (free > 0) s.team[free] = r.hunterId;
+                }
+                else if (h.stars < Core.Recruit.MaxStars) h.stars++;
+                else { s.crystals += Core.Recruit.DuplicateRefund; r.refund = Core.Recruit.DuplicateRefund; }
+                r.starsAfter = h.stars;
+                results[i] = r;
+            }
+            return results;
+        }
+
+        /// <summary>Validates a loaded save; throws on anything it can't trust so the client can start fresh.</summary>
+        public static void Validate(PlayerSave s)
+        {
+            if (s == null) throw new RulesException("Save is empty");
+            if (s.version != PlayerSave.Version) throw new RulesException("Unsupported save version: " + s.version);
+            if (s.kai == null || s.kai.level < 1) throw new RulesException("Bad kai");
+            if (s.cleared < 0 || s.crystals < 0 || s.gold < 0 || s.pity < 0) throw new RulesException("Bad counters");
+            if (s.team == null || s.team.Count != TeamSize || s.team[0] != "kai") throw new RulesException("Bad team");
+            foreach (var h in s.hunters) if (!GameData.Hunters.ContainsKey(h.id) || h.id == "kai") throw new RulesException("Unknown hunter in save: " + h.id);
+            foreach (var e in s.echoes) if (!GameData.Monsters.ContainsKey(e.id)) throw new RulesException("Unknown echo in save: " + e.id);
+            foreach (var k in s.team) if (!string.IsNullOrEmpty(k) && !Owns(s, k)) throw new RulesException("Team has a unit the save doesn't own: " + k);
+        }
+    }
+}

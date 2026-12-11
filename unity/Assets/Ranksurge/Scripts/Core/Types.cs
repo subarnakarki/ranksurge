@@ -1,0 +1,209 @@
+using System.Globalization;
+using System;
+using System.Collections.Generic;
+
+namespace Ranksurge.Core
+{
+    public enum Side { Ally, Enemy }
+    public enum SkillSlot { Basic = 0, Skill = 1, Ultimate = 2 }
+    public enum HunterRank { D, C, B, A, S }
+    public enum UnitKind { Hunter, Monster, Echo }
+
+    /// <summary>single: one enemy. all: every enemy. heal: every ally (optional shield). shield: every ally (optionally also hits every enemy).</summary>
+    public enum SkillKind { Single, All, Heal, Shield }
+
+    public enum StatusId { None, AtkUp, DefDown, Burn, Stun }
+
+    /// <summary>A status a skill applies. Unity-side addition to the shared rules (see Battle.Options.StatusEffects).</summary>
+    [Serializable]
+    public struct StatusApply
+    {
+        public StatusId id;
+        public int turns;
+        /// <summary>0 to 1. 1 always applies.</summary>
+        public double chance;
+        /// <summary>True: goes on the caster's team instead of the targets.</summary>
+        public bool onAllies;
+
+        public StatusApply(StatusId id, int turns, double chance = 1, bool onAllies = false)
+        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; }
+    }
+
+    public sealed class SkillDef
+    {
+        public SkillSlot slot;
+        public string name;
+        public SkillKind kind;
+        /// <summary>Damage multiplier on attack (0 = none).</summary>
+        public double mult;
+        /// <summary>Heal or shield size as a fraction of max health.</summary>
+        public double value;
+        public double shieldValue;
+        /// <summary>Turn meter pushed back on each target, in percent.</summary>
+        public double push;
+        public int cooldown;
+        public bool ranged;
+        /// <summary>Effect key for the renderer. Not used by the rules.</summary>
+        public string fx;
+        public StatusApply[] statuses = Array.Empty<StatusApply>();
+        /// <summary>One line for the skill tooltip.</summary>
+        public string description = "";
+
+        public SkillDef Clone()
+        {
+            var c = (SkillDef)MemberwiseClone();
+            c.statuses = (StatusApply[])statuses.Clone();
+            return c;
+        }
+    }
+
+    public struct StatBlock
+    {
+        public double hp, atk, def, spd, crit;
+        public StatBlock(double hp, double atk, double def, double spd, double crit)
+        { this.hp = hp; this.atk = atk; this.def = def; this.spd = spd; this.crit = crit; }
+        public static StatBlock operator +(StatBlock a, StatBlock b) =>
+            new StatBlock(a.hp + b.hp, a.atk + b.atk, a.def + b.def, a.spd + b.spd, a.crit + b.crit);
+    }
+
+    [Serializable]
+    public struct StatPoints
+    {
+        public int str, vit, agi;
+        public StatPoints(int str, int vit, int agi) { this.str = str; this.vit = vit; this.agi = agi; }
+    }
+
+    /// <summary>One unit going into a battle.</summary>
+    public sealed class UnitDef
+    {
+        public UnitKind kind;
+        /// <summary>hunterId or monsterId.</summary>
+        public string id;
+        public int level = 1;
+        public int stars = 1;
+        public StatPoints statPoints;
+        public int[] skillLevels; // [basic, skill, ultimate]
+        public bool boss;
+        public string nameOverride;
+        public StatBlock bonus;
+
+        public static UnitDef Hunter(string id, int level, int stars = 1) => new UnitDef { kind = UnitKind.Hunter, id = id, level = level, stars = stars };
+        public static UnitDef Monster(string id, int level, bool boss = false, string name = null) => new UnitDef { kind = UnitKind.Monster, id = id, level = level, boss = boss, nameOverride = name };
+        public static UnitDef Echo(string id, int level) => new UnitDef { kind = UnitKind.Echo, id = id, level = level };
+    }
+
+    public enum OathId { NoHealing, NoUltimate, HalfHealth }
+
+    public sealed class BattleSetup
+    {
+        public long seed;
+        public List<UnitDef> allies = new List<UnitDef>();
+        public List<UnitDef> enemies = new List<UnitDef>();
+        public List<OathId> oaths = new List<OathId>();
+    }
+
+    public enum BlockedBy { None, Cooldown, Charge, Oath, Stunned }
+
+    public struct SkillInfo
+    {
+        public SkillSlot id;
+        public string name;
+        public string description;
+        public SkillKind kind;
+        public string fx;
+        public int level;
+        public int cooldown;
+        public int cooldownLeft;
+        public bool ready;
+        public BlockedBy blockedBy;
+        public bool ranged;
+    }
+
+    public struct StatusState
+    {
+        public StatusId id;
+        public int turns;
+    }
+
+    public sealed class UnitState
+    {
+        public string id, name, defId;
+        public Side side;
+        public UnitKind kind;
+        public bool boss;
+        public int level;
+        public double hp, shield;
+        public int maxHp, atk, def;
+        public double spd, crit;
+        /// <summary>0 to 1. The unit acts at 1.</summary>
+        public double turnMeter;
+        /// <summary>0 to 1. Ultimate ready at 1. Monsters stay at 0.</summary>
+        public double ultCharge;
+        public bool alive;
+        public List<SkillInfo> skills = new List<SkillInfo>();
+        public List<StatusState> statuses = new List<StatusState>();
+    }
+
+    public struct BattleAction
+    {
+        public string actorId;
+        public SkillSlot skill;
+        /// <summary>Optional for single-target skills: defaults to the enemy with the lowest health share.</summary>
+        public string targetId;
+        public BattleAction(string actorId, SkillSlot skill, string targetId = null) { this.actorId = actorId; this.skill = skill; this.targetId = targetId; }
+    }
+
+    public enum EventType { Turn, Skill, Ultimate, Damage, Heal, Shield, TurnMeterPush, Death, End, StatusAdded, StatusExpired, StatusTick, Stunned }
+
+    /// <summary>Everything the renderer needs to animate one step. Fields unused by a type stay default.</summary>
+    public sealed class BattleEvent
+    {
+        public EventType type;
+        public int turn;
+        public string unitId;    // turn, skill, ultimate, death, status*
+        public string sourceId;  // damage, heal, shield, push
+        public string targetId;
+        public SkillSlot skill;
+        public string skillName;
+        public SkillKind kind;
+        public string fx;
+        public bool ranged;
+        public List<string> targetIds;
+        public int amount;
+        public double amountF;
+        public bool crit;
+        /// <summary>Health and shields can be fractional (shield caps are a share of max health), as in the TypeScript rules. Round for display.</summary>
+        public double absorbed;
+        public double hp;
+        public double shield;
+        public double turnMeter;
+        public Side winner;
+        public StatusId status;
+        public int turns;
+
+        /// <summary>Canonical line used to compare with the TypeScript rules (tools/parity).</summary>
+        public override string ToString()
+        {
+            switch (type)
+            {
+                case EventType.Turn: return $"turn {turn} {unitId}";
+                case EventType.Skill: return $"skill {unitId} {Slot(skill)} {skillName} {targetIds?.Count}:{string.Join(",", targetIds ?? new List<string>())}";
+                case EventType.Ultimate: return $"ultimate {unitId} {skillName}";
+                case EventType.Damage: return $"damage {sourceId}>{targetId} {amount} {(crit ? "crit" : "-")} abs{Js(absorbed)} hp{Js(hp)} sh{Js(shield)}";
+                case EventType.Heal: return $"heal {sourceId}>{targetId} {amount} hp{Js(hp)}";
+                case EventType.Shield: return $"shield {sourceId}>{targetId} {amount} sh{Js(shield)}";
+                case EventType.TurnMeterPush: return $"push {sourceId}>{targetId} {amountF.ToString("0.000000", CultureInfo.InvariantCulture)} tm{turnMeter.ToString("0.000000", CultureInfo.InvariantCulture)}";
+                case EventType.Death: return $"death {unitId}";
+                case EventType.End: return $"end {(winner == Side.Ally ? "ally" : "enemy")}";
+                default: return $"{type} {unitId} {status} {turns} {amount}";
+            }
+        }
+
+        /// <summary>Number formatted like JavaScript's String(x) for the values battles produce.</summary>
+        public static string Js(double x) => x.ToString("R", CultureInfo.InvariantCulture);
+
+        public static string Slot(SkillSlot s) => s == SkillSlot.Basic ? "basic" : s == SkillSlot.Skill ? "skill" : "ultimate";
+    }
+
+    public class RulesException : Exception { public RulesException(string m) : base(m) { } }
+}

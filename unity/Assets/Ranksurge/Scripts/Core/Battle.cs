@@ -1,0 +1,471 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Ranksurge.Core
+{
+    /// <summary>
+    /// The battle engine, ported from packages/battle/src/battle.ts. Pure rules: no UI, no timers, no
+    /// UnityEngine. A battle is fully decided by its setup (including the seed) and the actions taken.
+    /// With Options.StatusEffects off it produces the same events as the TypeScript module
+    /// (checked by tools/parity).
+    /// </summary>
+    public sealed class Battle
+    {
+        public static class Rules
+        {
+            public const double MeterRate = 0.05;
+            public const double StartMeterMax = 40;
+            public const double UltStart = 30, UltPerAction = 22, UltPerHit = 5;
+            public const double DamageBase = 1.8, CritMult = 1.6, VarianceMin = 0.92, VarianceSpread = 0.16, DefFactor = 0.8;
+            public const double HealAtkShare = 0.2;
+            public const double ShieldCap = 0.4, HealShieldCap = 0.6;
+            public const double SkillLevelBonus = 0.12;
+            public const double AiHealThreshold = 0.7;
+            public const int MaxAllies = 4, MaxEnemies = 3, MaxTurns = 500;
+            // Unity-side status effects.
+            public const double AtkUp = 0.25, DefDown = 0.35, BurnShare = 0.05;
+        }
+
+        public sealed class Options
+        {
+            /// <summary>Buffs and debuffs (ATK Up, DEF Down, Burn, Stun). Off = identical to the TypeScript rules.</summary>
+            public bool StatusEffects = true;
+        }
+
+        sealed class Status { public StatusId id; public int turns; }
+
+        sealed class Unit
+        {
+            public string id, name, defId;
+            public Side side;
+            public UnitKind kind;
+            public bool boss;
+            public int level;
+            public double hp, maxHp, shield, atk, def, spd, crit;
+            public double tm, ug;
+            public bool usesCharge;
+            public List<SkillDef> skills;
+            public int[] skillLevels;
+            public int[] cd;
+            public List<Status> statuses = new List<Status>();
+            public bool Has(StatusId s) => statuses.Any(x => x.id == s);
+        }
+
+        public readonly long Seed;
+        public readonly IReadOnlyList<OathId> Oaths;
+        public readonly Options Opts;
+        readonly Rng _rng;
+        readonly List<Unit> _units = new List<Unit>();
+        int _turn;
+        Unit _active;
+        Side? _result;
+        readonly List<BattleAction> _history = new List<BattleAction>();
+
+        static readonly SkillSlot[] SlotOrder = { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate };
+
+        public Battle(BattleSetup setup, Options options = null)
+        {
+            if (setup.allies.Count == 0 || setup.allies.Count > Rules.MaxAllies) throw new RulesException($"Allies must be 1 to {Rules.MaxAllies}");
+            if (setup.enemies.Count == 0 || setup.enemies.Count > Rules.MaxEnemies) throw new RulesException($"Enemies must be 1 to {Rules.MaxEnemies}");
+            Seed = setup.seed;
+            Opts = options ?? new Options();
+            Oaths = setup.oaths.Distinct().ToList();
+            _rng = new Rng(setup.seed);
+            double atkBonus = Core.Oaths.AttackBonus(Oaths);
+            bool half = Oaths.Contains(OathId.HalfHealth);
+            for (int i = 0; i < setup.allies.Count; i++) _units.Add(MakeUnit(setup.allies[i], Side.Ally, i, atkBonus, half));
+            for (int i = 0; i < setup.enemies.Count; i++) _units.Add(MakeUnit(setup.enemies[i], Side.Enemy, i, 0, false));
+        }
+
+        static List<SkillDef> SkillsFor(UnitDef def)
+        {
+            if (def.kind == UnitKind.Hunter)
+            {
+                if (!GameData.Hunters.TryGetValue(def.id, out var h)) throw new RulesException("Unknown hunter: " + def.id);
+                return h.skills.Select(s => s.Clone()).ToList();
+            }
+            if (!GameData.Monsters.TryGetValue(def.id, out var m)) throw new RulesException("Unknown monster: " + def.id);
+            var list = m.skills.Select(s => s.Clone()).ToList();
+            bool strong = def.kind == UnitKind.Echo || (def.kind == UnitKind.Monster && def.boss);
+            if (strong && !list.Any(x => x.kind == SkillKind.All))
+            {
+                var used = new HashSet<SkillSlot>(list.Select(x => x.slot));
+                foreach (var slot in SlotOrder)
+                {
+                    if (used.Contains(slot)) continue;
+                    var r = GameData.Rampage.Clone(); r.slot = slot; list.Add(r); break;
+                }
+            }
+            return list;
+        }
+
+        static StatBlock StatsFor(UnitDef def) => def.kind == UnitKind.Hunter
+            ? GameData.HunterStats(def.id, def.level, def.stars, def.statPoints)
+            : GameData.MonsterStats(def.id, def.level, def.kind == UnitKind.Monster && def.boss, def.kind == UnitKind.Echo);
+
+        static string NameFor(UnitDef def)
+        {
+            if (def.kind == UnitKind.Hunter) return GameData.Hunters[def.id].name;
+            var m = GameData.Monsters[def.id];
+            if (def.kind == UnitKind.Echo) return m.name + " Echo";
+            return def.nameOverride ?? m.name;
+        }
+
+        Unit MakeUnit(UnitDef def, Side side, int index, double atkBonus, bool halfHealth)
+        {
+            var raw = StatsFor(def);
+            var b = def.bonus;
+            double hp = raw.hp + b.hp, atk = raw.atk + b.atk, dfn = raw.def + b.def, spd = raw.spd + b.spd, crit = raw.crit + b.crit;
+            var levels = def.kind != UnitKind.Monster ? def.skillLevels : null;
+            var skills = SkillsFor(def);
+            var lvls = new int[skills.Count];
+            for (int i = 0; i < skills.Count; i++)
+            {
+                var sk = skills[i];
+                int lv = levels != null && levels.Length > (int)sk.slot ? levels[(int)sk.slot] : 1;
+                double k = 1 + Rules.SkillLevelBonus * (lv - 1);
+                sk.mult = sk.mult != 0 ? sk.mult * k : 0;
+                sk.value = sk.value != 0 ? sk.value * k : 0;
+                lvls[i] = lv;
+            }
+            double maxHp = JsMath.Round(hp);
+            bool usesCharge = def.kind == UnitKind.Hunter;
+            return new Unit
+            {
+                id = (side == Side.Ally ? "a" : "e") + index,
+                name = NameFor(def),
+                side = side,
+                kind = def.kind,
+                defId = def.id,
+                boss = def.kind == UnitKind.Monster && def.boss,
+                level = def.level,
+                hp = halfHealth ? JsMath.Round(maxHp * 0.5) : maxHp,
+                maxHp = maxHp,
+                shield = 0,
+                atk = JsMath.Round(atk * (1 + atkBonus)),
+                def = JsMath.Round(dfn),
+                spd = spd,
+                crit = crit,
+                tm = _rng.Next() * Rules.StartMeterMax,
+                ug = usesCharge ? Rules.UltStart : 0,
+                usesCharge = usesCharge,
+                skills = skills,
+                skillLevels = lvls,
+                cd = new int[skills.Count],
+            };
+        }
+
+        // ---------- reading ----------
+
+        public int Turn => _turn;
+        public string ActiveId => _active?.id;
+        public Side? Outcome => _result;
+        public IReadOnlyList<BattleAction> Actions => _history;
+
+        public List<UnitState> Units => _units.Select(View).ToList();
+        public UnitState GetUnit(string id) => View(Find(id));
+
+        /// <summary>Predicts the next n actors without changing the battle.</summary>
+        public List<string> TurnOrder(int n = 7)
+        {
+            var sim = _units.Where(u => u.hp > 0).Select(u => new SimEntry { u = u, tm = u.tm }).ToList();
+            var outList = new List<string>();
+            if (_active != null) outList.Add(_active.id);
+            int guard = 0;
+            while (outList.Count < n && sim.Count > 0 && guard++ < 100000)
+            {
+                var a = PickReady(sim, s => s.tm);
+                if (a != null) { a.tm -= 100; outList.Add(a.u.id); continue; }
+                foreach (var s in sim) s.tm += s.u.spd * Rules.MeterRate;
+            }
+            return outList;
+        }
+
+        sealed class SimEntry { public Unit u; public double tm; }
+
+        // ---------- playing ----------
+
+        /// <summary>Starts the next turn and returns whose it is, or null if the battle is over.</summary>
+        public string NextActor() => NextActor(null);
+
+        /// <summary>
+        /// Same as NextActor, and appends any start-of-turn events (burn ticks, stuns, expiries).
+        /// A stunned unit loses its turn: its turn ends inside this call and the next actor is returned.
+        /// </summary>
+        public string NextActor(List<BattleEvent> startEvents)
+        {
+            while (true)
+            {
+                if (_result != null) return null;
+                if (_active != null) return _active.id;
+                var alive = _units.Where(u => u.hp > 0).ToList();
+                Unit a;
+                while ((a = PickReady(alive, u => u.tm)) == null) foreach (var u in alive) u.tm += u.spd * Rules.MeterRate;
+                a.tm -= 100;
+                for (int i = 0; i < a.cd.Length; i++) a.cd[i] = Math.Max(0, a.cd[i] - 1);
+                _turn++;
+                _active = a;
+                if (!Opts.StatusEffects || a.statuses.Count == 0) return a.id;
+
+                var ev = startEvents ?? new List<BattleEvent>();
+                // Burn ticks at the start of the burning unit's turn.
+                var burn = a.statuses.FirstOrDefault(s => s.id == StatusId.Burn);
+                if (burn != null)
+                {
+                    double d = JsMath.Round(a.maxHp * Rules.BurnShare);
+                    a.hp = Math.Max(0, a.hp - d);
+                    ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Burn, amount = (int)d, hp = a.hp, shield = a.shield });
+                    if (a.hp <= 0)
+                    {
+                        ev.Add(new BattleEvent { type = EventType.Death, unitId = a.id });
+                        _active = null;
+                        CheckEnd(ev);
+                        continue;
+                    }
+                }
+                if (a.Has(StatusId.Stun))
+                {
+                    ev.Add(new BattleEvent { type = EventType.Stunned, unitId = a.id, turn = _turn });
+                    TickStatuses(a, ev);
+                    _active = null;
+                    CheckEnd(ev);
+                    continue;
+                }
+                return a.id;
+            }
+        }
+
+        /// <summary>The action the built-in AI would take for this unit now (Auto and enemies).</summary>
+        public BattleAction AutoAction(string actorId)
+        {
+            var a = Find(actorId);
+            bool hurt = _units.Any(u => u.side == a.side && u.hp > 0 && u.hp / u.maxHp < Rules.AiHealThreshold);
+            foreach (var slot in new[] { SkillSlot.Ultimate, SkillSlot.Skill })
+            {
+                int i = a.skills.FindIndex(s => s.slot == slot);
+                if (i < 0 || !Ready(a, i)) continue;
+                if (a.skills[i].kind == SkillKind.Heal && !hurt) continue;
+                return new BattleAction(actorId, slot);
+            }
+            return new BattleAction(actorId, SkillSlot.Basic);
+        }
+
+        /// <summary>Resolves the active unit's action and returns what happened, in order.</summary>
+        public List<BattleEvent> Act(BattleAction action)
+        {
+            if (_result != null) throw new RulesException("Battle is over");
+            if (_active == null) throw new RulesException("No active unit: call NextActor() first");
+            if (action.actorId != _active.id) throw new RulesException($"It is {_active.id}'s turn, not {action.actorId}'s");
+            var a = _active;
+            int i = a.skills.FindIndex(s => s.slot == action.skill);
+            if (i < 0) throw new RulesException($"{a.name} has no {action.skill}");
+            if (!Ready(a, i)) throw new RulesException($"{a.name}'s {action.skill} is not ready");
+            _history.Add(action);
+
+            var s = a.skills[i];
+            var ev = new List<BattleEvent> { new BattleEvent { type = EventType.Turn, turn = _turn, unitId = a.id } };
+            var foes = _units.Where(u => u.side != a.side && u.hp > 0).ToList();
+            var friends = _units.Where(u => u.side == a.side && u.hp > 0).ToList();
+
+            Unit tgt = action.targetId != null ? _units.FirstOrDefault(u => u.id == action.targetId) : null;
+            if (tgt == null || tgt.hp <= 0 || tgt.side == a.side) tgt = LowestShare(foes);
+
+            bool isUlt = s.slot == SkillSlot.Ultimate && a.usesCharge;
+            if (s.cooldown > 0) a.cd[i] = s.cooldown;
+            if (isUlt) a.ug = 0;
+            else if (a.usesCharge) a.ug = Math.Min(100, a.ug + Rules.UltPerAction);
+
+            List<Unit> targets = s.kind == SkillKind.Single ? new List<Unit> { tgt }
+                : s.kind == SkillKind.All || (s.kind == SkillKind.Shield && s.mult != 0) ? foes : friends;
+            if (isUlt) ev.Add(new BattleEvent { type = EventType.Ultimate, unitId = a.id, skillName = s.name, fx = s.fx });
+            ev.Add(new BattleEvent
+            {
+                type = EventType.Skill, unitId = a.id, skill = s.slot, skillName = s.name, kind = s.kind, fx = s.fx, ranged = s.ranged,
+                targetIds = targets.Select(t => t.id).ToList(),
+            });
+
+            double atk = a.atk * (Opts.StatusEffects && a.Has(StatusId.AtkUp) ? 1 + Rules.AtkUp : 1);
+            var hitUnits = new List<Unit>();
+            void Hit(Unit t, double mult)
+            {
+                bool crit = _rng.Next() < a.crit;
+                double variance = Rules.VarianceMin + _rng.Next() * Rules.VarianceSpread;
+                double tdef = t.def * (Opts.StatusEffects && t.Has(StatusId.DefDown) ? 1 - Rules.DefDown : 1);
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * (100 / (100 + tdef * Rules.DefFactor)));
+                double absorbed = Math.Min(t.shield, d);
+                t.shield -= absorbed;
+                t.hp = Math.Max(0, t.hp - (d - absorbed));
+                if (t.usesCharge) t.ug = Math.Min(100, t.ug + Rules.UltPerHit);
+                ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = (int)d, crit = crit, absorbed = absorbed, hp = t.hp, shield = t.shield, fx = s.fx });
+                hitUnits.Add(t);
+                if (s.push != 0)
+                {
+                    double before = t.tm;
+                    t.tm = Math.Max(0, t.tm - s.push);
+                    ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = t.id, amountF = (before - t.tm) / 100, turnMeter = t.tm / 100 });
+                }
+            }
+            void ShieldAll(double share, double cap, Func<Unit, double> baseOf)
+            {
+                foreach (var t in friends)
+                {
+                    double v = JsMath.Round(baseOf(t) * share);
+                    t.shield = Math.Min(t.maxHp * cap, t.shield + v);
+                    ev.Add(new BattleEvent { type = EventType.Shield, sourceId = a.id, targetId = t.id, amount = (int)v, shield = t.shield });
+                }
+            }
+
+            if (s.kind == SkillKind.Single) Hit(tgt, s.mult != 0 ? s.mult : 1);
+            else if (s.kind == SkillKind.All) foreach (var t in foes) Hit(t, s.mult != 0 ? s.mult : 1);
+            else if (s.kind == SkillKind.Heal)
+            {
+                foreach (var t in friends)
+                {
+                    double h = JsMath.Round(t.maxHp * s.value + a.atk * Rules.HealAtkShare);
+                    t.hp = Math.Min(t.maxHp, t.hp + h);
+                    ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = t.id, amount = (int)h, hp = t.hp });
+                }
+                if (s.shieldValue != 0) ShieldAll(s.shieldValue, Rules.HealShieldCap, t => t.maxHp);
+            }
+            else
+            {
+                // The prototype sizes team shields from the caster's max health.
+                ShieldAll(s.value, Rules.ShieldCap, _ => a.maxHp);
+                if (s.mult != 0) foreach (var t in foes) Hit(t, s.mult);
+            }
+
+            // Status effects (Unity-side). Rolled after all hits so damage rolls match the shared rules.
+            if (Opts.StatusEffects && s.statuses.Length > 0)
+            {
+                foreach (var st in s.statuses)
+                {
+                    var receivers = st.onAllies ? friends : hitUnits.Distinct().ToList();
+                    foreach (var t in receivers)
+                    {
+                        if (t.hp <= 0) continue;
+                        if (st.chance < 1 && _rng.Next() >= st.chance) continue;
+                        var existing = t.statuses.FirstOrDefault(x => x.id == st.id);
+                        // A unit's own turn ticks its statuses, so a self-buff needs one extra turn to last.
+                        int turns = st.turns + (t == a ? 1 : 0);
+                        if (existing != null) existing.turns = Math.Max(existing.turns, turns);
+                        else t.statuses.Add(new Status { id = st.id, turns = turns });
+                        ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = st.id, turns = st.turns });
+                    }
+                }
+            }
+
+            foreach (var t in foes)
+                if (t.hp <= 0 && !ev.Any(e => e.type == EventType.Death && e.unitId == t.id))
+                    ev.Add(new BattleEvent { type = EventType.Death, unitId = t.id });
+
+            if (Opts.StatusEffects) TickStatuses(a, ev);
+            _active = null;
+            CheckEnd(ev);
+            return ev;
+        }
+
+        void TickStatuses(Unit a, List<BattleEvent> ev)
+        {
+            for (int k = a.statuses.Count - 1; k >= 0; k--)
+            {
+                var st = a.statuses[k];
+                st.turns--;
+                if (st.turns <= 0)
+                {
+                    a.statuses.RemoveAt(k);
+                    ev.Add(new BattleEvent { type = EventType.StatusExpired, unitId = a.id, status = st.id });
+                }
+            }
+        }
+
+        void CheckEnd(List<BattleEvent> ev)
+        {
+            if (_result != null) return;
+            bool allyAlive = _units.Any(u => u.side == Side.Ally && u.hp > 0);
+            bool enemyAlive = _units.Any(u => u.side == Side.Enemy && u.hp > 0);
+            if (!enemyAlive) _result = Side.Ally;
+            else if (!allyAlive || _turn >= Rules.MaxTurns) _result = Side.Enemy;
+            if (_result != null) ev.Add(new BattleEvent { type = EventType.End, winner = _result.Value });
+        }
+
+        // ---------- internals ----------
+
+        Unit Find(string id) => _units.FirstOrDefault(x => x.id == id) ?? throw new RulesException("Unknown unit: " + id);
+
+        BlockedBy Blocked(Unit a, int i)
+        {
+            var s = a.skills[i];
+            if (a.side == Side.Ally && Oaths.Contains(OathId.NoHealing) && s.kind == SkillKind.Heal) return BlockedBy.Oath;
+            if (a.side == Side.Ally && Oaths.Contains(OathId.NoUltimate) && s.slot == SkillSlot.Ultimate) return BlockedBy.Oath;
+            if (s.slot == SkillSlot.Ultimate && a.usesCharge) return a.ug >= 100 ? BlockedBy.None : BlockedBy.Charge;
+            return a.cd[i] == 0 ? BlockedBy.None : BlockedBy.Cooldown;
+        }
+
+        bool Ready(Unit a, int i) => i >= 0 && i < a.skills.Count && Blocked(a, i) == BlockedBy.None;
+
+        UnitState View(Unit u)
+        {
+            var v = new UnitState
+            {
+                id = u.id, name = u.name, side = u.side, kind = u.kind, defId = u.defId, boss = u.boss, level = u.level,
+                hp = u.hp, maxHp = (int)u.maxHp, shield = u.shield, atk = (int)u.atk, def = (int)u.def, spd = u.spd, crit = u.crit,
+                turnMeter = Math.Min(1, u.tm / 100), ultCharge = u.usesCharge ? u.ug / 100 : 0, alive = u.hp > 0,
+            };
+            for (int i = 0; i < u.skills.Count; i++)
+            {
+                var s = u.skills[i];
+                var b = Blocked(u, i);
+                v.skills.Add(new SkillInfo
+                {
+                    id = s.slot, name = s.name, description = s.description, kind = s.kind, fx = s.fx, level = u.skillLevels[i], cooldown = s.cooldown,
+                    cooldownLeft = u.cd[i], ready = b == BlockedBy.None, blockedBy = b, ranged = s.ranged,
+                });
+            }
+            foreach (var st in u.statuses) v.statuses.Add(new StatusState { id = st.id, turns = st.turns });
+            return v;
+        }
+
+        static T PickReady<T>(List<T> list, Func<T, double> tm) where T : class
+        {
+            T best = null;
+            foreach (var x in list) if (tm(x) >= 100 && (best == null || tm(x) > tm(best))) best = x;
+            return best;
+        }
+
+        static Unit LowestShare(List<Unit> list)
+        {
+            Unit best = null;
+            foreach (var u in list) if (best == null || u.hp / u.maxHp < best.hp / best.maxHp) best = u;
+            return best;
+        }
+
+        // ---------- helpers ----------
+
+        public sealed class Result
+        {
+            public Side winner;
+            public int turns, allyActions, ultimates;
+            public List<BattleEvent> events = new List<BattleEvent>();
+        }
+
+        /// <summary>Runs a battle to the end on Auto (balance tests, skip, simulations).</summary>
+        public static Result Run(BattleSetup setup, Options opts = null, Func<Battle, string, BattleAction?> choose = null)
+        {
+            var b = new Battle(setup, opts);
+            var r = new Result();
+            string id;
+            while ((id = b.NextActor(r.events)) != null)
+            {
+                var action = choose?.Invoke(b, id) ?? b.AutoAction(id);
+                var ev = b.Act(action);
+                if (b.Find(id).side == Side.Ally) r.allyActions++;
+                if (ev.Any(e => e.type == EventType.Ultimate)) r.ultimates++;
+                r.events.AddRange(ev);
+            }
+            r.winner = b.Outcome.Value;
+            r.turns = b.Turn;
+            return r;
+        }
+    }
+}
