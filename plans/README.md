@@ -15,4 +15,5 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 - **Source of truth:** this folder. If a plan here and a chat or doc disagree, this folder wins, and the other copy gets updated.
 - **Versions:** each plan starts with its version and a short history, newest first. A small change bumps the minor number (1.2 to 1.3); a rewrite bumps the major number (1.x to 2.0). Git history keeps every earlier version.
 - **Decisions:** each decision gets a dated line in [DECISIONS.md](DECISIONS.md), and any plan it changes gets a new version, in one docs commit pushed straight to main, separate from code changes.
+- **Builds:** docs-only commits don't start an APK build. The Unity build runs only when game code or assets under `unity/` change.
 - **New plans:** a new file named `YYYY-MM-DD-topic.md`, added to the table above in the same commit.

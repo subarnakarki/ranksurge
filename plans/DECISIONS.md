@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-11: Docs-only commits (plans and other Markdown) never start an APK build. Only game code and assets do.
 - 2026-12-11: Every plan lives in `plans/`, and every decision gets its own docs commit pushed straight to main.
 - 2026-12-11: All six gear ideas are approved (Echo-forged gear, gear that grows, duo resonance, skill-changing sets, type infusion, more slots plus a Relic). Built after the story scenes and stage arenas. See the [gear expansion plan](2026-12-11-gear-expansion.md).
 - 2026-12-11: Every stage in a district gets its own arena, and each district's last stage is a full boss lair.
