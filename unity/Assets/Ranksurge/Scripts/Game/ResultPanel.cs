@@ -58,7 +58,13 @@ namespace Ranksurge.Game
                 {
                     Row(body, ref y, "Loot", Palette.TextDim, 30);
                     foreach (var it in _o.loot.Take(5))
-                        Row(body, ref y, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{it.slot} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", Palette.Parchment, 32);
+                    {
+                        var tile = ItemTile.Make(body, it, 64);
+                        tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
+                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{it.slot} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                        t.rectTransform.Strip(true, -y, 68); t.rectTransform.offsetMin = new Vector2(80, t.rectTransform.offsetMin.y);
+                        y += 74;
+                    }
                 }
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.SurgeGold, 38);
                 if (_o.echoOffer != null) EchoOffer(body, ref y);

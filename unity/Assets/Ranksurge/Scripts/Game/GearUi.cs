@@ -1,0 +1,308 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Ranksurge.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>Painted icons for gear, one per base item type, in Resources/Art/Items.</summary>
+    public static class ItemArt
+    {
+        static readonly string[] Bases =
+        {
+            "Dagger", "Longsword", "Katana", "War Lance", "Rune Staff", "Gauntlets", "Storm Bow", "Chain Blade",
+            "Hunter Coat", "Breach Plate", "Shade Cloak", "Raid Vest",
+            "Mana Ring", "Rift Amulet", "Echo Earring", "Guild Sigil",
+        };
+
+        /// <summary>Item names end with their base type ("Tempered Katana", "Moonfang's Katana").</summary>
+        public static string BaseOf(GearItem it)
+        {
+            if (it?.name == null) return null;
+            foreach (var b in Bases) if (it.name.EndsWith(b, StringComparison.Ordinal)) return b;
+            return null;
+        }
+
+        public static Sprite Icon(GearItem it)
+        {
+            var b = BaseOf(it);
+            return b == null ? null : Art.Painted("Items/" + b.ToLowerInvariant().Replace(' ', '-'));
+        }
+
+        public static Color Rarity(int r) => Palette.Hex(Gear.RarityColors[Mathf.Clamp(r, 0, 3)]);
+
+        /// <summary>Rarity first (Legendary on top), then the stronger item.</summary>
+        public static IEnumerable<GearItem> ByRarity(IEnumerable<GearItem> items) =>
+            items.OrderByDescending(g => g.rarity).ThenByDescending(g => g.itemLevel).ThenByDescending(g => g.enhance).ThenByDescending(Gear.ItemScore);
+
+        /// <summary>Main stat change if this item replaced the current one (green up, red down).</summary>
+        public static string Diff(GearItem item, GearItem current)
+        {
+            var a = Gear.ItemStats(item);
+            var b = current != null ? Gear.ItemStats(current) : new StatBlock();
+            var parts = new List<string>();
+            void P(string n, double d, bool pct = false)
+            {
+                if (Math.Abs(d) < 1e-6) return;
+                string v = pct ? (d * 100).ToString("+0.#;-0.#") + "%" : d.ToString("+0;-0");
+                parts.Add($"<color={(d > 0 ? "#4ADE80" : "#F87171")}>{v} {n}</color>");
+            }
+            P("HP", a.hp - b.hp); P("ATK", a.atk - b.atk); P("DEF", a.def - b.def); P("SPD", a.spd - b.spd); P("CRIT", a.crit - b.crit, true);
+            return parts.Count == 0 ? "<color=#B9B2A6>same main stats</color>" : string.Join("  ", parts);
+        }
+    }
+
+    /// <summary>A square gear tile: rarity frame and glow, the item's icon, +enhance and item level, and who wears it.</summary>
+    public static class ItemTile
+    {
+        public static Image Make(Transform parent, GearItem it, float size, string viewer = null, bool focused = false)
+        {
+            var rc = ItemArt.Rarity(it.rarity);
+            var bg = Ui.Panel(parent, Color.Lerp(new Color(0.06f, 0.065f, 0.09f, 0.97f), rc, 0.16f), "item-" + it.id);
+            var glow = Ui.Image(bg.transform, Art.Glow, rc.WithA(it.rarity >= 2 ? 0.55f : 0.3f), "glow");
+            glow.rectTransform.Fill(size * 0.04f, size * 0.04f, size * 0.04f, size * 0.04f);
+            if (it.rarity == 3) glow.gameObject.AddComponent<Pulse>();
+            var icon = Ui.Image(bg.transform, ItemArt.Icon(it), Color.white, "icon");
+            if (icon.sprite != null) { icon.preserveAspect = true; icon.rectTransform.Fill(size * 0.09f, size * 0.09f, size * 0.09f, size * 0.09f); }
+            else
+            {
+                icon.sprite = Art.Diamond; icon.color = rc;
+                icon.rectTransform.Fill(size * 0.22f, size * 0.22f, size * 0.22f, size * 0.22f);
+                var l = Ui.Text(icon.transform, it.slot.ToString().Substring(0, 1), (int)(size * 0.26f), Palette.Ink, TextAnchor.MiddleCenter, true);
+                l.rectTransform.Fill();
+            }
+            bool mine = viewer != null && it.equippedBy == viewer;
+            var frame = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : rc, "frame");
+            frame.rectTransform.Fill(-2, -2, -2, -2);
+            if (mine || focused)
+            {
+                var frame2 = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : Color.white.WithA(0.85f), "frame2");
+                frame2.rectTransform.Fill(-6, -6, -6, -6);
+            }
+            bool small = size < 100;
+            if (it.enhance > 0 && !small)
+            {
+                var e = Ui.Text(bg.transform, "+" + it.enhance, (int)(size * 0.17f), Palette.Parchment, TextAnchor.UpperLeft, true).Outlined(Color.black, 2);
+                e.rectTransform.Fill(size * 0.07f, 0, 0, size * 0.04f);
+            }
+            if (!small)
+            {
+                var lv = Ui.Text(bg.transform, "iLv " + it.itemLevel, (int)(size * 0.12f), Palette.TextDim, TextAnchor.LowerRight, true).Outlined(Color.black, 2);
+                lv.rectTransform.Fill(0, size * 0.04f, size * 0.08f, 0);
+            }
+            if (mine)
+            {
+                var tag = Ui.Image(bg.transform, Art.Blade, Palette.SurgeGold, "worn");
+                tag.rectTransform.At(1, 1, 4, 6, size * 0.5f, size * 0.2f);
+                var t = Ui.Text(tag.transform, "ON", (int)(size * 0.12f), Palette.Ink, TextAnchor.MiddleCenter, true);
+                t.rectTransform.Fill();
+            }
+            else if (it.Equipped)
+            {
+                var ring = Ui.Image(bg.transform, Art.Circle, Chrome.KeyColor(it.equippedBy), "wearer");
+                ring.rectTransform.At(0, 0, -4, -4, size * 0.34f, size * 0.34f);
+                var pic = Ui.Image(ring.transform, Chrome.KeyRound(it.equippedBy), Color.white, "pic");
+                pic.preserveAspect = true; pic.rectTransform.Fill(3, 3, 3, 3);
+            }
+            return bg;
+        }
+
+        /// <summary>An empty gear slot.</summary>
+        public static Image Empty(Transform parent, GearSlot slot, float size)
+        {
+            var bg = Ui.Panel(parent, new Color(1, 1, 1, 0.05f), "empty-" + slot);
+            var frame = Ui.Image(bg.transform, Art.RoundedOutline, new Color(1, 1, 1, 0.22f), "frame");
+            frame.rectTransform.Fill(-2, -2, -2, -2);
+            var t = Ui.Text(bg.transform, "+\n<size=" + (int)(size * 0.12f) + ">" + slot + "</size>", (int)(size * 0.3f), Palette.TextDim, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Fill();
+            return bg;
+        }
+    }
+
+    /// <summary>
+    /// The Gear tab, laid out like a hero's equipment page: the three worn slots on top, the picked item's details,
+    /// and the whole stash underneath, sorted by rarity. Tap any stash item to put it on; tap a worn one to take it off.
+    /// </summary>
+    public sealed class GearPanel
+    {
+        readonly GameScreen _screen; readonly RectTransform _c; readonly PlayerSave _s; readonly string _key;
+        GearSlot? _filter; string _focus;
+
+        public static GearSlot? Filter; public static string Focus; static string _for;
+
+        public GearPanel(GameScreen screen, RectTransform content, PlayerSave s, string key)
+        {
+            _screen = screen; _c = content; _s = s; _key = key;
+            if (_for != key) { Filter = null; Focus = null; _for = key; }
+            _filter = Filter; _focus = Focus;
+            if (_focus != null && !_s.inventory.Any(g => g.id == _focus)) _focus = Focus = null;
+        }
+
+        void Refresh() { Filter = _filter; Focus = _focus; App.I.Show(_screen); }
+
+        public void Build()
+        {
+            Worn();
+            Detail();
+            Chips();
+            Stash();
+        }
+
+        GearItem WornIn(GearSlot slot) => _s.inventory.FirstOrDefault(g => g.equippedBy == _key && g.slot == slot);
+
+        void Worn()
+        {
+            var row = Ui.Panel(_c, new Color(0, 0, 0, 0.5f), "worn");
+            row.rectTransform.Strip(true, 0, 300);
+            var slots = (GearSlot[])Enum.GetValues(typeof(GearSlot));
+            float colW = 1020f / slots.Length;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                var slot = slots[i];
+                var it = WornIn(slot);
+                float cx = colW * (i + 0.5f);
+                bool sel = _filter == slot;
+                if (sel)
+                {
+                    var glow = Ui.Image(row.transform, Art.Glow, Palette.SurgeGold.WithA(0.45f), "sel-glow");
+                    glow.rectTransform.AtC(0, 1, cx, -112, 300, 260);
+                }
+                var tile = it != null ? ItemTile.Make(row.transform, it, 190, _key, it.id == _focus) : ItemTile.Empty(row.transform, slot, 190);
+                tile.rectTransform.AtC(0, 1, cx, -112, 190, 190);
+                var label = Ui.Text(row.transform, slot.ToString().ToUpperInvariant(), 24, sel ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleCenter, true);
+                label.rectTransform.AtC(0, 1, cx, -230, colW, 34);
+                var main = Ui.Text(row.transform, it != null ? MainStat(it) : "empty", 24, it != null ? Palette.Parchment : Palette.TextDim, TextAnchor.MiddleCenter, true);
+                main.rectTransform.AtC(0, 1, cx, -264, colW, 34);
+                var s = slot; var item = it;
+                tile.Tappable(() =>
+                {
+                    _filter = _filter == s && item?.id == _focus ? (GearSlot?)null : s;
+                    _focus = item?.id;
+                    Refresh();
+                });
+            }
+        }
+
+        static string MainStat(GearItem it)
+        {
+            var m = Gear.ItemStats(it);
+            return it.slot == GearSlot.Weapon ? $"ATK +{m.atk}" : it.slot == GearSlot.Armor ? $"HP +{m.hp} · DEF +{m.def}" : $"SPD +{m.spd} · CRIT +{m.crit * 100:0.#}%";
+        }
+
+        void Detail()
+        {
+            var p = Ui.Panel(_c, new Color(1, 1, 1, 0.06f), "detail");
+            p.rectTransform.Strip(true, -316, 250);
+            var it = _focus != null ? _s.inventory.FirstOrDefault(g => g.id == _focus) : null;
+            if (it == null)
+            {
+                var hint = Ui.Text(p.transform,
+                    $"Tap an item below to put it on {GameData.UnitName(_key)}.\n<size=26><color=#B9B2A6>Tap an item marked ON to take it off. Tap a slot above to show only that slot.</color></size>",
+                    30, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                hint.rectTransform.Fill(20, 110, 20, 14);
+                var auto = Ui.Button(p.transform, "Auto-equip best", () =>
+                {
+                    if (Chrome.Try(() => Progression.AutoEquip(_s, _key))) { Sfx.Play(Sfx.Shield, 0.6f); Refresh(); }
+                }, Ui.Style.Primary, 30);
+                auto.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 58, 420, 76);
+                return;
+            }
+            var tile = ItemTile.Make(p.transform, it, 200, _key);
+            tile.rectTransform.At(0, 0.5f, 22, 0, 200, 200);
+            bool mine = it.equippedBy == _key;
+            string owner = mine ? $"<color=#F5B83D>On {GameData.UnitName(_key)}</color>"
+                : it.Equipped ? $"<color=#B9B2A6>On {GameData.UnitName(it.equippedBy)}</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}"
+                : $"<color=#B9B2A6>In stash</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}";
+            var t = Ui.Text(p.transform, GearPicker.Describe(it) + "\n<size=24>" + owner + "</size>", 30, Palette.Parchment, TextAnchor.UpperLeft, true);
+            t.rectTransform.Fill(246, 86, 16, 12);
+            t.horizontalOverflow = HorizontalWrapMode.Wrap;
+
+            var item = it;
+            var eq = Ui.Button(p.transform, mine ? "Take off" : "Equip", () => Tap(item), mine ? Ui.Style.Secondary : Ui.Style.Primary, 26);
+            eq.GetComponent<RectTransform>().At(0, 0, 246, 14, 220, 64);
+            var en = Ui.Button(p.transform, it.enhance >= Gear.MaxEnhance ? "Max" : $"Enhance ● {Gear.EnhanceCost(it):N0}", () =>
+            {
+                if (Chrome.Try(() => Progression.Enhance(_s, item.id))) { Sfx.Play(Sfx.HeavyHit, 0.5f, 1.4f); Refresh(); }
+            }, Ui.Style.Secondary, 26);
+            en.GetComponent<RectTransform>().At(0, 0, 476, 14, 300, 64);
+            en.SetEnabled(it.enhance < Gear.MaxEnhance && _s.gold >= Gear.EnhanceCost(it));
+            var sv = Ui.Button(p.transform, $"Salvage +{Gear.SalvageValue(it):N0}", () =>
+            {
+                Chrome.Dialog("Salvage?", $"{item.name} breaks down into {Gear.SalvageValue(item):N0} gold.", "Salvage", () =>
+                {
+                    if (Chrome.Try(() => Progression.Salvage(_s, item.id))) { Sfx.Play(Sfx.Coin, 0.6f); _focus = null; Refresh(); }
+                });
+            }, Ui.Style.Ghost, 24);
+            sv.GetComponent<RectTransform>().At(1, 0, -14, 14, 220, 64);
+            sv.SetEnabled(!it.Equipped);
+        }
+
+        void Chips()
+        {
+            var row = Ui.Rect(_c, "chips").Strip(true, -582, 70);
+            var opts = new List<(string label, GearSlot? slot)> { ("All", null), ("Weapon", GearSlot.Weapon), ("Armor", GearSlot.Armor), ("Accessory", GearSlot.Accessory) };
+            float x = 0;
+            float[] widths = { 170, 220, 200, 250 };
+            for (int i = 0; i < opts.Count; i++)
+            {
+                var o = opts[i];
+                int n = _s.inventory.Count(g => o.slot == null || g.slot == o.slot);
+                bool on = _filter == o.slot;
+                var b = Ui.Button(row, $"{o.label} {n}", () => { _filter = o.slot; Refresh(); }, on ? Ui.Style.Primary : Ui.Style.Secondary, 26);
+                b.GetComponent<RectTransform>().At(0, 0.5f, x, 0, widths[i] - 10, 64);
+                x += widths[i];
+            }
+            var sort = Ui.Text(row, "by rarity", 22, Palette.TextDim, TextAnchor.MiddleRight, true);
+            sort.rectTransform.Fill(0, 0, 4, 0);
+        }
+
+        void Stash()
+        {
+            var items = ItemArt.ByRarity(_s.inventory.Where(g => _filter == null || g.slot == _filter)).ToList();
+            var view = Scroll.Make(_c, "stash", 0, 0, 0, 666);
+            if (items.Count == 0)
+            {
+                var none = Ui.Text(view.content, "No gear here yet. Clear breaches to find some.", 30, Palette.TextDim);
+                none.rectTransform.Strip(true, -40, 100, 30);
+                return;
+            }
+            const int cols = 5; const float size = 188, gap = 20;
+            int lastRarity = -1; float y = 0; int col = 0;
+            foreach (var it in items)
+            {
+                if (it.rarity != lastRarity)
+                {
+                    if (col != 0) { y += size + gap; col = 0; }
+                    var h = Ui.Text(view.content, $"{Gear.RarityNames[it.rarity].ToUpperInvariant()}  ·  {items.Count(g => g.rarity == it.rarity)}", 24, ItemArt.Rarity(it.rarity), TextAnchor.MiddleLeft, true);
+                    h.rectTransform.Strip(true, -y - 6, 40, 6);
+                    y += 50;
+                    lastRarity = it.rarity;
+                }
+                var tile = ItemTile.Make(view.content, it, size, _key, it.id == _focus);
+                tile.rectTransform.At(0, 1, col * (size + gap), -y, size, size);
+                var item = it;
+                tile.Tappable(() => Tap(item));
+                if (++col == cols) { col = 0; y += size + gap; }
+            }
+            if (col != 0) y += size + gap;
+            view.content.sizeDelta = new Vector2(0, y + 20);
+        }
+
+        /// <summary>One tap: put the item on this unit, or take it off if they already wear it.</summary>
+        void Tap(GearItem it)
+        {
+            _focus = it.id;
+            bool mine = it.equippedBy == _key;
+            string from = it.Equipped && !mine ? it.equippedBy : null;
+            if (Chrome.Try(() => Progression.Equip(_s, it.id, mine ? null : _key)))
+            {
+                Sfx.Play(Sfx.Shield, 0.5f, mine ? 0.9f : 1.25f);
+                if (mine) Chrome.Toast("Took off " + it.name);
+                else if (from != null) Chrome.Toast($"Moved {it.name} from {GameData.UnitName(from)}", Palette.SurgeGold);
+                Refresh();
+            }
+        }
+    }
+}
