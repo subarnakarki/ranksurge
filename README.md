@@ -6,8 +6,8 @@ Free-to-play anime hunter hero-collector RPG for iOS and Android. Design doc liv
 
 | Path | What |
 |---|---|
-| `apps/client` | Phaser 4 + Capacitor mobile client (portrait battle scene for the engine test) |
-| `packages/battle` | Battle rules as a pure TypeScript module (lane A) |
+| `apps/client` | **Archived.** Phaser 4 + Capacitor client from the engine test. Not shipped or maintained; Unity is the only client. |
+| `packages/battle` | Battle rules as a pure TypeScript module. The original reference implementation, ported 1:1 to C# in `unity`; no longer updated. |
 | `unity` | Unity 6 (URP) mobile client with the rules ported to C#. See `unity/README.md`. |
 
 npm workspaces: run `npm install` once at the root.
