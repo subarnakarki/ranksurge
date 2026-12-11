@@ -62,6 +62,7 @@ namespace Ranksurge.Game
 
             Canvas = MakeUi();
             Sfx.Init(gameObject);
+            Music.Init(gameObject);
             Save = SaveStore.Load();
             Show(new TitleScreen());
         }
@@ -177,6 +178,7 @@ namespace Ranksurge.Game
             Ui.Clear(UiFullRoot);
             if (_persp) Camera2D();
             _screen = next;
+            Music.Play(next is BattleScreen ? Music.Track.Battle : Music.Track.City);
             next.Open(this);
         }
 

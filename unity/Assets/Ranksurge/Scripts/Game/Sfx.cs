@@ -16,8 +16,17 @@ namespace Ranksurge.Game
 
         public static AudioClip Click, Hit, HeavyHit, Slash, Zap, Fire, Ice, Heal, Shield, Chain, Whoosh, Ult, Victory, Defeat, Reveal, RevealBig, Coin, Boom, Stun;
 
+        /// <summary>Turns sound effects on or off and remembers the choice on this device.</summary>
+        public static void SetMuted(bool muted)
+        {
+            Muted = muted;
+            PlayerPrefs.SetInt("sfx-muted", muted ? 1 : 0);
+            PlayerPrefs.Save();
+        }
+
         public static void Init(GameObject host)
         {
+            Muted = PlayerPrefs.GetInt("sfx-muted", 0) == 1;
             _pool = new AudioSource[10];
             for (int i = 0; i < _pool.Length; i++)
             {

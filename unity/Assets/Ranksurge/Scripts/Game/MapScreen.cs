@@ -78,6 +78,8 @@ namespace Ranksurge.Game
             bool ready = LoginCalendar.Ready;
             var b = Ui.Button(Root, ready ? "Daily ●" : "Daily", () => LoginCalendar.Open(), ready ? Ui.Style.Primary : Ui.Style.Secondary, 30);
             b.GetComponent<RectTransform>().At(1, 0, -24, 420, 200, 84);
+            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new MapScreen())), Ui.Style.Ghost, 28);
+            set.GetComponent<RectTransform>().At(1, 0, -24, 516, 200, 76);
         }
 
         public override void Tick(float dt)

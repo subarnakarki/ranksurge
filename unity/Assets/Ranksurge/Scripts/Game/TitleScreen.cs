@@ -32,8 +32,8 @@ namespace Ranksurge.Game
             hit.Tappable(Start);
             App.StartCoroutine(LogoIn(logo.rectTransform));
 
-            var reset = Ui.Button(Root, "New game", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this device.", "Erase", () => { App.ResetSave(); Chrome.Toast("New game started"); }), Ui.Style.Ghost, 26);
-            reset.GetComponent<RectTransform>().At(0, 0, 24, 20, 220, 64);
+            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new TitleScreen())), Ui.Style.Ghost, 26);
+            set.GetComponent<RectTransform>().At(0, 0, 24, 20, 220, 64);
         }
 
         static IEnumerator LogoIn(RectTransform t)
