@@ -141,7 +141,12 @@ namespace Ranksurge.Game
                 int d = Save.cleared / GameData.BreachesPerDistrict, br = Save.cleared % GameData.BreachesPerDistrict;
                 bool boss = br == GameData.BreachesPerDistrict - 1;
                 var label = $"{(boss ? "Boss" : "Next breach")} · {GameData.Districts[d].name} {d + 1}-{br + 1}";
-                b = Ui.Button(Root, label, () => App.Show(new BattleScreen(d, br)), boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
+                // The first breach of a district opens with its story scene, as it does from the map.
+                b = Ui.Button(Root, label, () =>
+                {
+                    if (br == 0) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, br));
+                    else App.Show(new BattleScreen(d, br));
+                }, boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
             }
             _next = b.GetComponent<RectTransform>();
             _next.AtC(0.5f, 0, 0, 290, 900, 130);

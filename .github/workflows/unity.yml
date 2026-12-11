@@ -1,11 +1,12 @@
 name: unity
 
+# Docs-only changes (plans/, Markdown) never start a build: only game code and assets do.
 on:
   push:
     branches: [main]
-    paths: ['unity/**', '.github/workflows/unity.yml']
+    paths: ['unity/**', '!unity/**/*.md', '.github/workflows/unity.yml']
   pull_request:
-    paths: ['unity/**', '.github/workflows/unity.yml']
+    paths: ['unity/**', '!unity/**/*.md', '.github/workflows/unity.yml']
   workflow_dispatch:
 
 permissions:

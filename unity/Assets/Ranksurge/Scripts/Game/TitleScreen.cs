@@ -57,7 +57,8 @@ namespace Ranksurge.Game
         void Start()
         {
             Sfx.Play(Sfx.Whoosh, 0.8f);
-            App.Show(new HomeScreen());
+            // First start: the skippable prologue, then home.
+            CutsceneScreen.PlayOnce(Story.PrologueId, () => new HomeScreen());
         }
     }
 }

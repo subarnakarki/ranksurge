@@ -338,9 +338,17 @@ namespace Ranksurge.Game
                 k++;
             }
 
-            var fight = Ui.Button(panel.transform, boss ? "Face the boss" : "Fight", () => App.I.Show(new BattleScreen(_d, _b, _oaths)), boss ? Ui.Style.Danger : Ui.Style.Primary, 52);
+            var fight = Ui.Button(panel.transform, boss ? "Face the boss" : "Fight", () => Fight(), boss ? Ui.Style.Danger : Ui.Style.Primary, 52);
             fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
             App.I.StartCoroutine(Tween.Value(0.25f, x => { if (panel) panel.rectTransform.anchoredPosition = new Vector2(0, Mathf.Lerp(-600, 0, x)); }, Ease.OutCubic));
         }
+            /// <summary>A district's first breach plays its opening scene the first time.</summary>
+        void Fight()
+        {
+            int d = _d, b = _b; var oaths = _oaths;
+            if (b == 0) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, b, oaths));
+            else App.I.Show(new BattleScreen(d, b, oaths));
+        }
     }
+
 }
