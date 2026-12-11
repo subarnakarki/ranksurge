@@ -26,9 +26,9 @@ namespace Ranksurge.Core
 
         public static readonly Dictionary<HunterRank, string[]> Pool = new Dictionary<HunterRank, string[]>
         {
-            { HunterRank.S, new[] { "sera", "haru" } },
-            { HunterRank.A, new[] { "aya", "yuna", "rin" } },
-            { HunterRank.B, new[] { "mina", "doha", "ines" } },
+            { HunterRank.S, new[] { "sera", "haru", "eira" } },
+            { HunterRank.A, new[] { "aya", "yuna", "rin", "teo" } },
+            { HunterRank.B, new[] { "mina", "doha", "ines", "suki" } },
             { HunterRank.C, new[] { "lio", "jax", "dex" } },
             { HunterRank.D, new[] { "toma", "pip" } },
         };

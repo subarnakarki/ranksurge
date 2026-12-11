@@ -26,7 +26,7 @@ namespace Ranksurge.Core
         public List<EchoProgress> echoes = new List<EchoProgress>();
         /// <summary>Four slots, any order, at least one filled. Empty string = free slot.</summary>
         public List<string> team = new List<string>();
-        /// <summary>Breaches cleared in order: 4 = Old Market done, 24 = all six districts.</summary>
+        /// <summary>Breaches cleared in order: 4 = Old Market done, 28 = all seven districts.</summary>
         public int cleared;
         public int crystals, gold, pity;
         public List<GearItem> inventory = new List<GearItem>();

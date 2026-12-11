@@ -214,6 +214,40 @@ namespace Ranksurge.Core
                     S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.1, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn meters by 20%."),
                 },
             },
+            // Unity-side additions (Dec 11, later): three hunters who arrived with the Hollow Sun.
+            ["eira"] = new HunterData
+            {
+                id = "eira", name = "Eira Solberg", rank = HunterRank.S, weapon = "Glaive", role = "Frost, stuns", glow = "#BAE6FD", spd = 112, crit = 0.18,
+                title = "Winter Corona", lore = "She walked out of the Hollow Sun's first frost and has kept the cold with her ever since.",
+                skills = new[]
+                {
+                    S(B, "Rime Arc", SkillKind.Single, "ice", mult: 1.15, desc: "A sweeping cut that leaves frost behind."),
+                    S(K, "Frozen Orbit", SkillKind.All, "blizzard", mult: 1, push: 20, cd: 3, desc: "Ice circles the field, hitting every enemy and knocking back their turn meters by 20%."),
+                    S(U, "Corona Freeze", SkillKind.All, "ice-lance", mult: 2.2, desc: "A ring of ice spears hits every enemy, with a 30% chance to stun each.", st: new StatusApply(StatusId.Stun, 1, 0.3)),
+                },
+            },
+            ["teo"] = new HunterData
+            {
+                id = "teo", name = "Teo Marlow", rank = HunterRank.A, weapon = "Gauntlets", role = "Bruiser, breaks armor", glow = "#FB7185", spd = 98, hpMul = 1.25, defMul = 1.15,
+                title = "Ember Anvil", lore = "A smith from the observatory quarter who beats breach iron into shape with his bare fists.",
+                skills = new[]
+                {
+                    S(B, "Hammer Fist", SkillKind.Single, "punch", mult: 1, desc: "A heavy two-handed blow."),
+                    S(K, "Fault Line", SkillKind.All, "slam", mult: 0.9, cd: 3, desc: "Splits the ground under every enemy and lowers their defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Molten Anvil", SkillKind.Single, "meteor-fist", mult: 3.4, desc: "Brings both fists down on one enemy, with a 50% chance to stun.", st: new StatusApply(StatusId.Stun, 1, 0.5)),
+                },
+            },
+            ["suki"] = new HunterData
+            {
+                id = "suki", name = "Suki Amano", rank = HunterRank.B, weapon = "Staff", role = "Healer, attack up", glow = "#C4B5FD", spd = 110,
+                title = "Tempest Chorus", lore = "Sings to the storms over the bay, and the storms have started singing back.",
+                skills = new[]
+                {
+                    S(B, "Static Note", SkillKind.Single, "volt", mult: 0.85, desc: "A crackling note at one enemy."),
+                    S(K, "Rain Song", SkillKind.Heal, "heal", value: 0.11, cd: 3, desc: "Heals every ally and raises their attack for 2 turns.", st: new StatusApply(StatusId.AtkUp, 2, 1, true)),
+                    S(U, "Eye of the Storm", SkillKind.Heal, "sanctuary", value: 0.26, shieldValue: 0.1, desc: "Heals and shields every ally."),
+                },
+            },
         };
 
         public static readonly Dictionary<string, MonsterData> Monsters = new Dictionary<string, MonsterData>
@@ -224,6 +258,9 @@ namespace Ranksurge.Core
             ["golem"] = new MonsterData { id = "golem", name = "Stone Golem", glow = "#A8A29E", hp = 1150, atk = 82, def = 80, spd = 82, skills = new[] { S(B, "Slam", SkillKind.Single, "slam", mult: 1), S(K, "Quake", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
             ["orc"] = new MonsterData { id = "orc", name = "Red Orc", glow = "#EF4444", hp = 1000, atk = 110, def = 58, spd = 98, skills = new[] { S(B, "Cleave", SkillKind.Single, "slash", mult: 1), S(K, "War Sweep", SkillKind.All, "slash", mult: 0.8, cd: 3) } },
             ["demon"] = new MonsterData { id = "demon", name = "Rift Imp", glow = "#C026D3", hp = 860, atk = 120, def = 48, spd = 112, skills = new[] { S(B, "Hex", SkillKind.Single, "hell", mult: 1, ranged: true), S(K, "Hellfire", SkillKind.All, "hell", mult: 0.8, cd: 3, st: new StatusApply(StatusId.Burn, 2)) } },
+            // Unity-side additions: the Hollow Sun's creatures.
+            ["wraith"] = new MonsterData { id = "wraith", name = "Eclipse Wraith", glow = "#93C5FD", hp = 780, atk = 106, def = 42, spd = 120, skills = new[] { S(B, "Cold Touch", SkillKind.Single, "spirit", mult: 1, ranged: true), S(K, "Frost Wail", SkillKind.All, "blizzard", mult: 0.75, push: 15, cd: 3, st: new StatusApply(StatusId.DefDown, 1)) } },
+            ["drake"] = new MonsterData { id = "drake", name = "Starfall Drake", glow = "#FDBA74", hp = 1040, atk = 110, def = 54, spd = 100, skills = new[] { S(B, "Rake", SkillKind.Single, "claw", mult: 1), S(K, "Starfire Breath", SkillKind.All, "fireball", mult: 0.85, cd: 3, st: new StatusApply(StatusId.Burn, 2)) } },
         };
 
         /// <summary>Bosses and echoes without an all-enemy attack gain this one.</summary>
@@ -238,6 +275,9 @@ namespace Ranksurge.Core
             new DistrictData { id = "skyline", name = "Skyline Towers", rank = "B", pool = new[] { "golem", "ant" }, bossMonsterId = "golem", bossName = "Iron Colossus" },
             new DistrictData { id = "red-spire", name = "Red Spire", rank = "A", pool = new[] { "orc", "golem" }, bossMonsterId = "orc", bossName = "Crimson Warlord" },
             new DistrictData { id = "rift-core", name = "Rift Core", rank = "S", pool = new[] { "demon", "orc" }, bossMonsterId = "demon", bossName = "Rift Sovereign" },
+            // Unity-side addition: the seventh district, opened by closing the Rift Core.
+            new DistrictData { id = "hollow-sun", name = "Hollow Sun", rank = "SS", pool = new[] { "wraith", "drake", "wraith" }, bossMonsterId = "drake", bossName = "Eclipse Wyrm",
+                blurb = "Closing the Rift Core cracked the sky. A black sun hangs over the old observatory, and wraiths drift down from it." },
         };
 
         public const int BreachesPerDistrict = 4;
@@ -250,8 +290,10 @@ namespace Ranksurge.Core
             ["aya"] = Affinity.Frost, ["doha"] = Affinity.Frost, ["mina"] = Affinity.Frost,
             ["lio"] = Affinity.Storm, ["sera"] = Affinity.Storm,
             ["haru"] = Affinity.Ember, ["rin"] = Affinity.Storm, ["ines"] = Affinity.Frost, ["dex"] = Affinity.Storm, ["pip"] = Affinity.Frost,
+            ["eira"] = Affinity.Frost, ["teo"] = Affinity.Ember, ["suki"] = Affinity.Storm,
             ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
             ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
+            ["wraith"] = Affinity.Frost, ["drake"] = Affinity.Ember,
         };
 
         /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>
@@ -310,7 +352,7 @@ namespace Ranksurge.Core
                 0.12);
         }
 
-        /// <summary>Breach level used for enemy scaling: 1 for Old Market breach 1, 24 for the Rift Core boss.</summary>
+        /// <summary>Breach level used for enemy scaling: 1 for Old Market breach 1, 24 for the Rift Core boss, 28 for the Hollow Sun boss.</summary>
         public static int BreachLevel(int district, int breach) => district * BreachesPerDistrict + breach + 1;
 
         public static string UnitName(string key)

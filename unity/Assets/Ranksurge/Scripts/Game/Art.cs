@@ -430,6 +430,32 @@ namespace Ranksurge.Game
                         Sh(-0.1f, 0.10f, 0.40f, 0.26f, 0.44f, 0.30f, 0.72f, 0.18f, 0.70f),
                         Sh(0.2f, 0.80f, 0.20f, 0.98f, 0.30f, 0.88f, 0.86f, 0.78f, 0.80f),
                     };
+                case "wraith": // hooded floating spectre with a ragged robe and long claws
+                    return new List<Shard>
+                    {
+                        Sh(0.25f, 0.38f, 0.66f, 0.62f, 0.66f, 0.58f, 0.92f, 0.50f, 0.99f, 0.42f, 0.92f),
+                        Sh(0.05f, 0.34f, 0.66f, 0.66f, 0.66f, 0.72f, 0.20f, 0.28f, 0.20f),
+                        Sh(-0.1f, 0.28f, 0.22f, 0.40f, 0.22f, 0.34f, 0.00f),
+                        Sh(-0.1f, 0.44f, 0.22f, 0.56f, 0.22f, 0.50f, 0.04f),
+                        Sh(-0.1f, 0.60f, 0.22f, 0.72f, 0.22f, 0.68f, 0.02f),
+                        Sh(0.15f, 0.32f, 0.60f, 0.20f, 0.56f, 0.04f, 0.34f, 0.10f, 0.32f),
+                        Sh(0.15f, 0.68f, 0.60f, 0.80f, 0.56f, 0.96f, 0.34f, 0.90f, 0.32f),
+                        Sh(0.35f, 0.04f, 0.34f, 0.00f, 0.24f, 0.10f, 0.32f),
+                        Sh(0.35f, 0.96f, 0.34f, 1.00f, 0.24f, 0.90f, 0.32f),
+                    };
+                case "drake": // winged drake with a long neck and tail
+                    return new List<Shard>
+                    {
+                        Sh(0.1f, 0.26f, 0.30f, 0.66f, 0.30f, 0.70f, 0.52f, 0.30f, 0.56f),
+                        Sh(0.2f, 0.62f, 0.46f, 0.74f, 0.50f, 0.84f, 0.76f, 0.76f, 0.78f),
+                        Sh(0.3f, 0.76f, 0.74f, 0.98f, 0.72f, 0.96f, 0.82f, 0.80f, 0.86f),
+                        Sh(0.35f, 0.80f, 0.84f, 0.84f, 0.86f, 0.78f, 0.98f),
+                        Sh(-0.15f, 0.34f, 0.54f, 0.02f, 0.98f, 0.12f, 0.70f, 0.00f, 0.62f, 0.30f, 0.46f),
+                        Sh(-0.05f, 0.50f, 0.54f, 0.58f, 0.98f, 0.66f, 0.76f, 0.62f, 0.52f),
+                        Sh(0.0f, 0.30f, 0.30f, 0.38f, 0.30f, 0.34f, 0.00f, 0.28f, 0.02f),
+                        Sh(0.0f, 0.56f, 0.30f, 0.64f, 0.30f, 0.64f, 0.00f, 0.58f, 0.02f),
+                        Sh(-0.1f, 0.28f, 0.36f, 0.30f, 0.44f, 0.00f, 0.20f, 0.02f, 0.14f),
+                    };
                 default: // demon: horned imp with shard wings
                     return new List<Shard>
                     {
@@ -453,6 +479,8 @@ namespace Ranksurge.Game
                 case "ant": return new[] { new Vector2(0.80f, 0.43f) };
                 case "golem": return new[] { new Vector2(0.45f, 0.80f), new Vector2(0.55f, 0.80f) };
                 case "orc": return new[] { new Vector2(0.46f, 0.82f), new Vector2(0.54f, 0.82f) };
+                case "wraith": return new[] { new Vector2(0.45f, 0.80f), new Vector2(0.55f, 0.80f) };
+                case "drake": return new[] { new Vector2(0.88f, 0.80f) };
                 default: return new[] { new Vector2(0.46f, 0.72f), new Vector2(0.54f, 0.72f) };
             }
         }

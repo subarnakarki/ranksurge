@@ -56,7 +56,7 @@ namespace Ranksurge.Game
 
         // ---------- backgrounds ----------
 
-        static readonly string[] DistrictTint = { "#FFFFFF", "#7DD3FC", "#A3E635", "#CBD5E1", "#F87171", "#E879F9" };
+        static readonly string[] DistrictTint = { "#FFFFFF", "#7DD3FC", "#A3E635", "#CBD5E1", "#F87171", "#E879F9", "#FDE68A" };
 
         public static Color DistrictColor(int d) => Palette.Hex(DistrictTint[Mathf.Clamp(d, 0, DistrictTint.Length - 1)]);
 

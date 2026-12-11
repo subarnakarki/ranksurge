@@ -62,6 +62,8 @@ namespace Ranksurge.Core
             new Achievement { title = "Own a Legendary item", progress = s => s.inventory.Any(g => g.rarity == 3) ? 1 : 0, target = 1, crystals = 200 },
             new Achievement { title = "Enhance an item to +10", progress = s => s.inventory.Count == 0 ? 0 : s.inventory.Max(g => g.enhance), target = Gear.MaxEnhance, crystals = 300 },
             new Achievement { title = "Win 50 battles", progress = s => s.stats.wins, target = 50, gold = 20000 },
+            // Added with the seventh district. Claims are bit flags by index, so new ones go last.
+            new Achievement { title = "Put out the Hollow Sun", progress = s => Clamp(s.cleared - 24), target = 4, crystals = 1500 },
         };
 
         static int Clamp(int v) => Math.Max(0, Math.Min(4, v));
