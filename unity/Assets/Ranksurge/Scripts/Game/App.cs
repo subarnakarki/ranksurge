@@ -48,6 +48,7 @@ namespace Ranksurge.Game
         {
             if (I != null && I != this) { Destroy(gameObject); return; }
             I = this;
+            Missions.Clock = () => LoginCalendar.Today;
             DontDestroyOnLoad(gameObject);
             Application.targetFrameRate = 60;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
