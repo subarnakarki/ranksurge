@@ -139,7 +139,7 @@ namespace Ranksurge.Game
 
         public static string Short(int v) => v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");
 
-        public enum Tab { Map, Heroes, Recruit }
+        public enum Tab { Map, Heroes, Recruit, Missions }
 
         public static void BottomNav(RectTransform root, Tab current)
         {
@@ -148,24 +148,25 @@ namespace Ranksurge.Game
             bg.rectTransform.Fill();
             var line = Ui.Image(nav, Art.Pixel, Palette.SurgeGold.WithA(0.35f), "line");
             line.rectTransform.Strip(true, 0, 3);
-            string[] labels = { "Breach Map", "Hunters", "Recruit" };
-            Func<GameScreen>[] make = { () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen() };
-            for (int i = 0; i < 3; i++)
+            string[] labels = { "Breach Map", "Hunters", "Recruit", "Missions" };
+            Func<GameScreen>[] make = { () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
+            int tabs = labels.Length;
+            for (int i = 0; i < tabs; i++)
             {
                 int k = i;
                 bool on = (int)current == i;
                 var cell = Ui.Image(nav, Art.Pixel, new Color(0, 0, 0, 0), "tab" + i);
-                cell.rectTransform.anchorMin = new Vector2(i / 3f, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / 3f, 1);
+                cell.rectTransform.anchorMin = new Vector2(i / (float)tabs, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / (float)tabs, 1);
                 cell.rectTransform.offsetMin = cell.rectTransform.offsetMax = Vector2.zero;
                 if (on)
                 {
                     var glow = Ui.Image(cell.transform, Art.Glow, Palette.SurgeGold.WithA(0.35f), "glow");
                     glow.rectTransform.AtC(0.5f, 0.5f, 0, 10, 300, 200);
                 }
-                var icon = Ui.Image(cell.transform, k == 0 ? Art.Diamond : k == 1 ? Art.CircleRing : Art.Circle, on ? Palette.SurgeGold : Palette.TextDim, "icon");
+                var icon = Ui.Image(cell.transform, k == 0 ? Art.Diamond : k == 1 ? Art.CircleRing : k == 2 ? Art.Circle : Art.Blade, on ? Palette.SurgeGold : Palette.TextDim, "icon");
                 icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 54, 54);
-                var t = Ui.Text(cell.transform, labels[i], 32, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
-                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 340, 50);
+                var t = Ui.Text(cell.transform, labels[i], 30, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
+                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 270, 50);
                 var unseen = App.I.Save?.unseen;
                 if (k == 1 && !on && unseen != null && unseen.Count > 0)
                 {
@@ -173,6 +174,16 @@ namespace Ranksurge.Game
                     var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#BEF264"), "new-dot");
                     dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
                     var n = Ui.Text(dot.transform, unseen.Count.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
+                    n.rectTransform.Fill();
+                }
+                int claim = k == 3 && !on && App.I.Save != null ? Missions.Claimable(App.I.Save, LoginCalendar.Today) : 0;
+                if (claim > 0)
+                {
+                    // Rewards waiting on the Missions tab.
+                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "claim-dot");
+                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
+                    dot.gameObject.AddComponent<Pulse>();
+                    var n = Ui.Text(dot.transform, claim.ToString(), 26, Palette.Parchment, TextAnchor.MiddleCenter, true);
                     n.rectTransform.Fill();
                 }
                 if (!on) cell.Tappable(() => App.I.Show(make[k]()));

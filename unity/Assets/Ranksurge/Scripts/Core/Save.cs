@@ -39,6 +39,8 @@ namespace Ranksurge.Core
         public int gearCounter;
         /// <summary>Hunters recruited since the player last opened the Hunters screen (shown with a NEW badge).</summary>
         public List<string> unseen = new List<string>();
+        /// <summary>Daily missions and achievements (see Missions).</summary>
+        public MissionState missions = new MissionState();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -207,6 +209,9 @@ namespace Ranksurge.Core
                 }
             }
 
+            Missions.Track(s, MissionKind.Win, 1, today);
+            if (isBoss) Missions.Track(s, MissionKind.BossWin, 1, today);
+
             o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
             o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.RankOf(s.kai.level);
             o.districtCleared = isBoss && firstClear ? district : -1;
@@ -264,6 +269,7 @@ namespace Ranksurge.Core
             s.gold -= cost;
             if (key.StartsWith("echo:")) { var e = Echo(s, key); e.level++; e.xp = 0; }
             else { var h = Hunter(s, key); h.level++; h.xp = 0; }
+            Missions.Track(s, MissionKind.Train);
         }
 
         public static int SkillUpgradeCost(PlayerSave s, string key, SkillSlot slot)
@@ -288,6 +294,7 @@ namespace Ranksurge.Core
             if (why != null) throw new RulesException(why);
             s.gold -= SkillUpgradeCost(s, key, slot);
             SkillLevelsOf(s, key)[(int)slot]++;
+            Missions.Track(s, MissionKind.Train);
         }
 
         static GearItem Item(PlayerSave s, string itemId) => s.inventory.FirstOrDefault(g => g.id == itemId) ?? throw new RulesException("No item " + itemId);
@@ -317,6 +324,7 @@ namespace Ranksurge.Core
             if (s.gold < cost) throw new RulesException("Not enough gold");
             s.gold -= cost;
             it.enhance++;
+            Missions.Track(s, MissionKind.Enhance);
         }
 
         public static void Salvage(PlayerSave s, string itemId)
@@ -337,6 +345,7 @@ namespace Ranksurge.Core
             if (count < 1) throw new RulesException("Count must be at least 1");
             if (s.crystals < cost) throw new RulesException("Not enough crystals");
             s.crystals -= cost;
+            Missions.Track(s, MissionKind.Recruit, count);
             int pity = s.pity;
             var results = Core.Recruit.Roll(rng, ref pity, count);
             s.pity = pity;

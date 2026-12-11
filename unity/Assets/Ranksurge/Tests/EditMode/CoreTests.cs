@@ -264,3 +264,67 @@ namespace Ranksurge.Tests
         }
 }
 }
+
+namespace Ranksurge.Tests
+{
+    public class MissionTests
+    {
+        [TearDown] public void ClearClock() => Missions.Clock = null;
+
+        [Test]
+        public void ActionsCountOnlyWhenADayIsKnown()
+        {
+            var s = Progression.NewSave(5000);
+            s.gold = 100000;
+            Missions.Clock = null;
+            Progression.Train(s, s.hunters[0].id);
+            Assert.AreEqual(0, Missions.DailyProgress(s, 4, "2026-12-11"));
+            Missions.Clock = () => "2026-12-11";
+            Progression.Train(s, s.hunters[0].id);
+            Progression.Recruit(s, 1, new Rng(7));
+            Assert.AreEqual(1, Missions.DailyProgress(s, 4, "2026-12-11"));
+            Assert.AreEqual(1, Missions.DailyProgress(s, 2, "2026-12-11"));
+        }
+
+        [Test]
+        public void DailiesResetAndPayOnce()
+        {
+            var s = Progression.NewSave(0);
+            Missions.Clock = () => "2026-12-11";
+            Missions.Track(s, MissionKind.Recruit);
+            Assert.Throws<RulesException>(() => Missions.ClaimDaily(s, 0, "2026-12-11"));
+            int before = s.crystals;
+            Missions.ClaimDaily(s, 2, "2026-12-11");
+            Assert.AreEqual(before + Missions.Dailies[2].crystals, s.crystals);
+            Assert.Throws<RulesException>(() => Missions.ClaimDaily(s, 2, "2026-12-11"));
+            Assert.Throws<RulesException>(() => Missions.ClaimChest(s, "2026-12-11"));
+            Assert.IsFalse(Missions.DailyDone(s, 2, "2026-12-12"));
+            Assert.IsFalse(Missions.DailyClaimed(s, 2, "2026-12-12"));
+        }
+
+        [Test]
+        public void ChestOpensAfterEveryDaily()
+        {
+            var s = Progression.NewSave(0);
+            string d = "2026-12-11";
+            foreach (MissionKind k in System.Enum.GetValues(typeof(MissionKind))) Missions.Track(s, k, 10, d);
+            for (int i = 0; i < Missions.Dailies.Length; i++) Missions.ClaimDaily(s, i, d);
+            int before = s.crystals;
+            Missions.ClaimChest(s, d);
+            Assert.AreEqual(before + Missions.ChestCrystals, s.crystals);
+            Assert.AreEqual(0, Missions.Claimable(s, d) - Enumerable.Range(0, Missions.Achievements.Length).Count(i => Missions.AchievementDone(s, i)));
+        }
+
+        [Test]
+        public void AchievementsPayOnceWhenReached()
+        {
+            var s = Progression.NewSave(0);
+            Assert.Throws<RulesException>(() => Missions.ClaimAchievement(s, 0));
+            s.cleared = 4;
+            Missions.ClaimAchievement(s, 0);
+            Assert.AreEqual(Missions.Achievements[0].crystals, s.crystals);
+            Assert.Throws<RulesException>(() => Missions.ClaimAchievement(s, 0));
+            Assert.AreEqual(0, Missions.AchievementProgress(s, 1));
+        }
+    }
+}
