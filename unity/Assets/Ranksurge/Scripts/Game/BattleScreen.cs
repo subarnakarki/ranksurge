@@ -133,7 +133,9 @@ namespace Ranksurge.Game
                 v.SetUlt(u.ultCharge);
                 v.SetStatuses(u.statuses);
                 string id = u.id;
-                v.Tap.onClick.AddListener(() => OnUnitTapped(id));
+                v.Tap.onClick.AddListener(() => { if (!LongPress.Consume()) OnUnitTapped(id); });
+                v.Hold.Held += () => { var st = _battle.GetUnit(id); if (st != null && st.alive) { Sfx.Play(Sfx.Click); UnitSheet.Show(st, true); } };
+                v.SetTurnMeter(u.turnMeter, true);
                 v.SetVisible(0);
                 v.Tint(Color.Lerp(Color.white, _arena.UnitTint, 0.6f));
             }
@@ -157,6 +159,10 @@ namespace Ranksurge.Game
                 var o = Ui.Text(top, string.Join("  ", _oaths.Select(x => Oaths.All[x].name)), 24, Palette.Hex("#FCA5A5"), TextAnchor.MiddleLeft);
                 o.rectTransform.At(0, 1, 28, -205, 700, 40);
             }
+
+            var hint = Ui.Text(top, "Hold a unit for its full stats", 22, Palette.TextDim.WithA(0.8f), TextAnchor.MiddleRight);
+            hint.rectTransform.At(1, 1, -24, -232, 520, 34);
+            hint.raycastTarget = false;
 
             _speedBtn = Ui.Button(top, _fast ? "2x" : "1x", ToggleSpeed, Ui.Style.Secondary, 34);
             _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
@@ -434,6 +440,7 @@ namespace Ranksurge.Game
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
                     Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    v.SetTurnMeter(e.turnMeter);
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
@@ -469,6 +476,7 @@ namespace Ranksurge.Game
                 if (!_views.TryGetValue(u.id, out var v) || v.Dead) continue;
                 v.SetHp(u.hp, u.shield, u.maxHp);
                 v.SetUlt(u.ultCharge);
+                v.SetTurnMeter(u.turnMeter);
                 v.SetStatuses(u.statuses);
             }
         }
