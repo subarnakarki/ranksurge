@@ -14,7 +14,7 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.8f);
-            Chrome.TopBar(Root, Save, "Missions", () => App.Show(new MapScreen()));
+            Chrome.TopBar(Root, Save, "Missions", () => App.Show(new HomeScreen()));
             string today = LoginCalendar.Today;
 
             var row = Ui.Rect(Root, "tabs").Strip(true, -150, 90, 30);
@@ -36,7 +36,7 @@ namespace Ranksurge.Game
             Chrome.BottomNav(Root, Chrome.Tab.Missions);
         }
 
-        public override void Back() => App.Show(new MapScreen());
+        public override void Back() => App.Show(new HomeScreen());
 
         int DailyWaiting(string today)
         {

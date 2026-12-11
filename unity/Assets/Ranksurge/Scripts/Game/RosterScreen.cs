@@ -23,7 +23,7 @@ namespace Ranksurge.Game
                 if (_new.Count > 0) { Save.unseen.Clear(); App.I.Persist(); }
             }
             Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.72f);
-            Chrome.TopBar(Root, Save, "Hunters", () => App.Show(new MapScreen()));
+            Chrome.TopBar(Root, Save, "Hunters", () => App.Show(new HomeScreen()));
             BuildTeam();
             BuildGrid();
             Chrome.BottomNav(Root, Chrome.Tab.Heroes);
@@ -32,7 +32,7 @@ namespace Ranksurge.Game
                 "Types matter: Ember beats Frost, Frost beats Storm, Storm beats Ember.", top: true);
         }
 
-        public override void Back() => App.Show(new MapScreen());
+        public override void Back() => App.Show(new HomeScreen());
 
         void BuildTeam()
         {

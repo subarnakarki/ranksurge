@@ -21,14 +21,14 @@ namespace Ranksurge.Game
 
         static Color LevelColor(RivalLevel lv) => lv == RivalLevel.Easy ? Palette.Hex("#4ADE80") : lv == RivalLevel.Even ? Palette.SurgeGold : Palette.Hex("#F87171");
 
-        public override void Back() => App.Show(new MapScreen());
+        public override void Back() => App.Show(new HomeScreen());
 
         protected override void Build()
         {
             Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.82f);
             Chrome.TopBar(Root, Save, "Arena", Back);
             string today = LoginCalendar.Today;
-            if (!Ladder.Unlocked(Save)) { Locked(); Chrome.BottomNav(Root, Chrome.Tab.Map); return; }
+            if (!Ladder.Unlocked(Save)) { Locked(); Chrome.BottomNav(Root, Chrome.Tab.Home); return; }
 
             var l = Ladder.State(Save, today);
             Header(l);
@@ -38,7 +38,7 @@ namespace Ranksurge.Game
             var note = Ui.Text(view.content, "New rivals after every fight. Tickets refill each day.", 28, Palette.TextDim, TextAnchor.MiddleCenter);
             note.rectTransform.Strip(true, -y, 50, 30);
             view.content.sizeDelta = new Vector2(0, y + 80);
-            Chrome.BottomNav(Root, Chrome.Tab.Map);
+            Chrome.BottomNav(Root, Chrome.Tab.Home);
         }
 
         void Locked()

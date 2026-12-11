@@ -175,7 +175,7 @@ namespace Ranksurge.Game
         {
             Save = next;
             SaveStore.WriteQuiet(next);
-            Show(_screen is TitleScreen ? (GameScreen)new TitleScreen() : new MapScreen());
+            Show(_screen is TitleScreen ? (GameScreen)new TitleScreen() : new HomeScreen());
         }
 
         /// <summary>Replaces the current screen. Clears world objects, effects and UI of the old one.</summary>
