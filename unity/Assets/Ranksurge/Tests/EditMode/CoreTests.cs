@@ -327,4 +327,70 @@ namespace Ranksurge.Tests
             Assert.AreEqual(0, Missions.AchievementProgress(s, 1));
         }
     }
+
+    public class LadderTests
+    {
+        static PlayerSave Ready()
+        {
+            var s = Progression.NewSave();
+            s.cleared = Ladder.UnlockCleared;
+            return s;
+        }
+
+        [Test]
+        public void ArenaOpensAfterTheFirstDistrict()
+        {
+            var s = Progression.NewSave();
+            var rival = Ladder.Rivals(s, "2026-12-11")[0];
+            Assert.Throws<RulesException>(() => Ladder.Setup(s, rival, 1, "2026-12-11"));
+            s.cleared = Ladder.UnlockCleared;
+            Assert.AreEqual(3, Ladder.Setup(s, rival, 1, "2026-12-11").enemies.Count);
+        }
+
+        [Test]
+        public void RivalsGetHarderAndChangeAfterAFight()
+        {
+            var s = Ready();
+            var a = Ladder.Rivals(s, "2026-12-11");
+            var again = Ladder.Rivals(s, "2026-12-11");
+            Assert.AreEqual(a.Select(r => r.name), again.Select(r => r.name));
+            Assert.Less(a[0].power, a[1].power);
+            Assert.Less(a[1].power, a[2].power);
+            Ladder.Finish(s, a[1], Side.Ally, "2026-12-11");
+            var b = Ladder.Rivals(s, "2026-12-11");
+            Assert.AreNotEqual(a.SelectMany(r => r.team.Select(u => u.id)), b.SelectMany(r => r.team.Select(u => u.id)));
+        }
+
+        [Test]
+        public void TicketsRunOutAndRefillNextDay()
+        {
+            var s = Ready();
+            var rival = Ladder.Rivals(s, "2026-12-11")[0];
+            for (int i = 0; i < Ladder.TicketsPerDay; i++) Ladder.Finish(s, rival, Side.Enemy, "2026-12-11");
+            Assert.Throws<RulesException>(() => Ladder.Setup(s, rival, 1, "2026-12-11"));
+            Assert.Throws<RulesException>(() => Ladder.Finish(s, rival, Side.Ally, "2026-12-11"));
+            Assert.AreEqual(Ladder.TicketsPerDay, Ladder.State(s, "2026-12-12").tickets);
+        }
+
+        [Test]
+        public void WinsPayAndLossesNeverGoBelowZero()
+        {
+            var s = Ready();
+            var rival = Ladder.Rivals(s, "2026-12-11")[2];
+            int crystals = s.crystals, gold = s.gold;
+            var lost = Ladder.Finish(s, rival, Side.Enemy, "2026-12-11");
+            Assert.AreEqual(0, lost.pointsAfter);
+            Assert.AreEqual(crystals, s.crystals);
+            var won = Ladder.Finish(s, rival, Side.Ally, "2026-12-11");
+            Assert.AreEqual(rival.winPoints, won.pointsAfter);
+            Assert.AreEqual(crystals + rival.crystals, s.crystals);
+            Assert.AreEqual(gold + rival.gold, s.gold);
+            Assert.AreEqual(1, s.ladder.wins);
+            Assert.AreEqual(2, s.stats.battles);
+            Assert.AreEqual("Bronze", Ladder.Tier(99));
+            Assert.AreEqual("Silver", Ladder.Tier(100));
+            Assert.AreEqual(300, Ladder.NextTierAt(150));
+            Assert.AreEqual(0, Ladder.NextTierAt(5000));
+        }
+    }
 }

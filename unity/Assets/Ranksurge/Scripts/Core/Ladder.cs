@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Ranksurge.Core
+{
+    /// <summary>The player's arena record: points, today's tickets and the fights so far.</summary>
+    [Serializable]
+    public sealed class LadderState
+    {
+        public string day = "";
+        public int tickets = Ladder.TicketsPerDay;
+        public int points, best, fights, wins;
+    }
+
+    public enum RivalLevel { Easy, Even, Hard }
+
+    /// <summary>One computer-controlled guild to fight: three hunters matched to the player's team.</summary>
+    public sealed class Rival
+    {
+        public string name;
+        public RivalLevel level;
+        public List<UnitDef> team = new List<UnitDef>();
+        public int power;
+        public int winPoints, lossPoints, crystals, gold;
+    }
+
+    public sealed class LadderOutcome
+    {
+        public bool won;
+        public int pointsBefore, pointsAfter, crystals, gold;
+        public string tierBefore, tierAfter;
+    }
+
+    /// <summary>
+    /// Unity-side addition: an arena ladder against computer-controlled guilds. Opens once the first district
+    /// is cleared. Five tickets a day; each fight uses one. Three rivals are offered at a time (easy, even, hard),
+    /// built from the player's own team strength, and a new set comes after every fight.
+    /// </summary>
+    public static class Ladder
+    {
+        public const int TicketsPerDay = 5;
+        public static int UnlockCleared => GameData.BreachesPerDistrict;
+
+        static readonly string[] Guilds =
+        {
+            "Ashgrove Wardens", "Tidecall Pact", "Ninth Lantern", "Crimson Ferry Guild", "Halcyon Breakers",
+            "Saltglass Company", "Iron Kite Hunters", "Moonwell Order", "Gravel Saints", "Northgate Vanguard",
+            "Emberline Crew", "Quiet Thorn Society", "Rustbell Union", "Silver Wake", "Hollow Pine Watch",
+        };
+
+        public static readonly (string name, int min)[] Tiers =
+            { ("Bronze", 0), ("Silver", 100), ("Gold", 300), ("Platinum", 600), ("Surge", 1000) };
+
+        public static string Tier(int points)
+        {
+            string t = Tiers[0].name;
+            foreach (var (name, min) in Tiers) if (points >= min) t = name;
+            return t;
+        }
+
+        /// <summary>Points needed for the next tier, or 0 at the top.</summary>
+        public static int NextTierAt(int points)
+        {
+            foreach (var (_, min) in Tiers) if (min > points) return min;
+            return 0;
+        }
+
+        /// <summary>Rival power as a share of the player's team power (tuned with simulated fights).</summary>
+        public const double EasyShare = 0.75, EvenShare = 0.95, HardShare = 1.15;
+
+        static double Power(StatBlock b) => JsMath.Round(b.hp) / 10 + JsMath.Round(b.atk) * 2 + JsMath.Round(b.def);
+
+        public static bool Unlocked(PlayerSave s) => s.cleared >= UnlockCleared;
+
+        /// <summary>Today's state. Tickets refill when the day changes.</summary>
+        public static LadderState State(PlayerSave s, string today)
+        {
+            var l = s.ladder ?? (s.ladder = new LadderState());
+            if (today != null && l.day != today) { l.day = today; l.tickets = TicketsPerDay; }
+            return l;
+        }
+
+        /// <summary>The three rivals on offer now: easy, even and hard.</summary>
+        public static List<Rival> Rivals(PlayerSave s, string today)
+        {
+            var l = State(s, today);
+            long seed = Hash(today ?? "") * 31 + l.fights * 7919 + 17;
+            var r = new Rng(seed);
+            var names = Guilds.OrderBy(_ => r.Next()).Take(3).ToList();
+            return Enum.GetValues(typeof(RivalLevel)).Cast<RivalLevel>()
+                .Select((lv, i) => Make(s, names[i], lv, new Rng(seed + 101 * (i + 1)))).ToList();
+        }
+
+        static Rival Make(PlayerSave s, string name, RivalLevel lv, Rng r)
+        {
+            var keys = s.team.Where(k => !string.IsNullOrEmpty(k)).ToList();
+            var defs = keys.Select(k => Progression.UnitDefOf(s, k)).ToList();
+            int level = Math.Max(1, (int)Math.Round(defs.Average(d => (double)d.level)));
+            int stars = Math.Max(1, (int)Math.Round(keys.Average(k => (double)Progression.StarsOf(s, k))));
+
+            // How much gear adds to the team, as a share of base stats; rivals carry the same share.
+            var baseSum = keys.Select(k => Progression.BaseStats(s, k)).Aggregate(new StatBlock(), (a, b) => a + b);
+            var bonusSum = defs.Aggregate(new StatBlock(), (a, d) => a + d.bonus);
+            double Share(double bonus, double b) => b > 0 ? bonus / b : 0;
+            double hpS = Share(bonusSum.hp, baseSum.hp), atkS = Share(bonusSum.atk, baseSum.atk), defS = Share(bonusSum.def, baseSum.def);
+
+            // Each rival guild is scaled to a set share of the team's power: three of them against four.
+            double target = (lv == RivalLevel.Easy ? EasyShare : lv == RivalLevel.Even ? EvenShare : HardShare) * Progression.TeamPower(s);
+            int rl = Math.Max(1, Math.Min(Breach.HunterLevelCap, level + (lv == RivalLevel.Hard ? 2 : lv == RivalLevel.Easy ? -2 : 0)));
+            int skill = Math.Max(1, (int)Math.Round(defs.Average(d => d.skillLevels?.Average() ?? 1)));
+
+            var pool = GameData.Hunters.Keys.Where(k => k != "kai").OrderBy(_ => r.Next()).Take(3).ToList();
+            var stats = pool.Select(id => GameData.HunterStats(id, rl, stars)).ToList();
+            var geared = stats.Select(b => new StatBlock(b.hp * (1 + hpS), b.atk * (1 + atkS), b.def * (1 + defS), b.spd, b.crit)).ToList();
+            double raw = geared.Sum(Power);
+            double f = raw > 0 ? target / raw : 1;
+            var rival = new Rival { name = name, level = lv };
+            for (int i = 0; i < pool.Count; i++)
+            {
+                var b = stats[i]; var g = geared[i];
+                var bonus = new StatBlock(g.hp * f - b.hp, g.atk * f - b.atk, g.def * f - b.def, 0, 0);
+                rival.team.Add(new UnitDef { kind = UnitKind.Hunter, id = pool[i], level = rl, stars = stars, skillLevels = new[] { skill, skill, skill }, bonus = bonus });
+                rival.power += (int)Power(b + bonus);
+            }
+            rival.winPoints = lv == RivalLevel.Easy ? 10 : lv == RivalLevel.Even ? 20 : 32;
+            rival.lossPoints = lv == RivalLevel.Easy ? 12 : lv == RivalLevel.Even ? 8 : 4;
+            rival.crystals = lv == RivalLevel.Easy ? 15 : lv == RivalLevel.Even ? 30 : 50;
+            rival.gold = 400 + 40 * rl;
+            return rival;
+        }
+
+        public static BattleSetup Setup(PlayerSave s, Rival rival, long seed, string today)
+        {
+            if (!Unlocked(s)) throw new RulesException("The arena opens after the first district is cleared");
+            if (State(s, today).tickets <= 0) throw new RulesException("No arena tickets left today");
+            return new BattleSetup
+            {
+                seed = seed,
+                allies = s.team.Where(k => !string.IsNullOrEmpty(k)).Select(k => Progression.UnitDefOf(s, k)).ToList(),
+                enemies = rival.team.ToList(),
+            };
+        }
+
+        /// <summary>Uses a ticket, moves points and pays a win. A loss costs a few points, never below zero.</summary>
+        public static LadderOutcome Finish(PlayerSave s, Rival rival, Side winner, string today)
+        {
+            var l = State(s, today);
+            if (l.tickets <= 0) throw new RulesException("No arena tickets left today");
+            var o = new LadderOutcome { won = winner == Side.Ally, pointsBefore = l.points, tierBefore = Tier(l.points) };
+            l.tickets--;
+            l.fights++;
+            s.stats.battles++;
+            if (o.won)
+            {
+                l.wins++;
+                l.points += rival.winPoints;
+                s.crystals += rival.crystals;
+                s.gold += rival.gold;
+                o.crystals = rival.crystals; o.gold = rival.gold;
+                s.stats.wins++;
+                Missions.Track(s, MissionKind.Win, 1, today);
+            }
+            else
+            {
+                l.points = Math.Max(0, l.points - rival.lossPoints);
+                s.stats.losses++;
+            }
+            l.best = Math.Max(l.best, l.points);
+            o.pointsAfter = l.points;
+            o.tierAfter = Tier(l.points);
+            return o;
+        }
+
+        static long Hash(string text)
+        {
+            long h = 1125899906842597L;
+            foreach (char c in text) h = unchecked(31 * h + c);
+            return h & 0x7fffffff;
+        }
+    }
+}
