@@ -332,7 +332,10 @@ namespace Ranksurge.Core
             }
             var rb = RankBase[h.rank.Value];
             double kk = (1 + 0.09 * (level - 1)) * (1 + 0.08 * (stars - 1));
-            return new StatBlock(rb.hp * kk * h.hpMul, rb.atk * kk, rb.def * kk * h.defMul, h.spd, h.crit);
+            // Ascension passives (Unity-side): sturdier from 3 stars, harder-hitting once awakened at 6.
+            double hpDef = stars >= Ascension.HardenedAt ? 1 + Ascension.HardenedBonus : 1;
+            double atk = stars >= Ascension.AwakenAt ? 1 + Ascension.AwakenedAtkBonus : 1;
+            return new StatBlock(rb.hp * kk * h.hpMul * hpDef, rb.atk * kk * atk, rb.def * kk * h.defMul * hpDef, h.spd, h.crit);
         }
 
         /// <summary>Enemy growth per breach level (L = level - 1). Tuned against the campaign target.</summary>

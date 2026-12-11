@@ -64,6 +64,7 @@ namespace Ranksurge.Game
             Sfx.Init(gameObject);
             Music.Init(gameObject);
             Save = SaveStore.Load();
+            Art.LookOf = id => Save?.Hunter(id)?.look ?? "";
             Show(new TitleScreen());
         }
 

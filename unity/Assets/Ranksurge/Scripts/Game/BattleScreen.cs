@@ -340,7 +340,11 @@ namespace Ranksurge.Game
             var state = _battle.GetUnit(skill.unitId);
 
             if (ult)
-                yield return Cutin(actor.IsHunter ? Art.HeroBody(actor.DefId) : Art.BossCutin(actor.DefId), skill.skillName, "ULTIMATE", actor.Glow, false);
+            {
+                bool awake = actor.IsHunter && !actor.IsEnemy && Save.Hunter(actor.DefId) is HunterProgress hp && Ascension.Awakened(hp.stars);
+                yield return Cutin(actor.IsHunter ? Art.HeroBody(actor.DefId, actor.IsEnemy ? "" : null) : Art.BossCutin(actor.DefId), skill.skillName,
+                    awake ? "AWAKENED ULTIMATE" : "ULTIMATE", awake ? Palette.SurgeGold : actor.Glow, false, awake);
+            }
             else if (actor.Boss && skill.skill != SkillSlot.Basic)
                 yield return Cutin(Art.BossCutin(actor.DefId), skill.skillName, "", Palette.HpEnemy, true);
             else
@@ -471,7 +475,7 @@ namespace Ranksurge.Game
         {
             _skillPanel.gameObject.SetActive(true);
             var v = _views[u.id];
-            _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss });
+            _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null });
             _activeName.text = u.name;
             _activeName.color = v.Glow;
             for (int i = 0; i < 3; i++)
@@ -627,7 +631,7 @@ namespace Ranksurge.Game
                 float size = i == 0 ? 120 : 88;
                 var frame = Ui.Image(_turnStrip, Art.Circle, v.IsEnemy ? Palette.HpEnemy : (i == 0 ? Palette.SurgeGold : Palette.Hex("#60A5FA")), "t" + i);
                 frame.rectTransform.At(0, 0.5f, x, i == 0 ? 0 : 10, size, size);
-                var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss }), Color.white, "pic");
+                var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null }), Color.white, "pic");
                 pic.rectTransform.Fill(5, 5, 5, 5);
                 pic.preserveAspect = true;
                 if (i == 0)
@@ -718,7 +722,7 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Full-width cut-in for ultimates and boss moves: speed lines, the character sliding in, the move's name.</summary>
-        IEnumerator Cutin(Sprite art, string name, string tag, Color color, bool enemy)
+        IEnumerator Cutin(Sprite art, string name, string tag, Color color, bool enemy, bool awakened = false)
         {
             var rt = Ui.Rect(_cutinLayer, "cutin");
             rt.AtC(0.5f, 0.5f, 0, enemy ? 380 : -60, 1400, 640);
@@ -733,6 +737,17 @@ namespace Ranksurge.Game
             var edge2 = Ui.Image(rt, Art.Pixel, color, "e2"); edge2.rectTransform.Strip(false, 56, 8);
             var glow = Ui.Image(rt, Art.Glow, color.WithA(0.6f), "glow");
             glow.rectTransform.AtC(enemy ? 1 : 0, 0.5f, enemy ? -330 : 330, 0, 900, 900);
+            if (awakened)
+            {
+                // An awakened hunter's ultimate: a turning sunburst behind the art and a gold flare on the field.
+                var rays = Ui.Image(rt, Art.S(Art.SlashTex), Palette.SurgeGold.WithA(0.5f), "rays");
+                rays.material = Art.Additive;
+                rays.rectTransform.AtC(0, 0.5f, 330, 0, 1100, 1100);
+                rays.gameObject.AddComponent<Pulse>();
+                App.StartCoroutine(Tween.Value(1.2f, k => { if (rays) rays.rectTransform.localRotation = Quaternion.Euler(0, 0, -90 * k); }));
+                Fx.Flash(Art.RingTex, Vector3.zero, Palette.SurgeGold, 2f, 22f, 0.8f, 0, 3f);
+                Fx.Burst(Fx.Kind.Spark, Vector3.zero, Palette.SurgeGold, 40, 9f, 0.25f, 0.8f);
+            }
             var pic = Ui.Image(rt, art, Color.white, "art");
             pic.preserveAspect = true;
             float ax = enemy ? 1 : 0;

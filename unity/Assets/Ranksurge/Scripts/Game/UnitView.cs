@@ -106,7 +106,7 @@ namespace Ranksurge.Game
             _bodyTr = bodyGo.transform;
             _bodyTr.SetParent(Root, false);
             _body = bodyGo.AddComponent<SpriteRenderer>();
-            var view = new UnitDefView { isHunter = IsHunter, defId = DefId, boss = Boss };
+            var view = new UnitDefView { isHunter = IsHunter, defId = DefId, boss = Boss, look = IsEnemy ? "" : null };
             if (u.kind == UnitKind.Echo) view.boss = true;
             _body.sprite = Art.UnitBody(view);
             _body.sharedMaterial = Art.SpriteFx;

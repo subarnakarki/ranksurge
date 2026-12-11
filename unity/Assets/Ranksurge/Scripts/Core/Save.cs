@@ -5,7 +5,8 @@ using System.Linq;
 namespace Ranksurge.Core
 {
     [Serializable] public sealed class KaiProgress { public int level = 1, xp, unspentPoints; public StatPoints statPoints; public int[] skillLevels = { 1, 1, 1 }; }
-    [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; }
+    [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, "awakened" at 6 stars; skins plug in here later.</summary>
+        public string look = ""; }
     [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; public int[] skillLevels = { 1, 1, 1 }; }
     [Serializable] public sealed class DailyState { public string day = ""; public int clears; public bool claimed; }
     /// <summary>Daily login rewards: the last day a reward was claimed and how many have been claimed in all.</summary>
@@ -42,6 +43,10 @@ namespace Ranksurge.Core
         public List<string> unseen = new List<string>();
         /// <summary>Daily missions and achievements (see Missions).</summary>
         public MissionState missions = new MissionState();
+        /// <summary>Shards from duplicates of max-star hunters, spent in the Shard Shop.</summary>
+        public int shards;
+        /// <summary>Skill books from the Shard Shop: each pays for one skill upgrade instead of gold.</summary>
+        public int skillBooks;
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -280,20 +285,23 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Why a skill can't be upgraded now, or null if it can.</summary>
-        public static string SkillUpgradeBlock(PlayerSave s, string key, SkillSlot slot)
+        public static string SkillUpgradeBlock(PlayerSave s, string key, SkillSlot slot, bool useBook = false)
         {
             int lv = SkillLevelsOf(s, key)[(int)slot];
             if (lv >= MaxSkillLevel) return "Max level";
             if (LevelOf(s, key) < lv * SkillLevelReq) return $"Needs Lv {lv * SkillLevelReq}";
+            if (useBook) return s.skillBooks > 0 ? null : "No skill books";
             if (s.gold < SkillUpgradeCost(s, key, slot)) return "Not enough gold";
             return null;
         }
 
-        public static void UpgradeSkill(PlayerSave s, string key, SkillSlot slot)
+        /// <summary>Raises a skill one level, paid in gold, or with a skill book when useBook is set.</summary>
+        public static void UpgradeSkill(PlayerSave s, string key, SkillSlot slot, bool useBook = false)
         {
-            var why = SkillUpgradeBlock(s, key, slot);
+            var why = SkillUpgradeBlock(s, key, slot, useBook);
             if (why != null) throw new RulesException(why);
-            s.gold -= SkillUpgradeCost(s, key, slot);
+            if (useBook) s.skillBooks--;
+            else s.gold -= SkillUpgradeCost(s, key, slot);
             SkillLevelsOf(s, key)[(int)slot]++;
             Missions.Track(s, MissionKind.Train);
         }
@@ -337,8 +345,8 @@ namespace Ranksurge.Core
         }
 
         /// <summary>
-        /// Spends crystals on recruits. New hunters join the roster; duplicates add a star (up to 5),
-        /// then refund crystals. Unity-side addition: the TypeScript slice had no recruit in the save.
+        /// Spends crystals on recruits. New hunters join the roster; duplicates add a star (up to 6, which
+        /// awakens the hunter), then turn into shards for the Shard Shop. Unity-side addition: the TypeScript slice had no recruit in the save.
         /// </summary>
         public static List<RecruitResult> Recruit(PlayerSave s, int count, Rng rng)
         {
@@ -366,8 +374,11 @@ namespace Ranksurge.Core
                     int free = s.team.IndexOf("");
                     if (free >= 0) s.team[free] = r.hunterId;
                 }
-                else if (h.stars < Core.Recruit.MaxStars) h.stars++;
-                else { s.crystals += Core.Recruit.DuplicateRefund; r.refund = Core.Recruit.DuplicateRefund; }
+                else
+                {
+                    var gain = Ascension.AddCopy(s, h);
+                    r.shards = gain.shards; r.awakened = gain.awakened;
+                }
                 r.starsAfter = h.stars;
                 results[i] = r;
             }
@@ -397,6 +408,13 @@ namespace Ranksurge.Core
             s.hunters = (s.hunters ?? new List<HunterProgress>()).Where(h => h != null && h.id != "kai" && GameData.Hunters.ContainsKey(h.id ?? "")).GroupBy(h => h.id).Select(g => g.First()).ToList();
             s.echoes = (s.echoes ?? new List<EchoProgress>()).Where(e => e != null && GameData.Monsters.ContainsKey(e.id ?? "")).GroupBy(e => e.id).Select(g => g.First()).ToList();
             foreach (var h in s.hunters) if (h.skillLevels == null || h.skillLevels.Length != 3) h.skillLevels = new[] { 1, 1, 1 };
+            foreach (var h in s.hunters)
+            {
+                h.stars = Math.Max(1, Math.Min(Ascension.MaxStars, h.stars));
+                if (h.look != Ascension.AwakenedLook || !Ascension.Awakened(h.stars)) h.look = "";
+            }
+            if (s.shards < 0) s.shards = 0;
+            if (s.skillBooks < 0) s.skillBooks = 0;
             foreach (var e in s.echoes) if (e.skillLevels == null || e.skillLevels.Length != 3) e.skillLevels = new[] { 1, 1, 1 };
             s.inventory = s.inventory ?? new List<GearItem>();
             s.daily = s.daily ?? new DailyState();

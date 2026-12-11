@@ -109,7 +109,7 @@ namespace Ranksurge.Game
                 var id = r.team[i].id;
                 var ring = Ui.Image(card.transform, Art.Circle, Chrome.UnitColor(id, true), "ring");
                 ring.rectTransform.At(0, 0, 40 + i * 140, 30, 124, 124);
-                var pic = Ui.Image(ring.transform, Chrome.KeyRound(id), Color.white, "pic");
+                var pic = Ui.Image(ring.transform, id.StartsWith("echo:") ? Chrome.KeyRound(id) : Art.HeroRound(id, ""), Color.white, "pic"); // rivals wear the base look
                 pic.rectTransform.Fill(5, 5, 5, 5); pic.preserveAspect = true;
             }
 
