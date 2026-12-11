@@ -309,17 +309,19 @@ namespace Ranksurge.Game
                         Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#FB923C"), 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
                         Sfx.Play(Sfx.Fire, 0.5f);
                         v.Hit(Palette.Hex("#FB923C"), false);
-                        Popup(v, "-" + e.amount, Palette.Hex("#FB923C"), 52, "BURN");
+                        Popup(v, "-" + e.amount, Palette.Hex("#FB923C"), 52);
+                        StatusPopup(v, StatusId.Burn, "Burn", $"-{e.amount} health", 150);
                         SyncHp(v, e.hp, e.shield);
                         yield return new WaitForSeconds(0.45f);
                         break;
                     case EventType.Stunned:
-                        Popup(v, "STUNNED", Palette.Hex("#93C5FD"), 44);
+                        StatusPopup(v, StatusId.Stun, "Stunned", "turn skipped", 90);
                         Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                         Sfx.Play(Sfx.Stun, 0.6f);
                         yield return new WaitForSeconds(0.55f);
                         break;
                     case EventType.StatusExpired:
+                        StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
                         RefreshStatuses(v);
                         break;
                     case EventType.Death:
@@ -435,14 +437,16 @@ namespace Ranksurge.Game
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
-                    Popup(v, UnitView.StatusLong(e.status), Palette.Hex(UnitView.StatusHex(e.status)), 34, null, 90);
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}", 90);
                     if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                     if (e.status == StatusId.AtkUp) Fx.Burst(Fx.Kind.Ember, v.Feet, Palette.Hex("#FCD34D"), 16, 3f, 0.22f, 0.9f, 90, 40, 0.8f);
                     if (e.status == StatusId.DefDown) Fx.Flash(Art.HexTex, v.Center, Palette.Hex("#C4B5FD"), 2.6f, 1.2f, 0.4f, 0, 2f);
                     RefreshStatuses(v);
                     break;
                 case EventType.StatusExpired:
-                    if (_views.TryGetValue(e.unitId, out v)) RefreshStatuses(v);
+                    if (!_views.TryGetValue(e.unitId, out v)) return;
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
+                    RefreshStatuses(v);
                     break;
                 case EventType.Death:
                     if (_views.TryGetValue(e.unitId, out v) && !deaths.Contains(v)) deaths.Add(v);
@@ -661,6 +665,48 @@ namespace Ranksurge.Game
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
             App.StartCoroutine(PopupRoutine(rt, g));
+        }
+
+        /// <summary>
+        /// A pill with the status icon, its name and what it does, so the player sees which effect landed, ticked
+        /// or ended. Buffs get a green edge, debuffs red; an ending effect is dimmed.
+        /// </summary>
+        void StatusPopup(UnitView v, StatusId id, string title, string detail, float dy, bool ended = false)
+        {
+            App.WorldToRect(v.Center, _popLayer, out var pos);
+            var color = Palette.Hex(UnitView.StatusHex(id));
+            var rt = Ui.Rect(_popLayer, "status-pop");
+            rt.AtC(0.5f, 0.5f, pos.x, pos.y + dy, 470, 96);
+            var bg = Ui.Panel(rt, new Color(0.05f, 0.045f, 0.07f, ended ? 0.7f : 0.88f), "bg");
+            bg.rectTransform.Fill();
+            var edge = Ui.Image(rt, Art.RoundedOutline, (UnitView.IsBuff(id) ? Palette.Hex("#4ADE80") : Palette.Hex("#F87171")).WithA(ended ? 0.35f : 0.9f), "edge");
+            edge.rectTransform.Fill(-2, -2, -2, -2);
+            var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white.WithA(ended ? 0.55f : 1f), "icon");
+            icon.rectTransform.At(0, 0.5f, 8, 0, 84, 84);
+            icon.preserveAspect = true;
+            var t = Ui.Text(rt, ended ? $"<color=#B9B2A6>{title}</color>" : title, 34, color, TextAnchor.UpperLeft, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+            t.rectTransform.Fill(104, 40, 12, 6);
+            var d = Ui.Text(rt, detail, 25, ended ? Palette.TextDim : Palette.Parchment, TextAnchor.LowerLeft, true);
+            d.rectTransform.Fill(104, 8, 12, 50);
+            d.resizeTextForBestFit = true; d.resizeTextMinSize = 16; d.resizeTextMaxSize = 25;
+            foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
+            var g = rt.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            App.StartCoroutine(StatusPopupRoutine(rt, g, ended));
+        }
+
+        static IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, bool ended)
+        {
+            var start = rt.anchoredPosition;
+            yield return Tween.Value(ended ? 1.1f : 1.5f, k =>
+            {
+                if (!rt) return;
+                // pops in, holds long enough to read, then drifts up and fades
+                rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(ended ? 0.8f : 1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
+                rt.anchoredPosition = start + Vector2.up * (k > 0.65f ? (k - 0.65f) / 0.35f * 60f : 0);
+                g.alpha = k < 0.08f ? k / 0.08f : k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
+            }, Ease.Linear);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
 
         static IEnumerator PopupRoutine(RectTransform rt, CanvasGroup g)
