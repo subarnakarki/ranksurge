@@ -1,0 +1,231 @@
+using System;
+using System.Collections;
+using Ranksurge.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>Shared screen pieces: backgrounds, the currency bar, bottom navigation, toasts and dialogs.</summary>
+    public static class Chrome
+    {
+        // ---------- colours and icons per unit ----------
+
+        public static Color UnitColor(string defId, bool isHunter)
+        {
+            if (isHunter && GameData.Hunters.TryGetValue(defId, out var h)) return Palette.Hex(h.glow);
+            if (!isHunter && GameData.Monsters.TryGetValue(defId, out var m)) return Palette.Hex(m.glow);
+            return Palette.SurgeGold;
+        }
+
+        /// <summary>Colour for a roster key ("kai", a hunter id or "echo:id").</summary>
+        public static Color KeyColor(string key) => key.StartsWith("echo:") ? UnitColor(key.Substring(5), false) : UnitColor(key, true);
+
+        public static Sprite KeyRound(string key) => key.StartsWith("echo:")
+            ? Art.MonsterRound(key.Substring(5), true)
+            : Art.HeroRound(key);
+
+        public static Sprite KeyBody(string key) => key.StartsWith("echo:")
+            ? Art.MonsterBody(key.Substring(5), true)
+            : Art.HeroBody(key);
+
+        public static string KeyRank(string key, PlayerSave s)
+        {
+            if (key == "kai") return GameData.RankOf(s.kai.level);
+            if (key.StartsWith("echo:")) { var e = s.EchoOf(key.Substring(5)); return e != null ? e.rank : "E"; }
+            return GameData.Hunters.TryGetValue(key, out var h) ? h.RankLabel : "D";
+        }
+
+        /// <summary>Effect texture that stands for a skill on its button.</summary>
+        public static Texture2D SkillIcon(string fx, SkillKind kind)
+        {
+            switch (fx)
+            {
+                case "chain": case "surge-hook": case "tether-storm": return Art.ChainTex;
+                case "volt": case "volt-arrow": case "thunder-rain": case "arc-storm": return Art.BoltTex;
+                case "heal": case "sanctuary": return Art.PlusTex;
+                case "shield": case "titan-wall": case "ice": case "ice-lance": case "blizzard": return Art.HexTex;
+                case "fire": case "fireball": case "meteor": case "hell": return Art.GlowTex;
+                case "petals": return Art.PetalTex;
+                case "arrow": return Art.SparkTex;
+                case "punch": case "meteor-fist": case "slam": return Art.RingTex;
+                case "verdict": return Art.BeamTex;
+            }
+            return kind == SkillKind.Heal ? Art.PlusTex : kind == SkillKind.Shield ? Art.HexTex : Art.SlashTex;
+        }
+
+        // ---------- backgrounds ----------
+
+        static readonly string[] DistrictTint = { "#FFFFFF", "#7DD3FC", "#A3E635", "#CBD5E1", "#F87171", "#E879F9" };
+
+        public static Color DistrictColor(int d) => Palette.Hex(DistrictTint[Mathf.Clamp(d, 0, DistrictTint.Length - 1)]);
+
+        /// <summary>World-space backdrop that covers the camera. Districts past the first reuse the market art, re-lit.</summary>
+        public static SpriteRenderer WorldBackdrop(Transform parent, string art, int district, float dim = 0.15f)
+        {
+            var go = new GameObject("backdrop");
+            go.transform.SetParent(parent, false);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Art.Painted(art);
+            sr.sortingOrder = Fx.OrderBack - 10;
+            var tint = district == 0 ? Color.white : Color.Lerp(Color.white, DistrictColor(district), 0.45f) * 0.8f;
+            tint.a = 1;
+            sr.color = Color.Lerp(tint, Color.black, dim);
+            if (sr.sprite != null)
+            {
+                var size = sr.sprite.bounds.size;
+                float h = App.I.HalfHeight * 2f, w = App.WorldWidth;
+                float s = Mathf.Max(w / size.x, h / size.y) * 1.02f;
+                go.transform.localScale = new Vector3(s, s, 1);
+            }
+            // A soft dark band at the bottom keeps the controls readable.
+            var shade = new GameObject("shade").AddComponent<SpriteRenderer>();
+            shade.transform.SetParent(parent, false);
+            shade.sprite = Art.GradientV;
+            shade.color = new Color(0, 0, 0, 0.85f);
+            shade.sortingOrder = Fx.OrderBack - 5;
+            shade.flipY = true;
+            var b = shade.sprite.bounds.size;
+            shade.transform.localScale = new Vector3(App.WorldWidth / b.x * 1.05f, 7f / b.y, 1);
+            shade.transform.position = new Vector3(0, -App.I.HalfHeight + 3.5f, 0);
+            return sr;
+        }
+
+        /// <summary>A full-screen UI image (painted art) behind everything else.</summary>
+        public static Image UiBackdrop(RectTransform parent, string art, float dim = 0.25f, int district = 0)
+        {
+            var img = Ui.Image(parent, Art.Painted(art), Color.white, "backdrop");
+            img.preserveAspect = false;
+            img.rectTransform.Fill();
+            var aspect = img.sprite != null ? img.sprite.rect.width / img.sprite.rect.height : 0.5625f;
+            img.gameObject.AddComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            img.GetComponent<AspectRatioFitter>().aspectRatio = aspect;
+            var tint = district == 0 ? Color.white : Color.Lerp(Color.white, DistrictColor(district), 0.45f);
+            img.color = Color.Lerp(tint, Color.black, dim);
+            img.transform.SetAsFirstSibling();
+            return img;
+        }
+
+        // ---------- top bar and navigation ----------
+
+        public static RectTransform TopBar(RectTransform root, PlayerSave s, string title, Action back = null)
+        {
+            var bar = Ui.Rect(root, "topbar").Strip(true, 0, 130);
+            var bg = Ui.Image(bar, Art.GradientV, new Color(0, 0, 0, 0.75f), "bg");
+            bg.rectTransform.Fill();
+            float x = 24;
+            if (back != null)
+            {
+                var b = Ui.Button(bar, "‹", back, Ui.Style.Ghost, 64);
+                b.GetComponent<RectTransform>().At(0, 0.5f, 20, 0, 110, 96);
+                x = 150;
+            }
+            var t = Ui.Text(bar, title, 46, Palette.Parchment, TextAnchor.MiddleLeft, true, "title").Shadowed();
+            t.rectTransform.At(0, 0.5f, x, 0, 520, 100);
+            Currency(bar, "◆", s.crystals, Palette.Hex("#7DD3FC"), -24);
+            Currency(bar, "●", s.gold, Palette.SurgeGold, -270);
+            return bar;
+        }
+
+        static void Currency(RectTransform bar, string glyph, int value, Color c, float x)
+        {
+            var pill = Ui.Panel(bar, new Color(0, 0, 0, 0.55f), "pill");
+            pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
+            var g = Ui.Text(pill.transform, glyph, 40, c, TextAnchor.MiddleCenter, true);
+            g.rectTransform.At(0, 0.5f, 10, 0, 56, 60);
+            var v = Ui.Text(pill.transform, Short(value), 36, Palette.Parchment, TextAnchor.MiddleRight, true);
+            v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
+        }
+
+        public static string Short(int v) => v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");
+
+        public enum Tab { Map, Heroes, Recruit }
+
+        public static void BottomNav(RectTransform root, Tab current)
+        {
+            var nav = Ui.Rect(root, "nav").Strip(false, 0, 170);
+            var bg = Ui.Image(nav, Art.GradientV, new Color(0, 0, 0, 0.9f), "bg");
+            bg.rectTransform.Fill();
+            var line = Ui.Image(nav, Art.Pixel, Palette.SurgeGold.WithA(0.35f), "line");
+            line.rectTransform.Strip(true, 0, 3);
+            string[] labels = { "Breach Map", "Hunters", "Recruit" };
+            Func<GameScreen>[] make = { () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen() };
+            for (int i = 0; i < 3; i++)
+            {
+                int k = i;
+                bool on = (int)current == i;
+                var cell = Ui.Image(nav, Art.Pixel, new Color(0, 0, 0, 0), "tab" + i);
+                cell.rectTransform.anchorMin = new Vector2(i / 3f, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / 3f, 1);
+                cell.rectTransform.offsetMin = cell.rectTransform.offsetMax = Vector2.zero;
+                if (on)
+                {
+                    var glow = Ui.Image(cell.transform, Art.Glow, Palette.SurgeGold.WithA(0.35f), "glow");
+                    glow.rectTransform.AtC(0.5f, 0.5f, 0, 10, 300, 200);
+                }
+                var icon = Ui.Image(cell.transform, k == 0 ? Art.Diamond : k == 1 ? Art.CircleRing : Art.Circle, on ? Palette.SurgeGold : Palette.TextDim, "icon");
+                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 54, 54);
+                var t = Ui.Text(cell.transform, labels[i], 32, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
+                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 340, 50);
+                if (!on) cell.Tappable(() => App.I.Show(make[k]()));
+            }
+        }
+
+        // ---------- toasts and dialogs ----------
+
+        public static void Toast(string message, Color? color = null)
+        {
+            var root = App.I.UiRoot;
+            var panel = Ui.Panel(root, new Color(0.05f, 0.05f, 0.06f, 0.94f), "toast");
+            panel.rectTransform.AtC(0.5f, 0.5f, 0, 300, 860, 120);
+            var t = Ui.Text(panel.transform, message, 36, color ?? Palette.Parchment, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Fill(20, 0, 20, 0);
+            var g = panel.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            App.I.StartCoroutine(ToastRoutine(panel.rectTransform, g));
+        }
+
+        static IEnumerator ToastRoutine(RectTransform rt, CanvasGroup g)
+        {
+            g.alpha = 0;
+            yield return Tween.All(Tween.Fade(g, 1, 0.15f), Tween.MoveLocal(rt, rt.localPosition + Vector3.up * 40, 0.25f, Ease.OutCubic, true));
+            yield return Tween.WaitReal(1.6f);
+            yield return Tween.Fade(g, 0, 0.3f);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+        }
+
+        /// <summary>Modal dialog with up to two buttons. Returns the panel so callers can add content.</summary>
+        public static RectTransform Dialog(string title, string body, string okLabel, Action ok, string cancelLabel = "Cancel", Action cancel = null)
+        {
+            var root = App.I.UiRoot;
+            var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.7f), "dialog");
+            shade.rectTransform.Fill();
+            shade.raycastTarget = true;
+            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
+            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 900, 620);
+            var frame = Ui.Image(panel.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.6f), "frame");
+            frame.rectTransform.Fill(-4, -4, -4, -4);
+            var t = Ui.Text(panel.transform, title, 52, Palette.SurgeCore, TextAnchor.MiddleCenter, true).Shadowed();
+            t.rectTransform.Strip(true, -30, 80);
+            var b = Ui.Text(panel.transform, body, 36, Palette.Parchment, TextAnchor.UpperCenter);
+            b.rectTransform.Fill(50, 160, 50, 130);
+            void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
+            var okBtn = Ui.Button(panel.transform, okLabel, () => { Close(); ok?.Invoke(); }, Ui.Style.Primary, 40);
+            if (cancelLabel != null)
+            {
+                okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 200, 90, 360, 110);
+                var c = Ui.Button(panel.transform, cancelLabel, () => { Close(); cancel?.Invoke(); }, Ui.Style.Secondary, 40);
+                c.GetComponent<RectTransform>().AtC(0.5f, 0, -200, 90, 360, 110);
+            }
+            else okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 90, 420, 110);
+            App.I.StartCoroutine(Tween.Punch(panel.transform, 0.08f, 0.25f));
+            return panel.rectTransform;
+        }
+
+        /// <summary>Runs a progression action and shows its rule message instead of throwing.</summary>
+        public static bool Try(Action action)
+        {
+            try { action(); App.I.Persist(); return true; }
+            catch (RulesException e) { Toast(e.Message, Palette.Hex("#FCA5A5")); Sfx.Play(Sfx.Stun, 0.4f, 1.4f); return false; }
+        }
+    }
+}

@@ -1,0 +1,177 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Ranksurge.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>The Summoning Gate: spend crystals to call hunters through a rift, with a reveal sequence per call.</summary>
+    public sealed class RecruitScreen : GameScreen
+    {
+        float _spark, _spin;
+        SpriteRenderer _ring, _core;
+        bool _busy;
+
+        static readonly HunterRank[] Ranks = { HunterRank.S, HunterRank.A, HunterRank.B, HunterRank.C, HunterRank.D };
+
+        protected override void Build()
+        {
+            Chrome.WorldBackdrop(World, "old-market-bg", 0, 0.55f);
+            _ring = Fx.GlowSprite(Art.RingTex, new Vector3(0, 1.6f, 0), Palette.SurgeGold, 6.5f, 0, 2.2f);
+            _core = Fx.GlowSprite(Art.GlowTex, new Vector3(0, 1.6f, 0), Palette.Amber, 7f, 0, 1.6f);
+            _ring.transform.SetParent(World, true);
+            _core.transform.SetParent(World, true);
+
+            Chrome.TopBar(Root, Save, "Summoning Gate", () => App.Show(new MapScreen()));
+
+            var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            title.rectTransform.Strip(true, -150, 60, 30);
+
+            var panel = Ui.Panel(Root, Palette.PanelDark, "info");
+            panel.rectTransform.Strip(false, 200, 560, 30);
+            int until = Recruit.UntilGuarantee(Save.pity);
+            var pity = Ui.Text(panel.transform, $"An S-rank hunter is guaranteed within <color=#F5B83D>{until}</color> calls", 32, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            pity.rectTransform.Strip(true, -20, 60, 20);
+            var bar = Bar.Make(panel.transform, Palette.SurgeGold, new Color(0, 0, 0, 0.6f));
+            bar.GetComponent<RectTransform>().Strip(true, -90, 22, 60);
+            bar.Set(Save.pity / (float)Recruit.SRankGuarantee, true);
+
+            var odds = string.Join("   ", Ranks.Select(r => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(r.ToString()))}>{r}</color> {Recruit.Odds[r]:0.#}%"));
+            var oddsT = Ui.Text(panel.transform, odds, 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
+            oddsT.rectTransform.Strip(true, -130, 56, 20);
+            var dup = Ui.Text(panel.transform, "A hunter you already have gains a star. At 5 stars you get 50◆ back.", 25, Palette.TextDim, TextAnchor.MiddleCenter);
+            dup.rectTransform.Strip(true, -186, 44, 20);
+
+            var one = Ui.Button(panel.transform, $"Call ×1\n<size=30>◆ {Recruit.CostSingle}</size>", () => Call(1), Ui.Style.Secondary, 40);
+            one.GetComponent<RectTransform>().At(0, 0, 30, 40, 470, 220);
+            one.SetEnabled(Save.crystals >= Recruit.CostSingle);
+            var ten = Ui.Button(panel.transform, $"Call ×10\n<size=30>◆ {Recruit.CostTen}  (save 10%)</size>", () => Call(10), Ui.Style.Primary, 40);
+            ten.GetComponent<RectTransform>().At(1, 0, -30, 40, 470, 220);
+            ten.SetEnabled(Save.crystals >= Recruit.CostTen);
+            if (Save.crystals < Recruit.CostSingle)
+            {
+                var need = Ui.Text(panel.transform, "Clear breaches and the daily quest to earn crystals.", 26, Palette.Hex("#FCA5A5"), TextAnchor.MiddleCenter, true);
+                need.rectTransform.Strip(false, 4, 36, 20);
+            }
+            Chrome.BottomNav(Root, Chrome.Tab.Recruit);
+        }
+
+        public override void Back() => App.Show(new MapScreen());
+
+        public override void Tick(float dt)
+        {
+            _spin += dt;
+            if (_ring) _ring.transform.rotation = Quaternion.Euler(0, 0, _spin * 25f);
+            if (_core) _core.transform.localScale = Vector3.one * (7f + Mathf.Sin(_spin * 2.2f) * 0.4f);
+            _spark -= dt;
+            if (_spark > 0) return;
+            _spark = _busy ? 0.015f : 0.05f;
+            var p = new Vector3(0, 1.6f, 0) + (Vector3)(UnityEngine.Random.insideUnitCircle.normalized * 2.6f);
+            Fx.Burst(Fx.Kind.Spark, p, Palette.SurgeGold, 1, 1.5f, 0.12f, 0.9f, Mathf.Atan2(1.6f - p.y, -p.x) * Mathf.Rad2Deg, 20);
+        }
+
+        void Call(int count)
+        {
+            if (_busy) return;
+            List<RecruitResult> results = null;
+            var rng = new Rng(DateTime.UtcNow.Ticks ^ Save.stats.recruits * 7919L);
+            if (!Chrome.Try(() => results = Progression.Recruit(Save, count, rng))) return;
+            _busy = true;
+            App.StartCoroutine(Reveal(results));
+        }
+
+        IEnumerator Reveal(List<RecruitResult> results)
+        {
+            var best = results.Max(r => r.rank);
+            var col = Palette.Rank(best.ToString());
+            var shade = Ui.Image(FullRoot, Art.Pixel, new Color(0, 0, 0, 0), "reveal");
+            shade.rectTransform.Fill();
+            shade.raycastTarget = true;
+
+            // The rift charges up, flashing the colour of the best hunter in the batch.
+            Sfx.Play(Sfx.Whoosh, 0.9f, 0.7f);
+            var center = new Vector3(0, 1.6f, 0);
+            for (int i = 0; i < 3; i++)
+            {
+                Fx.Flash(Art.RingTex, center, Color.Lerp(Palette.SurgeGold, col, i / 2f), 9f, 2f, 0.45f, 0, 3f, Fx.OrderFx, Ease.InCubic);
+                Fx.Burst(Fx.Kind.Spark, center, col, 24, 7f, 0.2f, 0.5f);
+                yield return Tween.Wait(0.32f);
+            }
+            Fx.Flash(Art.GlowTex, center, col, 2f, 26f, 0.7f, 0, 4f);
+            Fx.Shake(best >= HunterRank.A ? 0.6f : 0.3f);
+            App.StartCoroutine(PostFx.Pulse(best >= HunterRank.A ? 1.4f : 0.6f, 0.6f));
+            Sfx.Play(best >= HunterRank.A ? Sfx.RevealBig : Sfx.Reveal, 1f);
+            yield return Tween.Value(0.3f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.78f * k); });
+
+            if (results.Count == 1) yield return Single(shade.rectTransform, results[0]);
+            else yield return Grid(shade.rectTransform, results);
+
+            var ok = Ui.Button(shade.transform, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 40);
+            ok.GetComponent<RectTransform>().AtC(0.5f, 0, -230, 140, 400, 110);
+            var heroes = Ui.Button(shade.transform, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
+            heroes.GetComponent<RectTransform>().AtC(0.5f, 0, 230, 140, 400, 110);
+        }
+
+        IEnumerator Single(RectTransform layer, RecruitResult r)
+        {
+            var card = Card(layer, r, 1.6f);
+            card.AtC(0.5f, 0.5f, 0, 120, 560, 760);
+            yield return Pop(card, r);
+            var h = GameData.Hunters[r.hunterId];
+            var t = Ui.Text(layer, $"{h.title}\n<size=26><color=#B9B2A6>{h.weapon} · {h.role}</color></size>", 32, Palette.Parchment, TextAnchor.UpperCenter, true).Shadowed();
+            t.rectTransform.AtC(0.5f, 0.5f, 0, -360, 900, 150);
+        }
+
+        IEnumerator Grid(RectTransform layer, List<RecruitResult> results)
+        {
+            const float w = 190, h = 300, gap = 14;
+            for (int i = 0; i < results.Count; i++)
+            {
+                int row = i / 5, col = i % 5;
+                var card = Card(layer, results[i], 0.6f);
+                card.AtC(0.5f, 0.5f, (col - 2) * (w + gap), 260 - row * (h + 60), w, h);
+                yield return Pop(card, results[i], 0.6f);
+            }
+            var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"{g.Key} ×{g.Count()}");
+            var sum = Ui.Text(layer, string.Join("   ", counts), 34, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            sum.rectTransform.AtC(0.5f, 0.5f, 0, -380, 900, 60);
+        }
+
+        RectTransform Card(RectTransform parent, RecruitResult r, float scale)
+        {
+            var rc = Palette.Rank(r.rank.ToString());
+            var card = Ui.Panel(parent, new Color(0.07f, 0.065f, 0.075f, 0.96f), "card");
+            var glow = Ui.Image(card.transform, Art.Glow, rc.WithA(r.rank >= HunterRank.A ? 0.8f : 0.4f), "glow");
+            glow.rectTransform.Fill(-80 * scale, -80 * scale, -80 * scale, -80 * scale);
+            glow.transform.SetAsFirstSibling();
+            if (r.rank >= HunterRank.A) glow.gameObject.AddComponent<Pulse>();
+            var frame = Ui.Image(card.transform, Art.RoundedOutline, rc, "frame");
+            frame.rectTransform.Fill(-2, -2, -2, -2);
+            var pic = Ui.Image(card.transform, scale > 1 ? Art.HeroBody(r.hunterId) : Art.HeroRound(r.hunterId), Color.white, "pic");
+            pic.preserveAspect = true;
+            pic.rectTransform.Fill(10 * scale, 70 * scale, 10 * scale, 50 * scale);
+            var badge = Ui.Image(card.transform, Art.Diamond, rc, "rank");
+            badge.rectTransform.At(0, 1, 6, -6, 80 * scale + 20, 80 * scale + 20);
+            var rt = Ui.Text(badge.transform, r.rank.ToString(), (int)(36 * scale + 14), Palette.Ink, TextAnchor.MiddleCenter, true);
+            rt.rectTransform.Fill();
+            var name = Ui.Text(card.transform, GameData.Hunters[r.hunterId].name, (int)(30 * scale + 8), Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
+            name.rectTransform.Strip(false, 22 * scale + 6, 40 * scale + 14, 4);
+            string tag = r.isNew ? "<color=#F5B83D>NEW</color>" : r.refund > 0 ? $"+{r.refund}◆" : $"<color=#F5B83D>{Ui.Stars(r.starsAfter)}</color>";
+            var t = Ui.Text(card.transform, tag, (int)(22 * scale + 10), Palette.Parchment, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Strip(false, 2, 30 * scale + 8, 4);
+            return card.rectTransform;
+        }
+
+        IEnumerator Pop(RectTransform card, RecruitResult r, float dur = 0.9f)
+        {
+            card.localScale = Vector3.zero;
+            if (r.rank >= HunterRank.A) Sfx.Play(Sfx.Ult, 0.6f, r.rank == HunterRank.S ? 0.8f : 1.1f);
+            else Sfx.Play(Sfx.Click, 0.6f, 1.2f);
+            yield return Tween.Scale(card, Vector3.one, dur * 0.4f, Ease.OutBack, true);
+            if (r.rank == HunterRank.S) { Fx.Shake(0.5f); yield return Tween.WaitReal(0.5f); }
+        }
+    }
+}

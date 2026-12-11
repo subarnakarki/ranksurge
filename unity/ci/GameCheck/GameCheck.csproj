@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the runtime game code against UnityEngine reference assemblies from nuget.org,
+       so CI catches C# errors without a Unity license. URP types come from UrpStubs.cs. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>NU1701</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="UrpStubs.cs" />
+    <Compile Include="../../Assets/Ranksurge/Scripts/Core/**/*.cs" />
+    <Compile Include="../../Assets/Ranksurge/Scripts/Game/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" />
+    <PackageReference Include="Unity3D.UnityEngine.UI" Version="2020.3.21" ExcludeAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="Unity3D.UnityEngine" Version="2020.3.21" ExcludeAssets="all" />
+    <Reference Include="UnityEngine.UI" HintPath="$(PkgUnity3D_UnityEngine_UI)/lib/UnityEngine.UI.dll" />
+  </ItemGroup>
+</Project>

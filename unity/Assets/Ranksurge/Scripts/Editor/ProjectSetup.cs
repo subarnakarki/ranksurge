@@ -1,0 +1,137 @@
+using System.IO;
+using Ranksurge.Game;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+
+namespace Ranksurge.EditorTools
+{
+    /// <summary>
+    /// Everything the project needs that isn't plain code: the URP asset, the bloom profile, player settings,
+    /// the boot scene and build settings. Runs once automatically when the project opens, from the
+    /// Ranksurge menu, and before every CI build, so the repo only has to carry scripts and art.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class ProjectSetup
+    {
+        const string SettingsDir = "Assets/Ranksurge/Settings";
+        const string PipelinePath = SettingsDir + "/Ranksurge-URP.asset";
+        const string RendererPath = SettingsDir + "/Ranksurge-Renderer.asset";
+        const string PostFxPath = "Assets/Resources/PostFx.asset";
+        public const string ScenePath = "Assets/Ranksurge/Scenes/Main.unity";
+        public const string AppId = "com.ranksurge.game";
+
+        static ProjectSetup()
+        {
+            if (Application.isBatchMode) return;
+            EditorApplication.delayCall += () =>
+            {
+                if (!File.Exists(ScenePath) || GraphicsSettings.defaultRenderPipeline == null) Apply();
+            };
+        }
+
+        [MenuItem("Ranksurge/Set Up Project")]
+        public static void Apply()
+        {
+            Directory.CreateDirectory(SettingsDir);
+            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
+            Directory.CreateDirectory("Assets/Resources");
+
+            var pipeline = Pipeline();
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = pipeline;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+
+            PostFxProfile();
+            Player();
+            Scene();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Ranksurge: project set up (URP, bloom profile, portrait Android settings, Main scene).");
+        }
+
+        static UniversalRenderPipelineAsset Pipeline()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
+            if (existing != null) return existing;
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            var ppd = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            if (renderer.postProcessData == null && ppd != null) renderer.postProcessData = ppd;
+            AssetDatabase.CreateAsset(renderer, RendererPath);
+            var asset = UniversalRenderPipelineAsset.Create(renderer);
+            asset.supportsHDR = true;
+            asset.msaaSampleCount = 1;
+            asset.renderScale = 1f;
+            AssetDatabase.CreateAsset(asset, PipelinePath);
+            return asset;
+        }
+
+        static void PostFxProfile()
+        {
+            if (AssetDatabase.LoadAssetAtPath<VolumeProfile>(PostFxPath) != null) return;
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, PostFxPath);
+            PostFx.Configure(profile);
+            foreach (var c in profile.components)
+            {
+                c.hideFlags = HideFlags.HideInInspector | HideFlags.HideInHierarchy;
+                AssetDatabase.AddObjectToAsset(c, profile);
+            }
+            EditorUtility.SetDirty(profile);
+        }
+
+        static void Player()
+        {
+            PlayerSettings.companyName = "Ranksurge";
+            PlayerSettings.productName = "Ranksurge";
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = false;
+            PlayerSettings.allowedAutorotateToLandscapeRight = false;
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AppId);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            if (string.IsNullOrEmpty(PlayerSettings.bundleVersion) || PlayerSettings.bundleVersion == "0.1") PlayerSettings.bundleVersion = "0.2.0";
+            EditorUserBuildSettings.buildAppBundle = false;
+        }
+
+        static void Scene()
+        {
+            if (!File.Exists(ScenePath))
+            {
+                // The game builds itself from code (App boots after the scene loads), so the scene stays empty.
+                var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorSceneManager.SaveScene(scene, ScenePath);
+            }
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+        }
+    }
+
+    /// <summary>Painted art loads at full quality without mipmaps; the game scales it in code.</summary>
+    public sealed class ArtImporter : AssetPostprocessor
+    {
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith("Assets/Resources/Art/")) return;
+            var t = (TextureImporter)assetImporter;
+            t.textureType = TextureImporterType.Default;
+            t.mipmapEnabled = false;
+            t.alphaIsTransparency = true;
+            t.npotScale = TextureImporterNPOTScale.None;
+            t.wrapMode = TextureWrapMode.Clamp;
+            t.maxTextureSize = 2048;
+            t.textureCompression = TextureImporterCompression.CompressedHQ;
+        }
+    }
+}

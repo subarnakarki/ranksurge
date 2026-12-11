@@ -1,0 +1,222 @@
+using System.Collections;
+using System.Collections.Generic;
+using Ranksurge.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>
+    /// A unit on the battlefield: painted body with the SpriteFx material (hit flash, rim light, dissolve),
+    /// a contact shadow, and a small HUD (name, health and shield, ultimate charge, statuses) in screen space.
+    /// </summary>
+    public sealed class UnitView : IFxUnit
+    {
+        public readonly string Id;
+        public readonly Side Side;
+        public readonly bool Boss;
+        public readonly bool IsHunter;
+        public readonly string DefId;
+        public readonly Color Glow;
+        public string Name;
+        public readonly Transform Root;
+        readonly Transform _bodyTr;
+        readonly SpriteRenderer _body, _shadow, _ring;
+        readonly float _height;
+        readonly Vector3 _bodyScale;
+        public Vector3 Home;
+        public bool Dead;
+
+        // HUD
+        public RectTransform Hud;
+        Bar _hp, _ult;
+        Text _statusText, _nameText;
+        Image _hitArea;
+        public Button Tap;
+
+        static MaterialPropertyBlock _mpb;
+        float _flash, _rim, _dissolve;
+        Color _flashColor = Color.white, _rimColor;
+        float _phase;
+
+        public Vector3 Center => Root.position + Vector3.up * _height * 0.48f;
+        public Vector3 Top => Root.position + Vector3.up * _height;
+        public Vector3 Feet => Root.position;
+        public Transform Body => Root;
+        public bool IsEnemy => Side == Side.Enemy;
+        public float Height => _height;
+
+        public UnitView(Transform parent, UnitState u, Vector3 feet, float height, int order)
+        {
+            Id = u.id; Side = u.side; Boss = u.boss; Name = u.name;
+            IsHunter = u.kind == UnitKind.Hunter;
+            DefId = u.defId;
+            Glow = Chrome.UnitColor(DefId, IsHunter);
+            Home = feet;
+            _phase = Random.value * 10f;
+
+            Root = new GameObject("unit-" + u.id).transform;
+            Root.SetParent(parent, false);
+            Root.position = feet;
+
+            var shadowGo = new GameObject("shadow");
+            shadowGo.transform.SetParent(Root, false);
+            _shadow = shadowGo.AddComponent<SpriteRenderer>();
+            _shadow.sprite = Art.S(Art.GlowTex);
+            _shadow.color = new Color(0, 0, 0, 0.65f);
+            _shadow.sortingOrder = order - 2;
+            shadowGo.transform.localScale = new Vector3(height * 0.75f, height * 0.18f, 1);
+
+            var ringGo = new GameObject("ring");
+            ringGo.transform.SetParent(Root, false);
+            _ring = ringGo.AddComponent<SpriteRenderer>();
+            _ring.sprite = Art.S(Art.RingTex);
+            _ring.sharedMaterial = Art.Additive;
+            _ring.color = Palette.SurgeGold.WithA(0);
+            _ring.sortingOrder = order - 1;
+            ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
+
+            var bodyGo = new GameObject("body");
+            _bodyTr = bodyGo.transform;
+            _bodyTr.SetParent(Root, false);
+            _body = bodyGo.AddComponent<SpriteRenderer>();
+            var view = new UnitDefView { isHunter = IsHunter, defId = DefId, boss = Boss };
+            if (u.kind == UnitKind.Echo) view.boss = true;
+            _body.sprite = Art.UnitBody(view);
+            _body.sharedMaterial = Art.SpriteFx;
+            _body.sortingOrder = order;
+            float h = _body.sprite != null ? _body.sprite.bounds.size.y : 1f;
+            float s = height / Mathf.Max(0.01f, h);
+            _bodyScale = new Vector3(s, s, 1);
+            _bodyTr.localScale = _bodyScale;
+            _height = height;
+            _rimColor = Glow;
+            _rim = IsEnemy ? 0.35f : 0.55f;
+            Apply();
+        }
+
+        // ---------- HUD ----------
+
+        public void BuildHud(RectTransform layer, bool showUlt)
+        {
+            Hud = Ui.Rect(layer, "hud-" + Id);
+            float w = Boss ? 300 : 210;
+            var anchorWorld = IsEnemy ? Top + Vector3.up * 0.25f : Feet + Vector3.down * 0.2f;
+            Hud.AtC(0.5f, 0.5f, anchorWorld.x * 100f, anchorWorld.y * 100f + (IsEnemy ? 30 : -45), w, 90);
+
+            _nameText = Ui.Text(Hud, "", 26, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
+            _nameText.rectTransform.Strip(true, 0, 34);
+            _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, new Color(0, 0, 0, 0.75f), true);
+            _hp.GetComponent<RectTransform>().Strip(true, -34, 24);
+            if (showUlt)
+            {
+                _ult = Bar.Make(Hud, Palette.Ult, new Color(0, 0, 0, 0.7f));
+                _ult.GetComponent<RectTransform>().Strip(true, -60, 12, 20);
+            }
+            _statusText = Ui.Text(Hud, "", 22, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
+            _statusText.rectTransform.Strip(true, showUlt ? -74 : -60, 30);
+
+            // Invisible tap area over the body, for picking targets.
+            _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
+            var c = Center;
+            _hitArea.rectTransform.AtC(0.5f, 0.5f, c.x * 100f, c.y * 100f, _height * 60f, _height * 100f);
+            Tap = _hitArea.Tappable(null);
+        }
+
+        public void SetName(int level) { if (_nameText) _nameText.text = $"<color=#B9B2A6>Lv {level}</color> {Name}"; }
+
+        public void SetHp(double hp, double shield, int maxHp, bool instant = false)
+        {
+            if (_hp) _hp.Set((float)(hp / maxHp), instant, (float)(shield / maxHp));
+        }
+
+        public void SetUlt(double charge) { if (_ult) _ult.Set((float)(charge / 100.0), false); }
+
+        public void SetStatuses(List<StatusState> statuses)
+        {
+            if (!_statusText) return;
+            var sb = new System.Text.StringBuilder();
+            foreach (var s in statuses)
+            {
+                if (sb.Length > 0) sb.Append("  ");
+                sb.Append($"<color={StatusHex(s.id)}>{StatusShort(s.id)}{s.turns}</color>");
+            }
+            _statusText.text = sb.ToString();
+        }
+
+        public static string StatusHex(StatusId id) => id == StatusId.AtkUp ? "#FCD34D" : id == StatusId.DefDown ? "#C4B5FD" : id == StatusId.Burn ? "#FB923C" : "#93C5FD";
+        public static string StatusShort(StatusId id) => id == StatusId.AtkUp ? "ATK▲" : id == StatusId.DefDown ? "DEF▼" : id == StatusId.Burn ? "BURN" : "STUN";
+        public static string StatusLong(StatusId id) => id == StatusId.AtkUp ? "ATTACK UP" : id == StatusId.DefDown ? "DEFENSE DOWN" : id == StatusId.Burn ? "BURNING" : "STUNNED";
+
+        // ---------- per-frame look ----------
+
+        public void Tick(float dt, bool active, bool targetable)
+        {
+            if (Dead) return;
+            float t = Time.time + _phase;
+            float breathe = 1 + Mathf.Sin(t * 2.1f) * (Boss ? 0.018f : 0.012f);
+            _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
+            _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
+            float ringA = active ? 0.75f + 0.25f * Mathf.Sin(Time.time * 6f) : targetable ? 0.45f + 0.35f * Mathf.Sin(Time.time * 8f) : 0;
+            var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
+            _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
+            _ring.transform.Rotate(0, 0, dt * 40f);
+            float rimTarget = active ? 1.1f : IsEnemy ? 0.35f : 0.55f;
+            _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
+            Apply();
+        }
+
+        void Apply()
+        {
+            if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            _body.GetPropertyBlock(_mpb);
+            _mpb.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
+            _mpb.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
+            _mpb.SetFloat("_Dissolve", _dissolve);
+            _mpb.SetColor("_EdgeColor", Glow.Hdr(2f));
+            _body.SetPropertyBlock(_mpb);
+        }
+
+        // ---------- reactions ----------
+
+        public void Hit(Color by, bool heavy)
+        {
+            _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
+            Apply();
+            var dir = IsEnemy ? Vector3.up : Vector3.down;
+            App.I.StartCoroutine(Knock(dir * (heavy ? 0.35f : 0.2f)));
+        }
+
+        IEnumerator Knock(Vector3 offset)
+        {
+            var home = Root.position;
+            yield return Tween.Move(Root, home + offset, 0.06f, Ease.OutQuad);
+            yield return Tween.Move(Root, home, 0.22f, Ease.OutBack);
+        }
+
+        public void Glint(Color c) { _flash = 0.7f; _flashColor = c; Apply(); }
+
+        public IEnumerator Die()
+        {
+            Dead = true;
+            _ring.color = Color.clear;
+            Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
+            Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
+            yield return Tween.Value(0.9f, k =>
+            {
+                _dissolve = k; _flash = 0.3f * (1 - k);
+                if (_shadow) _shadow.color = new Color(0, 0, 0, 0.65f * (1 - k));
+                Apply();
+            }, Ease.InQuad);
+            if (Hud) Hud.gameObject.SetActive(false);
+            if (_hitArea) _hitArea.gameObject.SetActive(false);
+            _body.enabled = false;
+        }
+
+        public void SetVisible(float alpha)
+        {
+            var c = _body.color; c.a = alpha; _body.color = c;
+            _shadow.color = new Color(0, 0, 0, 0.65f * alpha);
+        }
+    }
+}
