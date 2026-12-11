@@ -33,19 +33,24 @@ namespace Ranksurge.Game
         RectTransform _layer;
         /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
         readonly Monster3D _model;
-        /// <summary>A real 3D hunter in the arena, used in place of the painted body for hunters with a model.</summary>
-        readonly Hunter3D _hunter;
-        bool HasModel => _model != null || _hunter != null;
         float _energy;
+        /// <summary>The hunter's star layers (aura, rune, sparks, halo, wings); null below 2 stars.</summary>
+        readonly RankLook _rank;
+        readonly float _rimBoost = 1;
+        /// <summary>How faded an Echo's boss gear is: 1 hidden (rank 1), 0.45 faded (rank 2), 0 solid.</summary>
+        readonly float _gearFade;
+        MaterialPropertyBlock _gearMpb;
 
         // HUD
         public RectTransform Hud;
-        Bar _hp, _ult;
-        Text _nameText;
+        Bar _hp, _ult, _tm;
+        Text _nameText, _hpText;
         RectTransform _statusRow;
         readonly HashSet<StatusId> _shownStatuses = new HashSet<StatusId>();
         Image _hitArea;
         public Button Tap;
+        /// <summary>Press and hold on the unit (opens its stats sheet in battle).</summary>
+        public LongPress Hold;
 
         static MaterialPropertyBlock _mpb;
         float _flash, _rim, _dissolve;
@@ -123,28 +128,32 @@ namespace Ranksurge.Game
             _height = height;
             _rimColor = Glow;
             _rim = IsEnemy ? 0.35f : 0.55f;
+            bool echo = u.kind == UnitKind.Echo;
+            int look = echo ? RankLook.EchoStars(u.stars) : DefId == "kai" ? RankLook.KaiStars(GameData.RankOf(u.level)) : IsHunter ? u.stars : 0;
+            if (look >= 2)
+            {
+                var lookColor = echo ? Palette.SurgeGold : Glow;
+                _rank = RankLook.Attach(Root, look, lookColor, height, order, _3d);
+                _rimBoost = RankLook.RimBoost(look);
+                if (look >= 6) _rimColor = Color.Lerp(Glow, Palette.SurgeCore, 0.5f);
+            }
+            if (echo)
+            {
+                // A fresh Echo is a ghost of the boss in gold; each ten levels makes its edge brighter.
+                _rimColor = Color.Lerp(Glow, Palette.SurgeGold, u.stars <= 1 ? 0.75f : 0.45f);
+                _rimBoost *= (u.stars <= 1 ? 1.6f : 1f) * (1 + 0.08f * Mathf.Floor(u.level / 10f));
+                _gearFade = u.stars <= 1 ? 1f : u.stars == 2 ? 0.45f : 0f;
+            }
             if (_3d && !IsHunter && Monster3D.Has(DefId))
             {
                 _model = new Monster3D(Root, DefId, view.boss, Glow, height);
-                FaceCamera(_model.Root, feet);
-                _body.enabled = false;
-                _rim = 0.2f;
-            }
-            else if (_3d && IsHunter && Hunter3D.Has(DefId))
-            {
-                _hunter = new Hunter3D(Root, DefId, Glow, height);
-                FaceCamera(_hunter.Root, feet);
+                // Face the camera's side of the field, turned a little toward the middle.
+                var d = feet - Arena.CamPos; d.y = 0;
+                _model.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
             Apply();
-        }
-
-        /// <summary>Faces a 3D model toward the camera's side of the field, turned a little toward the middle.</summary>
-        static void FaceCamera(Transform model, Vector3 feet)
-        {
-            var d = feet - Arena.CamPos; d.y = 0;
-            model.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
         }
 
         // ---------- HUD ----------
@@ -159,19 +168,30 @@ namespace Ranksurge.Game
             _nameText = Ui.Text(Hud, "", 26, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, new Color(0, 0, 0, 0.75f), true);
-            _hp.GetComponent<RectTransform>().Strip(true, -34, 24);
+            _hp.GetComponent<RectTransform>().Strip(true, -34, 26);
+            // Health as numbers on the bar.
+            _hpText = Ui.Text(_hp.transform, "", 19, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
+            _hpText.rectTransform.Fill();
+            _hpText.raycastTarget = false;
+            float y = -62;
             if (showUlt)
             {
                 _ult = Bar.Make(Hud, Palette.Ult, new Color(0, 0, 0, 0.7f));
-                _ult.GetComponent<RectTransform>().Strip(true, -60, 12, 20);
+                _ult.GetComponent<RectTransform>().Strip(true, y, 10, 20);
+                y -= 12;
             }
+            // Turn meter: fills toward this unit's next turn, for allies and enemies alike.
+            _tm = Bar.Make(Hud, TurnMeterColor, new Color(0, 0, 0, 0.7f));
+            _tm.GetComponent<RectTransform>().Strip(true, y, 8, 20);
+            y -= 12;
             // One icon per status under the bars, each with the turns it has left.
-            _statusRow = Ui.Rect(Hud, "statuses").Strip(true, showUlt ? -76 : -62, 50);
+            _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
             // Invisible tap area over the body, for picking targets.
             _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
             _hitArea.rectTransform.AtC(0.5f, 0.5f, 0, 0, _height * 60f, _height * 100f);
             Tap = _hitArea.Tappable(null);
+            Hold = _hitArea.gameObject.AddComponent<LongPress>();
             PlaceHud();
         }
 
@@ -197,7 +217,13 @@ namespace Ranksurge.Game
         public void SetHp(double hp, double shield, int maxHp, bool instant = false)
         {
             if (_hp) _hp.Set((float)(hp / maxHp), instant, (float)(shield / maxHp));
+            if (_hpText) _hpText.text = shield >= 1 ? $"{Mathf.CeilToInt((float)hp):N0} +{Mathf.CeilToInt((float)shield):N0}" : $"{Mathf.CeilToInt((float)hp):N0} / {maxHp:N0}";
         }
+
+        public static readonly Color TurnMeterColor = new Color(0.36f, 0.85f, 0.95f);
+
+        /// <summary>How close this unit is to its next turn (0 to 1).</summary>
+        public void SetTurnMeter(double meter, bool instant = false) { if (_tm) _tm.Set(Mathf.Clamp01((float)meter), instant); }
 
         public void SetUlt(double charge) { if (_ult) _ult.Set((float)(charge / 100.0), false); }
 
@@ -251,11 +277,10 @@ namespace Ranksurge.Game
             float breathe = 1 + Mathf.Sin(t * 2.1f) * (Boss ? 0.018f : 0.012f);
             // In the 3D arena the painted body always faces the camera, standing on its feet.
             if (_3d) _bodyTr.rotation = App.I.Cam.transform.rotation;
-            if (HasModel)
+            if (_model != null)
             {
                 _energy = Mathf.MoveTowards(_energy, active ? 1 : 0, dt * 3f);
-                _model?.Tick(t, _energy);
-                _hunter?.Tick(t, _energy);
+                _model.Tick(t, _energy);
             }
             PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
@@ -264,7 +289,8 @@ namespace Ranksurge.Game
             var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
-            float rimTarget = active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f;
+            float rimTarget = (active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
+            _rank?.Tick(t, _vis, _3d ? App.I.Cam.transform.rotation : (Quaternion?)null);
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
         }
@@ -272,12 +298,19 @@ namespace Ranksurge.Game
         void Apply()
         {
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
-            if (HasModel)
+            if (_model != null)
             {
                 _mpb.Clear();
                 SetFx(_mpb);
-                var renderers = _model != null ? _model.Renderers : _hunter.Renderers;
-                foreach (var r in renderers) if (r) r.SetPropertyBlock(_mpb);
+                foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                if (_gearFade > 0 && _model.GearRenderers.Count > 0)
+                {
+                    if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
+                    _gearMpb.Clear();
+                    SetFx(_gearMpb);
+                    _gearMpb.SetFloat("_Dissolve", Mathf.Max(_dissolve, _gearFade));
+                    foreach (var r in _model.GearRenderers) if (r) { r.SetPropertyBlock(_gearMpb); r.enabled = _gearFade < 1; }
+                }
                 return;
             }
             _body.GetPropertyBlock(_mpb);
@@ -322,14 +355,15 @@ namespace Ranksurge.Game
             {
                 _dissolve = k; _flash = 0.3f * (1 - k); _vis = 1 - k;
                 if (_shadow) _shadow.color = new Color(0, 0, 0, _shadowA * (1 - k));
+                _rank?.Tick(Time.time + _phase, _vis);
                 Apply();
             }, Ease.InQuad);
             if (Hud) Hud.gameObject.SetActive(false);
             if (_hitArea) _hitArea.gameObject.SetActive(false);
             _body.enabled = false;
             _model?.SetActive(false);
-            _hunter?.SetActive(false);
             _vis = 0;
+            _rank?.Tick(Time.time + _phase, 0);
         }
 
         /// <summary>Tints the painted body to sit in the arena's light.</summary>
@@ -338,7 +372,7 @@ namespace Ranksurge.Game
         public void SetVisible(float alpha)
         {
             var c = _body.color; c.a = alpha; _body.color = c;
-            if (HasModel)
+            if (_model != null)
             {
                 // Solid models can't fade, so they form out of glowing blocks instead.
                 _dissolve = 1 - Mathf.Clamp01(alpha);

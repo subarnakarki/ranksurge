@@ -7,7 +7,8 @@ namespace Ranksurge.Core
     [Serializable] public sealed class KaiProgress { public int level = 1, xp, unspentPoints; public StatPoints statPoints; public int[] skillLevels = { 1, 1, 1 }; }
     [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, "awakened" at 6 stars; skins plug in here later.</summary>
         public string look = ""; }
-    [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; public int[] skillLevels = { 1, 1, 1 }; }
+    [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; /// <summary>Echo rank 1 to 5 and the Echo shards saved toward the next.</summary>
+    public int tier = 1, shards; public int[] skillLevels = { 1, 1, 1 }; }
     [Serializable] public sealed class DailyState { public string day = ""; public int clears; public bool claimed; }
     /// <summary>Daily login rewards: the last day a reward was claimed and how many have been claimed in all.</summary>
     [Serializable] public sealed class LoginState { public string lastDay = ""; public int claimed; }
@@ -47,6 +48,8 @@ namespace Ranksurge.Core
         public int shards;
         /// <summary>Skill books from the Shard Shop: each pays for one skill upgrade instead of gold.</summary>
         public int skillBooks;
+        /// <summary>Story scenes already watched (see Story), so each plays once and can be replayed from the menu.</summary>
+        public List<string> storySeen = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
         public SaveMeta meta = new SaveMeta();
 
@@ -64,6 +67,9 @@ namespace Ranksurge.Core
         public int districtCleared = -1;
         /// <summary>Monster id whose echo the player may now try to bind, or null.</summary>
         public string echoOffer;
+        /// <summary>Echo shards this win gave a bound Echo, and which one.</summary>
+        public int echoShards;
+        public string echoShardsFor;
     }
 
     /// <summary>Everything that changes the save between battles. Each action validates first, then mutates.</summary>
@@ -109,7 +115,7 @@ namespace Ranksurge.Core
         public static StatBlock BaseStats(PlayerSave s, string key)
         {
             if (key == "kai") return GameData.HunterStats("kai", s.kai.level, 1, s.kai.statPoints);
-            if (key.StartsWith("echo:")) return GameData.MonsterStats(key.Substring(5), Echo(s, key).level, echo: true);
+            if (key.StartsWith("echo:")) { var ep = Echo(s, key); return GameData.MonsterStats(ep.id, ep.level, echo: true, echoTier: ep.tier); }
             var h = Hunter(s, key);
             return GameData.HunterStats(key, h.level, h.stars);
         }
@@ -123,7 +129,7 @@ namespace Ranksurge.Core
         {
             var bonus = Gear.GearBonus(BaseStats(s, key), GearOf(s, key));
             if (key == "kai") return new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
-            if (key.StartsWith("echo:")) { var e = Echo(s, key); return new UnitDef { kind = UnitKind.Echo, id = e.id, level = e.level, skillLevels = (int[])e.skillLevels.Clone(), bonus = bonus }; }
+            if (key.StartsWith("echo:")) { var e = Echo(s, key); return new UnitDef { kind = UnitKind.Echo, id = e.id, level = e.level, stars = EchoRank.Clamp(e.tier), skillLevels = (int[])e.skillLevels.Clone(), bonus = bonus }; }
             var h = Hunter(s, key);
             return new UnitDef { kind = UnitKind.Hunter, id = key, level = h.level, stars = h.stars, skillLevels = (int[])h.skillLevels.Clone(), bonus = bonus };
         }
@@ -186,7 +192,7 @@ namespace Ranksurge.Core
                 if (key.StartsWith("echo:"))
                 {
                     var e = Echo(s, key); int l = e.level, x = e.xp;
-                    if (Breach.GainXp(ref l, ref x, rw.xp, Breach.HunterLevelCap) > 0) o.leveledUp.Add(key);
+                    if (Breach.GainXp(ref l, ref x, rw.xp, Math.Max(e.level, EchoRank.LevelCap(e.tier))) > 0) o.leveledUp.Add(key);
                     e.level = l; e.xp = x;
                 }
                 else
@@ -224,6 +230,13 @@ namespace Ranksurge.Core
             o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.RankOf(s.kai.level);
             o.districtCleared = isBoss && firstClear ? district : -1;
             o.echoOffer = isBoss && s.EchoOf(d.bossMonsterId) == null ? d.bossMonsterId : null;
+            if (isBoss && s.EchoOf(d.bossMonsterId) is EchoProgress bound && bound.tier < EchoRank.MaxTier)
+            {
+                // Beating a boss again feeds its bound Echo's rank.
+                bound.shards += EchoRank.ShardsPerBossWin;
+                o.echoShards = EchoRank.ShardsPerBossWin;
+                o.echoShardsFor = d.bossMonsterId;
+            }
             return o;
         }
 
@@ -269,10 +282,14 @@ namespace Ranksurge.Core
             return JsMath.RoundInt(GameData.XpToNext(LevelOf(s, key)) * 3);
         }
 
+        /// <summary>The highest level training can reach: an Echo's rank sets its cap.</summary>
+        public static int LevelCapOf(PlayerSave s, string key) =>
+            key.StartsWith("echo:") ? EchoRank.LevelCap(Echo(s, key).tier) : Breach.HunterLevelCap;
+
         public static void Train(PlayerSave s, string key)
         {
             int cost = TrainCost(s, key);
-            if (LevelOf(s, key) >= Breach.HunterLevelCap) throw new RulesException("Already at the level cap");
+            if (LevelOf(s, key) >= LevelCapOf(s, key)) throw new RulesException(key.StartsWith("echo:") ? "Rank up the Echo to raise its level cap" : "Already at the level cap");
             if (s.gold < cost) throw new RulesException("Not enough gold");
             s.gold -= cost;
             if (key.StartsWith("echo:")) { var e = Echo(s, key); e.level++; e.xp = 0; }
@@ -404,6 +421,7 @@ namespace Ranksurge.Core
             s.login = s.login ?? new LoginState();
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
+            s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             if (s.meta.deviceId == null) s.meta.deviceId = "";
             if (s.meta.playerId == null) s.meta.playerId = "";
             if (s.meta.revision < 0) s.meta.revision = 0;
@@ -414,6 +432,7 @@ namespace Ranksurge.Core
             if (s.kai.skillLevels == null || s.kai.skillLevels.Length != 3) s.kai.skillLevels = new[] { 1, 1, 1 };
             s.hunters = (s.hunters ?? new List<HunterProgress>()).Where(h => h != null && h.id != "kai" && GameData.Hunters.ContainsKey(h.id ?? "")).GroupBy(h => h.id).Select(g => g.First()).ToList();
             s.echoes = (s.echoes ?? new List<EchoProgress>()).Where(e => e != null && GameData.Monsters.ContainsKey(e.id ?? "")).GroupBy(e => e.id).Select(g => g.First()).ToList();
+            foreach (var e in s.echoes) EchoRank.Migrate(e);
             foreach (var h in s.hunters) if (h.skillLevels == null || h.skillLevels.Length != 3) h.skillLevels = new[] { 1, 1, 1 };
             foreach (var h in s.hunters)
             {

@@ -51,6 +51,8 @@ namespace Ranksurge.Core
             public UnitKind kind;
             public bool boss;
             public int level;
+            /// <summary>Hunter stars (1 to 6), so the battle can show the hunter's rank look. 0 for other units.</summary>
+            public int stars;
             public double hp, maxHp, shield, atk, def, spd, crit;
             public double tm, ug;
             public bool usesCharge;
@@ -113,7 +115,7 @@ namespace Ranksurge.Core
 
         static StatBlock StatsFor(UnitDef def) => def.kind == UnitKind.Hunter
             ? GameData.HunterStats(def.id, def.level, def.stars, def.statPoints)
-            : GameData.MonsterStats(def.id, def.level, def.kind == UnitKind.Monster && def.boss, def.kind == UnitKind.Echo);
+            : GameData.MonsterStats(def.id, def.level, def.kind == UnitKind.Monster && def.boss, def.kind == UnitKind.Echo, def.kind == UnitKind.Echo ? def.stars : 1);
 
         static string NameFor(UnitDef def)
         {
@@ -136,6 +138,7 @@ namespace Ranksurge.Core
                 var sk = skills[i];
                 int lv = levels != null && levels.Length > (int)sk.slot ? levels[(int)sk.slot] : 1;
                 double k = 1 + Rules.SkillLevelBonus * (lv - 1);
+                if (def.kind == UnitKind.Echo && def.stars >= EchoRank.MaxTier && sk.slot == SkillSlot.Ultimate) k *= EchoRank.SwornUltMult;
                 sk.mult = sk.mult != 0 ? sk.mult * k : 0;
                 sk.value = sk.value != 0 ? sk.value * k : 0;
                 lvls[i] = lv;
@@ -151,6 +154,7 @@ namespace Ranksurge.Core
                 defId = def.id,
                 boss = def.kind == UnitKind.Monster && def.boss,
                 level = def.level,
+                stars = def.kind == UnitKind.Hunter || def.kind == UnitKind.Echo ? def.stars : 0,
                 hp = halfHealth ? JsMath.Round(maxHp * 0.5) : maxHp,
                 maxHp = maxHp,
                 shield = 0,
@@ -426,7 +430,7 @@ namespace Ranksurge.Core
                 id = u.id, name = u.name, side = u.side, kind = u.kind, defId = u.defId, boss = u.boss, level = u.level,
                 hp = u.hp, maxHp = (int)u.maxHp, shield = u.shield, atk = (int)u.atk, def = (int)u.def, spd = u.spd, crit = u.crit,
                 turnMeter = Math.Min(1, u.tm / 100), ultCharge = u.usesCharge ? u.ug / 100 : 0, alive = u.hp > 0,
-                affinity = u.affinity, guard = u.guard,
+                affinity = u.affinity, guard = u.guard, stars = u.stars,
             };
             for (int i = 0; i < u.skills.Count; i++)
             {

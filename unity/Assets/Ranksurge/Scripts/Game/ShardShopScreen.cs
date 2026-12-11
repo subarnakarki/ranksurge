@@ -41,8 +41,8 @@ namespace Ranksurge.Game
                 var desc = Ui.Text(row.transform, o.description, 28, Palette.TextDim, TextAnchor.UpperLeft);
                 desc.rectTransform.At(0, 1, 190, -92, 520, 110);
                 bool afford = Save.shards >= o.price;
-                bool any = o.kind != OfferKind.PickHunter || ShardShop.Choices(Save, o).Count > 0;
-                var buy = Ui.Button(row.transform, $"{(o.kind == OfferKind.PickHunter ? "Choose" : "Buy")}\n<size=30>{Shards(o.price)}</size>",
+                bool any = !Picker(o) || ShardShop.Choices(Save, o).Count > 0;
+                var buy = Ui.Button(row.transform, $"{(Picker(o) ? "Choose" : "Buy")}\n<size=30>{Shards(o.price)}</size>",
                     () => Pick(o), Ui.Style.Primary, 36);
                 buy.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 250, 170);
                 buy.SetEnabled(afford && any);
@@ -52,13 +52,16 @@ namespace Ranksurge.Game
             Chrome.BottomNav(Root, Chrome.Tab.Recruit);
         }
 
-        static Sprite Icon(ShopOffer o) => o.kind == OfferKind.PickHunter ? Art.Diamond : o.kind == OfferKind.SkillBook ? Art.Blade : Art.CircleRing;
+        static Sprite Icon(ShopOffer o) => o.kind == OfferKind.PickHunter ? Art.Diamond : o.kind == OfferKind.SkillBook ? Art.Blade : o.kind == OfferKind.EchoShards ? Art.Circle : Art.CircleRing;
+
+        /// <summary>Offers that open a list to choose from: a hunter, or the Echo the shards go to.</summary>
+        static bool Picker(ShopOffer o) => o.kind == OfferKind.PickHunter || o.kind == OfferKind.EchoShards;
 
         public override void Back() => App.Show(new RecruitScreen());
 
         void Pick(ShopOffer o)
         {
-            if (o.kind != OfferKind.PickHunter)
+            if (!Picker(o))
             {
                 string what = o.kind == OfferKind.SkillBook ? "a skill book" : "an Epic or better gear item";
                 Chrome.Dialog(o.name, $"Spend {o.price} shards on {what}?", "Buy", () => Buy(o, null));
@@ -78,6 +81,7 @@ namespace Ranksurge.Game
             float y = 0;
             foreach (var id in ShardShop.Choices(Save, o))
             {
+                if (o.kind == OfferKind.EchoShards) { y = EchoRow(list.content, shade, o, id, y); continue; }
                 var h = Save.Hunter(id);
                 var d = GameData.Hunters[id];
                 var row = Ui.Panel(list.content, Palette.PanelDark, "pick-" + id);
@@ -100,6 +104,26 @@ namespace Ranksurge.Game
             list.content.sizeDelta = new Vector2(0, y);
         }
 
+        float EchoRow(RectTransform content, UnityEngine.UI.Image shade, ShopOffer o, string id, float y)
+        {
+            var e = Save.EchoOf(id);
+            string name = GameData.Monsters[id].name + " Echo";
+            var row = Ui.Panel(content, Palette.PanelDark, "pick-echo-" + id);
+            row.rectTransform.anchorMin = new Vector2(0, 1); row.rectTransform.anchorMax = new Vector2(1, 1);
+            row.rectTransform.pivot = new Vector2(0.5f, 1);
+            row.rectTransform.anchoredPosition = new Vector2(0, -y);
+            row.rectTransform.sizeDelta = new Vector2(0, 170);
+            var pic = Ui.Image(row.transform, Art.MonsterRound(id, true), Color.white, "pic");
+            pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
+            var n = Ui.Text(row.transform, name, 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            n.rectTransform.At(0, 1, 180, -18, 560, 60);
+            int need = EchoRank.CostToNext(e.tier);
+            var st = Ui.Text(row.transform, $"Rank {e.tier}  ·  <color=#F5B83D>{e.shards} / {need}</color> Echo shards", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
+            st.rectTransform.At(0, 0, 180, 20, 560, 60);
+            row.Tappable(() => Chrome.Dialog(name, $"Spend {o.price} shards on {EchoRank.ShardsPerPurchase} Echo shards for {name}?", "Buy", () => { Object.Destroy(shade.gameObject); Buy(o, id); }));
+            return y + 186;
+        }
+
         void Buy(ShopOffer o, string hunterId)
         {
             ShopResult r = default;
@@ -108,6 +132,7 @@ namespace Ranksurge.Game
             string msg = o.kind switch
             {
                 OfferKind.SkillBook => $"Skill book added. You have {Save.skillBooks}.",
+                OfferKind.EchoShards => $"{GameData.Monsters[r.echoId].name} Echo now has {Save.EchoOf(r.echoId).shards} Echo shards.",
                 OfferKind.GearCrate => r.item != null ? $"{r.item.name} ({Gear.RarityNames[r.item.rarity]}) is in your gear." : "Gear added.",
                 _ => r.isNew ? $"{GameData.Hunters[r.hunterId].name} joined your hunters."
                     : r.awakened ? $"{GameData.Hunters[r.hunterId].name} awakened!"

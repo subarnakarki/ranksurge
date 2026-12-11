@@ -12,6 +12,8 @@ namespace Ranksurge.Game
     {
         public readonly Transform Root;
         public readonly List<Renderer> Renderers = new List<Renderer>();
+        /// <summary>The boss gear DressBoss added (crown, armour, weapon). An Echo's rank fades it in.</summary>
+        public readonly List<Renderer> GearRenderers = new List<Renderer>();
         readonly List<System.Action<float, float>> _anims = new List<System.Action<float, float>>();
         readonly Color _glow;
         readonly bool _boss;
@@ -37,6 +39,12 @@ namespace Ranksurge.Game
                 case "demon": BuildDemon(); break;
                 case "wraith": BuildWraith(); break;
                 case "drake": BuildDrake(); break;
+            }
+            if (boss)
+            {
+                int before = Renderers.Count;
+                DressBoss(id);
+                GearRenderers.AddRange(Renderers.GetRange(before, Renderers.Count - before));
             }
         }
 
@@ -812,6 +820,152 @@ namespace Ranksurge.Game
                     tail[k].localRotation = Quaternion.Euler(-6 + Mathf.Sin(t * 1.3f - k * 0.5f) * 6, Mathf.Sin(t * 2.2f - k * 0.6f) * 14, 0);
                 if (sun != null) sun.localRotation = Quaternion.Euler(0, 0, t * 30);
             });
+        }
+
+        // ---------- boss gear: each boss gets its own crown, weapon and aura, not just a bigger body ----------
+
+        /// <summary>The model's size in its own (unscaled) space, after it was built.</summary>
+        Bounds LocalBounds()
+        {
+            var b = new Bounds(Vector3.up * 0.5f, Vector3.zero);
+            bool first = true;
+            foreach (var r in Renderers)
+            {
+                var wb = r.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var c = wb.center + Vector3.Scale(wb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    var lp = Root.InverseTransformPoint(c);
+                    if (first) { b = new Bounds(lp, Vector3.zero); first = false; } else b.Encapsulate(lp);
+                }
+            }
+            return b;
+        }
+
+        void DressBoss(string id)
+        {
+            var bb = LocalBounds();
+            float top = bb.max.y, w = Mathf.Max(0.3f, bb.size.x);
+            var gold = Arena.Emissive(Palette.Hex("#3A2A10"), Palette.Hex("#F5B83D"), 2.6f);
+            var iron = Arena.Solid(Palette.Hex("#3B3F47"));
+            var glowMat = Arena.Emissive(_glow, _glow, 3.4f);
+            var crownAt = new Vector3(bb.center.x, top + 0.02f, bb.center.z + bb.extents.z * 0.15f);
+
+            // Every boss: a turning rune ring on the ground and a soft column of light.
+            var aura = Node(Root, "boss-aura", new Vector3(bb.center.x, 0.012f, bb.center.z));
+            for (int k = 0; k < 10; k++)
+            {
+                float a = k * 36f * Mathf.Deg2Rad;
+                Shape(PrimitiveType.Cube, aura, new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (w * 0.75f), new Vector3(0.12f, 0.01f, 0.03f), new Vector3(0, -k * 36f, 0), glowMat);
+            }
+            _anims.Add((t, e) => aura.localRotation = Quaternion.Euler(0, t * (20 + e * 60), 0));
+
+            switch (id)
+            {
+                case "goblin": // Goblin Warlord: spiked iron crown, a planted cleaver and a war banner.
+                    Crown(crownAt, 0.16f, 6, 0.09f, iron, gold);
+                    Cleaver(new Vector3(bb.max.x + 0.12f, 0, bb.center.z), 0.55f, iron, glowMat);
+                    Banner(new Vector3(bb.min.x - 0.1f, 0, bb.center.z + 0.1f), top + 0.25f, Palette.Hex("#7F1D1D"), gold);
+                    break;
+                case "wolf": // Moonfang Alpha: a glowing crescent moon behind the head and a mantle of bone spikes.
+                    Halo(crownAt + new Vector3(0, -0.04f, 0.12f), 0.22f, glowMat, true);
+                    for (int k = -2; k <= 2; k++)
+                        Shape(PrimitiveType.Capsule, Root, new Vector3(bb.center.x + k * 0.07f, top - 0.08f, bb.center.z + 0.05f), new Vector3(0.03f, 0.11f - Mathf.Abs(k) * 0.02f, 0.03f), new Vector3(-25, 0, k * 12), Arena.Solid(Palette.Hex("#E7E0D0")));
+                    break;
+                case "ant": // Hive Knight: a tall queen's crest, a lance and a round chitin shield.
+                    for (int k = -3; k <= 3; k++)
+                        Shape(PrimitiveType.Cube, Root, crownAt + new Vector3(k * 0.035f, 0.08f - Mathf.Abs(k) * 0.02f, 0), new Vector3(0.022f, 0.2f - Mathf.Abs(k) * 0.03f, 0.022f), new Vector3(0, 0, -k * 9), gold);
+                    Lance(new Vector3(bb.max.x + 0.1f, 0, bb.center.z - 0.05f), top + 0.3f, iron, glowMat);
+                    Shape(PrimitiveType.Cylinder, Root, new Vector3(bb.min.x - 0.05f, bb.center.y, bb.center.z - 0.1f), new Vector3(0.32f, 0.02f, 0.32f), new Vector3(90, 0, 0), Arena.Emissive(Palette.Hex("#1F2A12"), _glow, 1.8f, Arena.BandTex(), true));
+                    break;
+                case "golem": // Iron Colossus: steel spikes on top and chains with glowing links circling it.
+                    for (int k = 0; k < 5; k++)
+                        Shape(PrimitiveType.Cube, Root, crownAt + new Vector3((k - 2) * 0.08f, 0.04f, R(-0.04f, 0.04f)), new Vector3(0.035f, 0.18f + R(0, 0.08f), 0.035f), new Vector3(R(-15, 15), 45, R(-15, 15)), iron);
+                    var chains = Node(Root, "chains", new Vector3(bb.center.x, bb.center.y, bb.center.z));
+                    for (int k = 0; k < 14; k++)
+                    {
+                        float a = k / 14f * Mathf.PI * 2;
+                        Shape(PrimitiveType.Cube, chains, new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (w * 0.62f), new Vector3(0.05f, 0.03f, 0.08f), new Vector3(0, -a * Mathf.Rad2Deg, k % 2 == 0 ? 0 : 90), k % 3 == 0 ? glowMat : iron);
+                    }
+                    _anims.Add((t, e) => chains.localRotation = Quaternion.Euler(12 * Mathf.Sin(t * 0.7f), t * 25, 8));
+                    break;
+                case "orc": // Crimson Warlord: a war banner and twin axes planted beside it.
+                    Banner(new Vector3(bb.min.x - 0.12f, 0, bb.center.z + 0.08f), top + 0.3f, Palette.Hex("#991B1B"), glowMat);
+                    Cleaver(new Vector3(bb.max.x + 0.1f, 0, bb.center.z - 0.08f), 0.5f, iron, glowMat);
+                    Cleaver(new Vector3(bb.max.x + 0.22f, 0, bb.center.z + 0.06f), 0.45f, iron, glowMat);
+                    break;
+                case "demon": // Rift Sovereign: a crown of rift shards floating and turning over its head.
+                    var shards = Node(Root, "rift-crown", crownAt + Vector3.up * 0.12f);
+                    for (int k = 0; k < 7; k++)
+                    {
+                        float a = k / 7f * Mathf.PI * 2;
+                        Shape(PrimitiveType.Cube, shards, new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.14f, new Vector3(0.03f, 0.12f, 0.03f), new Vector3(0, -a * Mathf.Rad2Deg, 18), glowMat);
+                    }
+                    _anims.Add((t, e) => { shards.localRotation = Quaternion.Euler(0, t * 50, 0); shards.localPosition = crownAt + Vector3.up * (0.12f + Mathf.Sin(t * 2) * 0.02f); });
+                    break;
+                case "drake": // Eclipse Wyrm: an eclipse halo, a dark disc with a burning rim, and drifting star shards.
+                    Halo(crownAt + new Vector3(0, 0.02f, 0.18f), 0.3f, glowMat, false);
+                    Shape(PrimitiveType.Cylinder, Root, crownAt + new Vector3(0, 0.02f, 0.2f), new Vector3(0.5f, 0.01f, 0.5f), new Vector3(90, 0, 0), Arena.Solid(Palette.Hex("#0B0A12")));
+                    var stars = Node(Root, "stars", bb.center);
+                    for (int k = 0; k < 6; k++)
+                        Shape(PrimitiveType.Sphere, stars, new Vector3(R(-1, 1), R(-0.4f, 0.6f), R(-1, 1)).normalized * (w * 0.7f), Vector3.one * 0.035f, Vector3.zero, gold);
+                    _anims.Add((t, e) => stars.localRotation = Quaternion.Euler(0, -t * 18, 0));
+                    break;
+                default:
+                    Crown(crownAt, 0.14f, 5, 0.08f, iron, gold);
+                    break;
+            }
+        }
+
+        void Crown(Vector3 at, float radius, int points, float spike, Material band, Material tips)
+        {
+            var c = Node(Root, "crown", at);
+            Shape(PrimitiveType.Cylinder, c, Vector3.zero, new Vector3(radius * 2, 0.02f, radius * 2), Vector3.zero, band);
+            for (int k = 0; k < points; k++)
+            {
+                float a = k / (float)points * Mathf.PI * 2;
+                Shape(PrimitiveType.Cube, c, new Vector3(Mathf.Cos(a) * radius, spike * 0.5f, Mathf.Sin(a) * radius), new Vector3(0.025f, spike, 0.025f), new Vector3(0, -a * Mathf.Rad2Deg, 0), tips);
+            }
+        }
+
+        void Halo(Vector3 at, float radius, Material mat, bool crescent)
+        {
+            var h = Node(Root, "halo", at);
+            int n = 22;
+            for (int k = 0; k < n; k++)
+            {
+                if (crescent && k > n * 0.62f) break;
+                float a = k / (float)n * Mathf.PI * 2 + (crescent ? 0.6f : 0);
+                Shape(PrimitiveType.Cube, h, new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0) * radius, new Vector3(0.06f, 0.03f, 0.02f), new Vector3(0, 0, a * Mathf.Rad2Deg + 90), mat);
+            }
+            _anims.Add((t, e) => h.localRotation = Quaternion.Euler(0, 0, crescent ? Mathf.Sin(t) * 6 : t * 15));
+        }
+
+        void Cleaver(Vector3 at, float height, Material metal, Material edge)
+        {
+            var c = Node(Root, "cleaver", at);
+            c.localRotation = Quaternion.Euler(0, 0, -8);
+            Shape(PrimitiveType.Cube, c, new Vector3(0, height * 0.35f, 0), new Vector3(0.03f, height * 0.7f, 0.03f), Vector3.zero, Arena.Solid(Palette.Hex("#4A3524")));
+            Shape(PrimitiveType.Cube, c, new Vector3(0.06f, height * 0.78f, 0), new Vector3(0.14f, height * 0.42f, 0.015f), Vector3.zero, metal);
+            Shape(PrimitiveType.Cube, c, new Vector3(0.13f, height * 0.78f, 0), new Vector3(0.012f, height * 0.42f, 0.02f), Vector3.zero, edge);
+        }
+
+        void Lance(Vector3 at, float height, Material metal, Material tip)
+        {
+            var l = Node(Root, "lance", at);
+            Shape(PrimitiveType.Cylinder, l, new Vector3(0, height * 0.5f, 0), new Vector3(0.03f, height * 0.5f, 0.03f), Vector3.zero, metal);
+            Shape(PrimitiveType.Cube, l, new Vector3(0, height + 0.06f, 0), new Vector3(0.04f, 0.14f, 0.04f), new Vector3(0, 45, 0), tip);
+        }
+
+        void Banner(Vector3 at, float height, Color cloth, Material trim)
+        {
+            var b = Node(Root, "banner", at);
+            Shape(PrimitiveType.Cylinder, b, new Vector3(0, height * 0.5f, 0), new Vector3(0.025f, height * 0.5f, 0.025f), Vector3.zero, Arena.Solid(Palette.Hex("#2A2118")));
+            var flag = Node(b, "flag", new Vector3(0, height - 0.02f, 0));
+            Shape(PrimitiveType.Cube, flag, new Vector3(0.11f, -0.14f, 0), new Vector3(0.2f, 0.28f, 0.01f), Vector3.zero, Arena.Solid(cloth));
+            Shape(PrimitiveType.Cube, flag, new Vector3(0.11f, -0.14f, -0.008f), new Vector3(0.06f, 0.06f, 0.006f), new Vector3(0, 0, 45), trim);
+            float ph = R(0, 6);
+            _anims.Add((t, e) => flag.localRotation = Quaternion.Euler(0, Mathf.Sin(t * 2.2f + ph) * 14, 0));
         }
 
         // ---------- building blocks ----------

@@ -67,7 +67,7 @@ namespace Ranksurge.Game
                 : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
             App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
-            _arena = new Arena(World, _district);
+            _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, new Color(0, 0, 0, 0.8f), "bottom-shade");
@@ -78,6 +78,7 @@ namespace Ranksurge.Game
             srt.localScale = new Vector3(1, -1, 1);
             BuildUnits();
             BuildTop();
+            BuildBossBar();
             BuildSkillPanel();
             _popLayer = Ui.Rect(FullRoot, "popups").Fill();
             _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill();
@@ -133,7 +134,9 @@ namespace Ranksurge.Game
                 v.SetUlt(u.ultCharge);
                 v.SetStatuses(u.statuses);
                 string id = u.id;
-                v.Tap.onClick.AddListener(() => OnUnitTapped(id));
+                v.Tap.onClick.AddListener(() => { if (!LongPress.Consume()) OnUnitTapped(id); });
+                v.Hold.Held += () => { var st = _battle.GetUnit(id); if (st != null && st.alive) { Sfx.Play(Sfx.Click); UnitSheet.Show(st, true); } };
+                v.SetTurnMeter(u.turnMeter, true);
                 v.SetVisible(0);
                 v.Tint(Color.Lerp(Color.white, _arena.UnitTint, 0.6f));
             }
@@ -150,7 +153,7 @@ namespace Ranksurge.Game
             _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
 
             var d = GameData.Districts[_district];
-            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
+            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1} · {Arena.StageName(_district, _breach)}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
             label.rectTransform.At(0, 1, 28, -160, 520, 60);
             if (_oaths.Count > 0)
             {
@@ -158,12 +161,82 @@ namespace Ranksurge.Game
                 o.rectTransform.At(0, 1, 28, -205, 700, 40);
             }
 
+            var hint = Ui.Text(top, "Hold a unit for its full stats", 22, Palette.TextDim.WithA(0.8f), TextAnchor.MiddleRight);
+            hint.rectTransform.At(1, 1, -24, -232, 520, 34);
+            hint.raycastTarget = false;
+
             _speedBtn = Ui.Button(top, _fast ? "2x" : "1x", ToggleSpeed, Ui.Style.Secondary, 34);
             _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
             _autoBtn = Ui.Button(top, "AUTO", ToggleAuto, _auto ? Ui.Style.Primary : Ui.Style.Secondary, 32);
             _autoBtn.GetComponent<RectTransform>().At(1, 1, -276, -150, 120, 76);
             var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
             exit.GetComponent<RectTransform>().At(1, 1, -24, -150, 110, 76);
+        }
+
+        // ---------- boss bar: a named health bar across the top, and whether its Echo can be taken ----------
+
+        string _bossId;
+        Bar _bossHp;
+        Text _bossHpText;
+        RectTransform _bossBar;
+
+        void BuildBossBar()
+        {
+            var boss = _battle.Units.FirstOrDefault(u => u.boss && u.side == Side.Enemy);
+            if (boss == null) return;
+            _bossId = boss.id;
+            _bossBar = Ui.Rect(Root, "boss-bar");
+            _bossBar.At(0.5f, 1, 0, -270, 820, 128);
+            _bossBar.pivot = new Vector2(0.5f, 1);
+            var bg = Ui.Image(_bossBar, Art.Rounded, new Color(0.08f, 0.03f, 0.04f, 0.82f), "bg");
+            bg.rectTransform.Fill();
+            bg.raycastTarget = false;
+
+            var tag = Ui.Image(_bossBar, Art.Rounded, Palette.HpEnemy, "boss-tag");
+            tag.rectTransform.At(0, 1, 16, -12, 96, 36);
+            tag.raycastTarget = false;
+            var tagText = Ui.Text(tag.transform, "BOSS", 22, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            tagText.rectTransform.Fill();
+            var name = Ui.Text(_bossBar, boss.name, 30, Palette.Parchment, TextAnchor.MiddleLeft, true).Shadowed();
+            name.rectTransform.At(0, 1, 124, -8, 440, 44);
+            var lv = Ui.Text(_bossBar, "Lv " + boss.level + "  ·  " + Affinities.Name(boss.affinity), 22, Palette.TextDim, TextAnchor.MiddleRight);
+            lv.rectTransform.At(1, 1, -18, -12, 260, 36);
+
+            _bossHp = Bar.Make(_bossBar, Palette.HpEnemy, new Color(0, 0, 0, 0.6f), true);
+            _bossHp.GetComponent<RectTransform>().At(0, 1, 16, -56, 788, 30);
+            _bossHpText = Ui.Text(_bossHp.transform, "", 20, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            _bossHpText.rectTransform.Fill();
+            _bossHpText.raycastTarget = false;
+
+            string echo;
+            Color echoColor;
+            if (_rival != null) { echo = ""; echoColor = Palette.TextDim; }
+            else
+            {
+                var d = GameData.Districts[_district];
+                if (boss.defId != d.bossMonsterId) { echo = ""; echoColor = Palette.TextDim; }
+                else if (Save.EchoOf(d.bossMonsterId) != null) { echo = "Echo already bound to Kai"; echoColor = Palette.TextDim; }
+                else { echo = $"Win to try binding its Echo ({Mathf.RoundToInt((float)Breach.EchoBindChance * 100)}% chance)"; echoColor = Palette.SurgeGold; }
+            }
+            if (echo != "")
+            {
+                var chip = Ui.Text(_bossBar, "◆ " + echo, 22, echoColor, TextAnchor.MiddleLeft, true);
+                chip.rectTransform.At(0, 1, 18, -90, 780, 32);
+                chip.raycastTarget = false;
+            }
+            else _bossBar.sizeDelta = new Vector2(820, 96);
+            RefreshBossBar(true);
+        }
+
+        void RefreshBossBar(bool instant = false, double? hp = null, double? shield = null)
+        {
+            if (_bossId == null || _bossBar == null) return;
+            var u = _battle.GetUnit(_bossId);
+            if (u == null) return;
+            double h = hp ?? u.hp, sh = shield ?? u.shield;
+            _bossHp.Set((float)(h / u.maxHp), instant, (float)(sh / u.maxHp));
+            _bossHpText.text = sh > 0 ? $"{JsMath.Round(h)} / {JsMath.Round(u.maxHp)}  +{JsMath.Round(sh)}" : $"{JsMath.Round(h)} / {JsMath.Round(u.maxHp)}";
+            if (!u.alive || h <= 0) _bossBar.gameObject.SetActive(false);
         }
 
         void ToggleSpeed()
@@ -434,6 +507,7 @@ namespace Ranksurge.Game
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
                     Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    v.SetTurnMeter(e.turnMeter);
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
@@ -458,6 +532,7 @@ namespace Ranksurge.Game
         {
             var u = _battle.GetUnit(v.Id);
             v.SetHp(hp ?? u.hp, shield ?? u.shield, u.maxHp);
+            if (v.Id == _bossId) RefreshBossBar(false, hp, shield);
         }
 
         void RefreshStatuses(UnitView v) => v.SetStatuses(_battle.GetUnit(v.Id).statuses);
@@ -469,8 +544,10 @@ namespace Ranksurge.Game
                 if (!_views.TryGetValue(u.id, out var v) || v.Dead) continue;
                 v.SetHp(u.hp, u.shield, u.maxHp);
                 v.SetUlt(u.ultCharge);
+                v.SetTurnMeter(u.turnMeter);
                 v.SetStatuses(u.statuses);
             }
+            RefreshBossBar();
         }
 
         // ---------- player input ----------

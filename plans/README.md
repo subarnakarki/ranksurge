@@ -1,0 +1,20 @@
+# Ranksurge plans
+
+Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.md) logs each decision. A new plan gets its own file named `YYYY-MM-DD-topic.md`, and a plan that changes is edited in place so the file always matches what is being built.
+
+| Plan | What it covers | Status |
+|---|---|---|
+| [Hunter 3D models](2026-12-11-hunter-3d-models.md) | Detailed Meshy-generated hunter models replacing cards, modular socketed weapons/gear swapped in Unity, Kai first | In progress: Kai downloaded rigged with animations, Unity import next |
+| [Gear expansion](2026-12-11-gear-expansion.md) | Six new gear systems: Echo-forged gear, gear that grows, duo resonance, skill-changing sets, type infusion, more slots and a Relic | Approved, queued after the story work |
+| [Battle UI, hometown, story and looks](2026-12-11-battle-ui-hometown-story-looks.md) | Battle bars and unit sheets, gear stat detail, the Lantern House hub, the Season 1 story, cutscenes and voices, per-stage arenas, hunter, boss and Echo looks | In progress |
+| [Feature roadmap](2026-12-11-feature-roadmap.md) | What the game has, and the six new features suggested after the review | Waiting on a pick for the Gate Tower |
+| [Backend](2026-12-11-backend.md) | Unity Gaming Services: cloud save, server-run economy, purchases | Phase 1 merged |
+| [MVP](2026-12-11-mvp.md) | The first playable Unity build, then missions, music, settings, icon and arena | Done |
+
+## How plans are kept
+
+- **Source of truth:** this folder. If a plan here and a chat or doc disagree, this folder wins, and the other copy gets updated.
+- **Versions:** each plan starts with its version and a short history, newest first. A small change bumps the minor number (1.2 to 1.3); a rewrite bumps the major number (1.x to 2.0). Git history keeps every earlier version.
+- **Decisions:** each decision gets a dated line in [DECISIONS.md](DECISIONS.md), and any plan it changes gets a new version, in one docs commit pushed straight to main, separate from code changes.
+- **Builds:** docs-only commits don't start an APK build. The Unity build runs only when game code or assets under `unity/` change.
+- **New plans:** a new file named `YYYY-MM-DD-topic.md`, added to the table above in the same commit.

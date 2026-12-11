@@ -8,7 +8,7 @@ namespace Ranksurge.Game
     public sealed class SettingsScreen : GameScreen
     {
         readonly Func<GameScreen> _back;
-        public SettingsScreen(Func<GameScreen> back = null) { _back = back ?? (() => new MapScreen()); }
+        public SettingsScreen(Func<GameScreen> back = null) { _back = back ?? (() => new HomeScreen()); }
 
         public override void Back() => App.Show(_back());
 
@@ -26,6 +26,7 @@ namespace Ranksurge.Game
             y = Section(body, y - 30, "Progress");
             y = CloudRow(body, y);
             y = ResetRow(body, y);
+            y = StoryRow(body, y);
             y = Section(body, y - 30, "About");
             var about = Ui.Text(body, $"Ranksurge {Application.version}\nAll art, music and sound were made for this game.", 32, Palette.TextDim, TextAnchor.UpperLeft);
             about.rectTransform.At(0, 1, 10, y - 10, 980, 120);
@@ -118,6 +119,14 @@ namespace Ranksurge.Game
         }
 
         public override void Close() => CloudSync.Changed -= RefreshCloud;
+
+        float StoryRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Story", "Watch the scenes you've unlocked again");
+            Ui.Button(row, "Watch", () => App.Show(new StoryScreen(() => new SettingsScreen(_back))), Ui.Style.Secondary, 36)
+                .GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
 
         float ResetRow(RectTransform body, float y)
         {

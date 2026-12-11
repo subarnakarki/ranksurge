@@ -61,7 +61,7 @@ namespace Ranksurge.Core
 
     public enum ShopCurrency { Shards, Crystals }
 
-    public enum OfferKind { PickHunter, SkillBook, GearCrate }
+    public enum OfferKind { PickHunter, SkillBook, GearCrate, EchoShards }
 
     /// <summary>One thing for sale. Paid offers (skins, crystal packs, a season pass) will join this list later
     /// with their own currency; for now everything is bought with what the game hands out.</summary>
@@ -74,7 +74,7 @@ namespace Ranksurge.Core
         public HunterRank rank; // for PickHunter
     }
 
-    public struct ShopResult { public string hunterId; public bool isNew; public int starsAfter; public bool awakened; public GearItem item; }
+    public struct ShopResult { public string hunterId, echoId; public bool isNew; public int starsAfter; public bool awakened; public GearItem item; }
 
     /// <summary>Spends shards on a hunter of the player's choice, skill books or a gear crate.</summary>
     public static class ShardShop
@@ -89,6 +89,8 @@ namespace Ranksurge.Core
                 name = "Skill book", description = "Pays for one skill upgrade instead of gold." },
             new ShopOffer { id = "crate", kind = OfferKind.GearCrate, currency = ShopCurrency.Shards, price = 90,
                 name = "Epic gear crate", description = "One Epic or better item at your current breach level." },
+            new ShopOffer { id = "echo", kind = OfferKind.EchoShards, currency = ShopCurrency.Shards, price = 60,
+                name = "Echo shards", description = "5 Echo shards for a bound Echo of your choice, toward its next rank." },
         };
 
         public static ShopOffer Offer(string id) => Offers.Find(o => o.id == id) ?? throw new RulesException("No offer " + id);
@@ -105,6 +107,11 @@ namespace Ranksurge.Core
         public static List<string> Choices(PlayerSave s, ShopOffer o)
         {
             var list = new List<string>();
+            if (o.kind == OfferKind.EchoShards)
+            {
+                foreach (var e in s.echoes) if (e.tier < EchoRank.MaxTier) list.Add(e.id);
+                return list;
+            }
             if (o.kind != OfferKind.PickHunter) return list;
             foreach (var id in Recruit.Pool[o.rank])
             {
@@ -137,6 +144,12 @@ namespace Ranksurge.Core
                     else r.awakened = Ascension.AddCopy(s, h).awakened;
                     r.hunterId = hunterId;
                     r.starsAfter = h.stars;
+                    break;
+                case OfferKind.EchoShards:
+                    if (!Choices(s, o).Contains(hunterId ?? "")) throw new RulesException("Pick an Echo from the list");
+                    Pay(s, o);
+                    s.EchoOf(hunterId).shards += EchoRank.ShardsPerPurchase;
+                    r.echoId = hunterId;
                     break;
                 case OfferKind.SkillBook:
                     Pay(s, o);
