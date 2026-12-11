@@ -186,6 +186,28 @@ namespace Ranksurge.Core
 
         public const int BreachesPerDistrict = 4;
 
+        /// <summary>Unity-side addition: each hunter's and monster's type. Echoes keep their monster's type.</summary>
+        public static readonly Dictionary<string, Affinity> AffinityOf = new Dictionary<string, Affinity>
+        {
+            ["kai"] = Affinity.Surge,
+            ["toma"] = Affinity.Ember, ["jax"] = Affinity.Ember, ["yuna"] = Affinity.Ember,
+            ["aya"] = Affinity.Frost, ["doha"] = Affinity.Frost, ["mina"] = Affinity.Frost,
+            ["lio"] = Affinity.Storm, ["sera"] = Affinity.Storm,
+            ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
+            ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
+        };
+
+        /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>
+        public static Affinity TypeOf(string id)
+        {
+            if (id != null && id.StartsWith("echo:")) id = id.Substring(5);
+            return id != null && AffinityOf.TryGetValue(id, out var a) ? a : Affinity.Surge;
+        }
+
+        /// <summary>Hunters whose role marks them as front-liners. Enemies aim at them more often.</summary>
+        public static bool IsGuard(string hunterId) =>
+            Hunters.TryGetValue(hunterId, out var h) && (h.role.Contains("Tank") || h.role.Contains("Bruiser"));
+
         /// <summary>Player rank from level: E 1-9, D 10-19, C 20-29, B 30-39, A 40-49, S 50+.</summary>
         public static string RankOf(int level) => level >= 50 ? "S" : level >= 40 ? "A" : level >= 30 ? "B" : level >= 20 ? "C" : level >= 10 ? "D" : "E";
 

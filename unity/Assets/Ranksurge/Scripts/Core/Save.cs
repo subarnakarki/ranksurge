@@ -32,6 +32,8 @@ namespace Ranksurge.Core
         public SaveStats stats = new SaveStats();
         public bool tutorialDone;
         public int gearCounter;
+        /// <summary>Hunters recruited since the player last opened the Hunters screen (shown with a NEW badge).</summary>
+        public List<string> unseen = new List<string>();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -342,6 +344,8 @@ namespace Ranksurge.Core
                     h = new HunterProgress { id = r.hunterId };
                     s.hunters.Add(h);
                     r.isNew = true;
+                    if (s.unseen == null) s.unseen = new List<string>();
+                    if (!s.unseen.Contains(r.hunterId)) s.unseen.Add(r.hunterId);
                     // Fill an empty team slot with the newcomer.
                     int free = s.team.IndexOf("");
                     if (free > 0) s.team[free] = r.hunterId;

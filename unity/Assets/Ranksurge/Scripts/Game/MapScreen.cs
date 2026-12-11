@@ -200,8 +200,15 @@ namespace Ranksurge.Game
                 f.rectTransform.At(0, 0.5f, i * 190, 0, 160, 160);
                 var pic = Ui.Image(f.transform, Art.MonsterRound(e.id, e.boss), Color.white, "pic");
                 pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
-                var lv = Ui.Text(f.transform, $"Lv {e.level}", 24, Palette.Parchment, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
+                var lv = Ui.Text(f.transform, $"<color={Affinities.Hex(GameData.TypeOf(e.id))}>●</color> Lv {e.level}", 24, Palette.Parchment, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
                 lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
+            }
+            // Which types hit these enemies hard: helps pick the team.
+            var foeTypes = enemies.Select(x => GameData.TypeOf(x.id)).Where(a => a != Affinity.Surge).Distinct().ToList();
+            if (foeTypes.Count > 0)
+            {
+                var tip = Ui.Text(panel.transform, "Strong here: " + string.Join("  ", foeTypes.Select(a => $"<color={Affinities.Hex(Affinities.WeakTo(a))}>● {Affinities.WeakTo(a)}</color>")), 26, Palette.TextDim, TextAnchor.MiddleRight, true);
+                tip.rectTransform.Strip(true, -110, 50, 50);
             }
 
             // Rewards

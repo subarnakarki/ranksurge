@@ -31,6 +31,15 @@ namespace Ranksurge.Core
         {
             /// <summary>Buffs and debuffs (ATK Up, DEF Down, Burn, Stun). Off = identical to the TypeScript rules.</summary>
             public bool StatusEffects = true;
+            /// <summary>
+            /// Types (strong/weak damage) and enemy target choice weighted by type, low health and guards.
+            /// Off = the TypeScript rule: everyone attacks the foe with the lowest health share.
+            /// Parity runs turn both StatusEffects and Affinities off.
+            /// </summary>
+            public bool Affinities = true;
+
+            /// <summary>The rules shared with the TypeScript module, for parity runs.</summary>
+            public static Options Classic => new Options { StatusEffects = false, Affinities = false };
         }
 
         sealed class Status { public StatusId id; public int turns; }
@@ -45,6 +54,8 @@ namespace Ranksurge.Core
             public double hp, maxHp, shield, atk, def, spd, crit;
             public double tm, ug;
             public bool usesCharge;
+            public Affinity affinity;
+            public bool guard;
             public List<SkillDef> skills;
             public int[] skillLevels;
             public int[] cd;
@@ -153,6 +164,8 @@ namespace Ranksurge.Core
                 skills = skills,
                 skillLevels = lvls,
                 cd = new int[skills.Count],
+                affinity = GameData.TypeOf(def.id),
+                guard = def.kind == UnitKind.Hunter && GameData.IsGuard(def.id),
             };
         }
 
@@ -269,7 +282,7 @@ namespace Ranksurge.Core
             var friends = _units.Where(u => u.side == a.side && u.hp > 0).ToList();
 
             Unit tgt = action.targetId != null ? _units.FirstOrDefault(u => u.id == action.targetId) : null;
-            if (tgt == null || tgt.hp <= 0 || tgt.side == a.side) tgt = LowestShare(foes);
+            if (tgt == null || tgt.hp <= 0 || tgt.side == a.side) tgt = Opts.Affinities ? ChooseTarget(a, foes) : LowestShare(foes);
 
             bool isUlt = s.slot == SkillSlot.Ultimate && a.usesCharge;
             if (s.cooldown > 0) a.cd[i] = s.cooldown;
@@ -292,12 +305,14 @@ namespace Ranksurge.Core
                 bool crit = _rng.Next() < a.crit;
                 double variance = Rules.VarianceMin + _rng.Next() * Rules.VarianceSpread;
                 double tdef = t.def * (Opts.StatusEffects && t.Has(StatusId.DefDown) ? 1 - Rules.DefDown : 1);
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * (100 / (100 + tdef * Rules.DefFactor)));
+                int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
+                double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(0, t.hp - (d - absorbed));
                 if (t.usesCharge) t.ug = Math.Min(100, t.ug + Rules.UltPerHit);
-                ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = (int)d, crit = crit, absorbed = absorbed, hp = t.hp, shield = t.shield, fx = s.fx });
+                ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = (int)d, crit = crit, matchup = matchup, absorbed = absorbed, hp = t.hp, shield = t.shield, fx = s.fx });
                 hitUnits.Add(t);
                 if (s.push != 0)
                 {
@@ -411,6 +426,7 @@ namespace Ranksurge.Core
                 id = u.id, name = u.name, side = u.side, kind = u.kind, defId = u.defId, boss = u.boss, level = u.level,
                 hp = u.hp, maxHp = (int)u.maxHp, shield = u.shield, atk = (int)u.atk, def = (int)u.def, spd = u.spd, crit = u.crit,
                 turnMeter = Math.Min(1, u.tm / 100), ultCharge = u.usesCharge ? u.ug / 100 : 0, alive = u.hp > 0,
+                affinity = u.affinity, guard = u.guard,
             };
             for (int i = 0; i < u.skills.Count; i++)
             {
@@ -431,6 +447,41 @@ namespace Ranksurge.Core
             T best = null;
             foreach (var x in list) if (tm(x) >= 100 && (best == null || tm(x) > tm(best))) best = x;
             return best;
+        }
+
+        /// <summary>
+        /// How much the attacker wants to hit this foe: type advantage, low health (a finishing blow pulls hardest)
+        /// and guards. Never below a small floor, so every foe stays possible.
+        /// </summary>
+        public static double TargetWeight(Affinity attacker, Affinity defender, double healthShare, bool guard)
+        {
+            int m = Affinities.Matchup(attacker, defender);
+            double w = 1.0;
+            if (m > 0) w += 2.0;
+            w += (1 - healthShare) * 2.5;
+            if (healthShare < 0.35) w += 1.5;
+            if (guard) w += 1.2;
+            if (m < 0) w *= 0.5;
+            return Math.Max(0.15, w);
+        }
+
+        /// <summary>
+        /// Default single target. Enemies roll among the foes, weighted by TargetWeight, so they spread
+        /// their attacks but favour weak types, the wounded and guards. Allies on Auto take the best weight.
+        /// </summary>
+        Unit ChooseTarget(Unit a, List<Unit> foes)
+        {
+            if (foes.Count == 1) return foes[0];
+            var w = foes.Select(t => TargetWeight(a.affinity, t.affinity, Math.Min(1, (t.hp + t.shield) / t.maxHp), t.guard)).ToList();
+            if (a.side == Side.Ally)
+            {
+                int best = 0;
+                for (int i = 1; i < foes.Count; i++) if (w[i] > w[best] + 1e-9) best = i;
+                return foes[best];
+            }
+            double total = w.Sum(), x = _rng.Next() * total;
+            for (int i = 0; i < foes.Count; i++) { x -= w[i]; if (x < 0) return foes[i]; }
+            return foes[foes.Count - 1];
         }
 
         static Unit LowestShare(List<Unit> list)

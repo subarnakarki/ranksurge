@@ -246,7 +246,7 @@ namespace Ranksurge.Game
             Dot(px, W, H, (int)(W * 0.455f), (int)(H * 0.70f), 6, glow);
             Dot(px, W, H, (int)(W * 0.545f), (int)(H * 0.70f), 6, glow);
             t.SetPixels32(px);
-            return Finish(t);
+            return Finish(t, keepReadable: true); // HeroRound samples this texture.
         }
 
         static void AddWeapon(float[] mask, int W, int H, string weapon)
@@ -273,6 +273,7 @@ namespace Ranksurge.Game
             var h = GameData.Hunters[hunterId];
             var glow = Palette.Hex(h.glow);
             var bust = (Texture2D)HeroBody(hunterId).texture;
+            bool readable = bust.isReadable; // An unreadable bust would throw and break every screen that shows this portrait.
             const int S = 256;
             var t = new Texture2D(S, S, TextureFormat.RGBA32, false);
             var px = new Color32[S * S];
@@ -283,7 +284,7 @@ namespace Ranksurge.Game
                 var bg = Color.Lerp(glow * 0.6f, Palette.VoidCarbon, Mathf.Clamp01(r * 0.9f + (v + 1) * 0.15f));
                 // Sample the bust's head and shoulders.
                 float bu = 0.5f + u * 0.42f, bv = 0.56f + v * 0.36f;
-                var b = bust.GetPixelBilinear(bu, bv);
+                var b = readable ? bust.GetPixelBilinear(bu, bv) : Color.clear;
                 var c = Color.Lerp(bg, b, b.a);
                 c.a = a;
                 px[y * S + x] = c;
