@@ -161,6 +161,38 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void LoginRewardsOncePerDayAndLoop()
+        {
+            var s = Progression.NewSave(crystals: 0);
+            Assert.IsTrue(LoginRewards.CanClaim(s, "2026-12-11"));
+            var r = LoginRewards.Claim(s, "2026-12-11");
+            Assert.AreEqual(LoginRewards.Cycle[0].crystals, s.crystals);
+            Assert.IsFalse(LoginRewards.CanClaim(s, "2026-12-11"));
+            Assert.Throws<RulesException>(() => LoginRewards.Claim(s, "2026-12-11"));
+            // A missed day doesn't reset the calendar.
+            LoginRewards.Claim(s, "2026-12-14");
+            Assert.AreEqual(2, s.login.claimed);
+            Assert.AreEqual(2, LoginRewards.NextDay(s));
+            for (int d = 0; d < LoginRewards.Days - 2; d++) LoginRewards.Claim(s, "2027-01-0" + (d + 1));
+            Assert.AreEqual(0, LoginRewards.NextDay(s), "After day 7 the calendar starts again");
+            int total = LoginRewards.Cycle.Sum(c => c.crystals);
+            Assert.AreEqual(total, s.crystals);
+            Progression.Validate(s);
+        }
+
+        [Test]
+        public void NewHuntersAreRecruitableAndTyped()
+        {
+            foreach (var pool in Recruit.Pool.Values)
+                foreach (var id in pool)
+                {
+                    Assert.IsTrue(GameData.Hunters.ContainsKey(id), id);
+                    Assert.AreEqual(GameData.Hunters[id].rank, Recruit.Pool.First(p => p.Value.Contains(id)).Key, id);
+                    Assert.AreNotEqual(Affinity.Surge, GameData.TypeOf(id), id + " needs a type");
+                }
+        }
+
+        [Test]
         public void TeamRules()
         {
             var s = Progression.NewSave();

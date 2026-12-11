@@ -8,6 +8,8 @@ namespace Ranksurge.Core
     [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; }
     [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; public int[] skillLevels = { 1, 1, 1 }; }
     [Serializable] public sealed class DailyState { public string day = ""; public int clears; public bool claimed; }
+    /// <summary>Daily login rewards: the last day a reward was claimed and how many have been claimed in all.</summary>
+    [Serializable] public sealed class LoginState { public string lastDay = ""; public int claimed; }
     [Serializable] public sealed class SaveStats { public int battles, wins, losses, bindAttempts, recruits; }
 
     /// <summary>
@@ -31,6 +33,9 @@ namespace Ranksurge.Core
         public DailyState daily = new DailyState();
         public SaveStats stats = new SaveStats();
         public bool tutorialDone;
+        /// <summary>First-play guide steps already shown (bit flags, see Guide).</summary>
+        public int guideSeen;
+        public LoginState login = new LoginState();
         public int gearCounter;
         /// <summary>Hunters recruited since the player last opened the Hunters screen (shown with a NEW badge).</summary>
         public List<string> unseen = new List<string>();
@@ -373,6 +378,9 @@ namespace Ranksurge.Core
             s.version = PlayerSave.Version;
 
             s.kai = s.kai ?? new KaiProgress();
+            s.login = s.login ?? new LoginState();
+            if (s.login.lastDay == null) s.login.lastDay = "";
+            if (s.login.claimed < 0) s.login.claimed = 0;
             if (s.kai.level < 1) s.kai.level = 1;
             if (s.kai.skillLevels == null || s.kai.skillLevels.Length != 3) s.kai.skillLevels = new[] { 1, 1, 1 };
             s.hunters = (s.hunters ?? new List<HunterProgress>()).Where(h => h != null && h.id != "kai" && GameData.Hunters.ContainsKey(h.id ?? "")).GroupBy(h => h.id).Select(g => g.First()).ToList();

@@ -27,6 +27,13 @@ namespace Ranksurge.Game
         readonly Vector3 _bodyScale;
         public Vector3 Home;
         public bool Dead;
+        readonly bool _3d;
+        readonly float _shadowA;
+        float _vis = 1f;
+        RectTransform _layer;
+        /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
+        readonly Monster3D _model;
+        float _energy;
 
         // HUD
         public RectTransform Hud;
@@ -46,6 +53,8 @@ namespace Ranksurge.Game
         public Transform Body => Root;
         public bool IsEnemy => Side == Side.Enemy;
         public float Height => _height;
+        /// <summary>How dark this unit's shadow on the 3D ground is (fades in, and out on death).</summary>
+        public float ShadowStrength => _vis;
 
         public UnitView(Transform parent, UnitState u, Vector3 feet, float height, int order)
         {
@@ -56,6 +65,8 @@ namespace Ranksurge.Game
             Glow = Chrome.UnitColor(DefId, IsHunter);
             Home = feet;
             _phase = Random.value * 10f;
+            _3d = App.I != null && App.I.Is3D;
+            _shadowA = _3d ? 0.35f : 0.65f;
 
             Root = new GameObject("unit-" + u.id).transform;
             Root.SetParent(parent, false);
@@ -65,9 +76,16 @@ namespace Ranksurge.Game
             shadowGo.transform.SetParent(Root, false);
             _shadow = shadowGo.AddComponent<SpriteRenderer>();
             _shadow.sprite = Art.S(Art.GlowTex);
-            _shadow.color = new Color(0, 0, 0, 0.65f);
+            _shadow.color = new Color(0, 0, 0, _shadowA);
             _shadow.sortingOrder = order - 2;
             shadowGo.transform.localScale = new Vector3(height * 0.75f, height * 0.18f, 1);
+            if (_3d)
+            {
+                // Lie flat on the arena floor; the perspective does the squashing.
+                shadowGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                shadowGo.transform.localPosition = Vector3.up * 0.03f;
+                shadowGo.transform.localScale = new Vector3(height * 0.5f, height * 0.36f, 1);
+            }
 
             var ringGo = new GameObject("ring");
             ringGo.transform.SetParent(Root, false);
@@ -77,6 +95,12 @@ namespace Ranksurge.Game
             _ring.color = Palette.SurgeGold.WithA(0);
             _ring.sortingOrder = order - 1;
             ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
+            if (_3d)
+            {
+                ringGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                ringGo.transform.localPosition = Vector3.up * 0.05f;
+                ringGo.transform.localScale = new Vector3(height * 0.62f, height * 0.62f, 1);
+            }
 
             var bodyGo = new GameObject("body");
             _bodyTr = bodyGo.transform;
@@ -94,6 +118,15 @@ namespace Ranksurge.Game
             _height = height;
             _rimColor = Glow;
             _rim = IsEnemy ? 0.35f : 0.55f;
+            if (_3d && !IsHunter && Monster3D.Has(DefId))
+            {
+                _model = new Monster3D(Root, DefId, view.boss, Glow, height);
+                // Face the camera's side of the field, turned a little toward the middle.
+                var d = feet - Arena.CamPos; d.y = 0;
+                _model.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                _body.enabled = false;
+                _rim = 0.2f;
+            }
             Apply();
         }
 
@@ -101,10 +134,10 @@ namespace Ranksurge.Game
 
         public void BuildHud(RectTransform layer, bool showUlt)
         {
+            _layer = layer;
             Hud = Ui.Rect(layer, "hud-" + Id);
             float w = Boss ? 300 : 210;
-            var anchorWorld = IsEnemy ? Top + Vector3.up * 0.25f : Feet + Vector3.down * 0.2f;
-            Hud.AtC(0.5f, 0.5f, anchorWorld.x * 100f, anchorWorld.y * 100f + (IsEnemy ? 30 : -45), w, 90);
+            Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
 
             _nameText = Ui.Text(Hud, "", 26, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
@@ -120,9 +153,26 @@ namespace Ranksurge.Game
 
             // Invisible tap area over the body, for picking targets.
             _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
-            var c = Center;
-            _hitArea.rectTransform.AtC(0.5f, 0.5f, c.x * 100f, c.y * 100f, _height * 60f, _height * 100f);
+            _hitArea.rectTransform.AtC(0.5f, 0.5f, 0, 0, _height * 60f, _height * 100f);
             Tap = _hitArea.Tappable(null);
+            PlaceHud();
+        }
+
+        /// <summary>Keeps the name, bars and tap area on the unit as the camera moves.</summary>
+        public void PlaceHud()
+        {
+            if (_layer == null || App.I == null) return;
+            var anchor = IsEnemy ? Home + Vector3.up * (_height + 0.25f) : Home + Vector3.down * 0.2f;
+            if (App.I.WorldToRect(anchor, _layer, out var p) && Hud) Hud.anchoredPosition = p + new Vector2(0, IsEnemy ? 30 : -45);
+            if (!_hitArea) return;
+            var body = Root.position;
+            if (App.I.WorldToRect(body, _layer, out var foot) && App.I.WorldToRect(body + Vector3.up * _height, _layer, out var head))
+            {
+                float h = Mathf.Max(60f, head.y - foot.y);
+                var rt = _hitArea.rectTransform;
+                rt.anchoredPosition = (foot + head) * 0.5f;
+                rt.sizeDelta = new Vector2(Mathf.Max(120f, h * 0.6f), h);
+            }
         }
 
         public void SetName(int level) { if (_nameText) _nameText.text = $"<color={Affinities.Hex(Type)}>●</color> <color=#B9B2A6>Lv {level}</color> {Name}"; }
@@ -157,13 +207,21 @@ namespace Ranksurge.Game
             if (Dead) return;
             float t = Time.time + _phase;
             float breathe = 1 + Mathf.Sin(t * 2.1f) * (Boss ? 0.018f : 0.012f);
+            // In the 3D arena the painted body always faces the camera, standing on its feet.
+            if (_3d) _bodyTr.rotation = App.I.Cam.transform.rotation;
+            if (_model != null)
+            {
+                _energy = Mathf.MoveTowards(_energy, active ? 1 : 0, dt * 3f);
+                _model.Tick(t, _energy);
+            }
+            PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
             float ringA = active ? 0.75f + 0.25f * Mathf.Sin(Time.time * 6f) : targetable ? 0.45f + 0.35f * Mathf.Sin(Time.time * 8f) : 0;
             var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
-            float rimTarget = active ? 1.1f : IsEnemy ? 0.35f : 0.55f;
+            float rimTarget = active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f;
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
         }
@@ -171,12 +229,24 @@ namespace Ranksurge.Game
         void Apply()
         {
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            if (_model != null)
+            {
+                _mpb.Clear();
+                SetFx(_mpb);
+                foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                return;
+            }
             _body.GetPropertyBlock(_mpb);
-            _mpb.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
-            _mpb.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
-            _mpb.SetFloat("_Dissolve", _dissolve);
-            _mpb.SetColor("_EdgeColor", Glow.Hdr(2f));
+            SetFx(_mpb);
             _body.SetPropertyBlock(_mpb);
+        }
+
+        void SetFx(MaterialPropertyBlock b)
+        {
+            b.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
+            b.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
+            b.SetFloat("_Dissolve", _dissolve);
+            b.SetColor("_EdgeColor", Glow.Hdr(2f));
         }
 
         // ---------- reactions ----------
@@ -185,7 +255,7 @@ namespace Ranksurge.Game
         {
             _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
             Apply();
-            var dir = IsEnemy ? Vector3.up : Vector3.down;
+            var dir = _3d ? (IsEnemy ? Vector3.forward * 1.6f : Vector3.back * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
             App.I.StartCoroutine(Knock(dir * (heavy ? 0.35f : 0.2f)));
         }
 
@@ -206,19 +276,31 @@ namespace Ranksurge.Game
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
             yield return Tween.Value(0.9f, k =>
             {
-                _dissolve = k; _flash = 0.3f * (1 - k);
-                if (_shadow) _shadow.color = new Color(0, 0, 0, 0.65f * (1 - k));
+                _dissolve = k; _flash = 0.3f * (1 - k); _vis = 1 - k;
+                if (_shadow) _shadow.color = new Color(0, 0, 0, _shadowA * (1 - k));
                 Apply();
             }, Ease.InQuad);
             if (Hud) Hud.gameObject.SetActive(false);
             if (_hitArea) _hitArea.gameObject.SetActive(false);
             _body.enabled = false;
+            _model?.SetActive(false);
+            _vis = 0;
         }
+
+        /// <summary>Tints the painted body to sit in the arena's light.</summary>
+        public void Tint(Color c) { c.a = _body.color.a; _body.color = c; }  // 3D models are lit by the arena itself
 
         public void SetVisible(float alpha)
         {
             var c = _body.color; c.a = alpha; _body.color = c;
-            _shadow.color = new Color(0, 0, 0, 0.65f * alpha);
+            if (_model != null)
+            {
+                // Solid models can't fade, so they form out of glowing blocks instead.
+                _dissolve = 1 - Mathf.Clamp01(alpha);
+                Apply();
+            }
+            _shadow.color = new Color(0, 0, 0, _shadowA * alpha);
+            _vis = alpha;
         }
     }
 }

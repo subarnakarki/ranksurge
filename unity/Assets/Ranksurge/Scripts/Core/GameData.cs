@@ -158,6 +158,62 @@ namespace Ranksurge.Core
                     S(U, "Heaven's Verdict", SkillKind.All, "verdict", mult: 2.4, desc: "A pillar of lightning strikes every enemy, with a 25% chance to stun.", st: new StatusApply(StatusId.Stun, 1, 0.25)),
                 },
             },
+            // Unity-side additions (Dec 11): five new hunters for the recruit portal, one per rank.
+            ["haru"] = new HunterData
+            {
+                id = "haru", name = "Haru Kagami", rank = HunterRank.S, weapon = "Greatsword", role = "Fire burst", glow = "#FF6B35", spd = 106, crit = 0.2,
+                title = "Sunforged Blade", lore = "Carries a greatsword quenched in a breach core. The air shimmers whenever it is drawn.",
+                skills = new[]
+                {
+                    S(B, "Ember Cleave", SkillKind.Single, "slash", mult: 1.15, desc: "A heavy, burning cut."),
+                    S(K, "Solar Flare", SkillKind.All, "fireball", mult: 1, cd: 3, desc: "A wave of flame hits every enemy and sets them burning for 2 turns.", st: new StatusApply(StatusId.Burn, 2)),
+                    S(U, "Supernova", SkillKind.All, "meteor", mult: 2.3, desc: "The blade bursts like a star, hitting every enemy and lowering their defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                },
+            },
+            ["rin"] = new HunterData
+            {
+                id = "rin", name = "Rin Asagiri", rank = HunterRank.A, weapon = "Twin daggers", role = "Assassin", glow = "#A78BFA", spd = 122, crit = 0.3,
+                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.",
+                skills = new[]
+                {
+                    S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy."),
+                    S(K, "Static Step", SkillKind.Single, "volt", mult: 1.9, push: 25, cd: 3, desc: "Blinks through one enemy and knocks back its turn meter by 25%."),
+                    S(U, "Raijin Dance", SkillKind.Single, "petals", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
+                },
+            },
+            ["ines"] = new HunterData
+            {
+                id = "ines", name = "Ines Calder", rank = HunterRank.B, weapon = "Staff", role = "Support, shields", glow = "#93C5FD", spd = 106, hpMul = 1.1,
+                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.",
+                skills = new[]
+                {
+                    S(B, "Frost Sigil", SkillKind.Single, "spirit", mult: 0.9, ranged: true, desc: "A sigil of cold light."),
+                    S(K, "Rime Ward", SkillKind.Shield, "shield", value: 0.14, cd: 3, desc: "Shields every ally and raises their attack for 2 turns.", st: new StatusApply(StatusId.AtkUp, 2, 1, true)),
+                    S(U, "Glacier Bloom", SkillKind.All, "blizzard", mult: 1.2, push: 20, desc: "Ice blooms under every enemy and knocks back their turn meters by 20%."),
+                },
+            },
+            ["dex"] = new HunterData
+            {
+                id = "dex", name = "Dex Nakamura", rank = HunterRank.C, weapon = "Rail rifle", role = "Ranged, breaks armor", glow = "#38BDF8", spd = 104,
+                title = "Skyline Gunner", lore = "Built his rail rifle from salvaged tram parts and tunes it by ear.",
+                skills = new[]
+                {
+                    S(B, "Railshot", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A charged slug at one enemy."),
+                    S(K, "Overcharge", SkillKind.Single, "volt-arrow", mult: 1.7, push: 15, cd: 3, ranged: true, desc: "Pierces one enemy and lowers its defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Ion Barrage", SkillKind.All, "thunder-rain", mult: 1.4, desc: "Rains charged rounds on every enemy."),
+                },
+            },
+            ["pip"] = new HunterData
+            {
+                id = "pip", name = "Pip Lowell", rank = HunterRank.D, weapon = "Dagger", role = "Scout, weakens", glow = "#7DD3FC", spd = 112,
+                title = "Snowline Scout", lore = "The youngest runner in the guild, and the best at finding a breach's weak spot.",
+                skills = new[]
+                {
+                    S(B, "Quick Stab", SkillKind.Single, "slash", mult: 0.95, desc: "A quick stab."),
+                    S(K, "Frostbite", SkillKind.Single, "ice", mult: 1.5, cd: 3, desc: "A freezing cut that lowers one enemy's defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.1, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn meters by 20%."),
+                },
+            },
         };
 
         public static readonly Dictionary<string, MonsterData> Monsters = new Dictionary<string, MonsterData>
@@ -193,6 +249,7 @@ namespace Ranksurge.Core
             ["toma"] = Affinity.Ember, ["jax"] = Affinity.Ember, ["yuna"] = Affinity.Ember,
             ["aya"] = Affinity.Frost, ["doha"] = Affinity.Frost, ["mina"] = Affinity.Frost,
             ["lio"] = Affinity.Storm, ["sera"] = Affinity.Storm,
+            ["haru"] = Affinity.Ember, ["rin"] = Affinity.Storm, ["ines"] = Affinity.Frost, ["dex"] = Affinity.Storm, ["pip"] = Affinity.Frost,
             ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
             ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
         };
