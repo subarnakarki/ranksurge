@@ -25,6 +25,8 @@ namespace Ranksurge.Core
         public string name;
         /// <summary>The gear set it belongs to (see GearSets), or empty.</summary>
         public string set;
+        /// <summary>Gear that grows: item XP earned while worn, and how many times it has evolved (see GearGrowth).</summary>
+        public int growXp, stage;
         /// <summary>For an Echo-forged piece: the boss it was forged from (see EchoForge).</summary>
         public string forged;
         /// <summary>For a Relic: which Relic skill it carries (see Relics).</summary>
@@ -133,7 +135,7 @@ namespace Ranksurge.Core
         /// <summary>Main stats the item would have at the given enhance level.</summary>
         public static StatBlock ItemStats(GearItem it, int enhance)
         {
-            double k = (1 + 0.1 * enhance) * RarityMult[it.rarity];
+            double k = (1 + 0.1 * enhance) * RarityMult[it.rarity] * GearGrowth.MainMult(it);
             double L = it.itemLevel;
             if (it.slot == GearSlot.Weapon) return new StatBlock(0, JsMath.Round((8 + 2 * L) * k), 0, 0, 0);
             if (it.slot == GearSlot.Armor) return new StatBlock(JsMath.Round((60 + 20 * L) * k), 0, JsMath.Round((3 + L) * k), 0, 0);

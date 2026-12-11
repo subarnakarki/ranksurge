@@ -641,6 +641,7 @@ namespace Ranksurge.Game
                        (subs.Length > 0 ? "  ·  " + subs : "");
             }
             string enh = it.enhance > 0 ? $" +{it.enhance}" : "";
+            if (it.stage > 0) enh = $" <color=#F5B83D>{new string('✦', it.stage)}</color>" + enh;
             return $"<color={Gear.RarityColors[it.rarity]}>{it.name}{enh}</color>  <size=24><color=#B9B2A6>iLv {it.itemLevel}</color></size>\n<size=26>{main}</size>\n<size=24><color=#B9B2A6>{subs}</color></size>";
         }
     }

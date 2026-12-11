@@ -743,6 +743,29 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void WornWeaponsGrowAndEvolveWithBossStones()
+        {
+            var s = Progression.NewSave();
+            var blade = s.inventory.First(g => g.equippedBy == "kai" && g.slot == GearSlot.Weapon);
+            var before = Gear.ItemStats(blade).atk;
+            Assert.IsNotNull(GearGrowth.Block(s, blade));
+            var o = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(1));
+            Assert.AreEqual(GameData.BreachLevel(0, 0), blade.growXp, "Item XP is the breach level");
+            blade.growXp = GearGrowth.Thresholds[0];
+            Assert.That(GearGrowth.Block(s, blade), Does.Contain("stone"));
+            s.cleared = 3;
+            var boss = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(2));
+            Assert.AreEqual(GearGrowth.StonesPerBossWin + 1, boss.stones, "First boss clear gives an extra stone");
+            int subs = blade.subs.Count;
+            GearGrowth.Evolve(s, blade.id, new Rng(3));
+            Assert.AreEqual(1, blade.stage);
+            Assert.AreEqual(subs + 1, blade.subs.Count, "Evolving adds an extra stat");
+            Assert.Greater(Gear.ItemStats(blade).atk, before);
+            Assert.AreEqual(1, s.evolveStones);
+            Assert.That(GearGrowth.Block(s, blade), Does.Contain("item XP"));
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

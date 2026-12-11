@@ -48,6 +48,8 @@ namespace Ranksurge.Core
         public int shards;
         /// <summary>Skill books from the Shard Shop: each pays for one skill upgrade instead of gold.</summary>
         public int skillBooks;
+        /// <summary>Evolve stones from boss breaches, spent to evolve gear that grows.</summary>
+        public int evolveStones;
         /// <summary>Story scenes already watched (see Story), so each plays once and can be replayed from the menu.</summary>
         public List<string> storySeen = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
@@ -69,6 +71,9 @@ namespace Ranksurge.Core
         public string echoOffer;
         /// <summary>Echo shards this win gave a bound Echo, and which one.</summary>
         public int echoShards;
+        /// <summary>Evolve stones from a boss win, and weapons that just became ready to evolve.</summary>
+        public int stones;
+        public List<GearItem> readyToEvolve = new List<GearItem>();
         /// <summary>The boss's Echo-forged piece, if it dropped.</summary>
         public GearItem forged;
         public string echoShardsFor;
@@ -227,6 +232,12 @@ namespace Ranksurge.Core
                 o.forged = forged;
             }
             s.inventory.AddRange(loot);
+            o.readyToEvolve = GearGrowth.AddXp(s, s.team, L);
+            if (isBoss)
+            {
+                o.stones = GearGrowth.StonesPerBossWin + (firstClear ? 1 : 0);
+                s.evolveStones += o.stones;
+            }
 
             if (firstClear) s.cleared++;
 

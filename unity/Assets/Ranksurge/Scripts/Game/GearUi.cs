@@ -64,6 +64,14 @@ namespace Ranksurge.Game
             var glow = Ui.Image(bg.transform, Art.Glow, rc.WithA(it.rarity >= 2 ? 0.55f : 0.3f), "glow");
             glow.rectTransform.Fill(size * 0.04f, size * 0.04f, size * 0.04f, size * 0.04f);
             if (it.rarity == 3) glow.gameObject.AddComponent<Pulse>();
+            if (it.stage > 0)
+            {
+                // Evolved gear burns brighter with each stage: a gold ring that grows and pulses.
+                var evo = Ui.Image(bg.transform, Art.RingTex != null ? Art.S(Art.RingTex) : Art.CircleRing, Palette.SurgeGold.WithA(0.25f + 0.2f * it.stage), "evolved");
+                evo.material = Art.Additive;
+                evo.rectTransform.Fill(-size * 0.05f * it.stage, -size * 0.05f * it.stage, -size * 0.05f * it.stage, -size * 0.05f * it.stage);
+                evo.gameObject.AddComponent<Pulse>();
+            }
             var icon = Ui.Image(bg.transform, ItemArt.Icon(it), Color.white, "icon");
             if (icon.sprite != null) { icon.preserveAspect = true; icon.rectTransform.Fill(size * 0.09f, size * 0.09f, size * 0.09f, size * 0.09f); }
             else
@@ -220,12 +228,30 @@ namespace Ranksurge.Game
             tile.rectTransform.At(0, 0.5f, 22, 0, 200, 200);
             bool mine = it.equippedBy == _key;
             var cmpItem = it;
+            if (GearGrowth.Grows(it))
+            {
+                string why = GearGrowth.Block(_s, it);
+                var evoBtn = Ui.Button(p.transform, it.stage >= GearGrowth.MaxStage ? "Mythic" : $"Evolve ◆{GearGrowth.StoneCost[it.stage]}", () =>
+                {
+                    if (Chrome.Try(() => GearGrowth.Evolve(_s, it.id, new Rng(DateTime.UtcNow.Ticks & 0x7fffffff))))
+                    {
+                        Sfx.Play(Sfx.Ult, 0.6f, 1.1f);
+                        Chrome.Toast($"{it.name} evolved: {GearGrowth.StageNames[it.stage]}", Palette.SurgeGold);
+                        Refresh();
+                    }
+                }, why == null ? Ui.Style.Primary : Ui.Style.Ghost, 22);
+                evoBtn.GetComponent<RectTransform>().At(1, 1, -254, -12, 190, 58);
+                evoBtn.SetEnabled(why == null);
+            }
             var full = Ui.Button(p.transform, "Compare stats", () => StatSheet.ItemCompare(_s, _key, cmpItem, () => Tap(cmpItem)), Ui.Style.Secondary, 24);
             full.GetComponent<RectTransform>().At(1, 1, -14, -12, 230, 58);
             string owner = mine ? $"<color=#F5B83D>On {GameData.UnitName(_key)}</color>"
                 : it.Equipped ? $"<color=#B9B2A6>On {GameData.UnitName(it.equippedBy)}</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}"
                 : $"<color=#B9B2A6>In stash</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}";
             string desc = GearPicker.Describe(it);
+            if (GearGrowth.Grows(it))
+                owner = (it.stage >= GearGrowth.MaxStage ? "<color=#F5B83D>Fully evolved</color>"
+                    : $"<color=#F5B83D>Growth {it.growXp}/{GearGrowth.NextThreshold(it)}</color>  ·  stones {_s.evolveStones}") + "  ·  " + owner;
             var set = GearSets.Get(it.set);
             if (set != null)
             {
