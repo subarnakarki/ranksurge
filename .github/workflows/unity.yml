@@ -11,6 +11,15 @@ on:
 permissions:
   contents: write
 
+# A newer push to the same branch or PR cancels the older run instead of building twice.
+concurrency:
+  group: unity-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Unity 6.3 LTS. Extended LTS builds (later 6000.0 patches) need an Industry or Enterprise license.
+  UNITY_VERSION: 6000.3.30f1
+
 jobs:
   code:
     # Runs without a Unity license: rules tests plus a compile check of the game code.
@@ -20,6 +29,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('unity/ci/**/*.csproj') }}
+          restore-keys: nuget-
       - run: dotnet test unity/ci/CoreTests/CoreTests.csproj
       - run: dotnet build unity/ci/GameCheck/GameCheck.csproj
 
@@ -45,11 +59,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/cache@v4
+      # The Unity image is large; the runner's preinstalled SDKs aren't used here.
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
+      - id: library
+        uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-test-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
-          restore-keys: Library-test-
+          key: Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-test-${{ env.UNITY_VERSION }}-
       - uses: game-ci/unity-test-runner@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -57,10 +75,18 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity
-          # game-ci v4 defaults to image version 3, which has no Unity 6000.0.87f1 tag; version 4 does.
-          customImage: unityci/editor:ubuntu-6000.0.87f1-linux-il2cpp-4
+          # game-ci v4 defaults to image version 3; Unity 6.3 images are version 4.
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-4
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
+      # Save the imported Library even if tests fail, so the next run skips the long first import.
+      - if: always() && steps.library.outputs.cache-hit != 'true'
+        run: sudo chown -R "$(id -u):$(id -g)" unity/Library || true
+      - if: always() && steps.library.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: unity/Library
+          key: ${{ steps.library.outputs.cache-primary-key }}
 
   android:
     name: Android APK
@@ -69,13 +95,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # The Unity image carries its own Android SDK, so the runner's copy can go.
       - uses: jlumbroso/free-disk-space@v1.3.1
-        with: { android: false, large-packages: false }
-      - uses: actions/cache@v4
+        with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
+      - id: library
+        uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-Android-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
-          restore-keys: Library-Android-
+          key: Library-Android-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-Android-${{ env.UNITY_VERSION }}-
+      # Unity's Gradle runs as root inside the container with its home mounted here.
+      - id: gradle
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/_github_home/.gradle
+          key: gradle-unity-${{ env.UNITY_VERSION }}-${{ github.run_id }}
+          restore-keys: gradle-unity-${{ env.UNITY_VERSION }}-
       - uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -83,13 +118,26 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity
-          # game-ci v4 defaults to image version 3, which has no Unity 6000.0.87f1 tag; version 4 does.
-          customImage: unityci/editor:ubuntu-6000.0.87f1-android-4
+          # game-ci v4 defaults to image version 3; Unity 6.3 images are version 4.
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-android-4
           targetPlatform: Android
           androidExportType: androidPackage
+          androidTargetSdkVersion: AndroidApiLevel35
           buildName: Ranksurge
           buildMethod: Ranksurge.EditorTools.BuildScript.BuildAndroid
           versioning: None
+      - if: always()
+        run: sudo chown -R "$(id -u):$(id -g)" unity/Library "${{ runner.temp }}/_github_home" || true
+      - if: always() && steps.library.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: unity/Library
+          key: ${{ steps.library.outputs.cache-primary-key }}
+      - if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/_github_home/.gradle
+          key: ${{ steps.gradle.outputs.cache-primary-key }}
       - run: ls -la build/Android
       - uses: actions/upload-artifact@v4
         with:
