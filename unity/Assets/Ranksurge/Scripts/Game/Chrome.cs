@@ -166,6 +166,15 @@ namespace Ranksurge.Game
                 icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 54, 54);
                 var t = Ui.Text(cell.transform, labels[i], 32, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
                 t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 340, 50);
+                var unseen = App.I.Save?.unseen;
+                if (k == 1 && !on && unseen != null && unseen.Count > 0)
+                {
+                    // A count on the Hunters tab while newly recruited hunters wait to be seen.
+                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#BEF264"), "new-dot");
+                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
+                    var n = Ui.Text(dot.transform, unseen.Count.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
+                    n.rectTransform.Fill();
+                }
                 if (!on) cell.Tappable(() => App.I.Show(make[k]()));
             }
         }

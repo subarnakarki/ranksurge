@@ -12,9 +12,16 @@ namespace Ranksurge.Game
     {
         int _slot = -1;
         RectTransform _team;
+        /// <summary>Hunters recruited since the last visit. Captured once, so the NEW badges survive rebuilds.</summary>
+        HashSet<string> _new;
 
         protected override void Build()
         {
+            if (_new == null)
+            {
+                _new = new HashSet<string>(Save.unseen ?? new List<string>());
+                if (_new.Count > 0) { Save.unseen.Clear(); App.I.Persist(); }
+            }
             Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.72f);
             Chrome.TopBar(Root, Save, "Hunters", () => App.Show(new MapScreen()));
             BuildTeam();
@@ -31,7 +38,9 @@ namespace Ranksurge.Game
             bg.rectTransform.Fill();
             var label = Ui.Text(_team, $"TEAM  ·  power {Progression.TeamPower(Save):N0}", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
             label.rectTransform.Strip(true, -8, 44, 24);
-            var hint = Ui.Text(_team, _slot > 0 ? "Pick a hunter below for this slot" : "Tap a slot to change it", 26, _slot > 0 ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleRight, true);
+            bool newcomers = _new.Any(k => !Save.team.Contains(k));
+            string hintText = _slot >= 0 ? "Pick a hunter below for this slot" : newcomers ? "Tap a slot, then a NEW hunter" : "Tap a slot to change it";
+            var hint = Ui.Text(_team, hintText, 26, _slot >= 0 || newcomers ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleRight, true);
             hint.rectTransform.Strip(true, -8, 44, 24);
             for (int i = 0; i < Progression.TeamSize; i++)
             {
@@ -53,7 +62,6 @@ namespace Ranksurge.Game
                     var n = Ui.Text(f.transform, GameData.UnitName(key), 24, Palette.Parchment, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
                     n.rectTransform.AtC(0.5f, 0, 0, -6, 240, 36);
                 }
-                if (slot == 0) continue; // Kai always leads
                 f.Tappable(() =>
                 {
                     if (_slot == slot && !string.IsNullOrEmpty(Save.team[slot]))
@@ -70,7 +78,9 @@ namespace Ranksurge.Game
 
         void BuildGrid()
         {
-            var keys = Progression.RosterKeys(Save).OrderByDescending(k => Progression.Power(Save, k)).ToList();
+            var keys = Progression.RosterKeys(Save)
+                .OrderByDescending(k => _new.Contains(k))
+                .ThenByDescending(k => Progression.Power(Save, k)).ToList();
             var view = Scroll.Make(Root, "grid", 0, 180, 0, 430);
             const int cols = 3; const float w = 330, h = 430, gap = 20;
             for (int i = 0; i < keys.Count; i++)
@@ -81,12 +91,11 @@ namespace Ranksurge.Game
                 card.rectTransform.At(0, 1, x, -y, w, h);
                 card.Tappable(() =>
                 {
-                    if (_slot > 0)
+                    if (_slot >= 0)
                     {
                         var t = Save.team.ToList();
                         int already = t.IndexOf(key);
-                        if (already == 0) { Chrome.Toast("Kai always leads the team"); return; }
-                        if (already > 0) t[already] = t[_slot];
+                        if (already >= 0) t[already] = t[_slot];
                         t[_slot] = key;
                         if (Chrome.Try(() => Progression.SetTeam(Save, t))) { Sfx.Play(Sfx.Shield, 0.5f, 1.3f); _slot = -1; App.Show(this); }
                     }
@@ -111,7 +120,8 @@ namespace Ranksurge.Game
             badge.rectTransform.At(0, 1, 12, -12, 70, 70);
             var r = Ui.Text(badge.transform, rank, 34, Palette.Ink, TextAnchor.MiddleCenter, true);
             r.rectTransform.Fill();
-            var name = Ui.Text(card.transform, GameData.UnitName(key), 32, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            var type = GameData.TypeOf(key);
+            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(type)}>●</color> " + GameData.UnitName(key), 32, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
             name.rectTransform.Strip(false, 92, 44, 10);
             int stars = Progression.StarsOf(Save, key);
             var info = Ui.Text(card.transform, $"Lv {Progression.LevelOf(Save, key)}  <color=#F5B83D>{Ui.Stars(stars)}</color>", 28, Palette.TextDim, TextAnchor.MiddleCenter, true);
@@ -124,6 +134,14 @@ namespace Ranksurge.Game
                 inTeam.rectTransform.At(1, 1, -10, -14, 110, 44);
                 var t = Ui.Text(inTeam.transform, "TEAM", 24, Palette.Ink, TextAnchor.MiddleCenter, true);
                 t.rectTransform.Fill();
+            }
+            if (_new.Contains(key))
+            {
+                var tag = Ui.Image(card.transform, Art.Blade, Palette.Hex("#BEF264"), "new");
+                tag.rectTransform.At(1, 1, -10, Save.team.Contains(key) ? -64 : -14, 110, 44);
+                var t = Ui.Text(tag.transform, "NEW", 24, Palette.Ink, TextAnchor.MiddleCenter, true);
+                t.rectTransform.Fill();
+                tag.gameObject.AddComponent<Pulse>();
             }
             return card;
         }
@@ -194,7 +212,7 @@ namespace Ranksurge.Game
             var name = Ui.Text(Root, GameData.UnitName(_key), 76, Palette.SurgeCore, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.8f), 3).Shadowed(5, 0.8f);
             name.rectTransform.At(0, 1, 40, -160, 800, 100);
             var title = Ui.Text(Root, info, 30, Palette.Parchment, TextAnchor.UpperLeft, true).Shadowed();
-            title.rectTransform.At(0, 1, 44, -262, 560, 200);
+            title.rectTransform.At(0, 1, 44, -262, 560, 320);
             var badge = Ui.Image(Root, Art.Diamond, Palette.Rank(rank), "rank");
             badge.rectTransform.At(1, 1, -40, -160, 130, 130);
             var r = Ui.Text(badge.transform, rank, 64, Palette.Ink, TextAnchor.MiddleCenter, true);
@@ -210,11 +228,16 @@ namespace Ranksurge.Game
             xpT.rectTransform.At(0, 1, 760, -822, 300, 40);
 
             bool inTeam = Save.team.Contains(_key);
-            if (_key != "kai")
             {
                 var tb = Ui.Button(Root, inTeam ? "Remove from team" : "Add to team", ToggleTeam, inTeam ? Ui.Style.Secondary : Ui.Style.Primary, 30);
                 tb.GetComponent<RectTransform>().At(1, 1, -40, -880, 380, 84);
             }
+        }
+
+        string TypeLine()
+        {
+            var a = GameData.TypeOf(_key);
+            return $"<size=26><color={Affinities.Hex(a)}>● {Affinities.Describe(a)}</color></size>";
         }
 
         string HunterInfo()
@@ -222,17 +245,17 @@ namespace Ranksurge.Game
             if (_key.StartsWith("echo:"))
             {
                 var m = GameData.Monsters[_key.Substring(5)];
-                return $"Bound echo of a district boss\n<size=26><color=#B9B2A6>Fights with its old fury.</color></size>";
+                return $"Bound echo of a district boss\n<size=26><color=#B9B2A6>Fights with its old fury.</color></size>\n{TypeLine()}";
             }
             var h = GameData.Hunters[_key];
-            return $"{h.title}\n<size=26><color=#B9B2A6>{h.weapon} · {h.role}</color></size>\n<size=24><color=#B9B2A6>{h.lore}</color></size>";
+            return $"{h.title}\n<size=26><color=#B9B2A6>{h.weapon} · {h.role}</color></size>\n{TypeLine()}\n<size=24><color=#B9B2A6>{h.lore}</color></size>";
         }
 
         void ToggleTeam()
         {
             var t = Save.team.ToList();
             int i = t.IndexOf(_key);
-            if (i > 0) t[i] = "";
+            if (i >= 0) t[i] = "";
             else
             {
                 int free = t.IndexOf("");

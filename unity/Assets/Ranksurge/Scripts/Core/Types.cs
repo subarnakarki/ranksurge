@@ -14,6 +14,41 @@ namespace Ranksurge.Core
 
     public enum StatusId { None, AtkUp, DefDown, Burn, Stun }
 
+    /// <summary>
+    /// Hunter and monster types. Ember beats Frost, Frost beats Storm, Storm beats Ember.
+    /// Surge has no strength or weakness. Unity-side addition (see Battle.Options.Affinities).
+    /// </summary>
+    public enum Affinity { Surge, Ember, Frost, Storm }
+
+    public static class Affinities
+    {
+        public const double StrongMult = 1.3, WeakMult = 0.8;
+
+        /// <summary>+1 when the attacker is strong against the defender, -1 when weak, 0 otherwise.</summary>
+        public static int Matchup(Affinity attacker, Affinity defender)
+        {
+            if (attacker == Affinity.Surge || defender == Affinity.Surge || attacker == defender) return 0;
+            return Beats(attacker) == defender ? 1 : -1;
+        }
+
+        /// <summary>The type this one is strong against (Surge: none, returns Surge).</summary>
+        public static Affinity Beats(Affinity a) =>
+            a == Affinity.Ember ? Affinity.Frost : a == Affinity.Frost ? Affinity.Storm : a == Affinity.Storm ? Affinity.Ember : Affinity.Surge;
+
+        /// <summary>The type this one is weak against (Surge: none, returns Surge).</summary>
+        public static Affinity WeakTo(Affinity a) =>
+            a == Affinity.Ember ? Affinity.Storm : a == Affinity.Frost ? Affinity.Ember : a == Affinity.Storm ? Affinity.Frost : Affinity.Surge;
+
+        public static string Name(Affinity a) => a.ToString();
+
+        public static string Hex(Affinity a) =>
+            a == Affinity.Ember ? "#FB7A3C" : a == Affinity.Frost ? "#7DD3FC" : a == Affinity.Storm ? "#C4B5FD" : "#F5B83D";
+
+        public static string Describe(Affinity a) => a == Affinity.Surge
+            ? "Surge: no strength or weakness."
+            : $"{a}: strong against {Beats(a)}, weak against {WeakTo(a)}.";
+    }
+
     /// <summary>A status a skill applies. Unity-side addition to the shared rules (see Battle.Options.StatusEffects).</summary>
     [Serializable]
     public struct StatusApply
@@ -140,6 +175,9 @@ namespace Ranksurge.Core
         /// <summary>0 to 1. Ultimate ready at 1. Monsters stay at 0.</summary>
         public double ultCharge;
         public bool alive;
+        public Affinity affinity;
+        /// <summary>Tanks and bruisers draw more enemy attacks.</summary>
+        public bool guard;
         public List<SkillInfo> skills = new List<SkillInfo>();
         public List<StatusState> statuses = new List<StatusState>();
     }
@@ -148,7 +186,7 @@ namespace Ranksurge.Core
     {
         public string actorId;
         public SkillSlot skill;
-        /// <summary>Optional for single-target skills: defaults to the enemy with the lowest health share.</summary>
+        /// <summary>Optional for single-target skills: defaults to a target chosen by type, health and guards (see Battle.ChooseTarget).</summary>
         public string targetId;
         public BattleAction(string actorId, SkillSlot skill, string targetId = null) { this.actorId = actorId; this.skill = skill; this.targetId = targetId; }
     }
@@ -172,6 +210,8 @@ namespace Ranksurge.Core
         public int amount;
         public double amountF;
         public bool crit;
+        /// <summary>Damage only: +1 strong against the target's type, -1 weak, 0 neutral.</summary>
+        public int matchup;
         /// <summary>Health and shields can be fractional (shield caps are a share of max health), as in the TypeScript rules. Round for display.</summary>
         public double absorbed;
         public double hp;

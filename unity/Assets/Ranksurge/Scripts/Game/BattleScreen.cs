@@ -352,12 +352,19 @@ namespace Ranksurge.Game
                 case EventType.Damage:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
                     v.Hit(actor.Glow, e.crit);
+                    string typeLabel = e.matchup > 0 ? "STRONG" : e.matchup < 0 ? "WEAK" : null;
                     if (e.crit)
                     {
-                        Popup(v, e.amount.ToString("N0"), Palette.Crit, 78, "CRITICAL");
+                        Popup(v, e.amount.ToString("N0"), Palette.Crit, 78, typeLabel == null ? "CRITICAL" : "CRITICAL  " + typeLabel);
                         Fx.Flash(Art.SparkTex, v.Center, Palette.Crit, 3f, 4.5f, 0.2f, 35, 3.5f);
                         Sfx.Play(Sfx.HeavyHit, 0.6f, 1.2f);
                     }
+                    else if (e.matchup > 0)
+                    {
+                        Popup(v, e.amount.ToString("N0"), Palette.Hex("#BEF264"), 66, "STRONG");
+                        Fx.Flash(Art.SparkTex, v.Center, Palette.Hex("#BEF264"), 2.2f, 3f, 0.15f, 18, 2.5f);
+                    }
+                    else if (e.matchup < 0) Popup(v, e.amount.ToString("N0"), Palette.Hex("#A8A29E"), 48, "WEAK");
                     else Popup(v, e.amount.ToString("N0"), Color.white, 58);
                     if (e.absorbed > 0) Popup(v, "-" + Math.Round(e.absorbed), Palette.Shield, 34, null, 60);
                     SyncHp(v, e.hp, e.shield);

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
@@ -57,7 +58,7 @@ namespace Ranksurge.Tests
 
     public class BattleTests
     {
-        static BattleSetup Slice(long seed) => new BattleSetup
+        internal static BattleSetup Slice(long seed) => new BattleSetup
         {
             seed = seed,
             allies = { UnitDef.Hunter("kai", 6), UnitDef.Hunter("sera", 6), UnitDef.Hunter("mina", 6), UnitDef.Hunter("doha", 6) },
@@ -163,11 +164,71 @@ namespace Ranksurge.Tests
         public void TeamRules()
         {
             var s = Progression.NewSave();
-            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "sera", "kai", "mina", "" }));
+            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "", "", "", "" }));
+            Progression.SetTeam(s, new[] { "sera", "", "mina", "" }); // Kai can sit out
+            Assert.AreEqual("sera", s.team[0]);
+            Progression.Validate(s);
             Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "kai", "sera", "sera", "" }));
             Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "kai", "yuna", "", "" }));
             Progression.SetTeam(s, new[] { "kai", "mina", "", "" });
             Assert.AreEqual("mina", s.team[1]);
         }
-    }
+    
+        [Test]
+        public void MigrateRepairsOldSavesInsteadOfWipingThem()
+        {
+            var s = Progression.NewSave();
+            Progression.Recruit(s, 10, new Rng(3));
+            int hunters = s.hunters.Count, crystals = s.crystals;
+            // What an older build or a damaged write might leave behind.
+            s.version = 0; s.unseen = null; s.daily = null;
+            s.team = new List<string> { "ghost", "sera", "sera" };
+            s.hunters.Add(new HunterProgress { id = "not-a-hunter" });
+            Progression.Migrate(s);
+            Progression.Validate(s);
+            Assert.AreEqual(PlayerSave.Version, s.version);
+            Assert.AreEqual(hunters, s.hunters.Count);
+            Assert.AreEqual(crystals, s.crystals);
+            CollectionAssert.AreEqual(new[] { "", "sera", "", "" }, s.team);
+            var newer = Progression.NewSave(); newer.version = PlayerSave.Version + 1;
+            Progression.Migrate(newer);
+            Assert.Throws<RulesException>(() => Progression.Validate(newer));
+        }
+
+        [Test]
+        public void TypeTriangleIsConsistent()
+        {
+            Assert.AreEqual(1, Affinities.Matchup(Affinity.Ember, Affinity.Frost));
+            Assert.AreEqual(1, Affinities.Matchup(Affinity.Frost, Affinity.Storm));
+            Assert.AreEqual(1, Affinities.Matchup(Affinity.Storm, Affinity.Ember));
+            Assert.AreEqual(-1, Affinities.Matchup(Affinity.Frost, Affinity.Ember));
+            Assert.AreEqual(0, Affinities.Matchup(Affinity.Surge, Affinity.Ember));
+            Assert.AreEqual(0, Affinities.Matchup(Affinity.Storm, Affinity.Storm));
+            foreach (var id in GameData.Hunters.Keys) Assert.IsTrue(GameData.AffinityOf.ContainsKey(id), id);
+        }
+
+        [Test]
+        public void EnemiesSpreadTheirAttacks()
+        {
+            var hits = new Dictionary<string, int>();
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                var r = Battle.Run(BattleTests.Slice(seed));
+                foreach (var e in r.events.Where(e => e.type == EventType.Damage && e.targetId != null && e.targetId.StartsWith("a")))
+                    hits[e.targetId] = (hits.TryGetValue(e.targetId, out var n) ? n : 0) + 1;
+            }
+            Assert.GreaterOrEqual(hits.Count, 3, "enemies should hit at least three different hunters");
+            int total = hits.Values.Sum();
+            Assert.Less(hits.Values.Max(), total * 0.6, "no single hunter should take most of the hits");
+        }
+
+        [Test]
+        public void StrongHitsAreMarked()
+        {
+            var ev = Enumerable.Range(1, 20).SelectMany(s => Battle.Run(BattleTests.Slice(s)).events).Where(e => e.type == EventType.Damage).ToList();
+            Assert.IsTrue(ev.Any(e => e.matchup == 1));
+            var classic = Enumerable.Range(1, 20).SelectMany(s => Battle.Run(BattleTests.Slice(s), Battle.Options.Classic).events).Where(e => e.type == EventType.Damage);
+            Assert.IsTrue(classic.All(e => e.matchup == 0));
+        }
+}
 }

@@ -128,6 +128,8 @@ jobs:
           buildName: Ranksurge
           buildMethod: Ranksurge.EditorTools.BuildScript.BuildAndroid
           versioning: None
+          # Rises with every run, so each APK installs as an update over the last one.
+          androidVersionCode: ${{ github.run_number }}
       - if: always()
         run: sudo chown -R "$(id -u):$(id -g)" unity/Library "${{ runner.temp }}/_github_home" || true
       - if: always() && steps.library.outputs.cache-hit != 'true'

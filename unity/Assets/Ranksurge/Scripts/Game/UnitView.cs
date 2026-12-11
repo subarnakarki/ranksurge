@@ -18,6 +18,7 @@ namespace Ranksurge.Game
         public readonly bool IsHunter;
         public readonly string DefId;
         public readonly Color Glow;
+        public readonly Affinity Type;
         public string Name;
         public readonly Transform Root;
         readonly Transform _bodyTr;
@@ -51,6 +52,7 @@ namespace Ranksurge.Game
             Id = u.id; Side = u.side; Boss = u.boss; Name = u.name;
             IsHunter = u.kind == UnitKind.Hunter;
             DefId = u.defId;
+            Type = u.affinity;
             Glow = Chrome.UnitColor(DefId, IsHunter);
             Home = feet;
             _phase = Random.value * 10f;
@@ -123,7 +125,7 @@ namespace Ranksurge.Game
             Tap = _hitArea.Tappable(null);
         }
 
-        public void SetName(int level) { if (_nameText) _nameText.text = $"<color=#B9B2A6>Lv {level}</color> {Name}"; }
+        public void SetName(int level) { if (_nameText) _nameText.text = $"<color={Affinities.Hex(Type)}>●</color> <color=#B9B2A6>Lv {level}</color> {Name}"; }
 
         public void SetHp(double hp, double shield, int maxHp, bool instant = false)
         {
