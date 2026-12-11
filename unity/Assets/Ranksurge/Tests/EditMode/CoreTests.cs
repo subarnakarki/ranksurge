@@ -548,5 +548,73 @@ namespace Ranksurge.Tests
             Assert.AreEqual("", h.look, "Only awakened hunters keep the awakened look");
             Progression.Validate(s);
         }
+        static PlayerSave Played(int cleared)
+        {
+            var s = Progression.NewSave();
+            s.cleared = cleared; s.stats.recruits = cleared;
+            return s;
+        }
+
+        [Test]
+        public void FreshInstallTakesTheCloudCopy()
+        {
+            var local = Progression.NewSave();
+            var cloud = Played(8);
+            SaveSync.Stamp(cloud, "phone-a", 1000); SaveSync.MarkSynced(cloud, "p1");
+            Assert.AreEqual(SyncChoice.KeepCloud, SaveSync.Choose(local, cloud));
+            Assert.AreEqual(SyncChoice.KeepLocal, SaveSync.Choose(local, null));
+        }
+
+        [Test]
+        public void OnlyTheSideThatMovedWins()
+        {
+            var a = Played(4);
+            SaveSync.Stamp(a, "phone-a", 1000); SaveSync.MarkSynced(a, "p1");
+            var cloud = Clone(a);
+            Assert.AreEqual(SyncChoice.Same, SaveSync.Choose(a, cloud));
+
+            a.cleared = 5; SaveSync.Stamp(a, "phone-a", 2000);
+            Assert.AreEqual(SyncChoice.KeepLocal, SaveSync.Choose(a, cloud), "This phone played on: upload");
+
+            var b = Clone(cloud); b.cleared = 6; SaveSync.Stamp(b, "phone-b", 3000);
+            var stale = Clone(cloud);
+            Assert.AreEqual(SyncChoice.KeepCloud, SaveSync.Choose(stale, b), "Another phone played on: download");
+            Assert.AreEqual(SyncChoice.Ask, SaveSync.Choose(a, b), "Both played offline: the player picks");
+        }
+
+        [Test]
+        public void SavesFromBeforeCloudSaveAreKeptOrAskedAbout()
+        {
+            var old = Played(10);
+            var cloud = Played(2);
+            SaveSync.Stamp(cloud, "phone-b", 1000); SaveSync.MarkSynced(cloud, "p1");
+            Assert.AreEqual(SyncChoice.KeepLocal, SaveSync.Choose(old, cloud));
+            var ahead = Played(20);
+            SaveSync.Stamp(ahead, "phone-b", 1000); SaveSync.MarkSynced(ahead, "p1");
+            Assert.AreEqual(SyncChoice.Ask, SaveSync.Choose(Played(1), ahead), "The cloud has more progress: ask");
+            var other = Played(3); other.meta.playerId = "p2"; other.meta.syncedRevision = 1; other.meta.revision = 1;
+            Assert.AreEqual(SyncChoice.KeepCloud, SaveSync.Choose(other, cloud), "Another account's save gives way");
+        }
+
+        [Test]
+        public void MigrateRepairsSaveMeta()
+        {
+            var s = Progression.NewSave();
+            s.meta = null;
+            Progression.Migrate(s);
+            Assert.IsNotNull(s.meta);
+            s.meta.revision = 3; s.meta.syncedRevision = 9; s.meta.deviceId = null;
+            Progression.Migrate(s);
+            Assert.AreEqual(0, s.meta.syncedRevision);
+            Assert.AreEqual("", s.meta.deviceId);
+        }
+
+        static PlayerSave Clone(PlayerSave s)
+        {
+            var c = Progression.NewSave();
+            c.cleared = s.cleared; c.stats.recruits = s.stats.recruits;
+            c.meta = new SaveMeta { revision = s.meta.revision, savedAt = s.meta.savedAt, deviceId = s.meta.deviceId, playerId = s.meta.playerId, syncedRevision = s.meta.syncedRevision };
+            return c;
+        }
 }
 }

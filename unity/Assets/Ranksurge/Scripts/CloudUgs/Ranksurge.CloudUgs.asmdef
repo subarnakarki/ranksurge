@@ -1,0 +1,28 @@
+{
+    "name": "Ranksurge.CloudUgs",
+    "rootNamespace": "Ranksurge.CloudUgs",
+    "references": [
+        "Ranksurge.Core",
+        "Ranksurge.Game",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication",
+        "Unity.Services.CloudSave"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "RANKSURGE_UGS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.cloudsave",
+            "expression": "3.0.0",
+            "define": "RANKSURGE_UGS"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,46 @@
+// Minimal stand-ins for the Unity Gaming Services calls the game uses, so CI can compile
+// Scripts/CloudUgs without the packages (packages.unity.com isn't reachable from CI's checks).
+// They mirror the public API of Services Core 1.x, Authentication 3.x and Cloud Save 3.x.
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace Unity.Services.Core
+{
+    public enum ServicesInitializationState { Uninitialized, Initializing, Initialized }
+    public static class UnityServices
+    {
+        public static ServicesInitializationState State => default;
+        public static Task InitializeAsync() => Task.CompletedTask;
+    }
+}
+
+namespace Unity.Services.Authentication
+{
+    public interface IAuthenticationService
+    {
+        bool IsSignedIn { get; }
+        string PlayerId { get; }
+        Task SignInAnonymouslyAsync(SignInOptions options = null);
+    }
+    public class SignInOptions { }
+    public static class AuthenticationService { public static IAuthenticationService Instance => null; }
+}
+
+namespace Unity.Services.CloudSave.Models
+{
+    public interface IDeserializable { T GetAs<T>(); }
+    public class Item { public string Key { get; } public IDeserializable Value { get; } }
+}
+
+namespace Unity.Services.CloudSave
+{
+    using Unity.Services.CloudSave.Models;
+    public interface IPlayerDataService
+    {
+        Task<Dictionary<string, Item>> LoadAsync(ISet<string> keys);
+        Task<Dictionary<string, string>> SaveAsync(IDictionary<string, object> data);
+    }
+    public interface IDataService { IPlayerDataService Player { get; } }
+    public interface ICloudSaveService { IDataService Data { get; } }
+    public static class CloudSaveService { public static ICloudSaveService Instance => null; }
+}

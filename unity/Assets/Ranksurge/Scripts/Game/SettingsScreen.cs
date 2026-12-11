@@ -24,6 +24,7 @@ namespace Ranksurge.Game
             y = MusicRow(body, y);
             y = SfxRow(body, y);
             y = Section(body, y - 30, "Progress");
+            y = CloudRow(body, y);
             y = ResetRow(body, y);
             y = Section(body, y - 30, "About");
             var about = Ui.Text(body, $"Ranksurge {Application.version}\nAll art, music and sound were made for this game.", 32, Palette.TextDim, TextAnchor.UpperLeft);
@@ -86,10 +87,42 @@ namespace Ranksurge.Game
             return y - 190;
         }
 
+        Text _cloudText;
+
+        float CloudRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Cloud save", "");
+            _cloudText = Ui.Text(row, "", 28, Palette.TextDim, TextAnchor.UpperLeft);
+            _cloudText.rectTransform.At(0, 1, 30, -66, 660, 96);
+            RefreshCloud();
+            CloudSync.Changed += RefreshCloud;
+            if (CloudSync.Backend.Available)
+            {
+                Ui.Button(row, "Sync now", () =>
+                {
+                    Sfx.Play(Sfx.Click);
+                    if (CloudSync.Status == CloudSync.State.Synced) { App.Persist(); _ = CloudSync.Push(); }
+                    else CloudSync.Start();
+                }, Ui.Style.Secondary, 34).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 260, 110);
+            }
+            return y - 190;
+        }
+
+        void RefreshCloud()
+        {
+            if (_cloudText == null) return;
+            var text = CloudSync.Describe();
+            if (!CloudSync.Backend.Available) text += ". Cloud save turns on once the game is linked online.";
+            else if (CloudSync.PlayerId != "") text += $"\nPlayer {CloudSync.PlayerId.Substring(0, Math.Min(8, CloudSync.PlayerId.Length))}";
+            _cloudText.text = text;
+        }
+
+        public override void Close() => CloudSync.Changed -= RefreshCloud;
+
         float ResetRow(RectTransform body, float y)
         {
-            var row = Row(body, y, "Start a new game", "Erases hunters, gear and progress here");
-            Ui.Button(row, "Erase", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this device. It can't be undone.", "Erase", () =>
+            var row = Row(body, y, "Start a new game", "Erases hunters, gear and progress, here and in the cloud");
+            Ui.Button(row, "Erase", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save. It can't be undone.", "Erase", () =>
             {
                 App.ResetSave();
                 Chrome.Toast("New game started");

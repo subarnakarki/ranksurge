@@ -47,6 +47,8 @@ namespace Ranksurge.Core
         public int shards;
         /// <summary>Skill books from the Shard Shop: each pays for one skill upgrade instead of gold.</summary>
         public int skillBooks;
+        /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
+        public SaveMeta meta = new SaveMeta();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -401,6 +403,11 @@ namespace Ranksurge.Core
             s.kai = s.kai ?? new KaiProgress();
             s.login = s.login ?? new LoginState();
             s.ladder = s.ladder ?? new LadderState();
+            s.meta = s.meta ?? new SaveMeta();
+            if (s.meta.deviceId == null) s.meta.deviceId = "";
+            if (s.meta.playerId == null) s.meta.playerId = "";
+            if (s.meta.revision < 0) s.meta.revision = 0;
+            if (s.meta.syncedRevision < 0 || s.meta.syncedRevision > s.meta.revision) s.meta.syncedRevision = 0;
             if (s.login.lastDay == null) s.login.lastDay = "";
             if (s.login.claimed < 0) s.login.claimed = 0;
             if (s.kai.level < 1) s.kai.level = 1;
