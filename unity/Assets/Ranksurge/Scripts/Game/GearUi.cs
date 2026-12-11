@@ -215,7 +215,16 @@ namespace Ranksurge.Game
             string owner = mine ? $"<color=#F5B83D>On {GameData.UnitName(_key)}</color>"
                 : it.Equipped ? $"<color=#B9B2A6>On {GameData.UnitName(it.equippedBy)}</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}"
                 : $"<color=#B9B2A6>In stash</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}";
-            var t = Ui.Text(p.transform, GearPicker.Describe(it) + "\n<size=24>" + owner + "</size>", 30, Palette.Parchment, TextAnchor.UpperLeft, true);
+            string desc = GearPicker.Describe(it);
+            var up = UpgradePreview.Enhance(it);
+            if (up.Count > 0)
+            {
+                // Swap the plain main stat line for one that shows what the next enhance adds.
+                var lines = desc.Split('\n');
+                lines[1] = "<size=26>" + string.Join(" · ", up.Select(HunterScreen.Arrow)) + $"  <size=22><color=#B9B2A6>at +{it.enhance + 1}</color></size></size>";
+                desc = string.Join("\n", lines);
+            }
+            var t = Ui.Text(p.transform, desc + "\n<size=24>" + owner + "</size>", 30, Palette.Parchment, TextAnchor.UpperLeft, true);
             t.rectTransform.Fill(246, 86, 16, 12);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
 

@@ -6,6 +6,8 @@ namespace Ranksurge.Core
     public sealed class HunterData
     {
         public string id, name, weapon, role, glow, title, lore;
+        /// <summary>How the hunter looks, for portraits and the profile page.</summary>
+        public string look = "";
         /// <summary>Null for the player hunter (Kai).</summary>
         public HunterRank? rank;
         public bool isPlayer;
@@ -58,7 +60,7 @@ namespace Ranksurge.Core
             ["kai"] = new HunterData
             {
                 id = "kai", name = "Kai", isPlayer = true, weapon = "Chain blade", role = "Damage dealer", glow = "#F5B83D",
-                title = "Ascendant Vanguard", lore = "A B-Rank Kaelport hunter who turns surge-lit chain into cages of light.",
+                title = "Ascendant Vanguard", lore = "A B-Rank Kaelport hunter who turns surge-lit chain into cages of light.", look = "Dark hair, a gold-lit chain blade and a guild jacket worn open.",
                 spd = 108, crit = 0.25, baseStats = new StatBlock(1000, 125, 50, 0, 0),
                 skills = new[]
                 {
@@ -72,7 +74,7 @@ namespace Ranksurge.Core
             ["toma"] = new HunterData
             {
                 id = "toma", name = "Bram Okoro", rank = HunterRank.D, weapon = "Gauntlets", role = "Bruiser, shields", glow = "#FB923C", spd = 100, hpMul = 1.15,
-                title = "Dockside Breaker", lore = "A harbor crane operator who punched his way onto the guild roster.",
+                title = "Dockside Breaker", lore = "A harbor crane operator who punched his way onto the guild roster.", look = "Broad shoulders, close-cropped hair and a grin, in a hi-vis dock jacket with iron gauntlets.",
                 skills = new[]
                 {
                     S(B, "Jab", SkillKind.Single, "punch", mult: 1, desc: "A quick gauntlet strike."),
@@ -83,7 +85,7 @@ namespace Ranksurge.Core
             ["lio"] = new HunterData
             {
                 id = "lio", name = "Lio Hart", rank = HunterRank.C, weapon = "Bow", role = "Lightning, slows", glow = "#FACC15", spd = 112,
-                title = "Rooftop Sentinel", lore = "Watches the skyline for breach flashes and is always first to fire.",
+                title = "Rooftop Sentinel", lore = "Watches the skyline for breach flashes and is always first to fire.", look = "Messy blond hair, green eyes and goggles pushed up, in a hooded ranger coat with a longbow.",
                 skills = new[]
                 {
                     S(B, "Arrow", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A precise shot."),
@@ -94,7 +96,7 @@ namespace Ranksurge.Core
             ["jax"] = new HunterData
             {
                 id = "jax", name = "Jax Rivera", rank = HunterRank.C, weapon = "Staff", role = "Fire damage", glow = "#F97316", spd = 98,
-                title = "Furnace Adept", lore = "Learned to channel heat in the foundries of the industrial ward.",
+                title = "Furnace Adept", lore = "Learned to channel heat in the foundries of the industrial ward.", look = "Slicked-back hair, a soot smudge on one cheek and welding goggles around the neck, in a forge coat.",
                 skills = new[]
                 {
                     S(B, "Ember Shot", SkillKind.Single, "fire", mult: 1, ranged: true, desc: "A bolt of flame."),
@@ -105,7 +107,7 @@ namespace Ranksurge.Core
             ["mina"] = new HunterData
             {
                 id = "mina", name = "Narae Seol", rank = HunterRank.B, weapon = "Staff", role = "Healer", glow = "#34D399", spd = 104,
-                title = "Verdant Mender", lore = "A field medic whose jade staff hums when allies are hurt.",
+                title = "Verdant Mender", lore = "A field medic whose jade staff hums when allies are hurt.", look = "Long braid, warm brown eyes and a jade-tipped staff, in a field medic's hoodie.",
                 skills = new[]
                 {
                     S(B, "Spirit Bolt", SkillKind.Single, "spirit", mult: 0.85, ranged: true, desc: "A bolt of jade spirit light."),
@@ -117,7 +119,7 @@ namespace Ranksurge.Core
             ["doha"] = new HunterData
             {
                 id = "doha", name = "Gunho Pyo", rank = HunterRank.B, weapon = "Tower shield", role = "Tank, shields", glow = "#FBBF24", spd = 92, hpMul = 1.4, defMul = 1.4,
-                title = "Hexwall Guardian", lore = "A former riot officer whose shield projects a wall of honeycomb light.",
+                title = "Hexwall Guardian", lore = "A former riot officer whose shield projects a wall of honeycomb light.", look = "Steady eyes behind a tower shield, in heavy guard armor.",
                 skills = new[]
                 {
                     S(B, "Shield Bash", SkillKind.Single, "punch", mult: 0.9, desc: "Slams one enemy with the shield."),
@@ -128,7 +130,7 @@ namespace Ranksurge.Core
             ["aya"] = new HunterData
             {
                 id = "aya", name = "Aya Fuyuno", rank = HunterRank.A, weapon = "Lance", role = "Ice, slows", glow = "#67E8F9", spd = 110,
-                title = "Frostline Lancer", lore = "Her lance leaves frost on the air long after the thrust.",
+                title = "Frostline Lancer", lore = "Her lance leaves frost on the air long after the thrust.", look = "Long silver-blue hair cut straight across, ice-blue eyes and a fur-collared navy coat.",
                 skills = new[]
                 {
                     S(B, "Frost Thrust", SkillKind.Single, "ice", mult: 1, desc: "An icy thrust."),
@@ -139,7 +141,7 @@ namespace Ranksurge.Core
             ["yuna"] = new HunterData
             {
                 id = "yuna", name = "Yuna Mori", rank = HunterRank.A, weapon = "Katana", role = "Single-target burst", glow = "#F43F5E", spd = 115, crit = 0.25,
-                title = "Crimson Edge", lore = "Draws and sheathes before the echo knows it has been cut.",
+                title = "Crimson Edge", lore = "Draws and sheathes before the echo knows it has been cut.", look = "Black high ponytail tied with a red ribbon, sharp crimson eyes and a dark coat lined in red.",
                 skills = new[]
                 {
                     S(B, "Draw Cut", SkillKind.Single, "slash", mult: 1.1, desc: "A lightning-fast draw cut."),
@@ -150,7 +152,7 @@ namespace Ranksurge.Core
             ["sera"] = new HunterData
             {
                 id = "sera", name = "Sera Vance", rank = HunterRank.S, weapon = "Sword", role = "Lightning damage", glow = "#22D3EE", spd = 118, crit = 0.2,
-                title = "Stormcrown Duelist", lore = "An S-Rank prodigy who calls lightning down the length of her blade.",
+                title = "Stormcrown Duelist", lore = "An S-Rank prodigy who calls lightning down the length of her blade.", look = "Short silver hair, pale blue eyes and a white guild coat, sword raised into the storm.",
                 skills = new[]
                 {
                     S(B, "Flash", SkillKind.Single, "volt", mult: 1.2, desc: "A blink-fast lightning slash."),
@@ -162,7 +164,7 @@ namespace Ranksurge.Core
             ["haru"] = new HunterData
             {
                 id = "haru", name = "Haru Kagami", rank = HunterRank.S, weapon = "Greatsword", role = "Fire burst", glow = "#FF6B35", spd = 106, crit = 0.2,
-                title = "Sunforged Blade", lore = "Carries a greatsword quenched in a breach core. The air shimmers whenever it is drawn.",
+                title = "Sunforged Blade", lore = "Carries a greatsword quenched in a breach core. The air shimmers whenever it is drawn.", look = "Wild dark red hair with ember tips, a scar under one eye and a high-collared black coat.",
                 skills = new[]
                 {
                     S(B, "Ember Cleave", SkillKind.Single, "slash", mult: 1.15, desc: "A heavy, burning cut."),
@@ -173,7 +175,7 @@ namespace Ranksurge.Core
             ["rin"] = new HunterData
             {
                 id = "rin", name = "Rin Asagiri", rank = HunterRank.A, weapon = "Twin daggers", role = "Assassin", glow = "#A78BFA", spd = 122, crit = 0.3,
-                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.",
+                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.", look = "Violet bob swept over one eye and a dark mask over the lower face, twin daggers ready.",
                 skills = new[]
                 {
                     S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy."),
@@ -184,7 +186,7 @@ namespace Ranksurge.Core
             ["ines"] = new HunterData
             {
                 id = "ines", name = "Ines Calder", rank = HunterRank.B, weapon = "Staff", role = "Support, shields", glow = "#93C5FD", spd = 106, hpMul = 1.1,
-                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.",
+                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.", look = "Hair pinned up in a bun, round glasses, a cream sweater and a long blue scarf.",
                 skills = new[]
                 {
                     S(B, "Frost Sigil", SkillKind.Single, "spirit", mult: 0.9, ranged: true, desc: "A sigil of cold light."),
@@ -195,7 +197,7 @@ namespace Ranksurge.Core
             ["dex"] = new HunterData
             {
                 id = "dex", name = "Dex Nakamura", rank = HunterRank.C, weapon = "Rail rifle", role = "Ranged, breaks armor", glow = "#38BDF8", spd = 104,
-                title = "Skyline Gunner", lore = "Built his rail rifle from salvaged tram parts and tunes it by ear.",
+                title = "Skyline Gunner", lore = "Built his rail rifle from salvaged tram parts and tunes it by ear.", look = "Short black hair, a comms earpiece and a slate tech jacket, rail rifle on the shoulder.",
                 skills = new[]
                 {
                     S(B, "Railshot", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A charged slug at one enemy."),
@@ -206,7 +208,7 @@ namespace Ranksurge.Core
             ["pip"] = new HunterData
             {
                 id = "pip", name = "Pip Lowell", rank = HunterRank.D, weapon = "Dagger", role = "Scout, weakens", glow = "#7DD3FC", spd = 112,
-                title = "Snowline Scout", lore = "The youngest runner in the guild, and the best at finding a breach's weak spot.",
+                title = "Snowline Scout", lore = "The youngest runner in the guild, and the best at finding a breach's weak spot.", look = "Ginger hair under a sky-blue knit cap, freckles and a puffer jacket two sizes too big.",
                 skills = new[]
                 {
                     S(B, "Quick Stab", SkillKind.Single, "slash", mult: 0.95, desc: "A quick stab."),
@@ -218,7 +220,7 @@ namespace Ranksurge.Core
             ["eira"] = new HunterData
             {
                 id = "eira", name = "Eira Solberg", rank = HunterRank.S, weapon = "Glaive", role = "Frost, stuns", glow = "#BAE6FD", spd = 112, crit = 0.18,
-                title = "Winter Corona", lore = "She walked out of the Hollow Sun's first frost and has kept the cold with her ever since.",
+                title = "Winter Corona", lore = "She walked out of the Hollow Sun's first frost and has kept the cold with her ever since.", look = "Long white hair under an ice circlet, pale blue eyes and a white robe with gold trim.",
                 skills = new[]
                 {
                     S(B, "Rime Arc", SkillKind.Single, "ice", mult: 1.15, desc: "A sweeping cut that leaves frost behind."),
@@ -229,7 +231,7 @@ namespace Ranksurge.Core
             ["teo"] = new HunterData
             {
                 id = "teo", name = "Teo Marlow", rank = HunterRank.A, weapon = "Gauntlets", role = "Bruiser, breaks armor", glow = "#FB7185", spd = 98, hpMul = 1.25, defMul = 1.15,
-                title = "Ember Anvil", lore = "A smith from the observatory quarter who beats breach iron into shape with his bare fists.",
+                title = "Ember Anvil", lore = "A smith from the observatory quarter who beats breach iron into shape with his bare fists.", look = "Curly hair under a red bandana, a scar over one brow and forge-red gauntlets.",
                 skills = new[]
                 {
                     S(B, "Hammer Fist", SkillKind.Single, "punch", mult: 1, desc: "A heavy two-handed blow."),
@@ -240,7 +242,7 @@ namespace Ranksurge.Core
             ["suki"] = new HunterData
             {
                 id = "suki", name = "Suki Amano", rank = HunterRank.B, weapon = "Staff", role = "Healer, attack up", glow = "#C4B5FD", spd = 110,
-                title = "Tempest Chorus", lore = "Sings to the storms over the bay, and the storms have started singing back.",
+                title = "Tempest Chorus", lore = "Sings to the storms over the bay, and the storms have started singing back.", look = "Lavender twin tails, violet eyes and white headphones, with a star pin on a lilac coat.",
                 skills = new[]
                 {
                     S(B, "Static Note", SkillKind.Single, "volt", mult: 0.85, desc: "A crackling note at one enemy."),

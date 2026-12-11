@@ -25,7 +25,7 @@ namespace Ranksurge.Game
             _ring.transform.SetParent(World, true);
             _core.transform.SetParent(World, true);
 
-            Chrome.TopBar(Root, Save, "Summoning Gate", () => App.Show(new MapScreen()));
+            Chrome.TopBar(Root, Save, "Summoning Rift", () => App.Show(new MapScreen()));
 
             var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
             title.rectTransform.Strip(true, -150, 60, 30);
@@ -86,6 +86,9 @@ namespace Ranksurge.Game
             App.StartCoroutine(Reveal(results));
         }
 
+        // The reveal's cards are laid out on a fixed 1040 x 1200 stage, scaled to fit above the exit row.
+        const float StageW = 1040, StageH = 1200, ExitRow = 200;
+
         IEnumerator Reveal(List<RecruitResult> results)
         {
             var best = results.Max(r => r.rank);
@@ -100,16 +103,37 @@ namespace Ranksurge.Game
             overlay.sortingOrder = 50;
             shade.gameObject.AddComponent<GraphicRaycaster>();
 
+            // The screen's own controls (Call buttons, bottom nav) go away for the reveal, so nothing
+            // shows through the shade under the result buttons.
+            foreach (Transform c in Root) c.gameObject.SetActive(false);
+
+            // Everything the player reads or taps sits inside the safe area: a row of exits along the
+            // bottom, and above it a stage for the cards that scales down on short or notched screens.
+            var safe = Ui.Rect(shade.rectTransform, "safe");
+            safe.anchorMin = Root.anchorMin; safe.anchorMax = Root.anchorMax;
+            safe.offsetMin = safe.offsetMax = Vector2.zero;
+            var stage = Ui.Rect(safe, "stage");
+            stage.Fill();
+            stage.offsetMin = new Vector2(0, ExitRow);
+            stage.offsetMax = new Vector2(0, -30);
+            var cards = Ui.Rect(stage, "cards");
+            cards.anchorMin = cards.anchorMax = new Vector2(0.5f, 0.5f);
+            cards.sizeDelta = new Vector2(StageW, StageH);
+            cards.anchoredPosition = Vector2.zero;
+            var room = Root.rect;
+            float fit = Mathf.Min(1f, room.width / StageW, (room.height - ExitRow - 30) / StageH);
+            cards.localScale = Vector3.one * Mathf.Max(0.5f, fit);
+
             // The way out exists from the start, hidden until the reveal ends, and shows anyway after a while
             // so the player can never be stuck behind the shade.
-            var exits = Ui.Rect(shade.rectTransform, "exits");
-            exits.Fill();
+            var exits = Ui.Rect(safe, "exits");
+            exits.Strip(false, 0, ExitRow, 0);
             var exitGroup = exits.gameObject.AddComponent<CanvasGroup>();
             exitGroup.alpha = 0; exitGroup.interactable = false; exitGroup.blocksRaycasts = false;
             var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 40);
-            ok.GetComponent<RectTransform>().AtC(0.5f, 0, -230, 170, 400, 120);
+            ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -235, 0, 420, 120);
             var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
-            heroes.GetComponent<RectTransform>().AtC(0.5f, 0, 230, 170, 400, 120);
+            heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 235, 0, 420, 120);
             App.StartCoroutine(ShowExits(exitGroup, results.Count == 1 ? 5f : 9f));
 
             // The rift charges up, flashing the colour of the best hunter in the batch.
@@ -127,16 +151,13 @@ namespace Ranksurge.Game
             Sfx.Play(best >= HunterRank.A ? Sfx.RevealBig : Sfx.Reveal, 1f);
             yield return Tween.Value(0.3f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.78f * k); });
 
-            var cards = Ui.Rect(shade.rectTransform, "cards");
-            cards.Fill();
-            cards.SetSiblingIndex(0);
             if (results.Count == 1) yield return Single(cards, results[0]);
             else yield return Grid(cards, results);
 
             if (results.Any(r => r.isNew))
             {
                 var hint = Ui.Text(cards, "New hunters are marked NEW in Hunters. Tap a team slot there to add them.", 27, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
-                hint.rectTransform.AtC(0.5f, 0, 0, 290, 960, 60);
+                hint.rectTransform.AtC(0.5f, 0.5f, 0, results.Count == 1 ? -430 : -255, 1000, 60);
             }
             yield return ShowExits(exitGroup, 0);
         }
@@ -152,12 +173,12 @@ namespace Ranksurge.Game
         IEnumerator Single(RectTransform layer, RecruitResult r)
         {
             var card = Card(layer, r, 1.6f);
-            card.AtC(0.5f, 0.5f, 0, 120, 560, 760);
+            card.AtC(0.5f, 0.5f, 0, 230, 520, 700);
             yield return Pop(card, r);
             var h = GameData.Hunters[r.hunterId];
             var type = GameData.TypeOf(r.hunterId);
             var t = Ui.Text(layer, $"{h.title}\n<size=26><color=#B9B2A6>{h.weapon} · {h.role}</color>\n<color={Affinities.Hex(type)}>{Affinities.Describe(type)}</color></size>", 32, Palette.Parchment, TextAnchor.UpperCenter, true).Shadowed();
-            t.rectTransform.AtC(0.5f, 0.5f, 0, -380, 960, 200);
+            t.rectTransform.AtC(0.5f, 0.5f, 0, -230, 1000, 200);
         }
 
         IEnumerator Grid(RectTransform layer, List<RecruitResult> results)
@@ -167,12 +188,12 @@ namespace Ranksurge.Game
             {
                 int row = i / 5, col = i % 5;
                 var card = Card(layer, results[i], 0.62f);
-                card.AtC(0.5f, 0.5f, (col - 2) * (w + gap), 230 - row * (h + 40), w, h);
+                card.AtC(0.5f, 0.5f, (col - 2) * (w + gap), 320 - row * (h + 40), w, h);
                 yield return Pop(card, results[i], 0.6f);
             }
             var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"{g.Key} ×{g.Count()}");
             var sum = Ui.Text(layer, string.Join("   ", counts), 34, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
-            sum.rectTransform.AtC(0.5f, 0.5f, 0, 470, 900, 60);
+            sum.rectTransform.AtC(0.5f, 0.5f, 0, 540, 900, 60);
         }
 
         RectTransform Card(RectTransform parent, RecruitResult r, float scale)

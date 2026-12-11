@@ -89,7 +89,7 @@ namespace Ranksurge.Core
             for (int i = 0; i < setup.enemies.Count; i++) _units.Add(MakeUnit(setup.enemies[i], Side.Enemy, i, 0, false));
         }
 
-        static List<SkillDef> SkillsFor(UnitDef def)
+        internal static List<SkillDef> SkillsFor(UnitDef def)
         {
             if (def.kind == UnitKind.Hunter)
             {
