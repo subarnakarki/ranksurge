@@ -57,6 +57,9 @@ namespace Ranksurge.Game
                 need.rectTransform.Strip(false, 4, 36, 20);
             }
             Chrome.BottomNav(Root, Chrome.Tab.Recruit);
+            Guide.Once(Guide.SummonIntro, "Summon hunters",
+                $"Spend crystals to recruit. Ten at once costs less than ten singles, and at least every {Recruit.SRankGuarantee}th summon is S rank. " +
+                "New hunters wait for you in Hunters.", top: true);
         }
 
         public override void Back() => App.Show(new MapScreen());

@@ -27,6 +27,9 @@ namespace Ranksurge.Game
             BuildTeam();
             BuildGrid();
             Chrome.BottomNav(Root, Chrome.Tab.Heroes);
+            Guide.Once(Guide.TeamIntro, "Build your team",
+                "Four hunters go into each fight. Tap a hunter to see their skills and level them up. " +
+                "Types matter: Ember beats Frost, Frost beats Storm, Storm beats Ember.", top: true);
         }
 
         public override void Back() => App.Show(new MapScreen());

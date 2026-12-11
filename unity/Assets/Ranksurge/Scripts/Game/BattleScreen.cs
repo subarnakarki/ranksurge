@@ -22,6 +22,7 @@ namespace Ranksurge.Game
         readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
 
         static bool _auto;
+        bool _guideOpen;
         static bool _fast;
         string _active;
         SkillSlot _selected = SkillSlot.Basic;
@@ -198,6 +199,13 @@ namespace Ranksurge.Game
         IEnumerator Flow()
         {
             yield return Intro();
+            // First battle ever: explain the controls before anyone moves.
+            bool reading = Guide.Once(Guide.BattleIntro, "Your first fight",
+                "When one of your hunters glows, it's their turn. Tap a skill at the bottom, then tap an enemy. " +
+                "Fill the gold bar to unlock an ultimate. Tap AUTO any time to let the team fight on its own.",
+                top: true, done: () => _guideOpen = false);
+            _guideOpen = reading;
+            while (_guideOpen) yield return null;
             while (_battle.Outcome == null)
             {
                 var start = new List<BattleEvent>();

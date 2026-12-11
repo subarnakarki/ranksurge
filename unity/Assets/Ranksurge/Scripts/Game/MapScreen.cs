@@ -51,10 +51,34 @@ namespace Ranksurge.Game
             Chrome.TopBar(Root, Save, "Kaelport", null);
             Tabs();
             Info();
+            DailyButton();
             Chrome.BottomNav(Root, Chrome.Tab.Map);
+            Greet();
         }
 
         public override void Back() => App.Show(new TitleScreen());
+
+        /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
+        void Greet()
+        {
+            var first = _nodeLayer.Find("breach0") as RectTransform;
+            if (Guide.Once(Guide.MapIntro, "Welcome to Kaelport, Hunter",
+                "Breaches are tearing open all over the city. Tap the glowing breach to choose your team and start your first fight.",
+                first, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
+                return;
+            if (Save.cleared >= 1 && Guide.Once(Guide.AfterFirstWin, "First breach sealed",
+                "Breaches pay out crystals and gold. Spend crystals in Summon to recruit new hunters, then set your team of four in Hunters.",
+                done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
+                return;
+            if (LoginCalendar.Ready) LoginCalendar.Open();
+        }
+
+        void DailyButton()
+        {
+            bool ready = LoginCalendar.Ready;
+            var b = Ui.Button(Root, ready ? "Daily ●" : "Daily", () => LoginCalendar.Open(), ready ? Ui.Style.Primary : Ui.Style.Secondary, 30);
+            b.GetComponent<RectTransform>().At(1, 0, -24, 420, 200, 84);
+        }
 
         public override void Tick(float dt)
         {
