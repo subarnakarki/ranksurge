@@ -616,5 +616,47 @@ namespace Ranksurge.Tests
             c.meta = new SaveMeta { revision = s.meta.revision, savedAt = s.meta.savedAt, deviceId = s.meta.deviceId, playerId = s.meta.playerId, syncedRevision = s.meta.syncedRevision };
             return c;
         }
+        [Test]
+        public void StatBreakdownAddsUpToTheTotal()
+        {
+            var s = Progression.NewSave();
+            var rng = new Rng(7);
+            for (int i = 0; i < 6; i++) { var it = Gear.RollItem(rng, 8); it.id = "g" + i; s.inventory.Add(it); }
+            var hunter = s.hunters.First(h => h.id != "kai");
+            hunter.level = 12; hunter.stars = 4;
+            s.kai.level = 9; s.kai.statPoints = new StatPoints { str = 3, vit = 2, agi = 1 };
+            foreach (var key in new[] { "kai", hunter.id })
+            {
+                Progression.AutoEquip(s, key);
+                var p = StatDetail.Breakdown(s, key);
+                var t = Progression.TotalStats(s, key);
+                var sum = StatDetail.Values(p.total); var want = StatDetail.Values(t);
+                for (int k = 0; k < 5; k++) Assert.AreEqual(want[k], sum[k], 1e-6, key + " " + StatDetail.Names[k]);
+                Assert.AreEqual(Progression.Power(s, key), StatDetail.Power(t));
+                var b = Progression.BaseStats(s, key);
+                Assert.AreEqual(b.atk, p.withoutGear.atk, 1e-6);
+            }
+            Assert.Greater(StatDetail.Breakdown(s, hunter.id).stars.atk + StatDetail.Breakdown(s, hunter.id).stars.hp, 0);
+            Assert.Greater(StatDetail.Breakdown(s, "kai").points.atk, 0);
+        }
+
+        [Test]
+        public void SwappingAnItemShowsTheNewTotals()
+        {
+            var s = Progression.NewSave();
+            var key = s.hunters.First(h => h.id != "kai").id;
+            var weak = Gear.RollItem(new Rng(1), 1); weak.id = "weak"; weak.slot = GearSlot.Weapon; weak.rarity = 0; weak.subs.Clear();
+            var strong = Gear.RollItem(new Rng(2), 20); strong.id = "strong"; strong.slot = GearSlot.Weapon; strong.rarity = 3; strong.subs.Clear();
+            s.inventory.Add(weak); s.inventory.Add(strong);
+            weak.equippedBy = key;
+            var now = Progression.TotalStats(s, key);
+            var with = StatDetail.WithItem(s, key, strong);
+            Assert.Greater(with.atk, now.atk);
+            Assert.AreEqual(now.hp, with.hp, 1e-6, "A weapon swap leaves health alone");
+            var bare = StatDetail.WithoutSlot(s, key, GearSlot.Weapon);
+            Assert.AreEqual(Progression.BaseStats(s, key).atk, bare.atk, 1e-6);
+            strong.equippedBy = key; weak.equippedBy = "";
+            Assert.AreEqual(Progression.TotalStats(s, key).atk, with.atk, 1e-6, "The preview matches equipping it");
+        }
 }
 }

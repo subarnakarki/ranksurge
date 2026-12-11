@@ -202,16 +202,19 @@ namespace Ranksurge.Game
                     $"Tap an item below to put it on {GameData.UnitName(_key)}.\n<size=26><color=#B9B2A6>Tap an item marked ON to take it off. Tap a slot above to show only that slot.</color></size>",
                     30, Palette.Parchment, TextAnchor.MiddleCenter, true);
                 hint.rectTransform.Fill(20, 110, 20, 14);
-                var auto = Ui.Button(p.transform, "Auto-equip best", () =>
+                var auto = Ui.Button(p.transform, "Auto-equip best", () => StatSheet.AutoEquipPreview(_s, _key, () =>
                 {
                     if (Chrome.Try(() => Progression.AutoEquip(_s, _key))) { Sfx.Play(Sfx.Shield, 0.6f); Refresh(); }
-                }, Ui.Style.Primary, 30);
+                }), Ui.Style.Primary, 30);
                 auto.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 58, 420, 76);
                 return;
             }
             var tile = ItemTile.Make(p.transform, it, 200, _key);
             tile.rectTransform.At(0, 0.5f, 22, 0, 200, 200);
             bool mine = it.equippedBy == _key;
+            var cmpItem = it;
+            var full = Ui.Button(p.transform, "Compare stats", () => StatSheet.ItemCompare(_s, _key, cmpItem, () => Tap(cmpItem)), Ui.Style.Secondary, 24);
+            full.GetComponent<RectTransform>().At(1, 1, -14, -12, 230, 58);
             string owner = mine ? $"<color=#F5B83D>On {GameData.UnitName(_key)}</color>"
                 : it.Equipped ? $"<color=#B9B2A6>On {GameData.UnitName(it.equippedBy)}</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}"
                 : $"<color=#B9B2A6>In stash</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}";

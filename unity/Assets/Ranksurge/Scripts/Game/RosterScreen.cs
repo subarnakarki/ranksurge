@@ -380,26 +380,34 @@ namespace Ranksurge.Game
             }
         }
 
+        static bool _withoutGear;
+
         void Stats(RectTransform c)
         {
-            var b = Progression.BaseStats(Save, _key);
-            var t = Progression.TotalStats(Save, _key);
-            string[] names = { "Health", "Attack", "Defense", "Speed", "Critical" };
-            double[] baseV = { b.hp, b.atk, b.def, b.spd, b.crit };
-            double[] totV = { t.hp, t.atk, t.def, t.spd, t.crit };
+            // Each stat: the total (or the total without gear), and where it comes from.
+            var parts = StatDetail.Breakdown(Save, _key);
+            var shown = StatDetail.Values(_withoutGear ? parts.withoutGear : parts.total);
+            var start = StatDetail.Values(parts.start); var lv = StatDetail.Values(parts.levels);
+            var starV = StatDetail.Values(parts.stars); var pt = StatDetail.Values(parts.points); var gr = StatDetail.Values(parts.gear);
             for (int i = 0; i < 5; i++)
             {
                 var row = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "stat" + i);
-                row.rectTransform.Strip(true, -i * 84, 74);
-                var n = Ui.Text(row.transform, names[i], 34, Palette.TextDim, TextAnchor.MiddleLeft, true);
-                n.rectTransform.Fill(30, 0, 0, 0);
-                double gear = totV[i] - baseV[i];
-                string val = i == 4 ? $"{totV[i] * 100:0}%" : $"{Math.Round(totV[i]):N0}";
-                string g = gear > 0.0001 ? (i == 4 ? $"  <color=#4ADE80>(+{gear * 100:0}%)</color>" : $"  <color=#4ADE80>(+{Math.Round(gear):N0})</color>") : "";
-                var v = Ui.Text(row.transform, val + g, 36, Palette.Parchment, TextAnchor.MiddleRight, true);
-                v.rectTransform.Fill(0, 0, 30, 0);
+                row.rectTransform.Strip(true, -i * 100, 92);
+                var n = Ui.Text(row.transform, StatDetail.Names[i], 34, Palette.TextDim, TextAnchor.UpperLeft, true);
+                n.rectTransform.Fill(30, 0, 0, 8);
+                var v = Ui.Text(row.transform, StatDetail.Format(i, shown[i]), 38, Palette.Parchment, TextAnchor.UpperRight, true);
+                v.rectTransform.Fill(0, 0, 30, 6);
+                string Part(string label, double d) => Math.Abs(d) < 1e-6 ? null : $"{label} {StatDetail.FormatDelta(i, d)}";
+                var bits = new[] { $"Base {StatDetail.Format(i, start[i])}", Part("Levels", lv[i]), Part("Stars", starV[i]), Part("Points", pt[i]),
+                    _withoutGear ? null : Part("<color=#4ADE80>Gear</color>", gr[i]) }.Where(x => x != null);
+                var detail = Ui.Text(row.transform, string.Join("  ·  ", bits), 24, Palette.TextDim, TextAnchor.LowerLeft);
+                detail.rectTransform.Fill(30, 8, 30, 0);
             }
-            float y = 5 * 84 + 20;
+            var toggle = Ui.Button(c, _withoutGear ? "Showing without gear" : "Showing with gear", () => { _withoutGear = !_withoutGear; App.Show(this); }, _withoutGear ? Ui.Style.Primary : Ui.Style.Ghost, 26);
+            toggle.GetComponent<RectTransform>().At(1, 1, 0, -500, 380, 64);
+            var powerText = Ui.Text(c, $"Power {Progression.Power(Save, _key):N0}  <color=#B9B2A6>({StatDetail.Power(parts.withoutGear):N0} without gear)</color>", 28, Palette.SurgeGold, TextAnchor.MiddleLeft, true);
+            powerText.rectTransform.At(0, 1, 10, -500, 600, 64);
+            float y = 5 * 100 + 84;
             if (_key == "kai")
             {
                 var pts = Ui.Text(c, $"Stat points to spend: <color=#F5B83D>{Save.kai.unspentPoints}</color>   STR {Save.kai.statPoints.str} · VIT {Save.kai.statPoints.vit} · AGI {Save.kai.statPoints.agi}", 30, Palette.Parchment, TextAnchor.MiddleLeft, true);

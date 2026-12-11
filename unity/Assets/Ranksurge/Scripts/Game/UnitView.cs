@@ -37,12 +37,14 @@ namespace Ranksurge.Game
 
         // HUD
         public RectTransform Hud;
-        Bar _hp, _ult;
-        Text _nameText;
+        Bar _hp, _ult, _tm;
+        Text _nameText, _hpText;
         RectTransform _statusRow;
         readonly HashSet<StatusId> _shownStatuses = new HashSet<StatusId>();
         Image _hitArea;
         public Button Tap;
+        /// <summary>Press and hold on the unit (opens its stats sheet in battle).</summary>
+        public LongPress Hold;
 
         static MaterialPropertyBlock _mpb;
         float _flash, _rim, _dissolve;
@@ -144,19 +146,30 @@ namespace Ranksurge.Game
             _nameText = Ui.Text(Hud, "", 26, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, new Color(0, 0, 0, 0.75f), true);
-            _hp.GetComponent<RectTransform>().Strip(true, -34, 24);
+            _hp.GetComponent<RectTransform>().Strip(true, -34, 26);
+            // Health as numbers on the bar.
+            _hpText = Ui.Text(_hp.transform, "", 19, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
+            _hpText.rectTransform.Fill();
+            _hpText.raycastTarget = false;
+            float y = -62;
             if (showUlt)
             {
                 _ult = Bar.Make(Hud, Palette.Ult, new Color(0, 0, 0, 0.7f));
-                _ult.GetComponent<RectTransform>().Strip(true, -60, 12, 20);
+                _ult.GetComponent<RectTransform>().Strip(true, y, 10, 20);
+                y -= 12;
             }
+            // Turn meter: fills toward this unit's next turn, for allies and enemies alike.
+            _tm = Bar.Make(Hud, TurnMeterColor, new Color(0, 0, 0, 0.7f));
+            _tm.GetComponent<RectTransform>().Strip(true, y, 8, 20);
+            y -= 12;
             // One icon per status under the bars, each with the turns it has left.
-            _statusRow = Ui.Rect(Hud, "statuses").Strip(true, showUlt ? -76 : -62, 50);
+            _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
             // Invisible tap area over the body, for picking targets.
             _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
             _hitArea.rectTransform.AtC(0.5f, 0.5f, 0, 0, _height * 60f, _height * 100f);
             Tap = _hitArea.Tappable(null);
+            Hold = _hitArea.gameObject.AddComponent<LongPress>();
             PlaceHud();
         }
 
@@ -182,7 +195,13 @@ namespace Ranksurge.Game
         public void SetHp(double hp, double shield, int maxHp, bool instant = false)
         {
             if (_hp) _hp.Set((float)(hp / maxHp), instant, (float)(shield / maxHp));
+            if (_hpText) _hpText.text = shield >= 1 ? $"{Mathf.CeilToInt((float)hp):N0} +{Mathf.CeilToInt((float)shield):N0}" : $"{Mathf.CeilToInt((float)hp):N0} / {maxHp:N0}";
         }
+
+        public static readonly Color TurnMeterColor = new Color(0.36f, 0.85f, 0.95f);
+
+        /// <summary>How close this unit is to its next turn (0 to 1).</summary>
+        public void SetTurnMeter(double meter, bool instant = false) { if (_tm) _tm.Set(Mathf.Clamp01((float)meter), instant); }
 
         public void SetUlt(double charge) { if (_ult) _ult.Set((float)(charge / 100.0), false); }
 
