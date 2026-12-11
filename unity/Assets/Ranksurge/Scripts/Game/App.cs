@@ -66,6 +66,7 @@ namespace Ranksurge.Game
             Save = SaveStore.Load();
             Art.LookOf = id => Save?.Hunter(id)?.look ?? "";
             Show(new TitleScreen());
+            CloudSync.Start();
         }
 
         void SetupCamera()
@@ -158,14 +159,24 @@ namespace Ranksurge.Game
             if (UnityEngine.Screen.width != _res.x || UnityEngine.Screen.height != _res.y) FitCamera();
             // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
+            CloudSync.Tick();
             Cam.transform.SetPositionAndRotation(_camHome + _camRot * Fx.ShakeOffset(Time.unscaledDeltaTime), _camRot);
             if (Input.GetKeyDown(KeyCode.Escape)) _screen?.Back();
         }
 
-        void OnApplicationPause(bool paused) { if (paused) Persist(); }
-        void OnApplicationQuit() => Persist();
+        void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }
+        void OnApplicationQuit() { Persist(); CloudSync.Flush(); }
 
-        public void Persist() { if (Save != null) SaveStore.Write(Save); }
+        /// <summary>Writes the save on this phone, and queues an upload to the cloud copy when something changed.</summary>
+        public void Persist() { if (Save != null && SaveStore.Write(Save)) CloudSync.MarkDirty(); }
+
+        /// <summary>Swaps in a save from the cloud and reopens the current place so every screen shows it.</summary>
+        public void ReplaceSave(PlayerSave next)
+        {
+            Save = next;
+            SaveStore.WriteQuiet(next);
+            Show(_screen is TitleScreen ? (GameScreen)new TitleScreen() : new MapScreen());
+        }
 
         /// <summary>Replaces the current screen. Clears world objects, effects and UI of the old one.</summary>
         public void Show(GameScreen next)
@@ -186,7 +197,12 @@ namespace Ranksurge.Game
         /// <summary>Starts a fresh save (used by Settings).</summary>
         public void ResetSave()
         {
+            // Keep the account and its place in the revision count, so the new game replaces the cloud copy too.
+            var old = Save?.meta ?? new SaveMeta();
             Save = Progression.NewSave();
+            Save.meta.playerId = old.playerId;
+            Save.meta.revision = old.revision;
+            Save.meta.syncedRevision = old.syncedRevision;
             Persist();
         }
 
@@ -231,6 +247,18 @@ namespace Ranksurge.Game
     public static class SaveStore
     {
         const string Key = "ranksurge.save.v1";
+        const string DeviceKey = "ranksurge.device";
+
+        /// <summary>A random id for this install, so a save can tell which phone last wrote it.</summary>
+        public static string DeviceId
+        {
+            get
+            {
+                var id = PlayerPrefs.GetString(DeviceKey, "");
+                if (string.IsNullOrEmpty(id)) { id = Guid.NewGuid().ToString("N"); PlayerPrefs.SetString(DeviceKey, id); }
+                return id;
+            }
+        }
 
         public static PlayerSave Load()
         {
@@ -253,7 +281,17 @@ namespace Ranksurge.Game
             return fresh;
         }
 
-        public static void Write(PlayerSave s)
+        /// <summary>Writes the save if it changed since the last write, stamping a new revision. True when it changed.</summary>
+        public static bool Write(PlayerSave s)
+        {
+            if (JsonUtility.ToJson(s) == PlayerPrefs.GetString(Key, "")) return false;
+            SaveSync.Stamp(s, DeviceId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+            WriteQuiet(s);
+            return true;
+        }
+
+        /// <summary>Writes the save as it is, with no new revision (after a sync).</summary>
+        public static void WriteQuiet(PlayerSave s)
         {
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(s));
             PlayerPrefs.Save();
