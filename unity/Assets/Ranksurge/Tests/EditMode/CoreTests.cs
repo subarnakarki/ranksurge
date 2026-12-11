@@ -164,7 +164,10 @@ namespace Ranksurge.Tests
         public void TeamRules()
         {
             var s = Progression.NewSave();
-            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "sera", "kai", "mina", "" }));
+            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "", "", "", "" }));
+            Progression.SetTeam(s, new[] { "sera", "", "mina", "" }); // Kai can sit out
+            Assert.AreEqual("sera", s.team[0]);
+            Progression.Validate(s);
             Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "kai", "sera", "sera", "" }));
             Assert.Throws<RulesException>(() => Progression.SetTeam(s, new[] { "kai", "yuna", "", "" }));
             Progression.SetTeam(s, new[] { "kai", "mina", "", "" });

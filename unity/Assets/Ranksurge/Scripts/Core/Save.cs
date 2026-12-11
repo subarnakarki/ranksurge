@@ -22,7 +22,7 @@ namespace Ranksurge.Core
         public KaiProgress kai = new KaiProgress();
         public List<HunterProgress> hunters = new List<HunterProgress>();
         public List<EchoProgress> echoes = new List<EchoProgress>();
-        /// <summary>Four slots, slot 0 always "kai". Empty string = free slot.</summary>
+        /// <summary>Four slots, any order, at least one filled. Empty string = free slot.</summary>
         public List<string> team = new List<string>();
         /// <summary>Breaches cleared in order: 4 = Old Market done, 24 = all six districts.</summary>
         public int cleared;
@@ -226,8 +226,9 @@ namespace Ranksurge.Core
 
         public static void SetTeam(PlayerSave s, IList<string> team)
         {
-            if (team.Count != TeamSize || team[0] != "kai") throw new RulesException("Team needs 4 slots with Kai in slot 1");
+            if (team.Count != TeamSize) throw new RulesException("Team needs 4 slots");
             var used = team.Where(k => !string.IsNullOrEmpty(k)).ToList();
+            if (used.Count == 0) throw new RulesException("The team needs at least one hunter");
             if (used.Distinct().Count() != used.Count) throw new RulesException("A unit can only be in one slot");
             foreach (var k in used) if (!Owns(s, k)) throw new RulesException("Not owned: " + k);
             s.team = team.Select(k => k ?? "").ToList();
@@ -348,7 +349,7 @@ namespace Ranksurge.Core
                     if (!s.unseen.Contains(r.hunterId)) s.unseen.Add(r.hunterId);
                     // Fill an empty team slot with the newcomer.
                     int free = s.team.IndexOf("");
-                    if (free > 0) s.team[free] = r.hunterId;
+                    if (free >= 0) s.team[free] = r.hunterId;
                 }
                 else if (h.stars < Core.Recruit.MaxStars) h.stars++;
                 else { s.crystals += Core.Recruit.DuplicateRefund; r.refund = Core.Recruit.DuplicateRefund; }
@@ -365,7 +366,7 @@ namespace Ranksurge.Core
             if (s.version != PlayerSave.Version) throw new RulesException("Unsupported save version: " + s.version);
             if (s.kai == null || s.kai.level < 1) throw new RulesException("Bad kai");
             if (s.cleared < 0 || s.crystals < 0 || s.gold < 0 || s.pity < 0) throw new RulesException("Bad counters");
-            if (s.team == null || s.team.Count != TeamSize || s.team[0] != "kai") throw new RulesException("Bad team");
+            if (s.team == null || s.team.Count != TeamSize || s.team.All(string.IsNullOrEmpty)) throw new RulesException("Bad team");
             foreach (var h in s.hunters) if (!GameData.Hunters.ContainsKey(h.id) || h.id == "kai") throw new RulesException("Unknown hunter in save: " + h.id);
             foreach (var e in s.echoes) if (!GameData.Monsters.ContainsKey(e.id)) throw new RulesException("Unknown echo in save: " + e.id);
             foreach (var k in s.team) if (!string.IsNullOrEmpty(k) && !Owns(s, k)) throw new RulesException("Team has a unit the save doesn't own: " + k);

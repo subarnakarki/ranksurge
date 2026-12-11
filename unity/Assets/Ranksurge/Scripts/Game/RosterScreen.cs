@@ -39,8 +39,8 @@ namespace Ranksurge.Game
             var label = Ui.Text(_team, $"TEAM  ·  power {Progression.TeamPower(Save):N0}", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
             label.rectTransform.Strip(true, -8, 44, 24);
             bool newcomers = _new.Any(k => !Save.team.Contains(k));
-            string hintText = _slot > 0 ? "Pick a hunter below for this slot" : newcomers ? "Tap a slot, then a NEW hunter" : "Tap a slot to change it";
-            var hint = Ui.Text(_team, hintText, 26, _slot > 0 || newcomers ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleRight, true);
+            string hintText = _slot >= 0 ? "Pick a hunter below for this slot" : newcomers ? "Tap a slot, then a NEW hunter" : "Tap a slot to change it";
+            var hint = Ui.Text(_team, hintText, 26, _slot >= 0 || newcomers ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleRight, true);
             hint.rectTransform.Strip(true, -8, 44, 24);
             for (int i = 0; i < Progression.TeamSize; i++)
             {
@@ -62,7 +62,6 @@ namespace Ranksurge.Game
                     var n = Ui.Text(f.transform, GameData.UnitName(key), 24, Palette.Parchment, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
                     n.rectTransform.AtC(0.5f, 0, 0, -6, 240, 36);
                 }
-                if (slot == 0) continue; // Kai always leads
                 f.Tappable(() =>
                 {
                     if (_slot == slot && !string.IsNullOrEmpty(Save.team[slot]))
@@ -92,12 +91,11 @@ namespace Ranksurge.Game
                 card.rectTransform.At(0, 1, x, -y, w, h);
                 card.Tappable(() =>
                 {
-                    if (_slot > 0)
+                    if (_slot >= 0)
                     {
                         var t = Save.team.ToList();
                         int already = t.IndexOf(key);
-                        if (already == 0) { Chrome.Toast("Kai always leads the team"); return; }
-                        if (already > 0) t[already] = t[_slot];
+                        if (already >= 0) t[already] = t[_slot];
                         t[_slot] = key;
                         if (Chrome.Try(() => Progression.SetTeam(Save, t))) { Sfx.Play(Sfx.Shield, 0.5f, 1.3f); _slot = -1; App.Show(this); }
                     }
@@ -230,7 +228,6 @@ namespace Ranksurge.Game
             xpT.rectTransform.At(0, 1, 760, -822, 300, 40);
 
             bool inTeam = Save.team.Contains(_key);
-            if (_key != "kai")
             {
                 var tb = Ui.Button(Root, inTeam ? "Remove from team" : "Add to team", ToggleTeam, inTeam ? Ui.Style.Secondary : Ui.Style.Primary, 30);
                 tb.GetComponent<RectTransform>().At(1, 1, -40, -880, 380, 84);
@@ -258,7 +255,7 @@ namespace Ranksurge.Game
         {
             var t = Save.team.ToList();
             int i = t.IndexOf(_key);
-            if (i > 0) t[i] = "";
+            if (i >= 0) t[i] = "";
             else
             {
                 int free = t.IndexOf("");
