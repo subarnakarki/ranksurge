@@ -33,6 +33,9 @@ namespace Ranksurge.Game
         Rect _safe;
         Vector2Int _res;
         Vector3 _camHome = new Vector3(0, 0, -10);
+        Quaternion _camRot = Quaternion.identity;
+        bool _persp;
+        float _hFov = 45f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -78,7 +81,7 @@ namespace Ranksurge.Game
             cam.backgroundColor = Palette.Ink;
             cam.allowHDR = true;
             cam.allowMSAA = false;
-            cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+            cam.nearClipPlane = 0.1f; cam.farClipPlane = 160f;
             Cam = cam;
             FitCamera();
             try { PostFx.Setup(cam); }
@@ -89,8 +92,38 @@ namespace Ranksurge.Game
         {
             float aspect = (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height);
             Cam.orthographicSize = WorldWidth / aspect * 0.5f;
+            // In 3D the horizontal view stays fixed, so taller phones see more ground and sky, not less width.
+            Cam.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(_hFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.1f, aspect)) * Mathf.Rad2Deg;
             _res = new Vector2Int(UnityEngine.Screen.width, UnityEngine.Screen.height);
         }
+
+        /// <summary>Switches the world camera to perspective for a 3D scene. The horizontal field of view is kept on every phone shape.</summary>
+        public void Camera3D(Vector3 position, Vector3 lookAt, float horizontalFov)
+        {
+            _persp = true;
+            _hFov = horizontalFov;
+            Cam.orthographic = false;
+            FitCamera();
+            SetCameraPose(position, Quaternion.LookRotation(lookAt - position, Vector3.up));
+        }
+
+        /// <summary>Moves the camera; shake is added on top every frame.</summary>
+        public void SetCameraPose(Vector3 position, Quaternion rotation)
+        {
+            _camHome = position; _camRot = rotation;
+            Cam.transform.SetPositionAndRotation(position, rotation);
+        }
+
+        /// <summary>Back to the flat orthographic view used by menus.</summary>
+        public void Camera2D()
+        {
+            _persp = false;
+            Cam.orthographic = true;
+            SetCameraPose(new Vector3(0, 0, -10), Quaternion.identity);
+            FitCamera();
+        }
+
+        public bool Is3D => _persp;
 
         /// <summary>Half the visible world height (9.6 on a 9:16 phone, more on taller phones).</summary>
         public float HalfHeight => Cam.orthographicSize;
@@ -120,8 +153,9 @@ namespace Ranksurge.Game
         {
             if (UnityEngine.Screen.safeArea != _safe) ApplySafeArea();
             if (UnityEngine.Screen.width != _res.x || UnityEngine.Screen.height != _res.y) FitCamera();
-            Cam.transform.position = _camHome + Fx.ShakeOffset(Time.unscaledDeltaTime);
+            // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
+            Cam.transform.SetPositionAndRotation(_camHome + _camRot * Fx.ShakeOffset(Time.unscaledDeltaTime), _camRot);
             if (Input.GetKeyDown(KeyCode.Escape)) _screen?.Back();
         }
 
@@ -140,6 +174,7 @@ namespace Ranksurge.Game
             Ui.Clear(World);
             Ui.Clear(UiRoot);
             Ui.Clear(UiFullRoot);
+            if (_persp) Camera2D();
             _screen = next;
             next.Open(this);
         }
@@ -157,6 +192,18 @@ namespace Ranksurge.Game
             var sp = Cam.WorldToScreenPoint(world);
             RectTransformUtility.ScreenPointToLocalPointInRectangle(UiRoot, sp, null, out var local);
             return local;
+        }
+
+        /// <summary>
+        /// World point to an anchored position at the centre of a UI rect (as used by AtC(0.5, 0.5, ...)).
+        /// Works for the orthographic and the 3D camera. False when the point is behind the camera.
+        /// </summary>
+        public bool WorldToRect(Vector3 world, RectTransform rect, out Vector2 pos)
+        {
+            var sp = Cam.WorldToScreenPoint(world);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, sp, null, out var local);
+            pos = local - rect.rect.center;
+            return sp.z > 0;
         }
     }
 

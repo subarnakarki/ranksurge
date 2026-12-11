@@ -36,6 +36,11 @@ namespace Ranksurge.Game
         Button _autoBtn, _speedBtn;
         float _emberTimer;
 
+        // 3D arena and camera.
+        Arena _arena;
+        Vector3 _focus = Arena.CamLook, _focusTarget = Arena.CamLook;
+        float _push, _pushTarget, _camTime, _intro;
+
         public BattleScreen(int district, int breach, IEnumerable<OathId> oaths = null)
         {
             _district = district; _breach = breach;
@@ -47,8 +52,16 @@ namespace Ranksurge.Game
             long seed = DateTime.Now.Ticks & 0x7fffffff;
             _battle = new Battle(Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
-            Chrome.WorldBackdrop(World, "old-market-bg", _district, 0.2f);
+            App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
+            _arena = new Arena(World, _district);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
+            // A soft dark band at the bottom keeps the skill buttons readable over the arena.
+            var shade = Ui.Image(_hudLayer, Art.GradientV, new Color(0, 0, 0, 0.8f), "bottom-shade");
+            shade.raycastTarget = false;
+            var srt = shade.rectTransform.Strip(false, 0, 620);
+            srt.pivot = new Vector2(0.5f, 0.5f);
+            srt.anchoredPosition = new Vector2(0, 310);
+            srt.localScale = new Vector3(1, -1, 1);
             BuildUnits();
             BuildTop();
             BuildSkillPanel();
@@ -72,24 +85,26 @@ namespace Ranksurge.Game
             var enemies = units.Where(u => u.side == Side.Enemy).ToList();
             var allies = units.Where(u => u.side == Side.Ally).ToList();
 
+            // Enemies stand across the arena, the team in front of the camera. Far units are drawn larger
+            // so the perspective doesn't shrink them out of reach.
             for (int i = 0; i < enemies.Count; i++)
             {
                 var u = enemies[i];
-                float x = Spread(i, enemies.Count, enemies.Count >= 3 ? 3.2f : 3.6f);
+                float x = Spread(i, enemies.Count, enemies.Count >= 3 ? 3.6f : 4.2f);
                 bool back = enemies.Count >= 3 && i == 1;
-                float y = 1.4f + (back ? 0.75f : 0f);
-                float h = u.boss ? 3.9f : (u.kind == UnitKind.Echo ? 3.3f : 2.5f);
-                if (u.boss) { y = 1.1f; x *= 0.9f; }
-                var v = new UnitView(World, u, new Vector3(x, y, 0), h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
+                float z = Arena.EnemyZ + (back ? 1.4f : 0f);
+                float h = u.boss ? 5.3f : (u.kind == UnitKind.Echo ? 4.3f : 3.3f);
+                if (u.boss) { z = Arena.EnemyZ + 0.6f; x *= 0.9f; }
+                var v = new UnitView(World, u, new Vector3(x, 0, z), h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
                 _views[u.id] = v;
             }
             for (int i = 0; i < allies.Count; i++)
             {
                 var u = allies[i];
-                float x = Spread(i, allies.Count, 2.55f);
+                float x = Spread(i, allies.Count, 2.4f);
                 bool back = i % 2 == 1;
-                float y = -4.4f + (back ? 0.45f : 0f);
-                var v = new UnitView(World, u, new Vector3(x, y, 0), 2.9f, Fx.OrderUnits + 20 + (back ? 0 : 10));
+                float z = Arena.AllyZ + (back ? 0.9f : 0f);
+                var v = new UnitView(World, u, new Vector3(x, 0, z), 3.3f, Fx.OrderUnits + 20 + (back ? 0 : 10));
                 _views[u.id] = v;
             }
             foreach (var u in units)
@@ -103,6 +118,7 @@ namespace Ranksurge.Game
                 string id = u.id;
                 v.Tap.onClick.AddListener(() => OnUnitTapped(id));
                 v.SetVisible(0);
+                v.Tint(Color.Lerp(Color.white, _arena.UnitTint, 0.6f));
             }
         }
 
@@ -220,8 +236,9 @@ namespace Ranksurge.Game
         {
             var enemyViews = _views.Values.Where(v => v.IsEnemy).ToList();
             var allyViews = _views.Values.Where(v => !v.IsEnemy).ToList();
-            foreach (var v in enemyViews) v.Root.position = v.Home + Vector3.up * 1.2f;
-            foreach (var v in allyViews) v.Root.position = v.Home + Vector3.down * 1.6f;
+            foreach (var v in enemyViews) v.Root.position = v.Home + Vector3.up * 3f;
+            foreach (var v in allyViews) v.Root.position = v.Home + Vector3.back * 3f;
+            _intro = 0;
             foreach (var h in _views.Values) if (h.Hud) h.Hud.gameObject.SetActive(false);
 
             var boss = enemyViews.FirstOrDefault(v => v.Boss);
@@ -323,6 +340,7 @@ namespace Ranksurge.Game
                 }
             }
 
+            FocusOn(actor, targetViews, ult);
             if (targetViews.Count > 0)
                 yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);
 
@@ -341,6 +359,7 @@ namespace Ranksurge.Game
                 var running = deaths.Select(d => d.Die()).ToArray();
                 yield return Tween.All(running);
             }
+            ResetFocus();
             yield return new WaitForSeconds(0.2f);
         }
 
@@ -506,16 +525,68 @@ namespace Ranksurge.Game
                 var u = _battle.GetUnit(_active);
                 kind = u.skills.FirstOrDefault(s => s.id == _selected).kind;
             }
+            UpdateCamera(dt);
             foreach (var v in _views.Values)
                 v.Tick(dt, v.Id == _active, targeting && v.IsEnemy && (kind == SkillKind.Single || kind == SkillKind.All));
+            _arena?.Tick(dt, _views.Values);
 
             _emberTimer -= dt;
             if (_emberTimer <= 0)
             {
                 _emberTimer = 0.12f;
-                float hh = App.HalfHeight;
-                Fx.Burst(Fx.Kind.Ember, new Vector3(UnityEngine.Random.Range(-5.4f, 5.4f), -hh + 0.2f, 0), Palette.Amber.WithA(0.8f), 1, 0.9f, 0.12f, 4f, 90, 30, 0.2f);
+                var p = new Vector3(UnityEngine.Random.Range(-8f, 8f), 0.2f, UnityEngine.Random.Range(-2f, 16f));
+                Fx.Burst(Fx.Kind.Ember, p, Color.Lerp(Palette.Amber, _arena != null ? _arena.FogColor * 3f : Palette.Amber, 0.3f).WithA(0.8f), 1, 0.9f, 0.12f, 4f, 90, 30, 0.2f);
             }
+        }
+
+        // ---------- camera ----------
+
+        /// <summary>
+        /// The battle camera: sweeps in at the start, drifts slowly while idle, and leans toward
+        /// the fight whenever someone acts. Shake from Fx is added on top by App.
+        /// </summary>
+        void UpdateCamera(float dt)
+        {
+            _camTime += dt;
+            _intro = Mathf.MoveTowards(_intro, 1f, dt / 1.6f);
+            float k = 1 - Mathf.Exp(-dt * 3.2f);
+            _focus = Vector3.Lerp(_focus, _focusTarget, k);
+            _push = Mathf.Lerp(_push, _pushTarget, k);
+
+            var look = Vector3.Lerp(Arena.CamLook, _focus, 0.45f);
+            var pos = Arena.CamPos
+                + new Vector3(Mathf.Sin(_camTime * 0.23f) * 0.55f, Mathf.Sin(_camTime * 0.17f) * 0.25f, 0)
+                + new Vector3((_focus.x - Arena.CamLook.x) * 0.3f, 0, 0);
+            pos += (look - pos).normalized * (_push * 1.8f);
+
+            // Opening sweep: from high above the arena down to the battle view.
+            float e = Ease.OutCubic(_intro);
+            var introPos = new Vector3(-6f, 17f, -18f);
+            var introLook = new Vector3(0, 0, Arena.EnemyZ + 4);
+            pos = Vector3.Lerp(introPos, pos, e);
+            look = Vector3.Lerp(introLook, look, e);
+            App.SetCameraPose(pos, Quaternion.LookRotation(look - pos, Vector3.up));
+        }
+
+        /// <summary>Leans the camera toward an exchange between an attacker and its targets.</summary>
+        void FocusOn(UnitView actor, List<IFxUnit> targets, bool big)
+        {
+            var p = actor.Center;
+            if (targets.Count > 0)
+            {
+                var c = Vector3.zero;
+                foreach (var t in targets) c += t.Center;
+                c /= targets.Count;
+                p = Vector3.Lerp(p, c, 0.6f);
+            }
+            _focusTarget = p;
+            _pushTarget = big ? 1.4f : 0.8f;
+        }
+
+        void ResetFocus()
+        {
+            _focusTarget = Arena.CamLook;
+            _pushTarget = 0;
         }
 
         // ---------- turn order ----------
@@ -548,9 +619,9 @@ namespace Ranksurge.Game
 
         void Popup(UnitView v, string text, Color color, int size, string label = null, float dy = 0)
         {
-            var pos = v.Center;
+            App.WorldToRect(v.Center, _popLayer, out var pos);
             var rt = Ui.Rect(_popLayer, "pop");
-            rt.AtC(0.5f, 0.5f, pos.x * 100f + UnityEngine.Random.Range(-30f, 30f), pos.y * 100f + dy, 600, 200);
+            rt.AtC(0.5f, 0.5f, pos.x + UnityEngine.Random.Range(-30f, 30f), pos.y + dy, 600, 200);
             var t = Ui.Text(rt, text, size, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3).Shadowed(4, 0.6f);
             t.rectTransform.Fill();
             if (label != null)
@@ -581,8 +652,9 @@ namespace Ranksurge.Game
         void SkillName(UnitView v, string name)
         {
             var anchor = v.IsEnemy ? v.Top + Vector3.up * 0.9f : v.Top + Vector3.up * 0.35f;
+            App.WorldToRect(anchor, _popLayer, out var ap);
             var rt = Ui.Rect(_popLayer, "skill-name");
-            rt.AtC(0.5f, 0.5f, anchor.x * 100f, anchor.y * 100f, 520, 70);
+            rt.AtC(0.5f, 0.5f, ap.x, ap.y, 520, 70);
             var bg = Ui.Image(rt, Art.Blade, new Color(0, 0, 0, 0.7f), "bg");
             bg.rectTransform.Fill();
             var t = Ui.Text(rt, name, 32, v.Glow, TextAnchor.MiddleCenter, true).Shadowed();
@@ -682,6 +754,8 @@ namespace Ranksurge.Game
             if (winner == Side.Ally)
             {
                 Sfx.Play(Sfx.Victory, 0.9f);
+                _focusTarget = new Vector3(0, 2.2f, Arena.AllyZ);
+                _pushTarget = 1.2f;
                 foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
                 {
                     Fx.Burst(Fx.Kind.Ember, v.Center, v.Glow, 30, 4f, 0.22f, 1.4f, 90, 120, 0.8f);
