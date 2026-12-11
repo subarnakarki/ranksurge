@@ -1,0 +1,15 @@
+# Ranksurge decisions
+
+One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
+
+- 2026-12-11: Every plan lives in `plans/`, and every decision gets its own docs commit pushed straight to main.
+- 2026-12-11: All six gear ideas are approved (Echo-forged gear, gear that grows, duo resonance, skill-changing sets, type infusion, more slots plus a Relic). Built after the story scenes and stage arenas. See the [gear expansion plan](2026-12-11-gear-expansion.md).
+- 2026-12-11: Every stage in a district gets its own arena, and each district's last stage is a full boss lair.
+- 2026-12-11: The prologue and cutscenes get voices and audio. Free voice tools first; any paid voice service or voice actors need Subarna's yes.
+- 2026-12-11: The Season 1 story outline is approved for now (Subarna will review it further), with an opening prologue and animated scenes between districts.
+- 2026-12-11: The city is called Kaelport everywhere, matching the game's existing title screen and map.
+- 2026-12-11: The home screen becomes the Lantern House hometown hub instead of the breach map.
+- 2026-12-11: Bosses get their own gear and a boss bar, and say when their Echo can be bound. Echoes get ranks with new looks.
+- 2026-12-11: Hunters gain visible upgrades (weapon glow, trim, accessories, auras) as they earn stars.
+- 2026-12-11: The backend is Unity Gaming Services, starting with cloud save. Creating the Unity Cloud project is Subarna's step.
+- 2026-12-11: Unity is the only client; the Phaser web client was the first proof of concept and is archived.

@@ -1,6 +1,6 @@
 # Ranksurge plans
 
-Every plan for the game lives here, newest first. A new plan gets its own file named `YYYY-MM-DD-topic.md`, and a plan that changes is edited in place so the file always matches what is being built.
+Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.md) logs each decision. A new plan gets its own file named `YYYY-MM-DD-topic.md`, and a plan that changes is edited in place so the file always matches what is being built.
 
 | Plan | What it covers | Status |
 |---|---|---|
