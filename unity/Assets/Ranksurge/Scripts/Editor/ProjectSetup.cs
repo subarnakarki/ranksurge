@@ -112,7 +112,7 @@ namespace Ranksurge.EditorTools
 
         const string IconDir = "Assets/Ranksurge/Icon";
 
-        /// <summary>The app icon, plus Android's adaptive (background and crystal layers), round and legacy icons.</summary>
+        /// <summary>The app icon (also used for older Android launchers), plus Android's adaptive background and crystal layers.</summary>
         static void Icons()
         {
             var full = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "/app-icon.png");
@@ -126,12 +126,6 @@ namespace Ranksurge.EditorTools
                 var adaptive = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive);
                 foreach (var icon in adaptive) icon.SetTextures(back, fore);
                 PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive, adaptive);
-            }
-            foreach (var kind in new[] { UnityEditor.Android.AndroidPlatformIconKind.Round, UnityEditor.Android.AndroidPlatformIconKind.Legacy })
-            {
-                var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
-                foreach (var icon in icons) icon.SetTexture(full);
-                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
             }
 #endif
         }
