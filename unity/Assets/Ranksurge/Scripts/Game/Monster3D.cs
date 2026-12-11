@@ -17,7 +17,7 @@ namespace Ranksurge.Game
         readonly bool _boss;
         readonly System.Random _rnd;
 
-        public static bool Has(string id) => id == "ant" || id == "golem" || id == "orc" || id == "demon";
+        public static bool Has(string id) => id == "goblin" || id == "wolf" || id == "ant" || id == "golem" || id == "orc" || id == "demon";
 
         public Monster3D(Transform parent, string id, bool boss, Color glow, float height)
         {
@@ -29,6 +29,8 @@ namespace Ranksurge.Game
             Root.localScale = Vector3.one * height;
             switch (id)
             {
+                case "goblin": BuildGoblin(); break;
+                case "wolf": BuildWolf(); break;
                 case "ant": BuildAnt(); break;
                 case "golem": BuildGolem(); break;
                 case "orc": BuildOrc(); break;
@@ -365,6 +367,238 @@ namespace Ranksurge.Game
                 heart.localScale = Vector3.one * 0.09f * (1 + 0.18f * Mathf.Sin(t * 4) + e * 0.3f);
                 for (int k = 0; k < tail.Count; k++)
                     tail[k].localRotation = Quaternion.Euler(-12 + Mathf.Sin(t * 2.5f - k * 0.6f) * 8, Mathf.Sin(t * 1.8f - k * 0.7f) * 18, 0);
+            });
+        }
+
+        // ---------- Goblin: a hunched little raider with big ears, a crooked nose and a spiked club ----------
+
+        void BuildGoblin()
+        {
+            var skin = Arena.Solid(_boss ? Palette.Hex("#4F6B23") : Palette.Hex("#5F8A2C"));
+            var skinDark = Arena.Solid(Palette.Hex("#3D5520"));
+            var cloth = Arena.Solid(Palette.Hex("#5C4630"));
+            var leather = Arena.Solid(Palette.Hex("#3A2A1C"));
+            var wood = Arena.Solid(Palette.Hex("#6E4B2A"));
+            var bone = Arena.Solid(Palette.Hex("#E3D8BF"));
+            var eye = Arena.Emissive(Palette.Hex("#FEF08A"), _glow, 3f);
+            var glow = Arena.Emissive(_glow, _glow, _boss ? 3f : 2.2f);
+
+            var body = Node(Root, "body", Vector3.zero);
+            // Short bowed legs and big bare feet.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Limb(body, new Vector3(s * 0.08f, 0.34f, 0.02f), new Vector3(s * 0.13f, 0.18f, -0.03f), 0.05f, skin);
+                Limb(body, new Vector3(s * 0.13f, 0.18f, -0.03f), new Vector3(s * 0.11f, 0.04f, 0.01f), 0.045f, skinDark);
+                Shape(PrimitiveType.Sphere, Root, new Vector3(s * 0.11f, 0.03f, -0.05f), new Vector3(0.11f, 0.06f, 0.18f), Vector3.zero, skinDark);
+                for (int k = -1; k <= 1; k++)
+                    Shape(PrimitiveType.Sphere, Root, new Vector3(s * 0.11f + k * 0.03f, 0.025f, -0.14f), Vector3.one * 0.03f, Vector3.zero, bone);
+            }
+            // Ragged loincloth and belt.
+            Shape(PrimitiveType.Cube, body, new Vector3(0, 0.36f, 0.01f), new Vector3(0.28f, 0.07f, 0.2f), Vector3.zero, leather);
+            var flap = Node(body, "flap", new Vector3(0, 0.34f, -0.1f));
+            Shape(PrimitiveType.Cube, flap, new Vector3(0, -0.08f, 0), new Vector3(0.14f, 0.16f, 0.015f), Vector3.zero, cloth);
+            Shape(PrimitiveType.Sphere, body, new Vector3(0, 0.36f, -0.1f), Vector3.one * 0.045f, Vector3.zero, bone); // skull buckle
+
+            // Hunched torso with a round belly.
+            var torso = Node(body, "torso", new Vector3(0, 0.4f, 0.02f));
+            Shape(PrimitiveType.Sphere, torso, new Vector3(0, 0.12f, 0), new Vector3(0.3f, 0.3f, 0.26f), new Vector3(22, 0, 0), skin);
+            Shape(PrimitiveType.Sphere, torso, new Vector3(0, 0.06f, -0.06f), new Vector3(0.24f, 0.2f, 0.18f), Vector3.zero, skinDark);
+            Shape(PrimitiveType.Cube, torso, new Vector3(0.02f, 0.14f, -0.1f), new Vector3(0.05f, 0.34f, 0.02f), new Vector3(20, 0, 38), leather); // strap
+
+            // A big head pushed forward: long nose, wide ears, a toothy grin.
+            var head = Node(torso, "head", new Vector3(0, 0.3f, -0.09f));
+            Shape(PrimitiveType.Sphere, head, Vector3.zero, new Vector3(0.26f, 0.22f, 0.24f), Vector3.zero, skin);
+            Limb(head, new Vector3(0, 0.0f, -0.1f), new Vector3(0, -0.04f, -0.2f), 0.03f, skinDark); // nose
+            Shape(PrimitiveType.Cube, head, new Vector3(0, 0.045f, -0.105f), new Vector3(0.2f, 0.03f, 0.04f), new Vector3(12, 0, 0), skinDark); // brow
+            Shape(PrimitiveType.Cube, head, new Vector3(0, -0.07f, -0.1f), new Vector3(0.14f, 0.025f, 0.02f), Vector3.zero, Arena.Solid(Palette.Hex("#1C140D"))); // mouth
+            for (int k = -2; k <= 2; k++)
+                Shape(PrimitiveType.Cube, head, new Vector3(k * 0.026f, -0.06f + (k % 2 == 0 ? 0 : -0.01f), -0.112f), new Vector3(0.016f, 0.024f, 0.012f), Vector3.zero, bone);
+            var ears = new List<Transform>();
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Shape(PrimitiveType.Sphere, head, new Vector3(s * 0.06f, 0.01f, -0.1f), new Vector3(0.05f, 0.035f, 0.02f), new Vector3(0, 0, s * -15), eye);
+                var ear = Node(head, "ear", new Vector3(s * 0.11f, 0.02f, 0));
+                Shape(PrimitiveType.Cube, ear, new Vector3(s * 0.1f, 0.03f, 0.02f), new Vector3(0.2f, 0.06f, 0.012f), new Vector3(0, s * 20, s * 18), skin);
+                Shape(PrimitiveType.Cube, ear, new Vector3(s * 0.19f, 0.06f, 0.04f), new Vector3(0.06f, 0.03f, 0.012f), new Vector3(0, s * 20, s * 30), skin);
+                if (!_boss) Shape(PrimitiveType.Sphere, ear, new Vector3(s * 0.07f, 0.01f, 0.02f), Vector3.one * 0.02f, Vector3.zero, Arena.Solid(Palette.Hex("#B8A04A"))); // earring
+                ears.Add(ear);
+            }
+
+            // Long left arm dangling, claws out.
+            var left = Node(torso, "left-arm", new Vector3(-0.15f, 0.18f, -0.02f));
+            Limb(left, Vector3.zero, new Vector3(-0.08f, -0.16f, -0.04f), 0.035f, skin);
+            Limb(left, new Vector3(-0.08f, -0.16f, -0.04f), new Vector3(-0.07f, -0.32f, -0.1f), 0.03f, skin);
+            for (int k = -1; k <= 1; k++)
+                Limb(left, new Vector3(-0.07f, -0.32f, -0.1f), new Vector3(-0.07f + k * 0.02f, -0.37f, -0.13f), 0.008f, bone);
+
+            // Right arm swings a spiked club.
+            var right = Node(torso, "right-arm", new Vector3(0.15f, 0.18f, -0.02f));
+            Limb(right, Vector3.zero, new Vector3(0.1f, -0.12f, -0.05f), 0.035f, skin);
+            Limb(right, new Vector3(0.1f, -0.12f, -0.05f), new Vector3(0.1f, -0.04f, -0.2f), 0.03f, skin);
+            var club = Node(right, "club", new Vector3(0.1f, -0.04f, -0.21f));
+            club.localRotation = Quaternion.Euler(-35, 0, -15);
+            Shape(PrimitiveType.Cylinder, club, new Vector3(0, 0.12f, 0), new Vector3(0.035f, 0.15f, 0.035f), Vector3.zero, wood);
+            float headSize = _boss ? 0.16f : 0.12f;
+            Shape(PrimitiveType.Sphere, club, new Vector3(0, 0.3f, 0), new Vector3(headSize, headSize * 1.4f, headSize), Vector3.zero, wood);
+            int spikes = _boss ? 8 : 5;
+            for (int k = 0; k < spikes; k++)
+            {
+                float a = k * Mathf.PI * 2 / spikes;
+                var dir = new Vector3(Mathf.Cos(a), (k % 2) * 0.6f - 0.3f, Mathf.Sin(a)).normalized;
+                Limb(club, new Vector3(0, 0.3f, 0) + dir * headSize * 0.4f, new Vector3(0, 0.3f, 0) + dir * headSize * 0.85f, 0.012f, _boss ? glow : bone);
+            }
+
+            if (_boss)
+            {
+                // Goblin Warlord: a bone crown, a torn cape and a fur collar.
+                var crown = Node(head, "crown", new Vector3(0, 0.1f, 0.01f));
+                Shape(PrimitiveType.Cylinder, crown, Vector3.zero, new Vector3(0.2f, 0.02f, 0.2f), Vector3.zero, leather);
+                for (int k = 0; k < 6; k++)
+                {
+                    float a = k * Mathf.PI * 2 / 6;
+                    Shape(PrimitiveType.Cube, crown, new Vector3(Mathf.Cos(a) * 0.09f, 0.05f, Mathf.Sin(a) * 0.09f), new Vector3(0.025f, 0.1f + (k % 2) * 0.05f, 0.025f), new Vector3(0, -a * Mathf.Rad2Deg, 0), k == 4 ? glow : bone);
+                }
+                Shape(PrimitiveType.Sphere, torso, new Vector3(0, 0.25f, 0.02f), new Vector3(0.34f, 0.1f, 0.28f), Vector3.zero, Arena.Solid(Palette.Hex("#4B3B2F")));
+                var cape = Node(torso, "cape", new Vector3(0, 0.25f, 0.12f));
+                Shape(PrimitiveType.Cube, cape, new Vector3(0, -0.2f, 0.02f), new Vector3(0.32f, 0.42f, 0.015f), new Vector3(-12, 0, 0), Arena.Solid(Palette.Hex("#6B1F1A")));
+                Shape(PrimitiveType.Cube, cape, new Vector3(0, -0.41f, 0.06f), new Vector3(0.3f, 0.02f, 0.016f), new Vector3(-12, 0, 0), glow);
+                _anims.Add((t, e) => cape.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.6f) * 6 + e * 10, 0, Mathf.Sin(t * 1.1f) * 3));
+            }
+
+            _anims.Add((t, e) =>
+            {
+                // Rocks from foot to foot, ears twitching, club raised when it acts.
+                float hop = Mathf.Abs(Mathf.Sin(t * 2.6f));
+                body.localPosition = new Vector3(0, hop * 0.02f, 0);
+                body.localRotation = Quaternion.Euler(0, 0, Mathf.Sin(t * 2.6f) * 3);
+                torso.localRotation = Quaternion.Euler(6 + Mathf.Sin(t * 1.3f) * 3 + e * 10, Mathf.Sin(t * 0.8f) * 8, 0);
+                head.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.5f) * 5, Mathf.Sin(t * 0.9f + 1) * 16, Mathf.Sin(t * 1.2f) * 6);
+                for (int i = 0; i < ears.Count; i++)
+                {
+                    float s = i == 0 ? -1 : 1;
+                    float twitch = Mathf.Max(0, Mathf.Sin(t * 0.7f + i * 2.1f) - 0.9f) * 10;
+                    ears[i].localRotation = Quaternion.Euler(0, 0, s * (Mathf.Sin(t * 3 + i) * 4 + twitch * 20));
+                }
+                left.localRotation = Quaternion.Euler(Mathf.Sin(t * 2.6f) * 12, 0, -Mathf.Sin(t * 1.7f) * 5);
+                right.localRotation = Quaternion.Euler(-10 - e * 60 + Mathf.Sin(t * 2.2f) * 8, 0, 6);
+                flap.localRotation = Quaternion.Euler(Mathf.Sin(t * 2.6f) * 8, 0, 0);
+            });
+        }
+
+        // ---------- Breach Wolf: a lean, snarling wolf with glowing rift scars, a mane and a waving tail ----------
+
+        void BuildWolf()
+        {
+            var furC = _boss ? Palette.Hex("#8E949E") : Palette.Hex("#2E2B33");
+            var fur = Arena.Emissive(furC, _glow, _boss ? 1.6f : 1.3f, Arena.BandTex(), true);
+            var furPlain = Arena.Solid(furC);
+            var furDark = Arena.Solid(_boss ? Palette.Hex("#5E636C") : Palette.Hex("#1C1A20"));
+            var belly = Arena.Solid(_boss ? Palette.Hex("#C9CDD3") : Palette.Hex("#57515E"));
+            var bone = Arena.Solid(Palette.Hex("#F1EADB"));
+            var nose = Arena.Solid(Palette.Hex("#0E0D10"));
+            var eye = Arena.Emissive(Palette.Hex("#FFF7ED"), _glow, 3.4f);
+            var glow = Arena.Emissive(_glow, _glow, _boss ? 3f : 2.4f);
+
+            // Turned a little to one side so the whole body reads from the camera.
+            var turn = Node(Root, "turn", Vector3.zero);
+            turn.localRotation = Quaternion.Euler(0, (_rnd.Next(2) == 0 ? -1 : 1) * 28, 0);
+            var body = Node(turn, "body", Vector3.zero);
+
+            var chest = Node(body, "chest", new Vector3(0, 0.5f, -0.14f));
+            Shape(PrimitiveType.Sphere, chest, Vector3.zero, new Vector3(0.3f, 0.34f, 0.36f), Vector3.zero, fur);
+            Shape(PrimitiveType.Sphere, chest, new Vector3(0, -0.08f, -0.05f), new Vector3(0.22f, 0.24f, 0.26f), Vector3.zero, belly);
+            Limb(body, new Vector3(0, 0.5f, -0.1f), new Vector3(0, 0.47f, 0.24f), 0.13f, fur); // ribs and loin
+            var hips = Node(body, "hips", new Vector3(0, 0.49f, 0.27f));
+            Shape(PrimitiveType.Sphere, hips, Vector3.zero, new Vector3(0.24f, 0.26f, 0.3f), Vector3.zero, fur);
+
+            // Mane: shaggy tufts round the neck, longer on the alpha.
+            int tufts = _boss ? 9 : 6;
+            for (int k = 0; k < tufts; k++)
+            {
+                float a = Mathf.Lerp(-1.6f, 1.6f, k / (float)(tufts - 1));
+                var p = new Vector3(Mathf.Sin(a) * 0.14f, 0.1f + Mathf.Cos(a) * 0.08f, -0.06f);
+                Shape(PrimitiveType.Sphere, chest, p, new Vector3(0.1f, _boss ? 0.2f : 0.15f, 0.12f), new Vector3(-30, 0, -a * 30), furDark);
+            }
+            // Spine ridge of raised fur, glowing on the alpha.
+            for (int k = 0; k < 5; k++)
+                Shape(PrimitiveType.Cube, body, new Vector3(0, 0.64f - k * 0.008f, -0.06f + k * 0.07f), new Vector3(0.025f, 0.07f - k * 0.008f, 0.04f), new Vector3(-35, 0, 0), _boss ? glow : furDark);
+
+            // Neck and head, low and forward like it's about to lunge.
+            var neck = Node(chest, "neck", new Vector3(0, 0.08f, -0.14f));
+            Limb(neck, Vector3.zero, new Vector3(0, 0.08f, -0.12f), 0.08f, furPlain);
+            var head = Node(neck, "head", new Vector3(0, 0.1f, -0.16f));
+            Shape(PrimitiveType.Sphere, head, Vector3.zero, new Vector3(0.19f, 0.17f, 0.2f), Vector3.zero, furPlain);
+            Shape(PrimitiveType.Cube, head, new Vector3(0, -0.02f, -0.13f), new Vector3(0.09f, 0.07f, 0.16f), new Vector3(8, 0, 0), furPlain); // muzzle
+            Shape(PrimitiveType.Sphere, head, new Vector3(0, 0.0f, -0.21f), new Vector3(0.045f, 0.035f, 0.035f), Vector3.zero, nose);
+            var jaw = Node(head, "jaw", new Vector3(0, -0.06f, -0.04f));
+            Shape(PrimitiveType.Cube, jaw, new Vector3(0, -0.005f, -0.09f), new Vector3(0.075f, 0.025f, 0.14f), Vector3.zero, belly);
+            Shape(PrimitiveType.Cube, jaw, new Vector3(0, 0.006f, -0.09f), new Vector3(0.06f, 0.01f, 0.12f), Vector3.zero, glow); // glowing throat
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Shape(PrimitiveType.Sphere, head, new Vector3(s * 0.055f, 0.035f, -0.08f), new Vector3(0.04f, 0.022f, 0.02f), new Vector3(0, s * 25, s * -20), eye);
+                // Ears: two thin plates angled back.
+                Shape(PrimitiveType.Cube, head, new Vector3(s * 0.06f, 0.1f, 0.02f), new Vector3(0.05f, 0.1f, 0.018f), new Vector3(-20, 0, s * -18), furDark);
+                // Fangs, top and bottom.
+                float fang = _boss ? 0.06f : 0.045f;
+                Limb(head, new Vector3(s * 0.03f, -0.045f, -0.18f), new Vector3(s * 0.028f, -0.045f - fang, -0.18f), 0.007f, bone);
+                Limb(jaw, new Vector3(s * 0.028f, 0.005f, -0.14f), new Vector3(s * 0.026f, 0.005f + fang * 0.7f, -0.145f), 0.006f, bone);
+                // Rift scars over the eye.
+                Shape(PrimitiveType.Cube, head, new Vector3(s * 0.075f, 0.06f, -0.06f), new Vector3(0.008f, 0.06f, 0.008f), new Vector3(0, 0, s * 30), glow);
+            }
+            if (_boss)
+            {
+                // Moonfang Alpha: a crescent on the brow.
+                var moon = Node(head, "moon", new Vector3(0, 0.085f, -0.07f));
+                for (int k = 0; k < 5; k++)
+                {
+                    float a = Mathf.Lerp(-1.1f, 1.1f, k / 4f);
+                    Shape(PrimitiveType.Cube, moon, new Vector3(Mathf.Sin(a) * 0.045f, Mathf.Cos(a) * 0.03f - 0.02f, 0), new Vector3(0.018f, 0.012f, 0.01f), new Vector3(-40, 0, -a * Mathf.Rad2Deg), glow);
+                }
+            }
+
+            // Four legs with paws; the front pair shifts weight as it stalks.
+            var legs = new List<Transform>();
+            float[] zs = { -0.2f, 0.32f };
+            foreach (var z in zs)
+            for (int s = -1; s <= 1; s += 2)
+            {
+                bool front = z < 0;
+                var leg = Node(body, front ? "front-leg" : "back-leg", new Vector3(s * 0.11f, 0.45f, z));
+                var knee = front ? new Vector3(0, -0.22f, -0.02f) : new Vector3(0, -0.18f, 0.08f);
+                var ankle = front ? new Vector3(0, -0.38f, -0.01f) : new Vector3(0, -0.34f, 0.02f);
+                Limb(leg, Vector3.zero, knee, front ? 0.05f : 0.06f, front ? furPlain : fur);
+                Limb(leg, knee, ankle, 0.032f, furDark);
+                Limb(leg, ankle, new Vector3(0, -0.43f, -0.03f), 0.03f, furDark);
+                Shape(PrimitiveType.Sphere, leg, new Vector3(0, -0.44f, -0.05f), new Vector3(0.07f, 0.035f, 0.09f), Vector3.zero, furDark);
+                for (int k = -1; k <= 1; k++)
+                    Shape(PrimitiveType.Sphere, leg, new Vector3(k * 0.02f, -0.445f, -0.095f), Vector3.one * 0.016f, Vector3.zero, bone);
+                legs.Add(leg);
+            }
+
+            // A bushy tail of tapering tufts.
+            var tail = new List<Transform>();
+            Transform prev = hips;
+            for (int k = 0; k < 5; k++)
+            {
+                var seg = Node(prev, "tail", k == 0 ? new Vector3(0, 0.06f, 0.14f) : new Vector3(0, 0.0f, 0.07f));
+                Shape(PrimitiveType.Sphere, seg, new Vector3(0, 0, 0.03f), new Vector3(0.09f - k * 0.008f, 0.09f - k * 0.008f, 0.12f), Vector3.zero, k == 4 ? glow : furDark);
+                tail.Add(seg);
+                prev = seg;
+            }
+
+            _anims.Add((t, e) =>
+            {
+                float breath = Mathf.Sin(t * 2.8f);
+                chest.localScale = Vector3.one * (1 + breath * 0.025f);
+                body.localPosition = new Vector3(0, breath * 0.006f - e * 0.03f, -e * 0.06f);
+                body.localRotation = Quaternion.Euler(e * 6, 0, 0);
+                neck.localRotation = Quaternion.Euler(10 + Mathf.Sin(t * 1.1f) * 4 + e * 12, 0, 0);
+                head.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.4f) * 5, Mathf.Sin(t * 0.7f + 1) * 18, Mathf.Sin(t * 0.9f) * 6);
+                jaw.localRotation = Quaternion.Euler(8 + Mathf.Abs(Mathf.Sin(t * 1.9f)) * 6 + e * 22, 0, 0);
+                for (int i = 0; i < legs.Count; i++)
+                    legs[i].localRotation = Quaternion.Euler(Mathf.Sin(t * 1.6f + i * 1.7f) * (i < 2 ? 6 : 3) + e * (i < 2 ? -14 : 10), 0, 0);
+                for (int k = 0; k < tail.Count; k++)
+                    tail[k].localRotation = Quaternion.Euler(-14 + Mathf.Sin(t * 1.5f - k * 0.5f) * 6, Mathf.Sin(t * 3.2f - k * 0.6f) * 16, 0);
             });
         }
 
