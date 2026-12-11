@@ -31,6 +31,9 @@ namespace Ranksurge.Game
         readonly float _shadowA;
         float _vis = 1f;
         RectTransform _layer;
+        /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
+        readonly Monster3D _model;
+        float _energy;
 
         // HUD
         public RectTransform Hud;
@@ -115,6 +118,15 @@ namespace Ranksurge.Game
             _height = height;
             _rimColor = Glow;
             _rim = IsEnemy ? 0.35f : 0.55f;
+            if (_3d && !IsHunter && Monster3D.Has(DefId))
+            {
+                _model = new Monster3D(Root, DefId, view.boss, Glow, height);
+                // Face the camera's side of the field, turned a little toward the middle.
+                var d = feet - Arena.CamPos; d.y = 0;
+                _model.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                _body.enabled = false;
+                _rim = 0.2f;
+            }
             Apply();
         }
 
@@ -197,6 +209,11 @@ namespace Ranksurge.Game
             float breathe = 1 + Mathf.Sin(t * 2.1f) * (Boss ? 0.018f : 0.012f);
             // In the 3D arena the painted body always faces the camera, standing on its feet.
             if (_3d) _bodyTr.rotation = App.I.Cam.transform.rotation;
+            if (_model != null)
+            {
+                _energy = Mathf.MoveTowards(_energy, active ? 1 : 0, dt * 3f);
+                _model.Tick(t, _energy);
+            }
             PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
@@ -204,7 +221,7 @@ namespace Ranksurge.Game
             var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
-            float rimTarget = active ? 1.1f : IsEnemy ? 0.35f : 0.55f;
+            float rimTarget = active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f;
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
         }
@@ -212,12 +229,24 @@ namespace Ranksurge.Game
         void Apply()
         {
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
+            if (_model != null)
+            {
+                _mpb.Clear();
+                SetFx(_mpb);
+                foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                return;
+            }
             _body.GetPropertyBlock(_mpb);
-            _mpb.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
-            _mpb.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
-            _mpb.SetFloat("_Dissolve", _dissolve);
-            _mpb.SetColor("_EdgeColor", Glow.Hdr(2f));
+            SetFx(_mpb);
             _body.SetPropertyBlock(_mpb);
+        }
+
+        void SetFx(MaterialPropertyBlock b)
+        {
+            b.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
+            b.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
+            b.SetFloat("_Dissolve", _dissolve);
+            b.SetColor("_EdgeColor", Glow.Hdr(2f));
         }
 
         // ---------- reactions ----------
@@ -254,15 +283,22 @@ namespace Ranksurge.Game
             if (Hud) Hud.gameObject.SetActive(false);
             if (_hitArea) _hitArea.gameObject.SetActive(false);
             _body.enabled = false;
+            _model?.SetActive(false);
             _vis = 0;
         }
 
         /// <summary>Tints the painted body to sit in the arena's light.</summary>
-        public void Tint(Color c) { c.a = _body.color.a; _body.color = c; }
+        public void Tint(Color c) { c.a = _body.color.a; _body.color = c; }  // 3D models are lit by the arena itself
 
         public void SetVisible(float alpha)
         {
             var c = _body.color; c.a = alpha; _body.color = c;
+            if (_model != null)
+            {
+                // Solid models can't fade, so they form out of glowing blocks instead.
+                _dissolve = 1 - Mathf.Clamp01(alpha);
+                Apply();
+            }
             _shadow.color = new Color(0, 0, 0, _shadowA * alpha);
             _vis = alpha;
         }

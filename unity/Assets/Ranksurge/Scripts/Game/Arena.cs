@@ -35,6 +35,8 @@ namespace Ranksurge.Game
         readonly List<Spinner> _spinners = new List<Spinner>();
         readonly Vector4[] _pointPos = new Vector4[MaxPoints], _pointCol = new Vector4[MaxPoints], _shadows = new Vector4[MaxShadows];
         readonly System.Random _rnd;
+        /// <summary>Built as the district map seen from above, not as a battlefield.</summary>
+        readonly bool _map;
         static Shader _shader;
         static readonly Dictionary<string, Material> _mats = new Dictionary<string, Material>();
         static readonly Dictionary<string, Texture2D> _tex = new Dictionary<string, Texture2D>();
@@ -42,8 +44,9 @@ namespace Ranksurge.Game
         public Color UnitTint => _theme.unitTint;
         public Color FogColor => _theme.fog;
 
-        public Arena(Transform parent, int district)
+        public Arena(Transform parent, int district, bool map = false)
         {
+            _map = map;
             _rnd = new System.Random(1000 + district * 77);
             _theme = Theme.For(district);
             _root = new GameObject("arena").transform;
@@ -155,6 +158,7 @@ namespace Ranksurge.Game
             }
             g.GetComponent<Renderer>().sharedMaterial = m;
 
+            if (_map) return;
             // A faint battle circle between the two sides.
             var ring = new GameObject("battle-ring");
             ring.transform.SetParent(_root, false);
@@ -267,13 +271,19 @@ namespace Ranksurge.Game
                     Box("pillar-band", p + Vector3.up * 1.2f, new Vector3(1.2f, 0.5f, 1.2f), Vector3.zero, Palette.Hex("#2F7D5B"));
                 }
             }
-            Box("ceiling", new Vector3(0, 9.5f, 14), new Vector3(26, 0.6f, 50), Vector3.zero, Palette.Hex("#22261F"));
+            // Seen from above on the map, the roof and its lights are left off so the platform shows.
+            if (!_map) Box("ceiling", new Vector3(0, 9.5f, 14), new Vector3(26, 0.6f, 50), Vector3.zero, Palette.Hex("#22261F"));
             for (int i = 0; i < 6; i++)
             {
                 var p = new Vector3(0, 9.1f, -2 + i * 5.5f);
-                var strip = Box("strip-light", p, new Vector3(6, 0.15f, 0.4f), Vector3.zero, Color.white);
-                Glow(strip, Palette.Hex("#D9FBE3"), 2.6f);
-                if (i % 2 == 0) AddLamp(p + Vector3.down * 1.5f, 16, Palette.Hex("#C8F5D6") * 0.9f, i == 2 ? 0.5f : 0.08f, strip.GetComponent<Renderer>(), Palette.Hex("#D9FBE3").WithA(2.6f));
+                Renderer glow = null;
+                if (!_map)
+                {
+                    var strip = Box("strip-light", p, new Vector3(6, 0.15f, 0.4f), Vector3.zero, Color.white);
+                    Glow(strip, Palette.Hex("#D9FBE3"), 2.6f);
+                    glow = strip.GetComponent<Renderer>();
+                }
+                if (i % 2 == 0) AddLamp(p + Vector3.down * 1.5f, 16, Palette.Hex("#C8F5D6") * 0.9f, i == 2 ? 0.5f : 0.08f, glow, Palette.Hex("#D9FBE3").WithA(2.6f));
             }
             // Rail trench beyond the enemies, with a tunnel mouth.
             Box("trench", new Vector3(0, -0.88f, 21), new Vector3(30, 1.8f, 5), Vector3.zero, Palette.Hex("#15140F"));
@@ -517,13 +527,72 @@ namespace Ranksurge.Game
         void Spin(GameObject go, float speed, float bob) =>
             _spinners.Add(new Spinner { t = go.transform, axis = Vector3.up, speed = speed, bob = bob, home = go.transform.position, phase = R(0, 6) });
 
-        void AddLamp(Vector3 pos, float range, Color color, float flicker, Renderer glow, Color glowColor, float pulse = 0)
+        // ---------- map markers ----------
+
+        /// <summary>A pillar of light standing on a breach, with a glowing base and a light of its own.</summary>
+        public Transform Beacon(Vector3 pos, Color color, float strength, bool light, float height = 3f)
         {
+            var pillar = Cylinder("beacon", pos + Vector3.up * height * 0.5f, new Vector3(0.14f, height * 0.5f, 0.14f), color);
+            Glow(pillar, color, strength);
+            var disc = Cylinder("beacon-base", pos + Vector3.up * 0.03f, new Vector3(1.5f, 0.03f, 1.5f), Palette.Hex("#1A1A1E"));
+            Glow(disc, color, strength * 0.35f);
+            if (light) AddLamp(pos + Vector3.up * 1.4f, 7f, color * 1.6f, 0, null, default, 2.2f, true);
+            return pillar.transform;
+        }
+
+        /// <summary>A small disc on the ground marking the route between breaches.</summary>
+        public void PathDot(Vector3 pos, Color color, float glow)
+        {
+            var d = Cylinder("path", pos + Vector3.up * 0.025f, new Vector3(0.26f, 0.012f, 0.26f), color);
+            if (glow > 0) Glow(d, color, glow);
+        }
+
+        void AddLamp(Vector3 pos, float range, Color color, float flicker, Renderer glow, Color glowColor, float pulse = 0, bool first = false)
+        {
+            if (first)
+            {
+                // Map beacons push scenery lamps out when the eight slots are full.
+                if (_lamps.Count >= MaxPoints) _lamps.RemoveAt(_lamps.Count - 1);
+                _lamps.Insert(0, new Lamp { pos = pos, range = range, color = color, flicker = flicker, pulse = pulse, phase = R(0, 10), glow = glow, glowColor = glowColor });
+                return;
+            }
             if (_lamps.Count >= MaxPoints) return;
             _lamps.Add(new Lamp { pos = pos, range = range, color = color, flicker = flicker, pulse = pulse, phase = R(0, 10), glow = glow, glowColor = glowColor });
         }
 
         float R(float a, float b) => a + (float)_rnd.NextDouble() * (b - a);
+
+        /// <summary>A plain lit surface in the arena's light (shared, cached by colour).</summary>
+        internal static Material Solid(Color c) => Mat("solid-" + ColorUtility.ToHtmlStringRGB(c), GrainTex(), c);
+
+        /// <summary>A lit surface that also glows. With <paramref name="masked"/> it glows only in the texture's cracks or bands.</summary>
+        internal static Material Emissive(Color c, Color glow, float strength, Texture2D tex = null, bool masked = false)
+        {
+            var key = "emit-" + ColorUtility.ToHtmlStringRGB(c) + ColorUtility.ToHtmlStringRGB(glow) + strength.ToString("0.00") + (tex != null ? tex.name : "") + masked;
+            var m = Mat(key, tex != null ? tex : GrainTex(), c);
+            m.SetColor("_Emission", new Color(glow.r, glow.g, glow.b, strength));
+            m.SetFloat("_EmitMask", masked ? 1 : 0);
+            return m;
+        }
+
+        internal static Material Textured(string texKey, Texture2D tex, Color c) => Mat("tex-" + texKey + ColorUtility.ToHtmlStringRGB(c), tex, c);
+
+        /// <summary>Rock with glowing cracks: the cracks are low alpha, which the shader's emission mask lights up.</summary>
+        internal static Texture2D StoneTex() => Tex("stone-cracks", 128, 128, true, (u, v) =>
+        {
+            float e = VoronoiEdge(u, v, 4, 31);
+            float k = 0.78f + TNoise(u * 8, v * 8, 8, 32) * 0.22f;
+            bool crack = e < 0.014f;
+            return crack ? new Color(0.25f, 0.22f, 0.2f, 0) : new Color(k, k * 0.98f, k * 0.95f, 1);
+        });
+
+        /// <summary>Chitin with glowing bands running round it (v goes pole to pole on a sphere).</summary>
+        internal static Texture2D BandTex() => Tex("chitin-bands", 32, 128, true, (u, v) =>
+        {
+            float band = Mathf.Abs(Mathf.Sin(v * Mathf.PI * 7));
+            float k = 0.8f + TNoise(u * 4, v * 16, 4, 41) * 0.2f;
+            return band < 0.16f ? new Color(0.3f, 0.3f, 0.3f, 0) : new Color(k, k, k, 1);
+        });
 
         static Material Mat(string key, Texture tex, Color color)
         {

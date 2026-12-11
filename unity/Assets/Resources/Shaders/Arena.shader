@@ -13,6 +13,10 @@ Shader "Ranksurge/Arena"
         _Wet ("Wet sheen", Range(0,1)) = 0
         _Unlit ("Unlit (sky and painted backdrops)", Range(0,1)) = 0
         _EmitMask ("Emission only where texture alpha is low", Range(0,1)) = 0
+        _Flash ("Hit flash (rgb colour, a amount)", Color) = (1,1,1,0)
+        _Rim ("Rim light (rgb colour, a amount)", Color) = (1,1,1,0)
+        _Dissolve ("Dissolve", Range(0,1)) = 0
+        _EdgeColor ("Dissolve edge", Color) = (1,0.7,0.2,1)
     }
     SubShader
     {
@@ -35,6 +39,10 @@ Shader "Ranksurge/Arena"
             float _Wet;
             float _Unlit;
             float _EmitMask;
+            fixed4 _Flash;
+            fixed4 _Rim;
+            float _Dissolve;
+            fixed4 _EdgeColor;
 
             // Set by Arena.cs every frame.
             float4 _ArenaSunDir;        // xyz: direction the light travels
@@ -96,6 +104,16 @@ Shader "Ranksurge/Arena"
 
             half4 frag (v2f i) : SV_Target
             {
+                // Creatures break apart into glowing blocks when they die (and form from them on arrival).
+                float edgeGlow = 0;
+                if (_Dissolve > 0)
+                {
+                    float3 cell = floor(i.wpos * 7.0);
+                    float hn = frac(sin(dot(cell, float3(12.9898, 78.233, 37.719))) * 43758.5453);
+                    float cut = _Dissolve * 1.1;
+                    clip(hn - cut);
+                    edgeGlow = saturate(1 - (hn - cut) / 0.12);
+                }
                 half4 raw = tex2D(_MainTex, i.uv);
                 half4 tex = raw * _Color;
                 float3 n = normalize(i.wnrm);
@@ -132,6 +150,10 @@ Shader "Ranksurge/Arena"
                 }
 
                 float3 col = lerp(tex.rgb * lit + spec, tex.rgb, _Unlit) + _Emission.rgb * _Emission.a * lerp(1, 1 - raw.a, _EmitMask);
+
+                col += _Rim.rgb * pow(1 - saturate(dot(n, V)), 2.5) * _Rim.a * 1.8;
+                col = lerp(col, _Flash.rgb * 1.5, _Flash.a);
+                col += _EdgeColor.rgb * edgeGlow * 3;
 
                 float dist = length(_WorldSpaceCameraPos - i.wpos);
                 float fog = saturate((dist - _ArenaFog.x) / max(0.01, _ArenaFog.y - _ArenaFog.x)) * _ArenaFog.z;

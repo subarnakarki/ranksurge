@@ -7,27 +7,46 @@ using UnityEngine.UI;
 
 namespace Ranksurge.Game
 {
-    /// <summary>District map: four breaches per district (the fourth is the boss), district tabs, daily quest.</summary>
+    /// <summary>
+    /// District map: the district itself in 3D, seen from above, with four breaches along a glowing route
+    /// (the fourth is the boss), district tabs and the daily quest.
+    /// </summary>
     public sealed class MapScreen : GameScreen
     {
         int _district;
-        // Breach positions on the 1080x1920 map art, measured from the bottom-left corner.
-        static readonly Vector2[] Nodes = { new Vector2(300, 1360), new Vector2(760, 1130), new Vector2(320, 900), new Vector2(640, 680) };
+        // Breaches stand on the district's ground, nearest first; the boss is furthest away.
+        static readonly Vector3[] Nodes = { new Vector3(-2.4f, 0, 3f), new Vector3(2.6f, 0, 7.5f), new Vector3(-2.0f, 0, 12f), new Vector3(1.0f, 0, 17.5f) };
+        static readonly Vector3 CamPos = new Vector3(0, 14, -8), CamLook = new Vector3(0, 0, 8);
+        const float CamHFov = 36f;
+        Arena _arena;
+        RectTransform _nodeLayer;
+        readonly List<(RectTransform rt, Vector3 world)> _placed = new List<(RectTransform, Vector3)>();
+        float _t;
 
         public MapScreen(int district = -1) { _district = district; }
 
         protected override void Build()
         {
             if (_district < 0) _district = Mathf.Clamp(Save.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
-            var bg = Chrome.UiBackdrop(FullRoot, "old-market-map", _district == 0 ? 0.05f : 0.25f, _district);
+            App.Camera3D(CamPos, CamLook, CamHFov);
+            _arena = new Arena(World, _district, map: true);
 
-            var nodes = Ui.Rect(Root, "nodes");
-            nodes.anchorMin = nodes.anchorMax = new Vector2(0.5f, 0.5f);
-            nodes.sizeDelta = new Vector2(1080, 1920);
-            nodes.pivot = new Vector2(0.5f, 0.5f);
-            nodes.anchoredPosition = Vector2.zero;
-            DrawPath(nodes);
-            for (int b = 0; b < GameData.BreachesPerDistrict; b++) Node(nodes, b);
+            // Darken the top and bottom so the bars and the info panel read over the scene.
+            var top = Ui.Image(FullRoot, Art.GradientV, new Color(0, 0, 0, 0.55f), "shade-top");
+            top.rectTransform.Strip(true, 0, 420);
+            top.raycastTarget = false;
+            var bottom = Ui.Image(FullRoot, Art.GradientV, new Color(0, 0, 0, 0.7f), "shade-bottom");
+            var brt = bottom.rectTransform.Strip(false, 0, 640);
+            brt.pivot = new Vector2(0.5f, 0.5f);
+            brt.anchoredPosition = new Vector2(0, 320);
+            brt.localScale = new Vector3(1, -1, 1);
+            bottom.raycastTarget = false;
+
+            _nodeLayer = Ui.Rect(Root, "nodes");
+            _nodeLayer.Fill();
+            DrawPath();
+            for (int b = 0; b < GameData.BreachesPerDistrict; b++) Node(_nodeLayer, b);
+            PlaceNodes();
 
             Chrome.TopBar(Root, Save, "Kaelport", null);
             Tabs();
@@ -36,6 +55,25 @@ namespace Ranksurge.Game
         }
 
         public override void Back() => App.Show(new TitleScreen());
+
+        public override void Tick(float dt)
+        {
+            _t += dt;
+            // A slow drift over the district keeps the scene alive.
+            var pos = CamPos + new Vector3(Mathf.Sin(_t * 0.18f) * 1.1f, Mathf.Sin(_t * 0.11f) * 0.3f, 0);
+            var look = CamLook + new Vector3(Mathf.Sin(_t * 0.18f) * 0.5f, 0, 0);
+            App.SetCameraPose(pos, Quaternion.LookRotation(look - pos, Vector3.up));
+            _arena?.Tick(dt, System.Array.Empty<UnitView>());
+            PlaceNodes();
+        }
+
+        /// <summary>Keeps each breach marker on its spot in the 3D district as the camera drifts.</summary>
+        void PlaceNodes()
+        {
+            if (_nodeLayer == null) return;
+            foreach (var (rt, world) in _placed)
+                if (rt && App.WorldToRect(world, _nodeLayer, out var p)) rt.anchoredPosition = p;
+        }
 
         void Tabs()
         {
@@ -80,19 +118,27 @@ namespace Ranksurge.Game
 
         static string RankHex(string r) => "#" + ColorUtility.ToHtmlStringRGB(Palette.Rank(r));
 
-        void DrawPath(RectTransform nodes)
+        void DrawPath()
         {
             for (int b = 0; b + 1 < Nodes.Length; b++)
             {
                 var a = Nodes[b]; var c = Nodes[b + 1];
                 bool lit = Progression.IsBreachCleared(Save, _district, b);
-                int dots = 9;
+                int dots = 8;
                 for (int i = 1; i < dots; i++)
                 {
-                    var p = Vector2.Lerp(a, c, i / (float)dots);
-                    var dot = Ui.Image(nodes, Art.Circle, lit ? Palette.SurgeGold.WithA(0.9f) : new Color(1, 1, 1, 0.35f), "dot");
-                    dot.rectTransform.At(0, 0, p.x - 7, p.y - 7, 14, 14);
+                    var p = Vector3.Lerp(a, c, i / (float)dots);
+                    _arena.PathDot(p, lit ? Palette.SurgeGold : Palette.Hex("#3A3A40"), lit ? 1.6f : 0f);
                 }
+            }
+            for (int b = 0; b < Nodes.Length; b++)
+            {
+                bool boss = b == Nodes.Length - 1;
+                bool open = Progression.IsBreachOpen(Save, _district, b);
+                bool cleared = Progression.IsBreachCleared(Save, _district, b);
+                var color = !open ? Palette.Hex("#4B4B55") : cleared ? Palette.Heal : boss ? Palette.HpEnemy : Palette.SurgeGold;
+                bool next = open && !cleared;
+                _arena.Beacon(Nodes[b], color, next ? 3f : open ? 1.6f : 0.3f, next, boss ? 4.5f : next ? 3.5f : 1.6f);
             }
         }
 
@@ -103,9 +149,10 @@ namespace Ranksurge.Game
             bool cleared = Progression.IsBreachCleared(Save, _district, b);
             bool next = open && !cleared;
             float size = boss ? 200 : 150;
-            var p = Nodes[b];
             var root = Ui.Rect(nodes, "breach" + b);
-            root.At(0, 0, p.x - size / 2, p.y - size / 2, size, size);
+            root.AtC(0.5f, 0.5f, 0, 0, size, size);
+            // The marker floats just above its beacon's base.
+            _placed.Add((root, Nodes[b] + Vector3.up * (boss ? 1.6f : 1.1f)));
 
             if (next)
             {
