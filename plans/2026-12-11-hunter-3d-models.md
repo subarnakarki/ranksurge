@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.1, 2026-12-11. History: 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.2, 2026-12-11. History: 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -34,11 +34,60 @@ Replace the painted hunter cards with detailed 3D models in Unity, at Raid: Shad
 
 - Kai generated on Premium: multi-view, A-pose, 4K PBR, private, 35 credits. Matches the approved sheet (rust-red scarf, olive-grey open jacket, charcoal shirt, pouches, cargo trousers, strapped boots, dagger/chain). Hair rendered grey-brown, lighter than the dark charcoal spec; fix by retexture or regeneration if it still reads wrong in Unity lighting.
 - Kai remeshed (99,763 faces quad) and auto-rigged (Mixamo skeleton). All animations added after retry: idle, attack, hit reaction, death, running, walking. Downloaded rigged FBX with all animations (116 MB zip) and rigged GLB (46 MB), 2026-12-11 evening. Meshy name: Rustborn Wanderer. Credits: 35 for generation, balance about 4,150 after (Meshy added credits during the session).
-- Nothing imported into Unity yet. Next: import FBX, UnitView card swap, Animator wiring to battle events, weapon socketing, profile in a battle scene.
-- PR #36 (procedural Kai) stays unmerged and superseded by this plan.
+- Imported into Unity in PR #36 (updated in place, procedural model replaced): Resources/Models/Kai assets, Hunter3D loader with bone sockets, UnitView card swap, Attack/Hit/Death triggers, editor setup generating controller/material. Needs visual verification in editor/device (facing, scale, hair color) and a battle-scene profile.
+- PR #36 now carries the Meshy import instead of the procedural model; not merged yet.
 
 ## Open questions
 
 - Final per-hunter poly budget for mobile once Kai is profiled in a battle scene.
 - Whether monsters move to generated models in the same Premium month or stay procedural.
 - Hair color correction route for Kai.
+
+## How Kai was actually made (2026-12-11 record)
+
+### Why not procedural primitives
+
+The first Kai (PR #36, ~122 primitives mirroring Monster3D) was rejected by Subarna on sight: nowhere near Raid: Shadow Legends detail. Primitives cannot reach sculpted/textured/rigged quality. The socket/equipment design from that PR was kept; the meshes were thrown away. PR #36 was then updated in place with the real Meshy import instead of opening a new PR.
+
+### Meshy vs Tripo: the free-tier test
+
+Both were tested the same day with Kai's approved sheet crops (front, three-quarter, back), free tier only, no payment.
+
+- **Tripo:** front very faithful, and the chain was actually present, wrapping the forearm with a gold clasp, which Meshy mostly lost. But the hand did not grip the blade (it read as sheathed at the hip), fingers were stubby and merged, arms hung tight to the torso with no A/T-pose option, multi-view was paid-only so the back was invented wrong (scarf became a hood with no tail), topology was dense irregular triangles, and export was blocked on free (private/commercial use is a paid benefit; the free model is public). 29,066 faces, PBR, 8K texture trial, 0 credits.
+- **Meshy:** faithful hair/scarf/jacket/pouches/boots, plausible back, but chain blade read as a short dagger with barely visible chain, mitten hands, arms close to torso, hair lighter than spec. Multi-view and A/T-pose were paid-only, downloads blocked on free, CC BY 4.0 attribution license on free generations.
+- **Verdict: Meshy.** Both cost about $20/month and both need paying to download anything. Meshy wins on what matters after generation: A/T-pose for clean rigging, auto-rig plus a large animation library, and multi-view so backs match the sheet instead of being invented. Tripo's one edge, the chain, is fixed by generating the chain blade as a separate weapon mesh and socketing it to the hand, which the equipment system wants anyway.
+
+### Why Premium, and credit economics
+
+Subarna subscribed himself to Meshy **Premium** for one month on 2026-12-11, on sale at about the Pro price ($20/month) with more credits than Pro. Pro is $20/month for 1,000 credits; Premium is normally $40/month for 3,000 credits, up to ~300 assets, more concurrent tasks and retries. A textured multi-view character generation cost **35 credits**, so even Pro's 1,000 credits covers roughly 28 characters; Premium's balance at Kai time was about 3,985 credits (about 4,150 after, Meshy added credits during the session). Downloads and animations are unlimited on paid plans and the license becomes private/commercial. Credits reset monthly and do not roll over, so the roster (17 hunters plus weapon/gear pieces, with re-rolls) should be batch-generated inside this month. Meshy Premium includes API access; once the manual settings below are proven, batch generation and downloads should go through the API instead of the UI. API keys stay in gitignored local config, never in code or commits.
+
+### Exact Meshy settings that worked for Kai
+
+- Image to 3D, **Multi-view ON**. Slots are Main/Top/Left/Back/Right/Bottom (no three-quarter slot): kai-front.jpg as Main, kai-back.jpg as Back, kai-threequarter.jpg as Right.
+- **High Detail, Meshy 7.5-Flagship, Ultra 4K resolution, Texture ON at 4K** (Meshy 7 texture model; PBR maps: Base Color, Roughness, Metallic, Normal), **Pose ON: A-Pose**, **Private ON**, Image Enhancement ON.
+- Cost shown: **35 credits**, about 4 minutes. Meshy named it "Rustborn Wanderer".
+- Result matches the approved sheet: rust-red scarf, olive-grey open jacket over charcoal/grey shirt, belt pouches, dark cargo trousers, strapped boots, dagger/chain, A-pose. **Hair rendered grey-brown, lighter than the dark charcoal spec**; fix by retexture or regeneration if it still reads wrong in Unity lighting.
+- Original mesh was over 300K faces, too heavy to rig directly: **remeshed free to 100K quad (99,763 faces, 98,820 vertices)**, then humanoid auto-rig on the **Mixamo skeleton** template (height 1.90). Remesh/rig/animation/download steps showed no credit cost.
+- Animations added from the Meshy library: **Idle, Attack, Hit Reaction, Dead, Running, Walking**. First attempts at Attack/Dead/Running/Walking failed repeatedly with a retarget worker timeout (60s) and the first FBX download hung; retrying later succeeded for all clips. Learning: retarget timeouts are transient, retry before changing settings, and download rigged FBX with idle only first if the all-animations export stalls.
+- Downloads: rigged FBX with all animations, single file, with skin, 60 FPS (116 MB zip: 44 MB animated FBX, 43 MB character FBX, 17 MB base color PNG, 15 MB normal, roughness, metallic, all 4K) and rigged GLB with all animations (46 MB). Only the animated FBX is committed; the character FBX and GLB are duplicates for this pipeline.
+
+### Unity import decisions (PR #36 update)
+
+- Assets live in `unity/Assets/Resources/Models/Kai/` and load with Resources.Load, matching how painted art loads. The repo carries scripts and art, not .meta files or generated assets, so `KaiModelSetup` (editor) configures importers (humanoid avatar from this model, looping Idle/Running/Walking, normal-map and linear metallic texture types, 2K cap) and generates the AnimatorController (Idle default; Attack/Hit/Death/Run/Walk triggers, one-shots return to Idle, Death holds) and a URP Lit material (base, normal, metallic-smoothness) on first editor open and from ProjectSetup.Apply before CI builds.
+- **Texture downscale:** 4K maps are wasted at battle scale on a phone. Base color 2048 JPEG (17 MB to 0.85 MB), normal 1024 PNG (15 MB to 1.4 MB), roughness+metallic combined into one 1024 metallic-smoothness map for URP (R=metallic, A=1-roughness, 0.65 MB). Total committed textures about 2.9 MB. The FBX itself is 44 MB (100K quad mesh plus six 60 FPS clips) and is committed as-is because git LFS is not configured in this repo; that size is flagged in the PR. If more hunters land at this size, set up LFS (with lfs checkout in CI) or decimate before the roster batch.
+- Runtime lighting uses the arena shader with the base texture, like the monsters, so hit flash, rim light, fog and dissolve behave identically; the URP Lit material exists for editor/preview use. Normal/roughness/metallic detail therefore does not show in battle yet; extending the arena shader with a normal map is a later polish step.
+- Scale is normalized at runtime from renderer bounds to the unit height (3.3 world units for hunters), feet on the ground, so Meshy export units do not matter. The model is yawed 180 degrees inside Hunter3D because Mixamo FBX faces +Z in Unity while arena models face local -Z; UnitView turns the root toward the camera side as it does for monsters. Facing and foot placement still need a visual check in the editor/device build.
+- Sockets (weaponR/weaponL, wristR/wristL, head, chest, back, hipR/hipL) are created at runtime as Transforms parented to the Mixamo bones (RightHand, LeftHand, RightForeArm, LeftForeArm, Head, Spine2, RightUpLeg, LeftUpLeg), falling back to the model root if a bone is missing. Equipped weapons/gear will be separate meshes parented to these sockets and swapped in Unity; nothing is fused into the body.
+- Battle wiring: UnitView swaps Kai's card for the model in 3D mode (other hunters keep cards), Tick speeds the Animator while acting, BattleScreen triggers Attack when the unit acts, Hit on damage, Death on death (dissolve still plays over it).
+
+### Checklist for the next 16 hunters
+
+1. Use only Approved sheet assets from Drive; crop front/back/three-quarter the same way.
+2. Meshy multi-view: Main=front, Back=back, Right=three-quarter. High Detail, Meshy 7.5-Flagship, Ultra 4K, Texture 4K PBR, A-Pose, Private, Image Enhancement. Expect ~35 credits and ~4 minutes each.
+3. Inspect front/three-quarter/back against the sheet before rigging; re-roll early if hair color, weapon, or silhouette is wrong (4 free retries per task on paid plans).
+4. Remesh to ~100K quad, auto-rig Mixamo humanoid, add Idle/Attack/Hit Reaction/Dead/Running/Walking; retry retarget timeouts rather than changing settings.
+5. Download rigged FBX, all animations, single file, with skin, 60 FPS. Skip the character-only FBX and GLB unless a tool needs them.
+6. Downscale textures the same way (base 2K JPEG, normal 1K, combined metallic-smoothness 1K) into Resources/Models/<Hunter>/, generalize KaiModelSetup/Hunter3D per hunter id, keep socket names identical.
+7. Generate signature weapons as separate meshes for the hand sockets; do not rely on the weapon baked into the character generation (Kai's chain blade is weak in the mesh and will be replaced by a socketed piece).
+8. Batch inside the Premium month; switch to the Meshy API for generation/download once two or three hunters prove the settings, keys in gitignored config only.
+9. Decide LFS vs decimation before committing 16 more ~44 MB FBX files, and profile one battle scene for the real poly budget (100K faces per hunter may need a lower remesh target for full teams).
