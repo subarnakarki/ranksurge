@@ -33,6 +33,9 @@ namespace Ranksurge.Game
         RectTransform _layer;
         /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
         readonly Monster3D _model;
+        /// <summary>A real 3D hunter in the arena, used in place of the painted body for hunters with a model.</summary>
+        readonly Hunter3D _hunter;
+        bool HasModel => _model != null || _hunter != null;
         float _energy;
 
         // HUD
@@ -123,13 +126,25 @@ namespace Ranksurge.Game
             if (_3d && !IsHunter && Monster3D.Has(DefId))
             {
                 _model = new Monster3D(Root, DefId, view.boss, Glow, height);
-                // Face the camera's side of the field, turned a little toward the middle.
-                var d = feet - Arena.CamPos; d.y = 0;
-                _model.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                FaceCamera(_model.Root, feet);
+                _body.enabled = false;
+                _rim = 0.2f;
+            }
+            else if (_3d && IsHunter && Hunter3D.Has(DefId))
+            {
+                _hunter = new Hunter3D(Root, DefId, Glow, height);
+                FaceCamera(_hunter.Root, feet);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
             Apply();
+        }
+
+        /// <summary>Faces a 3D model toward the camera's side of the field, turned a little toward the middle.</summary>
+        static void FaceCamera(Transform model, Vector3 feet)
+        {
+            var d = feet - Arena.CamPos; d.y = 0;
+            model.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
         }
 
         // ---------- HUD ----------
@@ -236,10 +251,11 @@ namespace Ranksurge.Game
             float breathe = 1 + Mathf.Sin(t * 2.1f) * (Boss ? 0.018f : 0.012f);
             // In the 3D arena the painted body always faces the camera, standing on its feet.
             if (_3d) _bodyTr.rotation = App.I.Cam.transform.rotation;
-            if (_model != null)
+            if (HasModel)
             {
                 _energy = Mathf.MoveTowards(_energy, active ? 1 : 0, dt * 3f);
-                _model.Tick(t, _energy);
+                _model?.Tick(t, _energy);
+                _hunter?.Tick(t, _energy);
             }
             PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
@@ -248,7 +264,7 @@ namespace Ranksurge.Game
             var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
-            float rimTarget = active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f;
+            float rimTarget = active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f;
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
         }
@@ -256,11 +272,12 @@ namespace Ranksurge.Game
         void Apply()
         {
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
-            if (_model != null)
+            if (HasModel)
             {
                 _mpb.Clear();
                 SetFx(_mpb);
-                foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                var renderers = _model != null ? _model.Renderers : _hunter.Renderers;
+                foreach (var r in renderers) if (r) r.SetPropertyBlock(_mpb);
                 return;
             }
             _body.GetPropertyBlock(_mpb);
@@ -311,6 +328,7 @@ namespace Ranksurge.Game
             if (_hitArea) _hitArea.gameObject.SetActive(false);
             _body.enabled = false;
             _model?.SetActive(false);
+            _hunter?.SetActive(false);
             _vis = 0;
         }
 
@@ -320,7 +338,7 @@ namespace Ranksurge.Game
         public void SetVisible(float alpha)
         {
             var c = _body.color; c.a = alpha; _body.color = c;
-            if (_model != null)
+            if (HasModel)
             {
                 // Solid models can't fade, so they form out of glowing blocks instead.
                 _dissolve = 1 - Mathf.Clamp01(alpha);
