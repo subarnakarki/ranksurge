@@ -15,11 +15,21 @@ namespace Ranksurge.Game
     /// layer, cargo trousers with knee guards, strapped boots, fingerless gloves and
     /// bandaged forearms, his hunter license at his hip, and the chain blade in his right
     /// hand with the Surge Gold chain wrapped to his left wrist.
+    ///
+    /// Equipment plan: every hunter exposes named attachment sockets (see <see cref="Sockets"/>)
+    /// - weaponR/weaponL at the hands, head, chest, back, wristL/wristR, hipL/hipR - as plain
+    /// Transforms the rig animates. Weapons are built as separate attachable pieces parented to
+    /// a socket, never fused into the body, so an equipped weapon can later be swapped in
+    /// battles by clearing the socket and attaching the new piece. Gear-ish pieces (scarf,
+    /// jacket, gloves, boots, license) are grouped under named nodes the same way, so equipped
+    /// gear can later replace or tint them by rarity without touching the rig or animations.
     /// </summary>
     public sealed class Hunter3D
     {
         public readonly Transform Root;
         public readonly List<Renderer> Renderers = new List<Renderer>();
+        /// <summary>Named attachment sockets for weapons and gear, animated by the rig.</summary>
+        public readonly Dictionary<string, Transform> Sockets = new Dictionary<string, Transform>();
         readonly List<System.Action<float, float>> _anims = new List<System.Action<float, float>>();
         readonly Color _glow;
 
@@ -64,6 +74,10 @@ namespace Ranksurge.Game
             var tag = Arena.Emissive(Palette.Hex("#E8D9A8"), _glow, 0.7f);
 
             var body = Node(Root, "body", Vector3.zero);
+            Sockets["chest"] = Node(body, "socket-chest", new Vector3(0, 0.72f, -0.1f));
+            Sockets["back"] = Node(body, "socket-back", new Vector3(0, 0.72f, 0.12f));
+            Sockets["hipL"] = Node(body, "socket-hipL", new Vector3(-0.16f, 0.52f, 0));
+            Sockets["hipR"] = Node(body, "socket-hipR", new Vector3(0.16f, 0.52f, 0));
 
             // Legs: cargo trousers, knee guards, straps, strapped combat boots.
             for (int s = -1; s <= 1; s += 2)
@@ -79,6 +93,7 @@ namespace Ranksurge.Game
                 Shape(PrimitiveType.Cube, body, new Vector3(s * 0.09f, 0.045f, -0.015f), new Vector3(0.095f, 0.09f, 0.13f), Vector3.zero, boot);
                 Shape(PrimitiveType.Cube, body, new Vector3(s * 0.09f, 0.025f, -0.095f), new Vector3(0.09f, 0.05f, 0.07f), Vector3.zero, boot); // toe
                 Shape(PrimitiveType.Cube, body, new Vector3(s * 0.09f, 0.085f, -0.01f), new Vector3(0.105f, 0.022f, 0.14f), Vector3.zero, leather); // boot strap
+                Shape(PrimitiveType.Cube, body, new Vector3(s * 0.145f, 0.085f, -0.01f), new Vector3(0.015f, 0.03f, 0.05f), Vector3.zero, steelDark); // boot buckle
             }
 
             // Hips, belts and pouches, license tag at the left hip.
@@ -100,6 +115,7 @@ namespace Ranksurge.Game
                 Shape(PrimitiveType.Cube, chest, new Vector3(s * 0.105f, 0.13f, -0.055f), new Vector3(0.11f, 0.3f, 0.035f), new Vector3(0, s * -22, s * 4), jacket);
                 Shape(PrimitiveType.Cube, chest, new Vector3(s * 0.13f, 0.02f, -0.04f), new Vector3(0.09f, 0.07f, 0.03f), new Vector3(0, s * -18, 0), jacketDark); // worn hem
                 Shape(PrimitiveType.Sphere, chest, new Vector3(s * 0.155f, 0.255f, 0), new Vector3(0.13f, 0.09f, 0.14f), Vector3.zero, jacket); // shoulder padding
+                Shape(PrimitiveType.Cube, chest, new Vector3(s * 0.12f, 0.19f, -0.078f), new Vector3(0.055f, 0.07f, 0.012f), new Vector3(0, s * -22, s * 6), jacketDark); // worn patch
             }
 
             // Arms: jacket sleeves rolled to the elbow, bandaged forearms, fingerless gloves.
@@ -117,11 +133,14 @@ namespace Ranksurge.Game
                 Shape(PrimitiveType.Cube, arm, wrist + new Vector3(0, -0.045f, -0.01f), new Vector3(0.065f, 0.1f, 0.075f), new Vector3(12, 0, s * 6), baseLayer); // glove
                 Shape(PrimitiveType.Cube, arm, wrist + new Vector3(s * -0.035f, -0.055f, -0.045f), new Vector3(0.03f, 0.07f, 0.035f), new Vector3(20, 0, s * -18), skin); // thumb
                 wrists[i] = new Vector3(s * 0.24f, 0.47f, -0.07f);
+                Sockets[i == 0 ? "wristL" : "wristR"] = Node(arm, i == 0 ? "socket-wristL" : "socket-wristR", wrist);
+                Sockets[i == 0 ? "weaponL" : "weaponR"] = Node(arm, i == 0 ? "socket-weaponL" : "socket-weaponR", wrist + new Vector3(0, -0.05f, -0.01f));
                 arms.Add(arm);
             }
 
             // Head: tousled dark hair with amber fringe, glowing amber-gold eyes.
             var head = Node(chest, "head", new Vector3(0, 0.34f, 0));
+            Sockets["head"] = Node(head, "socket-head", new Vector3(0, 0.16f, 0));
             Shape(PrimitiveType.Capsule, head, new Vector3(0, -0.015f, 0), new Vector3(0.07f, 0.045f, 0.07f), Vector3.zero, skin); // neck
             Shape(PrimitiveType.Sphere, head, new Vector3(0, 0.065f, -0.005f), new Vector3(0.145f, 0.165f, 0.15f), Vector3.zero, skin);
             Shape(PrimitiveType.Sphere, head, new Vector3(0, 0.105f, 0.018f), new Vector3(0.165f, 0.15f, 0.165f), Vector3.zero, hair); // hair mass
@@ -150,14 +169,21 @@ namespace Ranksurge.Game
             var scarfTail = Node(scarfRing, "scarf-tail", new Vector3(0.055f, -0.02f, -0.075f));
             Shape(PrimitiveType.Cube, scarfTail, new Vector3(0, -0.09f, 0), new Vector3(0.075f, 0.19f, 0.025f), new Vector3(6, 0, -5), scarf);
             Shape(PrimitiveType.Cube, scarfTail, new Vector3(0.012f, -0.2f, 0.008f), new Vector3(0.065f, 0.07f, 0.022f), new Vector3(12, 0, -9), scarf);
+            for (int k = -1; k <= 1; k++)
+                Shape(PrimitiveType.Cube, scarfTail, new Vector3(0.012f + k * 0.022f, -0.255f, 0.012f), new Vector3(0.012f, 0.045f, 0.012f), new Vector3(16, 0, -9 + k * 7), scarf); // fringe
 
             // Chain blade in the right hand: a heavy single-edged cleaver, swivel ring at the pommel.
-            var weapon = Node(arms[1], "chain-blade", new Vector3(0.07f, -0.38f, -0.08f));
+            // Separate attachable piece on the weapon socket: clear Sockets["weaponR"] and
+            // attach another piece to swap the equipped weapon without touching the rig.
+            var weapon = Node(Sockets["weaponR"], "chain-blade", new Vector3(0, 0.01f, -0.01f));
             Shape(PrimitiveType.Capsule, weapon, new Vector3(0, 0.01f, 0), new Vector3(0.038f, 0.07f, 0.038f), new Vector3(18, 0, -8), leather); // grip
             Shape(PrimitiveType.Cube, weapon, new Vector3(0.012f, -0.055f, -0.012f), new Vector3(0.085f, 0.02f, 0.045f), new Vector3(18, 0, -8), steelDark); // guard
             Shape(PrimitiveType.Cube, weapon, new Vector3(0.035f, -0.2f, -0.045f), new Vector3(0.085f, 0.27f, 0.018f), new Vector3(18, 0, -10), steel); // blade
             Shape(PrimitiveType.Cube, weapon, new Vector3(0.055f, -0.335f, -0.085f), new Vector3(0.07f, 0.07f, 0.016f), new Vector3(18, 0, -38), steel); // clipped tip
             Shape(PrimitiveType.Cube, weapon, new Vector3(-0.028f, -0.2f, -0.055f), new Vector3(0.014f, 0.26f, 0.02f), new Vector3(18, 0, -10), chainGlow); // surge edge
+            Shape(PrimitiveType.Cube, weapon, new Vector3(0.035f, -0.2f, -0.056f), new Vector3(0.018f, 0.24f, 0.006f), new Vector3(18, 0, -10), steelDark); // fuller
+            for (int k = 0; k < 3; k++)
+                Shape(PrimitiveType.Cube, weapon, new Vector3(0.068f - k * 0.008f, -0.13f - k * 0.07f, -0.045f), new Vector3(0.02f, 0.012f, 0.02f), new Vector3(18, 0, -10), steelDark); // edge notches
             for (int k = 0; k < 6; k++)
             {
                 float a = k * Mathf.PI * 2 / 6;
