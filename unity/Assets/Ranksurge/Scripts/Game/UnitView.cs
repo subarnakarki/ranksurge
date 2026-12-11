@@ -34,6 +34,9 @@ namespace Ranksurge.Game
         /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
         readonly Monster3D _model;
         float _energy;
+        /// <summary>The hunter's star layers (aura, rune, sparks, halo, wings); null below 2 stars.</summary>
+        readonly RankLook _rank;
+        readonly float _rimBoost = 1;
 
         // HUD
         public RectTransform Hud;
@@ -122,6 +125,12 @@ namespace Ranksurge.Game
             _height = height;
             _rimColor = Glow;
             _rim = IsEnemy ? 0.35f : 0.55f;
+            if (IsHunter && u.stars >= 2)
+            {
+                _rank = RankLook.Attach(Root, u.stars, Glow, height, order, _3d);
+                _rimBoost = RankLook.RimBoost(u.stars);
+                if (u.stars >= 6) _rimColor = Color.Lerp(Glow, Palette.SurgeCore, 0.5f);
+            }
             if (_3d && !IsHunter && Monster3D.Has(DefId))
             {
                 _model = new Monster3D(Root, DefId, view.boss, Glow, height);
@@ -267,7 +276,8 @@ namespace Ranksurge.Game
             var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
-            float rimTarget = active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f;
+            float rimTarget = (active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
+            _rank?.Tick(t, _vis, _3d ? App.I.Cam.transform.rotation : (Quaternion?)null);
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
         }
@@ -324,6 +334,7 @@ namespace Ranksurge.Game
             {
                 _dissolve = k; _flash = 0.3f * (1 - k); _vis = 1 - k;
                 if (_shadow) _shadow.color = new Color(0, 0, 0, _shadowA * (1 - k));
+                _rank?.Tick(Time.time + _phase, _vis);
                 Apply();
             }, Ease.InQuad);
             if (Hud) Hud.gameObject.SetActive(false);
@@ -331,6 +342,7 @@ namespace Ranksurge.Game
             _body.enabled = false;
             _model?.SetActive(false);
             _vis = 0;
+            _rank?.Tick(Time.time + _phase, 0);
         }
 
         /// <summary>Tints the painted body to sit in the arena's light.</summary>

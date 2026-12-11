@@ -167,6 +167,8 @@ namespace Ranksurge.Core
         public UnitKind kind;
         public bool boss;
         public int level;
+        /// <summary>Hunter stars (1 to 6); 0 for monsters and Echoes.</summary>
+        public int stars;
         public double hp, shield;
         public int maxHp, atk, def;
         public double spd, crit;

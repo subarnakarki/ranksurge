@@ -487,6 +487,20 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void BattleUnitsCarryHunterStarsForTheirRankLook()
+        {
+            var s = Progression.NewSave();
+            var h = s.hunters.First(x => x.id != "kai");
+            h.stars = 4;
+            var setup = new BattleSetup { seed = 3 };
+            setup.allies.Add(Progression.UnitDefOf(s, h.id));
+            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            var units = new Battle(setup).Units;
+            Assert.AreEqual(4, units.First(u => u.side == Side.Ally).stars);
+            Assert.AreEqual(0, units.First(u => u.side == Side.Enemy).stars);
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

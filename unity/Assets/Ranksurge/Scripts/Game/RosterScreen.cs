@@ -265,9 +265,13 @@ namespace Ranksurge.Game
             var glow = Ui.Image(Root, Art.Glow, color.WithA(0.55f), "glow");
             glow.rectTransform.AtC(0.5f, 1, 0, -560, 1300, 900);
             glow.gameObject.AddComponent<Pulse>();
+            // Stars show on the portrait: aura, rune and wings behind it, sparks and a halo in front.
+            int stars = Progression.StarsOf(Save, _key);
+            UiRankLook.Add(Root, new Vector2(120, -560), new Vector2(560, 820), stars, color, false);
             var body = Ui.Image(Root, Chrome.KeyBody(_key), Color.white, "art");
             body.preserveAspect = true;
             body.rectTransform.AtC(0.5f, 1, 120, -560, 900, 820);
+            UiRankLook.Add(Root, new Vector2(120, -560), new Vector2(560, 820), stars, color, true);
             var shade = Ui.Image(Root, Art.GradientV, new Color(0, 0, 0, 0.9f), "shade");
             shade.rectTransform.Strip(false, 0, 1180);
 
