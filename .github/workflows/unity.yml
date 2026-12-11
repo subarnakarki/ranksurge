@@ -25,9 +25,16 @@ jobs:
         id: secrets
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         run: |
-          if [ -n "$UNITY_LICENSE" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"
-          else echo "::notice::Unity secrets are not set yet, so the Unity build is skipped."; echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+          # A real license is the .ulf file's XML. Anything else (unset or a placeholder) skips the build.
+          if printf '%s' "$UNITY_LICENSE" | grep -q '<License' && [ -n "$UNITY_EMAIL" ] && [ -n "$UNITY_PASSWORD" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Unity secrets are missing or still placeholders, so the Unity build is skipped."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - uses: actions/checkout@v4
         if: steps.secrets.outputs.ok == 'true'
