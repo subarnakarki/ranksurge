@@ -18,6 +18,8 @@ namespace Ranksurge.Game
     {
         readonly int _district, _breach;
         readonly List<OathId> _oaths;
+        /// <summary>Set for an arena fight against a rival guild instead of a breach.</summary>
+        readonly Rival _rival;
         Battle _battle;
         readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
 
@@ -48,10 +50,21 @@ namespace Ranksurge.Game
             _oaths = (oaths ?? Enumerable.Empty<OathId>()).ToList();
         }
 
+        /// <summary>An arena fight, staged in the furthest district the player has opened.</summary>
+        public BattleScreen(Rival rival)
+        {
+            _rival = rival;
+            _district = Mathf.Clamp((App.I.Save?.cleared ?? 0) / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
+            _breach = 0;
+            _oaths = new List<OathId>();
+        }
+
         protected override void Build()
         {
             long seed = DateTime.Now.Ticks & 0x7fffffff;
-            _battle = new Battle(Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
+            _battle = new Battle(_rival != null
+                ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
+                : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
             App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
             _arena = new Arena(World, _district);
@@ -75,7 +88,10 @@ namespace Ranksurge.Game
         public override void Back()
         {
             if (_over) return;
-            Chrome.Dialog("Retreat?", "You will leave this breach. Nothing is lost, but nothing is won.", "Retreat", () => App.Show(new MapScreen(_district)));
+            if (_rival != null)
+                Chrome.Dialog("Leave the arena?", "You will leave this fight. Your ticket is kept.", "Leave", () => App.Show(new ArenaScreen()));
+            else
+                Chrome.Dialog("Retreat?", "You will leave this breach. Nothing is lost, but nothing is won.", "Retreat", () => App.Show(new MapScreen(_district)));
         }
 
         // ---------- layout ----------
@@ -134,7 +150,7 @@ namespace Ranksurge.Game
             _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
 
             var d = GameData.Districts[_district];
-            var label = Ui.Text(top, $"{d.name}  {_district + 1}-{_breach + 1}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
+            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
             label.rectTransform.At(0, 1, 28, -160, 520, 60);
             if (_oaths.Count > 0)
             {
@@ -250,7 +266,8 @@ namespace Ranksurge.Game
             foreach (var h in _views.Values) if (h.Hud) h.Hud.gameObject.SetActive(false);
 
             var boss = enemyViews.FirstOrDefault(v => v.Boss);
-            yield return Banner($"BREACH {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
+            if (_rival != null) yield return Banner("ARENA", _rival.name, Palette.SurgeGold, 0.9f);
+            else yield return Banner($"BREACH {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
 
             foreach (var v in allyViews)
             {
@@ -754,7 +771,8 @@ namespace Ranksurge.Game
             HideSkills();
             var winner = _battle.Outcome ?? Side.Enemy;
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
-            var outcome = Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
+            var arena = _rival != null ? Ladder.Finish(Save, _rival, winner, LoginCalendar.Today) : null;
+            var outcome = _rival != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
             App.Persist();
             App.TimeScale = 1f;
             yield return new WaitForSeconds(0.4f);
@@ -771,7 +789,8 @@ namespace Ranksurge.Game
                 }
             }
             else Sfx.Play(Sfx.Defeat, 0.9f);
-            new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
+            if (_rival != null) ArenaResult.Open(Root, _rival, arena);
+            else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
         }
     }
 

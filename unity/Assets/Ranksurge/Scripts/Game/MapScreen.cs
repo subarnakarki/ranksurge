@@ -80,6 +80,12 @@ namespace Ranksurge.Game
             b.GetComponent<RectTransform>().At(1, 0, -24, 420, 200, 84);
             var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new MapScreen())), Ui.Style.Ghost, 28);
             set.GetComponent<RectTransform>().At(1, 0, -24, 516, 200, 76);
+            if (Ladder.Unlocked(Save))
+            {
+                int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
+                var arena = Ui.Button(Root, tickets > 0 ? $"Arena {tickets}" : "Arena", () => App.Show(new ArenaScreen()), tickets > 0 ? Ui.Style.Primary : Ui.Style.Secondary, 30);
+                arena.GetComponent<RectTransform>().At(1, 0, -24, 612, 200, 84);
+            }
         }
 
         public override void Tick(float dt)

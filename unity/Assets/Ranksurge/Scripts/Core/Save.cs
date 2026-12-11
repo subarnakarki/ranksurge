@@ -36,6 +36,7 @@ namespace Ranksurge.Core
         /// <summary>First-play guide steps already shown (bit flags, see Guide).</summary>
         public int guideSeen;
         public LoginState login = new LoginState();
+        public LadderState ladder = new LadderState();
         public int gearCounter;
         /// <summary>Hunters recruited since the player last opened the Hunters screen (shown with a NEW badge).</summary>
         public List<string> unseen = new List<string>();
@@ -388,6 +389,7 @@ namespace Ranksurge.Core
 
             s.kai = s.kai ?? new KaiProgress();
             s.login = s.login ?? new LoginState();
+            s.ladder = s.ladder ?? new LadderState();
             if (s.login.lastDay == null) s.login.lastDay = "";
             if (s.login.claimed < 0) s.login.claimed = 0;
             if (s.kai.level < 1) s.kai.level = 1;
