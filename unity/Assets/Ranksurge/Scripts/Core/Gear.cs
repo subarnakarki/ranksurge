@@ -25,6 +25,8 @@ namespace Ranksurge.Core
         public string name;
         /// <summary>The gear set it belongs to (see GearSets), or empty.</summary>
         public string set;
+        /// <summary>For an Echo-forged piece: the boss it was forged from (see EchoForge).</summary>
+        public string forged;
         /// <summary>For a Relic: which Relic skill it carries (see Relics).</summary>
         public string relic;
         /// <summary>Unit key wearing it, or empty.</summary>

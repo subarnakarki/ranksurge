@@ -702,6 +702,47 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void BossesDropTheirEchoForgedPieceOnTheFirstWin()
+        {
+            var s = Progression.NewSave();
+            s.cleared = 3;
+            var o = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(1));
+            Assert.IsNotNull(o.forged);
+            Assert.AreEqual("goblin", o.forged.forged);
+            Assert.AreEqual(3, o.forged.rarity);
+            Assert.AreEqual(EchoForge.Of("goblin").slot, o.forged.slot);
+            Assert.Contains(o.forged, s.inventory);
+            int again = 0;
+            for (int i = 0; i < 60; i++) if (Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(100 + i)).forged != null) again++;
+            Assert.Greater(again, 2); Assert.Less(again, 25);
+        }
+
+        [Test]
+        public void EchoForgedPerksWakeOnlyWhileTheirEchoIsBound()
+        {
+            var s = Progression.NewSave();
+            var plate = EchoForge.Roll(new Rng(2), "golem", 20, 3);
+            s.inventory.Add(plate);
+            Progression.Equip(s, plate.id, "kai");
+            Assert.IsEmpty(Progression.UnitDefOf(s, "kai").perks);
+            s.echoes.Add(new EchoProgress { id = "golem", level = 20, rank = "B" });
+            var def = Progression.UnitDefOf(s, "kai");
+            CollectionAssert.AreEqual(new[] { ForgePerk.Taunt }, def.perks);
+            var setup = new BattleSetup { seed = 1 };
+            setup.allies.Add(def);
+            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            Assert.IsTrue(new Battle(setup).Units.First(u => u.side == Side.Ally).guard, "Taunt makes the wearer a guard");
+
+            var cleave = new UnitDef { kind = UnitKind.Hunter, id = "kai", level = 10, perks = new List<ForgePerk> { ForgePerk.Cleave } };
+            var setup2 = new BattleSetup { seed = 1 };
+            setup2.allies.Add(cleave);
+            setup2.enemies.Add(UnitDef.Monster("golem", 10));
+            var b = new Battle(setup2);
+            Assert.IsNotNull(b);
+            Assert.IsTrue(Battle.SkillsFor(cleave).Count > 0);
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

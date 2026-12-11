@@ -68,6 +68,9 @@ namespace Ranksurge.Core
             public bool Has(SetEffect e) => effects.Contains(e);
             /// <summary>Share of absorbed damage this unit's shield sends back (a Reflect set's shield).</summary>
             public double reflect;
+            /// <summary>Echo-forged perks this unit's gear unlocks.</summary>
+            public List<ForgePerk> perks = new List<ForgePerk>();
+            public bool Has(ForgePerk p) => perks.Contains(p);
         }
 
         public readonly long Seed;
@@ -138,6 +141,16 @@ namespace Ranksurge.Core
             var levels = def.kind != UnitKind.Monster ? def.skillLevels : null;
             var skills = SkillsFor(def);
             if (def.relic != null) { var rs = def.relic.Clone(); rs.slot = SkillSlot.Relic; skills.Add(rs); }
+            var perks = def.perks ?? new List<ForgePerk>();
+            foreach (var sk in skills)
+            {
+                if (perks.Contains(ForgePerk.Cleave) && sk.slot == SkillSlot.Basic)
+                    sk.statuses = sk.statuses.Append(new StatusApply { id = StatusId.Burn, turns = EchoForge.BurnTurns, chance = EchoForge.BurnChance }).ToArray();
+                if (perks.Contains(ForgePerk.Howl) && sk.slot == SkillSlot.Skill && sk.kind != SkillKind.Heal && (sk.kind != SkillKind.Shield || sk.mult != 0))
+                    sk.push += EchoForge.HowlPush;
+                if (perks.Contains(ForgePerk.Rally) && sk.slot == SkillSlot.Ultimate)
+                    sk.statuses = sk.statuses.Append(new StatusApply { id = StatusId.AtkUp, turns = EchoForge.RallyTurns, chance = 1, onAllies = true }).ToArray();
+            }
             var lvls = new int[skills.Count];
             for (int i = 0; i < skills.Count; i++)
             {
@@ -172,14 +185,15 @@ namespace Ranksurge.Core
                 def = JsMath.Round(dfn),
                 spd = spd,
                 crit = crit,
-                tm = _rng.Next() * Rules.StartMeterMax,
+                tm = _rng.Next() * Rules.StartMeterMax + (perks.Contains(ForgePerk.RiftStep) ? EchoForge.RiftStepMeter : 0),
                 ug = usesCharge ? Rules.UltStart + (def.stars >= Ascension.AwakenAt ? Ascension.AwakenedUltStart : 0) : 0,
                 usesCharge = usesCharge,
                 skills = skills,
                 skillLevels = lvls,
                 cd = cd,
                 affinity = GameData.TypeOf(def.id),
-                guard = def.kind == UnitKind.Hunter && GameData.IsGuard(def.id),
+                guard = (def.kind == UnitKind.Hunter && GameData.IsGuard(def.id)) || perks.Contains(ForgePerk.Taunt),
+                perks = new List<ForgePerk>(perks),
                 effects = def.setEffects != null ? new List<SetEffect>(def.setEffects) : new List<SetEffect>(),
             };
         }
@@ -323,7 +337,7 @@ namespace Ranksurge.Core
                 int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
                 double exec = a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1;
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (100 / (100 + tdef * Rules.DefFactor)));
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(0, t.hp - (d - absorbed));
@@ -336,6 +350,12 @@ namespace Ranksurge.Core
                     double back = JsMath.Round(absorbed * t.reflect);
                     a.hp = Math.Max(0, a.hp - back);
                     ev.Add(new BattleEvent { type = EventType.Damage, sourceId = t.id, targetId = a.id, amount = (int)back, hp = a.hp, shield = a.shield, fx = "shield" });
+                }
+                if (t.hp <= 0 && a.Has(ForgePerk.Hunger) && a.hp > 0)
+                {
+                    double h = JsMath.Round(a.maxHp * EchoForge.HungerHeal);
+                    a.hp = Math.Min(a.maxHp, a.hp + h);
+                    ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = a.id, amount = (int)h, hp = a.hp });
                 }
                 if (a.Has(SetEffect.Leech) && a.hp > 0 && d > absorbed)
                 {

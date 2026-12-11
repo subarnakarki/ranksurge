@@ -69,6 +69,8 @@ namespace Ranksurge.Core
         public string echoOffer;
         /// <summary>Echo shards this win gave a bound Echo, and which one.</summary>
         public int echoShards;
+        /// <summary>The boss's Echo-forged piece, if it dropped.</summary>
+        public GearItem forged;
         public string echoShardsFor;
     }
 
@@ -131,6 +133,7 @@ namespace Ranksurge.Core
             var worn = GearOf(s, key).ToList();
             def.relic = Relics.SkillFor(worn.FirstOrDefault(g => g.slot == GearSlot.Relic));
             def.setEffects = GearSets.Effects(worn);
+            def.perks = worn.Select(g => EchoForge.ActivePerk(s, g)).Where(p => p != ForgePerk.None).Distinct().ToList();
             return def;
         }
 
@@ -215,10 +218,17 @@ namespace Ranksurge.Core
             var d = GameData.Districts[district];
             var enemies = Breach.Enemies(district, breach).Select(e => e.kind == UnitKind.Monster && e.boss);
             var loot = Gear.RollLoot(rng, L, enemies, d.bossName, district);
+            bool isBoss = breach == GameData.BreachesPerDistrict - 1;
+            // The boss's Echo-forged piece: always on the first win, sometimes after.
+            if (isBoss && EchoForge.Of(d.bossMonsterId) != null && (firstClear || rng.Next() < EchoForge.ReplayChance))
+            {
+                var forged = EchoForge.Roll(rng, d.bossMonsterId, L, district);
+                loot.Insert(0, forged);
+                o.forged = forged;
+            }
             s.inventory.AddRange(loot);
 
             if (firstClear) s.cleared++;
-            bool isBoss = breach == GameData.BreachesPerDistrict - 1;
 
             if (today != null)
             {
