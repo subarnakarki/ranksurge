@@ -67,7 +67,7 @@ namespace Ranksurge.Game
                 : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
             App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
-            _arena = new Arena(World, _district);
+            _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, new Color(0, 0, 0, 0.8f), "bottom-shade");
@@ -152,7 +152,7 @@ namespace Ranksurge.Game
             _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
 
             var d = GameData.Districts[_district];
-            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
+            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1} · {Arena.StageName(_district, _breach)}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
             label.rectTransform.At(0, 1, 28, -160, 520, 60);
             if (_oaths.Count > 0)
             {

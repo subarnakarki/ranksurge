@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Ranksurge.Core;
 using UnityEngine;
 
 namespace Ranksurge.Game
@@ -44,11 +45,16 @@ namespace Ranksurge.Game
         public Color UnitTint => _theme.unitTint;
         public Color FogColor => _theme.fog;
 
-        public Arena(Transform parent, int district, bool map = false)
+        /// <summary>Which breach of the district this arena stages (0 to 3), or -1 for the plain district (map, scenes).</summary>
+        public readonly int Stage;
+
+        public Arena(Transform parent, int district, bool map = false, int stage = -1)
         {
             _map = map;
-            _rnd = new System.Random(1000 + district * 77);
-            _theme = Theme.For(district);
+            Stage = map ? -1 : Mathf.Clamp(stage, -1, GameData.BreachesPerDistrict - 1);
+            // Stage 0 keeps the district's own layout; later stages reshuffle it and add their own dressing.
+            _rnd = new System.Random(1000 + district * 77 + Mathf.Max(0, Stage) * 7919);
+            _theme = Theme.ForStage(district, Stage);
             _root = new GameObject("arena").transform;
             _root.SetParent(parent, false);
 
@@ -64,6 +70,7 @@ namespace Ranksurge.Game
                 case 5: RiftCore(); break;
                 default: HollowSun(); break;
             }
+            if (Stage > 0) DressStage(district, Stage);
             ApplyGlobals(0);
         }
 
@@ -439,6 +446,266 @@ namespace Ranksurge.Game
             }
             Skyline(48, 80, 14, 8, 26, Palette.Hex("#141826"), Palette.Hex("#93C5FD"), 90);
             Debris(14, marbleDark);
+        }
+
+        // ---------- stages ----------
+
+        static readonly string[][] StageNames =
+        {
+            new[] { "Lantern Row", "Canal Steps", "Night Bazaar", "Warlord's Den" },
+            new[] { "Pier 3", "Container Maze", "Crane Yard", "Moonfang's Hollow" },
+            new[] { "Platform 9", "Flooded Tunnel", "Maintenance Bay", "The Hive Throne" },
+            new[] { "Rooftop Garden", "Sky Bridge", "Antenna Deck", "Colossus Forge" },
+            new[] { "Ash Gate", "Lava Steps", "Spire Bridge", "Warlord's Pit" },
+            new[] { "Crystal Field", "Fractured Hall", "Void Bridge", "Sovereign's Throne" },
+            new[] { "Moon Plaza", "Star Gallery", "Eclipse Stair", "Wyrm's Nest" },
+        };
+
+        /// <summary>The name of a breach's arena, shown on the map and in battle.</summary>
+        public static string StageName(int district, int stage)
+        {
+            var names = StageNames[Mathf.Clamp(district, 0, StageNames.Length - 1)];
+            return names[Mathf.Clamp(stage, 0, names.Length - 1)];
+        }
+
+        void DressStage(int district, int stage)
+        {
+            switch (stage)
+            {
+                case 1: Barricades(); break;
+                case 2: Corruption(); break;
+                default: Lair(GameData.Districts[Mathf.Clamp(district, 0, GameData.Districts.Length - 1)].bossMonsterId); break;
+            }
+        }
+
+        /// <summary>Stage 2: the hunters' guild held the line here. Striped barricades and sandbags on both flanks, warning lamps.</summary>
+        void Barricades()
+        {
+            var amber = Palette.Hex("#F59E0B");
+            var sand = Palette.Hex("#8A7A5C");
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int i = 0; i < 2; i++)
+                {
+                    var at = new Vector3(side * R(5.4f, 6.4f), 0, 2 + i * 7 + R(-1, 1));
+                    float yaw = side * R(10, 25);
+                    var board = Box("barricade", at + Vector3.up * 0.75f, new Vector3(0.15f, 0.45f, 2.6f), new Vector3(0, yaw, 0), Color.white);
+                    board.GetComponent<Renderer>().sharedMaterial = Mat("barricade", StripeTex(), amber);
+                    for (int k = -1; k <= 1; k += 2)
+                        Box("trestle", at + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0.38f, k * 1.1f), new Vector3(0.12f, 0.76f, 0.12f), new Vector3(0, yaw, side * 12), Palette.Hex("#3A3530"));
+                    var light = Sphere("warning", at + Vector3.up * 1.15f + Quaternion.Euler(0, yaw, 0) * new Vector3(0, 0, 1.2f), 0.16f);
+                    Glow(light, amber, 3.5f);
+                    if (i == 0) AddLamp(light.transform.position, 6, amber * 1.1f, 0.6f, light.GetComponent<Renderer>(), amber.WithA(3.5f), 0, true);
+                }
+                // Sandbag wall: two staggered rows.
+                float z0 = R(12, 15);
+                for (int row = 0; row < 2; row++)
+                    for (int k = 0; k < 5 - row; k++)
+                        Box("sandbag", new Vector3(side * (7.2f + R(-0.1f, 0.1f)), 0.22f + row * 0.4f, z0 + k * 0.9f + row * 0.45f), new Vector3(1.1f, 0.42f, 0.85f), new Vector3(R(-4, 4), R(-8, 8), R(-4, 4)), sand);
+            }
+            // Spent flares on the ground.
+            for (int i = 0; i < 3; i++)
+            {
+                var f = Cylinder("flare", new Vector3(R(-4, 4), 0.06f, R(4, 15)), new Vector3(0.1f, 0.18f, 0.1f), Palette.HpEnemy);
+                f.transform.rotation = Quaternion.Euler(90, R(0, 360), 0);
+                Glow(f, Palette.HpEnemy, 2.5f);
+            }
+        }
+
+        /// <summary>Stage 3: deeper in, the breach grows into the street. Crystals in its colour, torn ground, stones drifting up.</summary>
+        void Corruption()
+        {
+            var c = _theme.rift;
+            var dark = Color.Lerp(Palette.Hex("#141018"), c, 0.15f);
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 3; i++)
+                    RiftCrystals(new Vector3(side * R(5.5f, 8.5f), 0, R(-1, 18)), R(1.2f, 2.4f), c, dark);
+            // Cracks across the ground, glowing.
+            for (int i = 0; i < 6; i++)
+            {
+                var crack = Box("crack", new Vector3(R(-6, 6), 0.02f, R(1, 16)), new Vector3(R(1.5f, 4), 0.02f, 0.12f), new Vector3(0, R(0, 180), 0), dark);
+                Glow(crack, c, R(1.5f, 2.6f));
+            }
+            for (int i = 0; i < 8; i++)
+            {
+                var rock = Box("drift-stone", new Vector3(Flip(i) * R(4, 12), R(2, 7), R(4, 24)), Vector3.one * R(0.3f, 0.9f), new Vector3(R(0, 90), R(0, 90), R(0, 90)), dark);
+                Glow(rock, c, 0.6f);
+                Spin(rock, R(8, 24), R(0.2f, 0.5f));
+            }
+            var heart = Sphere("rift-glow", new Vector3(0, 3, 24), 1.2f);
+            Glow(heart, c, 4f);
+            AddLamp(heart.transform.position, 18, c * 1.2f, 0, heart.GetComponent<Renderer>(), c.WithA(4f), 1.6f, true);
+        }
+
+        static float Flip(int i) => i % 2 == 0 ? -1 : 1;
+
+        void RiftCrystals(Vector3 at, float size, Color glow, Color body)
+        {
+            for (int k = 0; k < 4; k++)
+            {
+                float h = size * R(0.5f, 1.2f);
+                var shard = Box("rift-crystal", at + Vector3.up * h * 0.45f + new Vector3(R(-0.5f, 0.5f), 0, R(-0.5f, 0.5f)) * size * 0.5f,
+                    new Vector3(size * 0.22f, h, size * 0.22f), new Vector3(R(-25, 25), R(0, 90), R(-25, 25)), body);
+                Glow(shard, glow, R(0.8f, 1.8f));
+            }
+        }
+
+        /// <summary>The boss stage: a lair, not a street. A rune circle under the boss, a gate behind it with the boss's sigil,
+        /// pillars with fire, its banners and chains, and dressing that belongs to this boss.</summary>
+        void Lair(string boss)
+        {
+            var c = _theme.rift;
+            var stone = Color.Lerp(Palette.Hex("#2A2629"), _theme.groundTint * 0.4f, 0.5f);
+            var stoneDark = stone * 0.6f; stoneDark.a = 1;
+
+            // Rune circles under the boss, turning against each other.
+            for (int k = 0; k < 2; k++)
+            {
+                var ring = new GameObject("lair-ring");
+                ring.transform.SetParent(_root, false);
+                ring.transform.position = new Vector3(0, 0.03f + k * 0.01f, EnemyZ);
+                ring.transform.rotation = Quaternion.Euler(90, 0, 0);
+                ring.transform.localScale = Vector3.one * (k == 0 ? 15 : 10);
+                var sr = ring.AddComponent<SpriteRenderer>();
+                sr.sprite = Art.S(Art.RingTex);
+                sr.sharedMaterial = Art.Additive;
+                sr.color = c.WithA(k == 0 ? 0.55f : 0.4f);
+                sr.sortingOrder = Fx.OrderBack;
+                _spinners.Add(new Spinner { t = ring.transform, axis = Vector3.up, speed = k == 0 ? 8 : -14 });
+            }
+            for (int i = 0; i < 12; i++)
+            {
+                float a = i / 12f * Mathf.PI * 2;
+                var rune = Box("lair-rune", new Vector3(Mathf.Sin(a) * 6.6f, 0.03f, EnemyZ + Mathf.Cos(a) * 6.6f), new Vector3(0.5f, 0.02f, 0.9f), new Vector3(0, a * Mathf.Rad2Deg, 0), stoneDark);
+                Glow(rune, c, 2.2f);
+            }
+
+            // The gate behind the boss: two great pillars, a lintel and the boss's sigil burning between them.
+            float gz = EnemyZ + 8;
+            for (int k = -1; k <= 1; k += 2)
+            {
+                Box("gate-pillar", new Vector3(k * 5, 5, gz), new Vector3(1.8f, 10, 1.8f), Vector3.zero, stone);
+                Box("gate-cap", new Vector3(k * 5, 10.3f, gz), new Vector3(2.4f, 0.6f, 2.4f), Vector3.zero, stoneDark);
+            }
+            Box("gate-lintel", new Vector3(0, 10.9f, gz), new Vector3(12.5f, 1.2f, 2.2f), Vector3.zero, stoneDark);
+            var sigil = new GameObject("sigil");
+            sigil.transform.SetParent(_root, false);
+            sigil.transform.position = new Vector3(0, 6, gz - 0.2f);
+            sigil.transform.localScale = Vector3.one * 9;
+            var ss = sigil.AddComponent<SpriteRenderer>();
+            ss.sprite = Art.S(Art.RingTex);
+            ss.sharedMaterial = Art.Additive;
+            ss.color = c.WithA(0.9f);
+            _spinners.Add(new Spinner { t = sigil.transform, axis = Vector3.forward, speed = 10 });
+            var core = Box("sigil-core", new Vector3(0, 6, gz - 0.3f), new Vector3(1.6f, 1.6f, 0.2f), new Vector3(0, 0, 45), stoneDark);
+            Glow(core, c, 4f);
+            Spin(core, 0, 0.4f);
+            Box("gate-shadow", new Vector3(0, 5, gz + 1.1f), new Vector3(8.2f, 10, 0.3f), Vector3.zero, Palette.Hex("#050407"));
+
+            // Two rows of pillars with fire, banners and chains between them.
+            var banner = Color.Lerp(Palette.Hex("#3B0D12"), c, 0.2f);
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int i = 0; i < 3; i++)
+                {
+                    var p = new Vector3(side * 7.6f, 0, 2 + i * 5f);
+                    float h = 6 + i * 0.6f;
+                    Box("lair-pillar", p + Vector3.up * h * 0.5f, new Vector3(1.1f, h, 1.1f), new Vector3(0, 45, 0), stone);
+                    Cylinder("lair-bowl", p + Vector3.up * (h + 0.2f), new Vector3(1.4f, 0.2f, 1.4f), stoneDark);
+                    var fire = Sphere("lair-fire", p + Vector3.up * (h + 0.6f), 0.5f);
+                    Glow(fire, Color.Lerp(c, Palette.Hex("#FF8A3D"), 0.45f), 3.6f);
+                    if (i == 2) AddLamp(fire.transform.position, 12, Color.Lerp(c, Palette.Hex("#FF8A3D"), 0.45f) * 1.3f, 0.3f, fire.GetComponent<Renderer>(), c.WithA(3.6f), 0, true);
+                    if (i < 2)
+                    {
+                        var flag = Box("lair-banner", p + new Vector3(-side * 0.1f, h - 2.2f, 2.5f), new Vector3(0.05f, 3.6f, 1.6f), Vector3.zero, banner);
+                        var stripe = Box("lair-banner-mark", p + new Vector3(-side * 0.14f, h - 2.0f, 2.5f), new Vector3(0.03f, 0.5f, 0.5f), new Vector3(45, 0, 0), banner);
+                        Glow(stripe, c, 2.4f);
+                        var a = p + Vector3.up * (h - 0.4f);
+                        var b = p + new Vector3(0, h - 0.6f, 5f);
+                        Chain(a, b, 0.8f);
+                    }
+                }
+                // Bones near the walls.
+                for (int k = 0; k < 4; k++)
+                {
+                    var bp = new Vector3(side * R(5, 6.8f), 0.12f, R(3, 15));
+                    Cylinder("bone", bp, new Vector3(0.12f, R(0.3f, 0.5f), 0.12f), Palette.Hex("#D6CFC0")).transform.rotation = Quaternion.Euler(90, R(0, 180), 0);
+                    if (R(0, 1) < 0.5f) Sphere("skull", bp + new Vector3(R(-0.4f, 0.4f), 0.12f, R(-0.4f, 0.4f)), 0.2f);
+                }
+            }
+
+            // What makes it this boss's home.
+            switch (boss)
+            {
+                case "goblin": // a palisade of stakes and the warlord's loot
+                    for (int i = 0; i < 16; i++)
+                        Box("stake", new Vector3(-9 + i * 1.2f, 1.3f, gz + 2.6f + R(-0.3f, 0.3f)), new Vector3(0.3f, 2.6f + R(0, 1), 0.3f), new Vector3(R(-12, 12), 0, R(-8, 8)), Palette.Hex("#4A3426"));
+                    for (int i = 0; i < 14; i++) { var g = Sphere("loot", new Vector3(R(-3.5f, 3.5f), R(0.1f, 0.5f), gz - R(1.5f, 3)), R(0.18f, 0.35f)); Glow(g, Palette.SurgeGold, 1.4f); }
+                    break;
+                case "wolf": // a moon low in the sky over a den of bones
+                    var moon = Sphere("moon", new Vector3(12, 26, 80), 9f);
+                    var mm = Mat("lair-moon", null, Palette.Hex("#DCE7F5")); mm.SetFloat("_Unlit", 1); moon.GetComponent<Renderer>().sharedMaterial = mm;
+                    for (int i = 0; i < 18; i++)
+                        Cylinder("den-bone", new Vector3(R(-5, 5), 0.15f, gz - R(1, 3)), new Vector3(0.14f, R(0.4f, 0.8f), 0.14f), Palette.Hex("#D6CFC0")).transform.rotation = Quaternion.Euler(R(60, 120), R(0, 180), 0);
+                    break;
+                case "ant": // hive mounds with glowing mouths
+                    for (int i = 0; i < 5; i++)
+                    {
+                        var at = new Vector3(-8 + i * 4, 0, gz + R(-1, 1.5f));
+                        var mound = Sphere("hive", at, 2.2f);
+                        mound.transform.localScale = new Vector3(4.4f, R(3, 5), 4.4f);
+                        mound.GetComponent<Renderer>().sharedMaterial = Mat("hive", BandTex(), Palette.Hex("#5C4A2E"));
+                        var mouth = Sphere("hive-mouth", at + new Vector3(0, 0.9f, -1.9f), 0.45f);
+                        Glow(mouth, c, 3f);
+                    }
+                    break;
+                case "golem": // a forge: anvils and channels of molten metal
+                    var molten = Palette.Hex("#FF7A1A");
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        Box("anvil", new Vector3(k * 3.6f, 0.5f, gz - 2.5f), new Vector3(1.6f, 1, 0.8f), Vector3.zero, Palette.Hex("#2E3138"));
+                        var ch = Box("molten", new Vector3(k * 4.2f, 0.03f, EnemyZ - 2), new Vector3(0.6f, 0.02f, 14), Vector3.zero, Palette.Hex("#3A1A0A"));
+                        Glow(ch, molten, 3.2f);
+                    }
+                    break;
+                case "orc": // war drums and weapon racks
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        Cylinder("drum", new Vector3(k * 3.4f, 0.8f, gz - 2.2f), new Vector3(1.6f, 0.8f, 1.6f), Palette.Hex("#6B2A1E"));
+                        Cylinder("drum-skin", new Vector3(k * 3.4f, 1.62f, gz - 2.2f), new Vector3(1.5f, 0.02f, 1.5f), Palette.Hex("#D8C3A0"));
+                        for (int i = 0; i < 4; i++)
+                            Box("rack-blade", new Vector3(k * (5.6f + i * 0.4f), 1.4f, gz - 0.6f), new Vector3(0.12f, 2.8f, 0.3f), new Vector3(0, 0, k * 10), Palette.Hex("#9CA3AF"));
+                    }
+                    break;
+                case "demon": // shards of the rift orbiting the throne
+                    for (int i = 0; i < 10; i++)
+                    {
+                        var sh = Box("throne-shard", new Vector3(R(-6, 6), R(3, 10), gz + R(-2, 2)), new Vector3(0.4f, R(1.2f, 2.6f), 0.4f), new Vector3(R(-30, 30), R(0, 90), R(-30, 30)), stoneDark);
+                        Glow(sh, c, 2f);
+                        Spin(sh, R(10, 30), R(0.4f, 1f));
+                    }
+                    break;
+                case "drake": // a nest of broken stone with glowing eggs
+                    for (int i = 0; i < 14; i++)
+                    {
+                        float a = i / 14f * Mathf.PI * 2;
+                        Box("nest-stone", new Vector3(Mathf.Sin(a) * 4, 0.5f, gz - 2 + Mathf.Cos(a) * 1.8f), Vector3.one * R(0.7f, 1.3f), new Vector3(R(0, 40), R(0, 90), R(0, 40)), stone);
+                    }
+                    for (int i = 0; i < 3; i++) { var egg = Sphere("egg", new Vector3(-1.2f + i * 1.2f, 0.6f, gz - 2), 0.55f); egg.transform.localScale = new Vector3(1, 1.4f, 1); Glow(egg, Palette.Hex("#FDE68A"), 1.8f); }
+                    break;
+            }
+        }
+
+        /// <summary>A sagging chain of dark links between two points.</summary>
+        void Chain(Vector3 a, Vector3 b, float sag)
+        {
+            const int links = 10;
+            for (int i = 0; i < links; i++)
+            {
+                float t = (i + 0.5f) / links;
+                var p = Vector3.Lerp(a, b, t) + Vector3.down * Mathf.Sin(t * Mathf.PI) * sag;
+                Box("chain-link", p, new Vector3(0.12f, 0.12f, 0.32f), new Vector3(0, 0, i % 2 == 0 ? 0 : 90), Palette.Hex("#3A3D44"));
+            }
         }
 
         // ---------- prop builders ----------
@@ -883,6 +1150,42 @@ namespace Ranksurge.Game
             public Vector3 sunDir;
             public float fogStart, fogEnd, fogMax;
             public float riftX, riftTilt;
+
+            /// <summary>The district's look, shifted for later stages: rain and nearer fog, then the breach's colour
+            /// bleeding into the ground, then the lair, lit mostly by the rift.</summary>
+            public static Theme ForStage(int d, int stage)
+            {
+                var t = For(d);
+                if (stage <= 0) return t;
+                t.key += "-s" + stage;
+                switch (stage)
+                {
+                    case 1:
+                        t.wet = Mathf.Min(1, t.wet + 0.35f);
+                        t.fogStart = Mathf.Max(6, t.fogStart - 4);
+                        t.skyHorizon = Color.Lerp(t.skyHorizon, t.fog, 0.4f);
+                        t.sunDir = new Vector3(-t.sunDir.x, t.sunDir.y, t.sunDir.z);
+                        break;
+                    case 2:
+                        t.riftX = -t.riftX;
+                        t.riftTilt = -t.riftTilt;
+                        t.sun = Color.Lerp(t.sun, t.rift, 0.3f);
+                        t.skyHorizon = Color.Lerp(t.skyHorizon, t.rift, 0.25f);
+                        if (t.groundGlow.a <= 0) t.groundGlow = new Color(t.rift.r, t.rift.g, t.rift.b, 0.55f);
+                        break;
+                    default:
+                        t.sun *= 0.7f;
+                        t.fog = Color.Lerp(t.fog, t.rift, 0.25f) * 0.8f;
+                        t.fogEnd *= 0.8f;
+                        t.skyHorizon = Color.Lerp(t.skyHorizon, t.rift, 0.5f);
+                        t.ambientSky = Color.Lerp(t.ambientSky, t.rift, 0.2f);
+                        t.groundGlow = new Color(t.rift.r, t.rift.g, t.rift.b, Mathf.Max(t.groundGlow.a, 0.9f));
+                        t.riftX *= 0.35f;
+                        t.sun.a = 1; t.fog.a = 1;
+                        break;
+                }
+                return t;
+            }
 
             public static Theme For(int d)
             {
