@@ -30,6 +30,7 @@ namespace Ranksurge.Game
         {
             switch (r)
             {
+                case "SS": return Hex("#FDE68A");
                 case "S": return Hex("#FF4D6D");
                 case "A": return Hex("#FFB43D");
                 case "B": return Hex("#B36BFF");

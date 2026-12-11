@@ -17,7 +17,7 @@ namespace Ranksurge.Game
         readonly bool _boss;
         readonly System.Random _rnd;
 
-        public static bool Has(string id) => id == "goblin" || id == "wolf" || id == "ant" || id == "golem" || id == "orc" || id == "demon";
+        public static bool Has(string id) => id == "goblin" || id == "wolf" || id == "ant" || id == "golem" || id == "orc" || id == "demon" || id == "wraith" || id == "drake";
 
         public Monster3D(Transform parent, string id, bool boss, Color glow, float height)
         {
@@ -35,6 +35,8 @@ namespace Ranksurge.Game
                 case "golem": BuildGolem(); break;
                 case "orc": BuildOrc(); break;
                 case "demon": BuildDemon(); break;
+                case "wraith": BuildWraith(); break;
+                case "drake": BuildDrake(); break;
             }
         }
 
@@ -599,6 +601,216 @@ namespace Ranksurge.Game
                     legs[i].localRotation = Quaternion.Euler(Mathf.Sin(t * 1.6f + i * 1.7f) * (i < 2 ? 6 : 3) + e * (i < 2 ? -14 : 10), 0, 0);
                 for (int k = 0; k < tail.Count; k++)
                     tail[k].localRotation = Quaternion.Euler(-14 + Mathf.Sin(t * 1.5f - k * 0.5f) * 6, Mathf.Sin(t * 3.2f - k * 0.6f) * 16, 0);
+            });
+        }
+
+        // ---------- Eclipse Wraith: a hooded spectre in a ragged robe, trailing frost ----------
+
+        void BuildWraith()
+        {
+            var robe = Arena.Solid(Palette.Hex("#1B2236"));
+            var robeLight = Arena.Solid(Palette.Hex("#2C3858"));
+            var rag = Arena.Emissive(Palette.Hex("#1E2A44"), _glow, 0.45f);
+            var hollow = Arena.Solid(Palette.Hex("#04060C"));
+            var bone = Arena.Solid(Palette.Hex("#C9D6E8"));
+            var eye = Arena.Emissive(Palette.Hex("#F0F9FF"), _glow, 3.6f);
+            var glow = Arena.Emissive(_glow, _glow, _boss ? 3.2f : 2.4f);
+
+            var hover = Node(Root, "hover", new Vector3(0, 0.16f, 0));
+            var body = Node(hover, "body", Vector3.zero);
+            // The robe narrows from a wide hem to the shoulders, stacked in tapering rings.
+            for (int k = 0; k < 5; k++)
+            {
+                float y = 0.12f + k * 0.11f, w = 0.42f - k * 0.055f;
+                Shape(PrimitiveType.Cylinder, body, new Vector3(0, y, 0.02f * k), new Vector3(w, 0.06f, w * 0.85f), Vector3.zero, k % 2 == 0 ? robe : robeLight);
+            }
+            // Ragged strips hanging from the hem, each drifting on its own.
+            var rags = new List<Transform>();
+            var ragYaw = new List<float>();
+            for (int k = 0; k < 9; k++)
+            {
+                float a = k * Mathf.PI * 2 / 9 + 0.2f;
+                var strip = Node(body, "rag", new Vector3(Mathf.Sin(a) * 0.18f, 0.1f, Mathf.Cos(a) * 0.16f));
+                Shape(PrimitiveType.Cube, strip, new Vector3(0, -0.1f, 0), new Vector3(0.07f, R(0.16f, 0.26f), 0.012f), Vector3.zero, rag);
+                rags.Add(strip);
+                ragYaw.Add(a * Mathf.Rad2Deg);
+            }
+            // Hood with a dark hollow and two cold eyes.
+            var head = Node(body, "head", new Vector3(0, 0.7f, -0.02f));
+            Shape(PrimitiveType.Sphere, head, Vector3.zero, new Vector3(0.24f, 0.26f, 0.26f), Vector3.zero, robe);
+            Shape(PrimitiveType.Sphere, head, new Vector3(0, 0.07f, 0.03f), new Vector3(0.2f, 0.16f, 0.24f), new Vector3(-20, 0, 0), robeLight); // hood peak
+            Shape(PrimitiveType.Sphere, head, new Vector3(0, -0.02f, -0.08f), new Vector3(0.16f, 0.17f, 0.12f), Vector3.zero, hollow);
+            for (int s = -1; s <= 1; s += 2)
+                Shape(PrimitiveType.Sphere, head, new Vector3(s * 0.045f, 0.0f, -0.135f), new Vector3(0.04f, 0.022f, 0.02f), new Vector3(0, 0, s * -12), eye);
+            // Long arms with bone claws reaching out of the sleeves.
+            var arms = new List<Transform>();
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var arm = Node(body, "arm", new Vector3(s * 0.15f, 0.56f, -0.02f));
+                Limb(arm, Vector3.zero, new Vector3(s * 0.16f, -0.1f, -0.12f), 0.05f, robeLight);
+                Limb(arm, new Vector3(s * 0.16f, -0.1f, -0.12f), new Vector3(s * 0.2f, -0.04f, -0.26f), 0.022f, bone);
+                for (int k = -1; k <= 1; k++)
+                    Limb(arm, new Vector3(s * 0.2f, -0.04f, -0.26f), new Vector3(s * 0.2f + k * 0.03f, -0.08f, -0.38f), 0.008f, bone);
+                arms.Add(arm);
+            }
+            // Frost shards orbiting the wraith.
+            var orbit = Node(body, "orbit", new Vector3(0, 0.45f, 0));
+            int shards = _boss ? 7 : 4;
+            for (int k = 0; k < shards; k++)
+            {
+                float a = k * Mathf.PI * 2 / shards;
+                Shape(PrimitiveType.Cube, orbit, new Vector3(Mathf.Cos(a) * 0.34f, R(-0.1f, 0.15f), Mathf.Sin(a) * 0.34f), new Vector3(0.04f, 0.09f, 0.04f), new Vector3(45, a * Mathf.Rad2Deg, 45), glow);
+            }
+            if (_boss)
+            {
+                // A pale halo behind the hood.
+                var halo = Node(head, "halo", new Vector3(0, 0.05f, 0.12f));
+                for (int k = 0; k < 10; k++)
+                {
+                    float a = k * Mathf.PI * 2 / 10;
+                    Shape(PrimitiveType.Cube, halo, new Vector3(Mathf.Cos(a) * 0.2f, Mathf.Sin(a) * 0.2f, 0), new Vector3(0.02f, 0.06f, 0.02f), new Vector3(0, 0, a * Mathf.Rad2Deg - 90), glow);
+                }
+                _anims.Add((t, e) => halo.localRotation = Quaternion.Euler(0, 0, t * 25));
+            }
+
+            _anims.Add((t, e) =>
+            {
+                hover.localPosition = new Vector3(0, 0.16f + Mathf.Sin(t * 1.6f) * 0.05f, 0);
+                body.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.1f) * 4 + e * 14, Mathf.Sin(t * 0.5f) * 10, Mathf.Sin(t * 0.9f) * 4);
+                head.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.3f) * 6, Mathf.Sin(t * 0.7f) * 14, Mathf.Sin(t * 1.9f) * 7);
+                orbit.localRotation = Quaternion.Euler(0, t * (50 + e * 120), 0);
+                for (int k = 0; k < rags.Count; k++)
+                    rags[k].localRotation = Quaternion.Euler(0, ragYaw[k], 0) * Quaternion.Euler(Mathf.Sin(t * 2.4f + k * 1.3f) * 18, 0, Mathf.Sin(t * 1.7f + k) * 8);
+                for (int k = 0; k < arms.Count; k++)
+                    arms[k].localRotation = Quaternion.Euler(Mathf.Sin(t * 1.8f + k * 2) * 10 - e * 35, 0, 0);
+            });
+        }
+
+        // ---------- Starfall Drake: a winged drake with a glowing throat; the boss wears a black sun ----------
+
+        void BuildDrake()
+        {
+            var scaleC = _boss ? Palette.Hex("#2B1A14") : Palette.Hex("#3A2418");
+            var scales = Arena.Emissive(scaleC, _glow, _boss ? 1.7f : 1.3f, Arena.BandTex(), true);
+            var plain = Arena.Solid(scaleC);
+            var dark = Arena.Solid(Palette.Hex("#1A0F0B"));
+            var belly = Arena.Solid(Palette.Hex("#8A5A3A"));
+            var horn = Arena.Solid(Palette.Hex("#E7DCCB"));
+            var membrane = Arena.Emissive(Palette.Hex("#4A1E12"), _glow, 0.4f);
+            var eye = Arena.Emissive(Palette.Hex("#FFF7ED"), _glow, 3.6f);
+            var glow = Arena.Emissive(_glow, _glow, _boss ? 3.4f : 2.6f);
+
+            var turn = Node(Root, "turn", Vector3.zero);
+            turn.localRotation = Quaternion.Euler(0, (_rnd.Next(2) == 0 ? -1 : 1) * 30, 0);
+            var body = Node(turn, "body", Vector3.zero);
+
+            // Barrel body with a pale belly and a glowing band along the spine.
+            var chest = Node(body, "chest", new Vector3(0, 0.42f, -0.08f));
+            Shape(PrimitiveType.Sphere, chest, Vector3.zero, new Vector3(0.32f, 0.3f, 0.36f), Vector3.zero, scales);
+            Shape(PrimitiveType.Sphere, chest, new Vector3(0, -0.07f, -0.02f), new Vector3(0.24f, 0.2f, 0.3f), Vector3.zero, belly);
+            Limb(body, new Vector3(0, 0.42f, -0.05f), new Vector3(0, 0.4f, 0.26f), 0.14f, plain);
+            var hips = Node(body, "hips", new Vector3(0, 0.4f, 0.28f));
+            Shape(PrimitiveType.Sphere, hips, Vector3.zero, new Vector3(0.26f, 0.26f, 0.28f), Vector3.zero, scales);
+            for (int k = 0; k < 5; k++)
+                Shape(PrimitiveType.Cube, body, new Vector3(0, 0.58f - k * 0.004f, -0.12f + k * 0.1f), new Vector3(0.03f, 0.07f, 0.05f), new Vector3(-20, 0, 0), horn); // spine ridge
+
+            // Neck curling up and forward, then the head.
+            var neck = new List<Transform>();
+            Transform prev = chest;
+            for (int k = 0; k < 4; k++)
+            {
+                var seg = Node(prev, "neck", k == 0 ? new Vector3(0, 0.12f, -0.14f) : new Vector3(0, 0.07f, -0.05f));
+                Shape(PrimitiveType.Sphere, seg, Vector3.zero, Vector3.one * (0.15f - k * 0.012f), Vector3.zero, k % 2 == 0 ? scales : plain);
+                neck.Add(seg);
+                prev = seg;
+            }
+            var head = Node(prev, "head", new Vector3(0, 0.05f, -0.06f));
+            Shape(PrimitiveType.Sphere, head, Vector3.zero, new Vector3(0.16f, 0.13f, 0.2f), Vector3.zero, plain);
+            Shape(PrimitiveType.Cube, head, new Vector3(0, -0.01f, -0.13f), new Vector3(0.1f, 0.07f, 0.14f), Vector3.zero, plain); // snout
+            var jaw = Node(head, "jaw", new Vector3(0, -0.05f, -0.04f));
+            Shape(PrimitiveType.Cube, jaw, new Vector3(0, -0.01f, -0.09f), new Vector3(0.09f, 0.03f, 0.15f), Vector3.zero, dark);
+            Shape(PrimitiveType.Cube, head, new Vector3(0, -0.045f, -0.13f), new Vector3(0.07f, 0.012f, 0.12f), Vector3.zero, glow); // ember in the mouth
+            for (int s = -1; s <= 1; s += 2)
+            {
+                Shape(PrimitiveType.Sphere, head, new Vector3(s * 0.06f, 0.035f, -0.07f), new Vector3(0.04f, 0.025f, 0.03f), new Vector3(0, 0, s * -15), eye);
+                Limb(head, new Vector3(s * 0.05f, 0.06f, 0.04f), new Vector3(s * 0.1f, 0.14f, 0.16f), 0.022f, horn);
+                Limb(head, new Vector3(s * 0.1f, 0.14f, 0.16f), new Vector3(s * 0.09f, 0.18f, 0.26f), 0.012f, horn);
+            }
+
+            // Wings: bones with a glowing membrane, half folded and flexing.
+            for (int s = -1; s <= 1; s += 2)
+            {
+                var wing = Node(chest, "wing", new Vector3(s * 0.12f, 0.14f, 0.04f));
+                float span = _boss ? 0.78f : 0.6f;
+                var tip = new Vector3(s * span, 0.34f, 0.18f);
+                Limb(wing, Vector3.zero, tip, 0.025f, plain);
+                for (int k = 0; k < 3; k++)
+                {
+                    var from = Vector3.Lerp(Vector3.zero, tip, 0.4f + k * 0.28f);
+                    var end = new Vector3(s * span * (0.45f + k * 0.2f), -0.12f - k * 0.03f, 0.26f + k * 0.04f);
+                    Limb(wing, from, end, 0.012f, plain);
+                }
+                Shape(PrimitiveType.Cube, wing, new Vector3(s * span * 0.52f, 0.08f, 0.2f), new Vector3(span * 0.98f, 0.36f, 0.006f), new Vector3(-10, s * -20, s * 10), membrane);
+                float side = s;
+                _anims.Add((t, e) =>
+                {
+                    float flap = Mathf.Sin(t * (2.2f + e * 4));
+                    wing.localRotation = Quaternion.Euler(0, side * (-35 - flap * 18), side * (flap * 14 + e * 18));
+                });
+            }
+
+            // Four clawed legs.
+            var legs = new List<Transform>();
+            for (int i = 0; i < 4; i++)
+            {
+                int s = i % 2 == 0 ? -1 : 1;
+                bool front = i < 2;
+                var leg = Node(front ? chest : hips, "leg", new Vector3(s * 0.14f, -0.08f, front ? -0.04f : 0.02f));
+                Limb(leg, Vector3.zero, new Vector3(s * 0.04f, -0.18f, front ? -0.04f : 0.06f), 0.06f, scales);
+                Limb(leg, new Vector3(s * 0.04f, -0.18f, front ? -0.04f : 0.06f), new Vector3(s * 0.04f, -0.32f, -0.02f), 0.04f, plain);
+                for (int k = -1; k <= 1; k++)
+                    Limb(leg, new Vector3(s * 0.04f, -0.32f, -0.02f), new Vector3(s * 0.04f + k * 0.03f, -0.34f, -0.09f), 0.01f, horn);
+                legs.Add(leg);
+            }
+
+            // Tail sweeping behind, ending in a glowing spade.
+            var tail = new List<Transform>();
+            prev = hips;
+            for (int k = 0; k < 7; k++)
+            {
+                var seg = Node(prev, "tail", k == 0 ? new Vector3(0, 0.02f, 0.2f) : new Vector3(0, -0.012f, 0.08f));
+                Shape(PrimitiveType.Sphere, seg, Vector3.zero, Vector3.one * (0.12f - k * 0.013f), Vector3.zero, k % 2 == 0 ? scales : plain);
+                tail.Add(seg);
+                prev = seg;
+            }
+            Shape(PrimitiveType.Cube, prev, new Vector3(0, 0, 0.06f), new Vector3(0.09f, 0.012f, 0.09f), new Vector3(0, 45, 0), glow);
+
+            Transform sun = null;
+            if (_boss)
+            {
+                // Eclipse Wyrm: a small black sun with a burning corona floats over its head.
+                sun = Node(head, "black-sun", new Vector3(0, 0.3f, 0.12f));
+                Shape(PrimitiveType.Sphere, sun, Vector3.zero, Vector3.one * 0.13f, Vector3.zero, Arena.Solid(Palette.Hex("#020203")));
+                for (int k = 0; k < 12; k++)
+                {
+                    float a = k * Mathf.PI * 2 / 12;
+                    Shape(PrimitiveType.Cube, sun, new Vector3(Mathf.Cos(a) * 0.09f, Mathf.Sin(a) * 0.09f, 0.01f), new Vector3(0.018f, k % 2 == 0 ? 0.07f : 0.045f, 0.01f), new Vector3(0, 0, a * Mathf.Rad2Deg - 90), glow);
+                }
+            }
+
+            _anims.Add((t, e) =>
+            {
+                body.localPosition = new Vector3(0, Mathf.Sin(t * 1.6f) * 0.008f, 0);
+                chest.localScale = Vector3.one * (1 + Mathf.Sin(t * 1.6f) * 0.02f);
+                for (int k = 0; k < neck.Count; k++)
+                    neck[k].localRotation = Quaternion.Euler(-8 + Mathf.Sin(t * 1.2f - k * 0.5f) * 5 + e * 8, Mathf.Sin(t * 0.7f - k * 0.4f) * 9, 0);
+                head.localRotation = Quaternion.Euler(Mathf.Sin(t * 1.5f) * 5 - e * 10, Mathf.Sin(t * 0.8f + 1) * 12, Mathf.Sin(t * 1.1f) * 5);
+                jaw.localRotation = Quaternion.Euler(6 + Mathf.Abs(Mathf.Sin(t * 1.4f)) * 6 + e * 26, 0, 0);
+                for (int i = 0; i < legs.Count; i++)
+                    legs[i].localRotation = Quaternion.Euler(Mathf.Sin(t * 1.4f + i * 1.7f) * 4 + e * (i < 2 ? -12 : 8), 0, 0);
+                for (int k = 0; k < tail.Count; k++)
+                    tail[k].localRotation = Quaternion.Euler(-6 + Mathf.Sin(t * 1.3f - k * 0.5f) * 6, Mathf.Sin(t * 2.2f - k * 0.6f) * 14, 0);
+                if (sun != null) sun.localRotation = Quaternion.Euler(0, 0, t * 30);
             });
         }
 

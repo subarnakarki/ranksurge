@@ -46,6 +46,25 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void HollowSunIsTheSeventhDistrictWithItsOwnBoss()
+        {
+            Assert.AreEqual(7, GameData.Districts.Length);
+            var d = GameData.Districts[6];
+            Assert.AreEqual("Hollow Sun", d.name);
+            Assert.AreEqual(25, GameData.BreachLevel(6, 0));
+            Assert.AreEqual(28, GameData.BreachLevel(6, 3));
+            foreach (var b in Enumerable.Range(0, 4))
+                foreach (var e in Breach.Enemies(6, b))
+                    Assert.IsTrue(e.id == "wraith" || e.id == "drake", e.id);
+            var boss = Breach.Enemies(6, 3)[1];
+            Assert.IsTrue(boss.boss);
+            Assert.AreEqual("Eclipse Wyrm", boss.nameOverride);
+            Assert.AreNotEqual(Affinity.Surge, GameData.TypeOf("wraith"));
+            Assert.AreNotEqual(Affinity.Surge, GameData.TypeOf("drake"));
+            Assert.IsTrue(Missions.Achievements.Any(a => a.title == "Put out the Hollow Sun"));
+        }
+
+        [Test]
         public void EveryHunterHasThreeSkillsAndAnEffect()
         {
             foreach (var h in GameData.Hunters.Values)

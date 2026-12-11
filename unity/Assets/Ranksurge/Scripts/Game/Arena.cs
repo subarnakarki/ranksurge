@@ -54,14 +54,15 @@ namespace Ranksurge.Game
 
             BuildSky();
             BuildGround(district == 1 ? 21.6f : 80f);
-            switch (Mathf.Clamp(district, 0, 5))
+            switch (Mathf.Clamp(district, 0, 6))
             {
                 case 0: OldMarket(); break;
                 case 1: Harbor(); break;
                 case 2: Subway(); break;
                 case 3: Skyline(); break;
                 case 4: RedSpire(); break;
-                default: RiftCore(); break;
+                case 5: RiftCore(); break;
+                default: HollowSun(); break;
             }
             ApplyGlobals(0);
         }
@@ -367,6 +368,77 @@ namespace Ranksurge.Game
             for (int i = 0; i < 4; i++)
                 AddLamp(new Vector3(R(-9, 9), 1.5f, R(0, 20)), 12, Palette.Hex("#E879F9") * 1.1f, 0, null, default, 1.2f + i * 0.3f);
             Debris(16, Palette.Hex("#4C2D5B"));
+        }
+
+        void HollowSun()
+        {
+            // A ruined observatory plaza under a black sun: broken marble columns, a cracked dome,
+            // a telescope aimed at the eclipse, cold braziers and stones drifting upward.
+            var marble = Palette.Hex("#B7BCC8");
+            var marbleDark = Palette.Hex("#6B7080");
+            var frost = Palette.Hex("#BAE6FD");
+            for (int side = -1; side <= 1; side += 2)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    var p = new Vector3(side * (8.4f + R(0, 1)), 0, -1 + i * 5.2f + (side > 0 ? 1.8f : 0));
+                    bool broken = (i + (side > 0 ? 1 : 0)) % 2 == 1;
+                    float h = broken ? R(2, 4.5f) : 7.5f;
+                    Cylinder("column-base", p + Vector3.up * 0.25f, new Vector3(1.5f, 0.25f, 1.5f), marbleDark);
+                    Cylinder("column", p + Vector3.up * (0.5f + h * 0.5f), new Vector3(1f, h * 0.5f, 1f), marble);
+                    if (!broken) Box("column-cap", p + Vector3.up * (0.65f + h), new Vector3(1.6f, 0.3f, 1.6f), Vector3.zero, marbleDark);
+                    else Box("column-drum", p + new Vector3(-side * R(1.2f, 2), 0.45f, R(-1, 1)), new Vector3(0.9f, 0.9f, 0.9f), new Vector3(R(0, 30), R(0, 90), 90), marble);
+                }
+            }
+            // Cracked dome halves sunk into the ground at the back.
+            for (int k = -1; k <= 1; k += 2)
+            {
+                var dome = Sphere("dome", new Vector3(k * 11, -2.5f, 28 + k * 2), 7f);
+                dome.GetComponent<Renderer>().sharedMaterial = Mat("dome", null, marbleDark);
+                dome.transform.localScale = new Vector3(14, 11, 14);
+                Box("dome-rib", new Vector3(k * 11, 3.4f, 28 + k * 2), new Vector3(0.5f, 0.5f, 14), new Vector3(k * 25, 0, 0), marble);
+            }
+            // The telescope on its plinth, aimed at the black sun.
+            Box("plinth", new Vector3(0, 1.2f, 24), new Vector3(5, 2.4f, 5), Vector3.zero, marbleDark);
+            var tube = Cylinder("telescope", new Vector3(-1.2f, 5.2f, 25.5f), new Vector3(1.3f, 4.2f, 1.3f), Palette.Hex("#8C7A5B"));
+            tube.transform.rotation = Quaternion.Euler(-35, 0, 28);
+            var lens = Cylinder("lens", new Vector3(-3.1f, 8.6f, 27.9f), new Vector3(1.5f, 0.08f, 1.5f), frost);
+            lens.transform.rotation = Quaternion.Euler(-35, 0, 28);
+            Glow(lens, frost, 2.2f);
+            // The black sun: a dark disc in front of a burning corona.
+            var sunPos = new Vector3(-22, 36, 86);
+            var corona = new GameObject("corona");
+            corona.transform.SetParent(_root, false);
+            corona.transform.position = sunPos + Vector3.forward * 2;
+            corona.transform.localScale = Vector3.one * (_map ? 34 : 30);
+            var cr = corona.AddComponent<SpriteRenderer>();
+            cr.sprite = Art.Glow;
+            cr.sharedMaterial = Art.Additive;
+            cr.color = Palette.Hex("#FDE68A").WithA(0.95f);
+            _spinners.Add(new Spinner { t = corona.transform, axis = Vector3.forward, speed = 4 });
+            var black = Sphere("black-sun", sunPos, 7.5f);
+            var bm = Mat("black-sun", null, Palette.Hex("#030304"));
+            bm.SetFloat("_Unlit", 1);
+            black.GetComponent<Renderer>().sharedMaterial = bm;
+            // Cold braziers light the plaza.
+            for (int i = 0; i < 4; i++)
+            {
+                var p = new Vector3(i % 2 == 0 ? -6.2f : 6.2f, 0, 2 + (i / 2) * 11f);
+                Cylinder("brazier-stand", p + Vector3.up * 0.7f, new Vector3(0.3f, 0.7f, 0.3f), marbleDark);
+                Cylinder("brazier-bowl", p + Vector3.up * 1.5f, new Vector3(1.1f, 0.18f, 1.1f), Palette.Hex("#3A3F4C"));
+                var fire = Sphere("brazier-fire", p + Vector3.up * 1.85f, 0.42f);
+                Glow(fire, frost, 3.2f);
+                AddLamp(p + Vector3.up * 2.2f, 10, frost * 1.1f, 0.22f, fire.GetComponent<Renderer>(), frost.WithA(3.2f));
+            }
+            AddLamp(new Vector3(-6, 14, 40), 40, Palette.Hex("#FDE68A") * 0.5f, 0, null, default, 0.8f);
+            // Stones lifting off the ground toward the eclipse.
+            for (int i = 0; i < 10; i++)
+            {
+                var rock = Box("rising-stone", new Vector3(R(-18, 18), R(4, 15), R(14, 40)), Vector3.one * R(0.6f, 1.8f), new Vector3(R(0, 90), R(0, 90), R(0, 90)), marbleDark);
+                Spin(rock, R(6, 18), R(0.3f, 0.8f));
+            }
+            Skyline(48, 80, 14, 8, 26, Palette.Hex("#141826"), Palette.Hex("#93C5FD"), 90);
+            Debris(14, marbleDark);
         }
 
         // ---------- prop builders ----------
@@ -814,7 +886,7 @@ namespace Ranksurge.Game
 
             public static Theme For(int d)
             {
-                switch (Mathf.Clamp(d, 0, 5))
+                switch (Mathf.Clamp(d, 0, 6))
                 {
                     case 0: return new Theme
                     {
@@ -851,12 +923,19 @@ namespace Ranksurge.Game
                         rift = Palette.Hex("#F87171"), sun = Palette.Hex("#E08A6A") * 0.9f, ambientSky = Palette.Hex("#4A2226"), ambientGround = Palette.Hex("#2A0E0C"),
                         unitTint = Palette.Hex("#FFE6DE"), sunDir = new Vector3(-0.4f, -0.65f, -0.6f), fogStart = 12, fogEnd = 65, fogMax = 0.85f, riftX = -12, riftTilt = -8,
                     };
-                    default: return new Theme
+                    case 5: return new Theme
                     {
                         key = "rift", ground = GroundKind.Crystal, tileSize = 7, wet = 0.4f,
                         groundTint = Palette.Hex("#A493B8"), groundGlow = new Color(0.95f, 0.45f, 1f, 1.4f), fog = Palette.Hex("#1E0F2A"), skyTop = Palette.Hex("#07030C"), skyHorizon = Palette.Hex("#4A1F63"),
                         rift = Palette.Hex("#E879F9"), sun = Palette.Hex("#B98AE8"), ambientSky = Palette.Hex("#3A2452"), ambientGround = Palette.Hex("#170A20"),
                         unitTint = Palette.Hex("#FBEFFF"), sunDir = new Vector3(0.2f, -0.7f, -0.7f), fogStart = 14, fogEnd = 80, fogMax = 0.85f, riftX = 0, riftTilt = 4,
+                    };
+                    default: return new Theme
+                    {
+                        key = "hollow-sun", ground = GroundKind.Pavers, tileSize = 6, wet = 0.3f,
+                        groundTint = Palette.Hex("#9AA2B4"), fog = Palette.Hex("#12182A"), skyTop = Palette.Hex("#030409"), skyHorizon = Palette.Hex("#3A3350"),
+                        rift = Palette.Hex("#FDE68A"), sun = Palette.Hex("#A9B8E0") * 0.85f, ambientSky = Palette.Hex("#2C3452"), ambientGround = Palette.Hex("#12141E"),
+                        unitTint = Palette.Hex("#EEF4FF"), sunDir = new Vector3(-0.35f, -0.7f, -0.6f), fogStart = 14, fogEnd = 80, fogMax = 0.85f, riftX = 18, riftTilt = -14,
                     };
                 }
             }
