@@ -10,6 +10,8 @@ on:
 
 permissions:
   contents: write
+  # The test runner posts its results as a check run.
+  checks: write
 
 # A newer push to the same branch or PR cancels the older run instead of building twice.
 concurrency:
