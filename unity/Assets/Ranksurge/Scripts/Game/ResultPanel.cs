@@ -68,6 +68,12 @@ namespace Ranksurge.Game
                 }
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.SurgeGold, 38);
                 if (_o.echoOffer != null) EchoOffer(body, ref y);
+                if (_o.echoShards > 0)
+                {
+                    var ep = _save.EchoOf(_o.echoShardsFor);
+                    string need = ep.tier >= EchoRank.MaxTier ? "max rank" : $"{ep.shards} / {EchoRank.CostToNext(ep.tier)}";
+                    Row(body, ref y, $"+{_o.echoShards} {GameData.Monsters[_o.echoShardsFor].name} Echo shards  <size=28><color=#B9B2A6>({need})</color></size>", Palette.SurgeGold, 34);
+                }
             }
             else
             {

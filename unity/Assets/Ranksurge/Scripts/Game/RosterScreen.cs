@@ -265,9 +265,14 @@ namespace Ranksurge.Game
             var glow = Ui.Image(Root, Art.Glow, color.WithA(0.55f), "glow");
             glow.rectTransform.AtC(0.5f, 1, 0, -560, 1300, 900);
             glow.gameObject.AddComponent<Pulse>();
+            // Stars show on the portrait: aura, rune and wings behind it, sparks and a halo in front.
+            int stars = RankLook.ForKey(Save, _key);
+            var lookColor = _key.StartsWith("echo:") ? Palette.SurgeGold : color;
+            UiRankLook.Add(Root, new Vector2(120, -560), new Vector2(560, 820), stars, lookColor, false);
             var body = Ui.Image(Root, Chrome.KeyBody(_key), Color.white, "art");
             body.preserveAspect = true;
             body.rectTransform.AtC(0.5f, 1, 120, -560, 900, 820);
+            UiRankLook.Add(Root, new Vector2(120, -560), new Vector2(560, 820), stars, lookColor, true);
             var shade = Ui.Image(Root, Art.GradientV, new Color(0, 0, 0, 0.9f), "shade");
             shade.rectTransform.Strip(false, 0, 1180);
 
@@ -430,8 +435,9 @@ namespace Ranksurge.Game
             else
             {
                 int cost = Progression.TrainCost(Save, _key);
-                bool cap = Progression.LevelOf(Save, _key) >= Breach.HunterLevelCap;
-                var btn = Ui.Button(c, cap ? "Level cap reached" : $"Train to Lv {Progression.LevelOf(Save, _key) + 1}   ● {cost:N0}", () =>
+                bool cap = Progression.LevelOf(Save, _key) >= Progression.LevelCapOf(Save, _key);
+                bool echoKey = _key.StartsWith("echo:");
+                var btn = Ui.Button(c, cap ? (echoKey ? "Rank up to raise the cap" : "Level cap reached") : $"Train to Lv {Progression.LevelOf(Save, _key) + 1}   ● {cost:N0}", () =>
                 {
                     if (Chrome.Try(() => Progression.Train(Save, _key)))
                     {
@@ -451,8 +457,51 @@ namespace Ranksurge.Game
                 }
                 y += 190;
                 if (Save.Hunter(_key) is HunterProgress hp) y = AscensionPanel(c, hp, y);
+                else if (echoKey) y = EchoRankPanel(c, Save.EchoOf(_key.Substring(5)), y);
             }
             c.sizeDelta = new Vector2(0, y + 20);
+        }
+
+        /// <summary>The Echo's rank, its shards toward the next one, what each rank gives, and the rank-up button.</summary>
+        float EchoRankPanel(RectTransform c, EchoProgress e, float y)
+        {
+            var track = EchoRank.Track(e.tier);
+            float h = 110 + track.Count * 50 + 120;
+            var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "echo-rank");
+            box.rectTransform.Strip(true, -y, h);
+            var head = Ui.Text(box.transform, $"Echo rank {e.tier}  <color=#F5B83D>{EchoRank.Names[e.tier - 1]}</color>", 36, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            head.rectTransform.Strip(true, -16, 56, 30);
+            int need = EchoRank.CostToNext(e.tier);
+            string subText = e.tier >= EchoRank.MaxTier
+                ? "Top rank. This Echo is sworn to you."
+                : $"Echo shards {e.shards} / {need}. Beat its boss again, or buy them in the Shard Shop.";
+            var sub = Ui.Text(box.transform, subText, 26, Palette.TextDim, TextAnchor.MiddleLeft);
+            sub.rectTransform.Strip(true, -70, 40, 30);
+            sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 18; sub.resizeTextMaxSize = 26;
+            float ty = 116;
+            foreach (var (tier, text, unlocked) in track)
+            {
+                string mark = unlocked ? "<color=#4ADE80>✓</color>" : "<color=#5B5560>○</color>";
+                var line = Ui.Text(box.transform, $"{mark}  <color=#F5B83D>{tier}  </color>{text}", 27, unlocked ? Palette.Parchment : Palette.TextDim, TextAnchor.MiddleLeft);
+                line.rectTransform.Strip(true, -ty, 46, 30);
+                line.resizeTextForBestFit = true; line.resizeTextMinSize = 18; line.resizeTextMaxSize = 27;
+                ty += 50;
+            }
+            bool top = e.tier >= EchoRank.MaxTier;
+            var b = Ui.Button(box.transform, top ? "Sworn" : $"Rank up   {e.shards} / {need}", () =>
+            {
+                if (Chrome.Try(() => EchoRank.RankUp(Save, e.id)))
+                {
+                    Sfx.Play(Sfx.Ult, 0.6f, 1.2f);
+                    Chrome.Toast($"{GameData.UnitName(_key)} reached Echo rank {e.tier}", Palette.SurgeGold);
+                    App.Show(this);
+                }
+            }, Ui.Style.Primary, 30);
+            var rt = b.GetComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0, 0); rt.anchorMax = new Vector2(1, 0); rt.pivot = new Vector2(0.5f, 0);
+            rt.offsetMin = new Vector2(24, 20); rt.offsetMax = new Vector2(-24, 100);
+            b.SetEnabled(!top && e.shards >= need);
+            return y + h + 20;
         }
 
         /// <summary>Stars, what each milestone gives, and the look switch once the hunter has awakened.</summary>
