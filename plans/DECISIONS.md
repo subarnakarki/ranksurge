@@ -2,6 +2,9 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-11: Story voices move to their own task ("Make the Ranksurge story voices"), since this workspace still can't reach huggingface.co. The game task leaves the voice slots to it.
+- 2026-12-11: Echo ranks 1 to 5 cost 10, 20, 35 and 50 Echo shards. Shards come from beating the Echo's boss again (5) and the Shard Shop (5 for 60 shards). Each rank adds 7% stats and level cap room; rank 5 adds a 20% stronger ultimate.
+- 2026-12-11: Hunter star looks are built first as layers around the body (aura, rune circle, sparks, halo, wings), and Kai's rank uses the same steps. Weapon edges, trim and accessories wait for the 3D models.
 - 2026-12-11: Hunter 3D models come from Meshy (Premium, one test month subscribed by Subarna), multi-view A-pose, auto-rigged, modular weapons/gear socketed and swapped in Unity so equipped items show in battles. Procedural primitive models (PR #36) rejected and superseded. See the [hunter 3D models plan](2026-12-11-hunter-3d-models.md).
 - 2026-12-11: Story voices use free open voices (Piper), made by me once huggingface.co is allowed in the workspace. Until then the scenes play with subtitles.
 - 2026-12-11: Docs-only commits (plans and other Markdown) never start an APK build. Only game code and assets do.
