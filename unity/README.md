@@ -5,7 +5,7 @@ gear and a Summoning Gate. Everything here is original to Ranksurge.
 
 ## Open it
 
-1. Install Unity **6000.0.87f1** with Android Build Support (Unity Hub > Installs).
+1. Install Unity **6000.3.30f1 (Unity 6.3 LTS, covered by a free Personal license)** with Android Build Support (Unity Hub > Installs).
 2. Open the `unity` folder as a project.
 3. On first open, the project sets itself up (URP with bloom, portrait Android settings, the Main scene).
    You can run it again from **Ranksurge > Set Up Project**.

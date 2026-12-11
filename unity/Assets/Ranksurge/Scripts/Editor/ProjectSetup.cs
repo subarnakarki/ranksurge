@@ -63,8 +63,10 @@ namespace Ranksurge.EditorTools
             var existing = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PipelinePath);
             if (existing != null) return existing;
             var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
-            var ppd = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
-            if (renderer.postProcessData == null && ppd != null) renderer.postProcessData = ppd;
+            // Older URP versions need the post-processing resources set on the renderer; newer ones find them alone.
+            var ppdField = typeof(UniversalRendererData).GetField("postProcessData");
+            var ppd = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            if (ppdField != null && ppd != null && ppdField.GetValue(renderer) == null && ppdField.FieldType.IsInstanceOfType(ppd)) ppdField.SetValue(renderer, ppd);
             AssetDatabase.CreateAsset(renderer, RendererPath);
             var asset = UniversalRenderPipelineAsset.Create(renderer);
             asset.supportsHDR = true;
@@ -99,7 +101,7 @@ namespace Ranksurge.EditorTools
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, AppId);
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel24;
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
             PlayerSettings.SplashScreen.showUnityLogo = false;
             if (string.IsNullOrEmpty(PlayerSettings.bundleVersion) || PlayerSettings.bundleVersion == "0.1") PlayerSettings.bundleVersion = "0.2.0";
