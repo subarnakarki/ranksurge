@@ -272,7 +272,7 @@ namespace Ranksurge.Game
             int level = GameData.BreachLevel(_d, _b);
             var title = Ui.Text(panel.transform, boss ? $"BOSS  {d.bossName}" : $"Breach {_d + 1}-{_b + 1}", 56, boss ? Palette.HpEnemy : Palette.SurgeCore, TextAnchor.MiddleLeft, true).Shadowed();
             title.rectTransform.Strip(true, -30, 80, 50);
-            var sub = Ui.Text(panel.transform, $"{d.name} · Enemy level {level}", 32, Palette.TextDim, TextAnchor.MiddleLeft);
+            var sub = Ui.Text(panel.transform, $"{d.name} · {Arena.StageName(_d, _b)} · Enemy level {level}", 32, Palette.TextDim, TextAnchor.MiddleLeft);
             sub.rectTransform.Strip(true, -110, 50, 50);
 
             // Enemies
