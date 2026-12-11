@@ -30,6 +30,13 @@ namespace Ranksurge.Game
             var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
             title.rectTransform.Strip(true, -150, 60, 30);
 
+            var shop = Ui.Panel(Root, Palette.PanelDark, "shards");
+            shop.rectTransform.Strip(false, 780, 120, 30);
+            var bal = Ui.Text(shop.transform, $"Shards  {ShardShopScreen.Shards(Save.shards)}", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            bal.rectTransform.At(0, 0.5f, 30, 0, 460, 80);
+            var shopBtn = Ui.Button(shop.transform, "Shard Shop", () => App.Show(new ShardShopScreen()), Ui.Style.Secondary, 34);
+            shopBtn.GetComponent<RectTransform>().At(1, 0.5f, -16, 0, 340, 96);
+
             var panel = Ui.Panel(Root, Palette.PanelDark, "info");
             panel.rectTransform.Strip(false, 200, 560, 30);
             int until = Recruit.UntilGuarantee(Save.pity);
@@ -42,7 +49,7 @@ namespace Ranksurge.Game
             var odds = string.Join("   ", Ranks.Select(r => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(r.ToString()))}>{r}</color> {Recruit.Odds[r]:0.#}%"));
             var oddsT = Ui.Text(panel.transform, odds, 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
             oddsT.rectTransform.Strip(true, -130, 56, 20);
-            var dup = Ui.Text(panel.transform, "A hunter you already have gains a star. At 5 stars you get 50◆ back.", 25, Palette.TextDim, TextAnchor.MiddleCenter);
+            var dup = Ui.Text(panel.transform, "A hunter you already have gains a star, up to 6. After that, copies become shards.", 25, Palette.TextDim, TextAnchor.MiddleCenter);
             dup.rectTransform.Strip(true, -186, 44, 20);
 
             var one = Ui.Button(panel.transform, $"Call ×1\n<size=30>◆ {Recruit.CostSingle}</size>", () => Call(1), Ui.Style.Secondary, 40);
@@ -215,7 +222,10 @@ namespace Ranksurge.Game
             rt.rectTransform.Fill();
             var name = Ui.Text(card.transform, $"<color={Affinities.Hex(GameData.TypeOf(r.hunterId))}>●</color> " + GameData.Hunters[r.hunterId].name, (int)(30 * scale + 8), Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
             name.rectTransform.Strip(false, 22 * scale + 6, 40 * scale + 14, 4);
-            string tag = r.isNew ? "<color=#F5B83D>NEW</color>" : r.refund > 0 ? $"+{r.refund}◆" : $"<color=#F5B83D>{Ui.Stars(r.starsAfter)}</color>";
+            string tag = r.isNew ? "<color=#F5B83D>NEW</color>"
+                : r.awakened ? "<color=#F5B83D>AWAKENED</color>"
+                : r.shards > 0 ? $"+{r.shards} <color=#C084FC>◆</color>"
+                : $"<color=#F5B83D>{Ui.Stars(r.starsAfter)}</color>";
             var t = Ui.Text(card.transform, tag, (int)(22 * scale + 10), Palette.Parchment, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(false, 2, 30 * scale + 8, 4);
             return card.rectTransform;

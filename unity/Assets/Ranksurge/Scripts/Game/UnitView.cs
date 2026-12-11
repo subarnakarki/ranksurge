@@ -38,7 +38,9 @@ namespace Ranksurge.Game
         // HUD
         public RectTransform Hud;
         Bar _hp, _ult;
-        Text _statusText, _nameText;
+        Text _nameText;
+        RectTransform _statusRow;
+        readonly HashSet<StatusId> _shownStatuses = new HashSet<StatusId>();
         Image _hitArea;
         public Button Tap;
 
@@ -106,7 +108,7 @@ namespace Ranksurge.Game
             _bodyTr = bodyGo.transform;
             _bodyTr.SetParent(Root, false);
             _body = bodyGo.AddComponent<SpriteRenderer>();
-            var view = new UnitDefView { isHunter = IsHunter, defId = DefId, boss = Boss };
+            var view = new UnitDefView { isHunter = IsHunter, defId = DefId, boss = Boss, look = IsEnemy ? "" : null };
             if (u.kind == UnitKind.Echo) view.boss = true;
             _body.sprite = Art.UnitBody(view);
             _body.sharedMaterial = Art.SpriteFx;
@@ -148,8 +150,8 @@ namespace Ranksurge.Game
                 _ult = Bar.Make(Hud, Palette.Ult, new Color(0, 0, 0, 0.7f));
                 _ult.GetComponent<RectTransform>().Strip(true, -60, 12, 20);
             }
-            _statusText = Ui.Text(Hud, "", 22, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
-            _statusText.rectTransform.Strip(true, showUlt ? -74 : -60, 30);
+            // One icon per status under the bars, each with the turns it has left.
+            _statusRow = Ui.Rect(Hud, "statuses").Strip(true, showUlt ? -76 : -62, 50);
 
             // Invisible tap area over the body, for picking targets.
             _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
@@ -186,18 +188,43 @@ namespace Ranksurge.Game
 
         public void SetStatuses(List<StatusState> statuses)
         {
-            if (!_statusText) return;
-            var sb = new System.Text.StringBuilder();
-            foreach (var s in statuses)
+            if (!_statusRow) return;
+            Ui.Clear(_statusRow);
+            const float Size = 50, Gap = 6;
+            float start = -(statuses.Count * (Size + Gap) - Gap) / 2 + Size / 2;
+            var now = new HashSet<StatusId>();
+            for (int i = 0; i < statuses.Count; i++)
             {
-                if (sb.Length > 0) sb.Append("  ");
-                sb.Append($"<color={StatusHex(s.id)}>{StatusShort(s.id)}{s.turns}</color>");
+                var st = statuses[i];
+                now.Add(st.id);
+                var chip = Ui.Rect(_statusRow, "status-" + st.id);
+                chip.AtC(0.5f, 0.5f, start + i * (Size + Gap), 0, Size, Size);
+                var icon = Ui.Image(chip, Art.StatusIcon(st.id), Color.white, "icon");
+                icon.rectTransform.Fill();
+                icon.preserveAspect = true;
+                icon.raycastTarget = false;
+                var n = Ui.Text(chip, st.turns.ToString(), 22, Color.white, TextAnchor.LowerLeft, true).Outlined(Color.black, 2);
+                n.rectTransform.Fill(-4, -6, 0, 0);
+                n.raycastTarget = false;
+                // A status that just landed pops in so the eye catches it.
+                if (!_shownStatuses.Contains(st.id) && App.I != null)
+                {
+                    chip.localScale = Vector3.one * 1.8f;
+                    App.I.StartCoroutine(Tween.Scale(chip, Vector3.one, 0.35f, Ease.OutBack));
+                }
             }
-            _statusText.text = sb.ToString();
+            _shownStatuses.Clear();
+            _shownStatuses.UnionWith(now);
         }
 
         public static string StatusHex(StatusId id) => id == StatusId.AtkUp ? "#FCD34D" : id == StatusId.DefDown ? "#C4B5FD" : id == StatusId.Burn ? "#FB923C" : "#93C5FD";
         public static string StatusShort(StatusId id) => id == StatusId.AtkUp ? "ATK▲" : id == StatusId.DefDown ? "DEF▼" : id == StatusId.Burn ? "BURN" : "STUN";
+        /// <summary>What the status does, for the pop-up when it lands.</summary>
+        public static string StatusEffect(StatusId id) => id == StatusId.AtkUp ? $"+{Battle.Rules.AtkUp * 100:0}% attack"
+            : id == StatusId.DefDown ? $"-{Battle.Rules.DefDown * 100:0}% defense"
+            : id == StatusId.Burn ? $"loses {Battle.Rules.BurnShare * 100:0}% health each turn" : "skips a turn";
+        public static bool IsBuff(StatusId id) => id == StatusId.AtkUp;
+        public static string StatusName(StatusId id) => id == StatusId.AtkUp ? "Attack up" : id == StatusId.DefDown ? "Defense down" : id == StatusId.Burn ? "Burn" : "Stun";
         public static string StatusLong(StatusId id) => id == StatusId.AtkUp ? "ATTACK UP" : id == StatusId.DefDown ? "DEFENSE DOWN" : id == StatusId.Burn ? "BURNING" : "STUNNED";
 
         // ---------- per-frame look ----------

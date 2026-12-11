@@ -1,4 +1,5 @@
 using System;
+using Ranksurge.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -204,7 +205,7 @@ namespace Ranksurge.Game
             return local;
         }
 
-        public static string Stars(int n) => new string('★', Mathf.Clamp(n, 0, 5));
+        public static string Stars(int n) => new string('★', Mathf.Clamp(n, 0, Ascension.MaxStars));
     }
 
     /// <summary>Scales a button down while pressed: tactile feedback for every tap.</summary>

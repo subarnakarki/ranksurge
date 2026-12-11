@@ -443,5 +443,110 @@ namespace Ranksurge.Tests
             Assert.AreEqual(System.Math.Round(Progression.TotalStats(s, "sera").atk).ToString("N0"), atkNext);
             Assert.IsEmpty(UpgradePreview.Train(s, "kai"));
         }
+
+        [Test]
+        public void DuplicatesAddStarsThenAwakenThenGiveShards()
+        {
+            var s = Progression.NewSave();
+            var h = s.hunters.First(x => x.id != "kai");
+            var rank = GameData.Hunters[h.id].rank ?? HunterRank.B;
+            var before = GameData.HunterStats(h.id, 1, 2);
+            var hardened = GameData.HunterStats(h.id, 1, 3);
+            Assert.Greater(hardened.def / before.def, 1.08 * 1.09, "3 stars adds the star bonus and the hardened bonus");
+            while (h.stars < Ascension.MaxStars - 1) Assert.IsTrue(Ascension.AddCopy(s, h).starUp);
+            Assert.AreEqual("", h.look);
+            var g = Ascension.AddCopy(s, h);
+            Assert.IsTrue(g.awakened);
+            Assert.AreEqual(Ascension.MaxStars, h.stars);
+            Assert.AreEqual(Ascension.AwakenedLook, h.look, "Awakening puts on the awakened look");
+            Assert.AreEqual(0, s.shards);
+            g = Ascension.AddCopy(s, h);
+            Assert.IsFalse(g.starUp);
+            Assert.AreEqual(Ascension.ShardsPerCopy[rank], g.shards);
+            Assert.AreEqual(Ascension.ShardsPerCopy[rank], s.shards);
+            Assert.AreEqual(Ascension.MaxStars, h.stars);
+            Ascension.SetLook(s, h.id, "");
+            Assert.AreEqual("", h.look);
+            Assert.Throws<RulesException>(() => Ascension.SetLook(s, h.id, "gold-skin"));
+            Progression.Validate(s);
+        }
+
+        [Test]
+        public void AwakenedHuntersStartWithMoreUltimateCharge()
+        {
+            var s = Progression.NewSave();
+            var h = s.hunters.First(x => x.id != "kai");
+            var setup = new BattleSetup { seed = 3 };
+            setup.allies.Add(Progression.UnitDefOf(s, h.id));
+            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            double plain = new Battle(setup).Units.First(u => u.side == Side.Ally).ultCharge;
+            h.stars = Ascension.MaxStars;
+            setup.allies[0] = Progression.UnitDefOf(s, h.id);
+            double awake = new Battle(setup).Units.First(u => u.side == Side.Ally).ultCharge;
+            Assert.AreEqual(plain + Ascension.AwakenedUltStart / 100.0, awake, 0.001);
+        }
+
+        [Test]
+        public void ShardShopSellsHuntersBooksAndGear()
+        {
+            var s = Progression.NewSave();
+            Assert.Throws<RulesException>(() => ShardShop.Buy(s, "book"), "No shards yet");
+            s.shards = 2000;
+            ShardShop.Buy(s, "book");
+            Assert.AreEqual(1, s.skillBooks);
+            Assert.AreEqual(2000 - ShardShop.Offer("book").price, s.shards);
+
+            int items = s.inventory.Count;
+            var crate = ShardShop.Buy(s, "crate", rng: new Rng(5));
+            Assert.AreEqual(items + 1, s.inventory.Count);
+            Assert.GreaterOrEqual(crate.item.rarity, 2, "The crate gives Epic or better");
+
+            var pickS = ShardShop.Offer("pick-s");
+            var choice = ShardShop.Choices(s, pickS).First();
+            Assert.AreEqual(HunterRank.S, GameData.Hunters[choice].rank);
+            Assert.Throws<RulesException>(() => ShardShop.Buy(s, "pick-s", "kai"), "Only hunters from the list");
+            bool owned = s.Hunter(choice) != null;
+            int stars = owned ? s.Hunter(choice).stars : 0;
+            var r = ShardShop.Buy(s, "pick-s", choice);
+            Assert.AreEqual(!owned, r.isNew);
+            Assert.AreEqual(owned ? stars + 1 : 1, s.Hunter(choice).stars);
+
+            // A hunter at max stars can't be bought again: it would only turn into shards.
+            s.Hunter(choice).stars = Ascension.MaxStars;
+            Assert.IsFalse(ShardShop.Choices(s, pickS).Contains(choice));
+            Progression.Validate(s);
+        }
+
+        [Test]
+        public void SkillBooksPayForAnUpgradeInsteadOfGold()
+        {
+            var s = Progression.NewSave();
+            var h = s.hunters.First(x => x.id != "kai");
+            h.level = 20;
+            s.gold = 0;
+            Assert.AreEqual("No skill books", Progression.SkillUpgradeBlock(s, h.id, SkillSlot.Skill, useBook: true));
+            s.skillBooks = 1;
+            Progression.UpgradeSkill(s, h.id, SkillSlot.Skill, useBook: true);
+            Assert.AreEqual(2, h.skillLevels[(int)SkillSlot.Skill]);
+            Assert.AreEqual(0, s.skillBooks);
+            Assert.AreEqual(0, s.gold);
+        }
+
+        [Test]
+        public void OldSavesMigrateToAscension()
+        {
+            var s = Progression.NewSave();
+            var h = s.hunters.First(x => x.id != "kai");
+            h.look = null; h.stars = 9; s.shards = -4; s.skillBooks = -1;
+            Progression.Migrate(s);
+            Assert.AreEqual(Ascension.MaxStars, h.stars);
+            Assert.AreEqual("", h.look);
+            Assert.AreEqual(0, s.shards);
+            Assert.AreEqual(0, s.skillBooks);
+            h.stars = 4; h.look = Ascension.AwakenedLook;
+            Progression.Migrate(s);
+            Assert.AreEqual("", h.look, "Only awakened hunters keep the awakened look");
+            Progression.Validate(s);
+        }
 }
 }

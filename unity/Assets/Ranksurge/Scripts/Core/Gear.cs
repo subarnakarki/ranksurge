@@ -57,11 +57,12 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Rolls one dropped item. Better rarity odds at higher levels and from bosses.</summary>
-        public static GearItem RollItem(Rng rng, int itemLevel, bool boss = false, string bossName = null)
+        public static GearItem RollItem(Rng rng, int itemLevel, bool boss = false, string bossName = null, int minRarity = 0)
         {
             double x = rng.Next() * 100;
             double b = Math.Min(10, itemLevel * 0.4);
             int rarity = boss ? (x < 14 + b ? 3 : x < 60 + b ? 2 : 1) : x < 1 + b * 0.3 ? 3 : x < 9 + b ? 2 : x < 38 + b ? 1 : 0;
+            rarity = Math.Max(rarity, minRarity);
             var slot = Slots[rng.Int(3)];
             var bases = Bases[slot];
             var baseName = bases[rng.Int(bases.Length)];

@@ -274,7 +274,7 @@ namespace Ranksurge.Game
             Chrome.TopBar(Root, Save, "", () => App.Show(new RosterScreen()));
             Header(color);
             Tabs(-980);
-            if (_tab == 0) Stats(Ui.Rect(Root, "content").Fill(30, 40, 30, 1090));
+            if (_tab == 0) Stats(Scroll.Make(Root, "stats", 30, 40, 30, 1090).content);
             else Skills(Scroll.Make(Root, "skills", 30, 40, 30, 1090).content); // scrolls on short screens
         }
 
@@ -417,6 +417,7 @@ namespace Ranksurge.Game
                 y += 110;
                 var tip = Ui.Text(c, "Kai grows by fighting. Each level gives 5 stat points.", 26, Palette.TextDim, TextAnchor.MiddleLeft);
                 tip.rectTransform.Strip(true, -y, 44);
+                y += 60;
             }
             else
             {
@@ -440,7 +441,51 @@ namespace Ranksurge.Game
                     next.rectTransform.Strip(true, -(y + 120), 50);
                     next.resizeTextForBestFit = true; next.resizeTextMinSize = 18; next.resizeTextMaxSize = 28;
                 }
+                y += 190;
+                if (Save.Hunter(_key) is HunterProgress hp) y = AscensionPanel(c, hp, y);
             }
+            c.sizeDelta = new Vector2(0, y + 20);
+        }
+
+        /// <summary>Stars, what each milestone gives, and the look switch once the hunter has awakened.</summary>
+        float AscensionPanel(RectTransform c, HunterProgress hp, float y)
+        {
+            var track = Ascension.Track(hp.stars);
+            float h = 110 + track.Count * 50 + 120;
+            var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "ascension");
+            box.rectTransform.Strip(true, -y, h);
+            var head = Ui.Text(box.transform, $"Ascension   <color=#F5B83D>{Ui.Stars(hp.stars)}</color><color=#5B5560>{new string('★', Ascension.MaxStars - hp.stars)}</color>", 36, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            head.rectTransform.Strip(true, -16, 56, 30);
+            var sub = Ui.Text(box.transform, hp.stars < Ascension.MaxStars ? "Summon this hunter again to add a star." : $"Max stars. New copies give {Ascension.ShardsPerCopy[GameData.Hunters[_key].rank ?? HunterRank.B]} shards.", 26, Palette.TextDim, TextAnchor.MiddleLeft);
+            sub.rectTransform.Strip(true, -70, 40, 30);
+            float ty = 116;
+            foreach (var (stars, text, unlocked) in track)
+            {
+                string mark = unlocked ? "<color=#4ADE80>✓</color>" : "<color=#5B5560>○</color>";
+                string label = stars > Ascension.MaxStars ? "" : $"{stars}★  ";
+                var line = Ui.Text(box.transform, $"{mark}  <color=#F5B83D>{label}</color>{text}", 27, unlocked ? Palette.Parchment : Palette.TextDim, TextAnchor.MiddleLeft);
+                line.rectTransform.Strip(true, -ty, 46, 30);
+                line.resizeTextForBestFit = true; line.resizeTextMinSize = 18; line.resizeTextMaxSize = 27;
+                ty += 50;
+            }
+            bool awake = Ascension.Awakened(hp.stars);
+            string[] looks = { "", Ascension.AwakenedLook };
+            string[] names = { "Base look", awake ? "Awakened look" : "Awakened look (6★)" };
+            for (int i = 0; i < 2; i++)
+            {
+                string look = looks[i];
+                bool on = (hp.look ?? "") == look;
+                var b = Ui.Button(box.transform, names[i], () =>
+                {
+                    if (Chrome.Try(() => Ascension.SetLook(Save, _key, look))) { Sfx.Play(Sfx.Reveal, 0.5f, 1.2f); App.Show(this); }
+                }, on ? Ui.Style.Primary : Ui.Style.Secondary, 28);
+                var rt = b.GetComponent<RectTransform>();
+                rt.anchorMin = new Vector2(i / 2f, 0); rt.anchorMax = new Vector2((i + 1) / 2f, 0);
+                rt.pivot = new Vector2(0.5f, 0);
+                rt.offsetMin = new Vector2(24, 20); rt.offsetMax = new Vector2(-24, 100);
+                b.SetEnabled(!on && (i == 0 || awake));
+            }
+            return y + h + 20;
         }
 
         List<SkillInfo> SkillList()
@@ -490,7 +535,21 @@ namespace Ranksurge.Game
                 }, Ui.Style.Primary, 28);
                 btn.GetComponent<RectTransform>().At(1, 0, -20, 16, 320, 70);
                 btn.SetEnabled(block == null);
-                if (block != null && !max)
+                bool bookOk = false;
+                if (!max && Save.skillBooks > 0)
+                {
+                    // Skill books from the Shard Shop pay for an upgrade in place of gold.
+                    bookOk = Progression.SkillUpgradeBlock(Save, _key, slot, useBook: true) == null;
+                }
+                if (bookOk)
+                {
+                    var book = Ui.Button(row.transform, $"Use book ({Save.skillBooks})", () =>
+                    {
+                        if (Chrome.Try(() => Progression.UpgradeSkill(Save, _key, slot, useBook: true))) { Sfx.Play(Sfx.Ult, 0.5f, 1.4f); App.Show(this); }
+                    }, Ui.Style.Secondary, 26);
+                    book.GetComponent<RectTransform>().At(1, 0, -350, 16, 260, 70);
+                }
+                if (block != null && !max && !bookOk)
                 {
                     var why = Ui.Text(row.transform, block, 24, Palette.Hex("#FCA5A5"), TextAnchor.MiddleRight, true);
                     why.rectTransform.At(1, 0, -360, 16, 400, 70);

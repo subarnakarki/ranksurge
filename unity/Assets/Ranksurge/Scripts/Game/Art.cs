@@ -37,14 +37,33 @@ namespace Ranksurge.Game
         }
 
         /// <summary>True when the hunter has a portrait in Resources/Art (painted, or drawn by tools/portraits).</summary>
-        static bool HasPaintedArt(string hunterId) => Tex(hunterId + "-cutin") != null && Tex(hunterId + "-round") != null;
+        static bool HasPaintedArt(string name) => Tex(name + "-cutin") != null && Tex(name + "-round") != null;
+
+        /// <summary>
+        /// The look the player picked for a hunter they own ("" for the base look, "awakened" at 6 stars; skins
+        /// plug in the same way later). Set by App; rival teams pass "" so they never wear the player's looks.
+        /// </summary>
+        public static Func<string, string> LookOf = _ => "";
+
+        /// <summary>Art name for a hunter in a look: "haru-awakened" when that art exists, otherwise "haru".</summary>
+        static string ArtName(string hunterId, string look)
+        {
+            look = look ?? LookOf(hunterId) ?? "";
+            return look != "" && HasPaintedArt(hunterId + "-" + look) ? hunterId + "-" + look : hunterId;
+        }
 
         /// <summary>Half-body art used on the battlefield and in cut-ins. Pivot at the bottom.</summary>
-        public static Sprite HeroBody(string hunterId) =>
-            HasPaintedArt(hunterId) ? Painted(hunterId + "-cutin", 0f) : Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
+        public static Sprite HeroBody(string hunterId, string look = null)
+        {
+            var name = ArtName(hunterId, look);
+            return HasPaintedArt(name) ? Painted(name + "-cutin", 0f) : Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
+        }
 
-        public static Sprite HeroRound(string hunterId) =>
-            HasPaintedArt(hunterId) ? Painted(hunterId + "-round") : Cached("round-" + hunterId, () => MakeRound(hunterId));
+        public static Sprite HeroRound(string hunterId, string look = null)
+        {
+            var name = ArtName(hunterId, look);
+            return HasPaintedArt(name) ? Painted(name + "-round") : Cached("round-" + hunterId, () => MakeRound(hunterId));
+        }
 
         public static Sprite MonsterBody(string monsterId, bool boss)
         {
@@ -57,8 +76,11 @@ namespace Ranksurge.Game
 
         public static Sprite BossCutin(string monsterId) => monsterId == "goblin" ? Painted("warlord-cutin", 0f) : MonsterBody(monsterId, true);
 
-        public static Sprite UnitBody(UnitDefView u) => u.isHunter ? HeroBody(u.defId) : MonsterBody(u.defId, u.boss);
-        public static Sprite UnitRound(UnitDefView u) => u.isHunter ? HeroRound(u.defId) : MonsterRound(u.defId, u.boss);
+        /// <summary>Round badge for a status effect (tools/portraits/status_icons.py), or a plain disc if it is missing.</summary>
+        public static Sprite StatusIcon(StatusId id) => Painted("status-" + id.ToString().ToLowerInvariant()) ?? Circle;
+
+        public static Sprite UnitBody(UnitDefView u) => u.isHunter ? HeroBody(u.defId, u.look) : MonsterBody(u.defId, u.boss);
+        public static Sprite UnitRound(UnitDefView u) => u.isHunter ? HeroRound(u.defId, u.look) : MonsterRound(u.defId, u.boss);
 
         // ---------- generated effect textures ----------
 
@@ -635,5 +657,7 @@ namespace Ranksurge.Game
         public bool isHunter;
         public string defId;
         public bool boss;
+        /// <summary>Null for the owner's chosen look, "" for the base look.</summary>
+        public string look;
     }
 }

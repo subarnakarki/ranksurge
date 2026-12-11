@@ -309,17 +309,19 @@ namespace Ranksurge.Game
                         Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#FB923C"), 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
                         Sfx.Play(Sfx.Fire, 0.5f);
                         v.Hit(Palette.Hex("#FB923C"), false);
-                        Popup(v, "-" + e.amount, Palette.Hex("#FB923C"), 52, "BURN");
+                        Popup(v, "-" + e.amount, Palette.Hex("#FB923C"), 52);
+                        StatusPopup(v, StatusId.Burn, "Burn", $"-{e.amount} health", 150);
                         SyncHp(v, e.hp, e.shield);
                         yield return new WaitForSeconds(0.45f);
                         break;
                     case EventType.Stunned:
-                        Popup(v, "STUNNED", Palette.Hex("#93C5FD"), 44);
+                        StatusPopup(v, StatusId.Stun, "Stunned", "turn skipped", 90);
                         Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                         Sfx.Play(Sfx.Stun, 0.6f);
                         yield return new WaitForSeconds(0.55f);
                         break;
                     case EventType.StatusExpired:
+                        StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
                         RefreshStatuses(v);
                         break;
                     case EventType.Death:
@@ -340,7 +342,11 @@ namespace Ranksurge.Game
             var state = _battle.GetUnit(skill.unitId);
 
             if (ult)
-                yield return Cutin(actor.IsHunter ? Art.HeroBody(actor.DefId) : Art.BossCutin(actor.DefId), skill.skillName, "ULTIMATE", actor.Glow, false);
+            {
+                bool awake = actor.IsHunter && !actor.IsEnemy && Save.Hunter(actor.DefId) is HunterProgress hp && Ascension.Awakened(hp.stars);
+                yield return Cutin(actor.IsHunter ? Art.HeroBody(actor.DefId, actor.IsEnemy ? "" : null) : Art.BossCutin(actor.DefId), skill.skillName,
+                    awake ? "AWAKENED ULTIMATE" : "ULTIMATE", awake ? Palette.SurgeGold : actor.Glow, false, awake);
+            }
             else if (actor.Boss && skill.skill != SkillSlot.Basic)
                 yield return Cutin(Art.BossCutin(actor.DefId), skill.skillName, "", Palette.HpEnemy, true);
             else
@@ -431,14 +437,16 @@ namespace Ranksurge.Game
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
-                    Popup(v, UnitView.StatusLong(e.status), Palette.Hex(UnitView.StatusHex(e.status)), 34, null, 90);
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}", 90);
                     if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                     if (e.status == StatusId.AtkUp) Fx.Burst(Fx.Kind.Ember, v.Feet, Palette.Hex("#FCD34D"), 16, 3f, 0.22f, 0.9f, 90, 40, 0.8f);
                     if (e.status == StatusId.DefDown) Fx.Flash(Art.HexTex, v.Center, Palette.Hex("#C4B5FD"), 2.6f, 1.2f, 0.4f, 0, 2f);
                     RefreshStatuses(v);
                     break;
                 case EventType.StatusExpired:
-                    if (_views.TryGetValue(e.unitId, out v)) RefreshStatuses(v);
+                    if (!_views.TryGetValue(e.unitId, out v)) return;
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
+                    RefreshStatuses(v);
                     break;
                 case EventType.Death:
                     if (_views.TryGetValue(e.unitId, out v) && !deaths.Contains(v)) deaths.Add(v);
@@ -471,7 +479,7 @@ namespace Ranksurge.Game
         {
             _skillPanel.gameObject.SetActive(true);
             var v = _views[u.id];
-            _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss });
+            _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null });
             _activeName.text = u.name;
             _activeName.color = v.Glow;
             for (int i = 0; i < 3; i++)
@@ -627,7 +635,7 @@ namespace Ranksurge.Game
                 float size = i == 0 ? 120 : 88;
                 var frame = Ui.Image(_turnStrip, Art.Circle, v.IsEnemy ? Palette.HpEnemy : (i == 0 ? Palette.SurgeGold : Palette.Hex("#60A5FA")), "t" + i);
                 frame.rectTransform.At(0, 0.5f, x, i == 0 ? 0 : 10, size, size);
-                var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss }), Color.white, "pic");
+                var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null }), Color.white, "pic");
                 pic.rectTransform.Fill(5, 5, 5, 5);
                 pic.preserveAspect = true;
                 if (i == 0)
@@ -657,6 +665,48 @@ namespace Ranksurge.Game
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
             App.StartCoroutine(PopupRoutine(rt, g));
+        }
+
+        /// <summary>
+        /// A pill with the status icon, its name and what it does, so the player sees which effect landed, ticked
+        /// or ended. Buffs get a green edge, debuffs red; an ending effect is dimmed.
+        /// </summary>
+        void StatusPopup(UnitView v, StatusId id, string title, string detail, float dy, bool ended = false)
+        {
+            App.WorldToRect(v.Center, _popLayer, out var pos);
+            var color = Palette.Hex(UnitView.StatusHex(id));
+            var rt = Ui.Rect(_popLayer, "status-pop");
+            rt.AtC(0.5f, 0.5f, pos.x, pos.y + dy, 470, 96);
+            var bg = Ui.Panel(rt, new Color(0.05f, 0.045f, 0.07f, ended ? 0.7f : 0.88f), "bg");
+            bg.rectTransform.Fill();
+            var edge = Ui.Image(rt, Art.RoundedOutline, (UnitView.IsBuff(id) ? Palette.Hex("#4ADE80") : Palette.Hex("#F87171")).WithA(ended ? 0.35f : 0.9f), "edge");
+            edge.rectTransform.Fill(-2, -2, -2, -2);
+            var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white.WithA(ended ? 0.55f : 1f), "icon");
+            icon.rectTransform.At(0, 0.5f, 8, 0, 84, 84);
+            icon.preserveAspect = true;
+            var t = Ui.Text(rt, ended ? $"<color=#B9B2A6>{title}</color>" : title, 34, color, TextAnchor.UpperLeft, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+            t.rectTransform.Fill(104, 40, 12, 6);
+            var d = Ui.Text(rt, detail, 25, ended ? Palette.TextDim : Palette.Parchment, TextAnchor.LowerLeft, true);
+            d.rectTransform.Fill(104, 8, 12, 50);
+            d.resizeTextForBestFit = true; d.resizeTextMinSize = 16; d.resizeTextMaxSize = 25;
+            foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
+            var g = rt.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            App.StartCoroutine(StatusPopupRoutine(rt, g, ended));
+        }
+
+        static IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, bool ended)
+        {
+            var start = rt.anchoredPosition;
+            yield return Tween.Value(ended ? 1.1f : 1.5f, k =>
+            {
+                if (!rt) return;
+                // pops in, holds long enough to read, then drifts up and fades
+                rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(ended ? 0.8f : 1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
+                rt.anchoredPosition = start + Vector2.up * (k > 0.65f ? (k - 0.65f) / 0.35f * 60f : 0);
+                g.alpha = k < 0.08f ? k / 0.08f : k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
+            }, Ease.Linear);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
 
         static IEnumerator PopupRoutine(RectTransform rt, CanvasGroup g)
@@ -718,7 +768,7 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Full-width cut-in for ultimates and boss moves: speed lines, the character sliding in, the move's name.</summary>
-        IEnumerator Cutin(Sprite art, string name, string tag, Color color, bool enemy)
+        IEnumerator Cutin(Sprite art, string name, string tag, Color color, bool enemy, bool awakened = false)
         {
             var rt = Ui.Rect(_cutinLayer, "cutin");
             rt.AtC(0.5f, 0.5f, 0, enemy ? 380 : -60, 1400, 640);
@@ -733,6 +783,17 @@ namespace Ranksurge.Game
             var edge2 = Ui.Image(rt, Art.Pixel, color, "e2"); edge2.rectTransform.Strip(false, 56, 8);
             var glow = Ui.Image(rt, Art.Glow, color.WithA(0.6f), "glow");
             glow.rectTransform.AtC(enemy ? 1 : 0, 0.5f, enemy ? -330 : 330, 0, 900, 900);
+            if (awakened)
+            {
+                // An awakened hunter's ultimate: a turning sunburst behind the art and a gold flare on the field.
+                var rays = Ui.Image(rt, Art.S(Art.SlashTex), Palette.SurgeGold.WithA(0.5f), "rays");
+                rays.material = Art.Additive;
+                rays.rectTransform.AtC(0, 0.5f, 330, 0, 1100, 1100);
+                rays.gameObject.AddComponent<Pulse>();
+                App.StartCoroutine(Tween.Value(1.2f, k => { if (rays) rays.rectTransform.localRotation = Quaternion.Euler(0, 0, -90 * k); }));
+                Fx.Flash(Art.RingTex, Vector3.zero, Palette.SurgeGold, 2f, 22f, 0.8f, 0, 3f);
+                Fx.Burst(Fx.Kind.Spark, Vector3.zero, Palette.SurgeGold, 40, 9f, 0.25f, 0.8f);
+            }
             var pic = Ui.Image(rt, art, Color.white, "art");
             pic.preserveAspect = true;
             float ax = enemy ? 1 : 0;

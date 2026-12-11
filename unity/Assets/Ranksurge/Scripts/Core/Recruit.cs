@@ -8,10 +8,12 @@ namespace Ranksurge.Core
         public HunterRank rank;
         /// <summary>True when the guarantee forced this pull to S.</summary>
         public bool guaranteed;
-        /// <summary>Filled by Progression.Recruit: new hunter, star-up, or crystal refund.</summary>
+        /// <summary>Filled by Progression.Recruit: new hunter, star-up, or shards for a hunter already at max stars.</summary>
         public bool isNew;
         public int starsAfter;
-        public int refund;
+        public int shards;
+        /// <summary>True when this pull took the hunter to max stars and awakened them.</summary>
+        public bool awakened;
     }
 
     /// <summary>Recruitment portal rules, ported from packages/battle/src/recruit.ts. Odds are published in the UI.</summary>
@@ -21,8 +23,7 @@ namespace Ranksurge.Core
         { { HunterRank.S, 1.5 }, { HunterRank.A, 7 }, { HunterRank.B, 21.5 }, { HunterRank.C, 40 }, { HunterRank.D, 30 } };
         public const int SRankGuarantee = 50;
         public const int CostSingle = 100, CostTen = 900;
-        public const int MaxStars = 5;
-        public const int DuplicateRefund = 50;
+        public const int MaxStars = Ascension.MaxStars;
 
         public static readonly Dictionary<HunterRank, string[]> Pool = new Dictionary<HunterRank, string[]>
         {

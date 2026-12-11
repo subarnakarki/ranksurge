@@ -159,7 +159,7 @@ namespace Ranksurge.Core
                 spd = spd,
                 crit = crit,
                 tm = _rng.Next() * Rules.StartMeterMax,
-                ug = usesCharge ? Rules.UltStart : 0,
+                ug = usesCharge ? Rules.UltStart + (def.stars >= Ascension.AwakenAt ? Ascension.AwakenedUltStart : 0) : 0,
                 usesCharge = usesCharge,
                 skills = skills,
                 skillLevels = lvls,
