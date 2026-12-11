@@ -1,0 +1,751 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Ranksurge.Core;
+using UnityEngine;
+using EventType = Ranksurge.Core.EventType;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>
+    /// The turn-based fight: enemies at the top, the player's team at the bottom, a turn-order strip,
+    /// skill buttons with cooldowns and charge, target picking, Auto and 2x speed. Rules come from Core.Battle;
+    /// this screen only plays back the events it returns.
+    /// </summary>
+    public sealed class BattleScreen : GameScreen
+    {
+        readonly int _district, _breach;
+        readonly List<OathId> _oaths;
+        Battle _battle;
+        readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
+
+        static bool _auto;
+        static bool _fast;
+        string _active;
+        SkillSlot _selected = SkillSlot.Basic;
+        BattleAction? _chosen;
+        bool _awaiting;
+        bool _over;
+
+        RectTransform _hudLayer, _popLayer, _turnStrip, _skillPanel, _cutinLayer;
+        SkillButton[] _skillButtons;
+        Text _hint, _activeName, _skillDesc;
+        Image _activePortrait;
+        Button _autoBtn, _speedBtn;
+        float _emberTimer;
+
+        public BattleScreen(int district, int breach, IEnumerable<OathId> oaths = null)
+        {
+            _district = district; _breach = breach;
+            _oaths = (oaths ?? Enumerable.Empty<OathId>()).ToList();
+        }
+
+        protected override void Build()
+        {
+            long seed = DateTime.Now.Ticks & 0x7fffffff;
+            _battle = new Battle(Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
+
+            Chrome.WorldBackdrop(World, "old-market-bg", _district, 0.2f);
+            _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
+            BuildUnits();
+            BuildTop();
+            BuildSkillPanel();
+            _popLayer = Ui.Rect(FullRoot, "popups").Fill();
+            _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill();
+            App.TimeScale = _fast ? 2f : 1f;
+            App.StartCoroutine(Flow());
+        }
+
+        public override void Back()
+        {
+            if (_over) return;
+            Chrome.Dialog("Retreat?", "You will leave this breach. Nothing is lost, but nothing is won.", "Retreat", () => App.Show(new MapScreen(_district)));
+        }
+
+        // ---------- layout ----------
+
+        void BuildUnits()
+        {
+            var units = _battle.Units;
+            var enemies = units.Where(u => u.side == Side.Enemy).ToList();
+            var allies = units.Where(u => u.side == Side.Ally).ToList();
+
+            for (int i = 0; i < enemies.Count; i++)
+            {
+                var u = enemies[i];
+                float x = Spread(i, enemies.Count, enemies.Count >= 3 ? 3.2f : 3.6f);
+                bool back = enemies.Count >= 3 && i == 1;
+                float y = 1.4f + (back ? 0.75f : 0f);
+                float h = u.boss ? 3.9f : (u.kind == UnitKind.Echo ? 3.3f : 2.5f);
+                if (u.boss) { y = 1.1f; x *= 0.9f; }
+                var v = new UnitView(World, u, new Vector3(x, y, 0), h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
+                _views[u.id] = v;
+            }
+            for (int i = 0; i < allies.Count; i++)
+            {
+                var u = allies[i];
+                float x = Spread(i, allies.Count, 2.55f);
+                bool back = i % 2 == 1;
+                float y = -4.4f + (back ? 0.45f : 0f);
+                var v = new UnitView(World, u, new Vector3(x, y, 0), 2.9f, Fx.OrderUnits + 20 + (back ? 0 : 10));
+                _views[u.id] = v;
+            }
+            foreach (var u in units)
+            {
+                var v = _views[u.id];
+                v.BuildHud(_hudLayer, u.side == Side.Ally);
+                v.SetName(u.level);
+                v.SetHp(u.hp, u.shield, u.maxHp, true);
+                v.SetUlt(u.ultCharge);
+                v.SetStatuses(u.statuses);
+                string id = u.id;
+                v.Tap.onClick.AddListener(() => OnUnitTapped(id));
+                v.SetVisible(0);
+            }
+        }
+
+        static float Spread(int i, int n, float gap) => (i - (n - 1) * 0.5f) * gap;
+
+        void BuildTop()
+        {
+            var top = Ui.Rect(Root, "top").Strip(true, 0, 260);
+            var shade = Ui.Image(top, Art.GradientV, new Color(0, 0, 0, 0.7f), "shade");
+            shade.rectTransform.Fill();
+
+            _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
+
+            var d = GameData.Districts[_district];
+            var label = Ui.Text(top, $"{d.name}  {_district + 1}-{_breach + 1}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
+            label.rectTransform.At(0, 1, 28, -160, 520, 60);
+            if (_oaths.Count > 0)
+            {
+                var o = Ui.Text(top, string.Join("  ", _oaths.Select(x => Oaths.All[x].name)), 24, Palette.Hex("#FCA5A5"), TextAnchor.MiddleLeft);
+                o.rectTransform.At(0, 1, 28, -205, 700, 40);
+            }
+
+            _speedBtn = Ui.Button(top, _fast ? "2x" : "1x", ToggleSpeed, Ui.Style.Secondary, 34);
+            _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
+            _autoBtn = Ui.Button(top, "AUTO", ToggleAuto, _auto ? Ui.Style.Primary : Ui.Style.Secondary, 32);
+            _autoBtn.GetComponent<RectTransform>().At(1, 1, -276, -150, 120, 76);
+            var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
+            exit.GetComponent<RectTransform>().At(1, 1, -24, -150, 110, 76);
+        }
+
+        void ToggleSpeed()
+        {
+            _fast = !_fast;
+            App.TimeScale = _fast ? 2f : 1f;
+            _speedBtn.SetLabel(_fast ? "2x" : "1x");
+        }
+
+        void ToggleAuto()
+        {
+            _auto = !_auto;
+            var img = _autoBtn.GetComponent<Image>();
+            img.color = _auto ? Palette.SurgeGold : Palette.Slate;
+            _autoBtn.GetComponentInChildren<Text>().color = _auto ? Palette.Ink : Palette.Parchment;
+            if (_auto && _awaiting && _active != null) _chosen = _battle.AutoAction(_active);
+        }
+
+        void BuildSkillPanel()
+        {
+            _skillPanel = Ui.Rect(Root, "skills").Strip(false, 0, 380);
+            var shade = Ui.Image(_skillPanel, Art.GradientV, new Color(0, 0, 0, 0.0f), "shade");
+            shade.rectTransform.Fill();
+
+            _activePortrait = Ui.Image(_skillPanel, null, Color.white, "portrait");
+            _activePortrait.rectTransform.At(0, 0, 30, 200, 130, 130);
+            _activePortrait.preserveAspect = true;
+            var ring = Ui.Image(_activePortrait.transform, Art.CircleRing, Palette.SurgeGold, "ring");
+            ring.rectTransform.Fill(-6, -6, -6, -6);
+            _activeName = Ui.Text(_skillPanel, "", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true).Shadowed();
+            _activeName.rectTransform.At(0, 0, 175, 270, 360, 50);
+            _skillDesc = Ui.Text(_skillPanel, "", 26, Palette.Parchment, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
+            _skillDesc.rectTransform.At(0, 0, 175, 120, 330, 140);
+            _hint = Ui.Text(_skillPanel, "", 28, Palette.SurgeGold, TextAnchor.MiddleLeft, true).Shadowed();
+            _hint.rectTransform.At(0, 0, 30, 50, 500, 50);
+
+            _skillButtons = new SkillButton[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var slot = (SkillSlot)i;
+                float x = -40 - (2 - i) * 190;
+                _skillButtons[i] = new SkillButton(_skillPanel, new Vector2(x, 120), i == 2 ? 190 : 165, () => OnSkillTapped(slot));
+            }
+            _skillPanel.gameObject.SetActive(false);
+        }
+
+        // ---------- the fight ----------
+
+        IEnumerator Flow()
+        {
+            yield return Intro();
+            while (_battle.Outcome == null)
+            {
+                var start = new List<BattleEvent>();
+                var actor = _battle.NextActor(start);
+                if (start.Count > 0) yield return PlayStartEvents(start);
+                if (actor == null) break;
+                _active = actor;
+                RefreshTurnStrip();
+                var u = _battle.GetUnit(actor);
+
+                BattleAction action;
+                if (u.side == Side.Ally && !_auto)
+                {
+                    ShowSkills(u, true);
+                    _chosen = null; _awaiting = true;
+                    while (_chosen == null) yield return null;
+                    _awaiting = false;
+                    action = _chosen.Value;
+                }
+                else
+                {
+                    if (u.side == Side.Ally) ShowSkills(u, false); else HideSkills();
+                    yield return new WaitForSeconds(u.side == Side.Enemy ? 0.35f : 0.25f);
+                    action = _battle.AutoAction(actor);
+                }
+                HideTargeting();
+                var events = _battle.Act(action);
+                yield return Animate(events);
+                _active = null;
+                RefreshUnits();
+            }
+            yield return Finish();
+        }
+
+        IEnumerator Intro()
+        {
+            var enemyViews = _views.Values.Where(v => v.IsEnemy).ToList();
+            var allyViews = _views.Values.Where(v => !v.IsEnemy).ToList();
+            foreach (var v in enemyViews) v.Root.position = v.Home + Vector3.up * 1.2f;
+            foreach (var v in allyViews) v.Root.position = v.Home + Vector3.down * 1.6f;
+            foreach (var h in _views.Values) if (h.Hud) h.Hud.gameObject.SetActive(false);
+
+            var boss = enemyViews.FirstOrDefault(v => v.Boss);
+            yield return Banner($"BREACH {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
+
+            foreach (var v in allyViews)
+            {
+                var vv = v;
+                App.StartCoroutine(Tween.Value(0.35f, k => vv.SetVisible(k), Ease.OutQuad));
+                App.StartCoroutine(Tween.Move(v.Root, v.Home, 0.4f, Ease.OutBack));
+                Fx.Burst(Fx.Kind.Glow, v.Feet, v.Glow, 10, 2f, 0.5f, 0.6f, 90, 120, 0.8f);
+                yield return new WaitForSeconds(0.08f);
+            }
+            Sfx.Play(Sfx.Whoosh, 0.6f);
+            yield return new WaitForSeconds(0.25f);
+            foreach (var v in enemyViews)
+            {
+                var vv = v;
+                App.StartCoroutine(Tween.Value(0.3f, k => vv.SetVisible(k), Ease.OutQuad));
+                App.StartCoroutine(Tween.Move(v.Root, v.Home, 0.32f, Ease.InCubic));
+            }
+            yield return new WaitForSeconds(0.32f);
+            foreach (var v in enemyViews)
+                Fx.Burst(Fx.Kind.Smoke, v.Feet, new Color(0.2f, 0.18f, 0.16f, 0.7f), 8, 1.6f, 1.2f, 0.8f, 90, 170, 0.6f);
+            Fx.Shake(0.35f);
+            Sfx.Play(Sfx.HeavyHit, 0.6f, 0.8f);
+            foreach (var h in _views.Values) if (h.Hud) h.Hud.gameObject.SetActive(true);
+            if (boss != null)
+            {
+                yield return new WaitForSeconds(0.2f);
+                yield return Cutin(Art.BossCutin(boss.DefId), boss.Name, "BOSS", Palette.HpEnemy, true);
+            }
+        }
+
+        IEnumerator PlayStartEvents(List<BattleEvent> evs)
+        {
+            foreach (var e in evs)
+            {
+                if (!_views.TryGetValue(e.unitId ?? "", out var v)) continue;
+                switch (e.type)
+                {
+                    case EventType.StatusTick:
+                        Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#FB923C"), 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
+                        Sfx.Play(Sfx.Fire, 0.5f);
+                        v.Hit(Palette.Hex("#FB923C"), false);
+                        Popup(v, "-" + e.amount, Palette.Hex("#FB923C"), 52, "BURN");
+                        SyncHp(v, e.hp, e.shield);
+                        yield return new WaitForSeconds(0.45f);
+                        break;
+                    case EventType.Stunned:
+                        Popup(v, "STUNNED", Palette.Hex("#93C5FD"), 44);
+                        Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
+                        Sfx.Play(Sfx.Stun, 0.6f);
+                        yield return new WaitForSeconds(0.55f);
+                        break;
+                    case EventType.StatusExpired:
+                        RefreshStatuses(v);
+                        break;
+                    case EventType.Death:
+                        yield return v.Die();
+                        break;
+                }
+            }
+            RefreshUnits();
+        }
+
+        IEnumerator Animate(List<BattleEvent> events)
+        {
+            int si = events.FindIndex(e => e.type == EventType.Skill);
+            if (si < 0) yield break;
+            var skill = events[si];
+            bool ult = events.Any(e => e.type == EventType.Ultimate);
+            var actor = _views[skill.unitId];
+            var state = _battle.GetUnit(skill.unitId);
+
+            if (ult)
+                yield return Cutin(actor.IsHunter ? Art.HeroBody(actor.DefId) : Art.BossCutin(actor.DefId), skill.skillName, "ULTIMATE", actor.Glow, false);
+            else if (actor.Boss && skill.skill != SkillSlot.Basic)
+                yield return Cutin(Art.BossCutin(actor.DefId), skill.skillName, "", Palette.HpEnemy, true);
+            else
+                SkillName(actor, skill.skillName);
+
+            var pending = events.Skip(si + 1).Where(e => e.type != EventType.End).ToList();
+            var applied = new HashSet<BattleEvent>();
+            var targetViews = skill.targetIds.Where(_views.ContainsKey).Select(id => (IFxUnit)_views[id]).ToList();
+            var deaths = new List<UnitView>();
+
+            void ApplyFor(int i)
+            {
+                if (i < 0 || i >= skill.targetIds.Count) return;
+                string id = skill.targetIds[i];
+                foreach (var e in pending)
+                {
+                    if (applied.Contains(e)) continue;
+                    bool mine = e.targetId == id || (e.unitId == id && e.type != EventType.Death);
+                    if (!mine) continue;
+                    applied.Add(e);
+                    ApplyEvent(e, actor, deaths);
+                }
+            }
+
+            if (targetViews.Count > 0)
+                yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);
+
+            foreach (var e in pending)
+            {
+                if (applied.Contains(e) || e.type == EventType.Death) continue;
+                applied.Add(e);
+                ApplyEvent(e, actor, deaths);
+                if (e.type == EventType.StatusAdded) yield return new WaitForSeconds(0.12f);
+            }
+            foreach (var e in pending.Where(x => x.type == EventType.Death))
+                if (_views.TryGetValue(e.unitId, out var dv) && !deaths.Contains(dv)) deaths.Add(dv);
+            if (deaths.Count > 0)
+            {
+                yield return new WaitForSeconds(0.15f);
+                var running = deaths.Select(d => d.Die()).ToArray();
+                yield return Tween.All(running);
+            }
+            yield return new WaitForSeconds(0.2f);
+        }
+
+        void ApplyEvent(BattleEvent e, UnitView actor, List<UnitView> deaths)
+        {
+            UnitView v;
+            switch (e.type)
+            {
+                case EventType.Damage:
+                    if (!_views.TryGetValue(e.targetId, out v)) return;
+                    v.Hit(actor.Glow, e.crit);
+                    if (e.crit)
+                    {
+                        Popup(v, e.amount.ToString("N0"), Palette.Crit, 78, "CRITICAL");
+                        Fx.Flash(Art.SparkTex, v.Center, Palette.Crit, 3f, 4.5f, 0.2f, 35, 3.5f);
+                        Sfx.Play(Sfx.HeavyHit, 0.6f, 1.2f);
+                    }
+                    else Popup(v, e.amount.ToString("N0"), Color.white, 58);
+                    if (e.absorbed > 0) Popup(v, "-" + Math.Round(e.absorbed), Palette.Shield, 34, null, 60);
+                    SyncHp(v, e.hp, e.shield);
+                    break;
+                case EventType.Heal:
+                    if (!_views.TryGetValue(e.targetId, out v)) return;
+                    Popup(v, "+" + e.amount.ToString("N0"), Palette.Heal, 54);
+                    v.Glint(Palette.Heal);
+                    SyncHp(v, e.hp, null);
+                    break;
+                case EventType.Shield:
+                    if (!_views.TryGetValue(e.targetId, out v)) return;
+                    Popup(v, "+" + e.amount.ToString("N0"), Palette.Shield, 46, "SHIELD");
+                    v.Glint(Palette.Shield);
+                    SyncHp(v, null, e.shield);
+                    break;
+                case EventType.TurnMeterPush:
+                    if (!_views.TryGetValue(e.targetId, out v)) return;
+                    Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    break;
+                case EventType.StatusAdded:
+                    if (!_views.TryGetValue(e.unitId, out v)) return;
+                    Popup(v, UnitView.StatusLong(e.status), Palette.Hex(UnitView.StatusHex(e.status)), 34, null, 90);
+                    if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
+                    if (e.status == StatusId.AtkUp) Fx.Burst(Fx.Kind.Ember, v.Feet, Palette.Hex("#FCD34D"), 16, 3f, 0.22f, 0.9f, 90, 40, 0.8f);
+                    if (e.status == StatusId.DefDown) Fx.Flash(Art.HexTex, v.Center, Palette.Hex("#C4B5FD"), 2.6f, 1.2f, 0.4f, 0, 2f);
+                    RefreshStatuses(v);
+                    break;
+                case EventType.StatusExpired:
+                    if (_views.TryGetValue(e.unitId, out v)) RefreshStatuses(v);
+                    break;
+                case EventType.Death:
+                    if (_views.TryGetValue(e.unitId, out v) && !deaths.Contains(v)) deaths.Add(v);
+                    break;
+            }
+        }
+
+        void SyncHp(UnitView v, double? hp, double? shield)
+        {
+            var u = _battle.GetUnit(v.Id);
+            v.SetHp(hp ?? u.hp, shield ?? u.shield, u.maxHp);
+        }
+
+        void RefreshStatuses(UnitView v) => v.SetStatuses(_battle.GetUnit(v.Id).statuses);
+
+        void RefreshUnits()
+        {
+            foreach (var u in _battle.Units)
+            {
+                if (!_views.TryGetValue(u.id, out var v) || v.Dead) continue;
+                v.SetHp(u.hp, u.shield, u.maxHp);
+                v.SetUlt(u.ultCharge);
+                v.SetStatuses(u.statuses);
+            }
+        }
+
+        // ---------- player input ----------
+
+        void ShowSkills(UnitState u, bool interactive)
+        {
+            _skillPanel.gameObject.SetActive(true);
+            var v = _views[u.id];
+            _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss });
+            _activeName.text = u.name;
+            _activeName.color = v.Glow;
+            for (int i = 0; i < 3; i++)
+            {
+                var info = u.skills.FirstOrDefault(s => (int)s.id == i);
+                bool has = u.skills.Any(s => (int)s.id == i);
+                _skillButtons[i].Show(has ? info : (SkillInfo?)null, u.ultCharge, v.Glow, interactive);
+            }
+            _selected = SkillSlot.Basic;
+            if (interactive)
+            {
+                // Pre-select the strongest ready skill, like a seasoned player would.
+                foreach (var s in new[] { SkillSlot.Ultimate, SkillSlot.Skill })
+                {
+                    var info = u.skills.FirstOrDefault(x => x.id == s);
+                    if (u.skills.Any(x => x.id == s) && info.blockedBy == BlockedBy.None) { _selected = s; break; }
+                }
+            }
+            UpdateSelection(u);
+        }
+
+        void HideSkills() { _skillPanel.gameObject.SetActive(false); }
+
+        void UpdateSelection(UnitState u)
+        {
+            var info = u.skills.FirstOrDefault(s => s.id == _selected);
+            for (int i = 0; i < 3; i++) _skillButtons[i].SetSelected(i == (int)_selected);
+            _skillDesc.text = $"<b>{info.name}</b>\n{info.description}";
+            _hint.text = !_awaiting ? (_auto ? "AUTO" : "") : info.kind == SkillKind.Single ? "Tap an enemy" : "Tap the skill again or any enemy";
+        }
+
+        void OnSkillTapped(SkillSlot slot)
+        {
+            if (!_awaiting || _active == null) return;
+            var u = _battle.GetUnit(_active);
+            var info = u.skills.FirstOrDefault(s => s.id == slot);
+            if (!u.skills.Any(s => s.id == slot)) return;
+            if (info.blockedBy != BlockedBy.None)
+            {
+                string why = info.blockedBy == BlockedBy.Cooldown ? $"Ready in {info.cooldownLeft} turns" : info.blockedBy == BlockedBy.Charge ? "Ultimate still charging" : info.blockedBy == BlockedBy.Oath ? "Your oath forbids it" : "Stunned";
+                Chrome.Toast(why);
+                return;
+            }
+            if (_selected == slot && info.kind != SkillKind.Single) { _chosen = new BattleAction(_active, slot); return; }
+            _selected = slot;
+            UpdateSelection(u);
+        }
+
+        void OnUnitTapped(string id)
+        {
+            if (!_awaiting || _active == null) return;
+            var target = _battle.GetUnit(id);
+            if (target == null || !target.alive) return;
+            var u = _battle.GetUnit(_active);
+            var info = u.skills.FirstOrDefault(s => s.id == _selected);
+            if (info.kind == SkillKind.Single)
+            {
+                if (target.side != Side.Enemy) { Chrome.Toast("Pick an enemy"); return; }
+                _chosen = new BattleAction(_active, _selected, id);
+            }
+            else _chosen = new BattleAction(_active, _selected);
+        }
+
+        void HideTargeting()
+        {
+            _hint.text = "";
+            for (int i = 0; i < 3; i++) _skillButtons[i].SetSelected(false);
+        }
+
+        public override void Tick(float dt)
+        {
+            bool targeting = _awaiting && _active != null;
+            SkillKind kind = SkillKind.Single;
+            if (targeting)
+            {
+                var u = _battle.GetUnit(_active);
+                kind = u.skills.FirstOrDefault(s => s.id == _selected).kind;
+            }
+            foreach (var v in _views.Values)
+                v.Tick(dt, v.Id == _active, targeting && v.IsEnemy && (kind == SkillKind.Single || kind == SkillKind.All));
+
+            _emberTimer -= dt;
+            if (_emberTimer <= 0)
+            {
+                _emberTimer = 0.12f;
+                float hh = App.HalfHeight;
+                Fx.Burst(Fx.Kind.Ember, new Vector3(UnityEngine.Random.Range(-5.4f, 5.4f), -hh + 0.2f, 0), Palette.Amber.WithA(0.8f), 1, 0.9f, 0.12f, 4f, 90, 30, 0.2f);
+            }
+        }
+
+        // ---------- turn order ----------
+
+        void RefreshTurnStrip()
+        {
+            Ui.Clear(_turnStrip);
+            var order = _battle.TurnOrder(8);
+            float x = 0;
+            for (int i = 0; i < order.Count; i++)
+            {
+                if (!_views.TryGetValue(order[i], out var v)) continue;
+                float size = i == 0 ? 120 : 88;
+                var frame = Ui.Image(_turnStrip, Art.Circle, v.IsEnemy ? Palette.HpEnemy : (i == 0 ? Palette.SurgeGold : Palette.Hex("#60A5FA")), "t" + i);
+                frame.rectTransform.At(0, 0.5f, x, i == 0 ? 0 : 10, size, size);
+                var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss }), Color.white, "pic");
+                pic.rectTransform.Fill(5, 5, 5, 5);
+                pic.preserveAspect = true;
+                if (i == 0)
+                {
+                    var glow = Ui.Image(frame.transform, Art.Glow, (v.IsEnemy ? Palette.HpEnemy : Palette.SurgeGold).WithA(0.5f), "glow");
+                    glow.rectTransform.Fill(-40, -40, -40, -40);
+                    glow.transform.SetAsFirstSibling();
+                }
+                x += size + 14;
+            }
+        }
+
+        // ---------- presentation helpers ----------
+
+        void Popup(UnitView v, string text, Color color, int size, string label = null, float dy = 0)
+        {
+            var pos = v.Center;
+            var rt = Ui.Rect(_popLayer, "pop");
+            rt.AtC(0.5f, 0.5f, pos.x * 100f + UnityEngine.Random.Range(-30f, 30f), pos.y * 100f + dy, 600, 200);
+            var t = Ui.Text(rt, text, size, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3).Shadowed(4, 0.6f);
+            t.rectTransform.Fill();
+            if (label != null)
+            {
+                var l = Ui.Text(rt, label, 26, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+                l.rectTransform.Strip(true, 10, 40);
+            }
+            var g = rt.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            App.StartCoroutine(PopupRoutine(rt, g));
+        }
+
+        static IEnumerator PopupRoutine(RectTransform rt, CanvasGroup g)
+        {
+            var start = rt.anchoredPosition;
+            rt.localScale = Vector3.one * 1.6f;
+            yield return Tween.Value(0.9f, k =>
+            {
+                if (!rt) return;
+                rt.anchoredPosition = start + Vector2.up * (Ease.OutCubic(k) * 110f);
+                float s = k < 0.15f ? Mathf.Lerp(1.6f, 1f, k / 0.15f) : 1f;
+                rt.localScale = Vector3.one * s;
+                g.alpha = k < 0.6f ? 1 : 1 - (k - 0.6f) / 0.4f;
+            }, Ease.Linear);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+        }
+
+        void SkillName(UnitView v, string name)
+        {
+            var anchor = v.IsEnemy ? v.Top + Vector3.up * 0.9f : v.Top + Vector3.up * 0.35f;
+            var rt = Ui.Rect(_popLayer, "skill-name");
+            rt.AtC(0.5f, 0.5f, anchor.x * 100f, anchor.y * 100f, 520, 70);
+            var bg = Ui.Image(rt, Art.Blade, new Color(0, 0, 0, 0.7f), "bg");
+            bg.rectTransform.Fill();
+            var t = Ui.Text(rt, name, 32, v.Glow, TextAnchor.MiddleCenter, true).Shadowed();
+            t.rectTransform.Fill();
+            var g = rt.gameObject.AddComponent<CanvasGroup>();
+            App.StartCoroutine(Tween.Then(Tween.Delay(0.9f, () => { }), () => { if (rt) App.StartCoroutine(FadeOut(rt, g)); }));
+        }
+
+        static IEnumerator FadeOut(RectTransform rt, CanvasGroup g)
+        {
+            yield return Tween.Value(0.25f, k => { if (g) g.alpha = 1 - k; }, Ease.Linear);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+        }
+
+        /// <summary>Banner across the middle of the screen with a title and a subtitle.</summary>
+        IEnumerator Banner(string title, string sub, Color color, float hold)
+        {
+            var rt = Ui.Rect(_cutinLayer, "banner");
+            rt.AtC(0.5f, 0.5f, 0, 150, 1200, 260);
+            var band = Ui.Image(rt, Art.Pixel, new Color(0, 0, 0, 0.75f), "band");
+            band.rectTransform.Fill(0, 40, 0, 40);
+            var line1 = Ui.Image(rt, Art.Pixel, color.WithA(0.9f), "l1"); line1.rectTransform.Strip(true, -36, 4);
+            var line2 = Ui.Image(rt, Art.Pixel, color.WithA(0.9f), "l2"); line2.rectTransform.Strip(false, 36, 4);
+            var t = Ui.Text(rt, title, 84, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.8f), 3);
+            t.rectTransform.Fill(0, 90, 0, 40);
+            var s = Ui.Text(rt, sub, 36, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            s.rectTransform.Fill(0, 40, 0, 150);
+            var g = rt.gameObject.AddComponent<CanvasGroup>();
+            g.alpha = 0;
+            rt.localScale = new Vector3(1, 0.2f, 1);
+            Sfx.Play(Sfx.Reveal, 0.5f);
+            yield return Tween.Value(0.22f, k => { if (!rt) return; g.alpha = k; rt.localScale = new Vector3(1, Mathf.Lerp(0.2f, 1f, k), 1); }, Ease.OutBack);
+            yield return new WaitForSeconds(hold);
+            yield return Tween.Value(0.2f, k => { if (!rt) return; g.alpha = 1 - k; rt.localScale = new Vector3(1 + k * 0.1f, 1 - k * 0.8f, 1); }, Ease.InQuad);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+        }
+
+        /// <summary>Full-width cut-in for ultimates and boss moves: speed lines, the character sliding in, the move's name.</summary>
+        IEnumerator Cutin(Sprite art, string name, string tag, Color color, bool enemy)
+        {
+            var rt = Ui.Rect(_cutinLayer, "cutin");
+            rt.AtC(0.5f, 0.5f, 0, enemy ? 380 : -60, 1400, 640);
+            rt.localRotation = Quaternion.Euler(0, 0, enemy ? 4 : -4);
+            var g = rt.gameObject.AddComponent<CanvasGroup>();
+            g.blocksRaycasts = false;
+            var band = Ui.Image(rt, Art.Pixel, new Color(0.03f, 0.02f, 0.03f, 0.88f), "band");
+            band.rectTransform.Fill(0, 60, 0, 60);
+            var lines = Ui.Image(rt, Art.SpeedLines, color.WithA(0.55f), "lines");
+            lines.rectTransform.Fill(0, 60, 0, 60);
+            var edge1 = Ui.Image(rt, Art.Pixel, color, "e1"); edge1.rectTransform.Strip(true, -56, 8);
+            var edge2 = Ui.Image(rt, Art.Pixel, color, "e2"); edge2.rectTransform.Strip(false, 56, 8);
+            var glow = Ui.Image(rt, Art.Glow, color.WithA(0.6f), "glow");
+            glow.rectTransform.AtC(enemy ? 1 : 0, 0.5f, enemy ? -330 : 330, 0, 900, 900);
+            var pic = Ui.Image(rt, art, Color.white, "art");
+            pic.preserveAspect = true;
+            float ax = enemy ? 1 : 0;
+            pic.rectTransform.At(ax, 0, enemy ? 40 : -40, 60, 720, 720);
+            var tagT = Ui.Text(rt, tag, 40, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+            tagT.rectTransform.AtC(enemy ? 0 : 1, 0.5f, enemy ? 330 : -330, 80, 600, 60);
+            var nameT = Ui.Text(rt, name, 74, Color.white, TextAnchor.MiddleCenter, true).Outlined(color, 3).Shadowed(5, 0.8f);
+            nameT.rectTransform.AtC(enemy ? 0 : 1, 0.5f, enemy ? 330 : -330, 0, 640, 110);
+
+            var picStart = pic.rectTransform.anchoredPosition + new Vector2(enemy ? 600 : -600, 0);
+            var picEnd = pic.rectTransform.anchoredPosition;
+            pic.rectTransform.anchoredPosition = picStart;
+            g.alpha = 0;
+            Sfx.Play(Sfx.Ult, 0.8f, enemy ? 0.7f : 1f);
+            App.StartCoroutine(PostFx.Pulse(2.5f, 0.9f));
+            float t = 0;
+            yield return Tween.Value(0.18f, k => { if (!rt) return; g.alpha = k; rt.localScale = new Vector3(1, k, 1); }, Ease.OutCubic);
+            App.StartCoroutine(Tween.Value(0.28f, k => { if (pic) pic.rectTransform.anchoredPosition = Vector2.LerpUnclamped(picStart, picEnd, k); }, Ease.OutBack));
+            while (t < 0.95f)
+            {
+                t += Time.deltaTime;
+                if (lines) lines.rectTransform.anchoredPosition = new Vector2((enemy ? 1 : -1) * ((t * 2400f) % 300f), 0);
+                if (pic) pic.rectTransform.anchoredPosition += new Vector2(enemy ? -18 : 18, 0) * Time.deltaTime;
+                yield return null;
+            }
+            Fx.Shake(0.2f);
+            yield return Tween.Value(0.16f, k => { if (!rt) return; g.alpha = 1 - k; rt.localScale = new Vector3(1 + k * 0.2f, 1 - k, 1); }, Ease.InQuad);
+            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+        }
+
+        // ---------- the end ----------
+
+        IEnumerator Finish()
+        {
+            _over = true;
+            HideSkills();
+            var winner = _battle.Outcome ?? Side.Enemy;
+            var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
+            var outcome = Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
+            App.Persist();
+            App.TimeScale = 1f;
+            yield return new WaitForSeconds(0.4f);
+
+            if (winner == Side.Ally)
+            {
+                Sfx.Play(Sfx.Victory, 0.9f);
+                foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
+                {
+                    Fx.Burst(Fx.Kind.Ember, v.Center, v.Glow, 30, 4f, 0.22f, 1.4f, 90, 120, 0.8f);
+                    App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
+                }
+            }
+            else Sfx.Play(Sfx.Defeat, 0.9f);
+            new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
+        }
+    }
+
+    /// <summary>One round skill button: icon, cooldown sweep, ultimate charge ring and name.</summary>
+    sealed class SkillButton
+    {
+        readonly Image _bg, _icon, _sweep, _charge, _select;
+        readonly Text _name, _cd;
+        readonly RectTransform _rt;
+        readonly Button _button;
+
+        public SkillButton(RectTransform parent, Vector2 pos, float size, Action onTap)
+        {
+            _rt = Ui.Rect(parent, "skill");
+            _rt.At(1, 0, pos.x, pos.y, size, size);
+            _select = Ui.Image(_rt, Art.Glow, Palette.SurgeGold.WithA(0), "select");
+            _select.rectTransform.Fill(-50, -50, -50, -50);
+            _charge = Ui.Image(_rt, Art.CircleRing, Palette.Ult, "charge");
+            _charge.rectTransform.Fill(-10, -10, -10, -10);
+            _charge.type = Image.Type.Filled; _charge.fillMethod = Image.FillMethod.Radial360; _charge.fillOrigin = 2;
+            _bg = Ui.Image(_rt, Art.Circle, Palette.Slate, "bg");
+            _bg.rectTransform.Fill();
+            var inner = Ui.Image(_rt, Art.Circle, new Color(0, 0, 0, 0.55f), "inner");
+            inner.rectTransform.Fill(8, 8, 8, 8);
+            _icon = Ui.Image(_rt, null, Color.white, "icon");
+            _icon.rectTransform.Fill(size * 0.18f, size * 0.18f, size * 0.18f, size * 0.18f);
+            _icon.material = Art.Additive;
+            _sweep = Ui.Image(_rt, Art.Circle, new Color(0, 0, 0, 0.7f), "cooldown");
+            _sweep.rectTransform.Fill();
+            _sweep.type = Image.Type.Filled; _sweep.fillMethod = Image.FillMethod.Radial360; _sweep.fillOrigin = 2; _sweep.fillClockwise = false;
+            _cd = Ui.Text(_rt, "", 64, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            _cd.rectTransform.Fill();
+            _name = Ui.Text(_rt, "", 24, Palette.Parchment, TextAnchor.UpperCenter, true).Shadowed(2, 0.9f);
+            _name.rectTransform.AtC(0.5f, 0, 0, -26, size + 40, 40);
+            _button = _bg.Tappable(onTap);
+            _bg.raycastTarget = true;
+        }
+
+        public void Show(SkillInfo? s, double ultCharge, Color glow, bool interactive)
+        {
+            _rt.gameObject.SetActive(s.HasValue);
+            if (!s.HasValue) return;
+            var info = s.Value;
+            _icon.sprite = Art.S(Chrome.SkillIcon(info.fx, info.kind));
+            _icon.color = glow;
+            _name.text = info.name;
+            _bg.color = Color.Lerp(Palette.Slate, glow, 0.35f);
+            bool isUlt = info.id == SkillSlot.Ultimate;
+            _charge.gameObject.SetActive(isUlt);
+            if (isUlt) _charge.fillAmount = (float)(ultCharge / 100.0);
+            float sweep = info.blockedBy == BlockedBy.Cooldown && info.cooldown > 0 ? info.cooldownLeft / (float)info.cooldown
+                : info.blockedBy == BlockedBy.Charge ? 1 - (float)(ultCharge / 100.0)
+                : info.blockedBy != BlockedBy.None ? 1 : 0;
+            _sweep.fillAmount = sweep;
+            _cd.text = info.blockedBy == BlockedBy.Cooldown ? info.cooldownLeft.ToString() : info.blockedBy == BlockedBy.Oath ? "✕" : "";
+            _button.interactable = interactive;
+            if (isUlt && info.blockedBy == BlockedBy.None) App.I.StartCoroutine(Tween.Punch(_rt, 0.12f, 0.35f));
+        }
+
+        public void SetSelected(bool on)
+        {
+            _select.color = Palette.SurgeGold.WithA(on ? 0.65f : 0);
+            _rt.localScale = Vector3.one * (on ? 1.08f : 1f);
+        }
+    }
+}

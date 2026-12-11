@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+
+namespace Ranksurge.Core
+{
+    public struct RecruitResult
+    {
+        public string hunterId;
+        public HunterRank rank;
+        /// <summary>True when the guarantee forced this pull to S.</summary>
+        public bool guaranteed;
+        /// <summary>Filled by Progression.Recruit: new hunter, star-up, or crystal refund.</summary>
+        public bool isNew;
+        public int starsAfter;
+        public int refund;
+    }
+
+    /// <summary>Recruitment portal rules, ported from packages/battle/src/recruit.ts. Odds are published in the UI.</summary>
+    public static class Recruit
+    {
+        public static readonly Dictionary<HunterRank, double> Odds = new Dictionary<HunterRank, double>
+        { { HunterRank.S, 1.5 }, { HunterRank.A, 7 }, { HunterRank.B, 21.5 }, { HunterRank.C, 40 }, { HunterRank.D, 30 } };
+        public const int SRankGuarantee = 50;
+        public const int CostSingle = 100, CostTen = 900;
+        public const int MaxStars = 5;
+        public const int DuplicateRefund = 50;
+
+        public static readonly Dictionary<HunterRank, string[]> Pool = new Dictionary<HunterRank, string[]>
+        {
+            { HunterRank.S, new[] { "sera" } },
+            { HunterRank.A, new[] { "aya", "yuna" } },
+            { HunterRank.B, new[] { "mina", "doha" } },
+            { HunterRank.C, new[] { "lio", "jax" } },
+            { HunterRank.D, new[] { "toma" } },
+        };
+
+        static readonly HunterRank[] Order = { HunterRank.S, HunterRank.A, HunterRank.B, HunterRank.C, HunterRank.D };
+
+        public static HunterRank RollRank(Rng rng)
+        {
+            double x = rng.Next() * 100, acc = 0;
+            foreach (var r in Order) { acc += Odds[r]; if (x < acc) return r; }
+            return HunterRank.D;
+        }
+
+        /// <summary>Performs count recruits from pity (recruits since the last S). The 50th without an S is always S.</summary>
+        public static List<RecruitResult> Roll(Rng rng, ref int pity, int count)
+        {
+            var results = new List<RecruitResult>();
+            for (int i = 0; i < count; i++)
+            {
+                pity++;
+                var rolled = RollRank(rng);
+                bool guaranteed = pity >= SRankGuarantee && rolled != HunterRank.S;
+                var rank = guaranteed ? HunterRank.S : rolled;
+                if (rank == HunterRank.S) pity = 0;
+                var pool = Pool[rank];
+                results.Add(new RecruitResult { hunterId = pool[rng.Int(pool.Length)], rank = rank, guaranteed = guaranteed });
+            }
+            return results;
+        }
+
+        public static int UntilGuarantee(int pity) => SRankGuarantee - pity;
+    }
+}

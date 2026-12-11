@@ -1,0 +1,104 @@
+name: unity
+
+on:
+  push:
+    branches: [main]
+    paths: ['unity/**', '.github/workflows/unity.yml']
+  pull_request:
+    paths: ['unity/**', '.github/workflows/unity.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  code:
+    # Runs without a Unity license: rules tests plus a compile check of the game code.
+    name: C# rules tests and game compile check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '8.0.x' }
+      - run: dotnet test unity/ci/CoreTests/CoreTests.csproj
+      - run: dotnet build unity/ci/GameCheck/GameCheck.csproj
+
+  license:
+    # The Unity jobs need UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD repository secrets.
+    name: Check for Unity license
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ]; then echo "ok=yes" >> "$GITHUB_OUTPUT"
+          else echo "ok=no" >> "$GITHUB_OUTPUT"; echo "::notice::Unity secrets not set yet, so the APK build is skipped."; fi
+
+  editmode:
+    name: Unity edit-mode tests
+    needs: [code, license]
+    if: needs.license.outputs.ok == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-test-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-test-
+      - uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+
+  android:
+    name: Android APK
+    needs: [code, license]
+    if: needs.license.outputs.ok == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { android: false, large-packages: false }
+      - uses: actions/cache@v4
+        with:
+          path: unity/Library
+          key: Library-Android-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-Android-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          targetPlatform: Android
+          androidExportType: androidPackage
+          buildName: Ranksurge
+          buildMethod: Ranksurge.EditorTools.BuildScript.BuildAndroid
+          versioning: None
+      - run: ls -la build/Android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ranksurge-unity-apk
+          path: build/Android/*.apk
+      - name: Publish the latest APK as a prerelease
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          apk=$(ls build/Android/*.apk | head -n1)
+          cp "$apk" Ranksurge.apk
+          gh release delete unity-latest --yes --cleanup-tag || true
+          gh release create unity-latest Ranksurge.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Ranksurge Unity build (latest)" \
+            --notes "Android APK built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Install on an Android phone (allow installs from this source)."
