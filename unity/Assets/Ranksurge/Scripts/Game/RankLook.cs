@@ -1,3 +1,4 @@
+using Ranksurge.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,6 +20,20 @@ namespace Ranksurge.Game
         float _vis = 1;
 
         /// <summary>How much brighter the body's rim light is at these stars (1 for a 1★ hunter).</summary>
+        /// <summary>The star layers an Echo shows at each rank: an aura at 3, rune and sparks at 4, the halo at 5.</summary>
+        public static int EchoStars(int tier) => tier >= 5 ? 5 : tier == 4 ? 4 : tier == 3 ? 2 : 0;
+
+        /// <summary>The star layers a roster key shows: a hunter's stars, Kai's rank, or an Echo's rank.</summary>
+        public static int ForKey(PlayerSave s, string key)
+        {
+            if (key == "kai") return KaiStars(GameData.RankOf(s.kai.level));
+            if (key.StartsWith("echo:")) { var e = s.EchoOf(key.Substring(5)); return e != null ? EchoStars(e.tier) : 0; }
+            return Progression.StarsOf(s, key);
+        }
+
+        /// <summary>Kai's hunter rank (E up to S) as star layers, so Kai's look grows with rank.</summary>
+        public static int KaiStars(string rank) => rank switch { "S" => 6, "A" => 5, "B" => 4, "C" => 3, "D" => 2, _ => 1 };
+
         public static float RimBoost(int stars) => stars >= 6 ? 1.6f : 1 + Mathf.Max(0, stars - 1) * 0.08f;
 
         /// <summary>The colour of the rank layers: the hunter's own colour, warming to gold as the stars rise.</summary>

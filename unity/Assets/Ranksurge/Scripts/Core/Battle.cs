@@ -115,7 +115,7 @@ namespace Ranksurge.Core
 
         static StatBlock StatsFor(UnitDef def) => def.kind == UnitKind.Hunter
             ? GameData.HunterStats(def.id, def.level, def.stars, def.statPoints)
-            : GameData.MonsterStats(def.id, def.level, def.kind == UnitKind.Monster && def.boss, def.kind == UnitKind.Echo);
+            : GameData.MonsterStats(def.id, def.level, def.kind == UnitKind.Monster && def.boss, def.kind == UnitKind.Echo, def.kind == UnitKind.Echo ? def.stars : 1);
 
         static string NameFor(UnitDef def)
         {
@@ -138,6 +138,7 @@ namespace Ranksurge.Core
                 var sk = skills[i];
                 int lv = levels != null && levels.Length > (int)sk.slot ? levels[(int)sk.slot] : 1;
                 double k = 1 + Rules.SkillLevelBonus * (lv - 1);
+                if (def.kind == UnitKind.Echo && def.stars >= EchoRank.MaxTier && sk.slot == SkillSlot.Ultimate) k *= EchoRank.SwornUltMult;
                 sk.mult = sk.mult != 0 ? sk.mult * k : 0;
                 sk.value = sk.value != 0 ? sk.value * k : 0;
                 lvls[i] = lv;
@@ -153,7 +154,7 @@ namespace Ranksurge.Core
                 defId = def.id,
                 boss = def.kind == UnitKind.Monster && def.boss,
                 level = def.level,
-                stars = def.kind == UnitKind.Hunter ? def.stars : 0,
+                stars = def.kind == UnitKind.Hunter || def.kind == UnitKind.Echo ? def.stars : 0,
                 hp = halfHealth ? JsMath.Round(maxHp * 0.5) : maxHp,
                 maxHp = maxHp,
                 shield = 0,

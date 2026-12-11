@@ -501,6 +501,61 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void EchoRanksRiseWithShardsFromBossWinsAndTheShop()
+        {
+            var s = Progression.NewSave();
+            s.cleared = 4;
+            string boss = GameData.Districts[0].bossMonsterId;
+            Assert.Throws<RulesException>(() => EchoRank.RankUp(s, boss), "Not bound yet");
+            var first = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(1));
+            Assert.AreEqual(boss, first.echoOffer);
+            Assert.AreEqual(0, first.echoShards, "No shards before the Echo is bound");
+            s.echoes.Add(new EchoProgress { id = boss, level = 30, rank = "C" });
+            var e = s.EchoOf(boss);
+            Assert.AreEqual(1, e.tier);
+
+            var again = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(2));
+            Assert.AreEqual(EchoRank.ShardsPerBossWin, again.echoShards);
+            Assert.AreEqual(boss, again.echoShardsFor);
+            Assert.AreEqual(EchoRank.ShardsPerBossWin, e.shards);
+            Assert.Throws<RulesException>(() => EchoRank.RankUp(s, boss), "Needs 10 shards");
+
+            s.shards = 1000;
+            var offer = ShardShop.Offer("echo");
+            Assert.Contains(boss, ShardShop.Choices(s, offer));
+            ShardShop.Buy(s, "echo", boss);
+            Assert.AreEqual(EchoRank.ShardsPerBossWin + EchoRank.ShardsPerPurchase, e.shards);
+            Assert.AreEqual(1000 - offer.price, s.shards);
+
+            EchoRank.RankUp(s, boss);
+            Assert.AreEqual(2, e.tier);
+            Assert.AreEqual(0, e.shards);
+            Assert.AreEqual(EchoRank.LevelCap(2), Progression.LevelCapOf(s, "echo:" + boss));
+            Assert.AreEqual(2, Progression.UnitDefOf(s, "echo:" + boss).stars);
+
+            e.tier = EchoRank.MaxTier;
+            Assert.IsFalse(ShardShop.Choices(s, offer).Contains(boss), "A sworn Echo needs no shards");
+            Assert.Throws<RulesException>(() => EchoRank.RankUp(s, boss));
+            Assert.AreEqual(0, Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(3)).echoShards);
+        }
+
+        [Test]
+        public void HigherEchoRanksAreStrongerAndCapLevels()
+        {
+            string boss = GameData.Districts[0].bossMonsterId;
+            var low = GameData.MonsterStats(boss, 30, echo: true, echoTier: 1);
+            var high = GameData.MonsterStats(boss, 30, echo: true, echoTier: 5);
+            Assert.Greater(high.atk, low.atk);
+            Assert.Greater(high.hp, low.hp);
+            Assert.AreEqual(1.28, EchoRank.StatMult(5), 1e-9);
+            Assert.Less(EchoRank.LevelCap(1), EchoRank.LevelCap(5));
+            var bad = new EchoProgress { id = boss, tier = 9, shards = -3 };
+            EchoRank.Migrate(bad);
+            Assert.AreEqual(EchoRank.MaxTier, bad.tier);
+            Assert.AreEqual(0, bad.shards);
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

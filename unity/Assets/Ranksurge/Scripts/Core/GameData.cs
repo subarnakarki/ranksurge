@@ -341,11 +341,11 @@ namespace Ranksurge.Core
         /// <summary>Enemy growth per breach level (L = level - 1). Tuned against the campaign target.</summary>
         public const double HpLin = 0.23, HpQuad = 0.01, AtkLin = 0.24, AtkQuad = 0.01, DefLin = 0.12, AtkMult = 1.25;
 
-        public static StatBlock MonsterStats(string id, int level, bool boss = false, bool echo = false)
+        public static StatBlock MonsterStats(string id, int level, bool boss = false, bool echo = false, int echoTier = 1)
         {
             if (!Monsters.TryGetValue(id, out var m)) throw new RulesException("Unknown monster: " + id);
             double L = level - 1;
-            double k = echo ? (1 + 0.1 * L) * 1.25 : 1 + HpLin * L + HpQuad * L * L;
+            double k = echo ? (1 + 0.1 * L) * 1.25 * EchoRank.StatMult(echoTier) : 1 + HpLin * L + HpQuad * L * L;
             double ka = echo ? k : 1 + AtkLin * L + AtkQuad * L * L;
             double kd = echo ? k : 1 + DefLin * L;
             double bh = boss ? 3.2 : 1, ba = boss ? 1.3 : 1, bd = boss ? 1.15 : 1;

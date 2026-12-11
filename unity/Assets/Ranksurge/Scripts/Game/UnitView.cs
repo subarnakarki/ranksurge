@@ -37,6 +37,9 @@ namespace Ranksurge.Game
         /// <summary>The hunter's star layers (aura, rune, sparks, halo, wings); null below 2 stars.</summary>
         readonly RankLook _rank;
         readonly float _rimBoost = 1;
+        /// <summary>How faded an Echo's boss gear is: 1 hidden (rank 1), 0.45 faded (rank 2), 0 solid.</summary>
+        readonly float _gearFade;
+        MaterialPropertyBlock _gearMpb;
 
         // HUD
         public RectTransform Hud;
@@ -125,11 +128,21 @@ namespace Ranksurge.Game
             _height = height;
             _rimColor = Glow;
             _rim = IsEnemy ? 0.35f : 0.55f;
-            if (IsHunter && u.stars >= 2)
+            bool echo = u.kind == UnitKind.Echo;
+            int look = echo ? RankLook.EchoStars(u.stars) : DefId == "kai" ? RankLook.KaiStars(GameData.RankOf(u.level)) : IsHunter ? u.stars : 0;
+            if (look >= 2)
             {
-                _rank = RankLook.Attach(Root, u.stars, Glow, height, order, _3d);
-                _rimBoost = RankLook.RimBoost(u.stars);
-                if (u.stars >= 6) _rimColor = Color.Lerp(Glow, Palette.SurgeCore, 0.5f);
+                var lookColor = echo ? Palette.SurgeGold : Glow;
+                _rank = RankLook.Attach(Root, look, lookColor, height, order, _3d);
+                _rimBoost = RankLook.RimBoost(look);
+                if (look >= 6) _rimColor = Color.Lerp(Glow, Palette.SurgeCore, 0.5f);
+            }
+            if (echo)
+            {
+                // A fresh Echo is a ghost of the boss in gold; each ten levels makes its edge brighter.
+                _rimColor = Color.Lerp(Glow, Palette.SurgeGold, u.stars <= 1 ? 0.75f : 0.45f);
+                _rimBoost *= (u.stars <= 1 ? 1.6f : 1f) * (1 + 0.08f * Mathf.Floor(u.level / 10f));
+                _gearFade = u.stars <= 1 ? 1f : u.stars == 2 ? 0.45f : 0f;
             }
             if (_3d && !IsHunter && Monster3D.Has(DefId))
             {
@@ -290,6 +303,14 @@ namespace Ranksurge.Game
                 _mpb.Clear();
                 SetFx(_mpb);
                 foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                if (_gearFade > 0 && _model.GearRenderers.Count > 0)
+                {
+                    if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
+                    _gearMpb.Clear();
+                    SetFx(_gearMpb);
+                    _gearMpb.SetFloat("_Dissolve", Mathf.Max(_dissolve, _gearFade));
+                    foreach (var r in _model.GearRenderers) if (r) { r.SetPropertyBlock(_gearMpb); r.enabled = _gearFade < 1; }
+                }
                 return;
             }
             _body.GetPropertyBlock(_mpb);

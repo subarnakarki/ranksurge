@@ -12,6 +12,8 @@ namespace Ranksurge.Game
     {
         public readonly Transform Root;
         public readonly List<Renderer> Renderers = new List<Renderer>();
+        /// <summary>The boss gear DressBoss added (crown, armour, weapon). An Echo's rank fades it in.</summary>
+        public readonly List<Renderer> GearRenderers = new List<Renderer>();
         readonly List<System.Action<float, float>> _anims = new List<System.Action<float, float>>();
         readonly Color _glow;
         readonly bool _boss;
@@ -38,7 +40,12 @@ namespace Ranksurge.Game
                 case "wraith": BuildWraith(); break;
                 case "drake": BuildDrake(); break;
             }
-            if (boss) DressBoss(id);
+            if (boss)
+            {
+                int before = Renderers.Count;
+                DressBoss(id);
+                GearRenderers.AddRange(Renderers.GetRange(before, Renderers.Count - before));
+            }
         }
 
         /// <summary>Plays the idle animation. <paramref name="energy"/> is 1 while the creature is acting.</summary>
