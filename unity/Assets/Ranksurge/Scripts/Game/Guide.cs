@@ -12,7 +12,7 @@ namespace Ranksurge.Game
     /// </summary>
     public static class Guide
     {
-        public const int MapIntro = 1, BattleIntro = 2, BattleUlt = 4, AfterFirstWin = 8, SummonIntro = 16, TeamIntro = 32;
+        public const int MapIntro = 1, BattleIntro = 2, BattleUlt = 4, AfterFirstWin = 8, SummonIntro = 16, TeamIntro = 32, ArenaIntro = 64;
 
         public static bool Seen(int step) => App.I?.Save != null && (App.I.Save.guideSeen & step) != 0;
 

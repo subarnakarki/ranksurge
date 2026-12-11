@@ -70,8 +70,14 @@ namespace Ranksurge.Game
                 "Breaches pay out crystals and gold. Spend crystals in Summon to recruit new hunters, then set your team of four in Hunters.",
                 done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
+            if (_arenaButton != null && Guide.Once(Guide.ArenaIntro, "The arena is open",
+                "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.",
+                _arenaButton.GetComponent<RectTransform>(), done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
+                return;
             if (LoginCalendar.Ready) LoginCalendar.Open();
         }
+
+        Button _arenaButton;
 
         void DailyButton()
         {
@@ -83,7 +89,7 @@ namespace Ranksurge.Game
             if (Ladder.Unlocked(Save))
             {
                 int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
-                var arena = Ui.Button(Root, tickets > 0 ? $"Arena {tickets}" : "Arena", () => App.Show(new ArenaScreen()), tickets > 0 ? Ui.Style.Primary : Ui.Style.Secondary, 30);
+                var arena = _arenaButton = Ui.Button(Root, tickets > 0 ? $"Arena {tickets}" : "Arena", () => App.Show(new ArenaScreen()), tickets > 0 ? Ui.Style.Primary : Ui.Style.Secondary, 30);
                 arena.GetComponent<RectTransform>().At(1, 0, -24, 612, 200, 84);
             }
         }
