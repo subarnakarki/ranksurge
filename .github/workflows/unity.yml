@@ -57,6 +57,8 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity
+          # game-ci v4 defaults to image version 3, which has no Unity 6000.0.87f1 tag; version 4 does.
+          customImage: unityci/editor:ubuntu-6000.0.87f1-linux-il2cpp-4
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
 
@@ -81,6 +83,8 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: unity
+          # game-ci v4 defaults to image version 3, which has no Unity 6000.0.87f1 tag; version 4 does.
+          customImage: unityci/editor:ubuntu-6000.0.87f1-android-4
           targetPlatform: Android
           androidExportType: androidPackage
           buildName: Ranksurge
