@@ -47,6 +47,8 @@ namespace Ranksurge.Core
         public int shards;
         /// <summary>Skill books from the Shard Shop: each pays for one skill upgrade instead of gold.</summary>
         public int skillBooks;
+        /// <summary>Story scenes already watched (see Story), so each plays once and can be replayed from the menu.</summary>
+        public List<string> storySeen = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
         public SaveMeta meta = new SaveMeta();
 
@@ -404,6 +406,7 @@ namespace Ranksurge.Core
             s.login = s.login ?? new LoginState();
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
+            s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             if (s.meta.deviceId == null) s.meta.deviceId = "";
             if (s.meta.playerId == null) s.meta.playerId = "";
             if (s.meta.revision < 0) s.meta.revision = 0;
