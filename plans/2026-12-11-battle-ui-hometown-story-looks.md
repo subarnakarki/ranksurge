@@ -1,7 +1,8 @@
 # Ranksurge: battle UI, gear stats, hometown, story and upgrade looks
 
-**Version 1.3** · history:
+**Version 1.4** · history:
 
+- 1.4 (2026-12-11): hunter and Echo looks as built (layers by stars and rank), Echo rank costs and shard sources; voices moved to their own task.
 - 1.3 (2026-12-11): a different arena for every stage, with a full boss lair.
 - 1.2 (2026-12-11): cutscenes, prologue and voices; the city is Kaelport.
 - 1.1 (2026-12-11): bosses borrow from their minions; Echo rank-up looks.
@@ -108,6 +109,8 @@ Each star a hunter earns adds something you can see, on the portrait, the round 
 
 Abilities stay as they are for now: 3 stars and 6 stars already add power.
 
+**As built (PR #41):** the first version adds layers around the body, so it works with today's art and with the 3D models later: 2★ a soft aura, 3★ a rune circle under the feet, 4★ rising sparks, 5★ a halo, 6★ light wings and a brighter rim. The same layers show on the hunter's page. Kai maps rank D to S onto the same steps. Weapon edges, trim and accessories come with the 3D hunter models, where gear is socketed on the model.
+
 ## 6. Boss looks
 
 Every boss gets its own gear, not just a bigger body, plus a boss bar.
@@ -134,6 +137,13 @@ Echoes already gain levels from battles. Today they have no stars, so this adds 
 - **Rank 4:** its crown, horns or halo come back, plus a standing aura.
 - **Rank 5 (sworn):** a full new look, with particles and a stronger ultimate.
 - **Levels:** every 10 levels the Echo's glow gets brighter, so even a low rank Echo shows its growth.
+
+**As built (PR #41):**
+
+- **Echo shards:** 5 for each win over the Echo's boss once it is bound, and 5 for 60 shards in the Shard Shop (you pick the Echo).
+- **Rank-up cost:** 10, 20, 35 and 50 Echo shards for ranks 2 to 5.
+- **Each rank:** +7% stats (+28% at rank 5) and a higher level cap: 40, 55, 70, 85, then 99.
+- **Looks:** rank 1 is a gold ghost with the boss gear hidden; rank 2 brings the gear back faded; rank 3 makes it solid with an aura; rank 4 adds the rune circle and sparks; rank 5 (Sworn) adds the halo and a 20% stronger ultimate.
 
 ## 7. Backend next
 
