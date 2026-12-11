@@ -132,6 +132,7 @@ namespace Ranksurge.Core
             double hp = raw.hp + b.hp, atk = raw.atk + b.atk, dfn = raw.def + b.def, spd = raw.spd + b.spd, crit = raw.crit + b.crit;
             var levels = def.kind != UnitKind.Monster ? def.skillLevels : null;
             var skills = SkillsFor(def);
+            if (def.relic != null) { var rs = def.relic.Clone(); rs.slot = SkillSlot.Relic; skills.Add(rs); }
             var lvls = new int[skills.Count];
             for (int i = 0; i < skills.Count; i++)
             {
@@ -145,6 +146,10 @@ namespace Ranksurge.Core
             }
             double maxHp = JsMath.Round(hp);
             bool usesCharge = def.kind == UnitKind.Hunter;
+            var cd = new int[skills.Count];
+            // A Relic starts half charged, so it can't open every fight.
+            int ri = skills.FindIndex(x => x.slot == SkillSlot.Relic);
+            if (ri >= 0) cd[ri] = Math.Max(1, skills[ri].cooldown / 2);
             return new Unit
             {
                 id = (side == Side.Ally ? "a" : "e") + index,
@@ -167,7 +172,7 @@ namespace Ranksurge.Core
                 usesCharge = usesCharge,
                 skills = skills,
                 skillLevels = lvls,
-                cd = new int[skills.Count],
+                cd = cd,
                 affinity = GameData.TypeOf(def.id),
                 guard = def.kind == UnitKind.Hunter && GameData.IsGuard(def.id),
             };
@@ -258,7 +263,7 @@ namespace Ranksurge.Core
         {
             var a = Find(actorId);
             bool hurt = _units.Any(u => u.side == a.side && u.hp > 0 && u.hp / u.maxHp < Rules.AiHealThreshold);
-            foreach (var slot in new[] { SkillSlot.Ultimate, SkillSlot.Skill })
+            foreach (var slot in new[] { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Skill })
             {
                 int i = a.skills.FindIndex(s => s.slot == slot);
                 if (i < 0 || !Ready(a, i)) continue;

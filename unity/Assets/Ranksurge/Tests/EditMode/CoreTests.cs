@@ -556,6 +556,70 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void GearHasSixSlotsAndBossesCanDropRelics()
+        {
+            var rng = new Rng(11);
+            var seen = new HashSet<GearSlot>();
+            for (int i = 0; i < 400; i++) seen.Add(Gear.RollItem(rng, 10).slot);
+            Assert.AreEqual(6, seen.Count, "Normal drops cover the six worn slots");
+            Assert.IsFalse(seen.Contains(GearSlot.Relic), "Relics only come from bosses");
+
+            int relics = 0;
+            for (int i = 0; i < 200; i++)
+                relics += Gear.RollLoot(rng, 10, new[] { false, true }).Count(g => g.slot == GearSlot.Relic);
+            Assert.Greater(relics, 20);
+            Assert.Less(relics, 120);
+
+            foreach (var slot in Gear.Slots)
+            {
+                var it = Gear.RollItem(new Rng(3), 20, boss: true, slot: slot);
+                Assert.AreEqual(slot, it.slot);
+                Assert.IsNotEmpty(Gear.MainLine(it), slot + " has a main stat");
+            }
+            Assert.Greater(Gear.ItemStats(Gear.RollItem(new Rng(3), 20, slot: GearSlot.Helm)).hp, 0);
+            Assert.Greater(Gear.ItemStats(Gear.RollItem(new Rng(3), 20, slot: GearSlot.Boots)).spd, 0);
+            Assert.Greater(Gear.ItemStats(Gear.RollItem(new Rng(3), 20, slot: GearSlot.Ring)).crit, 0);
+        }
+
+        [Test]
+        public void AWornRelicAddsASkillThatStartsHalfCharged()
+        {
+            var s = Progression.NewSave();
+            var relic = Gear.RollItem(new Rng(9), 10, boss: true, slot: GearSlot.Relic);
+            relic.relic = "idol";
+            s.inventory.Add(relic);
+            Progression.Equip(s, relic.id, "kai");
+            var def = Progression.UnitDefOf(s, "kai");
+            Assert.IsNotNull(def.relic);
+            Assert.AreEqual(Relics.Get("idol").skill.mult * Relics.Power(relic), def.relic.mult, 1e-9);
+
+            var setup = new BattleSetup { seed = 4 };
+            setup.allies.Add(def);
+            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            var b = new Battle(setup);
+            var kai = b.Units.First(u => u.side == Side.Ally);
+            var info = kai.skills.First(x => x.id == SkillSlot.Relic);
+            Assert.AreEqual(BlockedBy.Cooldown, info.blockedBy);
+            Assert.AreEqual(2, info.cooldownLeft);
+
+            // Old saves: a Relic with an unknown skill is repaired, and new slots start empty.
+            relic.relic = "gone";
+            Progression.Migrate(s);
+            Assert.AreEqual(Relics.All[0].id, relic.relic);
+        }
+
+        [Test]
+        public void AutoEquipFillsEverySlotIncludingTheRelic()
+        {
+            var s = Progression.NewSave();
+            var rng = new Rng(21);
+            foreach (var slot in Gear.Slots) s.inventory.Add(Gear.RollItem(rng, 10, slot: slot));
+            Progression.AutoEquip(s, "kai");
+            var worn = Progression.GearOf(s, "kai").Select(g => g.slot).ToList();
+            CollectionAssert.AreEquivalent(Gear.Slots, worn);
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

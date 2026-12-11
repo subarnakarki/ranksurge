@@ -127,6 +127,13 @@ namespace Ranksurge.Core
         /// <summary>Battle definition for an owned unit, with gear applied.</summary>
         public static UnitDef UnitDefOf(PlayerSave s, string key)
         {
+            var def = BareDefOf(s, key);
+            def.relic = Relics.SkillFor(GearOf(s, key).FirstOrDefault(g => g.slot == GearSlot.Relic));
+            return def;
+        }
+
+        static UnitDef BareDefOf(PlayerSave s, string key)
+        {
             var bonus = Gear.GearBonus(BaseStats(s, key), GearOf(s, key));
             if (key == "kai") return new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
             if (key.StartsWith("echo:")) { var e = Echo(s, key); return new UnitDef { kind = UnitKind.Echo, id = e.id, level = e.level, stars = EchoRank.Clamp(e.tier), skillLevels = (int[])e.skillLevels.Clone(), bonus = bonus }; }
@@ -433,6 +440,7 @@ namespace Ranksurge.Core
             s.hunters = (s.hunters ?? new List<HunterProgress>()).Where(h => h != null && h.id != "kai" && GameData.Hunters.ContainsKey(h.id ?? "")).GroupBy(h => h.id).Select(g => g.First()).ToList();
             s.echoes = (s.echoes ?? new List<EchoProgress>()).Where(e => e != null && GameData.Monsters.ContainsKey(e.id ?? "")).GroupBy(e => e.id).Select(g => g.First()).ToList();
             foreach (var e in s.echoes) EchoRank.Migrate(e);
+            foreach (var g in s.inventory) if (g.slot == GearSlot.Relic && Relics.Get(g.relic) == null) g.relic = Relics.All[0].id;
             foreach (var h in s.hunters) if (h.skillLevels == null || h.skillLevels.Length != 3) h.skillLevels = new[] { 1, 1, 1 };
             foreach (var h in s.hunters)
             {

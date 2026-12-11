@@ -4,7 +4,8 @@ using System.Linq;
 
 namespace Ranksurge.Core
 {
-    public enum GearSlot { Weapon, Armor, Accessory }
+    /// <summary>Gear slots. New slots go at the end so saved items keep theirs.</summary>
+    public enum GearSlot { Weapon, Armor, Accessory, Helm, Boots, Ring, Relic }
     public enum SubStat { AtkPct, HpPct, DefPct, Spd, Crit }
 
     [Serializable]
@@ -22,6 +23,8 @@ namespace Ranksurge.Core
         public int enhance;
         public List<SubRoll> subs = new List<SubRoll>();
         public string name;
+        /// <summary>For a Relic: which Relic skill it carries (see Relics).</summary>
+        public string relic;
         /// <summary>Unit key wearing it, or empty.</summary>
         public string equippedBy = "";
 
@@ -35,17 +38,26 @@ namespace Ranksurge.Core
         public static readonly string[] RarityColors = { "#B8C0CC", "#4FA3FF", "#B36BFF", "#FFB43D" };
         static readonly double[] RarityMult = { 1, 1.25, 1.55, 1.9 };
         public const int MaxEnhance = 10;
-        public const double DropChance = 0.45;
-        public const int BossDrops = 2;
+        /// <summary>Raised from 45% and 2 when the slots went from three to six, so each slot still fills at a fair pace.</summary>
+        public const double DropChance = 0.6;
+        public const int BossDrops = 3;
 
         static readonly Dictionary<GearSlot, string[]> Bases = new Dictionary<GearSlot, string[]>
         {
             [GearSlot.Weapon] = new[] { "Dagger", "Longsword", "Katana", "War Lance", "Rune Staff", "Gauntlets", "Storm Bow", "Chain Blade" },
             [GearSlot.Armor] = new[] { "Hunter Coat", "Breach Plate", "Shade Cloak", "Raid Vest" },
             [GearSlot.Accessory] = new[] { "Mana Ring", "Rift Amulet", "Echo Earring", "Guild Sigil" },
+            [GearSlot.Helm] = new[] { "Hunter Hood", "Breach Helm", "Rift Visor", "Iron Mask" },
+            [GearSlot.Boots] = new[] { "Trail Boots", "Rift Greaves", "Shade Steps", "Storm Treads" },
+            [GearSlot.Ring] = new[] { "Signet Band", "Ember Band", "Frost Loop", "Storm Coil" },
         };
         static readonly string[] Prefix = { "Worn", "Tempered", "Rift-forged", "Sovereign" };
-        static readonly GearSlot[] Slots = { GearSlot.Weapon, GearSlot.Armor, GearSlot.Accessory };
+        /// <summary>Slots normal drops roll. Relics come only from bosses.</summary>
+        static readonly GearSlot[] DropSlots = { GearSlot.Weapon, GearSlot.Armor, GearSlot.Accessory, GearSlot.Helm, GearSlot.Boots, GearSlot.Ring };
+        /// <summary>Every slot a unit can wear, in the order the gear page shows them.</summary>
+        public static readonly GearSlot[] Slots = { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots, GearSlot.Accessory, GearSlot.Ring, GearSlot.Relic };
+
+        public static string SlotName(GearSlot s) => s == GearSlot.Armor ? "Armour" : s.ToString();
         static readonly SubStat[] SubPool = { SubStat.AtkPct, SubStat.HpPct, SubStat.DefPct, SubStat.Spd, SubStat.Crit };
 
         static double RollSub(Rng rng, SubStat k)
@@ -57,15 +69,24 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Rolls one dropped item. Better rarity odds at higher levels and from bosses.</summary>
-        public static GearItem RollItem(Rng rng, int itemLevel, bool boss = false, string bossName = null, int minRarity = 0)
+        public static GearItem RollItem(Rng rng, int itemLevel, bool boss = false, string bossName = null, int minRarity = 0, GearSlot? slot = null)
         {
             double x = rng.Next() * 100;
             double b = Math.Min(10, itemLevel * 0.4);
             int rarity = boss ? (x < 14 + b ? 3 : x < 60 + b ? 2 : 1) : x < 1 + b * 0.3 ? 3 : x < 9 + b ? 2 : x < 38 + b ? 1 : 0;
             rarity = Math.Max(rarity, minRarity);
-            var slot = Slots[rng.Int(3)];
-            var bases = Bases[slot];
-            var baseName = bases[rng.Int(bases.Length)];
+            var sl = slot ?? DropSlots[rng.Int(DropSlots.Length)];
+            string relicId = null, baseName;
+            if (sl == GearSlot.Relic)
+            {
+                var r = Relics.All[rng.Int(Relics.All.Length)];
+                relicId = r.id; baseName = r.name;
+            }
+            else
+            {
+                var bases = Bases[sl];
+                baseName = bases[rng.Int(bases.Length)];
+            }
             var pool = new List<SubStat>(SubPool);
             var subs = new List<SubRoll>();
             for (int i = 0; i < rarity; i++)
@@ -76,7 +97,7 @@ namespace Ranksurge.Core
             }
             string name = rarity == 3 && boss && bossName != null ? $"{bossName}'s {baseName}" : $"{Prefix[rarity]} {baseName}";
             var id = "g" + ToBase36((ulong)Math.Floor(rng.Next() * 4294967296.0));
-            return new GearItem { id = id, slot = slot, rarity = rarity, itemLevel = itemLevel, enhance = 0, subs = subs, name = name };
+            return new GearItem { id = id, slot = sl, rarity = rarity, itemLevel = itemLevel, enhance = 0, subs = subs, name = name, relic = relicId };
         }
 
         static string ToBase36(ulong v)
@@ -88,7 +109,7 @@ namespace Ranksurge.Core
             return s;
         }
 
-        /// <summary>Loot for a won battle: 45% per normal monster, 2 items per boss.</summary>
+        /// <summary>Loot for a won battle: 60% per normal monster, 3 items per boss, and sometimes a Relic from a boss.</summary>
         public static List<GearItem> RollLoot(Rng rng, int itemLevel, IEnumerable<bool> enemyIsBoss, string bossName = null)
         {
             var outList = new List<GearItem>();
@@ -96,6 +117,7 @@ namespace Ranksurge.Core
             {
                 int n = boss ? BossDrops : rng.Next() < DropChance ? 1 : 0;
                 for (int k = 0; k < n; k++) outList.Add(RollItem(rng, itemLevel, boss, bossName));
+                if (boss && rng.Next() < Relics.BossRelicChance) outList.Add(Relics.Roll(rng, itemLevel, true, bossName));
             }
             return outList;
         }
@@ -110,6 +132,10 @@ namespace Ranksurge.Core
             double L = it.itemLevel;
             if (it.slot == GearSlot.Weapon) return new StatBlock(0, JsMath.Round((8 + 2 * L) * k), 0, 0, 0);
             if (it.slot == GearSlot.Armor) return new StatBlock(JsMath.Round((60 + 20 * L) * k), 0, JsMath.Round((3 + L) * k), 0, 0);
+            if (it.slot == GearSlot.Helm) return new StatBlock(JsMath.Round((45 + 15 * L) * k), 0, 0, 0, 0);
+            if (it.slot == GearSlot.Boots) return new StatBlock(0, 0, 0, JsMath.Round((3 + 0.2 * L) * k), 0);
+            if (it.slot == GearSlot.Ring) return new StatBlock(0, 0, 0, 0, JsMath.Fixed((0.03 + 0.0025 * L) * k, 3));
+            if (it.slot == GearSlot.Relic) return new StatBlock(JsMath.Round((20 + 8 * L) * k), JsMath.Round((4 + L) * k), 0, 0, 0);
             return new StatBlock(0, 0, 0, JsMath.Round((2 + 0.15 * L) * k), JsMath.Fixed((0.025 + 0.002 * L) * k, 3));
         }
 
@@ -144,6 +170,7 @@ namespace Ranksurge.Core
                 var v = sub.value;
                 s += sub.stat == SubStat.AtkPct ? v * 8 : sub.stat == SubStat.HpPct ? v * 6 : sub.stat == SubStat.DefPct ? v * 4 : sub.stat == SubStat.Spd ? v * 10 : v * 1500;
             }
+            if (it.slot == GearSlot.Relic) s += 400 * Relics.Power(it);
             return JsMath.RoundInt(s);
         }
 
@@ -163,6 +190,19 @@ namespace Ranksurge.Core
                 if (best != null) outList.Add(best);
             }
             return outList;
+        }
+
+        /// <summary>The item's main stats in one short line.</summary>
+        public static string MainLine(GearItem it)
+        {
+            var m = ItemStats(it);
+            var parts = new List<string>();
+            if (m.atk != 0) parts.Add($"ATK +{m.atk}");
+            if (m.hp != 0) parts.Add($"HP +{m.hp}");
+            if (m.def != 0) parts.Add($"DEF +{m.def}");
+            if (m.spd != 0) parts.Add($"SPD +{m.spd}");
+            if (m.crit != 0) parts.Add($"CRIT +{m.crit * 100:0.#}%");
+            return string.Join(" · ", parts);
         }
 
         public static string SubLabel(SubRoll s) => s.stat switch

@@ -61,7 +61,7 @@ namespace Ranksurge.Game
                     {
                         var tile = ItemTile.Make(body, it, 64);
                         tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
-                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{it.slot} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{Gear.SlotName(it.slot)} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
                         t.rectTransform.Strip(true, -y, 68); t.rectTransform.offsetMin = new Vector2(80, t.rectTransform.offsetMin.y);
                         y += 74;
                     }

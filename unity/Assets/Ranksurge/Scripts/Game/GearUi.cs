@@ -70,7 +70,7 @@ namespace Ranksurge.Game
             {
                 icon.sprite = Art.Diamond; icon.color = rc;
                 icon.rectTransform.Fill(size * 0.22f, size * 0.22f, size * 0.22f, size * 0.22f);
-                var l = Ui.Text(icon.transform, it.slot.ToString().Substring(0, 1), (int)(size * 0.26f), Palette.Ink, TextAnchor.MiddleCenter, true);
+                var l = Ui.Text(icon.transform, Short(it.slot), (int)(size * 0.24f), Palette.Ink, TextAnchor.MiddleCenter, true);
                 l.rectTransform.Fill();
             }
             bool mine = viewer != null && it.equippedBy == viewer;
@@ -109,13 +109,19 @@ namespace Ranksurge.Game
             return bg;
         }
 
+        /// <summary>A letter or two for the slot, on items that have no painted icon yet.</summary>
+        public static string Short(GearSlot s) => s switch
+        {
+            GearSlot.Accessory => "Ac", GearSlot.Ring => "Ri", GearSlot.Relic => "Re", _ => s.ToString().Substring(0, 1),
+        };
+
         /// <summary>An empty gear slot.</summary>
         public static Image Empty(Transform parent, GearSlot slot, float size)
         {
             var bg = Ui.Panel(parent, new Color(1, 1, 1, 0.05f), "empty-" + slot);
             var frame = Ui.Image(bg.transform, Art.RoundedOutline, new Color(1, 1, 1, 0.22f), "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
-            var t = Ui.Text(bg.transform, "+\n<size=" + (int)(size * 0.12f) + ">" + slot + "</size>", (int)(size * 0.3f), Palette.TextDim, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(bg.transform, "+\n<size=" + (int)(size * 0.13f) + ">" + Gear.SlotName(slot) + "</size>", (int)(size * 0.3f), Palette.TextDim, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill();
             return bg;
         }
@@ -156,8 +162,9 @@ namespace Ranksurge.Game
         {
             var row = Ui.Panel(_c, new Color(0, 0, 0, 0.5f), "worn");
             row.rectTransform.Strip(true, 0, 300);
-            var slots = (GearSlot[])Enum.GetValues(typeof(GearSlot));
+            var slots = Gear.Slots;
             float colW = 1020f / slots.Length;
+            const float tileSize = 128;
             for (int i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
@@ -167,14 +174,16 @@ namespace Ranksurge.Game
                 if (sel)
                 {
                     var glow = Ui.Image(row.transform, Art.Glow, Palette.SurgeGold.WithA(0.45f), "sel-glow");
-                    glow.rectTransform.AtC(0, 1, cx, -112, 300, 260);
+                    glow.rectTransform.AtC(0, 1, cx, -100, 210, 200);
                 }
-                var tile = it != null ? ItemTile.Make(row.transform, it, 190, _key, it.id == _focus) : ItemTile.Empty(row.transform, slot, 190);
-                tile.rectTransform.AtC(0, 1, cx, -112, 190, 190);
-                var label = Ui.Text(row.transform, slot.ToString().ToUpperInvariant(), 24, sel ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleCenter, true);
-                label.rectTransform.AtC(0, 1, cx, -230, colW, 34);
-                var main = Ui.Text(row.transform, it != null ? MainStat(it) : "empty", 24, it != null ? Palette.Parchment : Palette.TextDim, TextAnchor.MiddleCenter, true);
-                main.rectTransform.AtC(0, 1, cx, -264, colW, 34);
+                var tile = it != null ? ItemTile.Make(row.transform, it, tileSize, _key, it.id == _focus) : ItemTile.Empty(row.transform, slot, tileSize);
+                tile.rectTransform.AtC(0, 1, cx, -100, tileSize, tileSize);
+                var label = Ui.Text(row.transform, Gear.SlotName(slot).ToUpperInvariant(), 20, sel ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleCenter, true);
+                label.rectTransform.AtC(0, 1, cx, -190, colW, 30);
+                label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 20;
+                var main = Ui.Text(row.transform, it != null ? MainStat(it) : "empty", 20, it != null ? Palette.Parchment : Palette.TextDim, TextAnchor.UpperCenter, true);
+                main.rectTransform.AtC(0, 1, cx, -244, colW - 4, 70);
+                main.resizeTextForBestFit = true; main.resizeTextMinSize = 14; main.resizeTextMaxSize = 20;
                 var s = slot; var item = it;
                 tile.Tappable(() =>
                 {
@@ -185,11 +194,7 @@ namespace Ranksurge.Game
             }
         }
 
-        static string MainStat(GearItem it)
-        {
-            var m = Gear.ItemStats(it);
-            return it.slot == GearSlot.Weapon ? $"ATK +{m.atk}" : it.slot == GearSlot.Armor ? $"HP +{m.hp} · DEF +{m.def}" : $"SPD +{m.spd} · CRIT +{m.crit * 100:0.#}%";
-        }
+        static string MainStat(GearItem it) => Gear.MainLine(it).Replace(" · ", "\n");
 
         void Detail()
         {
@@ -253,27 +258,24 @@ namespace Ranksurge.Game
 
         void Chips()
         {
-            var row = Ui.Rect(_c, "chips").Strip(true, -582, 70);
-            var opts = new List<(string label, GearSlot? slot)> { ("All", null), ("Weapon", GearSlot.Weapon), ("Armor", GearSlot.Armor), ("Accessory", GearSlot.Accessory) };
-            float x = 0;
-            float[] widths = { 170, 220, 200, 250 };
+            var row = Ui.Rect(_c, "chips").Strip(true, -582, 140);
+            var opts = new List<(string label, GearSlot? slot)> { ("All", null) };
+            foreach (var sl in Gear.Slots) opts.Add((Gear.SlotName(sl), sl));
+            // Two rows of four.
             for (int i = 0; i < opts.Count; i++)
             {
                 var o = opts[i];
                 int n = _s.inventory.Count(g => o.slot == null || g.slot == o.slot);
                 bool on = _filter == o.slot;
-                var b = Ui.Button(row, $"{o.label} {n}", () => { _filter = o.slot; Refresh(); }, on ? Ui.Style.Primary : Ui.Style.Secondary, 26);
-                b.GetComponent<RectTransform>().At(0, 0.5f, x, 0, widths[i] - 10, 64);
-                x += widths[i];
+                var b = Ui.Button(row, $"{o.label} {n}", () => { _filter = o.slot; Refresh(); }, on ? Ui.Style.Primary : Ui.Style.Secondary, 24);
+                b.GetComponent<RectTransform>().At(0, 1, (i % 4) * 255, -(i / 4) * 70, 245, 62);
             }
-            var sort = Ui.Text(row, "by rarity", 22, Palette.TextDim, TextAnchor.MiddleRight, true);
-            sort.rectTransform.Fill(0, 0, 4, 0);
         }
 
         void Stash()
         {
             var items = ItemArt.ByRarity(_s.inventory.Where(g => _filter == null || g.slot == _filter)).ToList();
-            var view = Scroll.Make(_c, "stash", 0, 0, 0, 666);
+            var view = Scroll.Make(_c, "stash", 0, 0, 0, 736);
             if (items.Count == 0)
             {
                 var none = Ui.Text(view.content, "No gear here yet. Clear breaches to find some.", 30, Palette.TextDim);

@@ -5,7 +5,7 @@ using System.Collections.Generic;
 namespace Ranksurge.Core
 {
     public enum Side { Ally, Enemy }
-    public enum SkillSlot { Basic = 0, Skill = 1, Ultimate = 2 }
+    public enum SkillSlot { Basic = 0, Skill = 1, Ultimate = 2, Relic = 3 }
     public enum HunterRank { D, C, B, A, S }
     public enum UnitKind { Hunter, Monster, Echo }
 
@@ -121,6 +121,8 @@ namespace Ranksurge.Core
         public bool boss;
         public string nameOverride;
         public StatBlock bonus;
+        /// <summary>The worn Relic's skill, already scaled, or null.</summary>
+        public SkillDef relic;
 
         public static UnitDef Hunter(string id, int level, int stars = 1) => new UnitDef { kind = UnitKind.Hunter, id = id, level = level, stars = stars };
         public static UnitDef Monster(string id, int level, bool boss = false, string name = null) => new UnitDef { kind = UnitKind.Monster, id = id, level = level, boss = boss, nameOverride = name };
