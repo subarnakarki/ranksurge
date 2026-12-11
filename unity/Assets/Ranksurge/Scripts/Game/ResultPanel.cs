@@ -78,7 +78,14 @@ namespace Ranksurge.Game
             bool hasNext = won && _breach + 1 < GameData.BreachesPerDistrict && Progression.IsBreachOpen(_save, _district, _breach + 1);
             var map = Ui.Button(next, "Map", () => App.I.Show(new MapScreen(_district)), Ui.Style.Secondary, 40);
             map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, 380, 120);
-            if (won && hasNext)
+            string ending = won && _o.districtCleared >= 0 ? Story.EndingId(_o.districtCleared) : null;
+            if (ending != null && !Story.Seen(_save, ending))
+            {
+                int cleared = _o.districtCleared;
+                var b = Ui.Button(next, "Continue  ›", () => App.I.Show(new CutsceneScreen(ending, () => new MapScreen(Mathf.Min(cleared + 1, GameData.Districts.Length - 1)))), Ui.Style.Primary, 40);
+                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
+            }
+            else if (won && hasNext)
             {
                 var b = Ui.Button(next, "Next breach", () => App.I.Show(new BattleScreen(_district, _breach + 1, _oaths)), Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
