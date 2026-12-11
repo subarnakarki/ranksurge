@@ -1,5 +1,9 @@
 # Ranksurge gear expansion
 
+**Version 1.0** · history:
+
+- 1.0 (2026-12-11): first version, all six ideas approved by Subarna.
+
 Subarna picked all six ideas on Dec 11. They are built after the story scenes and stage arenas, in the order below, because each one builds on the one before.
 
 ## What gear is today

@@ -1,5 +1,12 @@
 # Ranksurge: battle UI, gear stats, hometown, story and upgrade looks
 
+**Version 1.3** · history:
+
+- 1.3 (2026-12-11): a different arena for every stage, with a full boss lair.
+- 1.2 (2026-12-11): cutscenes, prologue and voices; the city is Kaelport.
+- 1.1 (2026-12-11): bosses borrow from their minions; Echo rank-up looks.
+- 1.0 (2026-12-11): first version, battle UI, gear stats, hometown, story outline and looks.
+
 Plan for Subarna's Dec 11 asks. Build order: gear stats and battle bars first, then boss looks, the hometown, hunter rank-up looks, and the story once you've reviewed the outline below. Cloud save is merged; it turns on once the Unity Cloud project exists.
 
 ## 1. Battle bars and info

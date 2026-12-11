@@ -1,5 +1,9 @@
 # Ranksurge feature roadmap
 
+**Version 1.0** · history:
+
+- 1.0 (2026-12-11): first version, after reviewing what the game has.
+
 Written after reviewing what the game already has, so these are new systems rather than things that exist.
 
 ## Already in the game
