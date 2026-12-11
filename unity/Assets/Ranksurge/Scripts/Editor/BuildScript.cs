@@ -19,9 +19,29 @@ namespace Ranksurge.EditorTools
             Build(path, true);
         }
 
+        /// <summary>
+        /// Test builds are signed with the dev key in unity/Signing, so every build installs over the last
+        /// one and keeps the player's save (Android refuses an update signed with a different key).
+        /// A real release key can be passed with game-ci's androidKeystore* inputs instead.
+        /// </summary>
+        const string DevKeystore = "Signing/ranksurge-dev.keystore", DevAlias = "ranksurge-dev", DevPass = "ranksurge-dev";
+
+        static void ApplySigning()
+        {
+            string store = Arg("-androidKeystoreName"), pass = Arg("-androidKeystorePass"), alias = Arg("-androidKeyaliasName"), aliasPass = Arg("-androidKeyaliasPass");
+            bool custom = !string.IsNullOrEmpty(store) && File.Exists(Path.GetFullPath(store));
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = Path.GetFullPath(custom ? store : DevKeystore);
+            PlayerSettings.Android.keystorePass = custom ? pass : DevPass;
+            PlayerSettings.Android.keyaliasName = custom ? alias : DevAlias;
+            PlayerSettings.Android.keyaliasPass = custom ? aliasPass : DevPass;
+            Debug.Log("Ranksurge build: signing with " + (custom ? "the supplied keystore" : "the dev keystore"));
+        }
+
         static void Build(string path, bool exitOnFail)
         {
             ProjectSetup.Apply();
+            ApplySigning();
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             EditorUserBuildSettings.buildAppBundle = false;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions

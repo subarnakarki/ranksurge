@@ -175,6 +175,27 @@ namespace Ranksurge.Tests
         }
     
         [Test]
+        public void MigrateRepairsOldSavesInsteadOfWipingThem()
+        {
+            var s = Progression.NewSave();
+            Progression.Recruit(s, 10, new Rng(3));
+            int hunters = s.hunters.Count, crystals = s.crystals;
+            // What an older build or a damaged write might leave behind.
+            s.version = 0; s.unseen = null; s.daily = null;
+            s.team = new List<string> { "ghost", "sera", "sera" };
+            s.hunters.Add(new HunterProgress { id = "not-a-hunter" });
+            Progression.Migrate(s);
+            Progression.Validate(s);
+            Assert.AreEqual(PlayerSave.Version, s.version);
+            Assert.AreEqual(hunters, s.hunters.Count);
+            Assert.AreEqual(crystals, s.crystals);
+            CollectionAssert.AreEqual(new[] { "", "sera", "", "" }, s.team);
+            var newer = Progression.NewSave(); newer.version = PlayerSave.Version + 1;
+            Progression.Migrate(newer);
+            Assert.Throws<RulesException>(() => Progression.Validate(newer));
+        }
+
+        [Test]
         public void TypeTriangleIsConsistent()
         {
             Assert.AreEqual(1, Affinities.Matchup(Affinity.Ember, Affinity.Frost));

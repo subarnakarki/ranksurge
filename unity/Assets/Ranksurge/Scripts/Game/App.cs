@@ -189,7 +189,7 @@ namespace Ranksurge.Game
                 try
                 {
                     var s = JsonUtility.FromJson<PlayerSave>(json);
-                    if (s != null && s.team != null && s.team.Count == Progression.TeamSize) { Progression.Validate(s); return s; }
+                    if (s != null) { Progression.Migrate(s); Progression.Validate(s); Write(s); return s; }
                 }
                 catch (Exception e)
                 {
