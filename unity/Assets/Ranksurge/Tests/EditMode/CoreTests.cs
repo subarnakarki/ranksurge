@@ -1025,7 +1025,8 @@ namespace Ranksurge.Tests
                 return b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
             }
             // Storm: a single hit arcs to the second enemy for a quarter of the damage.
-            var plain = Basic(InfusedDuel(Affinity.Surge)).Where(e => e.type == EventType.Damage).ToList();
+            var plainAll = Basic(InfusedDuel(Affinity.Surge));
+            var plain = plainAll.Where(e => e.type == EventType.Damage).ToList();
             var storm = Basic(InfusedDuel(Affinity.Storm)).Where(e => e.type == EventType.Damage).ToList();
             Assert.AreEqual(plain.Count + 1, storm.Count, "Storm chains a second hit");
             Assert.AreEqual("e1", storm.Last().targetId);
@@ -1034,7 +1035,7 @@ namespace Ranksurge.Tests
             // Frost: every hit pushes the target's turn meter back.
             var frost = Basic(InfusedDuel(Affinity.Frost));
             Assert.IsTrue(frost.Any(e => e.type == EventType.TurnMeterPush && e.targetId == "e0" && e.amountF > 0), "Frost slows the target");
-            Assert.IsFalse(plain.Any(e => e.type == EventType.TurnMeterPush), "No push without Frost");
+            Assert.IsFalse(plainAll.Any(e => e.type == EventType.TurnMeterPush), "No push without Frost");
 
             // Ember: over a few hits, the target catches fire.
             var eb = InfusedDuel(Affinity.Ember, seed: 3, enemies: 1);

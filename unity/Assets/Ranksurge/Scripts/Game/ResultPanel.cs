@@ -63,8 +63,11 @@ namespace Ranksurge.Game
                 if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#B9B2A6>({duo.name})</color></size>", Palette.Parchment, 32);
                 if (_o.loot.Count > 0)
                 {
-                    Row(body, ref y, "Loot", Palette.TextDim, 30);
-                    foreach (var it in _o.loot.Take(5))
+                    // Show as much loot as fits above the rows below it and the buttons; the rest is in the stash.
+                    float below = (_o.districtCleared >= 0 ? 60 : 0) + (_o.echoOffer != null ? 190 : 0) + (_o.echoShards > 0 ? 56 : 0);
+                    int fit = Mathf.Clamp((int)((BodyRoom - y - 52 - below) / 74), 1, 5);
+                    Row(body, ref y, _o.loot.Count > fit ? $"Loot  <size=26>(+{_o.loot.Count - fit} more in your stash)</size>" : "Loot", Palette.TextDim, 30);
+                    foreach (var it in _o.loot.Take(fit))
                     {
                         var tile = ItemTile.Make(body, it, 64);
                         tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
@@ -131,6 +134,9 @@ namespace Ranksurge.Game
                 yield return null;
             }
         }
+
+        /// <summary>Height of the reward body above the button strip (panel 980, body from 220, buttons from 820).</summary>
+        const float BodyRoom = 600;
 
         static void Row(RectTransform body, ref float y, string text, Color color, int size, float height = 0)
         {

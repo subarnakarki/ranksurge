@@ -323,7 +323,9 @@ namespace Ranksurge.Game
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
-            panel.rectTransform.Fill(30, 420, 30, 420);
+            // A fixed-height panel, centred, so the three rows never cover Close on short screens.
+            panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            panel.rectTransform.offsetMin = new Vector2(30, -400); panel.rectTransform.offsetMax = new Vector2(-30, 400);
             var t = Ui.Text(panel.transform, "Infuse " + it.name, 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -16, 70, 20);
             var sub = Ui.Text(panel.transform, Infusion.IsInfused(it)
