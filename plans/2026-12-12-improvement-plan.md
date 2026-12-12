@@ -1,7 +1,8 @@
 # Ranksurge improvement plan
 
-**Version 1.6** · history:
+**Version 1.7** · history:
 
+- 1.7 (2026-12-12): repeat runs built (PR #65).
 - 1.6 (2026-12-12): gear lock and bulk salvage built (PR #64).
 - 1.5 (2026-12-12): 3x speed and Skip built (PR #63).
 - 1.4 (2026-12-12): save backup code built (PR #62).
@@ -122,4 +123,5 @@ Later, once accounts and the server economy are live: limited banners and events
 - Save backup code (PR #62): Settings has Copy backup code and Load backup code (RS1- codes, gzip and base64, with a confirm that shows what the code holds), and a Restore damaged save row when a .broken save exists.
 - 3x speed and Skip (PR #63): on a breach already cleared, the speed button goes up to 3x and a SKIP button plays the rest of the fight on Auto at once and jumps to the result.
 - Gear lock and bulk salvage (PR #64): a Lock button on each item (locked items show a padlock and can't be salvaged), and Bulk salvage in the stash by rarity, which skips worn, locked, Relic, Echo-forged, duo, grown and infused items.
+- Repeat runs (PR #65): a cleared breach's sheet offers Repeat on Auto ×3, ×5 and ×10; the runs play out on Auto, stop at the first loss, and end on one combined loot screen with Again and Done.
 
