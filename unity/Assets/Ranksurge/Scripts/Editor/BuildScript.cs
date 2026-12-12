@@ -20,22 +20,45 @@ namespace Ranksurge.EditorTools
         }
 
         /// <summary>
-        /// Test builds are signed with the dev key in unity/Signing, so every build installs over the last
-        /// one and keeps the player's save (Android refuses an update signed with a different key).
-        /// A real release key can be passed with game-ci's androidKeystore* inputs instead.
+        /// Signing keys never live in this repo: it is public, and the old committed dev
+        /// keystore (with its password in this file) is compromised forever and must never
+        /// sign a release. CI passes the rotated dev key through game-ci's androidKeystore*
+        /// inputs, sourced from repository secrets (ANDROID_KEYSTORE_BASE64,
+        /// ANDROID_KEYSTORE_PASS, ANDROID_KEYALIAS_NAME, ANDROID_KEYALIAS_PASS), so CI
+        /// builds keep installing over each other. A local build can use a gitignored
+        /// Signing/ranksurge-dev.keystore plus the RS_DEV_KEYSTORE_PASS environment
+        /// variable; with neither, Unity's debug key signs and the APK may need a
+        /// reinstall instead of an upgrade. A real release key uses the same CI inputs
+        /// with its own secrets, never this dev key.
         /// </summary>
-        const string DevKeystore = "Signing/ranksurge-dev.keystore", DevAlias = "ranksurge-dev", DevPass = "ranksurge-dev";
+        const string LocalDevKeystore = "Signing/ranksurge-dev.keystore", LocalDevAlias = "ranksurge-dev";
 
         static void ApplySigning()
         {
             string store = Arg("-androidKeystoreName"), pass = Arg("-androidKeystorePass"), alias = Arg("-androidKeyaliasName"), aliasPass = Arg("-androidKeyaliasPass");
-            bool custom = !string.IsNullOrEmpty(store) && File.Exists(Path.GetFullPath(store));
-            PlayerSettings.Android.useCustomKeystore = true;
-            PlayerSettings.Android.keystoreName = Path.GetFullPath(custom ? store : DevKeystore);
-            PlayerSettings.Android.keystorePass = custom ? pass : DevPass;
-            PlayerSettings.Android.keyaliasName = custom ? alias : DevAlias;
-            PlayerSettings.Android.keyaliasPass = custom ? aliasPass : DevPass;
-            Debug.Log("Ranksurge build: signing with " + (custom ? "the supplied keystore" : "the dev keystore"));
+            if (!string.IsNullOrEmpty(store) && File.Exists(Path.GetFullPath(store)))
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = Path.GetFullPath(store);
+                PlayerSettings.Android.keystorePass = pass;
+                PlayerSettings.Android.keyaliasName = alias;
+                PlayerSettings.Android.keyaliasPass = aliasPass;
+                Debug.Log("Ranksurge build: signing with the supplied keystore");
+                return;
+            }
+            string localPass = Environment.GetEnvironmentVariable("RS_DEV_KEYSTORE_PASS");
+            if (File.Exists(Path.GetFullPath(LocalDevKeystore)) && !string.IsNullOrEmpty(localPass))
+            {
+                PlayerSettings.Android.useCustomKeystore = true;
+                PlayerSettings.Android.keystoreName = Path.GetFullPath(LocalDevKeystore);
+                PlayerSettings.Android.keystorePass = localPass;
+                PlayerSettings.Android.keyaliasName = LocalDevAlias;
+                PlayerSettings.Android.keyaliasPass = localPass;
+                Debug.Log("Ranksurge build: signing with the local gitignored dev keystore");
+                return;
+            }
+            PlayerSettings.Android.useCustomKeystore = false;
+            Debug.LogWarning("Ranksurge build: no signing key supplied, using Unity's debug key; this APK may need a reinstall instead of an upgrade");
         }
 
         static void Build(string path, bool exitOnFail)
