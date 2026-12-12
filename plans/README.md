@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Release readiness](2026-12-12-release-readiness.md) | Everything still needed to ship on Google Play: accounts and cloud save, server-side currencies, payments, analytics and crashes, release build, privacy policy, Play Console, closed test; backend stays Unity Gaming Services | Waiting on Subarna's setup and a pick |
 | [Improvement plan](2026-12-12-improvement-plan.md) | Review of the whole game with a top 5 (economy simulator, repeat runs, performance and size, Play Store readiness, Gate Tower) and smaller ideas by area | Waiting on a pick |
 | [Custom icons](2026-12-12-custom-icons.md) | Distinct icon per skill/nav/gear/currency/status/set/system; standing rule: new UI things ship with a custom icon in the same PR | Applied in custom-icons PR |
 | [Signing key rotation](2026-12-11-signing-key-rotation.md) | Old dev key compromised by going public, new dev key in repo secrets only, reinstall once | Rotated; workflow inputs pending |
