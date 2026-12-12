@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.7, 2026-12-12. History: 1.7 animations matched to each hunter's skills, per Subarna; 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.8, 2026-12-12. History: 1.8 each hunter now has an approved creation record in plans/hunters/, and its sheet is generated from that record's Step 1 prompts; 1.7 animations matched to each hunter's skills, per Subarna; 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -121,3 +121,7 @@ Subarna asked for animations that match each hunter's attacks and abilities, not
 - Kai gets the same treatment: a Basic and a Skill clip added beside his current attack/ultimate.
 - In Unity the battle plays the clip for the slot being used, and hits, damage numbers and skill effects are timed to the clip's impact moment instead of a fixed delay.
 - Cost: six library actions per hunter (3 credits each), about 67 credits per hunter, about 1,080 in all with Kai's extra clips, inside the approved 1,200.
+
+## Creation records (1.8)
+
+Every hunter has an approved creation record in [plans/hunters/](hunters/README.md), in the format of Kai's. Sheets are made from each record's Step 1 prompts (concept plus refinement, merged into one image-to-image call with Kai's approved sheet and the hunter's portrait as references), and the 3D clips follow each record's section 4.

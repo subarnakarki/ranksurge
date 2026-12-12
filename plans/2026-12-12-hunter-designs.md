@@ -1,8 +1,10 @@
 # Hunter designs
 
-Version 0.1 (draft for Subarna's review), 2026-12-12. History: 0.1 first full write-up of all 16 non-Kai hunters at Kai's level of detail, before any Meshy sheet is made.
+Version 0.2 (superseded), 2026-12-12. History: 0.2 superseded by the full creation records in [hunters/](hunters/README.md), which Subarna approved; 0.1 first full write-up of all 16 non-Kai hunters at Kai's level of detail, before any Meshy sheet is made.
 
-These are the source descriptions for each hunter's character sheet and 3D model (see the [hunter 3D models plan](2026-12-11-hunter-3d-models.md)). Nothing is generated until Subarna approves a hunter here. Each one builds on the hunter's existing `look`, lore, weapon, element and skills in `GameData.cs`, and on the painted portraits where they exist (Sera, Narae, Gunho).
+**Superseded:** the approved, Kai-level creation records in [plans/hunters/](hunters/README.md) are now the source of truth. This file is kept for history.
+
+These were the source descriptions for each hunter's character sheet and 3D model (see the [hunter 3D models plan](2026-12-11-hunter-3d-models.md)). Nothing is generated until Subarna approves a hunter here. Each one builds on the hunter's existing `look`, lore, weapon, element and skills in `GameData.cs`, and on the painted portraits where they exist (Sera, Narae, Gunho).
 
 ## Shared rules for every hunter
 
