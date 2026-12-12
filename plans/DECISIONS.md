@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-12: Red dots and a next-step line on the Lantern House built (PR #66). All six picked items from plan 1.2 are now built.
 - 2026-12-12: Repeat runs on cleared breaches built, with one combined loot screen (PR #65).
 - 2026-12-12: Gear lock and bulk salvage built (PR #64).
 - 2026-12-12: 3x speed and an instant result on cleared breaches built (PR #63).
