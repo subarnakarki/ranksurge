@@ -1,5 +1,7 @@
 # Ranksurge decisions
 
+- 2026-12-11: Result panel layout is content-sized with capped loot ("+N more") after the first-clear screenshot showed loot clipped behind the buttons and battle HUD bleeding through. See the [battle UI plan](2026-12-11-battle-ui-hometown-story-looks.md).
+
 - 2026-12-11: Dev signing key rotated after the repo went public: the old committed keystore and its password are compromised forever and must never sign a release. The new dev key lives only in repository secrets (ANDROID_KEYSTORE_BASE64 and friends) and signs CI builds via game-ci inputs; keystores are gitignored. First build on the new key needs a reinstall. See the [signing key rotation plan](2026-12-11-signing-key-rotation.md).
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
