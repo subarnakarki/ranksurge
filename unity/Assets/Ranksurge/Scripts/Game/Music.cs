@@ -24,6 +24,9 @@ namespace Ranksurge.Game
             set { PlayerPrefs.SetFloat("music-volume", Mathf.Clamp01(value)); PlayerPrefs.Save(); }
         }
 
+        /// <summary>While true (a story voice line is playing), music drops to a third so the voice is clear.</summary>
+        public static bool Duck;
+
         public static void Init(GameObject host)
         {
             _i = host.AddComponent<Music>();
@@ -45,7 +48,7 @@ namespace Ranksurge.Game
                 if (clip != null) _a.Play();
                 _playing = _want;
             }
-            float target = Volume * (_playing == Track.Battle ? 0.8f : 0.7f);
+            float target = Volume * (_playing == Track.Battle ? 0.8f : 0.7f) * (Duck ? 0.35f : 1f);
             float k = Time.unscaledDeltaTime / 1.2f;
             _a.volume = Mathf.MoveTowards(_a.volume, _a.clip != null ? target : 0, k);
             _b.volume = Mathf.MoveTowards(_b.volume, 0, k);

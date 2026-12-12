@@ -28,8 +28,10 @@ namespace Ranksurge.Game
             y = ResetRow(body, y);
             y = StoryRow(body, y);
             y = Section(body, y - 30, "About");
-            var about = Ui.Text(body, $"Ranksurge {Application.version}\nAll art, music and sound were made for this game.", 32, Palette.TextDim, TextAnchor.UpperLeft);
-            about.rectTransform.At(0, 1, 10, y - 10, 980, 120);
+            var about = Ui.Text(body, $"Ranksurge {Application.version}\nAll art, music and sound were made for this game.\n" +
+                "Story voices made with Piper open voices. Veyra's voice uses the \"alba\" voice, trained on data from the University of Edinburgh (CC BY 4.0).",
+                32, Palette.TextDim, TextAnchor.UpperLeft);
+            about.rectTransform.At(0, 1, 10, y - 10, 980, 260);
         }
 
         static float Section(RectTransform body, float y, string title)

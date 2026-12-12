@@ -66,6 +66,8 @@ namespace Ranksurge.Game
 
         public override void Back() => Finish();
 
+        public override void Close() => Music.Duck = false;
+
         // ---------- UI ----------
 
         void BuildUi()
@@ -194,7 +196,7 @@ namespace Ranksurge.Game
 
             var clip = Resources.Load<AudioClip>("Voice/" + Story.VoiceKey(_scene.id, index));
             float hold = (float)Story.ReadSeconds(l.text);
-            if (clip != null) { _voice.clip = clip; _voice.Play(); hold = clip.length + 0.6f; }
+            if (clip != null) { _voice.clip = clip; _voice.Play(); hold = clip.length + 0.6f; Music.Duck = true; }
 
             // Type the line out; a tap shows it all.
             _tapped = false;
@@ -217,6 +219,7 @@ namespace Ranksurge.Game
                 yield return null;
             }
             _voice.Stop();
+            Music.Duck = false;
             _talking = 0;
             _tapped = false;
         }
