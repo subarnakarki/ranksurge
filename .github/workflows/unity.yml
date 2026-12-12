@@ -140,6 +140,11 @@ jobs:
           versioning: None
           # Rises with every run, so each APK installs as an update over the last one.
           androidVersionCode: ${{ github.run_number }}
+          androidKeystoreName: ranksurge-dev.keystore
+          androidKeystoreBase64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          androidKeystorePass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
+          androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
       - if: always()
         run: sudo chown -R "$(id -u):$(id -g)" unity/Library "${{ runner.temp }}/_github_home" || true
       - if: always() && steps.library.outputs.cache-hit != 'true'
