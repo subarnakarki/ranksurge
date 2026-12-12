@@ -118,6 +118,14 @@ namespace Ranksurge.Game
                     link.rectTransform.AtC(1, 0.5f, -size * 0.1f, (k == 0 ? 1 : -1) * size * 0.06f, size * 0.15f, size * 0.15f);
                 }
             }
+            if (it.locked && size >= 100)
+            {
+                // A small gold padlock, top-left: a shackle ring over a rounded body.
+                var shackle = Ui.Image(bg.transform, Art.CircleRing, Palette.SurgeGold, "lock-shackle");
+                shackle.rectTransform.At(0, 1, size * 0.07f, -size * 0.04f, size * 0.13f, size * 0.13f);
+                var body = Ui.Image(bg.transform, Art.Rounded, Palette.SurgeGold, "lock");
+                body.rectTransform.At(0, 1, size * 0.04f, -size * 0.12f, size * 0.19f, size * 0.14f);
+            }
             bool mine = viewer != null && it.equippedBy == viewer;
             var frame = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
@@ -333,7 +341,15 @@ namespace Ranksurge.Game
                 });
             }, Ui.Style.Ghost, 24);
             sv.GetComponent<RectTransform>().At(1, 0, -14, 14, 220, 64);
-            sv.SetEnabled(!it.Equipped);
+            sv.SetEnabled(!it.Equipped && !it.locked);
+            var lk = Ui.Button(p.transform, it.locked ? "Locked" : "Lock", () =>
+            {
+                bool now = Progression.ToggleLock(_s, item.id);
+                Sfx.Play(Sfx.Click);
+                Chrome.Toast(now ? $"{item.name} is locked: it can't be salvaged" : $"{item.name} unlocked");
+                Refresh();
+            }, it.locked ? Ui.Style.Primary : Ui.Style.Secondary, 24);
+            lk.GetComponent<RectTransform>().At(1, 1, -14, -12, 150, 56);
         }
 
         /// <summary>A sheet over the gear page to infuse a weapon with Ember, Frost or Storm, one core each.</summary>
@@ -391,6 +407,58 @@ namespace Ranksurge.Game
             }
         }
 
+        /// <summary>
+        /// A sheet to break down spare gear in one go: everything in the stash that isn't worn, locked or special,
+        /// up to the rarity picked. Legendary gear is never bulk salvaged.
+        /// </summary>
+        void BulkSalvagePicker()
+        {
+            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, new Color(0, 0, 0, 0.75f), "bulk-salvage");
+            shade.rectTransform.Fill();
+            shade.raycastTarget = true;
+            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
+            panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            panel.rectTransform.offsetMin = new Vector2(30, -400); panel.rectTransform.offsetMax = new Vector2(-30, 400);
+            var t = Ui.Text(panel.transform, "Bulk salvage", 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Strip(true, -16, 70, 20);
+            var sub = Ui.Text(panel.transform, "Breaks down stash gear into gold. Worn, locked, evolved, infused, Relic, Echo-forged and duo gear are kept.",
+                24, Palette.TextDim, TextAnchor.MiddleCenter, true);
+            sub.horizontalOverflow = HorizontalWrapMode.Wrap;
+            sub.rectTransform.Strip(true, -86, 70, 30);
+            var close = Ui.Button(panel.transform, "Close", () => UnityEngine.Object.Destroy(shade.gameObject), Ui.Style.Secondary, 34);
+            close.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 70, 320, 96);
+            float y = 170;
+            string[] labels = { "Common", "Rare and below", "Epic and below" };
+            for (int r = 0; r < labels.Length; r++)
+            {
+                int max = r;
+                var list = Progression.BulkSalvageList(_s, max);
+                int gold = list.Sum(Gear.SalvageValue);
+                var row = Ui.Panel(panel.transform, Palette.PanelDark, "bulk-" + r);
+                row.rectTransform.anchorMin = new Vector2(0, 1); row.rectTransform.anchorMax = new Vector2(1, 1);
+                row.rectTransform.pivot = new Vector2(0.5f, 1);
+                row.rectTransform.anchoredPosition = new Vector2(0, -y);
+                row.rectTransform.sizeDelta = new Vector2(-40, 150);
+                var n = Ui.Text(row.transform, $"<color=#{ColorUtility.ToHtmlStringRGB(ItemArt.Rarity(max))}>{labels[r]}</color>", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                n.rectTransform.At(0, 1, 30, -12, 640, 56);
+                var e = Ui.Text(row.transform, list.Count == 0 ? "Nothing to salvage" : $"{list.Count} pieces  ·  +{gold:N0} gold", 26, Palette.TextDim, TextAnchor.UpperLeft, true);
+                e.rectTransform.At(0, 0, 30, 18, 640, 60);
+                var go = Ui.Button(row.transform, "Salvage", () => Chrome.Dialog($"Salvage {list.Count} pieces?",
+                    $"{labels[max]} gear in your stash breaks down into {gold:N0} gold. Lock anything you want to keep first.", "Salvage", () =>
+                    {
+                        var (count, got) = Progression.BulkSalvage(_s, max);
+                        UnityEngine.Object.Destroy(shade.gameObject);
+                        Sfx.Play(Sfx.Coin, 0.7f);
+                        Chrome.Toast($"Salvaged {count} pieces for {got:N0} gold", Palette.SurgeGold);
+                        if (_focus != null && !_s.inventory.Any(g => g.id == _focus)) _focus = null;
+                        Refresh();
+                    }), list.Count > 0 ? Ui.Style.Primary : Ui.Style.Ghost, 28);
+                go.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 200, 90);
+                go.SetEnabled(list.Count > 0);
+                y += 166;
+            }
+        }
+
         /// <summary>The sets this unit wears: pieces, the 2-piece stat and the 4-piece change, lit when active.</summary>
         static string SetSummary(IEnumerable<GearItem> worn)
         {
@@ -431,8 +499,13 @@ namespace Ranksurge.Game
                 none.rectTransform.Strip(true, -40, 100, 30);
                 return;
             }
+            var bulk = Ui.Button(view.content, "Bulk salvage", BulkSalvagePicker, Ui.Style.Secondary, 26);
+            bulk.GetComponent<RectTransform>().At(1, 1, -6, -6, 280, 66);
+            var count = Ui.Text(view.content, $"STASH  ·  {items.Count}" + (items.Any(g => g.locked) ? $"  ·  {items.Count(g => g.locked)} locked" : ""),
+                24, Palette.TextDim, TextAnchor.MiddleLeft, true);
+            count.rectTransform.At(0, 1, 6, -6, 600, 66);
             const int cols = 5; const float size = 188, gap = 20;
-            int lastRarity = -1; float y = 0; int col = 0;
+            int lastRarity = -1; float y = 86; int col = 0;
             foreach (var it in items)
             {
                 if (it.rarity != lastRarity)

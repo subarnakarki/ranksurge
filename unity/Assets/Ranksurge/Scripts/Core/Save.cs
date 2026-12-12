@@ -418,8 +418,37 @@ namespace Ranksurge.Core
         {
             var it = Item(s, itemId);
             if (it.Equipped) throw new RulesException("Unequip the item first");
+            if (it.locked) throw new RulesException("Unlock the item first");
             s.gold += Gear.SalvageValue(it);
             s.inventory.Remove(it);
+        }
+
+        /// <summary>Locks or unlocks a piece of gear. Returns the new state.</summary>
+        public static bool ToggleLock(PlayerSave s, string itemId)
+        {
+            var it = Item(s, itemId);
+            it.locked = !it.locked;
+            return it.locked;
+        }
+
+        /// <summary>
+        /// Gear that bulk salvage would break down: in the stash (not worn), not locked, and at or below the rarity
+        /// given (0 Common to 3 Legendary). Special pieces (Relics, Echo-forged gear, duo halves, evolved or infused
+        /// gear) are never included, so only plain extras go; they can still be salvaged one at a time.
+        /// </summary>
+        public static List<GearItem> BulkSalvageList(PlayerSave s, int maxRarity) =>
+            s.inventory.Where(g => !g.Equipped && !g.locked && g.rarity <= maxRarity
+                && string.IsNullOrEmpty(g.relic) && string.IsNullOrEmpty(g.forged) && string.IsNullOrEmpty(g.duo)
+                && g.stage == 0 && g.infusion == Affinity.Surge).ToList();
+
+        /// <summary>Breaks down everything BulkSalvageList returns. Returns (pieces, gold).</summary>
+        public static (int count, int gold) BulkSalvage(PlayerSave s, int maxRarity)
+        {
+            var list = BulkSalvageList(s, maxRarity);
+            int gold = list.Sum(Gear.SalvageValue);
+            foreach (var it in list) s.inventory.Remove(it);
+            s.gold += gold;
+            return (list.Count, gold);
         }
 
         /// <summary>
