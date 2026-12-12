@@ -444,12 +444,26 @@ namespace Ranksurge.Core
             it.equippedBy = key ?? "";
         }
 
+        /// <summary>The gear auto-equip can choose from for a unit: everything in the stash plus what it wears.</summary>
+        public static List<GearItem> AutoEquipPool(PlayerSave s, string key) =>
+            s.inventory.Where(g => !g.Equipped || g.equippedBy == key).ToList();
+
         public static void AutoEquip(PlayerSave s, string key)
         {
             if (!Owns(s, key)) throw new RulesException("Not owned: " + key);
-            var pool = s.inventory.Where(g => !g.Equipped || g.equippedBy == key).ToList();
-            var best = new HashSet<string>(Gear.BestGear(pool).Select(g => g.id));
-            foreach (var g in pool) g.equippedBy = best.Contains(g.id) ? key : "";
+            AutoEquip(s, key, Gear.BestGear(AutoEquipPool(s, key)));
+        }
+
+        /// <summary>Puts on a set already worked out (the preview's), so the search isn't run twice.</summary>
+        public static void AutoEquip(PlayerSave s, string key, List<GearItem> pick)
+        {
+            if (!Owns(s, key)) throw new RulesException("Not owned: " + key);
+            var best = new HashSet<string>(pick.Select(g => g.id));
+            foreach (var g in s.inventory)
+            {
+                if (best.Contains(g.id)) g.equippedBy = key;
+                else if (g.equippedBy == key) g.equippedBy = "";
+            }
         }
 
         public static void Enhance(PlayerSave s, string itemId)

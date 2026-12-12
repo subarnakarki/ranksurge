@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Ranksurge.Core;
 using UnityEngine;
@@ -26,14 +27,13 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Before and after for the auto-equip button, applied only on confirm.</summary>
-        public static void AutoEquipPreview(PlayerSave s, string key, Action apply)
+        public static void AutoEquipPreview(PlayerSave s, string key, Action<List<GearItem>> apply)
         {
             var now = Progression.TotalStats(s, key);
-            var best = StatDetail.WithBestGear(s, key);
-            var pool = s.inventory.Where(g => !g.Equipped || g.equippedBy == key);
-            var pick = Gear.BestGear(pool);
+            var pick = Gear.BestGear(Progression.AutoEquipPool(s, key));
+            var best = StatDetail.WithGear(s, key, pick);
             string items = pick.Count == 0 ? "No gear to put on yet." : string.Join("\n", pick.Select(g => $"<color={Gear.RarityColors[g.rarity]}>{g.name}{(g.enhance > 0 ? " +" + g.enhance : "")}</color> <color=#B9B2A6>({g.slot})</color>"));
-            Show($"Auto-equip {GameData.UnitName(key)}", items, "Now", "Best gear", now, best, "Equip all", apply);
+            Show($"Auto-equip {GameData.UnitName(key)}", items, "Now", "Best gear", now, best, "Equip all", () => apply(pick));
         }
 
         static void Show(string title, string intro, string colA, string colB, StatBlock a, StatBlock b, string okLabel, Action ok)

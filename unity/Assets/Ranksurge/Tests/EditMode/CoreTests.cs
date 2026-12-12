@@ -1560,4 +1560,90 @@ namespace Ranksurge.Tests
             Assert.AreEqual(new[] { "skills" }, s.tipsSeen.ToArray(), "Migrate drops unknown and repeated ids");
         }
 }
+
+    public class StashTests
+    {
+        static double Score(List<GearItem> worn)
+        {
+            double t = worn.Sum(i => (double)Gear.ItemScore(i) + (i.Equipped ? 0.5 : 0));
+            foreach (var kv in GearSets.Count(worn))
+            {
+                if (kv.Value >= GearSets.TwoPiece) t += Gear.TwoPieceScore;
+                if (kv.Value >= GearSets.FourPiece) t += Gear.FourPieceScore;
+            }
+            return t;
+        }
+
+        /// <summary>Tries every combination, for checking BestGear on small stashes.</summary>
+        static double BruteForceBest(List<GearItem> items)
+        {
+            var bySlot = Gear.Slots.Select(sl => items.Where(i => i.slot == sl).ToList()).Where(l => l.Count > 0).ToList();
+            double best = double.NegativeInfinity;
+            var cur = new List<GearItem>();
+            void Go(int i)
+            {
+                if (i == bySlot.Count) { best = System.Math.Max(best, Score(cur)); return; }
+                foreach (var it in bySlot[i]) { cur.Add(it); Go(i + 1); cur.RemoveAt(cur.Count - 1); }
+            }
+            Go(0);
+            return best;
+        }
+
+        static List<GearItem> Stash(int seed, int perSlot, int forgedPerSlot)
+        {
+            var rng = new Rng(seed);
+            var sets = GearSets.All.Select(x => x.id).ToArray();
+            var items = new List<GearItem>();
+            int n = 0;
+            foreach (var slot in Gear.Slots)
+                for (int k = 0; k < perSlot; k++)
+                {
+                    var it = Gear.RollItem(rng, 5 + k % 20, slot: slot);
+                    it.id = "g" + n++;
+                    it.set = k % 3 == 0 ? "" : sets[k % sets.Length];
+                    if (k < forgedPerSlot) it.forged = "goblin";
+                    items.Add(it);
+                }
+            return items;
+        }
+
+        [Test]
+        public void BestGearMatchesTryingEveryCombinationOnSmallStashes()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var items = Stash(seed, 3, seed % 2);
+                var pick = Gear.BestGear(items);
+                Assert.AreEqual(BruteForceBest(items), Score(pick), 1e-6, "seed " + seed);
+                Assert.AreEqual(pick.Count, pick.Select(i => i.slot).Distinct().Count(), "One item per slot");
+            }
+        }
+
+        [Test]
+        public void BestGearStaysFastOnAHugeStash()
+        {
+            // The crash report: about 2,750 items after many repeat runs, with dozens of forged pieces per slot.
+            var items = Stash(42, 430, 40);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var pick = Gear.BestGear(items);
+            watch.Stop();
+            Assert.Less(watch.ElapsedMilliseconds, 2000, "Auto-equip best finishes quickly");
+            Assert.AreEqual(Gear.Slots.Length, pick.Count, "Every slot filled");
+            Assert.AreEqual(pick.Count, pick.Select(i => i.slot).Distinct().Count(), "One item per slot");
+        }
+
+        [Test]
+        public void AutoEquipWithAPickWearsExactlyThatPick()
+        {
+            var s = Progression.NewSave();
+            s.inventory.AddRange(Stash(5, 8, 1));
+            var pick = Gear.BestGear(Progression.AutoEquipPool(s, "kai"));
+            Progression.AutoEquip(s, "kai", pick);
+            var worn = s.inventory.Where(i => i.equippedBy == "kai").ToList();
+            CollectionAssert.AreEquivalent(pick, worn);
+            // Running plain auto-equip again changes nothing.
+            Progression.AutoEquip(s, "kai");
+            CollectionAssert.AreEquivalent(pick, s.inventory.Where(i => i.equippedBy == "kai").ToList());
+        }
+    }
 }

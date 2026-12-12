@@ -193,12 +193,16 @@ namespace Ranksurge.Game
         GearSlot? _filter; string _focus;
 
         public static GearSlot? Filter; public static string Focus; static string _for;
+        /// <summary>How many stash tiles to draw: a page at a time, so a stash of thousands stays quick.</summary>
+        public const int Page = 60;
+        static int _shown = Page; static GearSlot? _shownFor; static float? _keepScroll;
 
         public GearPanel(GameScreen screen, RectTransform content, PlayerSave s, string key)
         {
             _screen = screen; _c = content; _s = s; _key = key;
-            if (_for != key) { Filter = null; Focus = null; _for = key; }
+            if (_for != key) { Filter = null; Focus = null; _for = key; _shown = Page; }
             _filter = Filter; _focus = Focus;
+            if (_shownFor != _filter) { _shown = Page; _shownFor = _filter; }
             if (_focus != null && !_s.inventory.Any(g => g.id == _focus)) _focus = Focus = null;
         }
 
@@ -265,9 +269,9 @@ namespace Ranksurge.Game
                     sets.Length > 0 ? 24 : 30, Palette.Parchment, sets.Length > 0 ? TextAnchor.UpperLeft : TextAnchor.MiddleCenter, true);
                 hint.horizontalOverflow = HorizontalWrapMode.Wrap;
                 hint.rectTransform.Fill(20, 110, 20, 14);
-                var auto = Ui.Button(p.transform, "Auto-equip best", () => StatSheet.AutoEquipPreview(_s, _key, () =>
+                var auto = Ui.Button(p.transform, "Auto-equip best", () => StatSheet.AutoEquipPreview(_s, _key, pick =>
                 {
-                    if (Chrome.Try(() => Progression.AutoEquip(_s, _key))) { Sfx.Play(Sfx.Shield, 0.6f); Refresh(); }
+                    if (Chrome.Try(() => Progression.AutoEquip(_s, _key, pick))) { Sfx.Play(Sfx.Shield, 0.6f); Refresh(); }
                 }), Ui.Style.Primary, 30);
                 auto.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 58, 420, 76);
                 return;
@@ -477,12 +481,13 @@ namespace Ranksurge.Game
         {
             var row = Ui.Rect(_c, "chips").Strip(true, -582, 140);
             var opts = new List<(string label, GearSlot? slot)> { ("All", null) };
+            var bySlot = _s.inventory.GroupBy(g => g.slot).ToDictionary(g => g.Key, g => g.Count());
             foreach (var sl in Gear.Slots) opts.Add((Gear.SlotName(sl), sl));
             // Two rows of four.
             for (int i = 0; i < opts.Count; i++)
             {
                 var o = opts[i];
-                int n = _s.inventory.Count(g => o.slot == null || g.slot == o.slot);
+                int n = o.slot == null ? _s.inventory.Count : bySlot.TryGetValue(o.slot.Value, out var c) ? c : 0;
                 bool on = _filter == o.slot;
                 var b = Ui.Button(row, $"{o.label} {n}", () => { _filter = o.slot; Refresh(); }, on ? Ui.Style.Primary : Ui.Style.Secondary, 24);
                 b.GetComponent<RectTransform>().At(0, 1, (i % 4) * 255, -(i / 4) * 70, 245, 62);
@@ -506,12 +511,16 @@ namespace Ranksurge.Game
             count.rectTransform.At(0, 1, 6, -6, 600, 66);
             const int cols = 5; const float size = 188, gap = 20;
             int lastRarity = -1; float y = 86; int col = 0;
-            foreach (var it in items)
+            var perRarity = items.GroupBy(g => g.rarity).ToDictionary(g => g.Key, g => g.Count());
+            // The picked item always shows, even past the current page.
+            int focusAt = _focus == null ? -1 : items.FindIndex(g => g.id == _focus);
+            if (focusAt >= _shown) _shown = (focusAt / Page + 1) * Page;
+            foreach (var it in items.Take(_shown))
             {
                 if (it.rarity != lastRarity)
                 {
                     if (col != 0) { y += size + gap; col = 0; }
-                    var h = Ui.Text(view.content, $"{Gear.RarityNames[it.rarity].ToUpperInvariant()}  ·  {items.Count(g => g.rarity == it.rarity)}", 24, ItemArt.Rarity(it.rarity), TextAnchor.MiddleLeft, true);
+                    var h = Ui.Text(view.content, $"{Gear.RarityNames[it.rarity].ToUpperInvariant()}  ·  {perRarity[it.rarity]}", 24, ItemArt.Rarity(it.rarity), TextAnchor.MiddleLeft, true);
                     h.rectTransform.Strip(true, -y - 6, 40, 6);
                     y += 50;
                     lastRarity = it.rarity;
@@ -523,7 +532,16 @@ namespace Ranksurge.Game
                 if (++col == cols) { col = 0; y += size + gap; }
             }
             if (col != 0) y += size + gap;
+            if (items.Count > _shown)
+            {
+                int left = items.Count - _shown;
+                var more = Ui.Button(view.content, $"Show {Math.Min(Page, left)} more  ·  {left} left", () => { _keepScroll = view.content.anchoredPosition.y; _shown += Page; Refresh(); }, Ui.Style.Secondary, 28);
+                more.GetComponent<RectTransform>().AtC(0.5f, 1, 0, -y - 50, 600, 80);
+                y += 110;
+            }
             view.content.sizeDelta = new Vector2(0, y + 20);
+            // Show more rebuilds the screen: stay where the player was instead of jumping back to the top.
+            if (_keepScroll is float keep) { view.content.anchoredPosition = new Vector2(0, keep); _keepScroll = null; }
         }
 
         /// <summary>One tap: put the item on this unit, or take it off if they already wear it.</summary>
