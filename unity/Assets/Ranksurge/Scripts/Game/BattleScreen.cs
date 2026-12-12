@@ -16,6 +16,9 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class BattleScreen : GameScreen
     {
+        /// <summary>Hunter unit height, and how far the back row of allies stands behind the front.</summary>
+        public const float AllyHeight = 3.3f, AllyBackRow = 0.9f;
+
         readonly int _district, _breach;
         readonly List<OathId> _oaths;
         /// <summary>Set for an arena fight against a rival guild instead of a breach.</summary>
@@ -131,8 +134,8 @@ namespace Ranksurge.Game
                 var u = allies[i];
                 float x = Spread(i, allies.Count, 2.4f);
                 bool back = i % 2 == 1;
-                float z = Arena.AllyZ + (back ? 0.9f : 0f);
-                var v = new UnitView(World, u, new Vector3(x, 0, z), 3.3f, Fx.OrderUnits + 20 + (back ? 0 : 10));
+                float z = Arena.AllyZ + (back ? AllyBackRow : 0f);
+                var v = new UnitView(World, u, new Vector3(x, 0, z), AllyHeight, Fx.OrderUnits + 20 + (back ? 0 : 10));
                 _views[u.id] = v;
             }
             foreach (var u in units)
