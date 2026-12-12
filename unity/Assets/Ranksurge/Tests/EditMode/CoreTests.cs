@@ -800,11 +800,11 @@ namespace Ranksurge.Tests
             int FinalHit(SetEffect? effect)
             {
                 var setup = new BattleSetup { seed = 11 };
-                var me = UnitDef.Hunter("kai", 20);
+                var me = UnitDef.Hunter("kai", 8);
                 if (effect != null) me.setEffects = new List<SetEffect> { effect.Value };
-                me.bonus = new StatBlock(10000, 0, 0, 0, 0);
+                me.bonus = new StatBlock(100000, 0, 0, 0, 0);
                 setup.allies.Add(me);
-                setup.enemies.Add(UnitDef.Monster("golem", 20));
+                setup.enemies.Add(UnitDef.Monster("golem", 25));
                 var b = new Battle(setup);
                 for (int i = 0; i < 200; i++)
                 {
