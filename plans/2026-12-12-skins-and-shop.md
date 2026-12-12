@@ -1,13 +1,15 @@
 # Skins and shop plan
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-12): step 1 built (PR #67): skin rules, the Wardrobe with a 3D preview stage, a Looks picker on every hunter including Kai, and one test skin, Kai "Lantern Festival" (Palette, 300 crystals). Real-money purchases are still not built.
 - 1.0 (2026-12-12): first version. Subarna asked where skins and other purchases stand, then said yes to a plan for the catalog, prices, preview and equip, and how it ties into looks and server purchase checks. Nothing here is built or set up yet.
 
 ## Where things stand
 
 - **Built:** the Shard Shop (hunter shards for hunters and Echo shards), crystal summons, and a per-hunter `look` setting. Today a look is either the base look or the awakened look at 6 stars, picked on the hunter's Ascension panel. Painted art already follows the look (`Art.ArtName` picks `haru-awakened` when that art exists).
-- **Not built:** any skin, a skin catalog, a paid shop, the payments package, purchase history and restore, and the server check of each purchase.
+- **Built in 1.1 (PR #67):** `Core/Skins.cs` (catalog, buy once with crystals, wear, save migration that drops unknown skins and looks that can't be worn), `PlayerSave.skins`, a `look` for Kai, the Wardrobe and its preview stage (the hunter turns on the Old Market arena; Attack, Ultimate and Show base buttons), and a Looks picker on each hunter's screen. The test skin is a Palette tint plus a glow colour on the existing model, so it needed no Meshy credits. Painted card and cut-in art falls back to the base art until skin art exists. Rival hunters always show the base look.
+- **Not built:** Outfit and Signature skins, the rest of the Season 1 catalog, a paid shop, the payments package, purchase history and restore, and the server check of each purchase.
 - **Blocked on setup:** real-money purchases need Subarna's Google Play developer account (products and prices live in Play Console) and the Unity Cloud project (server checks run in Cloud Code). See the [release readiness plan](2026-12-12-release-readiness.md) and the [backend plan](2026-12-11-backend.md).
 
 ## Principles

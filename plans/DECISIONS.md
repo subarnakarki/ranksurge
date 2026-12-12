@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-12: Skins step 1 built (PR #67): crystal skins with the Wardrobe, a 3D preview, a Looks picker on every hunter, and Kai's "Lantern Festival" Palette skin at 300 crystals as the test skin. See the [skins and shop plan](2026-12-12-skins-and-shop.md) v1.1.
 - 2026-12-12: Skins and shop plan 1.0 written: skins are cosmetic only and bought directly with crystals, crystals are the one shop currency, crystal packs are Play products checked by the server. Prices and Season 1 hunters wait on Subarna.
 - 2026-12-12: Red dots and a next-step line on the Lantern House built (PR #66). All six picked items from plan 1.2 are now built.
 - 2026-12-12: Repeat runs on cleared breaches built, with one combined loot screen (PR #65).
