@@ -54,6 +54,9 @@ namespace Ranksurge.Game
                 if (_o.kaiLevelsGained > 0) Row(body, ref y, $"Kai reached level {_save.kai.level}  (+{_o.statPointsGained} stat points)", Palette.SurgeCore, 36);
                 if (_o.rankAfter != _o.rankBefore) Row(body, ref y, $"RANK UP: {_o.rankBefore} → {_o.rankAfter}", Palette.Rank(_o.rankAfter), 46);
                 if (_o.leveledUp.Count > 0) Row(body, ref y, "Level up: " + string.Join(", ", _o.leveledUp.Select(GameData.UnitName)), Palette.Heal, 32);
+                if (_o.stones > 0) Row(body, ref y, $"+{_o.stones} Evolve stone{(_o.stones > 1 ? "s" : "")}  <size=28><color=#B9B2A6>({_save.evolveStones} in all)</color></size>", Palette.SurgeGold, 32);
+                if (_o.readyToEvolve.Count > 0) Row(body, ref y, $"Ready to evolve: {string.Join(", ", _o.readyToEvolve.Select(g => g.name))}", Palette.SurgeGold, 30);
+                if (_o.forged != null) Row(body, ref y, $"Echo-forged: <color=#FFB43D>{_o.forged.name}</color>", Palette.SurgeGold, 36);
                 if (_o.loot.Count > 0)
                 {
                     Row(body, ref y, "Loot", Palette.TextDim, 30);
@@ -61,7 +64,7 @@ namespace Ranksurge.Game
                     {
                         var tile = ItemTile.Make(body, it, 64);
                         tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
-                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{it.slot} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{Gear.SlotName(it.slot)} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
                         t.rectTransform.Strip(true, -y, 68); t.rectTransform.offsetMin = new Vector2(80, t.rectTransform.offsetMin.y);
                         y += 74;
                     }

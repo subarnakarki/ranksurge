@@ -625,10 +625,23 @@ namespace Ranksurge.Game
     {
         public static string Describe(GearItem it)
         {
-            var m = Gear.ItemStats(it);
-            string main = it.slot == GearSlot.Weapon ? $"ATK +{m.atk}" : it.slot == GearSlot.Armor ? $"HP +{m.hp} · DEF +{m.def}" : $"SPD +{m.spd} · CRIT +{m.crit * 100:0.#}%";
+            string main = Gear.MainLine(it);
             string subs = string.Join(" · ", it.subs.Select(Gear.SubLabel));
+            var relic = Relics.SkillFor(it);
+            if (relic != null) subs = $"<color=#F5B83D>{relic.name}</color>, every {relic.cooldown} turns: {relic.description}" + (subs.Length > 0 ? "  ·  " + subs : "");
+            var set = GearSets.Get(it.set);
+            if (set != null) subs = $"<color=#C4B5FD>{set.name} set</color>" + (subs.Length > 0 ? "  ·  " + subs : "");
+            if (EchoForge.Of(it.forged) is ForgedPiece fp)
+            {
+                var save = App.I != null ? App.I.Save : null;
+                bool live = save != null && save.EchoOf(fp.bossId) != null;
+                string boss = GameData.Monsters[fp.bossId].name;
+                subs = $"<color=#F5B83D>Echo-forged · {fp.perkName}</color>: {EchoForge.PerkText(fp.perk)} " +
+                       (live ? "<color=#4ADE80>(active)</color>" : $"<color=#F87171>(bind the {boss} Echo to wake it)</color>") +
+                       (subs.Length > 0 ? "  ·  " + subs : "");
+            }
             string enh = it.enhance > 0 ? $" +{it.enhance}" : "";
+            if (it.stage > 0) enh = $" <color=#F5B83D>{new string('✦', it.stage)}</color>" + enh;
             return $"<color={Gear.RarityColors[it.rarity]}>{it.name}{enh}</color>  <size=24><color=#B9B2A6>iLv {it.itemLevel}</color></size>\n<size=26>{main}</size>\n<size=24><color=#B9B2A6>{subs}</color></size>";
         }
     }

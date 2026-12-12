@@ -63,14 +63,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      # The Unity image is large; the runner's preinstalled SDKs aren't used here.
+      # The Unity image is large; the runner's preinstalled SDKs aren't used here. Kept on
+      # purpose: image + Library + build output is exactly the disk-full scenario, and
+      # saving about a minute is not worth a broken build.
       - uses: jlumbroso/free-disk-space@v1.3.1
         with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
       - id: library
         uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          # Keyed on packages/settings only: asset changes reimport incrementally in Unity,
+          # while hashing all Assets made every asset change an exact miss plus a giant re-save.
+          key: Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: Library-test-${{ env.UNITY_VERSION }}-
       - uses: game-ci/unity-test-runner@v4
         env:
@@ -95,7 +99,9 @@ jobs:
   android:
     name: Android APK
     needs: [code, license]
-    if: needs.license.outputs.ok == 'yes'
+    # No APK on PRs: the full IL2CPP build is the slowest job and PRs already get the
+    # C# checks plus edit-mode tests. APKs build on merge to main and manual dispatch.
+    if: needs.license.outputs.ok == 'yes' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -106,14 +112,16 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-Android-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          # Keyed on packages/settings only, same reasoning as the test Library cache above.
+          key: Library-Android-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: Library-Android-${{ env.UNITY_VERSION }}-
       # Unity's Gradle runs as root inside the container with its home mounted here.
       - id: gradle
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/_github_home/.gradle
-          key: gradle-unity-${{ env.UNITY_VERSION }}-${{ github.run_id }}
+          # Stable key: the old run_id key was an exact miss (and a fresh cache save) every run.
+          key: gradle-unity-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**') }}
           restore-keys: gradle-unity-${{ env.UNITY_VERSION }}-
       - uses: game-ci/unity-builder@v4
         env:
@@ -139,7 +147,7 @@ jobs:
         with:
           path: unity/Library
           key: ${{ steps.library.outputs.cache-primary-key }}
-      - if: always()
+      - if: always() && steps.gradle.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/_github_home/.gradle

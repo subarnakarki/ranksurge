@@ -273,13 +273,15 @@ namespace Ranksurge.Game
             _hint = Ui.Text(_skillPanel, "", 28, Palette.SurgeGold, TextAnchor.MiddleLeft, true).Shadowed();
             _hint.rectTransform.At(0, 0, 30, 50, 500, 50);
 
-            _skillButtons = new SkillButton[3];
+            _skillButtons = new SkillButton[4];
             for (int i = 0; i < 3; i++)
             {
                 var slot = (SkillSlot)i;
                 float x = -40 - (2 - i) * 190;
                 _skillButtons[i] = new SkillButton(_skillPanel, new Vector2(x, 120), i == 2 ? 190 : 165, () => OnSkillTapped(slot));
             }
+            // The worn Relic's skill sits above the ultimate, smaller, and shows only when a Relic is worn.
+            _skillButtons[3] = new SkillButton(_skillPanel, new Vector2(-70, 372), 130, () => OnSkillTapped(SkillSlot.Relic));
             _skillPanel.gameObject.SetActive(false);
         }
 
@@ -507,7 +509,8 @@ namespace Ranksurge.Game
                     break;
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
-                    Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    if (e.amountF < 0) Popup(v, "TURN METER ▲", Palette.SurgeGold, 30, null, -70);
+                    else Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
                     v.SetTurnMeter(e.turnMeter);
                     break;
                 case EventType.StatusAdded:
@@ -560,7 +563,7 @@ namespace Ranksurge.Game
             _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null });
             _activeName.text = u.name;
             _activeName.color = v.Glow;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 4; i++)
             {
                 var info = u.skills.FirstOrDefault(s => (int)s.id == i);
                 bool has = u.skills.Any(s => (int)s.id == i);
@@ -570,7 +573,7 @@ namespace Ranksurge.Game
             if (interactive)
             {
                 // Pre-select the strongest ready skill, like a seasoned player would.
-                foreach (var s in new[] { SkillSlot.Ultimate, SkillSlot.Skill })
+                foreach (var s in new[] { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Skill })
                 {
                     var info = u.skills.FirstOrDefault(x => x.id == s);
                     if (u.skills.Any(x => x.id == s) && info.blockedBy == BlockedBy.None) { _selected = s; break; }
@@ -584,7 +587,7 @@ namespace Ranksurge.Game
         void UpdateSelection(UnitState u)
         {
             var info = u.skills.FirstOrDefault(s => s.id == _selected);
-            for (int i = 0; i < 3; i++) _skillButtons[i].SetSelected(i == (int)_selected);
+            for (int i = 0; i < 4; i++) _skillButtons[i].SetSelected(i == (int)_selected);
             _skillDesc.text = $"<b>{info.name}</b>\n{info.description}";
             _hint.text = !_awaiting ? (_auto ? "AUTO" : "") : info.kind == SkillKind.Single ? "Tap an enemy" : "Tap the skill again or any enemy";
         }
@@ -624,7 +627,7 @@ namespace Ranksurge.Game
         void HideTargeting()
         {
             _hint.text = "";
-            for (int i = 0; i < 3; i++) _skillButtons[i].SetSelected(false);
+            for (int i = 0; i < 4; i++) _skillButtons[i].SetSelected(false);
         }
 
         public override void Tick(float dt)
