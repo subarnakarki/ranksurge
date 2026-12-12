@@ -1,15 +1,16 @@
 # Stash crash fix and the work queue
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-12): items 1 and 2 built after Subarna said yes (PRs #70 and #71). As-built notes added under each.
 - 1.0 (2026-12-12): first version. Subarna's game crashed on Auto-equip best with 2,750 items in the stash after many 10x repeat runs. He asked for a plan before any code, pushed to the repo so another developer can pick it up, and said not to start implementation until he gives the go-ahead. This plan covers the crash, a stash limit with auto-salvage, and the status of everything else queued.
 
 Order of work, top first. Items 3 and 4 are already merged; they are listed so the queue is complete.
 
 | # | Item | State |
 |---|---|---|
-| 1 | Stash crash fix (Auto-equip best, big stash screen) | Not started. Waits on Subarna's go-ahead |
-| 2 | Stash limit, auto-salvage by rarity and gear slot, Bulk salvage by slot | Not started. Waits on Subarna's go-ahead |
+| 1 | Stash crash fix (Auto-equip best, big stash screen) | Merged (PR #70) |
+| 2 | Stash limit, auto-salvage by rarity and gear slot, Bulk salvage by slot | Merged (PR #71) |
 | 3 | Build number in Settings | Merged (PR #68) |
 | 4 | Cutscene title card removed | Merged (PR #69) |
 | 5 | Better narration voices | Compared, waiting on Subarna's pick |
@@ -46,6 +47,12 @@ A second, smaller cost: the Gear tab's stash (`GearUi.Stash`) builds one tile pe
 6. **Tests:**
    - `BestGear` on a generated stash of 3,000 items with 40 forged pieces per slot finishes in under 1 second in edit mode and returns one item per slot.
    - On a small stash it returns the same set as the old search (copy the old method into the test as the reference).
+
+### As built (PR #70)
+
+- As planned: 6 candidates per slot, scores worked out once, pruning plus a 200,000-combination cap, and the preview's pick reused on confirm through `Progression.AutoEquip(s, key, pick)`.
+- The stash pages 60 tiles at a time with "Show N more · M left", keeps the scroll position after Show more, and always shows the picked item.
+- Tests: BestGear matches trying every combination on 12 small stashes; a 3,000-item stash with 40 forged pieces per slot finishes well under 2 seconds; the preview's pick is what gets worn.
 
 ### Test checklist (on a phone)
 
@@ -99,6 +106,15 @@ A second, smaller cost: the Gear tab's stash (`GearUi.Stash`) builds one tile pe
    - Auto-salvage takes only drops matching both the rarity and the slot, never a locked or special piece, and never existing items.
    - A 2,750-item save migrates with auto-salvage off and loses nothing.
    - Bulk salvage by slot only takes that slot.
+
+### As built (PR #71)
+
+- `PlayerSave.autoSalvage` stores rarity bits, slot-off bits and `salvageUpgrades`, all zero by default, so every slot starts on and nothing happens until a rarity is switched on.
+- Keep-upgrades compares the drop with what each **team** member wears in that slot (an empty slot counts as an upgrade), not every unit, so a benched hunter with empty slots doesn't stop auto-salvage.
+- The shop's gear crate is not routed through `AddLoot`: it needs a free space before you buy, so a purchase never becomes gold.
+- "Special" means Relic, Echo-forged, duo half, evolved or infused (`Progression.IsSpecial`), the same set Bulk salvage already skipped.
+- The stash shows an "Auto-salvage" button beside Bulk salvage (a text button, not a gear icon), and Settings has a Gear section with the same sheet.
+- The repeat-run check compares free space with the most the chain could drop (`MaxDropsPerRun` × runs). Its two choices are Go ahead and Bulk salvage.
 
 ### Test checklist (on a phone)
 
