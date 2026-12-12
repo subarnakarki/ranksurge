@@ -1,7 +1,8 @@
 # Ranksurge release readiness
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-12): Store build and privacy policy draft started on Subarna's go-ahead. The store build is merged (PR #58): a manual "store" run of the Unity workflow builds a Google Play app bundle (AAB) signed with an upload key from the PLAY_UPLOAD_* secrets, skips itself when those secrets are missing, and keeps the bundle as a private 30-day workflow artifact, never a public release. Both the APK and the bundle now target Android API 36. The privacy policy is a private draft for Subarna, not in this repository and not published.
 - 1.0 (2026-12-12): first version. Subarna asked whether we have everything needed to release, with player data storage and payments ready. Nothing here is built or signed up for yet.
 
 ## Short answer
@@ -46,7 +47,7 @@ Not yet. The game itself is in good shape, but nothing that a store release need
 6. **Payments:** Unity IAP, server receipt checks, the paid shop, restore. Tested with Play's test cards inside the closed test.
 7. **Apply for production access** once the 14 days are done and payments work in the test.
 
-Steps 2, 3 and the code parts of 4 can start as soon as step 1 is done. Without step 1, I can still prepare the AAB build, the version codes, the privacy policy draft and the store listing text.
+**Status (1.1):** the AAB build and version codes are done; the privacy policy draft is written and waits on Subarna's contact details and decisions. Steps 2, 3 and the code parts of 4 can start as soon as step 1 is done. Without step 1, I can still prepare the AAB build, the version codes, the privacy policy draft and the store listing text.
 
 ## Sources
 
