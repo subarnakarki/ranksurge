@@ -33,6 +33,9 @@ namespace Ranksurge.Game
         RectTransform _layer;
         /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
         readonly Monster3D _model;
+        /// <summary>A real 3D hunter in the arena, used in place of the painted body for hunters with a model.</summary>
+        readonly Hunter3D _hunter;
+        bool HasModel => _model != null || _hunter != null;
         float _energy;
         /// <summary>The hunter's star layers (aura, rune, sparks, halo, wings); null below 2 stars.</summary>
         readonly RankLook _rank;
@@ -150,6 +153,14 @@ namespace Ranksurge.Game
                 // Face the camera's side of the field, turned a little toward the middle.
                 var d = feet - Arena.CamPos; d.y = 0;
                 _model.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                _body.enabled = false;
+                _rim = 0.2f;
+            }
+            else if (_3d && IsHunter && Hunter3D.Has(DefId))
+            {
+                _hunter = new Hunter3D(Root, DefId, Glow, height);
+                var d = feet - Arena.CamPos; d.y = 0;
+                _hunter.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
@@ -277,10 +288,11 @@ namespace Ranksurge.Game
             float breathe = 1 + Mathf.Sin(t * 2.1f) * (Boss ? 0.018f : 0.012f);
             // In the 3D arena the painted body always faces the camera, standing on its feet.
             if (_3d) _bodyTr.rotation = App.I.Cam.transform.rotation;
-            if (_model != null)
+            if (HasModel)
             {
                 _energy = Mathf.MoveTowards(_energy, active ? 1 : 0, dt * 3f);
-                _model.Tick(t, _energy);
+                _model?.Tick(t, _energy);
+                _hunter?.Tick(t, _energy);
             }
             PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
@@ -289,7 +301,7 @@ namespace Ranksurge.Game
             var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
-            float rimTarget = (active ? 1.1f : _model != null ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
+            float rimTarget = (active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
             _rank?.Tick(t, _vis, _3d ? App.I.Cam.transform.rotation : (Quaternion?)null);
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
@@ -298,12 +310,13 @@ namespace Ranksurge.Game
         void Apply()
         {
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
-            if (_model != null)
+            if (HasModel)
             {
                 _mpb.Clear();
                 SetFx(_mpb);
-                foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
-                if (_gearFade > 0 && _model.GearRenderers.Count > 0)
+                if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                if (_hunter != null) foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                if (_gearFade > 0 && _model != null && _model.GearRenderers.Count > 0)
                 {
                     if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
                     _gearMpb.Clear();
@@ -328,8 +341,12 @@ namespace Ranksurge.Game
 
         // ---------- reactions ----------
 
+        /// <summary>Plays the 3D model's attack clip when this unit acts (no-op for painted bodies).</summary>
+        public void PlayAttackAnim() => _hunter?.PlayAttack();
+
         public void Hit(Color by, bool heavy)
         {
+            _hunter?.PlayHit();
             _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
             Apply();
             var dir = _3d ? (IsEnemy ? Vector3.forward * 1.6f : Vector3.back * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
@@ -348,6 +365,7 @@ namespace Ranksurge.Game
         public IEnumerator Die()
         {
             Dead = true;
+            _hunter?.PlayDeath();
             _ring.color = Color.clear;
             Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
@@ -362,6 +380,7 @@ namespace Ranksurge.Game
             if (_hitArea) _hitArea.gameObject.SetActive(false);
             _body.enabled = false;
             _model?.SetActive(false);
+            _hunter?.SetActive(false);
             _vis = 0;
             _rank?.Tick(Time.time + _phase, 0);
         }
@@ -372,7 +391,7 @@ namespace Ranksurge.Game
         public void SetVisible(float alpha)
         {
             var c = _body.color; c.a = alpha; _body.color = c;
-            if (_model != null)
+            if (HasModel)
             {
                 // Solid models can't fade, so they form out of glowing blocks instead.
                 _dissolve = 1 - Mathf.Clamp01(alpha);
