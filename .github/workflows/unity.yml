@@ -139,8 +139,9 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-android-4
           targetPlatform: Android
           androidExportType: androidPackage
-          # Google Play requires new apps and updates to target Android 16 (API 36) from Aug 31, 2026.
-          androidTargetSdkVersion: AndroidApiLevel36
+          # The test APK stays on API 35, the target of the last APK that installed as an update on
+          # Subarna's phone. Only the Play app bundle below needs API 36 (Play's rule from Aug 31, 2026).
+          androidTargetSdkVersion: AndroidApiLevel35
           buildName: Ranksurge
           buildMethod: Ranksurge.EditorTools.BuildScript.BuildAndroid
           versioning: None
