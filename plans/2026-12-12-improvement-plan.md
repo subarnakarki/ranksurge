@@ -1,7 +1,8 @@
 # Ranksurge improvement plan
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-12): Subarna picked all five quality-of-life items from review 2, plus a focus target that works on Auto (mark an enemy, Auto hunters go for it until it falls or the mark is cleared). Building now.
 - 1.1 (2026-12-12): second review, after Subarna asked for more quality-of-life ideas and new features. Adds a status check of 1.0, a quality-of-life top 5 and a new-features top 5. Nothing here is built yet.
 - 1.0 (2026-12-12): first version. Subarna asked for a review of what else can be improved before picking what to build next. Nothing here is built yet.
 
@@ -110,4 +111,4 @@ Later, once accounts and the server economy are live: limited banners and events
 2. Economy simulator, then repeat runs with gear lock and bulk salvage, so farming is fast and balanced.
 3. Daily resource gates and the Gate Tower, tuned with the simulator.
 
-Waiting on Subarna's pick of what to start.
+**Picked (1.2):** all five quality-of-life items, plus a focus target that Auto respects. Each ships as its own PR.
