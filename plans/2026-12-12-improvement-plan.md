@@ -1,7 +1,8 @@
 # Ranksurge improvement plan
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-12): focus target on Auto merged (PR #61).
 - 1.2 (2026-12-12): Subarna picked all five quality-of-life items from review 2, plus a focus target that works on Auto (mark an enemy, Auto hunters go for it until it falls or the mark is cleared). Building now.
 - 1.1 (2026-12-12): second review, after Subarna asked for more quality-of-life ideas and new features. Adds a status check of 1.0, a quality-of-life top 5 and a new-features top 5. Nothing here is built yet.
 - 1.0 (2026-12-12): first version. Subarna asked for a review of what else can be improved before picking what to build next. Nothing here is built yet.
@@ -112,3 +113,7 @@ Later, once accounts and the server economy are live: limited banners and events
 3. Daily resource gates and the Gate Tower, tuned with the simulator.
 
 **Picked (1.2):** all five quality-of-life items, plus a focus target that Auto respects. Each ships as its own PR.
+
+**Built so far:**
+- **Focus target on Auto** (PR #61): tap an enemy outside a manual pick to mark it with a gold FOCUS tag; Auto hunters aim single-target skills and basics at it until it falls or is tapped again. In manual turns, tapping a single-target skill twice fires it at the focus.
+
