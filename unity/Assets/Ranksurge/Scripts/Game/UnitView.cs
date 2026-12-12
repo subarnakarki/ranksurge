@@ -302,6 +302,9 @@ namespace Ranksurge.Game
             _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
             _ring.transform.Rotate(0, 0, dt * 40f);
             float rimTarget = (active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
+            // Textured hunter models wash out gold under the full monster rim (Kai screenshot,
+            // 2026-12-11); keep the rank glow readable but let the texture show.
+            if (_hunter != null) rimTarget *= 0.45f;
             _rank?.Tick(t, _vis, _3d ? App.I.Cam.transform.rotation : (Quaternion?)null);
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
