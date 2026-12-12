@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.4, 2026-12-11. History: 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.5, 2026-12-11. History: 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -41,7 +41,6 @@ Replace the painted hunter cards with detailed 3D models in Unity, at Raid: Shad
 
 - Final per-hunter poly budget for mobile once Kai is profiled in a battle scene.
 - Whether monsters move to generated models in the same Premium month or stay procedural.
-- Hair color correction route for Kai.
 
 ## How Kai was actually made (2026-12-11 record)
 
@@ -92,3 +91,13 @@ Subarna subscribed himself to Meshy **Premium** for one month on 2026-12-11, on 
 7. Generate signature weapons as separate meshes for the hand sockets; do not rely on the weapon baked into the character generation (Kai's chain blade is weak in the mesh and will be replaced by a socketed piece).
 8. Batch inside the Premium month; switch to the Meshy API for generation/download once two or three hunters prove the settings, keys in gitignored config only.
 9. Decide LFS vs decimation before committing 16 more ~44 MB FBX files, and profile one battle scene for the real poly budget (100K faces per hunter may need a lower remesh target for full teams).
+
+## Kai perfection pass (2026-12-11, feat/kai-perfect)
+
+Subarna's call: Kai perfected before the other 16 hunters, all of weapon, hair, animations, glow.
+
+- **Weapon:** socketed chain blade built procedurally in Hunter3D on weaponR (Meshy weapon mesh still the long-term piece; procedural now so the socket, scale compensation, and animation are proven): heavy single-edged cleaver with clipped tip, glowing Surge Gold edge and runes, guard, grip, swivel pommel, 14-link chain looping toward the forearm. Chain links unspool outward on attack (further on ultimate) and recall; rune emission pulses with energy and stays dim in idle. Dimensions authored in world units with bone/model scale cancelled, so gear swaps keep size at any character scale. Surge wrist wraps (glowing bands) on both forearm sockets. Weapon/gear renderers take the same flash/rim/dissolve property block as the body.
+- **Hair:** base texture edited in place: neutral grey-brown hair-island pixels (atlas region around the head UVs, saturation/value gated so skin, scarf, and jacket are untouched) darkened to dark charcoal keeping strand variation. Amber fringe tint was tried and dropped: sparse tinting dotted the atlas background islands next to the face; fringe needs a proper retexture or regeneration, noted for the Meshy weapon/retexture session.
+- **Animations:** Animator state speeds tuned in KaiModelSetup (Attack 1.15, Hit 1.3, Death 0.9, Run 1.1), attack/hit transitions 0.04s, one-shots return to Idle at 85% exit, loop states return after one loop. Ultimate now triggers PlayUltimate (attack clip + full chain unspool) instead of plain attack. Tether Storm gains a true 360-degree chain vortex: two counter-rotating horizontal Surge Gold chain rings around Kai on top of the enemy-lashing lines.
+- **Glow:** Surge Gold #F5B83D emission only on weapon edge/runes/chain links/wrist wraps, idle-dim (about 0.45) rising with energy/attack; body rim stays capped at 45% from the facing fix, so idle is not washed gold.
+- **Still needs Subarna's eyes on device:** weapon grip orientation in the hand (authored along hand-bone +Y, unverified without editor), chain loop placement vs forearm, wrist wrap position, hair darkness in arena light, attack clip sync with impact, Tether Storm ring size.

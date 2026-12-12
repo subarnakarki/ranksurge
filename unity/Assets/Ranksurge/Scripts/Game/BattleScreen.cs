@@ -444,7 +444,7 @@ namespace Ranksurge.Game
                 }
             }
 
-            actor.PlayAttackAnim();
+            if (ult) actor.PlayUltimateAnim(); else actor.PlayAttackAnim();
             FocusOn(actor, targetViews, ult);
             if (targetViews.Count > 0)
                 yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);

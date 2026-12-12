@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-11: Kai is perfected before the other hunters (weapon, hair, animations, glow). Chain blade is a socketed procedural piece for now, hair darkened in the texture, amber fringe deferred to a retexture, Tether Storm gets a 360 chain vortex. See the [hunter 3D models plan](2026-12-11-hunter-3d-models.md).
 - 2026-12-11: Kai's Meshy model is imported under Resources/Models/Kai with 2K/1K downscaled textures; the 44 MB FBX is committed as-is since git LFS is not configured, flagged in PR #36. Decide LFS or decimation before the other 16 hunters. Full Meshy record and checklist in the [hunter 3D models plan](2026-12-11-hunter-3d-models.md).
 - 2026-12-11: Story voices move to their own task ("Make the Ranksurge story voices"), since this workspace still can't reach huggingface.co. The game task leaves the voice slots to it.
 - 2026-12-11: Echo ranks 1 to 5 cost 10, 20, 35 and 50 Echo shards. Shards come from beating the Echo's boss again (5) and the Shard Shop (5 for 60 shards). Each rank adds 7% stats and level cap room; rank 5 adds a 20% stronger ultimate.

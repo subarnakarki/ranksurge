@@ -74,6 +74,9 @@ namespace Ranksurge.EditorTools
                 if (!clips.TryGetValue(clipName, out var clip)) continue;
                 var state = sm.AddState(stateName);
                 state.motion = clip;
+                // Battle timing: snappy attack/hit, weighty death, run/walk at travel pace.
+                state.speed = stateName == "Attack" ? 1.15f : stateName == "Hit" ? 1.3f
+                    : stateName == "Death" ? 0.9f : stateName == "Run" ? 1.1f : 1f;
                 states[stateName] = state;
                 if (stateName != "Idle")
                     controller.AddParameter(stateName, AnimatorControllerParameterType.Trigger);
@@ -87,13 +90,13 @@ namespace Ranksurge.EditorTools
                 var enter = sm.AddAnyStateTransition(state);
                 enter.AddCondition(AnimatorConditionMode.If, 0, stateName);
                 enter.hasExitTime = false;
-                enter.duration = 0.08f;
+                enter.duration = stateName == "Attack" || stateName == "Hit" ? 0.04f : 0.08f;
                 enter.canTransitionToSelf = false;
                 if (stateName != "Death")
                 {
                     var back = state.AddTransition(idle);
                     back.hasExitTime = true;
-                    back.exitTime = loop ? 2f : 0.9f;
+                    back.exitTime = loop ? 1f : 0.85f;
                     back.duration = 0.15f;
                 }
             }
