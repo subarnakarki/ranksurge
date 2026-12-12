@@ -38,6 +38,8 @@ namespace Ranksurge.Core
         public int duoHalf;
         /// <summary>Unit key wearing it, or empty.</summary>
         public string equippedBy = "";
+        /// <summary>Locked gear can't be salvaged, alone or in bulk.</summary>
+        public bool locked;
 
         public bool Equipped => !string.IsNullOrEmpty(equippedBy);
     }

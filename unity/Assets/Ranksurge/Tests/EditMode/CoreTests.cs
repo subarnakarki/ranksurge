@@ -134,6 +134,44 @@ namespace Ranksurge.Tests
 
     public class ProgressionTests
     {
+        static GearItem Plain(string id, int rarity) =>
+            new GearItem { id = id, slot = Gear.Slots[0], rarity = rarity, itemLevel = 10, name = id };
+
+        [Test]
+        public void LockedGearCantBeSalvaged()
+        {
+            var s = Progression.NewSave();
+            s.inventory.Add(Plain("g1", 0));
+            Assert.IsTrue(Progression.ToggleLock(s, "g1"));
+            Assert.Throws<RulesException>(() => Progression.Salvage(s, "g1"));
+            Assert.IsFalse(Progression.ToggleLock(s, "g1"));
+            Progression.Salvage(s, "g1");
+            Assert.IsFalse(s.inventory.Any(g => g.id == "g1"));
+        }
+
+        [Test]
+        public void BulkSalvageSkipsLockedWornSpecialAndHigherRarity()
+        {
+            var s = Progression.NewSave();
+            s.inventory.Clear();
+            s.inventory.Add(Plain("common", 0));
+            s.inventory.Add(Plain("rare", 1));
+            s.inventory.Add(Plain("epic", 2));
+            var locked = Plain("locked", 0); locked.locked = true; s.inventory.Add(locked);
+            var worn = Plain("worn", 0); worn.equippedBy = "kai"; s.inventory.Add(worn);
+            var relic = Plain("relic", 0); relic.relic = "x"; s.inventory.Add(relic);
+            var evolved = Plain("evolved", 0); evolved.stage = 1; s.inventory.Add(evolved);
+
+            CollectionAssert.AreEquivalent(new[] { "common", "rare" }, Progression.BulkSalvageList(s, 1).Select(g => g.id));
+            int gold = s.gold;
+            int expect = Gear.SalvageValue(s.inventory[0]) + Gear.SalvageValue(s.inventory[1]);
+            var (count, got) = Progression.BulkSalvage(s, 1);
+            Assert.AreEqual(2, count);
+            Assert.AreEqual(expect, got);
+            Assert.AreEqual(gold + expect, s.gold);
+            CollectionAssert.AreEquivalent(new[] { "epic", "locked", "worn", "relic", "evolved" }, s.inventory.Select(g => g.id));
+        }
+
         [Test]
         public void NewSaveIsValid()
         {
