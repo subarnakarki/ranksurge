@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Custom Rank Surge icons: one distinct glyph per skill/nav/gear/currency/status/set/system.
-Style: bold silhouette glyph, dark outline, two-tone fill, small accent spark. 256px PNG, transparent.
+Style: anime/manhwa gacha skill-icon presentation - vibrant elemental aura disc, gold rim, sparkles and speed streaks behind a bold literal glyph, dark outline, two-tone fill, small accent spark. 256px PNG, transparent.
 Regenerate: python3 tools/icons/make_icons.py  (writes unity/Assets/Resources/Art/Icons/)
 """
 import math, os, re
@@ -45,8 +45,31 @@ class G:
             pts.append((cx+rad*math.cos(ang),cy+rad*math.sin(ang)))
         self.poly(pts,fill=fill or self.a)
     def save(self,path):
-        im=self.img.resize((256,256),Image.LANCZOS)
-        im.save(path)
+        # Anime/gacha presentation: radial elemental aura disc, gold rim, sparkles,
+        # speed streaks behind the literal glyph (seeded per icon so each differs).
+        import hashlib, random
+        rng=random.Random(hashlib.md5(path.encode()).hexdigest())
+        bg=Image.new("RGBA",(S,S),(0,0,0,0)); bd=ImageDraw.Draw(bg)
+        for r in range(240,0,-8):
+            f=r/240
+            col=tuple(int(self.m[i]*(1.15-0.75*f)+18*f) for i in range(3))+(int(235*(1-f*0.35)),)
+            bd.ellipse([256-r,256-r,256+r,256+r],fill=col)
+        for _ in range(7):  # speed streaks
+            a=rng.uniform(0,6.283); r0=rng.uniform(120,190)
+            x0,y0=256+r0*math.cos(a),256+r0*math.sin(a)
+            bd.line([x0,y0,256+235*math.cos(a),256+235*math.sin(a)],fill=(255,255,255,70),width=7)
+        bg.alpha_composite(self.img)
+        d=ImageDraw.Draw(bg)
+        d.ellipse([16,16,S-16,S-16],outline=(245,184,61,255),width=13)
+        d.ellipse([34,34,S-34,S-34],outline=(255,241,194,140),width=5)
+        for _ in range(4):
+            cx,cy=rng.uniform(70,442),rng.uniform(70,442); r=rng.uniform(13,26)
+            pts=[]
+            for i in range(8):
+                ang=i*math.pi/4; rad=r if i%2==0 else r*0.3
+                pts.append((cx+rad*math.cos(ang),cy+rad*math.sin(ang)))
+            d.polygon(pts,fill=(255,255,255,225))
+        bg.resize((256,256),Image.LANCZOS).quantize(colors=128,method=Image.FASTOCTREE).save(path,optimize=True)
 
 # ---- motif painters (variant changes count/angle/accent placement) ----
 def rot(pts,deg,cx=256,cy=256):
