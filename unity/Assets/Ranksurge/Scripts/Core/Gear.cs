@@ -207,60 +207,82 @@ namespace Ranksurge.Core
         public static int SalvageValue(GearItem it) =>
             JsMath.RoundInt(40 * Math.Pow(RarityMult[it.rarity], 2) * (1 + it.itemLevel / 6.0)) + JsMath.RoundInt(EnhanceCost(Math.Max(0, it.enhance - 1), it.itemLevel, it.rarity) * it.enhance * 0.5);
 
+        /// <summary>Most candidates auto-equip compares in one slot, and most combinations it scores in one search.</summary>
+        public const int MaxCandidatesPerSlot = 6;
+        public const long MaxCombos = 200_000;
+        /// <summary>The most set bonus points any 7-piece combination can earn: one 4-piece set plus another 2-piece.</summary>
+        const double MaxSetBonus = FourPieceScore + 2 * TwoPieceScore;
+
         /// <summary>
         /// The best worn set from the pool, valuing set completion as well as item scores: a 2-piece bonus and
         /// especially a 4-piece effect are worth points, so auto-equip completes sets instead of silently
-        /// breaking one for a marginally better piece. Per slot it considers the top few items by score plus
-        /// the best piece of each set and any forged or evolved piece, then picks the best combination.
+        /// breaking one for a marginally better piece. Per slot it considers at most <see cref="MaxCandidatesPerSlot"/>
+        /// items: what is worn, the top 3 by score, then the best piece of each set and forged or evolved pieces,
+        /// highest score first. The search skips any branch that can't beat the best found and stops after
+        /// <see cref="MaxCombos"/> combinations, so a stash of thousands stays fast. Each item is scored once.
         /// Ties prefer what is already worn, so auto-equip doesn't churn equal gear.
         /// </summary>
         public static List<GearItem> BestGear(IEnumerable<GearItem> items)
         {
             var list = items.ToList();
+            var score = new Dictionary<GearItem, double>(list.Count);
+            foreach (var it in list) if (!score.ContainsKey(it)) score[it] = ItemScore(it) + (it.Equipped ? 0.5 : 0);
+
             var perSlot = new List<List<GearItem>>();
             foreach (var slot in Slots)
             {
-                var inSlot = list.Where(i => i.slot == slot).ToList();
+                var inSlot = list.Where(i => i.slot == slot).Distinct().OrderByDescending(i => score[i]).ToList();
                 var keep = new List<GearItem>();
-                void Keep(GearItem it) { if (it != null && !keep.Contains(it)) keep.Add(it); }
-                foreach (var it in inSlot.OrderByDescending(ItemScore).Take(3)) Keep(it);
-                foreach (var grp in inSlot.Where(i => GearSets.Get(i.set) != null).GroupBy(i => i.set))
-                    Keep(grp.OrderByDescending(ItemScore).First());
-                foreach (var it in inSlot.Where(i => !string.IsNullOrEmpty(i.forged) || i.stage > 0 || i.Equipped)) Keep(it);
-                perSlot.Add(keep);
+                void Keep(GearItem it) { if (it != null && keep.Count < MaxCandidatesPerSlot && !keep.Contains(it)) keep.Add(it); }
+                foreach (var it in inSlot.Where(i => i.Equipped)) Keep(it);
+                foreach (var it in inSlot.Take(3)) Keep(it);
+                // Sorted by score already, so the first of each set is its best piece.
+                foreach (var it in inSlot.Where(i => GearSets.Get(i.set) != null).GroupBy(i => i.set).Select(g => g.First()).OrderByDescending(i => score[i])) Keep(it);
+                foreach (var it in inSlot.Where(i => !string.IsNullOrEmpty(i.forged) || i.stage > 0)) Keep(it);
+                if (keep.Count > 0) perSlot.Add(keep.OrderByDescending(i => score[i]).ToList());
             }
 
-            double ComboScore(List<GearItem> worn)
+            // The most item points the slots from i onwards can still add, for pruning.
+            var rest = new double[perSlot.Count + 1];
+            for (int i = perSlot.Count - 1; i >= 0; i--) rest[i] = rest[i + 1] + score[perSlot[i][0]];
+
+            double Bonus(List<GearItem> worn)
             {
-                double s = worn.Sum(i => (double)ItemScore(i)) + worn.Count(i => i.Equipped) * 0.5;
+                double b = 0;
                 foreach (var kv in GearSets.Count(worn))
                 {
-                    if (kv.Value >= GearSets.TwoPiece) s += TwoPieceScore;
-                    if (kv.Value >= GearSets.FourPiece) s += FourPieceScore;
+                    if (kv.Value >= GearSets.TwoPiece) b += TwoPieceScore;
+                    if (kv.Value >= GearSets.FourPiece) b += FourPieceScore;
                 }
-                return s;
+                return b;
             }
 
             var best = new List<GearItem>();
             double bestScore = double.NegativeInfinity;
             var current = new List<GearItem>();
-            void Search(int slotIndex)
+            long combos = 0;
+            void Search(int i, double sum)
             {
-                if (slotIndex == perSlot.Count)
+                if (combos >= MaxCombos) return;
+                if (i == perSlot.Count)
                 {
-                    double s = ComboScore(current);
-                    if (s > bestScore) { bestScore = s; best = new List<GearItem>(current); }
+                    combos++;
+                    double total = sum + Bonus(current);
+                    if (total > bestScore) { bestScore = total; best = new List<GearItem>(current); }
                     return;
                 }
-                if (perSlot[slotIndex].Count == 0) { Search(slotIndex + 1); return; }
-                foreach (var it in perSlot[slotIndex])
+                foreach (var it in perSlot[i])
                 {
+                    double next = sum + score[it];
+                    // Candidates are sorted, so once one can't win, none after it can.
+                    if (next + rest[i + 1] + MaxSetBonus <= bestScore) break;
                     current.Add(it);
-                    Search(slotIndex + 1);
+                    Search(i + 1, next);
                     current.RemoveAt(current.Count - 1);
+                    if (combos >= MaxCombos) return;
                 }
             }
-            Search(0);
+            Search(0, 0);
             return Slots.Select(slot => best.FirstOrDefault(i => i.slot == slot)).Where(i => i != null).ToList();
         }
 
