@@ -1,0 +1,74 @@
+using System.Collections.Generic;
+using System.Linq;
+using Ranksurge.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>One loot screen for a chain of repeat runs: wins, everything earned added up, and the gear that dropped.</summary>
+    public static class RepeatResult
+    {
+        const int MaxTiles = 15;
+
+        public static void Open(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, RepeatOutcome r)
+        {
+            var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.88f), "repeat-result");
+            shade.rectTransform.Fill();
+            shade.raycastTarget = true;
+            void Close() { if (shade) Object.Destroy(shade.gameObject); }
+
+            bool any = r.wins > 0;
+            var color = any ? Palette.SurgeGold : Palette.HpEnemy;
+            var panel = Ui.Panel(shade.transform, Palette.PanelDark, "panel");
+            panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            panel.rectTransform.offsetMin = new Vector2(40, -760); panel.rectTransform.offsetMax = new Vector2(-40, 760);
+            var frame = Ui.Image(panel.transform, Art.RoundedOutline, color.WithA(0.5f), "frame");
+            frame.rectTransform.Fill(-3, -3, -3, -3);
+
+            var title = Ui.Text(panel.transform, $"REPEAT ×{times}", 72, any ? Palette.SurgeCore : Palette.Parchment, TextAnchor.MiddleCenter, true).Outlined(color, 3);
+            title.rectTransform.Strip(true, -30, 100, 30);
+            string record = r.stoppedByLoss ? $"{r.wins} of {times} won. A loss ended the chain early." : $"{r.wins} of {r.runs} won";
+            var sub = Ui.Text(panel.transform, $"{GameData.Districts[d].name}  {d + 1}-{b + 1}  ·  {record}", 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
+            sub.rectTransform.Strip(true, -132, 50, 30);
+
+            var lines = new List<string>
+            {
+                $"<color=#7DD3FC>◆</color> {r.crystals} crystals    <color=#F5B83D>●</color> {r.gold:N0} gold    {r.xp} XP",
+            };
+            if (r.kaiLevelsGained > 0) lines.Add($"Kai +{r.kaiLevelsGained} levels, {r.statPointsGained} stat points to spend");
+            if (r.rankAfter != r.rankBefore) lines.Add($"<color=#F5B83D>RANK UP: {r.rankBefore} → {r.rankAfter}</color>");
+            if (r.leveledUp.Count > 0) lines.Add("Leveled up: " + string.Join(", ", r.leveledUp.Select(GameData.UnitName)));
+            if (r.stones > 0) lines.Add($"Evolve stones +{r.stones}");
+            var cores = Infusion.Kinds.Where(a => r.cores[(int)a] > 0).Select(a => $"<color={Affinities.Hex(a)}>{a} +{r.cores[(int)a]}</color>").ToList();
+            if (cores.Count > 0) lines.Add("Cores: " + string.Join("  ", cores));
+            if (r.echoShards > 0) lines.Add($"Echo shards +{r.echoShards} for {GameData.UnitName("echo:" + r.echoShardsFor)}");
+            if (r.dailyQuestCrystals > 0) lines.Add($"<color=#7DD3FC>Daily quest done: +{r.dailyQuestCrystals} crystals</color>");
+            var summary = Ui.Text(panel.transform, string.Join("\n", lines), 32, Palette.Parchment, TextAnchor.UpperCenter, true);
+            summary.horizontalOverflow = HorizontalWrapMode.Wrap;
+            summary.rectTransform.Strip(true, -200, 60 + lines.Count * 46, 40);
+
+            float top = 200 + 60 + lines.Count * 46 + 20;
+            var lootLabel = Ui.Text(panel.transform, r.loot.Count == 0 ? "No gear dropped" : $"GEAR  ·  {r.loot.Count}", 28, Palette.TextDim, TextAnchor.MiddleLeft, true);
+            lootLabel.rectTransform.Strip(true, -top, 50, 50);
+            const float size = 150, gap = 18;
+            var shown = ItemArt.ByRarity(r.loot).Take(MaxTiles).ToList();
+            for (int i = 0; i < shown.Count; i++)
+            {
+                var tile = ItemTile.Make(panel.transform, shown[i], size);
+                tile.rectTransform.At(0, 1, 50 + (i % 5) * (size + gap), -(top + 60 + (i / 5) * (size + gap)), size, size);
+            }
+            if (r.loot.Count > MaxTiles)
+            {
+                var more = Ui.Text(panel.transform, $"+{r.loot.Count - MaxTiles} more in your stash", 26, Palette.TextDim, TextAnchor.MiddleLeft, true);
+                more.rectTransform.Strip(true, -(top + 60 + 3 * (size + gap)), 46, 50);
+            }
+
+            var again = Ui.Button(panel.transform, $"Again ×{times}", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths); },
+                any ? Ui.Style.Primary : Ui.Style.Secondary, 40);
+            again.GetComponent<RectTransform>().AtC(0.5f, 0, -230, 90, 420, 120);
+            var done = Ui.Button(panel.transform, "Done", () => App.I.Show(new MapScreen(d)), Ui.Style.Secondary, 40);
+            done.GetComponent<RectTransform>().AtC(0.5f, 0, 230, 90, 420, 120);
+        }
+    }
+}

@@ -275,6 +275,24 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void RepeatRunsAddUpAndNeedAClearedBreach()
+        {
+            var s = Progression.NewSave();
+            Assert.Throws<RulesException>(() => Progression.RepeatBreach(s, 0, 0, 3, 1));
+            s.cleared = 1;
+            int gold = s.gold, items = s.inventory.Count, battles = s.stats.battles;
+            var r = Progression.RepeatBreach(s, 0, 0, 5, 42);
+            Assert.AreEqual(5, r.runs, "the starter team should win the first breach every time");
+            Assert.AreEqual(5, r.wins);
+            Assert.IsFalse(r.stoppedByLoss);
+            Assert.AreEqual(gold + r.gold, s.gold);
+            Assert.AreEqual(items + r.loot.Count, s.inventory.Count);
+            Assert.AreEqual(battles + 5, s.stats.battles);
+            Assert.AreEqual(1, s.cleared, "replays don't count as new clears");
+            Assert.Throws<RulesException>(() => Progression.RepeatBreach(s, 0, 0, 11, 1));
+        }
+
+        [Test]
         public void RecruitAddsHuntersAndKeepsPity()
         {
             var s = Progression.NewSave(crystals: 100000);

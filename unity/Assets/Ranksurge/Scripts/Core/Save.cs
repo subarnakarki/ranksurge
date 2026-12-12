@@ -90,6 +90,19 @@ namespace Ranksurge.Core
         public string echoShardsFor;
     }
 
+    /// <summary>What a chain of repeat runs on a cleared breach came to, added up.</summary>
+    public sealed class RepeatOutcome
+    {
+        public int runs, wins;
+        public int crystals, gold, xp, kaiLevelsGained, statPointsGained, dailyQuestCrystals, stones, echoShards;
+        public int[] cores = new int[4];
+        public List<GearItem> loot = new List<GearItem>();
+        public List<string> leveledUp = new List<string>();
+        public string rankBefore, rankAfter, echoShardsFor;
+        /// <summary>True when a loss ended the chain before every run was played.</summary>
+        public bool stoppedByLoss;
+    }
+
     /// <summary>Everything that changes the save between battles. Each action validates first, then mutates.</summary>
     public static class Progression
     {
@@ -297,6 +310,39 @@ namespace Ranksurge.Core
                 o.echoShardsFor = d.bossMonsterId;
             }
             return o;
+        }
+
+        public static readonly int[] RepeatCounts = { 3, 5, 10 };
+
+        /// <summary>
+        /// Fights a cleared breach several times on Auto, one after another, and pays out each win as usual. Stops at
+        /// the first loss. Returns the total, for one combined loot screen.
+        /// </summary>
+        public static RepeatOutcome RepeatBreach(PlayerSave s, int district, int breach, int times, long seed,
+            IEnumerable<OathId> oaths = null, string today = null)
+        {
+            if (!IsBreachCleared(s, district, breach)) throw new RulesException("Clear this breach first to repeat it");
+            if (times < 1 || times > 10) throw new RulesException("Repeat 1 to 10 times");
+            var oathList = (oaths ?? Enumerable.Empty<OathId>()).ToList();
+            var rng = new Rng(seed);
+            var r = new RepeatOutcome { rankBefore = GameData.RankOf(s.kai.level) };
+            for (int i = 0; i < times; i++)
+            {
+                var result = Battle.Run(TeamSetup(s, district, breach, seed + 7919L * (i + 1), oathList));
+                var o = FinishBreach(s, district, breach, result.winner, rng, today);
+                r.runs++;
+                if (!o.won) { r.stoppedByLoss = i < times - 1; break; }
+                r.wins++;
+                r.crystals += o.crystals; r.gold += o.gold; r.xp += o.xp;
+                r.kaiLevelsGained += o.kaiLevelsGained; r.statPointsGained += o.statPointsGained;
+                r.dailyQuestCrystals += o.dailyQuestCrystals; r.stones += o.stones;
+                for (int k = 0; k < r.cores.Length && k < o.cores.Length; k++) r.cores[k] += o.cores[k];
+                r.loot.AddRange(o.loot);
+                foreach (var key in o.leveledUp) if (!r.leveledUp.Contains(key)) r.leveledUp.Add(key);
+                if (o.echoShards > 0) { r.echoShards += o.echoShards; r.echoShardsFor = o.echoShardsFor; }
+            }
+            r.rankAfter = GameData.RankOf(s.kai.level);
+            return r;
         }
 
         /// <summary>Tries to bind a district boss's echo after clearing its boss breach (70%).</summary>
