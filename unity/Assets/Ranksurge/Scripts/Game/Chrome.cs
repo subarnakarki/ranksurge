@@ -178,6 +178,12 @@ namespace Ranksurge.Game
                     var n = Ui.Text(dot.transform, unseen.Count.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
                     n.rectTransform.Fill();
                 }
+                else if (k == 2 && !on && App.I.Save != null && Nudges.Barracks(App.I.Save) > 0)
+                {
+                    // A plain red dot when something else waits in the Barracks: stat points, training or cores.
+                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "todo-dot");
+                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 26, 26);
+                }
                 int claim = k == 4 && !on && App.I.Save != null ? Missions.Claimable(App.I.Save, LoginCalendar.Today) : 0;
                 if (claim > 0)
                 {
