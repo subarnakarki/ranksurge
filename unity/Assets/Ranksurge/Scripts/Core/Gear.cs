@@ -33,6 +33,9 @@ namespace Ranksurge.Core
         public string relic;
         /// <summary>For a weapon: the type infused into it (see Infusion). Surge means none.</summary>
         public Affinity infusion;
+        /// <summary>For a duo half: the pair it belongs to (see Resonance), and which half (0 or 1).</summary>
+        public string duo;
+        public int duoHalf;
         /// <summary>Unit key wearing it, or empty.</summary>
         public string equippedBy = "";
 
@@ -171,7 +174,7 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Score value of a forged perk, an evolution stage, an infusion, and set bonuses, for auto-equip and compare.</summary>
-        public const int ForgedScore = 300, StageScore = 150, InfusionScore = 200, TwoPieceScore = 120, FourPieceScore = 600;
+        public const int ForgedScore = 300, StageScore = 150, InfusionScore = 200, DuoScore = 150, TwoPieceScore = 120, FourPieceScore = 600;
 
         public static int ItemScore(GearItem it)
         {
@@ -191,6 +194,8 @@ namespace Ranksurge.Core
             s += StageScore * Math.Max(0, Math.Min(GearGrowth.MaxStage, it.stage));
             // An infused weapon carries an on-hit effect and a spent core.
             if (Infusion.IsInfused(it)) s += InfusionScore;
+            // A duo half is worth keeping on for the partner it may link with.
+            if (Resonance.Get(it.duo) != null) s += DuoScore;
             return JsMath.RoundInt(s);
         }
 

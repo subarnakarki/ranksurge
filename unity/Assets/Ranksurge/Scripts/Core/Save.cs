@@ -81,6 +81,8 @@ namespace Ranksurge.Core
         public List<GearItem> readyToEvolve = new List<GearItem>();
         /// <summary>Infusion cores this win dropped, indexed by Affinity.</summary>
         public int[] cores = new int[4];
+        /// <summary>A duo half that dropped from this boss win, or null.</summary>
+        public GearItem duo;
         /// <summary>The boss's Echo-forged piece, if it dropped.</summary>
         public GearItem forged;
         public string echoShardsFor;
@@ -147,6 +149,7 @@ namespace Ranksurge.Core
             def.setEffects = GearSets.Effects(worn);
             def.perks = worn.Select(g => EchoForge.ActivePerk(s, g)).Where(p => p != ForgePerk.None).Distinct().ToList();
             def.infusion = worn.FirstOrDefault(g => Infusion.CanInfuse(g))?.infusion ?? Affinity.Surge;
+            def.duos = Resonance.Tags(worn);
             return def;
         }
 
@@ -247,6 +250,11 @@ namespace Ranksurge.Core
                     o.forged = forged;
                     if (!s.forgedClaimed.Contains(d.bossMonsterId)) s.forgedClaimed.Add(d.bossMonsterId);
                 }
+            }
+            if (isBoss && rng.Next() < Resonance.DropChance)
+            {
+                o.duo = Resonance.Roll(rng, s, L, district);
+                loot.Add(o.duo);
             }
             s.inventory.AddRange(loot);
             o.readyToEvolve = GearGrowth.AddXp(s, s.team, L);
@@ -488,6 +496,7 @@ namespace Ranksurge.Core
             {
                 if (g.slot == GearSlot.Relic && Relics.Get(g.relic) == null) g.relic = Relics.All[0].id;
                 if (!Infusion.CanInfuse(g) || (int)g.infusion < 0 || (int)g.infusion > 3) g.infusion = Affinity.Surge;
+                if (Resonance.Get(g.duo) == null || g.duoHalf < 0 || g.duoHalf > 1 || Resonance.HalfSlots[g.duoHalf] != g.slot) { g.duo = null; g.duoHalf = 0; }
                 // Items from before sets: Rare and better get a set fixed by their id.
                 if (GearSets.Carries(g.slot, g.rarity) && GearSets.Get(g.set) == null) g.set = GearSets.ForOldItem(g);
             }

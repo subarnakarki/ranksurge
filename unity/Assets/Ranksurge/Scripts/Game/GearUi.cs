@@ -91,6 +91,16 @@ namespace Ranksurge.Game
                 var core = Ui.Image(bg.transform, Art.Diamond, tc, "infusion");
                 core.rectTransform.AtC(0, 0.5f, size * 0.1f, 0, size * 0.14f, size * 0.14f);
             }
+            if (Resonance.Get(it.duo) != null)
+            {
+                // A duo half shows a linked pair of rings on its right edge.
+                var pink = Palette.Hex("#F9A8D4");
+                for (int k = 0; k < 2; k++)
+                {
+                    var link = Ui.Image(bg.transform, Art.CircleRing, k == it.duoHalf ? pink : pink.WithA(0.45f), "duo-link");
+                    link.rectTransform.AtC(1, 0.5f, -size * 0.1f, (k == 0 ? 1 : -1) * size * 0.06f, size * 0.15f, size * 0.15f);
+                }
+            }
             bool mine = viewer != null && it.equippedBy == viewer;
             var frame = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
@@ -313,7 +323,9 @@ namespace Ranksurge.Game
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
-            panel.rectTransform.Fill(30, 420, 30, 420);
+            // A fixed-height panel, centred, so the three rows never cover Close on short screens.
+            panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
+            panel.rectTransform.offsetMin = new Vector2(30, -400); panel.rectTransform.offsetMax = new Vector2(-30, 400);
             var t = Ui.Text(panel.transform, "Infuse " + it.name, 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -16, 70, 20);
             var sub = Ui.Text(panel.transform, Infusion.IsInfused(it)

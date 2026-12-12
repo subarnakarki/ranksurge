@@ -68,6 +68,7 @@ namespace Ranksurge.Game
                 if (_o.stones > 0) Row(body, ref y, $"+{_o.stones} Evolve stone{(_o.stones > 1 ? "s" : "")}  <size=28><color=#B9B2A6>({_save.evolveStones} in all)</color></size>", Palette.SurgeGold, 32);
                 if (_o.readyToEvolve.Count > 0) Row(body, ref y, $"Ready to evolve: {string.Join(", ", _o.readyToEvolve.Select(g => g.name))}", Palette.SurgeGold, 30);
                 if (_o.forged != null) Row(body, ref y, $"Echo-forged: <color=#FFB43D>{_o.forged.name}</color>", Palette.SurgeGold, 36);
+                if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#B9B2A6>({duo.name})</color></size>", Palette.Parchment, 32);
                 if (_o.loot.Count > 0)
                 {
                     Row(body, ref y, "Loot", Palette.TextDim, 30);
@@ -165,6 +166,8 @@ namespace Ranksurge.Game
             if (_o.stones > 0) y += 54;
             if (_o.readyToEvolve.Count > 0) y += 52;
             if (_o.forged != null) y += 58;
+            if (_o.cores != null && _o.cores.Sum() > 0) y += 54;
+            if (Resonance.Get(_o.duo?.duo) != null) y += 54;
             if (_o.loot.Count > 0)
             {
                 y += 52 + lootShown * 74;

@@ -1025,7 +1025,8 @@ namespace Ranksurge.Tests
                 return b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
             }
             // Storm: a single hit arcs to the second enemy for a quarter of the damage.
-            var plain = Basic(InfusedDuel(Affinity.Surge)).Where(e => e.type == EventType.Damage).ToList();
+            var plainAll = Basic(InfusedDuel(Affinity.Surge));
+            var plain = plainAll.Where(e => e.type == EventType.Damage).ToList();
             var storm = Basic(InfusedDuel(Affinity.Storm)).Where(e => e.type == EventType.Damage).ToList();
             Assert.AreEqual(plain.Count + 1, storm.Count, "Storm chains a second hit");
             Assert.AreEqual("e1", storm.Last().targetId);
@@ -1034,13 +1035,77 @@ namespace Ranksurge.Tests
             // Frost: every hit pushes the target's turn meter back.
             var frost = Basic(InfusedDuel(Affinity.Frost));
             Assert.IsTrue(frost.Any(e => e.type == EventType.TurnMeterPush && e.targetId == "e0" && e.amountF > 0), "Frost slows the target");
-            Assert.IsFalse(plain.Any(e => e.type == EventType.TurnMeterPush), "No push without Frost");
+            Assert.IsFalse(plainAll.Any(e => e.type == EventType.TurnMeterPush), "No push without Frost");
 
             // Ember: over a few hits, the target catches fire.
             var eb = InfusedDuel(Affinity.Ember, seed: 3, enemies: 1);
             var eev = Drive(eb, (bb, id) => new BattleAction(id, SkillSlot.Basic, "e0"),
                 ev => ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn && e.unitId == "e0"), 40);
             Assert.IsTrue(eev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn && e.sourceId == "a0"), "Ember burns");
+        }
+
+        [Test]
+        public void DuoHalvesLinkTwoDifferentTeammates()
+        {
+            var both = new List<string> { "lanterns:0", "lanterns:1" };
+            Assert.IsEmpty(Resonance.Pair(new List<List<string>> { both, null }), "One hunter wearing both halves gets nothing");
+            var links = Resonance.Pair(new List<List<string>> { new List<string> { "lanterns:0" }, null, new List<string> { "lanterns:1", "oath:1" } });
+            Assert.AreEqual(1, links.Count);
+            Assert.AreEqual(("lanterns", 0, 2), (links[0].duo.id, links[0].a, links[0].b));
+
+            // Drops favour the missing half of a pair the player owns one side of.
+            var s = Progression.NewSave();
+            var first = Resonance.Roll(new Rng(4), s, 10, 0);
+            Assert.AreEqual(Resonance.HalfSlots[first.duoHalf], first.slot);
+            Assert.GreaterOrEqual(first.rarity, 2);
+            s.inventory.Add(first);
+            var second = Resonance.Roll(new Rng(9), s, 10, 0);
+            Assert.AreEqual(first.duo, second.duo);
+            Assert.AreEqual(1 - first.duoHalf, second.duoHalf);
+
+            // Worn by two teammates, both halves show their partner; a bad save value is cleared.
+            s.inventory.Add(second);
+            s.team = new List<string> { "kai", "echo:wolf" }.Concat(s.team.Skip(2)).ToList();
+            first.equippedBy = "kai";
+            Assert.IsNull(Resonance.PartnerOf(s, first));
+            Assert.AreEqual(new List<string> { first.duo + ":" + first.duoHalf }, Progression.UnitDefOf(s, "kai").duos);
+            var junk = Gear.RollItem(new Rng(1), 5, slot: GearSlot.Helm);
+            junk.duo = "lanterns";
+            s.inventory.Add(junk);
+            Progression.Migrate(s);
+            Assert.IsNull(junk.duo, "A helm can't be a duo half");
+            Assert.AreEqual(first.duo, second.duo);
+        }
+
+        [Test]
+        public void DuoResonanceSurgesGuardsAndRallies()
+        {
+            Battle Pair(string duo, double crit = 0)
+            {
+                var setup = new BattleSetup { seed = 11 };
+                var a = UnitDef.Hunter("kai", 20); a.duos = new List<string> { duo + ":0" }; a.bonus = new StatBlock(100000, 0, 0, 0, crit);
+                var b = UnitDef.Hunter("doha", 20); b.duos = new List<string> { duo + ":1" }; b.bonus = new StatBlock(100000, 0, 0, 0, 0);
+                setup.allies.Add(a); setup.allies.Add(b);
+                setup.enemies.Add(UnitDef.Monster("golem", 20));
+                return new Battle(setup);
+            }
+            // Twin Lanterns: Kai's guaranteed crit gives both partners turn meter.
+            var cev = Drive(Pair("lanterns", 1), (bb, id) => new BattleAction(id, SkillSlot.Basic, "e0"),
+                ev => ev.Any(e => e.type == EventType.Damage && e.sourceId == "a0"), 20);
+            Assert.IsTrue(cev.Any(e => e.type == EventType.TurnMeterPush && e.sourceId == "a0" && e.targetId == "a1" && e.amountF < 0), "The partner surges");
+            Assert.IsTrue(cev.Any(e => e.type == EventType.TurnMeterPush && e.sourceId == "a0" && e.targetId == "a0" && e.amountF < 0), "The critter surges");
+
+            // Mirror Aegis: the same enemy hit lands softer on a linked partner.
+            int Taken(Battle b) => Drive(b, (bb, id) => new BattleAction(id, SkillSlot.Basic, "e0"),
+                ev => ev.Count(e => e.type == EventType.Damage && e.sourceId == "e0") >= 3, 60)
+                .Where(e => e.type == EventType.Damage && e.sourceId == "e0").Take(3).Sum(e => e.amount);
+            Assert.Less(Taken(Pair("aegis")), Taken(Pair("none")), "Guard Link cuts damage");
+
+            // Warhorns: Kai's ultimate gives Doha turn meter.
+            var rev = Drive(Pair("horns"), (bb, id) => ReadyOrBasic(bb, id, SkillSlot.Ultimate, "e0"),
+                ev => ev.Any(e => e.type == EventType.Ultimate), 80);
+            var ult = rev.FindLastIndex(e => e.type == EventType.Ultimate);
+            Assert.IsTrue(rev.Skip(ult).Any(e => e.type == EventType.TurnMeterPush && e.amountF <= -Resonance.RallyCallMeter / 100 + 1e-9), "Rally Call fires");
         }
 
         [Test]
