@@ -23,3 +23,5 @@ All 17 are approved (Kai on 2026-12-10, the other 16 on 2026-12-12). Each file h
 | Eira Solberg | eira | S | Frost | Glaive | [eira.md](eira.md) |
 | Teo Marlow | teo | A | Ember | Gauntlets | [teo.md](teo.md) |
 | Suki Amano | suki | B | Storm | Staff | [suki.md](suki.md) |
+
+The approved character sheets the 3D models were made from are in [sheets/](sheets/) (one per hunter, named by game id). The models themselves are in unity/Assets/Resources/Models/<first name>/.

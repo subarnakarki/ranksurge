@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.8, 2026-12-12. History: 1.8 each hunter now has an approved creation record in plans/hunters/, and its sheet is generated from that record's Step 1 prompts; 1.7 animations matched to each hunter's skills, per Subarna; 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.9, 2026-12-12. History: 1.9 all 16 hunter models built, rigged and animated (PR #56), with the pipeline and clip map recorded below; 1.8 each hunter now has an approved creation record in plans/hunters/, and its sheet is generated from that record's Step 1 prompts; 1.7 animations matched to each hunter's skills, per Subarna; 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -125,3 +125,43 @@ Subarna asked for animations that match each hunter's attacks and abilities, not
 ## Creation records (1.8)
 
 Every hunter has an approved creation record in [plans/hunters/](hunters/README.md), in the format of Kai's. Sheets are made from each record's Step 1 prompts (concept plus refinement, merged into one image-to-image call with Kai's approved sheet and the hunter's portrait as references), and the 3D clips follow each record's section 4.
+
+## Roster build (1.9)
+
+All 16 hunters were built on 2026-12-12 and imported in PR #56. What was done, so a re-roll or a new hunter can follow it:
+
+1. **Sheet:** Meshy image-to-image (nano-banana-pro, 16:9, 9 credits), with Kai's approved sheet and the hunter's portrait as references and the record's Step 1 prompts as text. All 16 sheets are in [hunters/sheets/](hunters/sheets/).
+2. **Model:** front, three-quarter and back views cropped from the sheet into one multi-image-to-3d call (30 credits): remesh to 30,000 triangles in the same call, A-pose, automatic symmetry, 2K PBR textures.
+3. **Rig:** auto-rig at the hunter's height in meters (5 credits). Meshy's skeleton has 24 bones and no fingers.
+4. **Clips:** six library actions per hunter at 3 credits each, downloaded armature-only (extract_armature, about 0.2 MB each instead of 11.7 MB with skin).
+5. **Merge (Blender 4.2 as a Python module):** armature-only clips carry their own rest pose (a crouched first frame), so their channels can't be copied across as they are. Each clip is retargeted by matching every bone's armature-space pose frame by frame, which matches the source exactly. Bones are renamed to Mixamo names (Meshy's Spine02, Spine01, Spine become Spine, Spine1, Spine2), so Kai's sockets and Unity's humanoid mapping work unchanged. Exported as one FBX at 30 fps with no embedded textures: 2.5 to 3.2 MB per hunter, compared with Kai's 44 MB. Textures are written like Kai's.
+6. **Timing:** each action clip's impact time is the frame where a hand or foot moves fastest. `HunterModels` stores it, and the controller speeds a long clip up to 1.6x and skips its wind-up, so every hit lands about 0.5 s after the skill starts. BattleScreen waits for that before effects and damage.
+
+Clip map (Meshy library action ids; every hunter also has Idle 0, Hit Reaction 178 and Dead 8):
+
+| Hunter | Basic | Skill | Ultimate |
+|---|---|---|---|
+| Bram (toma) | 192 Right Jab | 88 Chest Pound Taunt | 457 Jumping Punch (464 Leap and Punch was retired by Meshy) |
+| Lio | 224 Archery Shot | 222 Draw and Shoot from Back | 226 Archery Shot 2 |
+| Jax | 129 Mage Spell Cast | 125 Charged Spell Cast | 127 Charged Ground Slam |
+| Narae (mina) | 130 Mage Spell Cast 1 | 131 Mage Spell Cast 2 | 126 Charged Spell Cast 1 |
+| Gunho (doha) | 220 Shield Push Left | 138 Block 1 | 382 Jump and Slam Back Down |
+| Aya | 240 Thrust Slash | 221 Charged Upward Slash | 127 Charged Ground Slam |
+| Yuna | 97 Left Slash | 242 Charged Slash | 105 Triple Combo Attack |
+| Sera | 219 Right Hand Sword Slash | 102 Sword Judgment | 86 Basic Jump |
+| Haru | 237 Charged Axe Chop | 238 Axe Spin Attack | 382 Jump and Slam Back Down |
+| Rin | 92 Double Combo Attack | 384 Quick Step and Spin Dodge | 91 Double Blade Spin |
+| Ines | 132 Mage Spell Cast 3 | 133 Mage Spell Cast 4 | 126 Charged Spell Cast 1 |
+| Dex | 104 Side Shot | 236 Draw and Shoot Left | 234 Walk Forward While Shooting |
+| Pip | 240 Thrust Slash | 93 Dodge and Counter | 397 360 Power Spin Jump |
+| Eira | 99 Reaping Swing | 238 Axe Spin Attack | 125 Charged Spell Cast |
+| Teo | 128 Heavy Hammer Swing | 255 Angry Ground Stomp | 382 Jump and Slam Back Down |
+| Suki | 134 Mage Spell Cast 5 | 303 Cheer with Both Hands | 298 Cheer with Both Hands Up |
+
+Cost: 995 credits in all (sheets 144, models 480, rigs 80, clips about 290), inside the 1,200 approved. Kai's extra Basic and Skill clips are still to do: his model was made in Meshy's web app, so it has no API rig task to animate from.
+
+Open items:
+- Weapons: Jax, Aya, Haru, Lio and Yuna kept their weapon in the mesh, and it bends a little with the hand in big swings. Narae, Gunho, Sera, Ines, Dex, Suki, Eira and Pip lost theirs. All of them should get separate socketed weapon meshes, as planned for Kai.
+- Size: the 16 hunters add about 95 MB of art without git LFS.
+- Needs eyes on device: facing and scale for each hunter, whether hits line up with impacts, and Eira's and Ines's cast poses.
+
