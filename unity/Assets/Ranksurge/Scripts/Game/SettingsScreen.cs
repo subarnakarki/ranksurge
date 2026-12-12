@@ -16,8 +16,8 @@ namespace Ranksurge.Game
         {
             Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.85f);
             Chrome.TopBar(Root, Save, "Settings", Back);
-            var body = Ui.Rect(Root, "body");
-            body.Fill(40, 120, 40, 170);
+            var view = Scroll.Make(Root, "body", 40, 120, 40, 170);
+            var body = view.content;
 
             float y = -20;
             y = Section(body, y, "Sound");
@@ -27,11 +27,15 @@ namespace Ranksurge.Game
             y = CloudRow(body, y);
             y = ResetRow(body, y);
             y = StoryRow(body, y);
+            y = Section(body, y - 30, "Tips");
+            y = HandbookRow(body, y);
+            y = TipsAgainRow(body, y);
             y = Section(body, y - 30, "About");
             var about = Ui.Text(body, $"Ranksurge {Application.version}\nAll art, music and sound were made for this game.\n" +
                 "Story voices made with Piper open voices. Veyra's voice uses the \"alba\" voice, trained on data from the University of Edinburgh (CC BY 4.0).",
                 32, Palette.TextDim, TextAnchor.UpperLeft);
             about.rectTransform.At(0, 1, 10, y - 10, 980, 260);
+            body.sizeDelta = new Vector2(0, -y + 300);
         }
 
         static float Section(RectTransform body, float y, string title)
@@ -127,6 +131,26 @@ namespace Ranksurge.Game
             var row = Row(body, y, "Story", "Watch the scenes you've unlocked again");
             Ui.Button(row, "Watch", () => App.Show(new StoryScreen(() => new SettingsScreen(_back))), Ui.Style.Secondary, 36)
                 .GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        float HandbookRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Handbook", "Every tip you've unlocked, in one place");
+            Ui.Button(row, "Open", () => App.Show(new HandbookScreen(() => new SettingsScreen(_back))), Ui.Style.Secondary, 36)
+                .GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        float TipsAgainRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Show tips again", "Tips come back one per visit, starting now");
+            Ui.Button(row, "Reset", () =>
+            {
+                Ranksurge.Core.Tips.Reset(Save);
+                App.Persist();
+                Chrome.Toast("Tips will show again");
+            }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
         }
 

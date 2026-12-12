@@ -52,6 +52,8 @@ namespace Ranksurge.Core
         public int evolveStones;
         /// <summary>Infusion cores, indexed by Affinity (Surge unused): Ember, Frost and Storm.</summary>
         public int[] cores = new int[4];
+        /// <summary>Tutorial tips already shown (see Tips).</summary>
+        public List<string> tipsSeen = new List<string>();
         /// <summary>Boss ids whose guaranteed Echo-forged piece has been paid out, so pre-update players
         /// who cleared a boss before forged gear existed still get theirs on the next win, once.</summary>
         public List<string> forgedClaimed = new List<string>();
@@ -480,6 +482,7 @@ namespace Ranksurge.Core
             s.meta = s.meta ?? new SaveMeta();
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             s.cores = Infusion.Normalize(s.cores);
+            s.tipsSeen = (s.tipsSeen ?? new List<string>()).Where(x => Tips.Get(x) != null).Distinct().ToList();
             s.forgedClaimed = (s.forgedClaimed ?? new List<string>()).Where(x => EchoForge.Of(x) != null).Distinct().ToList();
             if (s.meta.deviceId == null) s.meta.deviceId = "";
             if (s.meta.playerId == null) s.meta.playerId = "";

@@ -74,6 +74,7 @@ namespace Ranksurge.Game
                 "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.",
                 _arenaButton.GetComponent<RectTransform>(), done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
+            if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
             if (LoginCalendar.Ready) LoginCalendar.Open();
         }
 
