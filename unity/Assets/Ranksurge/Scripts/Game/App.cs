@@ -64,7 +64,7 @@ namespace Ranksurge.Game
             Sfx.Init(gameObject);
             Music.Init(gameObject);
             Save = SaveStore.Load();
-            Art.LookOf = id => Save?.Hunter(id)?.look ?? "";
+            Art.LookOf = id => Skins.LookOf(Save, id);
             Show(new TitleScreen());
             CloudSync.Start();
         }

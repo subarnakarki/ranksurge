@@ -208,6 +208,60 @@ namespace Ranksurge.Tests
         }
     }
 
+    public class SkinTests
+    {
+        [Test]
+        public void BuyingASkinSpendsCrystalsOnceAndLetsItBeWorn()
+        {
+            var s = Progression.NewSave(crystals: 1000);
+            var k = Skins.Get("kai.lantern");
+            Assert.IsNotNull(k);
+            Assert.Throws<RulesException>(() => Skins.Wear(s, "kai", k.id), "Can't wear a skin before buying it");
+            Skins.Buy(s, k.id);
+            Assert.AreEqual(1000 - k.price, s.crystals);
+            Assert.IsTrue(Skins.Owns(s, k.id));
+            Assert.Throws<RulesException>(() => Skins.Buy(s, k.id), "A skin is bought once");
+            Assert.AreEqual(1000 - k.price, s.crystals);
+            Skins.Wear(s, "kai", k.id);
+            Assert.AreEqual(k.id, Skins.LookOf(s, "kai"));
+            Skins.Wear(s, "kai", "");
+            Assert.AreEqual("", s.kai.look);
+            Assert.Throws<RulesException>(() => Skins.Wear(s, "kai", Ascension.AwakenedLook), "Kai has no awakened look");
+        }
+
+        [Test]
+        public void SkinsNeedCrystalsAndTheRightHunter()
+        {
+            var s = Progression.NewSave(crystals: 10);
+            Assert.Throws<RulesException>(() => Skins.Buy(s, "kai.lantern"));
+            Assert.AreEqual(10, s.crystals);
+            Assert.IsEmpty(s.skins);
+            s.crystals = 5000;
+            Skins.Buy(s, "kai.lantern");
+            var h = s.hunters.First();
+            Assert.Throws<RulesException>(() => Ascension.SetLook(s, h.id, "kai.lantern"), "Kai's skin doesn't fit another hunter");
+            Assert.Throws<RulesException>(() => Skins.Buy(s, "no.such-skin"));
+        }
+
+        [Test]
+        public void MigrateDropsUnknownSkinsAndLooksThatCantBeWorn()
+        {
+            var s = Progression.NewSave();
+            s.skins = null;
+            s.kai.look = "kai.lantern";
+            Progression.Migrate(s);
+            Assert.IsNotNull(s.skins);
+            Assert.AreEqual("", s.kai.look, "A skin that isn't owned comes off");
+            s.skins = new List<string> { "kai.lantern", "kai.lantern", "gone.skin" };
+            s.kai.look = "kai.lantern";
+            Progression.Migrate(s);
+            Assert.AreEqual(new[] { "kai.lantern" }, s.skins.ToArray());
+            Assert.AreEqual("kai.lantern", s.kai.look);
+            Progression.Validate(s);
+        }
+    }
+
+
     public class NudgeTests
     {
         [Test]

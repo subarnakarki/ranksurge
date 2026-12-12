@@ -160,6 +160,12 @@ namespace Ranksurge.Game
             else if (_3d && IsHunter && Hunter3D.Has(DefId))
             {
                 _hunter = new Hunter3D(Root, DefId, Glow, height);
+                var skin = IsEnemy ? null : Skins.Get(Art.LookOf(DefId));
+                if (skin != null)
+                {
+                    _hunter.Wear(skin);
+                    if (!string.IsNullOrEmpty(skin.glow)) _rimColor = Color.Lerp(_rimColor, Palette.Hex(skin.glow), 0.6f);
+                }
                 var d = feet - Arena.CamPos; d.y = 0;
                 _hunter.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
                 _body.enabled = false;
