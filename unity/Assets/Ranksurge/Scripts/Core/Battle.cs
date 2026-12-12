@@ -71,6 +71,8 @@ namespace Ranksurge.Core
             /// <summary>Echo-forged perks this unit's gear unlocks.</summary>
             public List<ForgePerk> perks = new List<ForgePerk>();
             public bool Has(ForgePerk p) => perks.Contains(p);
+            /// <summary>The worn weapon's infusion (see Infusion). Surge means none.</summary>
+            public Affinity infusion;
         }
 
         public readonly long Seed;
@@ -195,6 +197,7 @@ namespace Ranksurge.Core
                 guard = (def.kind == UnitKind.Hunter && GameData.IsGuard(def.id)) || perks.Contains(ForgePerk.Taunt),
                 perks = new List<ForgePerk>(perks),
                 effects = def.setEffects != null ? new List<SetEffect>(def.setEffects) : new List<SetEffect>(),
+                infusion = def.infusion,
             };
         }
 
@@ -329,6 +332,13 @@ namespace Ranksurge.Core
 
             double atk = a.atk * (Opts.StatusEffects && a.Has(StatusId.AtkUp) ? 1 + Rules.AtkUp : 1);
             var hitUnits = new List<Unit>();
+            void Burn(Unit t, int turns)
+            {
+                var burn = t.statuses.FirstOrDefault(x => x.id == StatusId.Burn);
+                if (burn != null) burn.turns = Math.Max(burn.turns, turns);
+                else t.statuses.Add(new Status { id = StatusId.Burn, turns = turns });
+                ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = StatusId.Burn, turns = turns });
+            }
             void Hit(Unit t, double mult)
             {
                 bool crit = _rng.Next() < a.crit;
@@ -363,12 +373,14 @@ namespace Ranksurge.Core
                     a.hp = Math.Min(a.maxHp, a.hp + h);
                     ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = a.id, amount = (int)h, hp = a.hp });
                 }
-                if (crit && Opts.StatusEffects && a.Has(SetEffect.Ignite) && t.hp > 0)
+                if (crit && Opts.StatusEffects && a.Has(SetEffect.Ignite) && t.hp > 0) Burn(t, GearSets.IgniteTurns);
+                // Infused weapons: Ember may set the target burning, Frost pushes its turn meter back.
+                if (a.infusion == Affinity.Ember && Opts.StatusEffects && t.hp > 0 && _rng.Next() < Infusion.EmberChance) Burn(t, Infusion.EmberTurns);
+                if (a.infusion == Affinity.Frost && t.hp > 0 && t.tm > 0)
                 {
-                    var burn = t.statuses.FirstOrDefault(x => x.id == StatusId.Burn);
-                    if (burn != null) burn.turns = Math.Max(burn.turns, GearSets.IgniteTurns);
-                    else t.statuses.Add(new Status { id = StatusId.Burn, turns = GearSets.IgniteTurns });
-                    ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = StatusId.Burn, turns = GearSets.IgniteTurns });
+                    double before = t.tm;
+                    t.tm = Math.Max(0, t.tm - Infusion.FrostPush);
+                    ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = t.id, amountF = (before - t.tm) / 100, turnMeter = t.tm / 100 });
                 }
                 if (s.push != 0)
                 {
@@ -397,6 +409,12 @@ namespace Ranksurge.Core
                     // The chain jumps to the healthiest other enemy, so it never steals a finishing blow.
                     var next = foes.Where(f => f != tgt && f.hp > 0).OrderByDescending(f => f.hp / f.maxHp).FirstOrDefault();
                     if (next != null) Hit(next, (s.mult != 0 ? s.mult : 1) * GearSets.ChainShare);
+                }
+                // A Storm-infused weapon arcs a small hit to a second enemy.
+                if (a.infusion == Affinity.Storm && a.hp > 0)
+                {
+                    var others = foes.Where(f => f != tgt && f.hp > 0).ToList();
+                    if (others.Count > 0) Hit(others[_rng.Int(others.Count)], (s.mult != 0 ? s.mult : 1) * Infusion.StormShare);
                 }
             }
             else if (s.kind == SkillKind.All) foreach (var t in foes) Hit(t, s.mult != 0 ? s.mult : 1);

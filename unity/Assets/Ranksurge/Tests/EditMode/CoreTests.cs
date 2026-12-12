@@ -969,6 +969,81 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void BreachesDropCoresThatInfuseAndSwapAWeapon()
+        {
+            var s = Progression.NewSave();
+            var blade = s.inventory.First(g => g.equippedBy == "kai" && g.slot == GearSlot.Weapon);
+            var armour = s.inventory.FirstOrDefault(g => g.slot != GearSlot.Weapon);
+            Assert.That(Infusion.Block(s, blade, Affinity.Ember), Does.Contain("core"), "No cores yet");
+            if (armour != null) Assert.That(Infusion.Block(s, armour, Affinity.Ember), Does.Contain("weapons"));
+
+            s.cleared = 3;
+            var boss = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(2));
+            Assert.AreEqual(Infusion.BossCores, boss.cores.Sum(), "A boss win drops two cores");
+            Assert.AreEqual(Infusion.BossCores, s.cores.Sum());
+            int drops = 0;
+            for (int i = 0; i < 400; i++) drops += Infusion.Roll(new Rng(100 + i), false).Sum();
+            Assert.That(drops, Is.InRange(140, 260), "About half of normal wins drop a core");
+
+            s.cores = new[] { 0, 1, 1, 0 };
+            Infusion.Infuse(s, blade.id, Affinity.Ember);
+            Assert.AreEqual(Affinity.Ember, blade.infusion);
+            Assert.AreEqual(0, Infusion.Cores(s, Affinity.Ember));
+            Assert.AreEqual(Affinity.Ember, Progression.UnitDefOf(s, "kai").infusion, "The wearer's battle unit carries it");
+            Assert.That(Infusion.Block(s, blade, Affinity.Ember), Does.Contain("Already"));
+            Infusion.Infuse(s, blade.id, Affinity.Frost);
+            Assert.AreEqual(Affinity.Frost, blade.infusion, "Infusion can be swapped");
+            Assert.Throws<RulesException>(() => Infusion.Infuse(s, blade.id, Affinity.Storm), "Out of Storm cores");
+
+            // Old saves load with no cores and nothing infused; a bad value on armour is cleared.
+            s.cores = null;
+            if (armour != null) armour.infusion = Affinity.Storm;
+            Progression.Migrate(s);
+            Assert.AreEqual(4, s.cores.Length);
+            if (armour != null) Assert.AreEqual(Affinity.Surge, armour.infusion);
+            Assert.AreEqual(Affinity.Frost, blade.infusion);
+        }
+
+        static Battle InfusedDuel(Affinity infusion, int seed = 7, int enemies = 2)
+        {
+            var setup = new BattleSetup { seed = seed };
+            var me = UnitDef.Hunter("kai", 20);
+            me.infusion = infusion;
+            me.bonus = new StatBlock(100000, 0, 0, 0, 0);
+            setup.allies.Add(me);
+            for (int i = 0; i < enemies; i++) setup.enemies.Add(UnitDef.Monster("golem", 20));
+            return new Battle(setup);
+        }
+
+        [Test]
+        public void InfusedWeaponsBurnSlowAndChain()
+        {
+            List<BattleEvent> Basic(Battle b)
+            {
+                var id = b.NextActor();
+                while (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); id = b.NextActor(); }
+                return b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
+            }
+            // Storm: a single hit arcs to the second enemy for a quarter of the damage.
+            var plain = Basic(InfusedDuel(Affinity.Surge)).Where(e => e.type == EventType.Damage).ToList();
+            var storm = Basic(InfusedDuel(Affinity.Storm)).Where(e => e.type == EventType.Damage).ToList();
+            Assert.AreEqual(plain.Count + 1, storm.Count, "Storm chains a second hit");
+            Assert.AreEqual("e1", storm.Last().targetId);
+            Assert.Less(storm.Last().amount, storm.First().amount, "The chained hit is smaller");
+
+            // Frost: every hit pushes the target's turn meter back.
+            var frost = Basic(InfusedDuel(Affinity.Frost));
+            Assert.IsTrue(frost.Any(e => e.type == EventType.TurnMeterPush && e.targetId == "e0" && e.amountF > 0), "Frost slows the target");
+            Assert.IsFalse(plain.Any(e => e.type == EventType.TurnMeterPush), "No push without Frost");
+
+            // Ember: over a few hits, the target catches fire.
+            var eb = InfusedDuel(Affinity.Ember, seed: 3, enemies: 1);
+            var eev = Drive(eb, (bb, id) => new BattleAction(id, SkillSlot.Basic, "e0"),
+                ev => ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn && e.unitId == "e0"), 40);
+            Assert.IsTrue(eev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn && e.sourceId == "a0"), "Ember burns");
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

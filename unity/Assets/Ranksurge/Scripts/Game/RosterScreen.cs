@@ -629,6 +629,7 @@ namespace Ranksurge.Game
             string subs = string.Join(" · ", it.subs.Select(Gear.SubLabel));
             var relic = Relics.SkillFor(it);
             if (relic != null) subs = $"<color=#F5B83D>{relic.name}</color>, every {relic.cooldown} turns: {relic.description}" + (subs.Length > 0 ? "  ·  " + subs : "");
+            if (Infusion.IsInfused(it)) subs = $"<color={Affinities.Hex(it.infusion)}>{it.infusion} infused</color>: {Infusion.EffectText(it.infusion)}" + (subs.Length > 0 ? "  ·  " + subs : "");
             var set = GearSets.Get(it.set);
             if (set != null) subs = $"<color=#C4B5FD>{set.name} set</color>" + (subs.Length > 0 ? "  ·  " + subs : "");
             if (EchoForge.Of(it.forged) is ForgedPiece fp)

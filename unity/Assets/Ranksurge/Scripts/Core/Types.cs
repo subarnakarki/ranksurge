@@ -127,6 +127,8 @@ namespace Ranksurge.Core
         public List<SetEffect> setEffects;
         /// <summary>Perks from Echo-forged gear whose Echo is bound.</summary>
         public List<ForgePerk> perks;
+        /// <summary>The worn weapon's infusion (see Infusion). Surge means none.</summary>
+        public Affinity infusion;
 
         public static UnitDef Hunter(string id, int level, int stars = 1) => new UnitDef { kind = UnitKind.Hunter, id = id, level = level, stars = stars };
         public static UnitDef Monster(string id, int level, bool boss = false, string name = null) => new UnitDef { kind = UnitKind.Monster, id = id, level = level, boss = boss, nameOverride = name };

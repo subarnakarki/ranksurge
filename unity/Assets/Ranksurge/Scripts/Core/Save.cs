@@ -50,6 +50,8 @@ namespace Ranksurge.Core
         public int skillBooks;
         /// <summary>Evolve stones from boss breaches, spent to evolve gear that grows.</summary>
         public int evolveStones;
+        /// <summary>Infusion cores, indexed by Affinity (Surge unused): Ember, Frost and Storm.</summary>
+        public int[] cores = new int[4];
         /// <summary>Boss ids whose guaranteed Echo-forged piece has been paid out, so pre-update players
         /// who cleared a boss before forged gear existed still get theirs on the next win, once.</summary>
         public List<string> forgedClaimed = new List<string>();
@@ -77,6 +79,8 @@ namespace Ranksurge.Core
         /// <summary>Evolve stones from a boss win, and weapons that just became ready to evolve.</summary>
         public int stones;
         public List<GearItem> readyToEvolve = new List<GearItem>();
+        /// <summary>Infusion cores this win dropped, indexed by Affinity.</summary>
+        public int[] cores = new int[4];
         /// <summary>The boss's Echo-forged piece, if it dropped.</summary>
         public GearItem forged;
         public string echoShardsFor;
@@ -142,6 +146,7 @@ namespace Ranksurge.Core
             def.relic = Relics.SkillFor(worn.FirstOrDefault(g => g.slot == GearSlot.Relic));
             def.setEffects = GearSets.Effects(worn);
             def.perks = worn.Select(g => EchoForge.ActivePerk(s, g)).Where(p => p != ForgePerk.None).Distinct().ToList();
+            def.infusion = worn.FirstOrDefault(g => Infusion.CanInfuse(g))?.infusion ?? Affinity.Surge;
             return def;
         }
 
@@ -245,6 +250,8 @@ namespace Ranksurge.Core
             }
             s.inventory.AddRange(loot);
             o.readyToEvolve = GearGrowth.AddXp(s, s.team, L);
+            o.cores = Infusion.Roll(rng, isBoss);
+            Infusion.Add(s, o.cores);
             if (isBoss)
             {
                 o.stones = GearGrowth.StonesPerBossWin + (firstClear ? 1 : 0);
@@ -464,6 +471,7 @@ namespace Ranksurge.Core
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
+            s.cores = Infusion.Normalize(s.cores);
             s.forgedClaimed = (s.forgedClaimed ?? new List<string>()).Where(x => EchoForge.Of(x) != null).Distinct().ToList();
             if (s.meta.deviceId == null) s.meta.deviceId = "";
             if (s.meta.playerId == null) s.meta.playerId = "";
@@ -479,6 +487,7 @@ namespace Ranksurge.Core
             foreach (var g in s.inventory)
             {
                 if (g.slot == GearSlot.Relic && Relics.Get(g.relic) == null) g.relic = Relics.All[0].id;
+                if (!Infusion.CanInfuse(g) || (int)g.infusion < 0 || (int)g.infusion > 3) g.infusion = Affinity.Surge;
                 // Items from before sets: Rare and better get a set fixed by their id.
                 if (GearSets.Carries(g.slot, g.rarity) && GearSets.Get(g.set) == null) g.set = GearSets.ForOldItem(g);
             }
