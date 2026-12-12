@@ -29,6 +29,13 @@ namespace Ranksurge.Game
         public readonly Dictionary<string, Transform> Sockets = new Dictionary<string, Transform>();
         readonly Animator _animator;
         float _energy;
+        /// <summary>Weapon/gear renderers (flash/rim apply like the body; emission is their own).</summary>
+        public readonly List<Renderer> GearRenderers = new List<Renderer>();
+        readonly List<Transform> _chainLinks = new List<Transform>();
+        readonly List<Vector3> _chainHome = new List<Vector3>();
+        Material _runeMat;
+        float _attackT = 99f;
+        bool _ultimate;
 
         public static bool Has(string id) => id == "kai" && Resources.Load<GameObject>("Models/Kai/kai") != null;
 
@@ -83,6 +90,7 @@ namespace Ranksurge.Game
             }
 
             AddSockets(go.transform);
+            if (id == "kai") BuildKaiWeapon(height);
         }
 
         void AddSockets(Transform model)
@@ -118,17 +126,104 @@ namespace Ranksurge.Game
             return null;
         }
 
+
+        // ---------- Kai's chain blade (socketed, procedural until a Meshy weapon mesh lands) ----------
+
+        void BuildKaiWeapon(float height)
+        {
+            var socket = Sockets["weaponR"];
+            var root = new GameObject("kai-chain-blade").transform;
+            root.SetParent(socket, false);
+            // Weapon dimensions are authored in world units; cancel the bone/model scale.
+            var ls = socket.lossyScale;
+            root.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
+            float u = height / 3.3f; // 1 at standard hunter height
+            var steel = Arena.Solid(Palette.Hex("#8B93A1"));
+            var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
+            var grip = Arena.Solid(Palette.Hex("#2B2118"));
+            _runeMat = new Material(Arena.Emissive(Palette.SurgeGold, Palette.SurgeGold, 0.55f));
+            // Heavy single-edged cleaver along the hand bone's +Y (finger direction).
+            Part(PrimitiveType.Cube, root, new Vector3(0, 0.78f, 0) * u, new Vector3(0.20f, 1.05f, 0.045f) * u, Vector3.zero, steel); // blade
+            Part(PrimitiveType.Cube, root, new Vector3(0.02f, 1.38f, 0) * u, new Vector3(0.20f, 0.34f, 0.045f) * u, new Vector3(0, 0, -28), steel); // clipped tip
+            Part(PrimitiveType.Cube, root, new Vector3(0.115f, 0.85f, 0) * u, new Vector3(0.035f, 1.15f, 0.05f) * u, Vector3.zero, _runeMat); // glowing edge
+            for (int i = 0; i < 4; i++) // Surge runes down the flat
+                Part(PrimitiveType.Cube, root, new Vector3(-0.03f, 0.5f + i * 0.24f, 0.03f) * u, new Vector3(0.07f, 0.035f, 0.012f) * u, new Vector3(0, 0, i % 2 == 0 ? 35 : -35), _runeMat);
+            Part(PrimitiveType.Cube, root, new Vector3(0, 0.22f, 0) * u, new Vector3(0.34f, 0.07f, 0.10f) * u, Vector3.zero, darkSteel); // guard
+            Part(PrimitiveType.Cylinder, root, new Vector3(0, 0.02f, 0) * u, new Vector3(0.075f, 0.20f, 0.075f) * u, Vector3.zero, grip); // grip
+            Part(PrimitiveType.Sphere, root, new Vector3(0, -0.22f, 0) * u, Vector3.one * 0.11f * u, Vector3.zero, darkSteel); // swivel pommel
+            // Link chain from the pommel, looping back toward the forearm. Links unspool
+            // outward on attack (see Tick) and recall to this home curve.
+            for (int i = 0; i < 14; i++)
+            {
+                float k = i / 13f;
+                var pos = Vector3.Lerp(new Vector3(0, -0.28f, 0), new Vector3(-0.55f, -0.95f, 0.18f), k) * u
+                          + new Vector3(Mathf.Sin(k * Mathf.PI) * -0.22f, Mathf.Sin(k * Mathf.PI) * -0.18f, 0) * u;
+                var link = Part(PrimitiveType.Sphere, root, pos, new Vector3(0.085f, 0.13f, 0.04f) * u,
+                    new Vector3(i % 2 == 0 ? 90 : 0, 0, -35 - k * 40), i % 4 == 0 ? _runeMat : darkSteel);
+                _chainLinks.Add(link.transform);
+                _chainHome.Add(pos);
+            }
+            // Surge wrist wraps: glowing bands on both forearms.
+            foreach (var name in new[] { "wristR", "wristL" })
+            {
+                var w = Sockets[name];
+                var wrap = new GameObject("surge-wrap").transform;
+                wrap.SetParent(w, false);
+                var ws = w.lossyScale;
+                wrap.localScale = new Vector3(1f / Mathf.Max(0.0001f, ws.x), 1f / Mathf.Max(0.0001f, ws.y), 1f / Mathf.Max(0.0001f, ws.z));
+                for (int i = 0; i < 3; i++)
+                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.62f + i * 0.13f) * u, 0),
+                        new Vector3(0.20f, 0.045f, 0.20f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
+            }
+        }
+
+        GameObject Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Vector3 euler, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            go.name = "part";
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localScale = scale;
+            go.transform.localRotation = Quaternion.Euler(euler);
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            GearRenderers.Add(r);
+            return go;
+        }
+
         /// <summary>Idle plays on its own; energy speeds the Animator up while the hunter acts.</summary>
         public void Tick(float t, float energy)
         {
             _energy = energy;
             if (_animator != null) _animator.speed = 1f + _energy * 0.6f;
+            // Chain unspools on attack/ultimate and recalls; runes pulse with energy,
+            // staying dim in idle so the model is not washed gold.
+            _attackT += Time.deltaTime;
+            float reach = _attackT < 0.9f ? Mathf.Sin(Mathf.Clamp01(_attackT / 0.9f) * Mathf.PI) : 0f;
+            float amp = _ultimate ? 1.6f : 1f;
+            for (int i = 0; i < _chainLinks.Count; i++)
+            {
+                if (!_chainLinks[i]) continue;
+                float k = i / (float)Mathf.Max(1, _chainLinks.Count - 1);
+                _chainLinks[i].localPosition = _chainHome[i] * (1f + reach * amp * (0.4f + k * 1.5f))
+                    + Vector3.up * (reach * amp * k * 0.35f);
+            }
+            if (_runeMat != null)
+            {
+                float glow = 0.45f + 0.18f * Mathf.Sin(t * 2.4f) + _energy * 1.1f + reach * amp * 1.6f;
+                _runeMat.SetColor("_Emission", new Color(Palette.SurgeGold.r, Palette.SurgeGold.g, Palette.SurgeGold.b, glow));
+            }
         }
 
-        public void PlayAttack() => Trigger("Attack");
+        public void PlayAttack() { _ultimate = false; _attackT = 0f; Trigger("Attack"); }
+        public void PlayUltimate() { _ultimate = true; _attackT = 0f; Trigger("Attack"); }
         public void PlayHit() => Trigger("Hit");
         public void PlayDeath() => Trigger("Death");
         public void PlayRun() => Trigger("Run");
+        public void PlayWalk() => Trigger("Walk");
 
         void Trigger(string name)
         {

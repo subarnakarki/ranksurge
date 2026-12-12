@@ -318,7 +318,7 @@ namespace Ranksurge.Game
                 _mpb.Clear();
                 SetFx(_mpb);
                 if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
-                if (_hunter != null) foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); foreach (var r in _hunter.GearRenderers) if (r) r.SetPropertyBlock(_mpb); }
                 if (_gearFade > 0 && _model != null && _model.GearRenderers.Count > 0)
                 {
                     if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
@@ -346,6 +346,7 @@ namespace Ranksurge.Game
 
         /// <summary>Plays the 3D model's attack clip when this unit acts (no-op for painted bodies).</summary>
         public void PlayAttackAnim() => _hunter?.PlayAttack();
+        public void PlayUltimateAnim() => _hunter?.PlayUltimate();
 
         public void Hit(Color by, bool heavy)
         {

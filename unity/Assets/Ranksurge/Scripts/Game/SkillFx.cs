@@ -140,6 +140,10 @@ namespace Ranksurge.Game
             Sfx.Play(Sfx.Chain, 1f);
             Sfx.Play(Sfx.Ult, 0.6f);
             var vortex = Fx.GlowSprite(Art.RingTex, center, c, 1f, 0, 3f);
+            // 360-degree chain vortex around Kai himself: two counter-rotating horizontal
+            // chain rings (XZ plane) plus the lines lashing out to the enemies.
+            var rings = new List<LineRenderer>();
+            for (int i = 0; i < 2; i++) rings.Add(Fx.Line(Art.ChainTex, Palette.SurgeGold, 0.22f, 25, 3f, true, 3f));
             float dur = 1.1f, t = 0;
             int hitTick = 0;
             while (t < dur)
@@ -155,6 +159,18 @@ namespace Ranksurge.Game
                     lines[i].SetPosition(0, src); lines[i].SetPosition(1, tip);
                 }
                 if (vortex) { vortex.transform.localScale = Vector3.one * Mathf.Lerp(1f, 6f, k); vortex.transform.Rotate(0, 0, 400 * Time.deltaTime); }
+                for (int ri = 0; ri < rings.Count; ri++)
+                {
+                    float rr = Mathf.Lerp(0.6f, 2.6f, Mathf.Sin(k * Mathf.PI)) * (ri == 0 ? 1f : 0.72f);
+                    float spin = k * (ri == 0 ? 1080f : -840f);
+                    var c0 = a.Center + Vector3.up * (ri == 0 ? 0.2f : -0.5f);
+                    for (int seg = 0; seg < 25; seg++)
+                    {
+                        float ang = (seg / 24f) * 360f + spin;
+                        rings[ri].SetPosition(seg, c0 + Quaternion.Euler(0, ang, 0) * Vector3.right * rr
+                            + Vector3.up * Mathf.Sin((seg / 24f) * Mathf.PI * 4 + spin * Mathf.Deg2Rad) * 0.18f);
+                    }
+                }
                 if (k > hitTick * 0.25f + 0.2f && hitTick < 3)
                 {
                     hitTick++;
@@ -165,6 +181,7 @@ namespace Ranksurge.Game
                 yield return null;
             }
             foreach (var l in lines) UnityEngine.Object.Destroy(l.gameObject);
+            foreach (var l in rings) UnityEngine.Object.Destroy(l.gameObject);
             if (vortex) UnityEngine.Object.Destroy(vortex.gameObject);
             Fx.Flash(Art.GlowTex, center, Palette.SurgeCore, 2f, 9f, 0.45f, 0, 3.5f);
             Fx.Flash(Art.RingTex, center, c, 1f, 10f, 0.55f, 0, 3f);
