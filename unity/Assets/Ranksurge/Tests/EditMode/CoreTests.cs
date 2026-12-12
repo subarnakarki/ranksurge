@@ -132,6 +132,42 @@ namespace Ranksurge.Tests
         }
     }
 
+    public class NudgeTests
+    {
+        [Test]
+        public void WhatNextFollowsWhatIsWaiting()
+        {
+            var s = Progression.NewSave();
+            s.gold = 0;
+            s.unseen.Clear();
+            Assert.AreEqual(Nudges.Where.Daily, Nudges.WhatNext(s, 2, true).where);
+            Assert.AreEqual(Nudges.Where.Missions, Nudges.WhatNext(s, 2, false).where);
+            StringAssert.Contains("2 mission", Nudges.WhatNext(s, 2, false).text);
+            s.kai.unspentPoints = 3;
+            StringAssert.Contains("3 stat points", Nudges.WhatNext(s, 0, false).text);
+            s.kai.unspentPoints = 0;
+            Assert.AreEqual(Nudges.Where.Map, Nudges.WhatNext(s, 0, false).where);
+            StringAssert.Contains("1-1", Nudges.WhatNext(s, 0, false).text);
+            Assert.AreEqual(0, Nudges.Barracks(s));
+        }
+
+        [Test]
+        public void GoldForTrainingLightsTheBarracks()
+        {
+            var s = Progression.NewSave();
+            s.unseen.Clear();
+            s.gold = 0;
+            Assert.IsEmpty(Nudges.Trainable(s));
+            s.gold = 1000000;
+            Assert.IsNotEmpty(Nudges.Trainable(s));
+            Assert.IsFalse(Nudges.Trainable(s).Contains("kai"));
+            Assert.AreEqual(Nudges.Trainable(s).Count, Nudges.Barracks(s));
+            var next = Nudges.WhatNext(s, 0, false);
+            Assert.AreEqual(Nudges.Where.Barracks, next.where);
+            StringAssert.StartsWith("Train ", next.text);
+        }
+    }
+
     public class ProgressionTests
     {
         [Test]

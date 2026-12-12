@@ -218,6 +218,13 @@ namespace Ranksurge.Game
                 t.rectTransform.Fill();
                 tag.gameObject.AddComponent<Pulse>();
             }
+            else if ((key == "kai" && Save.kai.unspentPoints > 0) || Nudges.Trainable(Save).Contains(key))
+            {
+                // A red dot when this hunter has something waiting: Kai's stat points, or training the gold covers.
+                var dot = Ui.Image(card.transform, Art.Circle, Palette.Hex("#F87171"), "todo-dot");
+                dot.rectTransform.AtC(1, 1, -24, -24, 30, 30);
+                dot.gameObject.AddComponent<Pulse>();
+            }
             return card;
         }
     }

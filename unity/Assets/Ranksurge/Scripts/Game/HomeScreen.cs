@@ -45,7 +45,7 @@ namespace Ranksurge.Game
             int claim = Missions.Claimable(Save, LoginCalendar.Today);
             Spot("gate", "Gatehouse", "Breach map", () => App.Show(new MapScreen()), 0);
             Spot("summon", "Summoning Gate", "Recruit", () => App.Show(new RecruitScreen()), 0);
-            Spot("barracks", "Barracks", "Hunters", () => App.Show(new RosterScreen()), Save.unseen?.Count ?? 0);
+            Spot("barracks", "Barracks", "Hunters", () => App.Show(new RosterScreen()), Nudges.Barracks(Save));
             Spot("board", "Notice board", "Missions", () => App.Show(new MissionsScreen()), claim);
             if (Ladder.Unlocked(Save))
             {
@@ -58,6 +58,7 @@ namespace Ranksurge.Game
             Chrome.TopBar(Root, Save, "Lantern House", null);
             Side();
             NextBreach();
+            WhatNext(claim);
             Chrome.BottomNav(Root, Chrome.Tab.Home);
             Greet();
         }
@@ -152,6 +153,28 @@ namespace Ranksurge.Game
             }
             _next = b.GetComponent<RectTransform>();
             _next.AtC(0.5f, 0, 0, 290, 900, 130);
+        }
+
+        /// <summary>One line over the big button naming the most useful thing to do next. Tapping it goes there.</summary>
+        void WhatNext(int claim)
+        {
+            var next = Nudges.WhatNext(Save, claim, LoginCalendar.Ready);
+            var pill = Ui.Panel(Root, new Color(0.05f, 0.04f, 0.05f, 0.82f), "what-next");
+            pill.rectTransform.AtC(0.5f, 0, 0, 402, 900, 64);
+            var t = Ui.Text(pill.transform, $"<color=#F5B83D>NEXT</color>  {next.text}  ›", 28, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Fill(16, 0, 16, 0);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 28;
+            pill.Tappable(() =>
+            {
+                Sfx.Play(Sfx.Click, 0.6f);
+                switch (next.where)
+                {
+                    case Nudges.Where.Daily: LoginCalendar.Open(); break;
+                    case Nudges.Where.Missions: App.Show(new MissionsScreen()); break;
+                    case Nudges.Where.Barracks: App.Show(new RosterScreen()); break;
+                    default: App.Show(new MapScreen()); break;
+                }
+            });
         }
 
         /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
