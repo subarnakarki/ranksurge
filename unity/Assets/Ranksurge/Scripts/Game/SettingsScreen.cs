@@ -1,4 +1,5 @@
 using System;
+using Ranksurge.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,6 +26,9 @@ namespace Ranksurge.Game
             y = SfxRow(body, y);
             y = Section(body, y - 30, "Progress");
             y = CloudRow(body, y);
+            y = BackupRow(body, y);
+            y = LoadBackupRow(body, y);
+            if (SaveStore.HasBroken) y = BrokenRow(body, y);
             y = ResetRow(body, y);
             y = StoryRow(body, y);
             y = Section(body, y - 30, "Tips");
@@ -152,6 +156,58 @@ namespace Ranksurge.Game
                 Chrome.Toast("Tips will show again");
             }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
+        }
+
+        float BackupRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Backup code", "Copy your progress as a code to keep in a note or email");
+            Ui.Button(row, "Copy", () =>
+            {
+                App.Persist();
+                GUIUtility.systemCopyBuffer = SaveStore.ToCode(Save);
+                Sfx.Play(Sfx.Click);
+                Chrome.Toast("Backup code copied. Paste it somewhere safe.");
+            }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        float LoadBackupRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Load a backup", "Copy a backup code first, then tap Paste");
+            Ui.Button(row, "Paste", () =>
+            {
+                var text = GUIUtility.systemCopyBuffer;
+                if (!SaveCode.LooksLikeCode(text)) { Chrome.Toast("Copy a backup code first"); return; }
+                PlayerSave next;
+                try { next = SaveStore.FromCode(text); }
+                catch (RulesException e) { Chrome.Toast(e.Message); return; }
+                ConfirmLoad("Load this backup?", next);
+            }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        float BrokenRow(RectTransform body, float y)
+        {
+            var row = Row(body, y, "Damaged save", "An older save couldn't be read and was kept aside");
+            Ui.Button(row, "Restore", () =>
+            {
+                var old = SaveStore.ReadBroken();
+                if (old == null) { Chrome.Toast("That save still can't be read"); return; }
+                ConfirmLoad("Restore the older save?", old, SaveStore.ClearBroken);
+            }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        void ConfirmLoad(string title, PlayerSave next, Action after = null)
+        {
+            Chrome.Dialog(title,
+                $"It has {SaveSync.Describe(next)}.\nYou have {SaveSync.Describe(Save)}.\n\nIt replaces the game on this phone and in your cloud save. Copy a backup code of this game first if you might want it back.",
+                "Load", () =>
+                {
+                    App.ImportSave(next);
+                    after?.Invoke();
+                    Chrome.Toast("Backup loaded");
+                });
         }
 
         float ResetRow(RectTransform body, float y)
