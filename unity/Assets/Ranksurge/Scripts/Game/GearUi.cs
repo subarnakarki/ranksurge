@@ -91,6 +91,16 @@ namespace Ranksurge.Game
                 var core = Ui.Image(bg.transform, Art.Diamond, tc, "infusion");
                 core.rectTransform.AtC(0, 0.5f, size * 0.1f, 0, size * 0.14f, size * 0.14f);
             }
+            if (Resonance.Get(it.duo) != null)
+            {
+                // A duo half shows a linked pair of rings on its right edge.
+                var pink = Palette.Hex("#F9A8D4");
+                for (int k = 0; k < 2; k++)
+                {
+                    var link = Ui.Image(bg.transform, Art.CircleRing, k == it.duoHalf ? pink : pink.WithA(0.45f), "duo-link");
+                    link.rectTransform.AtC(1, 0.5f, -size * 0.1f, (k == 0 ? 1 : -1) * size * 0.06f, size * 0.15f, size * 0.15f);
+                }
+            }
             bool mine = viewer != null && it.equippedBy == viewer;
             var frame = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
