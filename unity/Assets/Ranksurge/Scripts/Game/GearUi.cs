@@ -85,7 +85,7 @@ namespace Ranksurge.Game
                 icon.rectTransform.Fill(size * 0.12f, size * 0.12f, size * 0.12f, size * 0.12f);
             }
             // Set + rarity badges, bottom-left, so a tile reads at a glance.
-            var set = GearSets.Get(it.setId);
+            var set = GearSets.Get(it.set);
             if (set != null && size >= 100)
             {
                 var sb = Ui.Image(bg.transform, Icons.Set(set.id), Color.white, "set-badge");
