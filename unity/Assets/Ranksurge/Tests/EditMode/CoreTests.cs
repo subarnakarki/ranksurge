@@ -1632,6 +1632,150 @@ namespace Ranksurge.Tests
             Assert.AreEqual(pick.Count, pick.Select(i => i.slot).Distinct().Count(), "One item per slot");
         }
 
+        static GearItem Plain(string id, GearSlot slot, int rarity, int level = 5) =>
+            new GearItem { id = id, slot = slot, rarity = rarity, itemLevel = level, name = id };
+
+        static PlayerSave FullSave(int extra = 0)
+        {
+            var s = Progression.NewSave();
+            for (int i = 0; s.inventory.Count(g => !g.Equipped) < Progression.StashLimit + extra; i++)
+                s.inventory.Add(Plain("fill" + i, GearSlot.Helm, 0));
+            return s;
+        }
+
+        [Test]
+        public void AFullStashTurnsDropsIntoGoldButKeepsSpecialPieces()
+        {
+            var s = FullSave();
+            Assert.AreEqual(0, Progression.StashFree(s));
+            int gold = s.gold, count = s.inventory.Count;
+            var rare = Plain("rare", GearSlot.Boots, 1);
+            var forged = Plain("forged", GearSlot.Weapon, 3); forged.forged = "goblin";
+            var r = Progression.AddLoot(s, new[] { rare, forged });
+            Assert.AreEqual(1, r.overflow);
+            Assert.AreEqual(Gear.SalvageValue(rare), r.overflowGold);
+            Assert.AreEqual(gold + Gear.SalvageValue(rare), s.gold, "The gold is paid");
+            CollectionAssert.AreEqual(new[] { forged }, r.kept);
+            Assert.AreEqual(count + 1, s.inventory.Count);
+            Assert.IsFalse(s.inventory.Contains(rare));
+        }
+
+        [Test]
+        public void WornGearDoesNotCountTowardTheStashLimit()
+        {
+            var s = Progression.NewSave();
+            int worn = s.inventory.Count(g => g.Equipped);
+            Assert.Greater(worn, 0, "Setup: the new save wears a starter blade");
+            Assert.AreEqual(Progression.StashLimit - (s.inventory.Count - worn), Progression.StashFree(s));
+        }
+
+        [Test]
+        public void DropsFillTheLastFreeSpacesThenOverflow()
+        {
+            var s = FullSave();
+            s.inventory.RemoveAt(s.inventory.Count - 1);
+            s.inventory.RemoveAt(s.inventory.Count - 1);
+            var r = Progression.AddLoot(s, Enumerable.Range(0, 5).Select(i => Plain("d" + i, GearSlot.Ring, 0)));
+            Assert.AreEqual(2, r.kept.Count);
+            Assert.AreEqual(3, r.overflow);
+        }
+
+        [Test]
+        public void AutoSalvageTakesOnlyNewDropsMatchingRarityAndSlot()
+        {
+            var s = Progression.NewSave();
+            var old = Plain("old", GearSlot.Weapon, 0);
+            s.inventory.Add(old);
+            s.autoSalvage.SetRarity(0, true);
+            s.autoSalvage.salvageUpgrades = true;
+            foreach (var sl in Gear.Slots) s.autoSalvage.SetSlot(sl, sl == GearSlot.Weapon);
+            var commonWeapon = Plain("cw", GearSlot.Weapon, 0);
+            var rareWeapon = Plain("rw", GearSlot.Weapon, 1);
+            var commonBoots = Plain("cb", GearSlot.Boots, 0);
+            var locked = Plain("lk", GearSlot.Weapon, 0); locked.locked = true;
+            var infused = Plain("inf", GearSlot.Weapon, 0); infused.stage = 1;
+            var r = Progression.AddLoot(s, new[] { commonWeapon, rareWeapon, commonBoots, locked, infused });
+            Assert.AreEqual(1, r.autoSalvaged);
+            Assert.AreEqual(Gear.SalvageValue(commonWeapon), r.autoGold);
+            CollectionAssert.AreEquivalent(new[] { rareWeapon, commonBoots, locked, infused }, r.kept);
+            CollectionAssert.Contains(s.inventory, old, "Gear already in the stash is never touched");
+            Assert.AreEqual(0, r.overflow);
+        }
+
+        [Test]
+        public void AutoSalvageIsOffByDefaultAndNeverTakesRelics()
+        {
+            var s = Progression.NewSave();
+            var r = Progression.AddLoot(s, new[] { Plain("c", GearSlot.Helm, 0) });
+            Assert.AreEqual(0, r.autoSalvaged, "Off until a rarity is switched on");
+            Assert.IsTrue(s.autoSalvage.SlotOn(GearSlot.Helm), "Slots start on");
+            Assert.IsFalse(s.autoSalvage.SlotOn(GearSlot.Relic));
+            for (int k = 0; k < 4; k++) s.autoSalvage.SetRarity(k, true);
+            s.autoSalvage.salvageUpgrades = true;
+            var relic = Relics.Roll(new Rng(3), 5, false, null);
+            Assert.AreEqual(0, Progression.AddLoot(s, new[] { relic }).autoSalvaged);
+        }
+
+        [Test]
+        public void AutoSalvageKeepsUpgradesByDefault()
+        {
+            var s = Progression.NewSave();
+            s.autoSalvage.SetRarity(0, true);
+            // Kai wears a weak starter blade, so a stronger Common weapon is an upgrade and is kept.
+            var strong = Plain("strong", GearSlot.Weapon, 0, 30);
+            Assert.IsTrue(Progression.IsUpgradeForTeam(s, strong));
+            Assert.AreEqual(0, Progression.AddLoot(s, new[] { strong }).autoSalvaged);
+            // Every team slot wears something better: a weak drop goes.
+            foreach (var key in s.team.Where(k => k != ""))
+            {
+                var best = Plain("best-" + key, GearSlot.Helm, 3, 40); best.equippedBy = key;
+                s.inventory.Add(best);
+            }
+            Assert.AreEqual(1, Progression.AddLoot(s, new[] { Plain("weak", GearSlot.Helm, 0, 1) }).autoSalvaged);
+        }
+
+        [Test]
+        public void AHugeSaveMigratesWithNothingLost()
+        {
+            var s = FullSave(2150);
+            s.autoSalvage = null;
+            int count = s.inventory.Count;
+            Progression.Migrate(s);
+            Assert.AreEqual(count, s.inventory.Count);
+            Assert.IsNotNull(s.autoSalvage);
+            Assert.IsFalse(s.autoSalvage.Any);
+            Assert.AreEqual(0, Progression.StashFree(s));
+        }
+
+        [Test]
+        public void BulkSalvageBySlotOnlyTakesThatSlot()
+        {
+            var s = Progression.NewSave();
+            s.inventory.Add(Plain("b1", GearSlot.Boots, 0));
+            s.inventory.Add(Plain("b2", GearSlot.Boots, 1));
+            s.inventory.Add(Plain("b3", GearSlot.Boots, 2));
+            s.inventory.Add(Plain("h1", GearSlot.Helm, 0));
+            var lk = Plain("b4", GearSlot.Boots, 0); lk.locked = true; s.inventory.Add(lk);
+            var (n, _) = Progression.BulkSalvage(s, 1, GearSlot.Boots);
+            Assert.AreEqual(2, n);
+            CollectionAssert.AreEquivalent(new[] { "b3", "h1", "b4" }, s.inventory.Where(g => !g.Equipped).Select(g => g.id));
+        }
+
+        [Test]
+        public void RepeatRunsReportGearTurnedIntoGold()
+        {
+            var s = Progression.NewSave();
+            s.cleared = 4;
+            var full = FullSave();
+            s.inventory = full.inventory;
+            s.inventory.Add(new GearItem { id = "kai-w", slot = GearSlot.Weapon, rarity = 3, itemLevel = 60, enhance = 10, equippedBy = "kai", name = "w" });
+            var r = Progression.RepeatBreach(s, 0, 0, 10, 77);
+            Assert.Greater(r.wins, 0, "Setup: Kai wins the first breach");
+            Assert.AreEqual(0, r.loot.Count(g => !Progression.IsSpecial(g)), "No plain drop got into a full stash");
+            Assert.Greater(r.overflow, 0, "Drops past the limit became gold");
+            Assert.LessOrEqual(r.overflow, r.wins * Progression.MaxDropsPerRun(0, 0));
+        }
+
         [Test]
         public void AutoEquipWithAPickWearsExactlyThatPick()
         {

@@ -24,6 +24,8 @@ namespace Ranksurge.Game
             y = Section(body, y, "Sound");
             y = MusicRow(body, y);
             y = SfxRow(body, y);
+            y = Section(body, y - 30, "Gear");
+            y = AutoSalvageRow(body, y);
             y = Section(body, y - 30, "Progress");
             y = CloudRow(body, y);
             y = BackupRow(body, y);
@@ -131,6 +133,15 @@ namespace Ranksurge.Game
         }
 
         public override void Close() => CloudSync.Changed -= RefreshCloud;
+
+        float AutoSalvageRow(RectTransform body, float y)
+        {
+            bool on = Save.autoSalvage != null && Save.autoSalvage.Any;
+            var row = Row(body, y, "Auto-salvage", on ? "On: matching new drops turn into gold" : "Off: turn chosen new drops into gold");
+            Ui.Button(row, "Set up", () => AutoSalvageSheet.Open(Save, () => App.Show(new SettingsScreen(_back))), Ui.Style.Secondary, 36)
+                .GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
 
         float StoryRow(RectTransform body, float y)
         {
