@@ -1,7 +1,7 @@
 # Ranksurge: battle UI, gear stats, hometown, story and upgrade looks
 
-**Version 1.5** · history:
-
+**Version 1.6** · history:
+- 1.6 (2026-12-11): result panel layout fixed from device screenshot: panel height follows content, loot capped with "+N more", Echo bind inside the panel flow, near-opaque shade so battle HUD does not bleed through, title clear of the turn strip.
 - 1.5 (2026-12-12): story voices as built (Piper voices per speaker, licenses, music ducking).
 - 1.4 (2026-12-11): hunter and Echo looks as built (layers by stars and rank), Echo rank costs and shard sources; voices moved to their own task.
 - 1.3 (2026-12-11): a different arena for every stage, with a full boss lair.
@@ -151,3 +151,7 @@ Echoes already gain levels from battles. Today they have no stars, so this adds 
 ## 7. Backend next
 
 Cloud save is in the game and turns on once you create the free Unity Cloud project. Purchase checks on the server come with the shop, after that.
+
+## Result panel
+
+Victory/defeat panel sizes to its content (anchored under the title), loot shows up to 5 rows then "+N more in your gear", buttons always below the last row, Echo bind is a row inside the panel, and the shade is near-opaque so the battle HUD stays hidden behind it.

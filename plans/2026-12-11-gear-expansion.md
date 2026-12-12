@@ -1,7 +1,8 @@
 # Ranksurge gear expansion
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-12): item 5 type infusion built and merged in PR #50, as built below. Subarna chose to merge items 5 and 6 as their checks pass rather than wait for the playtest.
 - 1.1 (2026-12-11): items 1 to 4 built in PR #42 (slots plus Relic, sets, Echo-forged gear, gear that grows), with review fixes. Items 5 (type infusion) and 6 (duo resonance) remain, in that order.
 - 1.0 (2026-12-11): first version, all six ideas approved by Subarna.
 
@@ -54,6 +55,14 @@ Subarna picked all six ideas on Dec 11. They are built after the story scenes an
 - Breaches drop Ember, Frost and Storm cores.
 - Infusing a weapon with a core gives it that type's on-hit effect: Ember burns, Frost slows the target's turn meter, Storm chains a small hit to a second enemy.
 - Infusion can be swapped, so a weapon can be tuned to the district being played.
+
+**As built (PR #50):**
+
+- Weapons only. One core infuses a weapon; a new type replaces the old one for another core of that type, so swapping always costs one core.
+- Drops: each breach win has a 50% chance of one core of a random type; a boss win gives two.
+- Ember: 35% chance per hit to burn for 2 turns. Frost: each hit pushes the target's turn meter back 10. Storm: a single-target hit chains to a random other enemy for 25% of the damage.
+- An infused weapon scores 200 more for auto-equip. Old saves load with no infusion.
+- Review fixes carried into PR #52: the infuse picker is a fixed-height centred panel, and the result screen shows only as much loot as fits above the Echo Bind button.
 
 ## 6. Duo resonance
 

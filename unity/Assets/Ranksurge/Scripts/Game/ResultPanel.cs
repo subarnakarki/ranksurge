@@ -27,22 +27,30 @@ namespace Ranksurge.Game
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var g = shade.gameObject.AddComponent<CanvasGroup>();
-            App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.72f * k); }, Ease.OutQuad));
+            // Near-opaque: battle HUD (turn strip, AUTO, nameplates) must not bleed through.
+            App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.88f * k); }, Ease.OutQuad));
 
             bool won = _o.won;
             var color = won ? Palette.SurgeGold : Palette.HpEnemy;
             var glow = Ui.Image(shade.transform, Art.Glow, color.WithA(0.55f), "glow");
-            glow.rectTransform.AtC(0.5f, 1, 0, -380, 1300, 700);
+            glow.rectTransform.AtC(0.5f, 1, 0, -300, 1300, 700);
             var title = Ui.Text(shade.transform, won ? "VICTORY" : "DEFEAT", 130, won ? Palette.SurgeCore : Palette.Parchment, TextAnchor.MiddleCenter, true)
                 .Outlined(color, 4).Shadowed(6, 0.8f);
-            title.rectTransform.AtC(0.5f, 1, 0, -380, 1000, 180);
+            // Below the turn-order strip, clear of the stage title text.
+            title.rectTransform.AtC(0.5f, 1, 0, -300, 1000, 180);
             App.I.StartCoroutine(TitleIn(title.rectTransform, glow.rectTransform));
 
+            // Panel height follows content (loot capped, "+N more" row) so rows can
+            // never run under the buttons; anchored under the title, not centred.
+            int lootShown = LootShown(won);
+            float contentH = ContentHeight(won, lootShown);
+            float buttonsH = won ? 190 : 300; // defeat adds the Strengthen row
+            float panelH = Mathf.Clamp(contentH + buttonsH + 80, 560, 1460);
             var panel = Ui.Panel(shade.transform, Palette.PanelDark, "panel");
-            panel.rectTransform.AtC(0.5f, 0.5f, 0, -80, 940, 980);
+            panel.rectTransform.At(0.5f, 1, 0, -430, 940, panelH);
             var frame = Ui.Image(panel.transform, Art.RoundedOutline, color.WithA(0.5f), "frame");
             frame.rectTransform.Fill(-3, -3, -3, -3);
-            var body = Ui.Rect(panel.transform, "body").Fill(50, 220, 50, 40);
+            var body = Ui.Rect(panel.transform, "body").Fill(50, buttonsH, 50, 40);
 
             float y = 0;
             Row(body, ref y, $"{GameData.Districts[_district].name}  {_district + 1}-{_breach + 1}", Palette.TextDim, 34);
@@ -63,11 +71,8 @@ namespace Ranksurge.Game
                 if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#B9B2A6>({duo.name})</color></size>", Palette.Parchment, 32);
                 if (_o.loot.Count > 0)
                 {
-                    // Show as much loot as fits above the rows below it and the buttons; the rest is in the stash.
-                    float below = (_o.districtCleared >= 0 ? 60 : 0) + (_o.echoOffer != null ? 190 : 0) + (_o.echoShards > 0 ? 56 : 0);
-                    int fit = Mathf.Clamp((int)((BodyRoom - y - 52 - below) / 74), 1, 5);
-                    Row(body, ref y, _o.loot.Count > fit ? $"Loot  <size=26>(+{_o.loot.Count - fit} more in your stash)</size>" : "Loot", Palette.TextDim, 30);
-                    foreach (var it in _o.loot.Take(fit))
+                    Row(body, ref y, "Loot", Palette.TextDim, 30);
+                    foreach (var it in _o.loot.Take(lootShown))
                     {
                         var tile = ItemTile.Make(body, it, 64);
                         tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
@@ -75,6 +80,8 @@ namespace Ranksurge.Game
                         t.rectTransform.Strip(true, -y, 68); t.rectTransform.offsetMin = new Vector2(80, t.rectTransform.offsetMin.y);
                         y += 74;
                     }
+                    if (_o.loot.Count > lootShown)
+                        Row(body, ref y, $"+{_o.loot.Count - lootShown} more in your gear", Palette.TextDim, 30);
                 }
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.SurgeGold, 38);
                 if (_o.echoOffer != null) EchoOffer(body, ref y);
@@ -111,7 +118,7 @@ namespace Ranksurge.Game
                 var b = Ui.Button(next, "Retry", () => App.I.Show(new BattleScreen(_district, _breach, _oaths)), Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
                 var h = Ui.Button(panel.transform, "Strengthen hunters", () => App.I.Show(new RosterScreen()), Ui.Style.Ghost, 34);
-                h.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 200, 600, 90);
+                h.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 215, 600, 90);
             }
             else
             {
@@ -135,8 +142,42 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>Height of the reward body above the button strip (panel 980, body from 220, buttons from 820).</summary>
-        const float BodyRoom = 600;
+        // Loot rows shown: as many as fit under the title within the max panel
+        // height, at least 2 when loot exists; the rest collapse to "+N more".
+        int LootShown(bool won)
+        {
+            if (!won || _o.loot.Count == 0) return 0;
+            int shown = Mathf.Min(5, _o.loot.Count);
+            while (shown > 2 && ContentHeight(won, shown) + 270 > 1460) shown--;
+            return shown;
+        }
+
+        // Mirrors the Row heights in Open so the panel can be sized before building.
+        float ContentHeight(bool won, int lootShown)
+        {
+            float y = 56; // district row (34+22)
+            if (!won) return y + 110;
+            if (_o.firstClear) y += 62;
+            y += 58; // crystals/gold/XP
+            if (_o.dailyQuestCrystals > 0) y += 56;
+            if (_o.kaiLevelsGained > 0) y += 58;
+            if (_o.rankAfter != _o.rankBefore) y += 68;
+            if (_o.leveledUp.Count > 0) y += 54;
+            if (_o.stones > 0) y += 54;
+            if (_o.readyToEvolve.Count > 0) y += 52;
+            if (_o.forged != null) y += 58;
+            if (_o.cores != null && _o.cores.Sum() > 0) y += 54;
+            if (Resonance.Get(_o.duo?.duo) != null) y += 54;
+            if (_o.loot.Count > 0)
+            {
+                y += 52 + lootShown * 74;
+                if (_o.loot.Count > lootShown) y += 52;
+            }
+            if (_o.districtCleared >= 0) y += 60;
+            if (_o.echoOffer != null) y += 190;
+            if (_o.echoShards > 0) y += 56;
+            return y;
+        }
 
         static void Row(RectTransform body, ref float y, string text, Color color, int size, float height = 0)
         {
