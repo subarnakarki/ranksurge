@@ -88,7 +88,7 @@ namespace Ranksurge.Game
             var frame = Ui.Image(box.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.8f), "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
             if (all && !chest) { var g = Ui.Image(box.transform, Art.Glow, Palette.SurgeGold.WithA(0.5f), "glow"); g.rectTransform.Fill(-40, -40, -40, -40); g.transform.SetAsFirstSibling(); g.gameObject.AddComponent<Pulse>(); }
-            var icon = Ui.Image(box.transform, Art.Painted("Items/guild-sigil"), Color.white, "icon");
+            var icon = Ui.Image(box.transform, Icons.Currency("chest"), Color.white, "icon");
             icon.preserveAspect = true; icon.rectTransform.At(0, 0.5f, 24, 0, 140, 140);
             var t = Ui.Text(box.transform, $"Daily chest  <size=26><color=#B9B2A6>{got} / {Missions.Dailies.Length} claimed</color></size>\n<size=28>{Reward(Missions.ChestCrystals, 0)}</size>", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
             t.rectTransform.Fill(190, 10, 280, 10);

@@ -27,6 +27,10 @@ namespace Ranksurge.Game
 
         public static Sprite Icon(GearItem it)
         {
+            // Echo-forged signature pieces get a literal icon of the named item
+            // (Hive Knight's Crest = crested helm, Eclipse Fang = fang, ...).
+            var forged = Icons.Get("forged-" + Icons.Slug(it?.name ?? ""));
+            if (forged != null) return forged;
             var b = BaseOf(it);
             return b == null ? null : Art.Painted("Items/" + b.ToLowerInvariant().Replace(' ', '-'));
         }
@@ -76,10 +80,23 @@ namespace Ranksurge.Game
             if (icon.sprite != null) { icon.preserveAspect = true; icon.rectTransform.Fill(size * 0.09f, size * 0.09f, size * 0.09f, size * 0.09f); }
             else
             {
-                icon.sprite = Art.Diamond; icon.color = rc;
-                icon.rectTransform.Fill(size * 0.22f, size * 0.22f, size * 0.22f, size * 0.22f);
-                var l = Ui.Text(icon.transform, Short(it.slot), (int)(size * 0.24f), Palette.Ink, TextAnchor.MiddleCenter, true);
-                l.rectTransform.Fill();
+                // No painted base art (helm/boots/ring/relic pieces): the slot's custom icon.
+                icon.sprite = Icons.Slot(it.slot); icon.color = Color.white; icon.preserveAspect = true;
+                icon.rectTransform.Fill(size * 0.12f, size * 0.12f, size * 0.12f, size * 0.12f);
+            }
+            // Set + rarity badges, bottom-left, so a tile reads at a glance.
+            var set = GearSets.Get(it.set);
+            if (set != null && size >= 100)
+            {
+                var sb = Ui.Image(bg.transform, Icons.Set(set.id), Color.white, "set-badge");
+                sb.preserveAspect = true;
+                sb.rectTransform.At(0, 0, 4, 4, size * 0.3f, size * 0.3f);
+            }
+            if (size >= 100)
+            {
+                var rb = Ui.Image(bg.transform, Icons.Rarity(it.rarity), Color.white, "rarity-badge");
+                rb.preserveAspect = true;
+                rb.rectTransform.At(1, 1, -4, -4, size * 0.26f, size * 0.26f);
             }
             if (Infusion.IsInfused(it))
             {
@@ -149,7 +166,10 @@ namespace Ranksurge.Game
             var bg = Ui.Panel(parent, new Color(1, 1, 1, 0.05f), "empty-" + slot);
             var frame = Ui.Image(bg.transform, Art.RoundedOutline, new Color(1, 1, 1, 0.22f), "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
-            var t = Ui.Text(bg.transform, "+\n<size=" + (int)(size * 0.13f) + ">" + Gear.SlotName(slot) + "</size>", (int)(size * 0.3f), Palette.TextDim, TextAnchor.MiddleCenter, true);
+            var si = Ui.Image(bg.transform, Icons.Slot(slot), new Color(1, 1, 1, 0.5f), "slot-icon");
+            si.preserveAspect = true;
+            si.rectTransform.AtC(0.5f, 0.5f, 0, size * 0.14f, size * 0.52f, size * 0.52f);
+            var t = Ui.Text(bg.transform, "<size=" + (int)(size * 0.13f) + ">" + Gear.SlotName(slot) + "</size>", (int)(size * 0.3f), Palette.TextDim, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill();
             return bg;
         }

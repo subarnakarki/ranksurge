@@ -566,9 +566,9 @@ namespace Ranksurge.Game
                 row.rectTransform.Strip(true, -y, 300);
                 var icon = Ui.Image(row.transform, Art.Circle, Color.Lerp(Palette.Slate, color, 0.4f), "iconbg");
                 icon.rectTransform.At(0, 1, 20, -20, 130, 130);
-                var ic = Ui.Image(icon.transform, Art.S(Chrome.SkillIcon(s.fx, s.kind)), color, "icon");
+                var ic = Ui.Image(icon.transform, Icons.Skill(s.name) ?? Art.S(Chrome.SkillIcon(s.fx, s.kind)), Color.white, "icon");
                 ic.rectTransform.Fill(22, 22, 22, 22);
-                ic.material = Art.Additive;
+                ic.preserveAspect = true;
                 string kind = slot == SkillSlot.Ultimate ? "ULTIMATE" : slot == SkillSlot.Skill ? $"SKILL · cooldown {s.cooldown}" : "BASIC";
                 var n = Ui.Text(row.transform, $"{s.name}  <size=26><color=#B9B2A6>Lv {s.level} · {kind}</color></size>", 36, Palette.SurgeCore, TextAnchor.UpperLeft, true);
                 n.rectTransform.Fill(170, 150, 20, 20);

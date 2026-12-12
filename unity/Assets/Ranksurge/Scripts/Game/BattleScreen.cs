@@ -972,7 +972,7 @@ namespace Ranksurge.Game
             inner.rectTransform.Fill(8, 8, 8, 8);
             _icon = Ui.Image(_rt, null, Color.white, "icon");
             _icon.rectTransform.Fill(size * 0.18f, size * 0.18f, size * 0.18f, size * 0.18f);
-            _icon.material = Art.Additive;
+            _icon.preserveAspect = true;
             _sweep = Ui.Image(_rt, Art.Circle, new Color(0, 0, 0, 0.7f), "cooldown");
             _sweep.rectTransform.Fill();
             _sweep.type = Image.Type.Filled; _sweep.fillMethod = Image.FillMethod.Radial360; _sweep.fillOrigin = 2; _sweep.fillClockwise = false;
@@ -989,8 +989,8 @@ namespace Ranksurge.Game
             _rt.gameObject.SetActive(s.HasValue);
             if (!s.HasValue) return;
             var info = s.Value;
-            _icon.sprite = Art.S(Chrome.SkillIcon(info.fx, info.kind));
-            _icon.color = glow;
+            _icon.sprite = Icons.Skill(info.name) ?? Art.S(Chrome.SkillIcon(info.fx, info.kind));
+            _icon.color = Color.white;
             _name.text = info.name;
             _bg.color = Color.Lerp(Palette.Slate, glow, 0.35f);
             bool isUlt = info.id == SkillSlot.Ultimate;

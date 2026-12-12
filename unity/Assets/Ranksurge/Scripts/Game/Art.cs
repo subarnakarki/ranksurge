@@ -77,7 +77,7 @@ namespace Ranksurge.Game
         public static Sprite BossCutin(string monsterId) => monsterId == "goblin" ? Painted("warlord-cutin", 0f) : MonsterBody(monsterId, true);
 
         /// <summary>Round badge for a status effect (tools/portraits/status_icons.py), or a plain disc if it is missing.</summary>
-        public static Sprite StatusIcon(StatusId id) => Painted("status-" + id.ToString().ToLowerInvariant()) ?? Circle;
+        public static Sprite StatusIcon(StatusId id) => Icons.Status(id) ?? Painted("status-" + id.ToString().ToLowerInvariant()) ?? Circle;
 
         public static Sprite UnitBody(UnitDefView u) => u.isHunter ? HeroBody(u.defId, u.look) : MonsterBody(u.defId, u.boss);
         public static Sprite UnitRound(UnitDefView u) => u.isHunter ? HeroRound(u.defId, u.look) : MonsterRound(u.defId, u.boss);

@@ -34,7 +34,8 @@ namespace Ranksurge.Game
                 row.rectTransform.pivot = new Vector2(0.5f, 1);
                 row.rectTransform.anchoredPosition = new Vector2(0, -y);
                 row.rectTransform.sizeDelta = new Vector2(0, 230);
-                var icon = Ui.Image(row.transform, Icon(o), o.kind == OfferKind.PickHunter ? Palette.Rank(o.rank.ToString()) : ShardColor, "icon");
+                var icon = Ui.Image(row.transform, Icon(o), Color.white, "icon");
+                icon.preserveAspect = true;
                 icon.rectTransform.At(0, 0.5f, 30, 0, 130, 130);
                 var name = Ui.Text(row.transform, o.name, 38, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
                 name.rectTransform.At(0, 1, 190, -24, 540, 60);
@@ -52,7 +53,7 @@ namespace Ranksurge.Game
             Chrome.BottomNav(Root, Chrome.Tab.Recruit);
         }
 
-        static Sprite Icon(ShopOffer o) => o.kind == OfferKind.PickHunter ? Art.Diamond : o.kind == OfferKind.SkillBook ? Art.Blade : o.kind == OfferKind.EchoShards ? Art.Circle : Art.CircleRing;
+        static Sprite Icon(ShopOffer o) => Icons.Get("offer-" + o.kind.ToString().ToLowerInvariant());
 
         /// <summary>Offers that open a list to choose from: a hunter, or the Echo the shards go to.</summary>
         static bool Picker(ShopOffer o) => o.kind == OfferKind.PickHunter || o.kind == OfferKind.EchoShards;
