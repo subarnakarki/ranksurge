@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.2, 2026-12-11. History: 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.3, 2026-12-11. History: 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -34,8 +34,8 @@ Replace the painted hunter cards with detailed 3D models in Unity, at Raid: Shad
 
 - Kai generated on Premium: multi-view, A-pose, 4K PBR, private, 35 credits. Matches the approved sheet (rust-red scarf, olive-grey open jacket, charcoal shirt, pouches, cargo trousers, strapped boots, dagger/chain). Hair rendered grey-brown, lighter than the dark charcoal spec; fix by retexture or regeneration if it still reads wrong in Unity lighting.
 - Kai remeshed (99,763 faces quad) and auto-rigged (Mixamo skeleton). All animations added after retry: idle, attack, hit reaction, death, running, walking. Downloaded rigged FBX with all animations (116 MB zip) and rigged GLB (46 MB), 2026-12-11 evening. Meshy name: Rustborn Wanderer. Credits: 35 for generation, balance about 4,150 after (Meshy added credits during the session).
-- Imported into Unity in PR #36 (updated in place, procedural model replaced): Resources/Models/Kai assets, Hunter3D loader with bone sockets, UnitView card swap, Attack/Hit/Death triggers, editor setup generating controller/material. Needs visual verification in editor/device (facing, scale, hair color) and a battle-scene profile.
-- PR #36 now carries the Meshy import instead of the procedural model; not merged yet.
+- Imported into Unity in PR #36 (updated in place, procedural model replaced) and merged to main 2026-12-11 (merge commit b7cc8b8) after C# compile, Unity edit-mode tests, and Android APK CI all passed: Resources/Models/Kai assets, Hunter3D loader with bone sockets, UnitView card swap, Attack/Hit/Death triggers, editor setup generating controller/material. Needs visual verification in editor/device (facing, scale, hair color) and a battle-scene profile.
+- PR #36 merged; the procedural primitive Kai is gone from main.
 
 ## Open questions
 
