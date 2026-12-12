@@ -43,7 +43,7 @@ namespace Ranksurge.Tests
             // sit below an enemy's feet on screen. Device screenshot, 2026-12-12: 6-unit-tall
             // hunters hid the enemies.
             float Elevation(float y, float z) => Mathf.Atan2(y - Arena.CamPos.y, z - Arena.CamPos.z) * Mathf.Rad2Deg;
-            float allyTop = Elevation(3.3f * Hunter3D.BodyScale, Arena.AllyZ + 0.9f);
+            float allyTop = Elevation(BattleScreen.AllyHeight * Hunter3D.BodyScale, Arena.AllyZ + BattleScreen.AllyBackRow);
             float enemyFeet = Elevation(0f, Arena.EnemyZ);
             Assert.Less(allyTop, enemyFeet - 1f, "hunters reach into the enemy row");
         }
