@@ -23,6 +23,10 @@ namespace Ranksurge.EditorTools
         {
             string path = Arg("-customBuildPath") ?? Path.Combine("Builds", "Android", "Ranksurge.apk");
             if (int.TryParse(Arg("-androidVersionCode"), out int code) && code > 0) PlayerSettings.Android.bundleVersionCode = code;
+            // game-ci passes the target as -androidTargetSdkVersion but only applies it in its own build
+            // method, so a custom one has to set it; without this Unity picks its newest level by itself.
+            if (Enum.TryParse(Arg("-androidTargetSdkVersion"), out AndroidSdkVersions target))
+                PlayerSettings.Android.targetSdkVersion = target;
             Build(path, true);
         }
 

@@ -139,8 +139,8 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-android-4
           targetPlatform: Android
           androidExportType: androidPackage
-          # The test APK stays on API 35, the target of the last APK that installed as an update on
-          # Subarna's phone. Only the Play app bundle below needs API 36 (Play's rule from Aug 31, 2026).
+          # The test APK targets API 35; only the Play app bundle below needs API 36 (Play's rule from
+          # Aug 31, 2026). BuildScript.BuildAndroid applies this value.
           androidTargetSdkVersion: AndroidApiLevel35
           buildName: Ranksurge
           buildMethod: Ranksurge.EditorTools.BuildScript.BuildAndroid
