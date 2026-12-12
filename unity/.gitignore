@@ -18,3 +18,5 @@
 crashlytics-build.properties
 ci/**/bin/
 ci/**/obj/
+/Signing/*.keystore
+/Signing/*.jks
