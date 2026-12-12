@@ -206,6 +206,22 @@ namespace Ranksurge.Game
             Persist();
         }
 
+        /// <summary>
+        /// Puts in a save from a backup code or the kept-aside copy. Keeps this phone's account and place in the revision
+        /// count, so the loaded save replaces the cloud copy too, then reopens the town.
+        /// </summary>
+        public void ImportSave(PlayerSave next)
+        {
+            var old = Save?.meta ?? new SaveMeta();
+            if (next.meta == null) next.meta = new SaveMeta();
+            next.meta.playerId = old.playerId;
+            next.meta.revision = old.revision;
+            next.meta.syncedRevision = old.syncedRevision;
+            Save = next;
+            Persist();
+            Show(new HomeScreen());
+        }
+
         /// <summary>World point to a position inside the safe-area UI root.</summary>
         public Vector2 WorldToUi(Vector3 world)
         {
@@ -288,6 +304,35 @@ namespace Ranksurge.Game
             SaveSync.Stamp(s, DeviceId, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
             WriteQuiet(s);
             return true;
+        }
+
+        /// <summary>A backup code for the save, to copy somewhere safe.</summary>
+        public static string ToCode(PlayerSave s) => SaveCode.Encode(JsonUtility.ToJson(s));
+
+        /// <summary>Reads a backup code into a save. Throws RulesException when the code or the save in it is bad.</summary>
+        public static PlayerSave FromCode(string code) => Parse(SaveCode.Decode(code));
+
+        /// <summary>True when an earlier save could not be read and was kept aside.</summary>
+        public static bool HasBroken => !string.IsNullOrEmpty(PlayerPrefs.GetString(Key + ".broken", ""));
+
+        /// <summary>The save that was kept aside, if it can be read now (a newer version may know how). Null if not.</summary>
+        public static PlayerSave ReadBroken()
+        {
+            try { return Parse(PlayerPrefs.GetString(Key + ".broken", "")); }
+            catch (Exception e) { Debug.LogWarning("Kept-aside save still can't be read: " + e.Message); return null; }
+        }
+
+        public static void ClearBroken() { PlayerPrefs.DeleteKey(Key + ".broken"); PlayerPrefs.Save(); }
+
+        static PlayerSave Parse(string json)
+        {
+            PlayerSave s;
+            try { s = JsonUtility.FromJson<PlayerSave>(json); }
+            catch (Exception) { throw new RulesException("That save couldn't be read"); }
+            if (s == null || s.kai == null) throw new RulesException("That save couldn't be read");
+            Progression.Migrate(s);
+            Progression.Validate(s);
+            return s;
         }
 
         /// <summary>Writes the save as it is, with no new revision (after a sync).</summary>

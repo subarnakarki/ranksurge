@@ -132,6 +132,45 @@ namespace Ranksurge.Tests
         }
     }
 
+    public class SaveCodeTests
+    {
+        const string Json = "{\"cleared\":12,\"crystals\":4500,\"name\":\"Kai \u00e9\"}";
+
+        [Test]
+        public void CodeRoundTrips()
+        {
+            var code = SaveCode.Encode(Json);
+            StringAssert.StartsWith("RS1-", code);
+            Assert.AreEqual(Json, SaveCode.Decode(code));
+            Assert.IsTrue(SaveCode.LooksLikeCode(code));
+        }
+
+        [Test]
+        public void SpacesAndLineBreaksFromPastingAreIgnored()
+        {
+            var code = SaveCode.Encode(Json);
+            var messy = "  " + code.Substring(0, 10) + "\n" + code.Substring(10, 5) + " \r\n" + code.Substring(15) + "\n";
+            Assert.AreEqual(Json, SaveCode.Decode(messy));
+        }
+
+        [Test]
+        public void CutShortOrForeignTextIsRefused()
+        {
+            var code = SaveCode.Encode(Json);
+            Assert.Throws<RulesException>(() => SaveCode.Decode(code.Substring(0, code.Length - 6)));
+            Assert.Throws<RulesException>(() => SaveCode.Decode("hello"));
+            Assert.Throws<RulesException>(() => SaveCode.Decode(""));
+            Assert.IsFalse(SaveCode.LooksLikeCode("hello"));
+        }
+
+        [Test]
+        public void PlainCodesStillRead()
+        {
+            var plain = "RS0-" + System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Json));
+            Assert.AreEqual(Json, SaveCode.Decode(plain));
+        }
+    }
+
     public class ProgressionTests
     {
         [Test]
