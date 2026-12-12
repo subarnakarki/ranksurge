@@ -1,5 +1,6 @@
 # Ranksurge decisions
 
+- 2026-12-11: Dev signing key rotated after the repo went public: the old committed keystore and its password are compromised forever and must never sign a release. The new dev key lives only in repository secrets (ANDROID_KEYSTORE_BASE64 and friends) and signs CI builds via game-ci inputs; keystores are gitignored. First build on the new key needs a reinstall. See the [signing key rotation plan](2026-12-11-signing-key-rotation.md).
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
 - 2026-12-11: Kai is perfected before the other hunters (weapon, hair, animations, glow). Chain blade is a socketed procedural piece for now, hair darkened in the texture, amber fringe deferred to a retexture, Tether Storm gets a 360 chain vortex. See the [hunter 3D models plan](2026-12-11-hunter-3d-models.md).- 2026-12-11: Gear expansion items 1-4 land in PR #42; type infusion (5) and duo resonance (6) remain. Chain set fires on basics/skills only, Howl scales existing push by 20%, guaranteed forged piece pays out once per boss including pre-update clears. See the [gear expansion plan](2026-12-11-gear-expansion.md).
