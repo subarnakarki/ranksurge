@@ -12,12 +12,21 @@ namespace Ranksurge.EditorTools
         [MenuItem("Ranksurge/Build Android APK")]
         public static void BuildAndroidMenu() => Build(Path.Combine("Builds", "Android", "Ranksurge.apk"), false);
 
+        [MenuItem("Ranksurge/Build Android App Bundle (store)")]
+        public static void BuildBundleMenu() => Build(Path.Combine("Builds", "Android", "Ranksurge.aab"), false);
+
+        /// <summary>
+        /// CI entry point for both builds. A path ending in .aab (game-ci's androidAppBundle export) makes the
+        /// Google Play app bundle; anything else makes the installable APK. Both take the version code CI passes.
+        /// </summary>
         public static void BuildAndroid()
         {
             string path = Arg("-customBuildPath") ?? Path.Combine("Builds", "Android", "Ranksurge.apk");
             if (int.TryParse(Arg("-androidVersionCode"), out int code) && code > 0) PlayerSettings.Android.bundleVersionCode = code;
             Build(path, true);
         }
+
+        public static bool IsBundle(string path) => path.EndsWith(".aab", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>
         /// Signing keys never live in this repo: it is public, and the old committed dev
@@ -29,7 +38,9 @@ namespace Ranksurge.EditorTools
         /// Signing/ranksurge-dev.keystore plus the RS_DEV_KEYSTORE_PASS environment
         /// variable; with neither, Unity's debug key signs and the APK may need a
         /// reinstall instead of an upgrade. A real release key uses the same CI inputs
-        /// with its own secrets, never this dev key.
+        /// with its own secrets, never this dev key: the store job signs the app bundle with the
+        /// Play upload key from PLAY_UPLOAD_KEYSTORE_BASE64, PLAY_UPLOAD_KEYSTORE_PASS,
+        /// PLAY_UPLOAD_KEYALIAS_NAME and PLAY_UPLOAD_KEYALIAS_PASS.
         /// </summary>
         const string LocalDevKeystore = "Signing/ranksurge-dev.keystore", LocalDevAlias = "ranksurge-dev";
 
@@ -66,7 +77,10 @@ namespace Ranksurge.EditorTools
             ProjectSetup.Apply();
             ApplySigning();
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
-            EditorUserBuildSettings.buildAppBundle = false;
+            bool bundle = IsBundle(path);
+            EditorUserBuildSettings.buildAppBundle = bundle;
+            // Play Asset Delivery is not used yet; the whole game ships in the base module.
+            if (bundle) PlayerSettings.Android.splitApplicationBinary = false;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ProjectSetup.ScenePath },
@@ -76,7 +90,7 @@ namespace Ranksurge.EditorTools
                 options = BuildOptions.None,
             });
             var s = report.summary;
-            Debug.Log($"Ranksurge build: {s.result}, {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, at {path}");
+            Debug.Log($"Ranksurge build ({(bundle ? "app bundle" : "APK")}, version code {PlayerSettings.Android.bundleVersionCode}): {s.result}, {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, at {path}");
             if (s.result != BuildResult.Succeeded && exitOnFail) EditorApplication.Exit(1);
         }
 
