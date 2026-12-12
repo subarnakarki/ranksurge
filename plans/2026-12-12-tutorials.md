@@ -1,7 +1,8 @@
 # Ranksurge tutorials for new players
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-12): built as planned (PR #54). The Lantern House button reads "Handbook" instead of "?", Settings now scrolls to fit a Tips section (Handbook, Show tips again), and tip cards name where to find each system.
 - 1.0 (2026-12-12): first version. Subarna asked for better tutorials because many systems may be too hard for a new player to pick up.
 
 ## Problem
