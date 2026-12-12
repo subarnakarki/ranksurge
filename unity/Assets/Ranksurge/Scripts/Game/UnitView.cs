@@ -51,6 +51,7 @@ namespace Ranksurge.Game
         RectTransform _statusRow;
         readonly HashSet<StatusId> _shownStatuses = new HashSet<StatusId>();
         Image _hitArea;
+        RectTransform _focusTag;
         public Button Tap;
         /// <summary>Press and hold on the unit (opens its stats sheet in battle).</summary>
         public LongPress Hold;
@@ -201,6 +202,14 @@ namespace Ranksurge.Game
             // One icon per status under the bars, each with the turns it has left.
             _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
+            // Gold tag above the name while this enemy is the team's focus target (hidden until marked).
+            _focusTag = Ui.Panel(Hud, Palette.SurgeGold, "focus").rectTransform.AtC(0.5f, 1f, 0, 22, 120, 34);
+            _focusTag.GetComponent<Image>().raycastTarget = false;
+            var tag = Ui.Text(_focusTag, "FOCUS", 22, Palette.Ink, TextAnchor.MiddleCenter, true);
+            tag.rectTransform.Fill();
+            tag.raycastTarget = false;
+            _focusTag.gameObject.SetActive(false);
+
             // Invisible tap area over the body, for picking targets.
             _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
             _hitArea.rectTransform.AtC(0.5f, 0.5f, 0, 0, _height * 60f, _height * 100f);
@@ -225,6 +234,9 @@ namespace Ranksurge.Game
                 rt.sizeDelta = new Vector2(Mathf.Max(120f, h * 0.6f), h);
             }
         }
+
+        /// <summary>Shows or hides the FOCUS tag over this unit.</summary>
+        public void SetFocused(bool on) { if (_focusTag) _focusTag.gameObject.SetActive(on && !Dead); }
 
         public void SetName(int level) { if (_nameText) _nameText.text = $"<color={Affinities.Hex(Type)}>●</color> <color=#B9B2A6>Lv {level}</color> {Name}"; }
 

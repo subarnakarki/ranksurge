@@ -130,6 +130,43 @@ namespace Ranksurge.Tests
             }
             Assert.Fail("No ally skill was ever ready");
         }
+
+        [Test]
+        public void AutoHuntersHitTheFocusUntilItFalls()
+        {
+            var b = new Battle(Slice(9));
+            var enemies = b.Units.Where(u => u.side == Side.Enemy).Select(u => u.id).ToList();
+            string mark = enemies.Last();
+            b.Focus = mark;
+            Assert.AreEqual(mark, b.Focus);
+            int hits = 0;
+            string id;
+            while ((id = b.NextActor()) != null)
+            {
+                bool ally = b.GetUnit(id).side == Side.Ally;
+                bool marked = b.Focus != null;
+                var ev = b.Act(b.AutoAction(id));
+                if (!ally || !marked) continue;
+                foreach (var e in ev.Where(e => e.type == EventType.Skill && e.kind == SkillKind.Single && e.unitId == id))
+                {
+                    CollectionAssert.AreEqual(new[] { mark }, e.targetIds);
+                    hits++;
+                }
+                if (b.GetUnit(mark).hp <= 0) Assert.IsNull(b.Focus);
+            }
+            Assert.Greater(hits, 0);
+            Assert.IsNull(b.Focus);
+        }
+
+        [Test]
+        public void OnlyAnEnemyCanBeTheFocus()
+        {
+            var b = new Battle(Slice(9));
+            Assert.Throws<RulesException>(() => b.Focus = b.Units.First(u => u.side == Side.Ally).id);
+            b.Focus = b.Units.First(u => u.side == Side.Enemy).id;
+            b.Focus = null;
+            Assert.IsNull(b.Focus);
+        }
     }
 
     public class ProgressionTests

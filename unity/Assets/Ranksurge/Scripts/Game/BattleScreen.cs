@@ -266,6 +266,7 @@ namespace Ranksurge.Game
             img.color = _auto ? Palette.SurgeGold : Palette.Slate;
             _autoBtn.GetComponentInChildren<Text>().color = _auto ? Palette.Ink : Palette.Parchment;
             if (_auto && _awaiting && _active != null) _chosen = _battle.AutoAction(_active);
+            else if (!_awaiting && _hint) _hint.text = AutoHint();
         }
 
         void BuildSkillPanel()
@@ -306,7 +307,8 @@ namespace Ranksurge.Game
             // First battle ever: explain the controls before anyone moves.
             bool reading = Guide.Once(Guide.BattleIntro, "Your first fight",
                 "When one of your hunters glows, it's their turn. Tap a skill at the bottom, then tap an enemy. " +
-                "Fill the gold bar to unlock an ultimate. Tap AUTO any time to let the team fight on its own.",
+                "Fill the gold bar to unlock an ultimate. Tap AUTO any time to let the team fight on its own, " +
+                "and tap an enemy while on AUTO to make your hunters focus it.",
                 top: true, done: () => _guideOpen = false);
             _guideOpen = reading;
             while (_guideOpen) yield return null;
@@ -571,6 +573,7 @@ namespace Ranksurge.Game
                 v.SetTurnMeter(u.turnMeter);
                 v.SetStatuses(u.statuses);
             }
+            RefreshFocus();
             RefreshBossBar();
         }
 
@@ -609,7 +612,9 @@ namespace Ranksurge.Game
             var info = u.skills.FirstOrDefault(s => s.id == _selected);
             for (int i = 0; i < 4; i++) _skillButtons[i].SetSelected(i == (int)_selected);
             _skillDesc.text = $"<b>{info.name}</b>\n{info.description}";
-            _hint.text = !_awaiting ? (_auto ? "AUTO" : "") : info.kind == SkillKind.Single ? "Tap an enemy" : "Tap the skill again or any enemy";
+            _hint.text = !_awaiting ? AutoHint()
+                : info.kind == SkillKind.Single ? (_battle.Focus != null ? "Tap an enemy, or the skill again for your focus" : "Tap an enemy")
+                : "Tap the skill again or any enemy";
         }
 
         void OnSkillTapped(SkillSlot slot)
@@ -625,15 +630,21 @@ namespace Ranksurge.Game
                 return;
             }
             if (_selected == slot && info.kind != SkillKind.Single) { _chosen = new BattleAction(_active, slot); return; }
+            if (_selected == slot && _battle.Focus != null) { _chosen = new BattleAction(_active, slot, _battle.Focus); return; }
             _selected = slot;
             UpdateSelection(u);
         }
 
         void OnUnitTapped(string id)
         {
-            if (!_awaiting || _active == null) return;
             var target = _battle.GetUnit(id);
             if (target == null || !target.alive) return;
+            if (!_awaiting || _active == null)
+            {
+                // Between the player's own picks (Auto, or an enemy's turn), tapping an enemy marks or clears the focus.
+                if (target.side == Side.Enemy) ToggleFocus(id);
+                return;
+            }
             var u = _battle.GetUnit(_active);
             var info = u.skills.FirstOrDefault(s => s.id == _selected);
             if (info.kind == SkillKind.Single)
@@ -642,6 +653,31 @@ namespace Ranksurge.Game
                 _chosen = new BattleAction(_active, _selected, id);
             }
             else _chosen = new BattleAction(_active, _selected);
+        }
+
+        /// <summary>Marks an enemy for the team to focus, or clears the mark when it is tapped again.</summary>
+        void ToggleFocus(string id)
+        {
+            bool clear = _battle.Focus == id;
+            _battle.Focus = clear ? null : id;
+            Sfx.Play(Sfx.Click);
+            Chrome.Toast(clear ? "Focus cleared" : $"Hunters will focus {_battle.GetUnit(id).name}");
+            RefreshFocus();
+        }
+
+        /// <summary>Shows the FOCUS tag on the marked enemy, and keeps the Auto hint in step.</summary>
+        void RefreshFocus()
+        {
+            string f = _battle.Focus;
+            foreach (var v in _views.Values) v.SetFocused(v.Id == f);
+            if (!_awaiting && _hint) _hint.text = AutoHint();
+        }
+
+        string AutoHint()
+        {
+            if (!_auto) return "";
+            string f = _battle.Focus;
+            return f != null ? $"AUTO · focus {_battle.GetUnit(f).name}" : "AUTO · tap an enemy to focus";
         }
 
         void HideTargeting()

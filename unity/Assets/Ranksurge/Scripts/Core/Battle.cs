@@ -290,19 +290,42 @@ namespace Ranksurge.Core
             }
         }
 
+        string _focus;
+
+        /// <summary>
+        /// The enemy the player marked for their hunters to focus. Auto hunters aim single-target skills at it until it
+        /// falls or the mark is cleared. Null when nothing is marked or the marked enemy is down.
+        /// </summary>
+        public string Focus
+        {
+            get
+            {
+                var u = _focus != null ? _units.FirstOrDefault(x => x.id == _focus) : null;
+                return u != null && u.hp > 0 ? u.id : null;
+            }
+            set
+            {
+                if (value == null) { _focus = null; return; }
+                var u = Find(value);
+                if (u.side != Side.Enemy) throw new RulesException("Only an enemy can be the focus target");
+                _focus = u.hp > 0 ? u.id : null;
+            }
+        }
+
         /// <summary>The action the built-in AI would take for this unit now (Auto and enemies).</summary>
         public BattleAction AutoAction(string actorId)
         {
             var a = Find(actorId);
+            string target = a.side == Side.Ally ? Focus : null;
             bool hurt = _units.Any(u => u.side == a.side && u.hp > 0 && u.hp / u.maxHp < Rules.AiHealThreshold);
             foreach (var slot in new[] { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Skill })
             {
                 int i = a.skills.FindIndex(s => s.slot == slot);
                 if (i < 0 || !Ready(a, i)) continue;
                 if (a.skills[i].kind == SkillKind.Heal && !hurt) continue;
-                return new BattleAction(actorId, slot);
+                return new BattleAction(actorId, slot, a.skills[i].kind == SkillKind.Single ? target : null);
             }
-            return new BattleAction(actorId, SkillSlot.Basic);
+            return new BattleAction(actorId, SkillSlot.Basic, target);
         }
 
         /// <summary>Resolves the active unit's action and returns what happened, in order.</summary>
