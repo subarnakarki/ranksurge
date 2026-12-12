@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.5, 2026-12-11. History: 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.6, 2026-12-12. History: 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -101,3 +101,13 @@ Subarna's call: Kai perfected before the other 16 hunters, all of weapon, hair, 
 - **Animations:** Animator state speeds tuned in KaiModelSetup (Attack 1.15, Hit 1.3, Death 0.9, Run 1.1), attack/hit transitions 0.04s, one-shots return to Idle at 85% exit, loop states return after one loop. Ultimate now triggers PlayUltimate (attack clip + full chain unspool) instead of plain attack. Tether Storm gains a true 360-degree chain vortex: two counter-rotating horizontal Surge Gold chain rings around Kai on top of the enemy-lashing lines.
 - **Glow:** Surge Gold #F5B83D emission only on weapon edge/runes/chain links/wrist wraps, idle-dim (about 0.45) rising with energy/attack; body rim stays capped at 45% from the facing fix, so idle is not washed gold.
 - **Still needs Subarna's eyes on device:** weapon grip orientation in the hand (authored along hand-bone +Y, unverified without editor), chain loop placement vs forearm, wrist wrap position, hair darkness in arena light, attack clip sync with impact, Tether Storm ring size.
+
+## Roster plan (v1.6, approved by Subarna 2026-12-12)
+
+The other 16 hunters (toma, lio, jax, mina, doha, aya, yuna, sera, haru, rin, ines, dex, pip, eira, teo, suki) follow this route through the Meshy CLI (meshy-3d-agent plugin, browser sign-in, no API key):
+
+1. **Sheet first:** only Kai has an approved character sheet, so each hunter gets a front/side/back A-pose sheet made with Meshy image-to-image in Kai's sheet style from its `look` text in GameData (Sera, Narae and Gunho start from their painted cut-ins). Subarna approves each sheet before its 3D model is made, which keeps the "approved assets only" rule.
+2. **3D:** multi-image to 3D from the approved sheet, 2K PBR textures; remesh to about 30,000 triangles; auto-rig humanoid (Mixamo naming, walk/run included); Idle, Attack, Hit Reaction and Dead from the library.
+3. **Size:** rigged FBX at 30 FPS, textures downscaled like Kai (base 2K JPEG, normal 1K, metallic-smoothness 1K), aiming under about 10 MB per hunter instead of Kai's 44 MB, which settles the LFS-or-decimate question for now: decimate.
+4. **Cost:** about 61 credits per hunter (sheet 9, model 30, remesh 5, rig 5, four clips 12) from Meshy's API price list read 2026-12-12, about 980 in all; Subarna approved spending up to 1,200 including re-rolls.
+5. **Blocker as of 2026-12-12 04:30 UTC:** the agent workspace cannot reach api.meshy.ai, www.meshy.ai or assets.meshy.ai; Subarna allows them in Claude's network settings.
