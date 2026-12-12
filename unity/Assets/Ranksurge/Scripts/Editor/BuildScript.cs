@@ -80,6 +80,7 @@ namespace Ranksurge.EditorTools
         {
             ProjectSetup.Apply();
             ApplySigning();
+            WriteBuildInfo();
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path)));
             bool bundle = IsBundle(path);
             EditorUserBuildSettings.buildAppBundle = bundle;
@@ -96,6 +97,24 @@ namespace Ranksurge.EditorTools
             var s = report.summary;
             Debug.Log($"Ranksurge build ({(bundle ? "app bundle" : "APK")}, version code {PlayerSettings.Android.bundleVersionCode}): {s.result}, {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, at {path}");
             if (s.result != BuildResult.Succeeded && exitOnFail) EditorApplication.Exit(1);
+        }
+
+        /// <summary>Gitignored Resources text the About section shows, so a phone's installed build can be identified.</summary>
+        public const string BuildInfoPath = "Assets/Ranksurge/Resources/BuildInfo.txt";
+
+        /// <summary>
+        /// Writes "Build N, made yyyy-MM-dd HH:mm UTC, commit abc1234" for Settings to show. The version code is the
+        /// CI run number, so it goes up with every build; the commit comes from GITHUB_SHA when CI provides it.
+        /// </summary>
+        static void WriteBuildInfo()
+        {
+            string sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
+            string text = $"Build {PlayerSettings.Android.bundleVersionCode}, made {DateTime.UtcNow:yyyy-MM-dd HH:mm} UTC" +
+                (string.IsNullOrEmpty(sha) ? "" : $", commit {sha.Substring(0, Math.Min(7, sha.Length))}");
+            Directory.CreateDirectory(Path.GetDirectoryName(BuildInfoPath));
+            File.WriteAllText(BuildInfoPath, text);
+            AssetDatabase.ImportAsset(BuildInfoPath, ImportAssetOptions.ForceUpdate);
+            Debug.Log($"Ranksurge build info: {text}");
         }
 
         static string Arg(string name)

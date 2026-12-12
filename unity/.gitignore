@@ -20,3 +20,7 @@ ci/**/bin/
 ci/**/obj/
 /Signing/*.keystore
 /Signing/*.jks
+
+# Written by BuildScript at build time for the Settings build label
+/Assets/Ranksurge/Resources/BuildInfo.txt
+/Assets/Ranksurge/Resources/BuildInfo.txt.meta
