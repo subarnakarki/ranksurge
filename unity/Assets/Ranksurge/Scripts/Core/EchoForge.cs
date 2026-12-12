@@ -38,7 +38,7 @@ namespace Ranksurge.Core
     public static class EchoForge
     {
         public const double ReplayChance = 0.15;
-        public const double BurnChance = 0.5, HowlPush = 20, ChitinTaken = 0.85, RiftStepMeter = 40, HungerHeal = 0.2;
+        public const double BurnChance = 0.5, HowlPushMult = 1.2, ChitinTaken = 0.85, RiftStepMeter = 40, HungerHeal = 0.2;
         public const int BurnTurns = 2, RallyTurns = 2;
 
         public static readonly ForgedPiece[] All =

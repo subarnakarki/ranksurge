@@ -10,7 +10,7 @@ namespace Ranksurge.Core
         None,
         /// <summary>Heals also clear one harmful status from each ally healed.</summary>
         Cleanse,
-        /// <summary>Single-target hits chain to a second enemy for half damage.</summary>
+        /// <summary>Single-target basic and skill hits chain to a second enemy for half damage. Ultimates and Relic shots don't chain.</summary>
         Chain,
         /// <summary>Shields the wearer casts send 30% of the damage they absorb back at the attacker.</summary>
         Reflect,
@@ -104,7 +104,7 @@ namespace Ranksurge.Core
         public static string EffectText(SetEffect e) => e switch
         {
             SetEffect.Cleanse => "Heals also clear one harmful status from each ally.",
-            SetEffect.Chain => "Single-target hits chain to a second enemy for half damage.",
+            SetEffect.Chain => "Single-target basic and skill hits chain to a second enemy for half damage.",
             SetEffect.Reflect => "Your shields send 30% of the damage they absorb back at the attacker.",
             SetEffect.Ignite => "Critical hits set the target burning for 2 turns.",
             SetEffect.Leech => "Hits heal you for 15% of the damage dealt.",

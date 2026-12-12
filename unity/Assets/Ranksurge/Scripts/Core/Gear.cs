@@ -154,21 +154,22 @@ namespace Ranksurge.Core
             var rolls = new List<SubRoll>();
             foreach (var it in list) { o += ItemStats(it); rolls.AddRange(it.subs); }
             rolls.AddRange(GearSets.TwoPieceBonuses(list));
+            foreach (var s in rolls)
             {
-                foreach (var s in rolls)
+                switch (s.stat)
                 {
-                    switch (s.stat)
-                    {
-                        case SubStat.AtkPct: o.atk += b.atk * s.value / 100; break;
-                        case SubStat.HpPct: o.hp += b.hp * s.value / 100; break;
-                        case SubStat.DefPct: o.def += b.def * s.value / 100; break;
-                        case SubStat.Spd: o.spd += s.value; break;
-                        case SubStat.Crit: o.crit += s.value; break;
-                    }
+                    case SubStat.AtkPct: o.atk += b.atk * s.value / 100; break;
+                    case SubStat.HpPct: o.hp += b.hp * s.value / 100; break;
+                    case SubStat.DefPct: o.def += b.def * s.value / 100; break;
+                    case SubStat.Spd: o.spd += s.value; break;
+                    case SubStat.Crit: o.crit += s.value; break;
                 }
             }
             return o;
         }
+
+        /// <summary>Score value of a forged perk, an evolution stage, and set bonuses, for auto-equip and compare.</summary>
+        public const int ForgedScore = 300, StageScore = 150, TwoPieceScore = 120, FourPieceScore = 600;
 
         public static int ItemScore(GearItem it)
         {
@@ -180,6 +181,12 @@ namespace Ranksurge.Core
                 s += sub.stat == SubStat.AtkPct ? v * 8 : sub.stat == SubStat.HpPct ? v * 6 : sub.stat == SubStat.DefPct ? v * 4 : sub.stat == SubStat.Spd ? v * 10 : v * 1500;
             }
             if (it.slot == GearSlot.Relic) s += 400 * Relics.Power(it);
+            // A forged piece carries a perk (once its Echo is bound) and an evolved piece
+            // represents stones and item XP already spent: value both so auto-equip and
+            // compare don't swap them out for a marginally higher stat roll. Growth's
+            // main-stat gain is already in ItemStats; this is the sunk-investment part.
+            if (!string.IsNullOrEmpty(it.forged)) s += ForgedScore;
+            s += StageScore * Math.Max(0, Math.Min(GearGrowth.MaxStage, it.stage));
             return JsMath.RoundInt(s);
         }
 
@@ -189,16 +196,61 @@ namespace Ranksurge.Core
         public static int SalvageValue(GearItem it) =>
             JsMath.RoundInt(40 * Math.Pow(RarityMult[it.rarity], 2) * (1 + it.itemLevel / 6.0)) + JsMath.RoundInt(EnhanceCost(Math.Max(0, it.enhance - 1), it.itemLevel, it.rarity) * it.enhance * 0.5);
 
+        /// <summary>
+        /// The best worn set from the pool, valuing set completion as well as item scores: a 2-piece bonus and
+        /// especially a 4-piece effect are worth points, so auto-equip completes sets instead of silently
+        /// breaking one for a marginally better piece. Per slot it considers the top few items by score plus
+        /// the best piece of each set and any forged or evolved piece, then picks the best combination.
+        /// Ties prefer what is already worn, so auto-equip doesn't churn equal gear.
+        /// </summary>
         public static List<GearItem> BestGear(IEnumerable<GearItem> items)
         {
             var list = items.ToList();
-            var outList = new List<GearItem>();
+            var perSlot = new List<List<GearItem>>();
             foreach (var slot in Slots)
             {
-                var best = list.Where(i => i.slot == slot).OrderByDescending(ItemScore).FirstOrDefault();
-                if (best != null) outList.Add(best);
+                var inSlot = list.Where(i => i.slot == slot).ToList();
+                var keep = new List<GearItem>();
+                void Keep(GearItem it) { if (it != null && !keep.Contains(it)) keep.Add(it); }
+                foreach (var it in inSlot.OrderByDescending(ItemScore).Take(3)) Keep(it);
+                foreach (var grp in inSlot.Where(i => GearSets.Get(i.set) != null).GroupBy(i => i.set))
+                    Keep(grp.OrderByDescending(ItemScore).First());
+                foreach (var it in inSlot.Where(i => !string.IsNullOrEmpty(i.forged) || i.stage > 0 || i.Equipped)) Keep(it);
+                perSlot.Add(keep);
             }
-            return outList;
+
+            double ComboScore(List<GearItem> worn)
+            {
+                double s = worn.Sum(i => (double)ItemScore(i)) + worn.Count(i => i.Equipped) * 0.5;
+                foreach (var kv in GearSets.Count(worn))
+                {
+                    if (kv.Value >= GearSets.TwoPiece) s += TwoPieceScore;
+                    if (kv.Value >= GearSets.FourPiece) s += FourPieceScore;
+                }
+                return s;
+            }
+
+            var best = new List<GearItem>();
+            double bestScore = double.NegativeInfinity;
+            var current = new List<GearItem>();
+            void Search(int slotIndex)
+            {
+                if (slotIndex == perSlot.Count)
+                {
+                    double s = ComboScore(current);
+                    if (s > bestScore) { bestScore = s; best = new List<GearItem>(current); }
+                    return;
+                }
+                if (perSlot[slotIndex].Count == 0) { Search(slotIndex + 1); return; }
+                foreach (var it in perSlot[slotIndex])
+                {
+                    current.Add(it);
+                    Search(slotIndex + 1);
+                    current.RemoveAt(current.Count - 1);
+                }
+            }
+            Search(0);
+            return Slots.Select(slot => best.FirstOrDefault(i => i.slot == slot)).Where(i => i != null).ToList();
         }
 
         /// <summary>The item's main stats in one short line.</summary>

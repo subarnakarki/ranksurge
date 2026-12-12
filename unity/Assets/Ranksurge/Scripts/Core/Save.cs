@@ -50,6 +50,9 @@ namespace Ranksurge.Core
         public int skillBooks;
         /// <summary>Evolve stones from boss breaches, spent to evolve gear that grows.</summary>
         public int evolveStones;
+        /// <summary>Boss ids whose guaranteed Echo-forged piece has been paid out, so pre-update players
+        /// who cleared a boss before forged gear existed still get theirs on the next win, once.</summary>
+        public List<string> forgedClaimed = new List<string>();
         /// <summary>Story scenes already watched (see Story), so each plays once and can be replayed from the menu.</summary>
         public List<string> storySeen = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
@@ -224,12 +227,21 @@ namespace Ranksurge.Core
             var enemies = Breach.Enemies(district, breach).Select(e => e.kind == UnitKind.Monster && e.boss);
             var loot = Gear.RollLoot(rng, L, enemies, d.bossName, district);
             bool isBoss = breach == GameData.BreachesPerDistrict - 1;
-            // The boss's Echo-forged piece: always on the first win, sometimes after.
-            if (isBoss && EchoForge.Of(d.bossMonsterId) != null && (firstClear || rng.Next() < EchoForge.ReplayChance))
+            // The boss's Echo-forged piece: guaranteed until it has been paid out once (first win, or the
+            // next win for players who cleared the boss before forged gear existed), then a replay chance.
+            // Owning one already (e.g. from the replay chance) also counts as paid out.
+            if (isBoss && EchoForge.Of(d.bossMonsterId) != null)
             {
-                var forged = EchoForge.Roll(rng, d.bossMonsterId, L, district);
-                loot.Insert(0, forged);
-                o.forged = forged;
+                s.forgedClaimed = s.forgedClaimed ?? new List<string>();
+                bool guaranteed = !s.forgedClaimed.Contains(d.bossMonsterId)
+                    && !s.inventory.Any(g => g.forged == d.bossMonsterId);
+                if (guaranteed || rng.Next() < EchoForge.ReplayChance)
+                {
+                    var forged = EchoForge.Roll(rng, d.bossMonsterId, L, district);
+                    loot.Insert(0, forged);
+                    o.forged = forged;
+                    if (!s.forgedClaimed.Contains(d.bossMonsterId)) s.forgedClaimed.Add(d.bossMonsterId);
+                }
             }
             s.inventory.AddRange(loot);
             o.readyToEvolve = GearGrowth.AddXp(s, s.team, L);
@@ -452,6 +464,7 @@ namespace Ranksurge.Core
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
+            s.forgedClaimed = (s.forgedClaimed ?? new List<string>()).Where(x => EchoForge.Of(x) != null).Distinct().ToList();
             if (s.meta.deviceId == null) s.meta.deviceId = "";
             if (s.meta.playerId == null) s.meta.playerId = "";
             if (s.meta.revision < 0) s.meta.revision = 0;
@@ -469,6 +482,8 @@ namespace Ranksurge.Core
                 // Items from before sets: Rare and better get a set fixed by their id.
                 if (GearSets.Carries(g.slot, g.rarity) && GearSets.Get(g.set) == null) g.set = GearSets.ForOldItem(g);
             }
+            foreach (var g in s.inventory)
+                if (EchoForge.Of(g.forged) != null && !s.forgedClaimed.Contains(g.forged)) s.forgedClaimed.Add(g.forged);
             foreach (var h in s.hunters) if (h.skillLevels == null || h.skillLevels.Length != 3) h.skillLevels = new[] { 1, 1, 1 };
             foreach (var h in s.hunters)
             {

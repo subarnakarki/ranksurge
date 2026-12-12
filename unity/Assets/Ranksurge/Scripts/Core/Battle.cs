@@ -147,7 +147,7 @@ namespace Ranksurge.Core
                 if (perks.Contains(ForgePerk.Cleave) && sk.slot == SkillSlot.Basic)
                     sk.statuses = sk.statuses.Append(new StatusApply { id = StatusId.Burn, turns = EchoForge.BurnTurns, chance = EchoForge.BurnChance }).ToArray();
                 if (perks.Contains(ForgePerk.Howl) && sk.slot == SkillSlot.Skill && sk.kind != SkillKind.Heal && (sk.kind != SkillKind.Shield || sk.mult != 0))
-                    sk.push += EchoForge.HowlPush;
+                    sk.push *= EchoForge.HowlPushMult;
                 if (perks.Contains(ForgePerk.Rally) && sk.slot == SkillSlot.Ultimate)
                     sk.statuses = sk.statuses.Append(new StatusApply { id = StatusId.AtkUp, turns = EchoForge.RallyTurns, chance = 1, onAllies = true }).ToArray();
             }
@@ -391,7 +391,8 @@ namespace Ranksurge.Core
             if (s.kind == SkillKind.Single)
             {
                 Hit(tgt, s.mult != 0 ? s.mult : 1);
-                if (a.Has(SetEffect.Chain) && a.hp > 0)
+                // Chain is for basics and skills: ultimates and Relic shots don't chain.
+                if (a.Has(SetEffect.Chain) && a.hp > 0 && (s.slot == SkillSlot.Basic || s.slot == SkillSlot.Skill))
                 {
                     // The chain jumps to the healthiest other enemy, so it never steals a finishing blow.
                     var next = foes.Where(f => f != tgt && f.hp > 0).OrderByDescending(f => f.hp / f.maxHp).FirstOrDefault();
