@@ -1,9 +1,8 @@
 # Ranksurge: battle UI, gear stats, hometown, story and upgrade looks
 
-**Version 1.5** · history:
-
-- 1.5 (2026-12-11): result panel layout fixed from device screenshot: panel height follows content, loot capped with "+N more", Echo bind inside the panel flow, near-opaque shade so battle HUD does not bleed through, title clear of the turn strip.
-
+**Version 1.6** · history:
+- 1.6 (2026-12-11): result panel layout fixed from device screenshot: panel height follows content, loot capped with "+N more", Echo bind inside the panel flow, near-opaque shade so battle HUD does not bleed through, title clear of the turn strip.
+- 1.5 (2026-12-12): story voices as built (Piper voices per speaker, licenses, music ducking).
 - 1.4 (2026-12-11): hunter and Echo looks as built (layers by stars and rank), Echo rank costs and shard sources; voices moved to their own task.
 - 1.3 (2026-12-11): a different arena for every stage, with a full boss lair.
 - 1.2 (2026-12-11): cutscenes, prologue and voices; the city is Kaelport.
@@ -89,6 +88,8 @@ The story plays as short animated scenes made in the game itself, with original 
 - **Bosses:** a growl or roar plus a processed line for the ones who speak (Goblin Warlord, Crimson Warlord, Rift Sovereign).
 
 The scripts live in the game's data, so the voice lines and subtitles always match.
+
+**As built (PR #53):** all 62 Season 1 lines have a clip, made with Piper from voices whose data allows commercial use: narrator norman, Kai mike, Sera kristin, Narae ljspeech, Gunho joe (slower, lower), Veyra alba (echo; CC BY 4.0, credited in Settings > About) and bosses john (much lower, distorted). The howl, screaming steel and dark-sun boss lines get made sounds. Music drops to a third while a voice plays. `tools/voices/make_voices.py` remakes every clip from `Story.cs` after a script change, and an edit-mode test fails if a line has no clip. Paid voices or voice actors can replace any clip later without touching the scenes.
 
 ## 4c. A different arena for every stage
 
