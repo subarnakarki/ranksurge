@@ -1,8 +1,16 @@
 # Ranksurge gear expansion
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-11): items 1 to 4 built in PR #42 (slots plus Relic, sets, Echo-forged gear, gear that grows), with review fixes. Items 5 (type infusion) and 6 (duo resonance) remain, in that order.
 - 1.0 (2026-12-11): first version, all six ideas approved by Subarna.
+
+## Status after PR #42
+
+- **Done (items 1 to 4):** helm, boots and ring plus a Relic slot with an active skill; fourteen district sets (2-piece stat, 4-piece skill change); Echo-forged boss pieces with perks; weapons earn item XP and evolve with boss stones. Drops raised to 60% per monster and 3 per boss so the extra slots fill.
+- **Remaining:** item 5 type infusion, then item 6 duo resonance. Shared work (item cards, compare, stat breakdown showing set/Echo/growth effects) is partly done: auto-equip and item score value set completion, forged perks and evolution stage; compare/power display of those effects is still to finish.
+- **Decisions made in review:** Howl scales the skill's existing turn-meter push by 20% (a skill with no push gains none). Chain fires on single-target basics and skills only, not ultimates or Relic shots. The guaranteed Echo-forged piece pays out once per boss, including for players who cleared the boss before forged gear existed (next boss win), tracked in the save so salvaging doesn't re-arm it. Forged pieces roll a district set and count toward set pieces, like other Legendary gear. Pre-set Rare items get a set from any district, fixed by item id, so existing inventory isn't re-farmed; new drops follow their district.
+- **Playtest watch:** drop economy jump (3 boss items plus Relic/forged/stone chances) and evolved Legendary power (6 substats, +15% main per stage) against future drops; inventory/salvage pressure and the power curve need a playtest pass before items 5 and 6 add more power.
 
 Subarna picked all six ideas on Dec 11. They are built after the story scenes and stage arenas, in the order below, because each one builds on the one before.
 
