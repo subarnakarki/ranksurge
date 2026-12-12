@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Improvement plan](2026-12-12-improvement-plan.md) | Review of the whole game with a top 5 (economy simulator, repeat runs, performance and size, Play Store readiness, Gate Tower) and smaller ideas by area | Waiting on a pick |
 | [Custom icons](2026-12-12-custom-icons.md) | Distinct icon per skill/nav/gear/currency/status/set/system; standing rule: new UI things ship with a custom icon in the same PR | Applied in custom-icons PR |
 | [Signing key rotation](2026-12-11-signing-key-rotation.md) | Old dev key compromised by going public, new dev key in repo secrets only, reinstall once | Rotated; workflow inputs pending |
 | [Fast CI builds](2026-12-11-fast-ci-builds.md) | No APK build on PRs, Library and Gradle cache keys fixed, Mono/IL2CPP and runner tradeoffs | Merged (PRs #43/#45): no APK on PRs, caches fixed |
