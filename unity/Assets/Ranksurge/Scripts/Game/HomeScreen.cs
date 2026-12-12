@@ -125,6 +125,8 @@ namespace Ranksurge.Game
             set.GetComponent<RectTransform>().At(1, 0, -24, 616, 200, 76);
             var shop = Ui.Button(Root, "Shard Shop", () => App.Show(new ShardShopScreen()), Ui.Style.Secondary, 28);
             shop.GetComponent<RectTransform>().At(0, 0, 24, 520, 220, 84);
+            var help = Ui.Button(Root, "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), Ui.Style.Ghost, 28);
+            help.GetComponent<RectTransform>().At(0, 0, 24, 616, 220, 76);
         }
 
         RectTransform _next;
@@ -159,6 +161,7 @@ namespace Ranksurge.Game
                 "This is your guild's home. Tap a building to recruit, train your hunters or read the notice board. The big button takes you to the next breach.",
                 _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
+            if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
             if (LoginCalendar.Ready) LoginCalendar.Open();
         }
 

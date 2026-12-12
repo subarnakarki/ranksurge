@@ -35,7 +35,29 @@ namespace Ranksurge.Game
             return true;
         }
 
-        public static void Show(string title, string body, RectTransform focus, bool top, Action done)
+        /// <summary>
+        /// Shows the next tutorial tip (Core.Tips) once, if one is unlocked and unseen. One per visit, so call it
+        /// only when no guide card was shown. False when there was nothing to show.
+        /// </summary>
+        public static bool NextTip(Action done = null)
+        {
+            var s = App.I?.Save;
+            var tip = s == null ? null : Tips.Next(s);
+            if (tip == null) return false;
+            ShowTip(tip, false, done);
+            return true;
+        }
+
+        /// <summary>Shows one tip and marks it seen. Battle tips go at the top so they don't cover the skills.</summary>
+        public static void ShowTip(Tip tip, bool top, Action done)
+        {
+            Tips.Mark(App.I.Save, tip.id);
+            App.I.Persist();
+            var body = tip.body + (string.IsNullOrEmpty(tip.where) ? "" : $"\n<color=#F5B83D>Find it:</color> {tip.where}");
+            Show(tip.title, body, null, top, done, 520, 30);
+        }
+
+        public static void Show(string title, string body, RectTransform focus, bool top, Action done, float height = 380, int bodySize = 32)
         {
             var root = App.I.UiRoot;
             var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.5f), "guide");
@@ -43,7 +65,7 @@ namespace Ranksurge.Game
             shade.raycastTarget = true;
 
             var card = Ui.Panel(shade.transform, new Color(0.06f, 0.06f, 0.08f, 0.96f), "card");
-            card.rectTransform.AtC(0.5f, top ? 1 : 0, 0, top ? -420 : 560, 960, 380);
+            card.rectTransform.AtC(0.5f, top ? 1 : 0, 0, top ? -420 - (height - 380) / 2 : 560 + (height - 380) / 2, 960, height);
             var edge = Ui.Image(card.transform, Art.Pixel, Palette.SurgeGold, "edge");
             edge.rectTransform.Strip(true, 0, 6);
 
@@ -53,8 +75,8 @@ namespace Ranksurge.Game
             face.preserveAspect = true;
             var t = Ui.Text(card.transform, title, 40, Palette.SurgeCore, TextAnchor.UpperLeft, true).Shadowed();
             t.rectTransform.Fill(200, 250, 30, 40);
-            var b = Ui.Text(card.transform, body, 32, Palette.Parchment, TextAnchor.UpperLeft);
-            b.rectTransform.Fill(200, 110, 30, 100);
+            var b = Ui.Text(card.transform, body, bodySize, Palette.Parchment, TextAnchor.UpperLeft);
+            b.rectTransform.Fill(200, 120, 30, 100);
             b.lineSpacing = 1.05f;
 
             void Close()

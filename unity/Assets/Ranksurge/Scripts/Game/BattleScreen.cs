@@ -24,7 +24,17 @@ namespace Ranksurge.Game
         readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
 
         static bool _auto;
-        bool _guideOpen;
+        bool _guideOpen, _statusSeen;
+
+        /// <summary>Shows a battle tip once, when it is unlocked, and waits for the player to close it.</summary>
+        IEnumerator BattleTip(string id)
+        {
+            var tip = Tips.Get(id);
+            if (tip == null || Tips.Seen(Save, id) || !tip.unlocked(Save)) yield break;
+            _guideOpen = true;
+            Guide.ShowTip(tip, true, () => _guideOpen = false);
+            while (_guideOpen) yield return null;
+        }
         static bool _fast;
         string _active;
         SkillSlot _selected = SkillSlot.Basic;
@@ -297,8 +307,10 @@ namespace Ranksurge.Game
                 top: true, done: () => _guideOpen = false);
             _guideOpen = reading;
             while (_guideOpen) yield return null;
+            if (!reading) yield return BattleTip(Tips.TurnBar);
             while (_battle.Outcome == null)
             {
+                if (_statusSeen) { _statusSeen = false; yield return BattleTip(Tips.Statuses); }
                 var start = new List<BattleEvent>();
                 var actor = _battle.NextActor(start);
                 if (start.Count > 0) yield return PlayStartEvents(start);
@@ -515,6 +527,7 @@ namespace Ranksurge.Game
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
+                    if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
                     StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}", 90);
                     if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                     if (e.status == StatusId.AtkUp) Fx.Burst(Fx.Kind.Ember, v.Feet, Palette.Hex("#FCD34D"), 16, 3f, 0.22f, 0.9f, 90, 40, 0.8f);

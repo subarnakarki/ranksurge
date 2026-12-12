@@ -1280,5 +1280,62 @@ namespace Ranksurge.Tests
             strong.equippedBy = key; weak.equippedBy = "";
             Assert.AreEqual(Progression.TotalStats(s, key).atk, with.atk, 1e-6, "The preview matches equipping it");
         }
+
+        static PlayerSave BareSave()
+        {
+            var s = Progression.NewSave();
+            s.inventory.Clear(); s.echoes.Clear(); s.cores = new int[4];
+            s.gold = 0; s.skillBooks = 0; s.evolveStones = 0; s.shards = 0; s.cleared = 0; s.stats.battles = 0;
+            return s;
+        }
+
+        [Test]
+        public void TipsShowInTeachingOrderOnceEach()
+        {
+            var s = BareSave();
+            Assert.IsNull(Tips.Next(s), "Nothing to explain before anything drops");
+            s.skillBooks = 1; s.cleared = 2;
+            var item = Gear.RollItem(new Rng(3), 5); item.id = "loot"; s.inventory.Add(item);
+            Assert.AreEqual("gear", Tips.Next(s).id, "Gear comes first even when later tips are unlocked");
+            Tips.Mark(s, "gear");
+            Assert.AreEqual("skills", Tips.Next(s).id);
+            Tips.Mark(s, "skills"); Tips.Mark(s, "skills");
+            Assert.AreEqual(1, s.tipsSeen.Count(x => x == "skills"), "Marking twice keeps one entry");
+            Assert.AreNotEqual("gear", Tips.Next(s)?.id);
+            Assert.IsFalse(Tips.All.Any(t => t.battle && Tips.Next(s) == t), "Battle tips never show in town");
+        }
+
+        [Test]
+        public void TipsUnlockFromTheSave()
+        {
+            var s = BareSave();
+            bool On(string id) => Tips.Get(id).unlocked(s);
+            Assert.IsFalse(On("shop")); s.shards = Tips.ShopShards; Assert.IsTrue(On("shop"));
+            Assert.IsFalse(On("infusion")); s.cores[(int)Affinity.Ember] = 1; Assert.IsTrue(On("infusion"));
+            Assert.IsFalse(On("grow")); s.evolveStones = 1; Assert.IsTrue(On("grow"));
+            Assert.IsFalse(On(Tips.TurnBar)); s.stats.battles = 1; Assert.IsTrue(On(Tips.TurnBar));
+            var item = Gear.RollItem(new Rng(4), 5); item.id = "worn"; item.equippedBy = "kai"; s.inventory.Add(item);
+            s.gold = Tips.EnhanceGold - 1; Assert.IsFalse(On("enhance"));
+            s.gold = Tips.EnhanceGold; Assert.IsTrue(On("enhance"));
+            Assert.IsFalse(On("gear"), "An equipped item needs no gear tip");
+            Assert.AreEqual(Tips.All.Length, Tips.All.Select(t => t.id).Distinct().Count(), "Tip ids are unique");
+        }
+
+        [Test]
+        public void HandbookKeepsSeenTipsAndResetBringsThemBack()
+        {
+            var s = BareSave();
+            Assert.AreEqual(0, Tips.Handbook(s).Count);
+            s.skillBooks = 1;
+            Assert.AreEqual(new[] { "skills" }, Tips.Handbook(s).Select(t => t.id).ToArray());
+            Tips.Mark(s, Tips.Statuses); Tips.Mark(s, "skills"); s.skillBooks = 0;
+            CollectionAssert.AreEquivalent(new[] { "skills", Tips.Statuses }, Tips.Handbook(s).Select(t => t.id).ToArray(),
+                "A seen tip stays readable after its unlock is spent");
+            Tips.Reset(s);
+            Assert.AreEqual(0, s.tipsSeen.Count);
+            s.tipsSeen = new List<string> { "skills", "skills", "gone" };
+            Progression.Migrate(s);
+            Assert.AreEqual(new[] { "skills" }, s.tipsSeen.ToArray(), "Migrate drops unknown and repeated ids");
+        }
 }
 }
