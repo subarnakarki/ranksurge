@@ -357,8 +357,22 @@ namespace Ranksurge.Game
             else fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
             App.I.StartCoroutine(Tween.Value(0.25f, x => { if (panel) panel.rectTransform.anchoredPosition = new Vector2(0, Mathf.Lerp(-600, 0, x)); }, Ease.OutCubic));
         }
-        /// <summary>Runs the repeat chain, saves, and shows the combined loot.</summary>
+        /// <summary>
+        /// Checks the stash has room for what the chain could drop, then runs it. When it might not, the player
+        /// can bulk salvage first or go ahead with the extras turned into gold.
+        /// </summary>
         public static void Repeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths)
+        {
+            int free = Progression.StashFree(s), could = Progression.MaxDropsPerRun(d, b) * times;
+            if (free >= could) { RunRepeat(root, s, d, b, times, oaths); return; }
+            string body = free == 0
+                ? "Your stash is full, so new drops will turn into gold. Echo-forged, Relic and duo pieces are always kept."
+                : $"Your stash has {free} free space{(free > 1 ? "s" : "")}, and this run could drop up to {could}. Drops past the limit turn into gold. Echo-forged, Relic and duo pieces are always kept.";
+            Chrome.Dialog("Stash nearly full", body, "Go ahead", () => RunRepeat(root, s, d, b, times, oaths),
+                "Bulk salvage", () => BulkSalvageSheet.Open(s));
+        }
+
+        static void RunRepeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths)
         {
             RepeatOutcome r;
             try { r = Progression.RepeatBreach(s, d, b, times, System.DateTime.Now.Ticks & 0x7fffffff, oaths, System.DateTime.Now.ToString("yyyy-MM-dd")); }

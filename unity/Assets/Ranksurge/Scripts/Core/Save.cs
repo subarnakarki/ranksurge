@@ -16,6 +16,38 @@ namespace Ranksurge.Core
     [Serializable] public sealed class SaveStats { public int battles, wins, losses, bindAttempts, recruits; }
 
     /// <summary>
+    /// Auto-salvage for new drops (see Progression.AddLoot). Every field is zero by default, which means off:
+    /// nothing is salvaged until the player switches a rarity on. A drop is salvaged only when its rarity and its
+    /// slot are both on. It never touches what is already in the stash, locked gear or special pieces.
+    /// </summary>
+    [Serializable] public sealed class AutoSalvage
+    {
+        /// <summary>One bit per rarity switched on: 1 Common, 2 Rare, 4 Epic, 8 Legendary.</summary>
+        public int rarities;
+        /// <summary>One bit per gear slot switched off, so every slot starts on. Relics are never salvaged.</summary>
+        public int slotsOff;
+        /// <summary>False (the default) keeps a drop that beats what someone on the team wears in that slot.</summary>
+        public bool salvageUpgrades;
+
+        public bool RarityOn(int rarity) => rarity >= 0 && rarity < 31 && (rarities & (1 << rarity)) != 0;
+        public bool SlotOn(GearSlot slot) => slot != GearSlot.Relic && (slotsOff & (1 << (int)slot)) == 0;
+        public bool Any => rarities != 0;
+        public void SetRarity(int rarity, bool on) { if (on) rarities |= 1 << rarity; else rarities &= ~(1 << rarity); }
+        public void SetSlot(GearSlot slot, bool on) { if (on) slotsOff &= ~(1 << (int)slot); else slotsOff |= 1 << (int)slot; }
+    }
+
+    /// <summary>What happened to a batch of drops on the way into the stash (see Progression.AddLoot).</summary>
+    public sealed class LootResult
+    {
+        /// <summary>Drops that went into the stash.</summary>
+        public List<GearItem> kept = new List<GearItem>();
+        /// <summary>Drops auto-salvaged by the player's settings, and the gold they gave.</summary>
+        public int autoSalvaged, autoGold;
+        /// <summary>Drops turned into gold because the stash was full, and the gold they gave.</summary>
+        public int overflow, overflowGold;
+    }
+
+    /// <summary>
     /// The player's save, ported from packages/battle/src/save.ts. Plain serializable data (JsonUtility-friendly):
     /// lists instead of dictionaries. Unit keys: "kai", a hunter id ("sera") or "echo:" + monster id.
     /// </summary>
@@ -64,6 +96,8 @@ namespace Ranksurge.Core
         public List<string> storySeen = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
         public SaveMeta meta = new SaveMeta();
+        /// <summary>Auto-salvage settings for new drops. Off by default.</summary>
+        public AutoSalvage autoSalvage = new AutoSalvage();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -91,6 +125,8 @@ namespace Ranksurge.Core
         /// <summary>The boss's Echo-forged piece, if it dropped.</summary>
         public GearItem forged;
         public string echoShardsFor;
+        /// <summary>Drops auto-salvaged, and drops turned into gold because the stash was full (gold already paid).</summary>
+        public int autoSalvaged, autoGold, overflow, overflowGold;
     }
 
     /// <summary>What a chain of repeat runs on a cleared breach came to, added up.</summary>
@@ -104,6 +140,8 @@ namespace Ranksurge.Core
         public string rankBefore, rankAfter, echoShardsFor;
         /// <summary>True when a loss ended the chain before every run was played.</summary>
         public bool stoppedByLoss;
+        /// <summary>Drops auto-salvaged, and drops turned into gold because the stash was full (gold already paid).</summary>
+        public int autoSalvaged, autoGold, overflow, overflowGold;
     }
 
     /// <summary>Everything that changes the save between battles. Each action validates first, then mutates.</summary>
@@ -274,7 +312,10 @@ namespace Ranksurge.Core
                 o.duo = Resonance.Roll(rng, s, L, district);
                 loot.Add(o.duo);
             }
-            s.inventory.AddRange(loot);
+            var added = AddLoot(s, loot);
+            loot = added.kept;
+            o.autoSalvaged = added.autoSalvaged; o.autoGold = added.autoGold;
+            o.overflow = added.overflow; o.overflowGold = added.overflowGold;
             o.readyToEvolve = GearGrowth.AddXp(s, s.team, L);
             o.cores = Infusion.Roll(rng, isBoss);
             Infusion.Add(s, o.cores);
@@ -341,6 +382,8 @@ namespace Ranksurge.Core
                 r.dailyQuestCrystals += o.dailyQuestCrystals; r.stones += o.stones;
                 for (int k = 0; k < r.cores.Length && k < o.cores.Length; k++) r.cores[k] += o.cores[k];
                 r.loot.AddRange(o.loot);
+                r.autoSalvaged += o.autoSalvaged; r.autoGold += o.autoGold;
+                r.overflow += o.overflow; r.overflowGold += o.overflowGold;
                 foreach (var key in o.leveledUp) if (!r.leveledUp.Contains(key)) r.leveledUp.Add(key);
                 if (o.echoShards > 0) { r.echoShards += o.echoShards; r.echoShardsFor = o.echoShardsFor; }
             }
@@ -486,6 +529,81 @@ namespace Ranksurge.Core
             s.inventory.Remove(it);
         }
 
+        // ---------- stash limit and auto-salvage ----------
+
+        /// <summary>Most pieces the stash holds. Worn gear doesn't count. The count turns amber at StashWarnAt.</summary>
+        public const int StashLimit = 600, StashWarnAt = 540;
+
+        /// <summary>Pieces in the stash, not counting worn gear.</summary>
+        public static int StashCount(PlayerSave s) => s.inventory.Count(g => !g.Equipped);
+
+        /// <summary>Free spaces left in the stash (0 when full or over the limit).</summary>
+        public static int StashFree(PlayerSave s) => Math.Max(0, StashLimit - StashCount(s));
+
+        /// <summary>
+        /// Relics, Echo-forged gear, duo halves, and evolved or infused gear. They are always kept: never bulk
+        /// salvaged, never auto-salvaged, and kept even when the stash is full.
+        /// </summary>
+        public static bool IsSpecial(GearItem g) =>
+            g.slot == GearSlot.Relic || !string.IsNullOrEmpty(g.relic) || !string.IsNullOrEmpty(g.forged)
+            || !string.IsNullOrEmpty(g.duo) || g.stage > 0 || g.infusion != Affinity.Surge;
+
+        /// <summary>True when someone on the team wears nothing in that slot, or something that scores lower.</summary>
+        public static bool IsUpgradeForTeam(PlayerSave s, GearItem g)
+        {
+            double score = Gear.ItemScore(g);
+            foreach (var key in s.team)
+            {
+                if (string.IsNullOrEmpty(key)) continue;
+                var worn = s.inventory.FirstOrDefault(i => i.equippedBy == key && i.slot == g.slot);
+                if (worn == null || Gear.ItemScore(worn) < score) return true;
+            }
+            return false;
+        }
+
+        /// <summary>Whether the player's auto-salvage settings would break down this new drop.</summary>
+        public static bool WouldAutoSalvage(PlayerSave s, GearItem g)
+        {
+            var a = s.autoSalvage;
+            if (a == null || !a.Any || g.locked || IsSpecial(g)) return false;
+            if (!a.RarityOn(g.rarity) || !a.SlotOn(g.slot)) return false;
+            return a.salvageUpgrades || !IsUpgradeForTeam(s, g);
+        }
+
+        /// <summary>
+        /// The one way new gear enters the stash. In order: special pieces are always kept; a drop the auto-salvage
+        /// settings match becomes gold; otherwise it is kept while there's room; once the stash is full it becomes
+        /// gold at its salvage value. Gold is paid into the save. Nothing already in the stash is touched.
+        /// </summary>
+        public static LootResult AddLoot(PlayerSave s, IEnumerable<GearItem> items)
+        {
+            var r = new LootResult();
+            int free = StashFree(s);
+            foreach (var g in items)
+            {
+                if (g == null) continue;
+                if (IsSpecial(g)) { s.inventory.Add(g); r.kept.Add(g); free--; continue; }
+                if (WouldAutoSalvage(s, g))
+                {
+                    int v = Gear.SalvageValue(g);
+                    s.gold += v; r.autoSalvaged++; r.autoGold += v;
+                    continue;
+                }
+                if (free > 0) { s.inventory.Add(g); r.kept.Add(g); free--; continue; }
+                int gold = Gear.SalvageValue(g);
+                s.gold += gold; r.overflow++; r.overflowGold += gold;
+            }
+            return r;
+        }
+
+        /// <summary>The most gear one win of this breach can drop, for the repeat-run space check.</summary>
+        public static int MaxDropsPerRun(int district, int breach)
+        {
+            int n = Breach.Enemies(district, breach).Sum(e => e.kind == UnitKind.Monster && e.boss ? Gear.BossDrops + 1 : 1);
+            if (breach == GameData.BreachesPerDistrict - 1) n += 2; // Echo-forged piece and duo half
+            return n;
+        }
+
         /// <summary>Locks or unlocks a piece of gear. Returns the new state.</summary>
         public static bool ToggleLock(PlayerSave s, string itemId)
         {
@@ -499,15 +617,14 @@ namespace Ranksurge.Core
         /// given (0 Common to 3 Legendary). Special pieces (Relics, Echo-forged gear, duo halves, evolved or infused
         /// gear) are never included, so only plain extras go; they can still be salvaged one at a time.
         /// </summary>
-        public static List<GearItem> BulkSalvageList(PlayerSave s, int maxRarity) =>
-            s.inventory.Where(g => !g.Equipped && !g.locked && g.rarity <= maxRarity
-                && string.IsNullOrEmpty(g.relic) && string.IsNullOrEmpty(g.forged) && string.IsNullOrEmpty(g.duo)
-                && g.stage == 0 && g.infusion == Affinity.Surge).ToList();
+        public static List<GearItem> BulkSalvageList(PlayerSave s, int maxRarity, GearSlot? slot = null) =>
+            s.inventory.Where(g => !g.Equipped && !g.locked && g.rarity <= maxRarity && (slot == null || g.slot == slot)
+                && !IsSpecial(g)).ToList();
 
         /// <summary>Breaks down everything BulkSalvageList returns. Returns (pieces, gold).</summary>
-        public static (int count, int gold) BulkSalvage(PlayerSave s, int maxRarity)
+        public static (int count, int gold) BulkSalvage(PlayerSave s, int maxRarity, GearSlot? slot = null)
         {
-            var list = BulkSalvageList(s, maxRarity);
+            var list = BulkSalvageList(s, maxRarity, slot);
             int gold = list.Sum(Gear.SalvageValue);
             foreach (var it in list) s.inventory.Remove(it);
             s.gold += gold;
@@ -572,6 +689,9 @@ namespace Ranksurge.Core
             s.login = s.login ?? new LoginState();
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
+            s.autoSalvage = s.autoSalvage ?? new AutoSalvage();
+            s.autoSalvage.rarities &= 0xF;
+            s.autoSalvage.slotsOff &= 0x7F;
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             s.cores = Infusion.Normalize(s.cores);
             s.tipsSeen = (s.tipsSeen ?? new List<string>()).Where(x => Tips.Get(x) != null).Distinct().ToList();

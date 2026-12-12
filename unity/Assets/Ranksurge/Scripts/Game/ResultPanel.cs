@@ -83,6 +83,8 @@ namespace Ranksurge.Game
                     if (_o.loot.Count > lootShown)
                         Row(body, ref y, $"+{_o.loot.Count - lootShown} more in your gear", Palette.TextDim, 30);
                 }
+                if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);
+                if (_o.overflow > 0) Row(body, ref y, $"Stash full: {_o.overflow} item{(_o.overflow > 1 ? "s" : "")} turned into {_o.overflowGold:N0} gold", Palette.Amber, 30);
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.SurgeGold, 38);
                 if (_o.echoOffer != null) EchoOffer(body, ref y);
                 if (_o.echoShards > 0)
@@ -173,6 +175,8 @@ namespace Ranksurge.Game
                 y += 52 + lootShown * 74;
                 if (_o.loot.Count > lootShown) y += 52;
             }
+            if (_o.autoSalvaged > 0) y += 52;
+            if (_o.overflow > 0) y += 52;
             if (_o.districtCleared >= 0) y += 60;
             if (_o.echoOffer != null) y += 190;
             if (_o.echoShards > 0) y += 56;

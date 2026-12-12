@@ -44,6 +44,8 @@ namespace Ranksurge.Game
             if (cores.Count > 0) lines.Add("Cores: " + string.Join("  ", cores));
             if (r.echoShards > 0) lines.Add($"Echo shards +{r.echoShards} for {GameData.UnitName("echo:" + r.echoShardsFor)}");
             if (r.dailyQuestCrystals > 0) lines.Add($"<color=#7DD3FC>Daily quest done: +{r.dailyQuestCrystals} crystals</color>");
+            if (r.autoSalvaged > 0) lines.Add($"Auto-salvaged {r.autoSalvaged} item{(r.autoSalvaged > 1 ? "s" : "")} into {r.autoGold:N0} gold");
+            if (r.overflow > 0) lines.Add($"<color=#E39B2E>Stash full: {r.overflow} item{(r.overflow > 1 ? "s" : "")} turned into {r.overflowGold:N0} gold</color>");
             var summary = Ui.Text(panel.transform, string.Join("\n", lines), 32, Palette.Parchment, TextAnchor.UpperCenter, true);
             summary.horizontalOverflow = HorizontalWrapMode.Wrap;
             summary.rectTransform.Strip(true, -200, 60 + lines.Count * 46, 40);
