@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Fast CI builds](2026-12-11-fast-ci-builds.md) | No APK build on PRs, Library and Gradle cache keys fixed, Mono/IL2CPP and runner tradeoffs | Plan merged; workflow change pending token scope |
 | [Hunter 3D models](2026-12-11-hunter-3d-models.md) | Detailed Meshy-generated hunter models replacing cards, modular socketed weapons/gear swapped in Unity, Kai first | In progress: Kai merged to main (PR #36), visual check and profile next |
 | [Gear expansion](2026-12-11-gear-expansion.md) | Six new gear systems: Echo-forged gear, gear that grows, duo resonance, skill-changing sets, type infusion, more slots and a Relic | Approved, queued after the story work |
 | [Battle UI, hometown, story and looks](2026-12-11-battle-ui-hometown-story-looks.md) | Battle bars and unit sheets, gear stat detail, the Lantern House hub, the Season 1 story, cutscenes and voices, per-stage arenas, hunter, boss and Echo looks | In progress |
