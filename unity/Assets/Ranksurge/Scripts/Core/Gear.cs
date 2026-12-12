@@ -31,6 +31,8 @@ namespace Ranksurge.Core
         public string forged;
         /// <summary>For a Relic: which Relic skill it carries (see Relics).</summary>
         public string relic;
+        /// <summary>For a weapon: the type infused into it (see Infusion). Surge means none.</summary>
+        public Affinity infusion;
         /// <summary>Unit key wearing it, or empty.</summary>
         public string equippedBy = "";
 
@@ -168,8 +170,8 @@ namespace Ranksurge.Core
             return o;
         }
 
-        /// <summary>Score value of a forged perk, an evolution stage, and set bonuses, for auto-equip and compare.</summary>
-        public const int ForgedScore = 300, StageScore = 150, TwoPieceScore = 120, FourPieceScore = 600;
+        /// <summary>Score value of a forged perk, an evolution stage, an infusion, and set bonuses, for auto-equip and compare.</summary>
+        public const int ForgedScore = 300, StageScore = 150, InfusionScore = 200, TwoPieceScore = 120, FourPieceScore = 600;
 
         public static int ItemScore(GearItem it)
         {
@@ -187,6 +189,8 @@ namespace Ranksurge.Core
             // main-stat gain is already in ItemStats; this is the sunk-investment part.
             if (!string.IsNullOrEmpty(it.forged)) s += ForgedScore;
             s += StageScore * Math.Max(0, Math.Min(GearGrowth.MaxStage, it.stage));
+            // An infused weapon carries an on-hit effect and a spent core.
+            if (Infusion.IsInfused(it)) s += InfusionScore;
             return JsMath.RoundInt(s);
         }
 

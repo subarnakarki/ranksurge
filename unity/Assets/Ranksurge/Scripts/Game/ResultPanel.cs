@@ -54,6 +54,9 @@ namespace Ranksurge.Game
                 if (_o.kaiLevelsGained > 0) Row(body, ref y, $"Kai reached level {_save.kai.level}  (+{_o.statPointsGained} stat points)", Palette.SurgeCore, 36);
                 if (_o.rankAfter != _o.rankBefore) Row(body, ref y, $"RANK UP: {_o.rankBefore} → {_o.rankAfter}", Palette.Rank(_o.rankAfter), 46);
                 if (_o.leveledUp.Count > 0) Row(body, ref y, "Level up: " + string.Join(", ", _o.leveledUp.Select(GameData.UnitName)), Palette.Heal, 32);
+                if (_o.cores != null && _o.cores.Sum() > 0)
+                    Row(body, ref y, "+" + string.Join("  +", Infusion.Kinds.Where(a => _o.cores[(int)a] > 0)
+                        .Select(a => $"{_o.cores[(int)a]} <color={Affinities.Hex(a)}>{a}</color> core{(_o.cores[(int)a] > 1 ? "s" : "")}")), Palette.Parchment, 32);
                 if (_o.stones > 0) Row(body, ref y, $"+{_o.stones} Evolve stone{(_o.stones > 1 ? "s" : "")}  <size=28><color=#B9B2A6>({_save.evolveStones} in all)</color></size>", Palette.SurgeGold, 32);
                 if (_o.readyToEvolve.Count > 0) Row(body, ref y, $"Ready to evolve: {string.Join(", ", _o.readyToEvolve.Select(g => g.name))}", Palette.SurgeGold, 30);
                 if (_o.forged != null) Row(body, ref y, $"Echo-forged: <color=#FFB43D>{_o.forged.name}</color>", Palette.SurgeGold, 36);

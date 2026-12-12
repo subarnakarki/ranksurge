@@ -81,6 +81,16 @@ namespace Ranksurge.Game
                 var l = Ui.Text(icon.transform, Short(it.slot), (int)(size * 0.24f), Palette.Ink, TextAnchor.MiddleCenter, true);
                 l.rectTransform.Fill();
             }
+            if (Infusion.IsInfused(it))
+            {
+                // An infused weapon carries a glowing gem of its type on its left edge.
+                var tc = Palette.Hex(Affinities.Hex(it.infusion));
+                var gem = Ui.Image(bg.transform, Art.Glow, tc.WithA(0.9f), "infusion-glow");
+                gem.material = Art.Additive;
+                gem.rectTransform.AtC(0, 0.5f, size * 0.1f, 0, size * 0.34f, size * 0.34f);
+                var core = Ui.Image(bg.transform, Art.Diamond, tc, "infusion");
+                core.rectTransform.AtC(0, 0.5f, size * 0.1f, 0, size * 0.14f, size * 0.14f);
+            }
             bool mine = viewer != null && it.equippedBy == viewer;
             var frame = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
@@ -228,6 +238,12 @@ namespace Ranksurge.Game
             tile.rectTransform.At(0, 0.5f, 22, 0, 200, 200);
             bool mine = it.equippedBy == _key;
             var cmpItem = it;
+            if (Infusion.CanInfuse(it))
+            {
+                var infBtn = Ui.Button(p.transform, Infusion.IsInfused(it) ? $"<color={Affinities.Hex(it.infusion)}>◆</color> {it.infusion}" : "Infuse", () => InfusePicker(it),
+                    Ui.Style.Secondary, 22);
+                infBtn.GetComponent<RectTransform>().At(1, 1, -454, -12, 190, 58);
+            }
             if (GearGrowth.Grows(it))
             {
                 string why = GearGrowth.Block(_s, it);
@@ -288,6 +304,59 @@ namespace Ranksurge.Game
             }, Ui.Style.Ghost, 24);
             sv.GetComponent<RectTransform>().At(1, 0, -14, 14, 220, 64);
             sv.SetEnabled(!it.Equipped);
+        }
+
+        /// <summary>A sheet over the gear page to infuse a weapon with Ember, Frost or Storm, one core each.</summary>
+        void InfusePicker(GearItem it)
+        {
+            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, new Color(0, 0, 0, 0.75f), "infuse-picker");
+            shade.rectTransform.Fill();
+            shade.raycastTarget = true;
+            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
+            panel.rectTransform.Fill(30, 420, 30, 420);
+            var t = Ui.Text(panel.transform, "Infuse " + it.name, 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            t.rectTransform.Strip(true, -16, 70, 20);
+            var sub = Ui.Text(panel.transform, Infusion.IsInfused(it)
+                    ? $"Now <color={Affinities.Hex(it.infusion)}>{it.infusion}</color>. A new type replaces it. Each costs one core of that type."
+                    : "Gives every hit this weapon's wearer lands a type effect. Each costs one core of that type.",
+                24, Palette.TextDim, TextAnchor.MiddleCenter, true);
+            sub.horizontalOverflow = HorizontalWrapMode.Wrap;
+            sub.rectTransform.Strip(true, -86, 70, 30);
+            var close = Ui.Button(panel.transform, "Close", () => UnityEngine.Object.Destroy(shade.gameObject), Ui.Style.Secondary, 34);
+            close.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 70, 320, 96);
+            float y = 170;
+            foreach (var a in Infusion.Kinds)
+            {
+                var kind = a;
+                int have = Infusion.Cores(_s, a);
+                string why = Infusion.Block(_s, it, a);
+                var row = Ui.Panel(panel.transform, Palette.PanelDark, "infuse-" + a);
+                row.rectTransform.anchorMin = new Vector2(0, 1); row.rectTransform.anchorMax = new Vector2(1, 1);
+                row.rectTransform.pivot = new Vector2(0.5f, 1);
+                row.rectTransform.anchoredPosition = new Vector2(0, -y);
+                row.rectTransform.sizeDelta = new Vector2(-40, 150);
+                var gem = Ui.Image(row.transform, Art.Diamond, Palette.Hex(Affinities.Hex(a)), "gem");
+                gem.rectTransform.At(0, 0.5f, 30, 0, 80, 80);
+                var n = Ui.Text(row.transform, $"<color={Affinities.Hex(a)}>{a}</color>  <size=26><color=#B9B2A6>cores: {have}</color></size>", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                n.rectTransform.At(0, 1, 140, -12, 700, 56);
+                var e = Ui.Text(row.transform, it.infusion == a ? "Infused now" : Infusion.EffectText(a), 24, Palette.TextDim, TextAnchor.UpperLeft, true);
+                e.horizontalOverflow = HorizontalWrapMode.Wrap;
+                e.rectTransform.At(0, 0, 140, 12, 760, 76);
+                var go = Ui.Button(row.transform, "Infuse", () => Chrome.Dialog($"Infuse with {kind}?",
+                    $"Spend one {kind} core on {it.name}." + (Infusion.IsInfused(it) ? $" It replaces {it.infusion}." : ""), "Infuse", () =>
+                    {
+                        if (Chrome.Try(() => Infusion.Infuse(_s, it.id, kind)))
+                        {
+                            UnityEngine.Object.Destroy(shade.gameObject);
+                            Sfx.Play(Sfx.Shield, 0.6f, 1.2f);
+                            Chrome.Toast($"{it.name} is {kind} infused", Palette.Hex(Affinities.Hex(kind)));
+                            Refresh();
+                        }
+                    }), why == null ? Ui.Style.Primary : Ui.Style.Ghost, 28);
+                go.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 180, 90);
+                go.SetEnabled(why == null);
+                y += 166;
+            }
         }
 
         /// <summary>The sets this unit wears: pieces, the 2-piece stat and the 4-piece change, lit when active.</summary>
