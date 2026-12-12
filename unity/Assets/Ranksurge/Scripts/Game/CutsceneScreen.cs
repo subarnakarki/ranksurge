@@ -40,7 +40,7 @@ namespace Ranksurge.Game
         public CutsceneScreen(string sceneId, Func<GameScreen> next)
         {
             _scene = Story.Get(sceneId);
-            _next = next ?? (() => new MapScreen());
+            _next = next ?? (() => new HomeScreen());
         }
 
         /// <summary>Plays a scene before <paramref name="next"/> if the player hasn't seen it yet, otherwise goes straight on.</summary>

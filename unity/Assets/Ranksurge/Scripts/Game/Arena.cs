@@ -38,6 +38,31 @@ namespace Ranksurge.Game
         readonly System.Random _rnd;
         /// <summary>Built as the district map seen from above, not as a battlefield.</summary>
         readonly bool _map;
+        /// <summary>Built as the Lantern House street, the hometown.</summary>
+        readonly bool _home;
+
+        /// <summary>Hotspots of the hometown (building name to a point above its door), for labels on screen.</summary>
+        public readonly Dictionary<string, Vector3> Spots = new Dictionary<string, Vector3>();
+
+        /// <summary>The Lantern House street. More lanterns, banners and rebuilt stalls appear as districts are cleared.</summary>
+        public static Arena Hometown(Transform parent, int districtsCleared) => new Arena(parent, districtsCleared);
+
+        Arena(Transform parent, int districtsCleared)
+        {
+            _home = true;
+            Stage = -1;
+            _rnd = new System.Random(4242);
+            _theme = Theme.For(0);
+            _theme.key = "home";
+            _theme.fogStart = 18; _theme.fogEnd = 90;
+            _theme.riftX = 22;
+            _root = new GameObject("hometown").transform;
+            _root.SetParent(parent, false);
+            BuildSky();
+            BuildGround(80f);
+            Hometown(Mathf.Clamp(districtsCleared, 0, GameData.Districts.Length));
+            ApplyGlobals(0);
+        }
         static Shader _shader;
         static readonly Dictionary<string, Material> _mats = new Dictionary<string, Material>();
         static readonly Dictionary<string, Texture2D> _tex = new Dictionary<string, Texture2D>();
@@ -166,7 +191,7 @@ namespace Ranksurge.Game
             }
             g.GetComponent<Renderer>().sharedMaterial = m;
 
-            if (_map) return;
+            if (_map || _home) return;
             // A faint battle circle between the two sides.
             var ring = new GameObject("battle-ring");
             ring.transform.SetParent(_root, false);
@@ -706,6 +731,157 @@ namespace Ranksurge.Game
                 var p = Vector3.Lerp(a, b, t) + Vector3.down * Mathf.Sin(t * Mathf.PI) * sag;
                 Box("chain-link", p, new Vector3(0.12f, 0.12f, 0.32f), new Vector3(0, 0, i % 2 == 0 ? 0 : 90), Palette.Hex("#3A3D44"));
             }
+        }
+
+        // ---------- hometown ----------
+
+        void Hometown(int cleared)
+        {
+            var wood = Palette.Hex("#5B3A28");
+            var woodDark = Palette.Hex("#3A2418");
+            var warm = Palette.Hex("#FFB547");
+            var stone = Palette.Hex("#6B6460");
+            var stoneDark = Palette.Hex("#4A4442");
+            var wt = WindowTex();
+
+            // Houses along both sides of the street.
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 5; i++)
+                {
+                    float z = -2 + i * 7.5f, h = R(5, 9), w = R(5, 6.5f);
+                    var x = side * (15 + R(0, 1.5f));
+                    var b = Box("house", new Vector3(x, h * 0.5f, z), new Vector3(w, h, 6.5f), Vector3.zero, Color.white);
+                    var m = new Material(Mat("home-house", wt, Palette.Hex("#3A3034"))) { name = "house" };
+                    m.mainTextureScale = new Vector2(2, Mathf.Round(h / 2.6f));
+                    m.SetFloat("_EmitMask", 1);
+                    m.SetColor("_Emission", new Color(warm.r, warm.g, warm.b, R(0.5f, 1.3f)));
+                    b.GetComponent<Renderer>().sharedMaterial = m;
+                    Box("roof", new Vector3(x, h + 0.6f, z), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(0, 0, side * 8), woodDark);
+                }
+            Skyline(48, 75, 14, 8, 22, Palette.Hex("#22191C"), warm, 80);
+
+            // The Lantern House: the guild hall at the end of the street.
+            var house = new Vector3(0, 0, 22);
+            Box("hall", house + Vector3.up * 4, new Vector3(13, 8, 6), Vector3.zero, wood);
+            Box("hall-base", house + new Vector3(0, 0.4f, -0.2f), new Vector3(13.6f, 0.8f, 6.6f), Vector3.zero, stoneDark);
+            Box("hall-roof", house + new Vector3(0, 9, 0), new Vector3(14.5f, 2.2f, 7.5f), Vector3.zero, woodDark);
+            Box("hall-roof-ridge", house + new Vector3(0, 10.5f, 0), new Vector3(15, 0.5f, 2), Vector3.zero, Palette.Hex("#2A1810"));
+            for (int k = -2; k <= 2; k++)
+            {
+                if (k == 0) continue;
+                var win = Box("hall-window", house + new Vector3(k * 2.6f, 5.4f, -3.05f), new Vector3(1.3f, 1.6f, 0.1f), Vector3.zero, woodDark);
+                Glow(win, warm, 2.2f);
+            }
+            var door = Box("hall-door", house + new Vector3(0, 1.9f, -3.05f), new Vector3(2.6f, 3.4f, 0.1f), Vector3.zero, woodDark);
+            Glow(door, warm, 1.6f);
+            var sign = Sphere("hall-lantern", house + new Vector3(0, 6.2f, -3.6f), 0.9f);
+            sign.transform.localScale = new Vector3(1.6f, 2.2f, 1.6f);
+            Glow(sign, Palette.Hex("#FF7A45"), 3.2f);
+            AddLamp(house + new Vector3(0, 4, -5), 16, warm * 1.4f, 0.12f, sign.GetComponent<Renderer>(), Palette.Hex("#FF7A45").WithA(3.2f));
+            // A banner for every district the guild has cleared.
+            for (int d = 0; d < cleared; d++)
+            {
+                float bx = (d - (cleared - 1) * 0.5f) * 1.6f;
+                var c = Chrome.DistrictColor(d);
+                var flag = Box("guild-banner", house + new Vector3(bx, 7.0f, -3.15f), new Vector3(1.1f, 2.2f, 0.05f), Vector3.zero, Color.Lerp(Palette.Hex("#3B0D12"), c, 0.35f));
+                var mark = Box("guild-banner-mark", house + new Vector3(bx, 7.2f, -3.2f), new Vector3(0.45f, 0.45f, 0.03f), new Vector3(0, 0, 45), c);
+                Glow(mark, c, 1.6f);
+            }
+            Spots["house"] = house + new Vector3(0, 11.5f, -3);
+
+            // The Gatehouse: an arch with the breaches glowing beyond it.
+            var gate = new Vector3(-8.5f, 0, 13);
+            for (int k = -1; k <= 1; k += 2) Box("gate-pillar", gate + new Vector3(k * 1.8f, 2.6f, 0), new Vector3(0.9f, 5.2f, 0.9f), Vector3.zero, stone);
+            Box("gate-arch", gate + new Vector3(0, 5.5f, 0), new Vector3(4.8f, 0.9f, 1.1f), Vector3.zero, stoneDark);
+            var portal = Box("gate-glow", gate + new Vector3(0, 2.5f, 0.3f), new Vector3(2.7f, 5, 0.1f), Vector3.zero, Palette.Hex("#1A1408"));
+            Glow(portal, _theme.rift, 2.4f);
+            AddLamp(gate + new Vector3(0, 2.5f, -1.5f), 9, _theme.rift * 1.2f, 0, portal.GetComponent<Renderer>(), _theme.rift.WithA(2.4f), 1.4f);
+            Spots["gate"] = gate + Vector3.up * 7.2f;
+
+            // The Summoning Gate: a ring of standing stones around a turning light.
+            var summon = new Vector3(8.5f, 0, 13);
+            var blue = Palette.Hex("#7DD3FC");
+            var ring = new GameObject("summon-ring");
+            ring.transform.SetParent(_root, false);
+            ring.transform.position = summon + Vector3.up * 3;
+            for (int i = 0; i < 10; i++)
+            {
+                float a = i / 10f * Mathf.PI * 2;
+                var st = Box("summon-stone", summon + new Vector3(Mathf.Cos(a) * 2.4f, 3 + Mathf.Sin(a) * 2.4f, 0), new Vector3(0.5f, 0.9f, 0.5f), new Vector3(0, 0, a * Mathf.Rad2Deg + 90), stoneDark);
+                Glow(st, blue, 0.9f);
+                st.transform.SetParent(ring.transform, true);
+            }
+            _spinners.Add(new Spinner { t = ring.transform, axis = Vector3.forward, speed = 14 });
+            var heart = Sphere("summon-heart", summon + Vector3.up * 3, 1.1f);
+            Glow(heart, blue, 3.4f);
+            Spin(heart, 0, 0.25f);
+            AddLamp(summon + new Vector3(0, 3, -1.5f), 10, blue * 1.3f, 0, heart.GetComponent<Renderer>(), blue.WithA(3.4f), 2.2f);
+            Box("summon-plinth", summon + Vector3.up * 0.2f, new Vector3(4, 0.4f, 1.8f), Vector3.zero, stoneDark);
+            Spots["summon"] = summon + Vector3.up * 6.6f;
+
+            // The Barracks: a long low hall with a weapon rack.
+            var barracks = new Vector3(-9.5f, 0, 4);
+            Box("barracks", barracks + Vector3.up * 1.7f, new Vector3(4.5f, 3.4f, 4.5f), Vector3.zero, Palette.Hex("#4A3A30"));
+            Box("barracks-roof", barracks + Vector3.up * 3.7f, new Vector3(5.2f, 0.6f, 5.2f), new Vector3(0, 0, -10), woodDark);
+            for (int i = 0; i < 4; i++)
+                Box("rack-blade", barracks + new Vector3(2.5f, 1.1f, -1.4f + i * 0.5f), new Vector3(0.1f, 2, 0.25f), new Vector3(0, 0, -8), Palette.Hex("#A8B0BA"));
+            var bLamp = Sphere("barracks-lamp", barracks + new Vector3(2.4f, 2.8f, -2.4f), 0.3f);
+            Glow(bLamp, warm, 2.6f);
+            Spots["barracks"] = barracks + Vector3.up * 5;
+
+            // The notice board, papers pinned all over it.
+            var board = new Vector3(6.8f, 0, 3.5f);
+            for (int k = -1; k <= 1; k += 2) Box("board-post", board + new Vector3(k * 1.3f, 1.3f, 0), new Vector3(0.18f, 2.6f, 0.18f), Vector3.zero, woodDark);
+            Box("board", board + new Vector3(0, 1.7f, 0), new Vector3(2.7f, 1.6f, 0.12f), new Vector3(0, -15, 0), wood);
+            Box("board-roof", board + new Vector3(0, 2.75f, 0), new Vector3(3.1f, 0.15f, 0.7f), new Vector3(15, -15, 0), woodDark);
+            for (int i = 0; i < 6; i++)
+                Box("notice", board + new Vector3(R(-1.1f, 1.1f), R(1.1f, 2.3f), -0.1f), new Vector3(R(0.35f, 0.55f), R(0.45f, 0.6f), 0.02f), new Vector3(0, -15, R(-8, 8)), Palette.Hex("#E8DFC8"));
+            Spots["board"] = board + Vector3.up * 3.6f;
+
+            // The Arena hall: a round tower further down the street.
+            var arena = new Vector3(13, 0, 28);
+            Cylinder("arena-tower", arena + Vector3.up * 5, new Vector3(5, 5, 5), stone);
+            Cylinder("arena-crown", arena + Vector3.up * 10.3f, new Vector3(5.6f, 0.3f, 5.6f), stoneDark);
+            for (int i = 0; i < 3; i++)
+            {
+                var flag = Box("arena-flag", arena + new Vector3(-2 + i * 2, 11.5f, -1.8f), new Vector3(0.9f, 1.4f, 0.04f), Vector3.zero, Palette.HpEnemy);
+                Glow(flag, Palette.HpEnemy, 0.6f);
+            }
+            Spots["arena"] = arena + Vector3.up * 13;
+
+            // Lanterns over the street: more light up with each district cleared.
+            int strings = 5, lit = Mathf.Min(strings, 1 + cleared);
+            for (int i = 0; i < strings; i++)
+            {
+                float z = 1 + i * 4.2f;
+                var a = new Vector3(-12, 6.2f, z); var b = new Vector3(12, 6.2f, z);
+                var line = Cylinder("rope", (a + b) * 0.5f, new Vector3(0.03f, (b - a).magnitude * 0.5f, 0.03f), Palette.Hex("#2A2420"));
+                line.transform.rotation = Quaternion.FromToRotation(Vector3.up, (b - a).normalized);
+                var cols = new[] { Palette.Hex("#FF6B6B"), Palette.Hex("#FFC857"), Palette.Hex("#FF9F43") };
+                for (int k = 1; k < 8; k++)
+                {
+                    float t = k / 8f;
+                    var p = Vector3.Lerp(a, b, t) + Vector3.down * Mathf.Sin(t * Mathf.PI) * 0.9f;
+                    var l = Sphere("street-lantern", p, 0.26f);
+                    if (i < lit) Glow(l, cols[(k + i) % cols.Length], 2.2f);
+                    else l.GetComponent<Renderer>().sharedMaterial = Mat("solid-3A3034", GrainTex(), Palette.Hex("#3A3034"));
+                }
+            }
+
+            // Stalls reopen along the street as the city is made safe; the rest stay boarded up.
+            var awnings = new[] { Palette.Hex("#B4452F"), Palette.Hex("#2F6F8F"), Palette.Hex("#C08A2E"), Palette.Hex("#6B4C9A"), Palette.Hex("#3E7D4F"), Palette.Hex("#9A3B2C"), Palette.Hex("#5B5F6B") };
+            for (int i = 0; i < 6; i++)
+            {
+                int side = i % 2 == 0 ? -1 : 1;
+                var at = new Vector3(side * 11.2f, 0, 9 + (i / 2) * 5.5f + (side > 0 ? 1.5f : 0));
+                if (i < cleared) Stall(at, side, awnings[i % awnings.Length]);
+                else
+                {
+                    for (int k = 0; k < 3; k++) Box("boards", at + new Vector3(0, 0.6f + k * 0.7f, 0), new Vector3(0.15f, 0.5f, 3.2f), new Vector3(R(-6, 6), 0, 0), woodDark);
+                    Crate(at + new Vector3(-side * 1.2f, 0, R(-1, 1)), R(0.6f, 0.9f));
+                }
+            }
+            Debris(4, Palette.Hex("#6B5B4E"));
         }
 
         // ---------- prop builders ----------

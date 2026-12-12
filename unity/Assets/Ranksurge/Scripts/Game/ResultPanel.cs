@@ -91,7 +91,7 @@ namespace Ranksurge.Game
             if (ending != null && !Story.Seen(_save, ending))
             {
                 int cleared = _o.districtCleared;
-                var b = Ui.Button(next, "Continue  ›", () => App.I.Show(new CutsceneScreen(ending, () => new MapScreen(Mathf.Min(cleared + 1, GameData.Districts.Length - 1)))), Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Continue  ›", () => App.I.Show(new CutsceneScreen(ending, () => new HomeScreen())), Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
             }
             else if (won && hasNext)

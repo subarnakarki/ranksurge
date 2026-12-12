@@ -12,7 +12,7 @@ namespace Ranksurge.Game
     /// </summary>
     public static class Guide
     {
-        public const int MapIntro = 1, BattleIntro = 2, BattleUlt = 4, AfterFirstWin = 8, SummonIntro = 16, TeamIntro = 32, ArenaIntro = 64;
+        public const int MapIntro = 1, BattleIntro = 2, BattleUlt = 4, AfterFirstWin = 8, SummonIntro = 16, TeamIntro = 32, ArenaIntro = 64, HomeIntro = 128;
 
         public static bool Seen(int step) => App.I?.Save != null && (App.I.Save.guideSeen & step) != 0;
 
@@ -167,7 +167,7 @@ namespace Ranksurge.Game
                     Sfx.Play(Sfx.Reveal, 0.6f);
                     Close();
                     Chrome.Toast("Claimed " + got.Label, Palette.SurgeCore);
-                    App.I.Show(new MapScreen());
+                    App.I.Show(new HomeScreen());
                 }, Ui.Style.Primary, 40);
                 claim.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 90, 520, 116);
             }

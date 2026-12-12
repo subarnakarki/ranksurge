@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.0, 2026-12-11. History: 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.1, 2026-12-11. History: 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -33,8 +33,8 @@ Replace the painted hunter cards with detailed 3D models in Unity, at Raid: Shad
 ## Status, 2026-12-11 evening
 
 - Kai generated on Premium: multi-view, A-pose, 4K PBR, private, 35 credits. Matches the approved sheet (rust-red scarf, olive-grey open jacket, charcoal shirt, pouches, cargo trousers, strapped boots, dagger/chain). Hair rendered grey-brown, lighter than the dark charcoal spec; fix by retexture or regeneration if it still reads wrong in Unity lighting.
-- Kai remeshed and auto-rigged; idle animation added. Attack, death, and run/walk retargeting timed out repeatedly in Meshy, and the first FBX download hung; retry in progress. Download rigged FBX with idle only first; add the other clips after.
-- Nothing imported into Unity yet. UnitView card swap, Animator wiring, and weapon socketing start once the FBX lands.
+- Kai remeshed (99,763 faces quad) and auto-rigged (Mixamo skeleton). All animations added after retry: idle, attack, hit reaction, death, running, walking. Downloaded rigged FBX with all animations (116 MB zip) and rigged GLB (46 MB), 2026-12-11 evening. Meshy name: Rustborn Wanderer. Credits: 35 for generation, balance about 4,150 after (Meshy added credits during the session).
+- Nothing imported into Unity yet. Next: import FBX, UnitView card swap, Animator wiring to battle events, weapon socketing, profile in a battle scene.
 - PR #36 (procedural Kai) stays unmerged and superseded by this plan.
 
 ## Open questions

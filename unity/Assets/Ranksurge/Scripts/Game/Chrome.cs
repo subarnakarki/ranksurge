@@ -139,7 +139,7 @@ namespace Ranksurge.Game
 
         public static string Short(int v) => v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");
 
-        public enum Tab { Map, Heroes, Recruit, Missions }
+        public enum Tab { Home, Map, Heroes, Recruit, Missions }
 
         public static void BottomNav(RectTransform root, Tab current)
         {
@@ -148,8 +148,8 @@ namespace Ranksurge.Game
             bg.rectTransform.Fill();
             var line = Ui.Image(nav, Art.Pixel, Palette.SurgeGold.WithA(0.35f), "line");
             line.rectTransform.Strip(true, 0, 3);
-            string[] labels = { "Breach Map", "Hunters", "Recruit", "Missions" };
-            Func<GameScreen>[] make = { () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
+            string[] labels = { "Home", "Map", "Hunters", "Recruit", "Missions" };
+            Func<GameScreen>[] make = { () => new HomeScreen(), () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
             int tabs = labels.Length;
             for (int i = 0; i < tabs; i++)
             {
@@ -163,12 +163,12 @@ namespace Ranksurge.Game
                     var glow = Ui.Image(cell.transform, Art.Glow, Palette.SurgeGold.WithA(0.35f), "glow");
                     glow.rectTransform.AtC(0.5f, 0.5f, 0, 10, 300, 200);
                 }
-                var icon = Ui.Image(cell.transform, k == 0 ? Art.Diamond : k == 1 ? Art.CircleRing : k == 2 ? Art.Circle : Art.Blade, on ? Palette.SurgeGold : Palette.TextDim, "icon");
+                var icon = Ui.Image(cell.transform, k == 0 ? Art.Rounded : k == 1 ? Art.Diamond : k == 2 ? Art.CircleRing : k == 3 ? Art.Circle : Art.Blade, on ? Palette.SurgeGold : Palette.TextDim, "icon");
                 icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 54, 54);
                 var t = Ui.Text(cell.transform, labels[i], 30, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
-                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 270, 50);
+                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 216, 50);
                 var unseen = App.I.Save?.unseen;
-                if (k == 1 && !on && unseen != null && unseen.Count > 0)
+                if (k == 2 && !on && unseen != null && unseen.Count > 0)
                 {
                     // A count on the Hunters tab while newly recruited hunters wait to be seen.
                     var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#BEF264"), "new-dot");
@@ -176,7 +176,7 @@ namespace Ranksurge.Game
                     var n = Ui.Text(dot.transform, unseen.Count.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
                     n.rectTransform.Fill();
                 }
-                int claim = k == 3 && !on && App.I.Save != null ? Missions.Claimable(App.I.Save, LoginCalendar.Today) : 0;
+                int claim = k == 4 && !on && App.I.Save != null ? Missions.Claimable(App.I.Save, LoginCalendar.Today) : 0;
                 if (claim > 0)
                 {
                     // Rewards waiting on the Missions tab.
