@@ -38,7 +38,12 @@ namespace Ranksurge.Game
             Guide.ShowTip(tip, true, () => _guideOpen = false);
             while (_guideOpen) yield return null;
         }
-        static bool _fast;
+        /// <summary>Battle speed the player picked (1, 2 or 3). 3x is only offered on breaches already cleared.</summary>
+        static int _speed = 1;
+        /// <summary>True on a breach cleared before: offers 3x and Skip.</summary>
+        bool _replay;
+        bool _skip;
+        Button _skipBtn;
         string _active;
         SkillSlot _selected = SkillSlot.Basic;
         BattleAction? _chosen;
@@ -75,6 +80,8 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             long seed = DateTime.Now.Ticks & 0x7fffffff;
+            _replay = _rival == null && Progression.IsBreachCleared(Save, _district, _breach);
+            if (!_replay && _speed > 2) _speed = 2;
             _battle = new Battle(_rival != null
                 ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
                 : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
@@ -95,7 +102,7 @@ namespace Ranksurge.Game
             BuildSkillPanel();
             _popLayer = Ui.Rect(FullRoot, "popups").Fill();
             _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill();
-            App.TimeScale = _fast ? 2f : 1f;
+            App.TimeScale = _speed;
             App.StartCoroutine(Flow());
         }
 
@@ -178,10 +185,16 @@ namespace Ranksurge.Game
             hint.rectTransform.At(1, 1, -24, -232, 520, 34);
             hint.raycastTarget = false;
 
-            _speedBtn = Ui.Button(top, _fast ? "2x" : "1x", ToggleSpeed, Ui.Style.Secondary, 34);
+            _speedBtn = Ui.Button(top, _speed + "x", ToggleSpeed, Ui.Style.Secondary, 34);
             _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
             _autoBtn = Ui.Button(top, "AUTO", ToggleAuto, _auto ? Ui.Style.Primary : Ui.Style.Secondary, 32);
             _autoBtn.GetComponent<RectTransform>().At(1, 1, -276, -150, 120, 76);
+            if (_replay)
+            {
+                // Cleared before: the result can be settled straight away on Auto.
+                _skipBtn = Ui.Button(top, "SKIP", Skip, Ui.Style.Secondary, 32);
+                _skipBtn.GetComponent<RectTransform>().At(1, 1, -408, -150, 120, 76);
+            }
             var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
             exit.GetComponent<RectTransform>().At(1, 1, -24, -150, 110, 76);
         }
@@ -254,9 +267,34 @@ namespace Ranksurge.Game
 
         void ToggleSpeed()
         {
-            _fast = !_fast;
-            App.TimeScale = _fast ? 2f : 1f;
-            _speedBtn.SetLabel(_fast ? "2x" : "1x");
+            _speed = _speed >= (_replay ? 3 : 2) ? 1 : _speed + 1;
+            App.TimeScale = _speed;
+            _speedBtn.SetLabel(_speed + "x");
+        }
+
+        /// <summary>Settles a cleared breach at once: the rest of the fight runs on Auto with no animation.</summary>
+        void Skip()
+        {
+            if (_skip || _over) return;
+            _skip = true;
+            Sfx.Play(Sfx.Click);
+            _skipBtn.interactable = false;
+            if (_awaiting && _active != null) _chosen = _battle.AutoAction(_active);
+        }
+
+        IEnumerator SkipToEnd()
+        {
+            HideSkills();
+            HideTargeting();
+            string id;
+            int guard = 0;
+            while (_battle.Outcome == null && (id = _battle.NextActor()) != null && guard++ < 5000) _battle.Act(_battle.AutoAction(id));
+            _active = null;
+            RefreshUnits();
+            RefreshTurnStrip();
+            foreach (var u in _battle.Units)
+                if (!u.alive && _views.TryGetValue(u.id, out var v) && !v.Dead) App.StartCoroutine(v.Die());
+            yield return new WaitForSeconds(0.6f);
         }
 
         void ToggleAuto()
@@ -315,6 +353,7 @@ namespace Ranksurge.Game
             if (!reading) yield return BattleTip(Tips.TurnBar);
             while (_battle.Outcome == null)
             {
+                if (_skip) { yield return SkipToEnd(); break; }
                 if (_statusSeen) { _statusSeen = false; yield return BattleTip(Tips.Statuses); }
                 var start = new List<BattleEvent>();
                 var actor = _battle.NextActor(start);
