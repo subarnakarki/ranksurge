@@ -341,9 +341,33 @@ namespace Ranksurge.Game
             }
 
             var fight = Ui.Button(panel.transform, boss ? "Face the boss" : "Fight", () => Fight(), boss ? Ui.Style.Danger : Ui.Style.Primary, 52);
-            fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
+            if (Progression.IsBreachCleared(_s, _d, _b))
+            {
+                // Cleared before: fight it again several times on Auto, with one loot screen at the end.
+                fight.GetComponent<RectTransform>().AtC(0.5f, 0, -250, 110, 460, 140);
+                var rep = Ui.Text(panel.transform, "Repeat on Auto", 26, Palette.TextDim, TextAnchor.MiddleCenter, true);
+                rep.rectTransform.AtC(0.5f, 0, 261, 216, 480, 40);
+                for (int i = 0; i < Progression.RepeatCounts.Length; i++)
+                {
+                    int n = Progression.RepeatCounts[i];
+                    var b = Ui.Button(panel.transform, "×" + n, () => { Close(); Repeat(_root, _s, _d, _b, n, _oaths.ToList()); }, Ui.Style.Secondary, 40);
+                    b.GetComponent<RectTransform>().AtC(0.5f, 0, 95 + i * 166, 110, 150, 140);
+                }
+            }
+            else fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
             App.I.StartCoroutine(Tween.Value(0.25f, x => { if (panel) panel.rectTransform.anchoredPosition = new Vector2(0, Mathf.Lerp(-600, 0, x)); }, Ease.OutCubic));
         }
+        /// <summary>Runs the repeat chain, saves, and shows the combined loot.</summary>
+        public static void Repeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths)
+        {
+            RepeatOutcome r;
+            try { r = Progression.RepeatBreach(s, d, b, times, System.DateTime.Now.Ticks & 0x7fffffff, oaths, System.DateTime.Now.ToString("yyyy-MM-dd")); }
+            catch (RulesException e) { Chrome.Toast(e.Message); return; }
+            App.I.Persist();
+            Sfx.Play(r.wins > 0 ? Sfx.Victory : Sfx.Defeat, 0.8f);
+            RepeatResult.Open(root, s, d, b, times, oaths, r);
+        }
+
             /// <summary>A district's first breach plays its opening scene the first time.</summary>
         void Fight()
         {
