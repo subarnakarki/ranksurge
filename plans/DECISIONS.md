@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-12: Stash crash fix and work queue plan 1.0 written, nothing built yet: Auto-equip best freezes because it tries every gear combination across a 2,750-item stash. The plan caps candidates and prunes the search, adds a 600-item stash limit with auto-salvage by rarity and slot, and lists the queue. Subarna asked for the plan only, with implementation waiting on his go-ahead.
 - 2026-12-12: Cutscenes no longer open on a title card; each scene fades straight into its first shot (PR #69). Subtitles, names and voices stay. Subarna's ask.
 - 2026-12-12: Settings > About shows the build number, build time and commit (PR #68), so the APK on a phone can be identified.
 - 2026-12-12: Skins step 1 built (PR #67): crystal skins with the Wardrobe, a 3D preview, a Looks picker on every hunter, and Kai's "Lantern Festival" Palette skin at 300 crystals as the test skin. See the [skins and shop plan](2026-12-12-skins-and-shop.md) v1.1.
