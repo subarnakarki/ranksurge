@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// Plays one story scene: a title card, then each line with its shot (the district in 3D with camera moves, the night
+    /// Plays one story scene with no title card: straight into each line with its shot (the district in 3D with camera moves, the night
     /// sky splitting open, or key art), portraits that slide in and move while they talk, effects, subtitles and the
     /// line's voice clip when one exists (Resources/Voice/&lt;Story.VoiceKey&gt;). Tap to finish a line or go on; Skip ends it.
     /// </summary>
@@ -26,7 +26,7 @@ namespace Ranksurge.Game
         readonly List<Transform> _crack = new List<Transform>();
 
         Image _fade, _flash, _dark, _left, _right, _plate;
-        Text _name, _line, _narration, _title, _hint;
+        Text _name, _line, _narration, _hint;
         RectTransform _box;
         AudioSource _voice;
         string _leftId, _rightId;
@@ -103,10 +103,6 @@ namespace Ranksurge.Game
             _narration.rectTransform.At(0.5f, 0, 0, 30, 1000, 240);
             _narration.rectTransform.pivot = new Vector2(0.5f, 0);
 
-            _title = Ui.Text(Root, "", 56, Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Palette.Amber, 3).Shadowed(6, 0.8f);
-            _title.rectTransform.AtC(0.5f, 0.5f, 0, 120, 1000, 220);
-            _title.color = _title.color.WithA(0);
-
             _flash = Ui.Image(FullRoot, Art.Pixel, new Color(1, 0.97f, 0.85f, 0), "flash");
             _flash.rectTransform.Fill();
             _flash.raycastTarget = false;
@@ -153,12 +149,7 @@ namespace Ranksurge.Game
 
         IEnumerator Run()
         {
-            _title.text = _scene.title;
-            yield return Tween.Value(0.6f, k => _fade.color = new Color(0, 0, 0, 1 - k * 0.35f));
-            yield return Tween.Value(0.5f, k => _title.color = _title.color.WithA(k));
-            yield return new WaitForSeconds(1.3f);
-            yield return Tween.Value(0.4f, k => _title.color = _title.color.WithA(1 - k));
-
+            // No title card (Subarna, Dec 12): the first shot fades in from black right away.
             for (int i = 0; i < _scene.lines.Length && !_done; i++)
                 yield return PlayLine(i, _scene.lines[i]);
             if (!_done) Finish();
