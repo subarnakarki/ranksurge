@@ -2,7 +2,7 @@
 
 **Version 1.2** · history:
 
-- 1.2 (2026-12-12): The test APK targets API 35 again (PR #59) after the API 36 APK gave "App not installed" on Subarna's phone. Its key, package name and version code were unchanged, so the target was the one install-relevant change. Only the Play app bundle targets API 36.
+- 1.2 (2026-12-12): After "App not installed" on the API 36 APK, checks showed the build method ignored the workflow's target input, so Unity chose API 36 for every APK, including ones that installed fine. The target is not the install cause. PR #60 applies the input: the test APK targets API 35 and the Play app bundle API 36.
 - 1.1 (2026-12-12): Store build and privacy policy draft started on Subarna's go-ahead. The store build is merged (PR #58): a manual "store" run of the Unity workflow builds a Google Play app bundle (AAB) signed with an upload key from the PLAY_UPLOAD_* secrets, skips itself when those secrets are missing, and keeps the bundle as a private 30-day workflow artifact, never a public release. The bundle targets Android API 36. The privacy policy is a private draft for Subarna, not in this repository and not published.
 - 1.0 (2026-12-12): first version. Subarna asked whether we have everything needed to release, with player data storage and payments ready. Nothing here is built or signed up for yet.
 
