@@ -458,8 +458,12 @@ namespace Ranksurge.Game
                 }
             }
 
-            if (ult) actor.PlayUltimateAnim(); else actor.PlayAttackAnim();
+            var slot = ult ? SkillSlot.Ultimate : skill.skill;
+            actor.PlaySkillAnim(slot);
             FocusOn(actor, targetViews, ult);
+            // 3D hunters: let the swing, shot or cast reach its impact frame before effects and damage.
+            float windup = actor.SkillImpactDelay(slot);
+            if (windup > 0.05f) yield return new WaitForSeconds(Mathf.Min(windup, 0.8f));
             if (targetViews.Count > 0)
                 yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);
 

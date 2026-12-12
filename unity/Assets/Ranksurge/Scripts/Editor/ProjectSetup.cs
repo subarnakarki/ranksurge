@@ -30,7 +30,7 @@ namespace Ranksurge.EditorTools
             if (Application.isBatchMode) return;
             EditorApplication.delayCall += () =>
             {
-                if (!File.Exists(ScenePath) || GraphicsSettings.defaultRenderPipeline == null || KaiModelSetup.NeedsSetup) Apply();
+                if (!File.Exists(ScenePath) || GraphicsSettings.defaultRenderPipeline == null || HunterModelSetup.NeedsSetup) Apply();
             };
         }
 
@@ -52,7 +52,7 @@ namespace Ranksurge.EditorTools
             QualitySettings.SetQualityLevel(current, false);
 
             PostFxProfile();
-            KaiModelSetup.Apply();
+            HunterModelSetup.Apply();
             Player();
             Scene();
             AssetDatabase.SaveAssets();

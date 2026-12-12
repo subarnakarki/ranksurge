@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Ranksurge.Core;
 using UnityEngine;
 
 namespace Ranksurge.Game
@@ -6,8 +7,10 @@ namespace Ranksurge.Game
     /// <summary>
     /// Real 3D hunters for the arena, generated in Meshy from the approved character sheets,
     /// auto-rigged on a Mixamo humanoid skeleton, with idle/attack/hit/death/run/walk clips.
-    /// Kai is first (Resources/Models/Kai/kai.fbx); the other hunters keep their painted cards
-    /// until their models land. See plans/2026-12-11-hunter-3d-models.md.
+    /// Kai came first (Resources/Models/Kai/kai.fbx); all 17 hunters now have models, listed with
+    /// their folders and per-skill clip timing in <see cref="HunterModels"/>. Kai plays one Attack
+    /// clip for every skill; the others play a Basic, Skill or Ultimate clip chosen to match the
+    /// move. See plans/2026-12-11-hunter-3d-models.md.
     ///
     /// Equipment plan: every hunter exposes named attachment sockets (see <see cref="Sockets"/>)
     /// - weaponR/weaponL at the hands, head, chest, back, wristL/wristR, hipL/hipR - as plain
@@ -17,7 +20,7 @@ namespace Ranksurge.Game
     /// character scale, without re-rendering the character.
     ///
     /// The AnimatorController and URP material are generated on first editor open / before CI
-    /// builds by Ranksurge.EditorTools.KaiModelSetup (the repo carries scripts and art, not
+    /// builds by Ranksurge.EditorTools.HunterModelSetup (the repo carries scripts and art, not
     /// generated assets). At runtime the model is lit with the arena shader and base texture so
     /// hit flash, rim light and dissolve match the monsters.
     /// </summary>
@@ -36,15 +39,18 @@ namespace Ranksurge.Game
         Material _runeMat;
         float _attackT = 99f;
         bool _ultimate;
+        readonly string _id;
 
-        public static bool Has(string id) => id == "kai" && Resources.Load<GameObject>("Models/Kai/kai") != null;
+        public static bool Has(string id) => HunterModels.Folder(id) != null && Resources.Load<GameObject>(HunterModels.ResourcePath(id)) != null;
 
         public Hunter3D(Transform parent, string id, Color glow, float height)
         {
             Root = new GameObject("model-" + id).transform;
             Root.SetParent(parent, false);
+            _id = id;
+            string path = HunterModels.ResourcePath(id);
 
-            var prefab = Resources.Load<GameObject>("Models/Kai/kai");
+            var prefab = Resources.Load<GameObject>(path);
             var go = Object.Instantiate(prefab, Root, false);
             go.name = id;
             // No inner yaw: UnitView turns the root away from the camera (LookRotation from
@@ -55,11 +61,11 @@ namespace Ranksurge.Game
             // Monsters are the opposite case: built facing -Z so the same root turn makes
             // them face the camera.
 
-            var tex = Resources.Load<Texture2D>("Models/Kai/kai-base");
+            var tex = Resources.Load<Texture2D>(path + "-base");
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Renderers.Add(r);
-                r.sharedMaterial = Arena.Textured("kai-base", tex, Color.white);
+                r.sharedMaterial = Arena.Textured(id + "-base", tex, Color.white);
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
             }
@@ -84,7 +90,7 @@ namespace Ranksurge.Game
             _animator = go.GetComponentInChildren<Animator>();
             if (_animator != null)
             {
-                var controller = Resources.Load<RuntimeAnimatorController>("Models/Kai/kai-controller");
+                var controller = Resources.Load<RuntimeAnimatorController>(path + "-controller");
                 if (controller != null) _animator.runtimeAnimatorController = controller;
                 _animator.applyRootMotion = false;
             }
@@ -218,8 +224,20 @@ namespace Ranksurge.Game
             }
         }
 
-        public void PlayAttack() { _ultimate = false; _attackT = 0f; Trigger("Attack"); }
-        public void PlayUltimate() { _ultimate = true; _attackT = 0f; Trigger("Attack"); }
+        public void PlayAttack() => PlaySkill(SkillSlot.Basic);
+        public void PlayUltimate() => PlaySkill(SkillSlot.Ultimate);
+
+        /// <summary>Plays the clip for the skill slot: the slot's own clip, or Kai's Attack clip.</summary>
+        public void PlaySkill(SkillSlot slot)
+        {
+            _ultimate = slot == SkillSlot.Ultimate;
+            _attackT = 0f;
+            Trigger(HunterModels.HasSkillClips(_id) ? HunterModels.State(slot) : "Attack");
+        }
+
+        /// <summary>Seconds from <see cref="PlaySkill"/> to the clip's impact frame (0 for Kai).</summary>
+        public float ImpactDelay(SkillSlot slot) =>
+            HunterModels.ImpactDelay(_id, slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
         public void PlayHit() => Trigger("Hit");
         public void PlayDeath() => Trigger("Death");
         public void PlayRun() => Trigger("Run");

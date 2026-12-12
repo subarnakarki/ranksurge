@@ -347,6 +347,10 @@ namespace Ranksurge.Game
         /// <summary>Plays the 3D model's attack clip when this unit acts (no-op for painted bodies).</summary>
         public void PlayAttackAnim() => _hunter?.PlayAttack();
         public void PlayUltimateAnim() => _hunter?.PlayUltimate();
+        /// <summary>Plays the 3D hunter's clip for this skill slot; painted cards ignore it.</summary>
+        public void PlaySkillAnim(SkillSlot slot) => _hunter?.PlaySkill(slot);
+        /// <summary>Seconds until the 3D clip's hit lands, so effects and damage can wait for it.</summary>
+        public float SkillImpactDelay(SkillSlot slot) => _hunter != null ? _hunter.ImpactDelay(slot) : 0f;
 
         public void Hit(Color by, bool heavy)
         {
