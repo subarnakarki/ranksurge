@@ -713,8 +713,8 @@ namespace Ranksurge.Tests
         static BattleAction ReadyOrBasic(Battle b, string id, SkillSlot slot, string target = null)
         {
             var u = b.GetUnit(id);
-            var info = u.skills.FirstOrDefault(x => x.id == slot);
-            return info != null && info.ready ? new BattleAction(id, slot, target) : new BattleAction(id, SkillSlot.Basic, target);
+            bool ready = u.skills.Any(x => x.id == slot && x.ready);
+            return ready ? new BattleAction(id, slot, target) : new BattleAction(id, SkillSlot.Basic, target);
         }
 
         [Test]
