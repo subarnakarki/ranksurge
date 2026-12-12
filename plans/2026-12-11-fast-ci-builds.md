@@ -1,6 +1,6 @@
 # Fast CI builds
 
-Version 1.0, 2026-12-11. History: 1.0 first version, applied in the ci/fast-builds PR.
+Version 1.0, 2026-12-11. History: 1.0 first version, workflow change ready in ci/fast-builds branch, pending workflow token scope to push.
 
 ## Problem
 
