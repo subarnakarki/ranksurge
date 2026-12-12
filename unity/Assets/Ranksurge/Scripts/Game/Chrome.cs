@@ -122,17 +122,18 @@ namespace Ranksurge.Game
             }
             var t = Ui.Text(bar, title, 46, Palette.Parchment, TextAnchor.MiddleLeft, true, "title").Shadowed();
             t.rectTransform.At(0, 0.5f, x, 0, 520, 100);
-            Currency(bar, "◆", s.crystals, Palette.Hex("#7DD3FC"), -24);
-            Currency(bar, "●", s.gold, Palette.SurgeGold, -270);
+            Currency(bar, "crystals", s.crystals, -24);
+            Currency(bar, "gold", s.gold, -270);
             return bar;
         }
 
-        static void Currency(RectTransform bar, string glyph, int value, Color c, float x)
+        static void Currency(RectTransform bar, string kind, int value, float x)
         {
             var pill = Ui.Panel(bar, new Color(0, 0, 0, 0.55f), "pill");
             pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
-            var g = Ui.Text(pill.transform, glyph, 40, c, TextAnchor.MiddleCenter, true);
-            g.rectTransform.At(0, 0.5f, 10, 0, 56, 60);
+            var g = Ui.Image(pill.transform, Icons.Currency(kind), Color.white, "icon");
+            g.preserveAspect = true;
+            g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
             var v = Ui.Text(pill.transform, Short(value), 36, Palette.Parchment, TextAnchor.MiddleRight, true);
             v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
         }
@@ -163,8 +164,9 @@ namespace Ranksurge.Game
                     var glow = Ui.Image(cell.transform, Art.Glow, Palette.SurgeGold.WithA(0.35f), "glow");
                     glow.rectTransform.AtC(0.5f, 0.5f, 0, 10, 300, 200);
                 }
-                var icon = Ui.Image(cell.transform, k == 0 ? Art.Rounded : k == 1 ? Art.Diamond : k == 2 ? Art.CircleRing : k == 3 ? Art.Circle : Art.Blade, on ? Palette.SurgeGold : Palette.TextDim, "icon");
-                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 54, 54);
+                var icon = Ui.Image(cell.transform, Icons.Nav((Tab)k), on ? Color.white : new Color(1, 1, 1, 0.55f), "icon");
+                icon.preserveAspect = true;
+                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 76, 76);
                 var t = Ui.Text(cell.transform, labels[i], 30, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
                 t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 216, 50);
                 var unseen = App.I.Save?.unseen;

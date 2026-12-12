@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Custom icons](2026-12-12-custom-icons.md) | Distinct icon per skill/nav/gear/currency/status/set/system; standing rule: new UI things ship with a custom icon in the same PR | Applied in custom-icons PR |
 | [Signing key rotation](2026-12-11-signing-key-rotation.md) | Old dev key compromised by going public, new dev key in repo secrets only, reinstall once | Rotated; workflow inputs pending |
 | [Fast CI builds](2026-12-11-fast-ci-builds.md) | No APK build on PRs, Library and Gradle cache keys fixed, Mono/IL2CPP and runner tradeoffs | Merged (PRs #43/#45): no APK on PRs, caches fixed |
 | [Hunter 3D models](2026-12-11-hunter-3d-models.md) | Detailed Meshy-generated hunter models replacing cards, modular socketed weapons/gear swapped in Unity, Kai first | In progress: Kai merged (PR #36); facing/scale fix from first device screenshot, Kai perfection next |
@@ -20,3 +21,5 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 - **Decisions:** each decision gets a dated line in [DECISIONS.md](DECISIONS.md), and any plan it changes gets a new version, in one docs commit pushed straight to main, separate from code changes.
 - **Builds:** docs-only commits don't start an APK build. The Unity build runs only when game code or assets under `unity/` change.
 - **New plans:** a new file named `YYYY-MM-DD-topic.md`, added to the table above in the same commit.
+
+- **Icons:** anything new that shows in UI (ability, gear, currency, status, set, system, district, nav) ships with its own custom icon in the same PR, generated via `tools/icons/make_icons.py` and wired through `Icons.cs`. No shared shapes or letter badges. See the [custom icons plan](2026-12-12-custom-icons.md).

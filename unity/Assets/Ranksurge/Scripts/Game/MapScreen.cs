@@ -130,6 +130,7 @@ namespace Ranksurge.Game
                 var t = Ui.Text(tab.transform, open ? $"{rank}\n<size=20>{GameData.Districts[d].name}</size>" : "—\n<size=20>Locked</size>", 30,
                     on ? Palette.Ink : open ? Palette.Rank(rank) : Palette.TextDim, TextAnchor.MiddleCenter, true);
                 t.rectTransform.Fill(4, 2, 4, 2);
+                if (open) { var di = Ui.Image(tab.transform, Icons.District(GameData.Districts[d].id), Color.white, "district-icon"); di.preserveAspect = true; di.rectTransform.At(0, 1, 2, -2, 34, 34); }
                 t.lineSpacing = 0.8f;
                 if (open && !on) tab.Tappable(() => App.Show(new MapScreen(d)));
                 else if (!open) tab.Tappable(() => Chrome.Toast($"Clear {GameData.Districts[d - 1].name} to open this district"));
