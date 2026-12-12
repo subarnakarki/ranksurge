@@ -1,6 +1,6 @@
 # Hunter 3D models
 
-Version 1.6, 2026-12-12. History: 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
+Version 1.7, 2026-12-12. History: 1.7 animations matched to each hunter's skills, per Subarna; 1.6 roster plan approved by Subarna (sheets first, up to 1,200 credits, ~30K-triangle exports); 1.5 Kai perfection pass (weapon, hair, animations, glow) before other hunters, per Subarna; 1.4 first device screenshot: Kai faced the camera and rendered half card height; yaw removed, scale x1.85, hunter rim toned down; 1.3 PR #36 merged after CI passed; 1.2 Kai imported into Unity in PR #36, full Meshy record and next-hunter checklist added; 1.1 Kai download complete; 1.0 first version, written while the Kai model build is in progress so other agents do not duplicate or conflict with it.
 
 ## Goal
 
@@ -111,3 +111,13 @@ The other 16 hunters (toma, lio, jax, mina, doha, aya, yuna, sera, haru, rin, in
 3. **Size:** rigged FBX at 30 FPS, textures downscaled like Kai (base 2K JPEG, normal 1K, metallic-smoothness 1K), aiming under about 10 MB per hunter instead of Kai's 44 MB, which settles the LFS-or-decimate question for now: decimate.
 4. **Cost:** about 61 credits per hunter (sheet 9, model 30, remesh 5, rig 5, four clips 12) from Meshy's API price list read 2026-12-12, about 980 in all; Subarna approved spending up to 1,200 including re-rolls.
 5. **Blocker as of 2026-12-12 04:30 UTC:** the agent workspace cannot reach api.meshy.ai, www.meshy.ai or assets.meshy.ai; Subarna allows them in Claude's network settings.
+
+## Skill-matched animations (v1.7, Subarna 2026-12-12)
+
+Subarna asked for animations that match each hunter's attacks and abilities, not one shared attack clip.
+
+- Every hunter gets three action clips from the Meshy library, one per skill slot (Basic, Skill, Ultimate), chosen for the weapon and the move: e.g. Lio draws and looses for Arrow and fires a skyward volley for Thunder Rain; Jax casts with the staff; Aya thrusts the lance; Yuna does a draw cut and a wide arc; Gunho bashes and braces the shield; healers (Narae, Suki) cast and bless; gauntlet fighters (Bram, Teo) punch and slam the ground. Plus Idle, Hit Reaction and Dead; walk/run come with the rig.
+- Where the library has no exact move (rail rifle, glaive spin), the closest clip is used and the skill effects carry the rest.
+- Kai gets the same treatment: a Basic and a Skill clip added beside his current attack/ultimate.
+- In Unity the battle plays the clip for the slot being used, and hits, damage numbers and skill effects are timed to the clip's impact moment instead of a fixed delay.
+- Cost: six library actions per hunter (3 credits each), about 67 credits per hunter, about 1,080 in all with Kai's extra clips, inside the approved 1,200.
