@@ -173,11 +173,14 @@ namespace Ranksurge.Game
         {
             _layer = layer;
             Hud = Ui.Rect(layer, "hud-" + Id);
-            float w = Boss ? 300 : 210;
+            float w = Boss ? 300 : 230;
             Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
 
             _nameText = Ui.Text(Hud, "", 26, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
+            // Long names ("Lv 13 Hive Soldier") wrapped onto the HP bar; keep them on one line.
+            _nameText.verticalOverflow = VerticalWrapMode.Truncate;
+            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 16; _nameText.resizeTextMaxSize = 26;
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, new Color(0, 0, 0, 0.75f), true);
             _hp.GetComponent<RectTransform>().Strip(true, -34, 26);
             // Health as numbers on the bar.

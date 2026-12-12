@@ -26,6 +26,9 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class Hunter3D
     {
+        /// <summary>Model height as a share of the unit height (1 = same as a monster).</summary>
+        public const float BodyScale = 1.0f;
+
         public readonly Transform Root;
         public readonly List<Renderer> Renderers = new List<Renderer>();
         /// <summary>Named attachment sockets for weapons and gear, animated by the rig.</summary>
@@ -79,11 +82,12 @@ namespace Ranksurge.Game
                 else bounds.Encapsulate(r.bounds);
             }
             float native = Mathf.Max(0.01f, bounds.size.y);
-            // Screenshot-calibrated (2026-12-11 device build): at plain unit height Kai
-            // rendered about half the height of the adjacent hunter cards, which are bust
-            // portraits scaled to the same 3.3 world units. Scale the full-body model up so
-            // he holds his lane next to cards and monsters.
-            float s = height * 1.85f / native;
+            // All 17 hunters are full-body 3D models now (PR #56), so there are no bust cards
+            // to keep up with. The old 1.85x boost made the allies about 6 units tall, nearest
+            // the camera, and they hid the enemy row (device screenshot, 2026-12-12). Match the
+            // monsters' unit height instead: the tops of the allies then stay below the enemies'
+            // feet from the battle camera.
+            float s = height * BodyScale / native;
             go.transform.localScale = Vector3.one * s;
             go.transform.localPosition = new Vector3(0, -bounds.min.y * s, 0);
 

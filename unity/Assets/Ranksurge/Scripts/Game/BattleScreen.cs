@@ -129,7 +129,7 @@ namespace Ranksurge.Game
             for (int i = 0; i < allies.Count; i++)
             {
                 var u = allies[i];
-                float x = Spread(i, allies.Count, 2.4f);
+                float x = Spread(i, allies.Count, 2.6f);
                 bool back = i % 2 == 1;
                 float z = Arena.AllyZ + (back ? 0.9f : 0f);
                 var v = new UnitView(World, u, new Vector3(x, 0, z), 3.3f, Fx.OrderUnits + 20 + (back ? 0 : 10));
