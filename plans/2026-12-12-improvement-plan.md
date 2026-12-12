@@ -1,7 +1,8 @@
 # Ranksurge improvement plan
 
-**Version 1.4** · history:
+**Version 1.5** · history:
 
+- 1.5 (2026-12-12): 3x speed and Skip built (PR #63).
 - 1.4 (2026-12-12): save backup code built (PR #62).
 - 1.3 (2026-12-12): focus target on Auto merged (PR #61).
 - 1.2 (2026-12-12): Subarna picked all five quality-of-life items from review 2, plus a focus target that works on Auto (mark an enemy, Auto hunters go for it until it falls or the mark is cleared). Building now.
@@ -118,4 +119,5 @@ Later, once accounts and the server economy are live: limited banners and events
 **Built so far:**
 - **Focus target on Auto** (PR #61): tap an enemy outside a manual pick to mark it with a gold FOCUS tag; Auto hunters aim single-target skills and basics at it until it falls or is tapped again. In manual turns, tapping a single-target skill twice fires it at the focus.
 - Save backup code (PR #62): Settings has Copy backup code and Load backup code (RS1- codes, gzip and base64, with a confirm that shows what the code holds), and a Restore damaged save row when a .broken save exists.
+- 3x speed and Skip (PR #63): on a breach already cleared, the speed button goes up to 3x and a SKIP button plays the rest of the fight on Auto at once and jumps to the result.
 

@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-12: 3x speed and an instant result on cleared breaches built (PR #63).
 - 2026-12-12: Save backup code built: export and import in Settings, plus restoring a damaged save (PR #62).
 - 2026-12-12: Focus target on Auto merged (PR #61): tapping an enemy marks it, Auto hunters hit it until it falls or the mark is cleared, and tapping a single-target skill twice in a manual turn uses it. See the [improvement plan](2026-12-12-improvement-plan.md) v1.3.
 - 2026-12-12: Building the quality-of-life top 5 from review 2 (repeat runs, save backup code, gear lock and bulk salvage, 3x speed with instant results, red dots and a "what next" line) plus a focus target on Auto: tap an enemy to mark it, Auto hunters attack it first until it falls or the mark is cleared. Subarna's pick. See the [improvement plan](2026-12-12-improvement-plan.md) v1.2.
