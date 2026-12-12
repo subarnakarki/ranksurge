@@ -556,6 +556,419 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void GearHasSixSlotsAndBossesCanDropRelics()
+        {
+            var rng = new Rng(11);
+            var seen = new HashSet<GearSlot>();
+            for (int i = 0; i < 400; i++) seen.Add(Gear.RollItem(rng, 10).slot);
+            Assert.AreEqual(6, seen.Count, "Normal drops cover the six worn slots");
+            Assert.IsFalse(seen.Contains(GearSlot.Relic), "Relics only come from bosses");
+
+            int relics = 0;
+            for (int i = 0; i < 200; i++)
+                relics += Gear.RollLoot(rng, 10, new[] { false, true }).Count(g => g.slot == GearSlot.Relic);
+            Assert.Greater(relics, 20);
+            Assert.Less(relics, 120);
+
+            foreach (var slot in Gear.Slots)
+            {
+                var it = Gear.RollItem(new Rng(3), 20, boss: true, slot: slot);
+                Assert.AreEqual(slot, it.slot);
+                Assert.IsNotEmpty(Gear.MainLine(it), slot + " has a main stat");
+            }
+            Assert.Greater(Gear.ItemStats(Gear.RollItem(new Rng(3), 20, slot: GearSlot.Helm)).hp, 0);
+            Assert.Greater(Gear.ItemStats(Gear.RollItem(new Rng(3), 20, slot: GearSlot.Boots)).spd, 0);
+            Assert.Greater(Gear.ItemStats(Gear.RollItem(new Rng(3), 20, slot: GearSlot.Ring)).crit, 0);
+        }
+
+        [Test]
+        public void AWornRelicAddsASkillThatStartsHalfCharged()
+        {
+            var s = Progression.NewSave();
+            var relic = Gear.RollItem(new Rng(9), 10, boss: true, slot: GearSlot.Relic);
+            relic.relic = "idol";
+            s.inventory.Add(relic);
+            Progression.Equip(s, relic.id, "kai");
+            var def = Progression.UnitDefOf(s, "kai");
+            Assert.IsNotNull(def.relic);
+            Assert.AreEqual(Relics.Get("idol").skill.mult * Relics.Power(relic), def.relic.mult, 1e-9);
+
+            var setup = new BattleSetup { seed = 4 };
+            setup.allies.Add(def);
+            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            var b = new Battle(setup);
+            var kai = b.Units.First(u => u.side == Side.Ally);
+            var info = kai.skills.First(x => x.id == SkillSlot.Relic);
+            Assert.AreEqual(BlockedBy.Cooldown, info.blockedBy);
+            Assert.AreEqual(2, info.cooldownLeft);
+
+            // Old saves: a Relic with an unknown skill is repaired, and new slots start empty.
+            relic.relic = "gone";
+            Progression.Migrate(s);
+            Assert.AreEqual(Relics.All[0].id, relic.relic);
+        }
+
+        [Test]
+        public void AutoEquipFillsEverySlotIncludingTheRelic()
+        {
+            var s = Progression.NewSave();
+            var rng = new Rng(21);
+            foreach (var slot in Gear.Slots) s.inventory.Add(Gear.RollItem(rng, 10, slot: slot));
+            Progression.AutoEquip(s, "kai");
+            var worn = Progression.GearOf(s, "kai").Select(g => g.slot).ToList();
+            CollectionAssert.AreEquivalent(Gear.Slots, worn);
+        }
+
+        static List<GearItem> SetPieces(string set, int count)
+        {
+            var slots = new[] { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots };
+            var list = new List<GearItem>();
+            for (int i = 0; i < count; i++)
+            {
+                var it = Gear.RollItem(new Rng(40 + i), 10, slot: slots[i], minRarity: 1);
+                it.set = set; it.subs.Clear();
+                list.Add(it);
+            }
+            return list;
+        }
+
+        [Test]
+        public void RareDropsBelongToTheirDistrictsSets()
+        {
+            var rng = new Rng(5);
+            for (int i = 0; i < 200; i++)
+            {
+                var it = Gear.RollItem(rng, 10, district: 2);
+                if (it.rarity == 0) Assert.IsNull(it.set);
+                else Assert.AreEqual(2, GearSets.Get(it.set).district);
+            }
+            var s = Progression.NewSave();
+            var old = Gear.RollItem(new Rng(1), 10, minRarity: 2);
+            old.set = null;
+            s.inventory.Add(old);
+            Progression.Migrate(s);
+            Assert.IsNotNull(GearSets.Get(old.set), "Old Rare items get a set");
+            string first = old.set;
+            old.set = null; Progression.Migrate(s);
+            Assert.AreEqual(first, old.set, "and always the same one");
+        }
+
+        [Test]
+        public void TwoSetPiecesAddAStatAndFourChangeSkills()
+        {
+            var b = new StatBlock(1000, 100, 50, 100, 0.1);
+            var none = Gear.GearBonus(b, SetPieces("brawler", 1));
+            var two = Gear.GearBonus(b, SetPieces("brawler", 2));
+            var twoMain = Gear.GearBonus(b, SetPieces("brawler", 2).Select(g => { g.set = null; return g; }));
+            Assert.AreEqual(twoMain.atk + 15, two.atk, 1e-6, "2 pieces: ATK +15% of base");
+            Assert.IsEmpty(GearSets.Effects(SetPieces("brawler", 3)));
+            CollectionAssert.AreEqual(new[] { SetEffect.Execute }, GearSets.Effects(SetPieces("brawler", 4)));
+            Assert.AreEqual(0, none.atk - Gear.GearBonus(b, SetPieces("brawler", 1).Select(g => { g.set = null; return g; })).atk, 1e-6);
+        }
+
+        static Battle Duel(SetEffect? effect, string hunter = "kai", int enemies = 2, int seed = 7)
+        {
+            var setup = new BattleSetup { seed = seed };
+            var me = UnitDef.Hunter(hunter, 20);
+            if (effect != null) me.setEffects = new List<SetEffect> { effect.Value };
+            setup.allies.Add(me);
+            for (int i = 0; i < enemies; i++) setup.enemies.Add(UnitDef.Monster("golem", 20));
+            return new Battle(setup);
+        }
+
+        [Test]
+        public void ChainAndLeechSetsChangeASingleHit()
+        {
+            List<BattleEvent> Basic(Battle b)
+            {
+                var id = b.NextActor();
+                while (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); id = b.NextActor(); }
+                return b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
+            }
+            var plain = Basic(Duel(null)).Count(e => e.type == EventType.Damage);
+            var chain = Basic(Duel(SetEffect.Chain)).Where(e => e.type == EventType.Damage).ToList();
+            Assert.AreEqual(plain + 1, chain.Count, "The hit chains to a second enemy");
+            Assert.AreEqual("e1", chain.Last().targetId);
+            var leech = Basic(Duel(SetEffect.Leech));
+            Assert.IsTrue(leech.Any(e => e.type == EventType.Heal && e.sourceId == e.targetId), "Leech heals the attacker");
+        }
+
+        // Drives a battle: allies take the given action when ready (else basic), enemies auto.
+        // Returns every event seen, stopping when stop() says so or after maxActions.
+        static List<BattleEvent> Drive(Battle b, System.Func<Battle, string, BattleAction> allyAction,
+            System.Func<List<BattleEvent>, bool> stop, int maxActions = 200)
+        {
+            var all = new List<BattleEvent>();
+            for (int i = 0; i < maxActions; i++)
+            {
+                var id = b.NextActor();
+                if (id == null) break;
+                var action = b.GetUnit(id).side == Side.Ally ? allyAction(b, id) : b.AutoAction(id);
+                all.AddRange(b.Act(action));
+                if (stop(all)) break;
+            }
+            return all;
+        }
+
+        static BattleAction ReadyOrBasic(Battle b, string id, SkillSlot slot, string target = null)
+        {
+            var u = b.GetUnit(id);
+            bool ready = u.skills.Any(x => x.id == slot && x.ready);
+            return ready ? new BattleAction(id, slot, target) : new BattleAction(id, SkillSlot.Basic, target);
+        }
+
+        [Test]
+        public void ChainDoesNotFireOnUltimatesOrRelicShots()
+        {
+            // Relic Marked Shot is single-target but must not chain.
+            var setup = new BattleSetup { seed = 7 };
+            var kai = UnitDef.Hunter("kai", 20);
+            kai.setEffects = new List<SetEffect> { SetEffect.Chain };
+            kai.relic = Relics.Get("mark").skill.Clone();
+            kai.bonus = new StatBlock(10000, 0, 0, 0, 0);
+            setup.allies.Add(kai);
+            setup.enemies.Add(UnitDef.Monster("golem", 20));
+            setup.enemies.Add(UnitDef.Monster("golem", 20));
+            var b = new Battle(setup);
+            List<BattleEvent> shot = null;
+            // Drive manually so we can capture the Relic action's own events.
+            for (int i = 0; i < 60 && shot == null; i++)
+            {
+                var id = b.NextActor();
+                if (id == null) break;
+                if (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); continue; }
+                var a = ReadyOrBasic(b, id, SkillSlot.Relic, "e0");
+                var ev = b.Act(a);
+                if (a.skill == SkillSlot.Relic) shot = ev;
+            }
+            Assert.IsNotNull(shot, "Relic shot was used");
+            Assert.AreEqual(1, shot.Count(e => e.type == EventType.Damage), "Marked Shot does not chain");
+        }
+
+        [Test]
+        public void ReflectCleanseIgniteMomentumExecuteInBattle()
+        {
+            // Ignite: guaranteed crits (bonus crit) set the target burning.
+            var igniteSetup = new BattleSetup { seed = 3 };
+            var kai = UnitDef.Hunter("kai", 20);
+            kai.setEffects = new List<SetEffect> { SetEffect.Ignite };
+            kai.bonus = new StatBlock(0, 0, 0, 0, 1);
+            igniteSetup.allies.Add(kai);
+            igniteSetup.enemies.Add(UnitDef.Monster("golem", 20));
+            var ib = new Battle(igniteSetup);
+            var iev = Drive(ib, (bb, id) => new BattleAction(id, SkillSlot.Basic, "e0"),
+                ev => ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn && e.unitId == "e0"), 30);
+            Assert.IsTrue(iev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn), "Crits ignite");
+
+            // Momentum: after the ultimate, the wearer gains 30% turn meter.
+            var mb = Duel(SetEffect.Momentum, enemies: 1);
+            var mev = Drive(mb, (bb, id) => ReadyOrBasic(bb, id, SkillSlot.Ultimate),
+                ev => ev.Any(e => e.type == EventType.Ultimate), 60);
+            Assert.IsTrue(mev.Any(e => e.type == EventType.TurnMeterPush && e.sourceId == e.targetId
+                && System.Math.Abs(e.amountF + GearSets.MomentumMeter / 100) < 1e-9), "Ultimate grants turn meter");
+
+            // Reflect: shields Gunho casts send damage back at the attacker.
+            var rb = Duel(SetEffect.Reflect, hunter: "doha", enemies: 1);
+            var rev = Drive(rb, (bb, id) => ReadyOrBasic(bb, id, SkillSlot.Skill),
+                ev => ev.Any(e => e.type == EventType.Damage && e.fx == "shield" && e.targetId.StartsWith("e")), 80);
+            Assert.IsTrue(rev.Any(e => e.type == EventType.Damage && e.fx == "shield" && e.targetId.StartsWith("e")),
+                "Shield reflects damage back");
+
+            // Cleanse: Narae's heal clears a harmful status (demon Hellfire burns the team).
+            var cleanseSetup = new BattleSetup { seed = 5 };
+            var mina = UnitDef.Hunter("mina", 20);
+            mina.setEffects = new List<SetEffect> { SetEffect.Cleanse };
+            mina.bonus = new StatBlock(10000, 0, 0, 0, 0);
+            cleanseSetup.allies.Add(mina);
+            cleanseSetup.enemies.Add(UnitDef.Monster("demon", 20));
+            var cb = new Battle(cleanseSetup);
+            bool cleansed = false;
+            for (int i = 0; i < 80 && !cleansed; i++)
+            {
+                var id = cb.NextActor();
+                if (id == null) break;
+                if (cb.GetUnit(id).side != Side.Ally) { cb.Act(cb.AutoAction(id)); continue; }
+                bool burning = cb.Units.Any(u => u.side == Side.Ally && u.statuses.Any(st => st.id == StatusId.Burn));
+                var a = burning ? ReadyOrBasic(cb, id, SkillSlot.Skill) : new BattleAction(id, SkillSlot.Basic, "e0");
+                var ev = cb.Act(a);
+                cleansed = a.skill == SkillSlot.Skill
+                    && ev.Any(e => e.type == EventType.StatusExpired && e.status == StatusId.Burn);
+            }
+            Assert.IsTrue(cleansed, "Heal cleanses Burn");
+
+            // Execute: same seed and actions, the hit that lands below 35% health deals 40% more.
+            int FinalHit(SetEffect? effect)
+            {
+                var setup = new BattleSetup { seed = 11 };
+                var me = UnitDef.Hunter("kai", 8);
+                if (effect != null) me.setEffects = new List<SetEffect> { effect.Value };
+                me.bonus = new StatBlock(100000, 0, 0, 0, 0);
+                setup.allies.Add(me);
+                setup.enemies.Add(UnitDef.Monster("golem", 25));
+                var b = new Battle(setup);
+                for (int i = 0; i < 200; i++)
+                {
+                    var id = b.NextActor();
+                    if (id == null) break;
+                    if (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); continue; }
+                    var foe = b.GetUnit("e0");
+                    bool low = foe.hp / foe.maxHp < GearSets.ExecuteBelow;
+                    var ev = b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
+                    if (low) return ev.First(e => e.type == EventType.Damage && e.targetId == "e0").amount;
+                }
+                return -1;
+            }
+            int plainHit = FinalHit(null), execHit = FinalHit(SetEffect.Execute);
+            Assert.Greater(plainHit, 0);
+            Assert.AreEqual(plainHit * GearSets.ExecuteMult, execHit, 1.5, "Execute hit deals 40% more");
+        }
+
+        [Test]
+        public void AutoEquipKeepsFourPieceSetsForgedAndEvolvedGear()
+        {
+            var s = Progression.NewSave();
+            var pieces = SetPieces("storm", 4);
+            foreach (var it in pieces) { s.inventory.Add(it); Progression.Equip(s, it.id, "kai"); }
+            // A slightly stronger non-set weapon: auto-equip must not break the 4-piece Chain set for it.
+            var better = Gear.RollItem(new Rng(99), 11, slot: GearSlot.Weapon, minRarity: 3);
+            better.set = "brawler"; better.subs.Clear();
+            s.inventory.Add(better);
+            Assert.Greater(Gear.ItemScore(better), Gear.ItemScore(pieces[0]), "Setup: the swap really is tempting");
+            Progression.AutoEquip(s, "kai");
+            CollectionAssert.Contains(Progression.UnitDefOf(s, "kai").setEffects, SetEffect.Chain,
+                "Auto-equip keeps the 4-piece set");
+
+            // Forged and evolved pieces outscore plain equivalents.
+            var plain = Gear.RollItem(new Rng(7), 10, slot: GearSlot.Weapon, minRarity: 3);
+            var forged = Gear.RollItem(new Rng(7), 10, slot: GearSlot.Weapon, minRarity: 3);
+            forged.forged = "goblin";
+            Assert.AreEqual(Gear.ItemScore(plain) + Gear.ForgedScore, Gear.ItemScore(forged));
+            var evolved = Gear.RollItem(new Rng(7), 10, slot: GearSlot.Weapon, minRarity: 3);
+            evolved.stage = 2;
+            Assert.Greater(Gear.ItemScore(evolved), Gear.ItemScore(plain) + Gear.StageScore,
+                "Evolution stage adds score on top of its stronger main stat");
+        }
+
+        [Test]
+        public void PreUpdatePlayersStillGetTheGuaranteedForgedPiece()
+        {
+            var s = Progression.NewSave();
+            s.cleared = 8; // Old Market and Harbor already cleared before forged gear existed.
+            var o = Progression.FinishBreach(s, 1, 3, Side.Ally, new Rng(1));
+            Assert.IsNotNull(o.forged, "Guaranteed piece pays out on the next boss win");
+            Assert.AreEqual("wolf", o.forged.forged);
+            // And only once: after salvaging it, replays are back to the 15% chance.
+            Progression.Salvage(s, o.forged.id);
+            int again = 0;
+            for (int i = 0; i < 60; i++) if (Progression.FinishBreach(s, 1, 3, Side.Ally, new Rng(200 + i)).forged != null) again++;
+            Assert.Less(again, 25, "No second guarantee after salvage");
+        }
+
+        [Test]
+        public void SetEffectsReachBattleUnitsFromWornGear()
+        {
+            var s = Progression.NewSave();
+            foreach (var it in SetPieces("rail", 4)) { s.inventory.Add(it); Progression.Equip(s, it.id, "kai"); }
+            CollectionAssert.Contains(Progression.UnitDefOf(s, "kai").setEffects, SetEffect.Momentum);
+        }
+
+        [Test]
+        public void BossesDropTheirEchoForgedPieceOnTheFirstWin()
+        {
+            var s = Progression.NewSave();
+            s.cleared = 3;
+            var o = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(1));
+            Assert.IsNotNull(o.forged);
+            Assert.AreEqual("goblin", o.forged.forged);
+            Assert.AreEqual(3, o.forged.rarity);
+            Assert.AreEqual(EchoForge.Of("goblin").slot, o.forged.slot);
+            Assert.Contains(o.forged, s.inventory);
+            int again = 0;
+            for (int i = 0; i < 60; i++) if (Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(100 + i)).forged != null) again++;
+            Assert.Greater(again, 2); Assert.Less(again, 25);
+        }
+
+        [Test]
+        public void EchoForgedPerksWakeOnlyWhileTheirEchoIsBound()
+        {
+            var s = Progression.NewSave();
+            var plate = EchoForge.Roll(new Rng(2), "golem", 20, 3);
+            s.inventory.Add(plate);
+            Progression.Equip(s, plate.id, "kai");
+            Assert.IsEmpty(Progression.UnitDefOf(s, "kai").perks);
+            s.echoes.Add(new EchoProgress { id = "golem", level = 20, rank = "B" });
+            var def = Progression.UnitDefOf(s, "kai");
+            CollectionAssert.AreEqual(new[] { ForgePerk.Taunt }, def.perks);
+            var setup = new BattleSetup { seed = 1 };
+            setup.allies.Add(def);
+            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            Assert.IsTrue(new Battle(setup).Units.First(u => u.side == Side.Ally).guard, "Taunt makes the wearer a guard");
+
+            // Cleave: basic attacks can set the target burning (50% chance, so try a few seeds).
+            bool burned = false;
+            for (int seed = 0; seed < 40 && !burned; seed++)
+            {
+                var cleave = new UnitDef { kind = UnitKind.Hunter, id = "kai", level = 10, perks = new List<ForgePerk> { ForgePerk.Cleave } };
+                var setup2 = new BattleSetup { seed = seed };
+                setup2.allies.Add(cleave);
+                setup2.enemies.Add(UnitDef.Monster("golem", 10));
+                var b = new Battle(setup2);
+                var id = b.NextActor();
+                while (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); id = b.NextActor(); }
+                var ev = b.Act(new BattleAction(id, SkillSlot.Basic, "e0"));
+                burned = ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Burn && e.unitId == "e0");
+            }
+            Assert.IsTrue(burned, "Cleave basic attacks apply Burn");
+        }
+
+        [Test]
+        public void HowlPushesTurnMetersBackTwentyPercentMore()
+        {
+            // Lio's Volt Arrow pushes 20; with Howl it pushes 24, never a flat +20 on top.
+            double best = 0;
+            for (int seed = 0; seed < 60; seed++)
+            {
+                var lio = new UnitDef { kind = UnitKind.Hunter, id = "lio", level = 10, perks = new List<ForgePerk> { ForgePerk.Howl } };
+                var setup = new BattleSetup { seed = seed };
+                setup.allies.Add(lio);
+                setup.enemies.Add(UnitDef.Monster("golem", 10));
+                var b = new Battle(setup);
+                var id = b.NextActor();
+                while (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); id = b.NextActor(); }
+                var ev = b.Act(new BattleAction(id, SkillSlot.Skill, "e0"));
+                foreach (var e in ev.Where(e => e.type == EventType.TurnMeterPush))
+                {
+                    Assert.LessOrEqual(e.amountF, 0.24 + 1e-9, "Howl scales the push by 20%, it doesn't add a flat 20");
+                    best = System.Math.Max(best, e.amountF);
+                }
+            }
+            Assert.Greater(best, 0.20, "Howl pushes more than the base 20%");
+        }
+
+        [Test]
+        public void WornWeaponsGrowAndEvolveWithBossStones()
+        {
+            var s = Progression.NewSave();
+            var blade = s.inventory.First(g => g.equippedBy == "kai" && g.slot == GearSlot.Weapon);
+            var before = Gear.ItemStats(blade).atk;
+            Assert.IsNotNull(GearGrowth.Block(s, blade));
+            var o = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(1));
+            Assert.AreEqual(GameData.BreachLevel(0, 0), blade.growXp, "Item XP is the breach level");
+            blade.growXp = GearGrowth.Thresholds[0];
+            Assert.That(GearGrowth.Block(s, blade), Does.Contain("stone"));
+            s.cleared = 3;
+            var boss = Progression.FinishBreach(s, 0, 3, Side.Ally, new Rng(2));
+            Assert.AreEqual(GearGrowth.StonesPerBossWin + 1, boss.stones, "First boss clear gives an extra stone");
+            int subs = blade.subs.Count;
+            GearGrowth.Evolve(s, blade.id, new Rng(3));
+            Assert.AreEqual(1, blade.stage);
+            Assert.AreEqual(subs + 1, blade.subs.Count, "Evolving adds an extra stat");
+            Assert.Greater(Gear.ItemStats(blade).atk, before);
+            Assert.AreEqual(1, s.evolveStones);
+            Assert.That(GearGrowth.Block(s, blade), Does.Contain("item XP"));
+        }
+
+        [Test]
         public void ShardShopSellsHuntersBooksAndGear()
         {
             var s = Progression.NewSave();

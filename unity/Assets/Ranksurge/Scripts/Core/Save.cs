@@ -48,6 +48,11 @@ namespace Ranksurge.Core
         public int shards;
         /// <summary>Skill books from the Shard Shop: each pays for one skill upgrade instead of gold.</summary>
         public int skillBooks;
+        /// <summary>Evolve stones from boss breaches, spent to evolve gear that grows.</summary>
+        public int evolveStones;
+        /// <summary>Boss ids whose guaranteed Echo-forged piece has been paid out, so pre-update players
+        /// who cleared a boss before forged gear existed still get theirs on the next win, once.</summary>
+        public List<string> forgedClaimed = new List<string>();
         /// <summary>Story scenes already watched (see Story), so each plays once and can be replayed from the menu.</summary>
         public List<string> storySeen = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
@@ -69,6 +74,11 @@ namespace Ranksurge.Core
         public string echoOffer;
         /// <summary>Echo shards this win gave a bound Echo, and which one.</summary>
         public int echoShards;
+        /// <summary>Evolve stones from a boss win, and weapons that just became ready to evolve.</summary>
+        public int stones;
+        public List<GearItem> readyToEvolve = new List<GearItem>();
+        /// <summary>The boss's Echo-forged piece, if it dropped.</summary>
+        public GearItem forged;
         public string echoShardsFor;
     }
 
@@ -126,6 +136,16 @@ namespace Ranksurge.Core
 
         /// <summary>Battle definition for an owned unit, with gear applied.</summary>
         public static UnitDef UnitDefOf(PlayerSave s, string key)
+        {
+            var def = BareDefOf(s, key);
+            var worn = GearOf(s, key).ToList();
+            def.relic = Relics.SkillFor(worn.FirstOrDefault(g => g.slot == GearSlot.Relic));
+            def.setEffects = GearSets.Effects(worn);
+            def.perks = worn.Select(g => EchoForge.ActivePerk(s, g)).Where(p => p != ForgePerk.None).Distinct().ToList();
+            return def;
+        }
+
+        static UnitDef BareDefOf(PlayerSave s, string key)
         {
             var bonus = Gear.GearBonus(BaseStats(s, key), GearOf(s, key));
             if (key == "kai") return new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
@@ -205,11 +225,33 @@ namespace Ranksurge.Core
 
             var d = GameData.Districts[district];
             var enemies = Breach.Enemies(district, breach).Select(e => e.kind == UnitKind.Monster && e.boss);
-            var loot = Gear.RollLoot(rng, L, enemies, d.bossName);
+            var loot = Gear.RollLoot(rng, L, enemies, d.bossName, district);
+            bool isBoss = breach == GameData.BreachesPerDistrict - 1;
+            // The boss's Echo-forged piece: guaranteed until it has been paid out once (first win, or the
+            // next win for players who cleared the boss before forged gear existed), then a replay chance.
+            // Owning one already (e.g. from the replay chance) also counts as paid out.
+            if (isBoss && EchoForge.Of(d.bossMonsterId) != null)
+            {
+                s.forgedClaimed = s.forgedClaimed ?? new List<string>();
+                bool guaranteed = !s.forgedClaimed.Contains(d.bossMonsterId)
+                    && !s.inventory.Any(g => g.forged == d.bossMonsterId);
+                if (guaranteed || rng.Next() < EchoForge.ReplayChance)
+                {
+                    var forged = EchoForge.Roll(rng, d.bossMonsterId, L, district);
+                    loot.Insert(0, forged);
+                    o.forged = forged;
+                    if (!s.forgedClaimed.Contains(d.bossMonsterId)) s.forgedClaimed.Add(d.bossMonsterId);
+                }
+            }
             s.inventory.AddRange(loot);
+            o.readyToEvolve = GearGrowth.AddXp(s, s.team, L);
+            if (isBoss)
+            {
+                o.stones = GearGrowth.StonesPerBossWin + (firstClear ? 1 : 0);
+                s.evolveStones += o.stones;
+            }
 
             if (firstClear) s.cleared++;
-            bool isBoss = breach == GameData.BreachesPerDistrict - 1;
 
             if (today != null)
             {
@@ -422,6 +464,7 @@ namespace Ranksurge.Core
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
+            s.forgedClaimed = (s.forgedClaimed ?? new List<string>()).Where(x => EchoForge.Of(x) != null).Distinct().ToList();
             if (s.meta.deviceId == null) s.meta.deviceId = "";
             if (s.meta.playerId == null) s.meta.playerId = "";
             if (s.meta.revision < 0) s.meta.revision = 0;
@@ -433,6 +476,14 @@ namespace Ranksurge.Core
             s.hunters = (s.hunters ?? new List<HunterProgress>()).Where(h => h != null && h.id != "kai" && GameData.Hunters.ContainsKey(h.id ?? "")).GroupBy(h => h.id).Select(g => g.First()).ToList();
             s.echoes = (s.echoes ?? new List<EchoProgress>()).Where(e => e != null && GameData.Monsters.ContainsKey(e.id ?? "")).GroupBy(e => e.id).Select(g => g.First()).ToList();
             foreach (var e in s.echoes) EchoRank.Migrate(e);
+            foreach (var g in s.inventory)
+            {
+                if (g.slot == GearSlot.Relic && Relics.Get(g.relic) == null) g.relic = Relics.All[0].id;
+                // Items from before sets: Rare and better get a set fixed by their id.
+                if (GearSets.Carries(g.slot, g.rarity) && GearSets.Get(g.set) == null) g.set = GearSets.ForOldItem(g);
+            }
+            foreach (var g in s.inventory)
+                if (EchoForge.Of(g.forged) != null && !s.forgedClaimed.Contains(g.forged)) s.forgedClaimed.Add(g.forged);
             foreach (var h in s.hunters) if (h.skillLevels == null || h.skillLevels.Length != 3) h.skillLevels = new[] { 1, 1, 1 };
             foreach (var h in s.hunters)
             {
