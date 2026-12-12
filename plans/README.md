@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Signing key rotation](2026-12-11-signing-key-rotation.md) | Old dev key compromised by going public, new dev key in repo secrets only, reinstall once | Rotated; workflow inputs pending |
 | [Fast CI builds](2026-12-11-fast-ci-builds.md) | No APK build on PRs, Library and Gradle cache keys fixed, Mono/IL2CPP and runner tradeoffs | Plan merged; workflow change pending token scope |
 | [Hunter 3D models](2026-12-11-hunter-3d-models.md) | Detailed Meshy-generated hunter models replacing cards, modular socketed weapons/gear swapped in Unity, Kai first | In progress: Kai merged to main (PR #36), visual check and profile next |
 | [Gear expansion](2026-12-11-gear-expansion.md) | Six new gear systems: Echo-forged gear, gear that grows, duo resonance, skill-changing sets, type infusion, more slots and a Relic | Items 1-4 in PR #42; type infusion and duo resonance remain |
