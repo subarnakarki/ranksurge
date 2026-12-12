@@ -40,8 +40,13 @@ namespace Ranksurge.Game
             var prefab = Resources.Load<GameObject>("Models/Kai/kai");
             var go = Object.Instantiate(prefab, Root, false);
             go.name = id;
-            // Mixamo FBX faces +Z in Unity; arena models face local -Z and UnitView turns the root.
-            go.transform.localRotation = Quaternion.Euler(0, 180, 0);
+            // No inner yaw: UnitView turns the root away from the camera (LookRotation from
+            // camera to unit), and the Mixamo FBX already faces local +Z, so the hunter faces
+            // the enemies with his back to the camera. PR #36 added a 180-degree yaw here on
+            // the assumption arena models face -Z; the first device screenshot (2026-12-11)
+            // showed Kai facing the user in idle and mid-attack, so that yaw was wrong.
+            // Monsters are the opposite case: built facing -Z so the same root turn makes
+            // them face the camera.
 
             var tex = Resources.Load<Texture2D>("Models/Kai/kai-base");
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
@@ -61,7 +66,11 @@ namespace Ranksurge.Game
                 else bounds.Encapsulate(r.bounds);
             }
             float native = Mathf.Max(0.01f, bounds.size.y);
-            float s = height / native;
+            // Screenshot-calibrated (2026-12-11 device build): at plain unit height Kai
+            // rendered about half the height of the adjacent hunter cards, which are bust
+            // portraits scaled to the same 3.3 world units. Scale the full-body model up so
+            // he holds his lane next to cards and monsters.
+            float s = height * 1.85f / native;
             go.transform.localScale = Vector3.one * s;
             go.transform.localPosition = new Vector3(0, -bounds.min.y * s, 0);
 
