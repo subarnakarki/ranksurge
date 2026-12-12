@@ -48,15 +48,8 @@ namespace Ranksurge.Core
             (AwakenAt + 1, "Every copy after that: shards for the Shard Shop", stars >= AwakenAt),
         };
 
-        /// <summary>Chooses the look a hunter wears: "" (base) or one they have unlocked.</summary>
-        public static void SetLook(PlayerSave s, string hunterId, string look)
-        {
-            var h = s.Hunter(hunterId) ?? throw new RulesException("Not owned: " + hunterId);
-            look = look ?? "";
-            if (look == AwakenedLook && !Awakened(h.stars)) throw new RulesException("Awaken this hunter first");
-            if (look != "" && look != AwakenedLook) throw new RulesException("Unknown look: " + look);
-            h.look = look;
-        }
+        /// <summary>Chooses the look a hunter wears: "" (base), "awakened" at 6 stars, or a skin they own.</summary>
+        public static void SetLook(PlayerSave s, string hunterId, string look) => Skins.Wear(s, hunterId, look);
     }
 
     public enum ShopCurrency { Shards, Crystals }

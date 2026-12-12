@@ -4,8 +4,9 @@ using System.Linq;
 
 namespace Ranksurge.Core
 {
-    [Serializable] public sealed class KaiProgress { public int level = 1, xp, unspentPoints; public StatPoints statPoints; public int[] skillLevels = { 1, 1, 1 }; }
-    [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, "awakened" at 6 stars; skins plug in here later.</summary>
+    [Serializable] public sealed class KaiProgress { public int level = 1, xp, unspentPoints; public StatPoints statPoints; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, or a skin id (see Skins).</summary>
+        public string look = ""; }
+    [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, "awakened" at 6 stars, or a skin id (see Skins).</summary>
         public string look = ""; }
     [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; /// <summary>Echo rank 1 to 5 and the Echo shards saved toward the next.</summary>
     public int tier = 1, shards; public int[] skillLevels = { 1, 1, 1 }; }
@@ -50,6 +51,8 @@ namespace Ranksurge.Core
         public int skillBooks;
         /// <summary>Evolve stones from boss breaches, spent to evolve gear that grows.</summary>
         public int evolveStones;
+        /// <summary>Skins bought with crystals (see Skins). Kept forever.</summary>
+        public List<string> skins = new List<string>();
         /// <summary>Infusion cores, indexed by Affinity (Surge unused): Ember, Frost and Storm.</summary>
         public int[] cores = new int[4];
         /// <summary>Tutorial tips already shown (see Tips).</summary>
@@ -584,8 +587,8 @@ namespace Ranksurge.Core
             foreach (var h in s.hunters)
             {
                 h.stars = Math.Max(1, Math.Min(Ascension.MaxStars, h.stars));
-                if (h.look != Ascension.AwakenedLook || !Ascension.Awakened(h.stars)) h.look = "";
             }
+            Skins.Migrate(s);
             if (s.shards < 0) s.shards = 0;
             if (s.skillBooks < 0) s.skillBooks = 0;
             foreach (var e in s.echoes) if (e.skillLevels == null || e.skillLevels.Length != 3) e.skillLevels = new[] { 1, 1, 1 };

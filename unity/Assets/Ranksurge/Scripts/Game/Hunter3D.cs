@@ -43,6 +43,8 @@ namespace Ranksurge.Game
         float _attackT = 99f;
         bool _ultimate;
         readonly string _id;
+        readonly Texture2D _tex;
+        Color _glow = Palette.SurgeGold;
 
         public static bool Has(string id) => HunterModels.Folder(id) != null && Resources.Load<GameObject>(HunterModels.ResourcePath(id)) != null;
 
@@ -64,7 +66,7 @@ namespace Ranksurge.Game
             // Monsters are the opposite case: built facing -Z so the same root turn makes
             // them face the camera.
 
-            var tex = Resources.Load<Texture2D>(path + "-base");
+            var tex = _tex = Resources.Load<Texture2D>(path + "-base");
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Renderers.Add(r);
@@ -224,8 +226,20 @@ namespace Ranksurge.Game
             if (_runeMat != null)
             {
                 float glow = 0.45f + 0.18f * Mathf.Sin(t * 2.4f) + _energy * 1.1f + reach * amp * 1.6f;
-                _runeMat.SetColor("_Emission", new Color(Palette.SurgeGold.r, Palette.SurgeGold.g, Palette.SurgeGold.b, glow));
+                _runeMat.SetColor("_Emission", new Color(_glow.r, _glow.g, _glow.b, glow));
             }
+        }
+
+        /// <summary>
+        /// Puts a skin on the model (null for the base look). A Palette skin tints the body texture and
+        /// recolours the glow; Outfit pieces will hang on <see cref="Sockets"/> the same way gear does.
+        /// </summary>
+        public void Wear(SkinDef skin)
+        {
+            var tint = skin != null ? Palette.Hex(skin.tint) : Color.white;
+            foreach (var r in Renderers) if (r) r.sharedMaterial = Arena.Textured(_id + "-base", _tex, tint);
+            _glow = skin != null && !string.IsNullOrEmpty(skin.glow) ? Palette.Hex(skin.glow) : Palette.SurgeGold;
+            if (_runeMat != null) _runeMat.color = Color.Lerp(Color.white, _glow, 0.6f);
         }
 
         public void PlayAttack() => PlaySkill(SkillSlot.Basic);

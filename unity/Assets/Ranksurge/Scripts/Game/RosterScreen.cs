@@ -466,6 +466,7 @@ namespace Ranksurge.Game
                 if (Save.Hunter(_key) is HunterProgress hp) y = AscensionPanel(c, hp, y);
                 else if (echoKey) y = EchoRankPanel(c, Save.EchoOf(_key.Substring(5)), y);
             }
+            if (!_key.StartsWith("echo:")) y = LooksPanel(c, y);
             c.sizeDelta = new Vector2(0, y + 20);
         }
 
@@ -473,7 +474,7 @@ namespace Ranksurge.Game
         float EchoRankPanel(RectTransform c, EchoProgress e, float y)
         {
             var track = EchoRank.Track(e.tier);
-            float h = 110 + track.Count * 50 + 120;
+            float h = 110 + track.Count * 50 + 10;
             var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "echo-rank");
             box.rectTransform.Strip(true, -y, h);
             var head = Ui.Text(box.transform, $"Echo rank {e.tier}  <color=#F5B83D>{EchoRank.Names[e.tier - 1]}</color>", 36, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
@@ -511,7 +512,7 @@ namespace Ranksurge.Game
             return y + h + 20;
         }
 
-        /// <summary>Stars, what each milestone gives, and the look switch once the hunter has awakened.</summary>
+        /// <summary>Stars and what each milestone gives.</summary>
         float AscensionPanel(RectTransform c, HunterProgress hp, float y)
         {
             var track = Ascension.Track(hp.stars);
@@ -532,23 +533,53 @@ namespace Ranksurge.Game
                 line.resizeTextForBestFit = true; line.resizeTextMinSize = 18; line.resizeTextMaxSize = 27;
                 ty += 50;
             }
-            bool awake = Ascension.Awakened(hp.stars);
-            string[] looks = { "", Ascension.AwakenedLook };
-            string[] names = { "Base look", awake ? "Awakened look" : "Awakened look (6★)" };
-            for (int i = 0; i < 2; i++)
+            return y + h + 20;
+        }
+
+        /// <summary>
+        /// The looks picker: Base, Awakened (6 stars) and every skin for this hunter. Owned looks are worn with a tap;
+        /// a skin not owned yet opens its preview in the Wardrobe.
+        /// </summary>
+        float LooksPanel(RectTransform c, float y)
+        {
+            var hp = Save.Hunter(_key);
+            string current = Skins.LookOf(Save, _key);
+            var options = new List<(string look, string label, bool can, string note)> { ("", "Base look", true, "") };
+            if (hp != null)
             {
-                string look = looks[i];
-                bool on = (hp.look ?? "") == look;
-                var b = Ui.Button(box.transform, names[i], () =>
+                bool awake = Ascension.Awakened(hp.stars);
+                options.Add((Ascension.AwakenedLook, "Awakened", awake, awake ? "" : "6★"));
+            }
+            foreach (var k in Skins.For(_key))
+                options.Add((k.id, k.name, Skins.Owns(Save, k.id), Skins.Owns(Save, k.id) ? "" : "◆ " + k.price));
+            int rows = (options.Count + 1) / 2;
+            float h = 90 + rows * 110 + 90;
+            var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "looks");
+            box.rectTransform.Strip(true, -y, h);
+            var head = Ui.Text(box.transform, "Looks", 36, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            head.rectTransform.Strip(true, -16, 56, 30);
+            for (int i = 0; i < options.Count; i++)
+            {
+                var (look, label, can, note) = options[i];
+                bool on = current == look;
+                var skin = Skins.Get(look);
+                string text = note == "" ? label : $"{label}  <size=24><color=#B9B2A6>{note}</color></size>";
+                var b = Ui.Button(box.transform, text, () =>
                 {
-                    if (Chrome.Try(() => Ascension.SetLook(Save, _key, look))) { Sfx.Play(Sfx.Reveal, 0.5f, 1.2f); App.Show(this); }
+                    if (skin != null && !Skins.Owns(Save, look)) { App.Show(new SkinPreviewScreen(look, () => new HunterScreen(_key))); return; }
+                    if (Chrome.Try(() => Skins.Wear(Save, _key, look))) { App.Persist(); Sfx.Play(Sfx.Reveal, 0.5f, 1.2f); App.Show(this); }
                 }, on ? Ui.Style.Primary : Ui.Style.Secondary, 28);
                 var rt = b.GetComponent<RectTransform>();
-                rt.anchorMin = new Vector2(i / 2f, 0); rt.anchorMax = new Vector2((i + 1) / 2f, 0);
-                rt.pivot = new Vector2(0.5f, 0);
-                rt.offsetMin = new Vector2(24, 20); rt.offsetMax = new Vector2(-24, 100);
-                b.SetEnabled(!on && (i == 0 || awake));
+                int col = i % 2, row = i / 2;
+                rt.anchorMin = new Vector2(col / 2f, 1); rt.anchorMax = new Vector2((col + 1) / 2f, 1);
+                rt.pivot = new Vector2(0.5f, 1);
+                rt.offsetMin = new Vector2(24, -(90 + row * 110 + 96)); rt.offsetMax = new Vector2(-24, -(90 + row * 110));
+                b.SetEnabled(!on && (can || skin != null));
             }
+            var shop = Ui.Button(box.transform, "Open the Wardrobe", () => App.Show(new WardrobeScreen(() => new HunterScreen(_key))), Ui.Style.Ghost, 28);
+            var srt = shop.GetComponent<RectTransform>();
+            srt.anchorMin = new Vector2(0, 0); srt.anchorMax = new Vector2(1, 0); srt.pivot = new Vector2(0.5f, 0);
+            srt.offsetMin = new Vector2(24, 14); srt.offsetMax = new Vector2(-24, 84);
             return y + h + 20;
         }
 
