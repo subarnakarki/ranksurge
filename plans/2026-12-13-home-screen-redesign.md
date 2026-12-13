@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.4** · history:
+**Version 1.5** · history:
 
+- 1.5 (2026-12-13): Subarna approved the icon set and asked for every screen mocked in the Tactical HUD with the icons. All 22 screens and sheets besides Home are mocked; 43 more icons were drawn for them (66 in all). Each screen waits on Subarna's review.
 - 1.4 (2026-12-13): Subarna picked Design 2, Tactical HUD, and asked for better icons. A custom tactical icon set (23 icons) is drawn and applied to the Tactical HUD mockup; it waits on Subarna's look.
 - 1.3 (2026-12-13): Subarna said "theme" meant different designs, not colour shades. Four distinct Hunter System designs are below and wait on a pick. The five colour themes stay as palette options.
 - 1.2 (2026-12-13): Subarna picked UI style 2, Hunter System, and asked for more theme ideas built from it. Five colour themes are below and wait on a pick.
@@ -10,7 +11,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Waiting on Subarna's look at the new icon set before building.
+**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Icon set approved (2026-12-13). All 22 other screens are mocked in the Tactical HUD and wait on Subarna's review, screen by screen, before building.
 
 ## Review of the current screen
 
@@ -130,3 +131,40 @@ The set (23):
 - Hunter roles: Striker (storm cloud with a bolt), Blade (sword with a slash), Healer (cross on a hexagon), Guard (shield with a flame). They show on each squad card and on the target panel.
 
 Next once Subarna is happy with the icons: export the 23 icons as sprites, add them to the UI kit, and build the Hero Square home screen with the Tactical HUD.
+
+## Every screen in the Tactical HUD (1.5)
+
+Subarna approved the icons and asked to see every screen and page in this design. The canvas section "Tactical HUD: every screen" holds 22 phone mockups (390×844), numbered so feedback can name them:
+
+| # | Screen | Code today |
+|---|---|---|
+| 01 | Title | TitleScreen |
+| 02 | District map (7 districts, Old Market to Hollow Sun) | MapScreen |
+| 03 | Battle (team, enemy, skills, auto and speed) | BattleScreen |
+| 04 | Victory | ResultPanel |
+| 05 | Defeat | ResultPanel |
+| 06 | Story | StoryScreen |
+| 07 | Cutscene | CutsceneScreen |
+| 08 | Hunters roster | RosterScreen / HunterScreen |
+| 09 | Hunter detail | HunterScreen |
+| 10 | Hunter peek | HunterPeek |
+| 11 | Gear | GearPanel |
+| 12 | Wardrobe | Wardrobe / SkinPreview |
+| 13 | Recruit | RecruitScreen |
+| 14 | Summon results | RecruitScreen |
+| 15 | Shard Shop | ShardShop |
+| 16 | Missions | MissionsScreen |
+| 17 | Expeditions | ExpeditionsScreen |
+| 18 | Arena | ArenaScreen |
+| 19 | Settings | SettingsScreen |
+| 20 | Handbook | HandbookScreen |
+| 21 | Energy refill sheet | EnergySheet |
+| 22 | Bulk salvage sheet | StashSheets |
+
+Shared kit used on every screen: top bar with back chevron and screen code, amber chevron primary button with icon and cost, outline secondary button, corner-bracket panels, hazard stripes for warnings, rank badges (S to D colours), star rows, HP and progress bars, and the bottom nav from Home.
+
+43 new icons, same two-tone single-colour style as the first 23: back, close, settings, lock, star, star off, shard, ticket, book, auto, speed, skip, chest, timer, trophy, salvage, play, sound, music, cloud, info, filter, plus, check, retreat, attack, defence, HP, speed stat, crit, swap, wardrobe, story, expedition, map, skull, breach, level up, copy, trash, awaken, pass, rift.
+
+The mocks use the portraits in the repo today; the new painted art from the Drive "ranksurge" folder is being swapped in by the Unity build work, and the screens take it with no layout change.
+
+Generators: `tools/icons.py`, `tools/icons2.py`, `tools/screens_base.py`, `tools/screens1.py` to `screens3.py` (kept with the plan copies in project files).
