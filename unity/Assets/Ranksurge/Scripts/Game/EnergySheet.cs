@@ -16,7 +16,7 @@ namespace Ranksurge.Game
         {
             string today = LoginCalendar.Today;
             long now = Energy.Now();
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, new Color(0, 0, 0, 0.75f), "energy-sheet");
+            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "energy-sheet");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
@@ -30,24 +30,24 @@ namespace Ranksurge.Game
             icon.preserveAspect = true;
             icon.rectTransform.AtC(0.5f, 1, -230, -100, 120, 120);
             int amount = Energy.Amount(s, now), cap = Energy.Cap(s, now);
-            var big = Ui.Text(panel.transform, $"{amount} <size=40><color=#B9B2A6>/ {cap}</color></size>", 76, Palette.SurgeCore, TextAnchor.MiddleLeft, true).Shadowed();
+            var big = Ui.Text(panel.transform, $"{amount} <size=40><color=#A7ADC4>/ {cap}</color></size>", 76, Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
             big.rectTransform.AtC(0.5f, 1, 90, -100, 460, 110);
             var next = Ui.Text(panel.transform, NextLine(s, now), 30, Palette.TextDim, TextAnchor.MiddleCenter);
             next.rectTransform.Strip(true, -180, 50, 40);
             next.gameObject.AddComponent<EnergyClock>().Bind(s, next, NextLine);
             var how = Ui.Text(panel.transform, "Replaying a cleared breach uses energy, by hand or on Auto. First clears are free, and a lost replay costs only 1.",
-                28, Palette.Parchment, TextAnchor.MiddleCenter);
+                28, Palette.TextMain, TextAnchor.MiddleCenter);
             how.horizontalOverflow = HorizontalWrapMode.Wrap;
             how.rectTransform.Strip(true, -240, 100, 50);
 
             float y = 370;
             // A saved free refill comes first: it costs nothing and doesn't use up today's paid refills.
             int free = s.energy?.freeRefills ?? 0;
-            Row(panel.transform, ref y, $"Free refill  <size=26><color=#B9B2A6>You have {free}. From the daily mission chest and day 7 of the login calendar.</color></size>",
+            Row(panel.transform, ref y, $"Free refill  <size=26><color=#A7ADC4>You have {free}. From the daily mission chest and day 7 of the login calendar.</color></size>",
                 free > 0 ? "Use" : "None", free > 0 && Energy.RefillBlock(s, today, now, true) == null,
                 () => DoRefill(s, today, true, Close, done));
             int left = Energy.RefillsLeft(s, today), price = Energy.RefillPrice(s, today);
-            Row(panel.transform, ref y, $"Refill +{cap}  <size=26><color=#B9B2A6>{(left > 0 ? $"{left} of {Energy.MaxRefillsPerDay} left today. Price goes up after each one." : "No refills left today. They reset at midnight.")}</color></size>",
+            Row(panel.transform, ref y, $"Refill +{cap}  <size=26><color=#A7ADC4>{(left > 0 ? $"{left} of {Energy.MaxRefillsPerDay} left today. Price goes up after each one." : "No refills left today. They reset at midnight.")}</color></size>",
                 left > 0 ? $"◆ {price}" : "Done", Energy.RefillBlock(s, today, now, false) == null,
                 () => Chrome.Dialog("Refill energy?", $"Spend {price} crystals for {cap} energy? You'll have {s.crystals - price:N0} crystals left.", "Refill",
                     () => DoRefill(s, today, false, Close, done)));
@@ -74,7 +74,7 @@ namespace Ranksurge.Game
             row.rectTransform.pivot = new Vector2(0.5f, 1);
             row.rectTransform.anchoredPosition = new Vector2(0, -y);
             row.rectTransform.sizeDelta = new Vector2(-60, 150);
-            var t = Ui.Text(row.transform, text, 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(row.transform, text, 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
             t.rectTransform.Fill(30, 10, 260, 10);
@@ -90,7 +90,7 @@ namespace Ranksurge.Game
             if (!Chrome.Try(() => got = Energy.Refill(s, today, Energy.Now(), free))) return;
             close();
             Sfx.Play(Sfx.Ult, 0.5f, 1.3f);
-            Chrome.Toast($"+{got} energy", Palette.SurgeGold);
+            Chrome.Toast($"+{got} energy", Palette.Gold);
             done?.Invoke();
         }
 
