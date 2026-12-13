@@ -1,7 +1,8 @@
 # Balance and monetization plan
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-12): Subarna picked energy, then asked to add four extras to the build: the Shard Shop energy item, expeditions for benched hunters, extra Ladder tickets at a modest cost, and the monthly pass, built but switched off until Google Play payments are set up. The other choices take this plan's defaults: no crystals on replays, refills at 50, 100, then 150 crystals up to 10 a day, the pass kept separate from the season pass, daily gates and daily deals later, no rewarded ads for now. Free refills come from the daily mission chest (one a day) and the day 7 login reward (one a week); the 1.0 text said two a day, which was wrong.
 - 1.0 (2026-12-12): first version. Subarna said players can repeat Auto ×10 without paying anything, asked to limit it and see how to monetize it, and asked for a plan covering anything else that could use timed waits or paid upgrades with money or shards. Plan only; nothing here is built.
 
 ## What's wrong today
@@ -77,7 +78,7 @@ Until the server economy is live, energy runs on the phone's clock. The save kee
 ### Crystal refills (on the phone, needs no Play setup)
 
 - **Refill:** a full meter (100 energy) for 50 crystals the first time each day, then 100, then 150 for every refill after, up to 10 a day. The price on the button is the price you pay.
-- **Two free refills a day** come from the daily mission chest and the day 7 login reward, so free players get a top-up.
+- **Free refills:** one from the daily mission chest each day and one from the day 7 login reward, saved until used, so free players get a top-up.
 - Crystal packs from the skins and shop plan are what turn this into money: at the suggested $0.99 for 120 crystals, a refill costs roughly $0.40 to $1.25.
 
 ### Monthly pass (needs Google Play payments)
@@ -120,13 +121,25 @@ The improvement plan's top item, never built: a Core simulator that plays a typi
 - **Release readiness and backend:** energy, refills and expedition timers join summons and the Shard Shop in the move to Cloud Code with server time. Real-money items (the monthly pass, crystal packs) still wait on the Play Console account and the Unity Cloud project.
 - **Store and policy:** the content rating already lists in-game purchases. Every price is shown in crystals, and Play shows real-money prices in the player's own currency. No random items are sold for money beyond summons, whose odds stay on the Recruit screen.
 
+## What was picked (1.1)
+
+| Choice | Picked |
+|---|---|
+| Limit | Energy, as in Part 1 |
+| Replay crystals | None on replays; first clears unchanged |
+| Refill prices | 50, 100, then 150 crystals, up to 10 a day |
+| Shards | Energy tonic in the Shard Shop: 20 shards for 30 energy, twice a day |
+| Extras | Expeditions and extra Ladder tickets (up to 5 more a day at 50 crystals) now; daily gates and daily deals later |
+| Monthly pass | Built, switched off until Google Play payments and the server receipt check exist; separate from the season pass |
+| Rewarded ads | Not now |
+
 ## Order of work
 
-1. **Economy simulator (M).** Built first, so the numbers below are checked.
-2. **Energy and replay crystals (M):** the energy meter, costs, refill timer and clock guard, crystal refills, the Repeat confirm showing energy, migration with a full meter, and tests. On the phone only.
-3. **Ladder tickets and expeditions (M).**
-4. **Daily resource gates (M).**
-5. **Monthly pass (M), with the crystal packs:** needs Google Play payments and the server receipt check from the skins and shop plan.
+1. **Energy and replay crystals (M), building now:** the energy meter, costs, refill timer and clock guard, crystal and free refills, the Shard Shop energy tonic, extra Ladder tickets, the Repeat confirm showing energy, migration with a full meter, and tests. On the phone only.
+2. **Expeditions (M), building now.**
+3. **Monthly pass rules and screen (M), building now, switched off.** Turning it on needs Google Play payments and the server receipt check from the skins and shop plan.
+4. **Economy simulator (M):** next, to check these numbers before release. Subarna asked for energy to be built straight away, so it comes after rather than first.
+5. **Daily resource gates (M).**
 6. **Server-run energy (part of the backend's server economy, L).**
 
 ## Questions for Subarna
