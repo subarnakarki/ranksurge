@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Subarna set the card framing rule (critical) for every hunter's round card portrait: eyes about 35% from the top, head fully inside, shoulders and upper chest showing (cleavage for women), the same head size for every hunter, and Kai's E to S rank cards framed the same. Every round is now cut from measured eye and chin points with tools/art/frame_rounds.py. Art style 1.1.
 - 2026-12-13: Economy simulator plan 1.0 written as a to-do, nothing built, on Subarna's ask after asking how long the story takes. A Core program plays a free player day by day with the real rules and seeded Auto battles, and reports days to each district and to finish the 28-battle story, ten-pulls a week and material balance; it runs in the C# CI job with guardrail bands set from Subarna's targets. See the [economy simulator plan](2026-12-13-economy-simulator.md).
 - 2026-12-13: Summon results page built and merged (PR #77). Summon results plan 1.1.
 - 2026-12-13: Summon results page rebuilt on Subarna's ask: bigger cards with the full portrait and one-line names, a tap during the reveal shows all results at once, and a tap on any summoned hunter opens a details sheet with the portrait, stats, abilities and story. New [summon results plan](2026-12-13-summon-results.md) 1.0.

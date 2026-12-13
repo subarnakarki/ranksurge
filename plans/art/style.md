@@ -1,7 +1,8 @@
 # Rank Surge art style
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-13): Subarna added the card framing rule for every hunter's round card portrait (marked critical). All 17 round portraits reframed to it with tools/art/frame_rounds.py.
 - 1.0 (2026-12-13): Subarna made this the standing style for all Rank Surge art and every new hunter spec, so every image looks consistent. Subarna plans to remake some of the current paintings in this style.
 
 This is art style only, not character description. Every image prompt uses it word for word.
@@ -32,6 +33,21 @@ Every Gemini image prompt =
 3. "Then save the finished image to my Google Drive, in the folder named ranksurge, as [filename]."
 
 File names: `hunter-<id>.png`, `monster-<id>.png`, `boss-<id>.png`, `bosscutin-<id>.png`, `portrait-veyra.png`, `backdrop-<district id>.png`.
+
+## Card framing (critical)
+
+Subarna's rule for every hunter portrait in the round card crop, in their words:
+
+- Every hunter portrait must be centered for the circular card crop. Head and cleavage/upper chest are priority, same proportions for ALL hunters, male and female.
+- Face in upper-center, eyes about 35% from the top, head fully inside the circle.
+- Shoulders and upper chest visible below the face. For women, cleavage must show in the circle crop, not cut off below it.
+- No head too low, no head too high or cropped, no tiny distant figure, no weapon covering the face or chest.
+- Same head size and zoom for every hunter. Test each in the actual circular crop in-game, adjusting per-character focal point, scale and offset until all match, and check the roster grid.
+- Kai's rank cards E to S: same framing, only gear, glow and presence change.
+
+How the game does it: `tools/art/framing.json` records each hunter's eye midpoint and chin in their painting, and `tools/art/frame_rounds.py` cuts every round so the eyes sit 35% from the top and the eye-to-chin distance is 18% of the circle's width, then rebuilds the gold awakened round. A new hunter gets a line in framing.json and a run of the tool (`--sheet out.png` draws a roster-style check sheet). Kai has one round portrait at every rank, so the rank cards match by design.
+
+When a painting has too little image around the head to frame this way, the tool says so and the painting goes on the remake list.
 
 ## Where it lives
 
