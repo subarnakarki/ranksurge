@@ -1,7 +1,8 @@
 # Meshy batch 1 import
 
-**Version 2.0** · history:
+**Version 2.1** · history:
 
+- 2.1 (2026-12-13): Subarna merged PR #85 (merge d8c22c8). The last commit before the merge followed code review: attacks skip their wind-up through the entering transition's offset (a state's cycle offset does nothing on a clip that doesn't loop), each hunter's material is freed with its model, and the capture test puts the local save back. Lucien still shows black until his Meshy texture is fixed.
 - 2.0 (2026-12-13): rewritten for the 19-hunter brief and the model-parts source, as built in the import PR. 19 models ready (amara, calla, dex, eira, jax, kai-a, kai-b, kai-c, kai-e, kai-s, lio, lucien, mags, pip, teo, toma, wren, yuna, and emberchain-vanguard imported as kai-d). Root turn not baked, spin clips kept out of skill slots, sway done in the shader instead of added bones, weapons built in code, neutral Hunter shader for the lighting fix. Merge only on Subarna's go, even with CI green.
 - 1.0 (2026-12-13): first version, from Subarna's import brief for batch 1 (bao, eira, calla, amara, pip, teo, toma, lio).
 
