@@ -473,6 +473,10 @@ def main():
     items={}
     for name,(motif,main,acc,v) in SKILLS.items(): items["skill-"+slug(name)]=(motif,main,acc,v)
     items.update(OTHER)
+    # Moonlit Glass line icons own these keys now (make_line_icons.py); never paint over them.
+    import json
+    with open(os.path.join(os.path.dirname(__file__),"moonlit","key-map.json")) as f: moonlit=json.load(f)
+    for k in moonlit: items.pop(k,None)
     for key,(motif,main,acc,v) in sorted(items.items()):
         g=G(main,acc); MOTIFS[motif](g,v); g.save(os.path.join(OUT,key+".png"))
     print(len(items),"icons ->",os.path.normpath(OUT))

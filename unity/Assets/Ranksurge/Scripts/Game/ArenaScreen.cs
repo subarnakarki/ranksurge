@@ -68,7 +68,7 @@ namespace Ranksurge.Game
             var gem = Ui.Image(p.transform, Art.Diamond, tc, "gem");
             gem.rectTransform.At(0, 0.5f, 40, 20, 200, 200);
             gem.gameObject.AddComponent<Pulse>();
-            var tt = Ui.Text(p.transform, tier.ToUpperInvariant(), 54, tc, TextAnchor.MiddleLeft, true).Outlined(new Color(0, 0, 0, 0.8f), 2);
+            var tt = Ui.Text(p.transform, tier, 54, tc, TextAnchor.MiddleLeft, true).Outlined(new Color(0, 0, 0, 0.8f), 2);
             tt.rectTransform.At(0, 1, 280, -30, 600, 80);
             var pts = Ui.Text(p.transform, $"{l.points} points", 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
             pts.rectTransform.At(0, 1, 280, -110, 600, 56);
@@ -113,7 +113,7 @@ namespace Ranksurge.Game
             name.rectTransform.At(0, 1, 40, -20, 640, 64);
             var badge = Ui.Panel(card.transform, lc, "level");
             badge.rectTransform.At(1, 1, -30, -24, 170, 56);
-            var bt = Ui.Text(badge.transform, r.level.ToString().ToUpperInvariant(), 30, Palette.Ink, TextAnchor.MiddleCenter, true);
+            var bt = Ui.Text(badge.transform, r.level.ToString(), 30, Palette.Ink, TextAnchor.MiddleCenter, true);
             bt.rectTransform.Fill();
             var pw = Ui.Text(card.transform, $"Power {r.power:N0}   Lv {r.team[0].level}", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
             pw.rectTransform.At(0, 1, 40, -84, 640, 48);

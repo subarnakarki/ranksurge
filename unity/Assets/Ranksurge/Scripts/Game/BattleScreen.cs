@@ -187,12 +187,12 @@ namespace Ranksurge.Game
 
             _speedBtn = Ui.Button(top, _speed + "x", ToggleSpeed, Ui.Style.Secondary, 34);
             _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
-            _autoBtn = Ui.Button(top, "AUTO", ToggleAuto, _auto ? Ui.Style.Primary : Ui.Style.Secondary, 32);
+            _autoBtn = Ui.Button(top, "Auto", ToggleAuto, _auto ? Ui.Style.Primary : Ui.Style.Secondary, 32);
             _autoBtn.GetComponent<RectTransform>().At(1, 1, -276, -150, 120, 76);
             if (_replay)
             {
                 // Cleared before: the result can be settled straight away on Auto.
-                _skipBtn = Ui.Button(top, "SKIP", Skip, Ui.Style.Secondary, 32);
+                _skipBtn = Ui.Button(top, "Skip", Skip, Ui.Style.Secondary, 32);
                 _skipBtn.GetComponent<RectTransform>().At(1, 1, -408, -150, 120, 76);
             }
             var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
@@ -301,8 +301,8 @@ namespace Ranksurge.Game
         {
             _auto = !_auto;
             var img = _autoBtn.GetComponent<Image>();
-            img.color = _auto ? Palette.SurgeGold : Palette.Slate;
-            _autoBtn.GetComponentInChildren<Text>().color = _auto ? Palette.Ink : Palette.Parchment;
+            img.color = _auto ? Palette.GoldDeep : Palette.Glass.WithA(0.75f);
+            _autoBtn.GetComponentInChildren<Text>().color = _auto ? Palette.GoldInk : Palette.TextMain;
             if (_auto && _awaiting && _active != null) _chosen = _battle.AutoAction(_active);
             else if (!_awaiting && _hint) _hint.text = AutoHint();
         }

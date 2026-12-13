@@ -27,7 +27,7 @@ namespace Ranksurge.Game
                 var row = Ui.Panel(view.content, new Color(0, 0, 0, on ? 0.55f : 0.3f), "scene").rectTransform;
                 row.Strip(true, -y, 150);
                 string where = sc.kind == StoryKind.Prologue ? "Prologue" : GameData.Districts[sc.district].name + (sc.kind == StoryKind.Opening ? " · Opening" : " · Ending");
-                var tag = Ui.Text(row, where.ToUpperInvariant(), 24, on ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleLeft, true);
+                var tag = Ui.Text(row, where, 24, on ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleLeft, true);
                 tag.rectTransform.At(0, 1, 30, -18, 700, 40);
                 var title = Ui.Text(row, on ? sc.title : "Locked", 38, on ? Palette.Parchment : Palette.TextDim, TextAnchor.MiddleLeft, true);
                 title.rectTransform.At(0, 1, 30, -62, 700, 64);

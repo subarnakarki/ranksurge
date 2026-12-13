@@ -113,7 +113,10 @@ namespace Ranksurge.EditorTools
 
         const string IconDir = "Assets/Ranksurge/Icon";
 
-        /// <summary>The app icon (also used for older Android launchers), plus Android's adaptive background and crystal layers.</summary>
+        /// <summary>
+        /// The app icon: Kai at S rank in a gold medallion (tools/icons/make_app_icon.py). Android gets the adaptive
+        /// background and medallion layers, plus round and square icons for older launchers.
+        /// </summary>
         static void Icons()
         {
             var full = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "/app-icon.png");
@@ -128,8 +131,21 @@ namespace Ranksurge.EditorTools
                 foreach (var icon in adaptive) icon.SetTextures(back, fore);
                 PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, UnityEditor.Android.AndroidPlatformIconKind.Adaptive, adaptive);
             }
+            // Launchers without adaptive icons: a round one (app-icon-round, already circle-cut) and the square legacy one.
+            var round = AssetDatabase.LoadAssetAtPath<Texture2D>(IconDir + "/app-icon-round.png");
+            if (round != null) SetSingle(UnityEditor.Android.AndroidPlatformIconKind.Round, round);
+            SetSingle(UnityEditor.Android.AndroidPlatformIconKind.Legacy, full);
 #endif
         }
+
+#if UNITY_ANDROID
+        static void SetSingle(PlatformIconKind kind, Texture2D tex)
+        {
+            var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (var icon in icons) icon.SetTexture(tex);
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+        }
+#endif
 
         static void Scene()
         {

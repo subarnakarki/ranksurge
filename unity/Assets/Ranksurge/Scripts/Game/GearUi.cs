@@ -238,7 +238,7 @@ namespace Ranksurge.Game
                 }
                 var tile = it != null ? ItemTile.Make(row.transform, it, tileSize, _key, it.id == _focus) : ItemTile.Empty(row.transform, slot, tileSize);
                 tile.rectTransform.AtC(0, 1, cx, -100, tileSize, tileSize);
-                var label = Ui.Text(row.transform, Gear.SlotName(slot).ToUpperInvariant(), 20, sel ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleCenter, true);
+                var label = Ui.Text(row.transform, Gear.SlotName(slot), 20, sel ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleCenter, true);
                 label.rectTransform.AtC(0, 1, cx, -190, colW, 30);
                 label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 20;
                 var main = Ui.Text(row.transform, it != null ? MainStat(it) : "empty", 20, it != null ? Palette.Parchment : Palette.TextDim, TextAnchor.UpperCenter, true);
@@ -481,7 +481,7 @@ namespace Ranksurge.Game
             autoBtn.GetComponent<RectTransform>().At(1, 1, full ? -6 : -266, -6, 250, 66);
             // The stash count against the limit: amber when nearly full, red when full or over.
             string tone = full ? "#EF4444" : stash >= Progression.StashWarnAt ? "#E39B2E" : "#B9B2A6";
-            string head = (_filter == null ? "" : $"{Gear.SlotName(_filter.Value).ToUpperInvariant()} {items.Count}  ·  ")
+            string head = (_filter == null ? "" : $"{Gear.SlotName(_filter.Value)} {items.Count}  ·  ")
                 + $"<color={tone}>STASH {stash:N0} / {Progression.StashLimit}</color>";
             var count = Ui.Text(view.content, head, 24, Palette.TextDim, TextAnchor.MiddleLeft, true);
             count.rectTransform.At(0, 1, 6, -6, 480, 66);
@@ -510,7 +510,7 @@ namespace Ranksurge.Game
                 if (it.rarity != lastRarity)
                 {
                     if (col != 0) { y += size + gap; col = 0; }
-                    var h = Ui.Text(view.content, $"{Gear.RarityNames[it.rarity].ToUpperInvariant()}  ·  {perRarity[it.rarity]}", 24, ItemArt.Rarity(it.rarity), TextAnchor.MiddleLeft, true);
+                    var h = Ui.Text(view.content, $"{Gear.RarityNames[it.rarity]}  ·  {perRarity[it.rarity]}", 24, ItemArt.Rarity(it.rarity), TextAnchor.MiddleLeft, true);
                     h.rectTransform.Strip(true, -y - 6, 40, 6);
                     y += 50;
                     lastRarity = it.rarity;
