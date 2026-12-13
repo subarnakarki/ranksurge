@@ -1995,4 +1995,122 @@ namespace Ranksurge.Tests
             finally { MonthlyPass.Enabled = false; }
         }
     }
+
+    public class ExpeditionTests
+    {
+        const long T0 = 1_800_000_000;
+
+        static PlayerSave WithBench()
+        {
+            var s = Progression.NewSave(crystals: 500);
+            s.cleared = 8;
+            s.hunters.Add(new HunterProgress { id = "aya" });
+            s.hunters.Add(new HunterProgress { id = "toma" });
+            s.hunters.Add(new HunterProgress { id = "lio" });
+            s.hunters.Add(new HunterProgress { id = "pip" });
+            return s;
+        }
+
+        [Test]
+        public void OnlyBenchedHuntersCanGoAndNotBeforeTheFirstDistrict()
+        {
+            var s = WithBench();
+            s.cleared = 3;
+            Assert.IsNotNull(Expeditions.StartBlock(s, "aya", 2, T0), "locked before breach 4");
+            s.cleared = 8;
+            Assert.IsNull(Expeditions.StartBlock(s, "aya", 2, T0));
+            Assert.IsNotNull(Expeditions.StartBlock(s, "aya", 3, T0), "only 2, 4 or 8 hours");
+            Assert.IsNotNull(Expeditions.StartBlock(s, "kai", 2, T0), "Kai stays with the guild");
+            Assert.IsNotNull(Expeditions.StartBlock(s, "eira", 2, T0), "a hunter you don't own");
+            Progression.SetTeam(s, new List<string> { "kai", "aya", "", "" });
+            Assert.IsNotNull(Expeditions.StartBlock(s, "aya", 2, T0), "on the team");
+            CollectionAssert.DoesNotContain(Expeditions.Bench(s), "aya");
+        }
+
+        [Test]
+        public void ThreeTripsAtOnceAndAwayHuntersCantJoinTheTeam()
+        {
+            var s = WithBench();
+            Expeditions.Start(s, "aya", 2, T0);
+            Expeditions.Start(s, "toma", 4, T0);
+            Expeditions.Start(s, "lio", 8, T0);
+            Assert.Throws<RulesException>(() => Expeditions.Start(s, "pip", 2, T0), "all three slots in use");
+            Assert.Throws<RulesException>(() => Expeditions.Start(s, "aya", 2, T0), "already away");
+            Assert.Throws<RulesException>(() => Progression.SetTeam(s, new List<string> { "kai", "aya", "", "" }));
+            Assert.AreEqual(3, Expeditions.Slots(s, T0));
+        }
+
+        [Test]
+        public void ATripPaysWhenItIsBackAndScalesWithLength()
+        {
+            var s = WithBench();
+            int gold = s.gold, stones = s.evolveStones, books = s.skillBooks;
+            Expeditions.Start(s, "aya", 8, T0);
+            Assert.Throws<RulesException>(() => Expeditions.Collect(s, "aya", T0 + 8 * 3600 - 1), "not back yet");
+            Assert.AreEqual(0, Expeditions.ReadyCount(s, T0 + 8 * 3600 - 1));
+            Assert.AreEqual(1, Expeditions.ReadyCount(s, T0 + 8 * 3600));
+            var r = Expeditions.Collect(s, "aya", T0 + 8 * 3600);
+            Assert.AreEqual(gold + r.gold, s.gold);
+            Assert.AreEqual(stones + 2, s.evolveStones);
+            Assert.AreEqual(books + 1, s.skillBooks);
+            Assert.AreEqual(4, Infusion.Cores(s, Affinity.Frost), "Aya is Frost, so Frost cores");
+            Assert.IsTrue(s.Hunter("aya").level > 1, "the hunter earns XP");
+            Assert.IsFalse(Expeditions.Away(s, "aya"));
+            var two = Expeditions.Preview("toma", 2, 8);
+            var eight = Expeditions.Preview("toma", 8, 8);
+            Assert.AreEqual(two.gold * 4, eight.gold);
+            Assert.AreEqual(0, two.stones); Assert.AreEqual(0, two.books); Assert.AreEqual(1, two.coreCount);
+            Assert.Greater(Expeditions.Preview("toma", 2, 20).gold, two.gold, "further in pays more");
+            Assert.AreEqual(Affinity.Ember, Expeditions.CoreType("toma"));
+        }
+
+        [Test]
+        public void ReturnNowCostsACrystalPerTwoMinutesLeft()
+        {
+            var s = WithBench();
+            var t = Expeditions.Start(s, "aya", 2, T0);
+            Assert.AreEqual(60, Expeditions.ReturnNowCost(t, T0), "2 hours = 60 crystals");
+            Assert.AreEqual(1, Expeditions.ReturnNowCost(t, T0 + 2 * 3600 - 1));
+            Assert.AreEqual(60, Expeditions.ReturnNowCost(t, T0 - 5000), "a clock set back never costs more");
+            s.crystals = 10;
+            Assert.Throws<RulesException>(() => Expeditions.ReturnNow(s, "aya", T0 + 60));
+            Assert.IsTrue(Expeditions.Away(s, "aya"), "a refused return leaves the trip running");
+            s.crystals = 100;
+            var r = Expeditions.ReturnNow(s, "aya", T0 + 600);
+            Assert.AreEqual(55, r.crystalsPaid);
+            Assert.AreEqual(45, s.crystals);
+            Assert.IsFalse(Expeditions.Away(s, "aya"));
+        }
+
+        [Test]
+        public void CollectAllAndMigrateTidyUp()
+        {
+            var s = WithBench();
+            Expeditions.Start(s, "aya", 2, T0);
+            Expeditions.Start(s, "toma", 8, T0);
+            Assert.AreEqual(1, Expeditions.CollectAll(s, T0 + 3 * 3600).Count);
+            Assert.IsTrue(Expeditions.Away(s, "toma"));
+            s.expeditions.trips.Add(new ExpeditionTrip { hunterId = "nobody", hours = 2 });
+            s.expeditions.trips.Add(new ExpeditionTrip { hunterId = "toma", hours = 2 });
+            Progression.Migrate(s);
+            Assert.AreEqual(1, s.expeditions.trips.Count, "unknown hunters and doubles are dropped");
+            var old = Progression.NewSave(); old.expeditions = null; Progression.Migrate(old);
+            Assert.IsNotNull(old.expeditions);
+        }
+
+        [Test]
+        public void ThePassAddsAFourthSlot()
+        {
+            var s = WithBench();
+            MonthlyPass.Enabled = true;
+            try
+            {
+                MonthlyPass.Grant(s, T0);
+                Assert.AreEqual(4, Expeditions.Slots(s, T0));
+                Expeditions.Start(s, "aya", 2, T0); Expeditions.Start(s, "toma", 2, T0);
+                Expeditions.Start(s, "lio", 2, T0); Expeditions.Start(s, "pip", 2, T0);
+            }
+            finally { MonthlyPass.Enabled = false; }
+        }
+    }
 }

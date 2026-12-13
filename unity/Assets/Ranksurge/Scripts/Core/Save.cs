@@ -102,6 +102,8 @@ namespace Ranksurge.Core
         public EnergyState energy = new EnergyState();
         /// <summary>The 30-day monthly pass (see MonthlyPass). Switched off until Google Play payments exist.</summary>
         public PassState pass = new PassState();
+        /// <summary>Hunters away on expeditions (see Expeditions).</summary>
+        public ExpeditionState expeditions = new ExpeditionState();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -443,6 +445,7 @@ namespace Ranksurge.Core
             if (used.Count == 0) throw new RulesException("The team needs at least one hunter");
             if (used.Distinct().Count() != used.Count) throw new RulesException("A unit can only be in one slot");
             foreach (var k in used) if (!Owns(s, k)) throw new RulesException("Not owned: " + k);
+            foreach (var k in used) if (!s.team.Contains(k) && Expeditions.Away(s, k)) throw new RulesException(GameData.UnitName(k) + " is away on an expedition");
             s.team = team.Select(k => k ?? "").ToList();
         }
 
@@ -722,6 +725,7 @@ namespace Ranksurge.Core
             s.autoSalvage = s.autoSalvage ?? new AutoSalvage();
             s.energy = s.energy ?? new EnergyState();
             Energy.Migrate(s);
+            Expeditions.Migrate(s);
             s.pass = s.pass ?? new PassState();
             if (s.pass.lastClaimDay == null) s.pass.lastClaimDay = "";
             s.autoSalvage.rarities &= 0xF;
