@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Home screen redesign](2026-12-13-home-screen-redesign.md) | Full review of the Lantern House home screen and three concepts (Hero Square, Kaelport Promenade, Lantern Plaza diorama) with phone mockups: 3D team, a camera the player moves, more detail and a new UI kit | 1.0: waiting on Subarna's pick |
 | [Economy simulator](2026-12-13-economy-simulator.md) | Plays a typical free player day by day with the real rules code and reports crystals, materials, ten-pulls a week, days to each district and days to finish the 28-battle story; runs in CI with guardrails | 1.0: to do (not started) |
 | [Summon results page](2026-12-13-summon-results.md) | Bigger summon result cards with the full portrait, tap to show all 10 at once, and a details sheet with stats, abilities and story when a summoned hunter is tapped | 1.1: built (PR #77) |
 | [Art pass](2026-12-13-art-pass.md) | Painted portraits for the 13 drawn hunters, the 6 crystal creatures and their bosses, boss cut-ins, Veyra and a backdrop per district; prompts, style, licensing and the import tool | 1.4: Rank Surge art style is the standing rule ([art/style.md](art/style.md)); all 38 prompts rebuilt in it, remakes come from Subarna |

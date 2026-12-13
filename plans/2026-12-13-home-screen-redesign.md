@@ -1,0 +1,74 @@
+# Home screen redesign (Lantern House)
+
+**Version 1.0** · history:
+
+- 1.0 (2026-12-13): first version. Subarna sent a screenshot of the home screen and asked to see the team better, let the player move the camera, add much more detail, textures and objects to the home areas, and redo the buttons and UI. This plan holds a full review of the current screen and three concepts to pick from. Nothing is built yet.
+
+Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
+
+**Status:** waiting on Subarna's pick of A, B or C.
+
+## Review of the current screen
+
+Code: `unity/Assets/Ranksurge/Scripts/Game/HomeScreen.cs`, scene built by `Arena.Hometown`.
+
+What works:
+
+- The idea is right: a guild street where each building opens a system (Gatehouse, Summoning Gate, Lantern House, Barracks, Notice board, Arena hall), and the town grows as districts are cleared.
+- The night palette, lamps and rift glow already match the Rank Surge art style.
+- The "What next" pill and the badges on spots point the player at the next useful thing.
+
+Problems:
+
+1. **The team is hard to see.** The team is drawn as flat 2D card sprites (`Chrome.KeyBody` on a `SpriteRenderer`), tinted 35% toward their type colour, small and far back at z 6.6 to 7.8. The rigged 3D models with idle clips already exist (`Hunter3D`, `Resources/Models/<Name>`) and are only used in battle.
+2. **The camera is fixed.** It sits at (0, 5.2, -10.5) looking at (0, 3.4, 12) with a slow auto drift. The player cannot look around, and the top fifth of the screen is empty black sky.
+3. **Labels crowd the scene.** The 300×104 spot panels overlap each other and cover the buildings they name. The Notice board label is cut off at the edge and the Barracks sit off screen.
+4. **No texture or props.** Buildings are plain boxes and balls with the flat Arena shader. The lower 40% of the screen is bare ground with no cobbles, stalls, banners or clutter.
+5. **Side buttons are hard to read.** Daily, Settings, Shard Shop and Handbook are tan blocks with low contrast text, and they compete with the scene.
+6. **The top bar wraps and has no identity.** Currencies wrap on narrow phones and there is no player name, rank or guild crest.
+7. **The big button goes generic.** Once the story stages are cleared it only says "Breach map" instead of naming the next fight.
+
+## Shared by all three concepts
+
+- **3D team on home:** the four team hunters as their `Hunter3D` models with idle animations, tap one for a short card (level, rank, type, power) with a Gear button.
+- **Player camera:** drag to move, pinch to zoom, limits so the town never leaves the screen, a glide back to the team when let go or on a button, and a tap versus drag threshold so dragging never opens a building by mistake.
+- **Detail pass:** textured materials (stone, wood, cloth, lacquer) on the hometown buildings, plus props: lantern strings, stalls, crates, banners, puddles with reflections, cobbles, a cat. Keep it to a draw call budget that holds 60 fps on a mid phone.
+- **New UI kit:** one set of panels, buttons and badges in code, every button with a custom icon (standing rule from the custom icons plan), a top bar that never wraps (player name, rank, three currencies), and a next breach button that always names the next fight.
+- Any new painted art follows the Rank Surge art style block in `plans/art/style.md`.
+
+## Concept A: Hero Square (recommended)
+
+Street level, team up front.
+
+- **Camera:** orbit drag about 40° to each side around the team, pinch zoom between a close team shot and a wide street shot, glides back to centre.
+- **Team:** four hunters stand in an arc at the front of the square, large on screen, on soft glow rings. Tap shows the info card.
+- **Area detail:** the street behind them gets the detail pass close to the camera. Buildings are reached by small diamond pins with a name and badge, not big panels.
+- **UI style:** gold and dark lacquer, a slim rail of round icon buttons on the right (Daily, Shop, Handbook, Settings), a gold notched next breach button showing the stage and energy cost, a lacquer bottom bar. Cinzel for titles, Inter for text.
+- **Effort:** about 3 builds (3D team and camera; pins and UI kit; detail pass). Smallest change, reuses the existing street scene and battle models.
+- **Watch out for:** buildings sit farther back, so the pins have to carry them.
+
+## Concept B: Kaelport Promenade
+
+A side-scrolling town street.
+
+- **Camera:** swipe left and right along the street, snapping to each building, with foreground, street and sky layers moving at different speeds.
+- **Team:** stands on the Lantern House steps in the scene, plus a squad strip above the breach button with portraits, power and an Edit button.
+- **Area detail:** each building gets its own facade, hanging wooden signboard and props as it scrolls into view.
+- **UI style:** wood and parchment, area chip with previous and next names and dots, red lacquer breach button. Marcellus for titles.
+- **Effort:** about 5 builds. Biggest rework, the scene layout is rebuilt as a strip.
+- **Watch out for:** only one or two buildings are on screen at a time.
+
+## Concept C: Lantern Plaza diorama
+
+A bird's-eye view of the whole town.
+
+- **Camera:** free pan with drag, pinch or +/- buttons to zoom, a button to jump back to the team.
+- **Team:** gathered around the plaza fire in the middle, on small pedestals, always in the scene.
+- **Area detail:** the whole town at once: canal, stalls, trees, carts, rooftops.
+- **UI style:** dark glass panels with a cyan glow, round badges with counts, a cyan next breach button. Rajdhani for titles.
+- **Effort:** about 4 to 5 builds. New scene layout and a new camera rig.
+- **Watch out for:** hunters read small until zoomed in.
+
+## Recommendation
+
+Concept A. It is the biggest step toward seeing the team, it reuses the street scene and the 3D models already in battle, and it is the least rebuild. B and C can borrow its UI kit later if a second hub view is ever wanted.
