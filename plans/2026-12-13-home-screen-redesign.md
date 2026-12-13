@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.9** · history:
+**Version 1.10** · history:
 
+- 1.10 (2026-12-13): Subarna asked for a new app icon as part of the redesign, Kai at S rank. It is built from the S-rank Kai painting in a navy and gold Moonlit medallion with an S badge, as Android adaptive (background and foreground layers), round and legacy icons, in build 1.
 - 1.9 (2026-12-13): Subarna has new map assets and character assets in the making and asked to do only the work they won't change. Builds 2 (Hero Square home) and 5 (home detail and polish) are on hold until those assets arrive. Build 1 (UI kit) is under way, then builds 3 and 4, which only reskin UI on top of the scenes.
 - 1.8 (2026-12-13): Subarna picked Moonlit Glass for every screen. The build plan below lays the Moonlit Glass reskin and the Hero Square home onto the current UI and 3D scenes in five builds. Nothing is built yet; game code waits on Subarna's go.
 - 1.7 (2026-12-13): Subarna asked to see the Moonlit Glass style on every screen instead of the Tactical HUD, to compare. All 24 screens are also built in Moonlit Glass, with its own 66-icon line set, beside the Tactical set. Both wait on Subarna's pick.
@@ -246,6 +247,8 @@ Each build is its own PR with an APK link and a test checklist, merged as checks
 3. **3D screens.** Map (district tabs, node markers, info panel, side buttons), Battle HUD (unit plates, skill buttons as round medallions, turn order), Victory and Defeat, Story, Cutscene, Energy sheet and Breach sheet. The 3D scenes stay as they are; only the UI on top changes.
 4. **Menu screens.** Hunters, Hunter detail (Stats and Skills), Gear and Bulk salvage, Wardrobe and Skin preview, Recruit and Summon results, Shard Shop, Missions, Expeditions, Arena, Settings, Handbook, Title.
 5. **Home detail and polish.** Textured stone, wood, cloth and lacquer on the hometown buildings, props (lantern strings, stalls, crates, banners, puddles, cobbles, a cat), a check that home holds 60 fps on a mid phone, and a sweep for text that wraps or clips with the new fonts.
+
+**App icon (1.10).** Subarna (2026-12-13): "As part of the redesign can we have a new icon for the app? Maybe kai as a S rank?" The icon is Kai's face from `kai-s-cutin.png` in a round medallion: navy night with a soft moon glow and gold rays behind, a gold ring, and a navy badge with a Marcellus gold "S" at the bottom. `tools/icons/make_app_icon.py` builds all four files in `Assets/Ranksurge/Icon` (square, round, adaptive background, adaptive foreground kept inside the 66% safe zone), and `ProjectSetup` sets the adaptive, round and legacy Android icons. Kai's face was checked at 48 to 192 px in circle, squircle and rounded masks. When the new character art arrives, one command with `--art` (and the eye and chin points) remakes it. Ships in build 1.
 
 **On hold (1.9).** Subarna (2026-12-13): "Ok only do work that will not get impacted by the new map assets and character assets". Builds 2 and 5 touch the hometown scene, hunter models and their placement, so they wait until the new assets arrive. Builds 1, 3 and 4 only change UI overlays (panels, buttons, bars, fonts, icons, HUD) and go ahead.
 
