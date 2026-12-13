@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.11** · history:
+**Version 1.12** · history:
 
+- 1.12 (2026-12-13): all five builds are merged with the current assets: build 1 UI kit and app icon (PR #80), build 3 Map, Battle and sheets (#81), build 4 menu screens (#82), build 2 Hero Square home (#83) and build 5 home detail (#84). Team arc and camera numbers live in `HometownLayout`; hometown textures are set by part name in `Arena.HomeSurface` and the extra props in `Arena.HometownDetail`, which is where the new map and character art goes in.
 - 1.11 (2026-12-13): Subarna said "Start it with current assets". The hold on builds 2 (Hero Square home) and 5 (home detail and polish) is lifted: they are built now with the current town and hunter assets, after builds 3 and 4. Both keep the art behind swappable references (team models come from `Hunter3D` by hunter key, town spots and props are placed from one layout table, materials come from one material set), so the new map and character assets drop in later without redoing the work.
 - 1.10 (2026-12-13): Subarna asked for a new app icon as part of the redesign, Kai at S rank. It is built from the S-rank Kai painting in a navy and gold Moonlit medallion with an S badge, as Android adaptive (background and foreground layers), round and legacy icons, in build 1.
 - 1.9 (2026-12-13): Subarna has new map assets and character assets in the making and asked to do only the work they won't change. Builds 2 (Hero Square home) and 5 (home detail and polish) are on hold until those assets arrive. Build 1 (UI kit) is under way, then builds 3 and 4, which only reskin UI on top of the scenes.
@@ -17,7 +18,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A, Hero Square, picked (2026-12-13). Moonlit Glass picked for every screen (2026-12-13), with its 66-icon line set; the Tactical HUD set stays on the canvas for reference only. Build plan written (1.8). Build 1 under way; builds 3 and 4 follow; builds 2 and 5 were on hold (1.9) and are now built with the current assets, ready for the new map and character art to drop in (1.11).
+**Status:** Concept A, Hero Square, picked (2026-12-13). Moonlit Glass picked for every screen (2026-12-13), with its 66-icon line set; the Tactical HUD set stays on the canvas for reference only. Build plan written (1.8). Build 1 under way; builds 3 and 4 follow; All five builds merged (1.12) with the current assets, ready for the new map and character art to drop in.
 
 ## Review of the current screen
 
