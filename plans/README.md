@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Balance and monetization](2026-12-12-balance-and-monetization.md) | Limits on Repeat on Auto and replays (energy recommended, replay crystals cut), crystal refills, a monthly pass, rewarded ads and shards, expeditions, extra Ladder tickets, daily gates and deals, and an economy simulator first | Plan only; waiting on Subarna's picks |
 | [Stash crash fix and the work queue](2026-12-12-stash-fix-and-queue.md) | Why Auto-equip best freezes with a huge stash and how to fix it, a stash limit with auto-salvage by rarity and slot, and the state of the build label, cutscene titles, narration voices and skins | Items 1 and 2 built (PRs #70, #71); narration waits on Subarna's pick |
 | [Skins and shop](2026-12-12-skins-and-shop.md) | Cosmetic-only skins bought directly with crystals (Palette, Outfit, Signature tiers), crystal packs on Google Play with suggested prices, the Wardrobe preview and looks picker, and server checks of every purchase | Step 1 built (PR #67): Wardrobe, preview, looks picker and one test skin; prices, Season 1 hunters and paid packs wait on Subarna |
 | [Release readiness](2026-12-12-release-readiness.md) | Everything still needed to ship on Google Play: accounts and cloud save, server-side currencies, payments, analytics and crashes, release build, privacy policy, Play Console, closed test; backend stays Unity Gaming Services | Waiting on Subarna's setup and a pick |
