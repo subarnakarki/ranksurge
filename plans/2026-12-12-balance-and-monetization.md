@@ -55,7 +55,7 @@ The economy simulator (below) tunes these before release.
 - **Refill:** 1 energy every 6 minutes, 240 a day. Cap 100, +2 per Kai rank reached, so it grows with the player.
 - **Over the cap:** login rewards, missions, rank-ups and refills can push energy past the cap (up to 999); only the timer stops at the cap.
 - **Repeat:** ×3, ×5 and ×10 check energy for all the runs before starting, and the confirm sheet shows the total ("10 runs · 110 energy"). Short on energy offers "Run 6" or "Refill".
-- **That works out to:** about 20 Rift Core boss replays a day from the timer alone, versus unlimited today.
+- **That works out to:** about 18 Rift Core boss replays a day from the timer alone (13 energy each), versus unlimited today.
 - **Existing players:** the update gives a full meter. Nothing already earned is taken away.
 
 ### Cut replay crystals
@@ -63,8 +63,8 @@ The economy simulator (below) tunes these before release.
 | Option | Rift Core boss replay | Effect |
 |---|---|---|
 | **No crystals on replays (recommended)** | 0 | Crystals come from first clears, missions, login, the daily quest, the Ladder and (later) packs. Free play is about one ten-pull a day. |
-| A fifth of today | 77 | About 1,500 more crystals a day from the energy timer, roughly doubling free income. |
-| Keep them | 386 | About 7,700 a day from energy; skins and packs stay cheap next to it. |
+| A fifth of today | 77 | About 1,400 more crystals a day from the energy timer, roughly doubling free income. |
+| Keep them | 386 | About 7,000 a day from energy; skins and packs stay cheap next to it. |
 
 The first-clear crystal bonus (three times the replay amount) stays as it is, so progressing still pays well.
 
