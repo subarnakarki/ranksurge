@@ -1,12 +1,13 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-13): Subarna picked Concept A, Hero Square. Before building, they asked for three UI redesigns built on A that look like a modern game; those are below and wait on a pick.
 - 1.0 (2026-12-13): first version. Subarna sent a screenshot of the home screen and asked to see the team better, let the player move the camera, add much more detail, textures and objects to the home areas, and redo the buttons and UI. This plan holds a full review of the current screen and three concepts to pick from. Nothing is built yet.
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** waiting on Subarna's pick of A, B or C.
+**Status:** Concept A picked (2026-12-13). Waiting on Subarna's pick of UI style 1, 2 or 3.
 
 ## Review of the current screen
 
@@ -72,3 +73,13 @@ A bird's-eye view of the whole town.
 ## Recommendation
 
 Concept A. It is the biggest step toward seeing the team, it reuses the street scene and the 3D models already in battle, and it is the least rebuild. B and C can borrow its UI kit later if a second hub view is ever wanted.
+
+## UI styles for Hero Square (1.1)
+
+All three keep the Hero Square scene, drag camera and 3D team. They change the top bar, buttons, building pins, hunter labels, next breach button and bottom bar. Mockups are on the same canvas, under "Three UI styles for Hero Square".
+
+1. **Moonlit Glass:** frosted glass panels with thin white edges and a soft gold accent. Player portrait with a level ring top left, currency pills with + buttons top right, a row of round glass shortcuts, a quest card bottom left and a large rounded gold breach button bottom right, floating pill bottom bar. Fonts: Marcellus and Nunito Sans. Calm and premium.
+2. **Hunter System:** sharp, angled HUD in black, electric cyan and violet. Hexagon rank badge with an XP bar, slanted currency chips, angled tab buttons on the right edge, a "[ HUNTER INFO ]" window when a hunter is tapped, a long slanted cyan to violet breach button with chevrons, angled bottom tabs and faint scan lines. Font: Chakra Petch. Fits the hunter and rank theme most closely.
+3. **Bold Arcade:** chunky, bright buttons with thick dark outlines, bevels and drop shadows, outlined text, green + buttons on currencies, purple shortcut tiles, a big yellow "BREACH!" button and bottom tiles where the open tab pops up. Fonts: Lilita One and Baloo 2. Playful and loud.
+
+Every style still follows the custom icon rule.
