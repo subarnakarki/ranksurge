@@ -14,6 +14,8 @@ namespace Ranksurge.Game
         float _spark, _spin;
         SpriteRenderer _ring, _core;
         bool _busy;
+        // Set by a tap during the reveal: the rest of the cards land at once.
+        bool _skip;
 
         static readonly HunterRank[] Ranks = { HunterRank.S, HunterRank.A, HunterRank.B, HunterRank.C, HunterRank.D };
 
@@ -90,6 +92,7 @@ namespace Ranksurge.Game
             var rng = new Rng(DateTime.UtcNow.Ticks ^ Save.stats.recruits * 7919L);
             if (!Chrome.Try(() => results = Progression.Recruit(Save, count, rng))) return;
             _busy = true;
+            _skip = false;
             App.StartCoroutine(Reveal(results));
         }
 
@@ -102,7 +105,8 @@ namespace Ranksurge.Game
             var col = Palette.Rank(best.ToString());
             var shade = Ui.Image(FullRoot, Art.Pixel, new Color(0, 0, 0, 0), "reveal");
             shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            // A tap anywhere during the reveal skips the build-up and shows every card at once.
+            HunterPeek.OnTap(shade, () => _skip = true);
             // Its own canvas, sorted above the screen's safe-area UI (top bar, gate panel, bottom nav),
             // which would otherwise draw over the cards and the buttons.
             var overlay = shade.gameObject.AddComponent<Canvas>();
@@ -142,6 +146,9 @@ namespace Ranksurge.Game
             var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
             heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 235, 0, 420, 120);
             App.StartCoroutine(ShowExits(exitGroup, results.Count == 1 ? 5f : 9f));
+            var skipHint = Hint(cards, results.Count == 1 ? "Tap to reveal" : "Tap to show all", "reveal-all");
+            skipHint.AtC(0.5f, 0.5f, 0, -478, 1000, 56);
+
 
             // The rift charges up, flashing the colour of the best hunter in the batch.
             Sfx.Play(Sfx.Whoosh, 0.9f, 0.7f);
@@ -150,21 +157,26 @@ namespace Ranksurge.Game
             {
                 Fx.Flash(Art.RingTex, center, Color.Lerp(Palette.SurgeGold, col, i / 2f), 9f, 2f, 0.45f, 0, 3f, Fx.OrderFx, Ease.InCubic);
                 Fx.Burst(Fx.Kind.Spark, center, col, 24, 7f, 0.2f, 0.5f);
-                yield return Tween.Wait(0.32f);
+                yield return Hold(0.32f);
             }
             Fx.Flash(Art.GlowTex, center, col, 2f, 26f, 0.7f, 0, 4f);
             Fx.Shake(best >= HunterRank.A ? 0.6f : 0.3f);
             App.StartCoroutine(PostFx.Pulse(best >= HunterRank.A ? 1.4f : 0.6f, 0.6f));
             Sfx.Play(best >= HunterRank.A ? Sfx.RevealBig : Sfx.Reveal, 1f);
-            yield return Tween.Value(0.3f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.78f * k); });
+            if (_skip) shade.color = new Color(0, 0, 0, 0.78f);
+            else yield return Tween.Value(0.3f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.78f * k); });
 
             if (results.Count == 1) yield return Single(cards, results[0]);
             else yield return Grid(cards, results);
 
+            _skip = true;
+            if (skipHint) UnityEngine.Object.Destroy(skipHint.gameObject);
+            var details = Hint(cards, "Tap a hunter to see their stats, abilities and story", "hunter-info");
+            details.AtC(0.5f, 0.5f, 0, -478, 1000, 56);
             if (results.Any(r => r.isNew))
             {
-                var hint = Ui.Text(cards, "New hunters are marked NEW in Hunters. Tap a team slot there to add them.", 27, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
-                hint.rectTransform.AtC(0.5f, 0.5f, 0, results.Count == 1 ? -430 : -255, 1000, 60);
+                var hint = Ui.Text(cards, "New hunters are marked NEW in Hunters. Tap a team slot there to add them.", 26, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
+                hint.rectTransform.AtC(0.5f, 0.5f, 0, -540, 1000, 56);
             }
             yield return ShowExits(exitGroup, 0);
         }
@@ -177,67 +189,116 @@ namespace Ranksurge.Game
             yield return Tween.Value(0.25f, k => { if (g) g.alpha = k; });
         }
 
+        /// <summary>Waits, unless the player has tapped to skip the reveal.</summary>
+        IEnumerator Hold(float seconds)
+        {
+            for (float t = 0; t < seconds && !_skip; t += Time.unscaledDeltaTime) yield return null;
+        }
+
+        /// <summary>A short line with an icon, used for the tap hints.</summary>
+        static RectTransform Hint(RectTransform parent, string text, string icon)
+        {
+            var row = Ui.Rect(parent, "hint");
+            row.AtC(0.5f, 0.5f, 0, 0, 1000, 56);
+            var t = Ui.Text(row, text, 30, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            t.rectTransform.Fill();
+            var sprite = Icons.System(icon);
+            if (sprite != null)
+            {
+                float width = Mathf.Min(900, t.preferredWidth);
+                var ic = Ui.Image(row, sprite, Color.white, "icon");
+                ic.rectTransform.AtC(0.5f, 0.5f, -width / 2 - 34, 0, 50, 50);
+                ic.preserveAspect = true;
+            }
+            return row;
+        }
+
         IEnumerator Single(RectTransform layer, RecruitResult r)
         {
-            var card = Card(layer, r, 1.6f);
-            card.AtC(0.5f, 0.5f, 0, 230, 520, 700);
+            var card = Card(layer, r, true);
+            card.AtC(0.5f, 0.5f, 0, 150, 560, 760);
             yield return Pop(card, r);
             var h = GameData.Hunters[r.hunterId];
             var type = GameData.TypeOf(r.hunterId);
             var t = Ui.Text(layer, $"{h.title}\n<size=26><color=#B9B2A6>{h.weapon} · {h.role}</color>\n<color={Affinities.Hex(type)}>{Affinities.Describe(type)}</color></size>", 32, Palette.Parchment, TextAnchor.UpperCenter, true).Shadowed();
-            t.rectTransform.AtC(0.5f, 0.5f, 0, -230, 1000, 200);
+            t.rectTransform.AtC(0.5f, 0.5f, 0, -330, 1000, 180);
         }
 
         IEnumerator Grid(RectTransform layer, List<RecruitResult> results)
         {
-            const float w = 196, h = 320, gap = 12;
+            // Two rows of five tall cards fill the stage's width; a tap lands the rest at once.
+            const float w = 200, h = 400, gap = 10;
+            var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(g.Key.ToString()))}>{g.Key}</color> ×{g.Count()}");
+            var sum = Ui.Text(layer, string.Join("     ", counts), 36, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            sum.rectTransform.AtC(0.5f, 0.5f, 0, 520, 1000, 60);
             for (int i = 0; i < results.Count; i++)
             {
                 int row = i / 5, col = i % 5;
-                var card = Card(layer, results[i], 0.62f);
-                card.AtC(0.5f, 0.5f, (col - 2) * (w + gap), 320 - row * (h + 40), w, h);
+                var card = Card(layer, results[i], false);
+                card.AtC(0.5f, 0.5f, (col - 2) * (w + gap), 210 - row * (h + 20), w, h);
                 yield return Pop(card, results[i], 0.6f);
             }
-            var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"{g.Key} ×{g.Count()}");
-            var sum = Ui.Text(layer, string.Join("   ", counts), 34, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
-            sum.rectTransform.AtC(0.5f, 0.5f, 0, 540, 900, 60);
         }
 
-        RectTransform Card(RectTransform parent, RecruitResult r, float scale)
+        static string Tag(RecruitResult r) => r.isNew ? "<color=#F5B83D>NEW</color>"
+            : r.awakened ? "<color=#F5B83D>AWAKENED</color>"
+            : r.shards > 0 ? $"+{r.shards} <color=#C084FC>◆</color>"
+            : $"<color=#F5B83D>{Ui.Stars(r.starsAfter)}</color>";
+
+        RectTransform Card(RectTransform parent, RecruitResult r, bool big)
         {
+            float k = big ? 1.8f : 1f;
             var rc = Palette.Rank(r.rank.ToString());
-            var card = Ui.Panel(parent, new Color(0.07f, 0.065f, 0.075f, 0.96f), "card");
+            var hc = Chrome.UnitColor(r.hunterId, true);
+            var card = Ui.Panel(parent, new Color(0.07f, 0.065f, 0.075f, 0.97f), "card");
             var glow = Ui.Image(card.transform, Art.Glow, rc.WithA(r.rank >= HunterRank.A ? 0.8f : 0.4f), "glow");
-            glow.rectTransform.Fill(-80 * scale, -80 * scale, -80 * scale, -80 * scale);
+            glow.rectTransform.Fill(-60 * k, -60 * k, -60 * k, -60 * k);
             glow.transform.SetAsFirstSibling();
             if (r.rank >= HunterRank.A) glow.gameObject.AddComponent<Pulse>();
+
+            // The painting fills the card above the name, cropped at the sides like a gacha card.
+            float nameH = 64 * k;
+            var box = Ui.Rect(card.rectTransform, "art").Fill(5, nameH, 5, 5);
+            box.gameObject.AddComponent<RectMask2D>();
+            var tint = Ui.Image(box, Art.GradientV, Color.Lerp(hc, rc, 0.4f).WithA(0.45f), "tint");
+            tint.rectTransform.Fill();
+            float boxH = (big ? 760 : 400) - nameH - 5;
+            var pic = Ui.Image(box, Art.HeroBody(r.hunterId), Color.white, "pic");
+            pic.preserveAspect = true;
+            pic.rectTransform.At(0.5f, 1, 0, 0, boxH * 0.8f, boxH);
+
             var frame = Ui.Image(card.transform, Art.RoundedOutline, rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
-            var pic = Ui.Image(card.transform, scale > 1 ? Art.HeroBody(r.hunterId) : Art.HeroRound(r.hunterId), Color.white, "pic");
-            pic.preserveAspect = true;
-            pic.rectTransform.Fill(10 * scale, 70 * scale, 10 * scale, 50 * scale);
             var badge = Ui.Image(card.transform, Art.Diamond, rc, "rank");
-            badge.rectTransform.At(0, 1, 6, -6, 80 * scale + 20, 80 * scale + 20);
-            var rt = Ui.Text(badge.transform, r.rank.ToString(), (int)(36 * scale + 14), Palette.Ink, TextAnchor.MiddleCenter, true);
+            badge.rectTransform.At(0, 1, 6, -6, 62 * k, 62 * k);
+            var rt = Ui.Text(badge.transform, r.rank.ToString(), (int)(32 * k), Palette.Ink, TextAnchor.MiddleCenter, true);
             rt.rectTransform.Fill();
-            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(GameData.TypeOf(r.hunterId))}>●</color> " + GameData.Hunters[r.hunterId].name, (int)(30 * scale + 8), Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
-            name.rectTransform.Strip(false, 22 * scale + 6, 40 * scale + 14, 4);
-            string tag = r.isNew ? "<color=#F5B83D>NEW</color>"
-                : r.awakened ? "<color=#F5B83D>AWAKENED</color>"
-                : r.shards > 0 ? $"+{r.shards} <color=#C084FC>◆</color>"
-                : $"<color=#F5B83D>{Ui.Stars(r.starsAfter)}</color>";
-            var t = Ui.Text(card.transform, tag, (int)(22 * scale + 10), Palette.Parchment, TextAnchor.MiddleCenter, true);
-            t.rectTransform.Strip(false, 2, 30 * scale + 8, 4);
+
+            var tagBg = Ui.Panel(card.transform, new Color(0, 0, 0, 0.72f), "tag");
+            tagBg.rectTransform.At(1, 1, -6, -10, 112 * k, 40 * k);
+            var tag = Ui.Text(tagBg.transform, Tag(r), (int)(24 * k), Palette.Parchment, TextAnchor.MiddleCenter, true);
+            tag.rectTransform.Fill(4, 2, 4, 2);
+            tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 12; tag.resizeTextMaxSize = (int)(24 * k);
+
+            // One line for the name: long names shrink rather than wrap over the tag.
+            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(GameData.TypeOf(r.hunterId))}>●</color> " + GameData.Hunters[r.hunterId].name, (int)(28 * k), Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
+            name.rectTransform.Strip(false, 4, nameH - 6, 6);
+            name.horizontalOverflow = HorizontalWrapMode.Wrap;
+            name.resizeTextForBestFit = true; name.resizeTextMinSize = 14; name.resizeTextMaxSize = (int)(28 * k);
+
+            card.Tappable(() => HunterPeek.Show(Save, r.hunterId, Tag(r), () => _busy = false));
             return card.rectTransform;
         }
 
         IEnumerator Pop(RectTransform card, RecruitResult r, float dur = 0.9f)
         {
+            if (_skip) { card.localScale = Vector3.one; yield break; }
             card.localScale = Vector3.zero;
             if (r.rank >= HunterRank.A) Sfx.Play(Sfx.Ult, 0.6f, r.rank == HunterRank.S ? 0.8f : 1.1f);
             else Sfx.Play(Sfx.Click, 0.6f, 1.2f);
             yield return Tween.Scale(card, Vector3.one, dur * 0.4f, Ease.OutBack, true);
-            if (r.rank == HunterRank.S) { Fx.Shake(0.5f); yield return Tween.WaitReal(0.5f); }
+            if (_skip) card.localScale = Vector3.one;
+            if (r.rank == HunterRank.S) { Fx.Shake(0.5f); yield return Hold(0.5f); }
         }
     }
 }
