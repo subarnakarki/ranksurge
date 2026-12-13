@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.5** · history:
+**Version 1.6** · history:
 
+- 1.6 (2026-12-13): Subarna said the redesign must be based on the current UI, for example the maps stay 3D. All screens are redone as a reskin: each keeps its current layout, elements and 3D view, with the Tactical HUD style and icons on top. Two real screens were added (Skin preview, Breach sheet), making 24. They wait on Subarna's review.
 - 1.5 (2026-12-13): Subarna approved the icon set and asked for every screen mocked in the Tactical HUD with the icons. All 22 screens and sheets besides Home are mocked; 43 more icons were drawn for them (66 in all). Each screen waits on Subarna's review.
 - 1.4 (2026-12-13): Subarna picked Design 2, Tactical HUD, and asked for better icons. A custom tactical icon set (23 icons) is drawn and applied to the Tactical HUD mockup; it waits on Subarna's look.
 - 1.3 (2026-12-13): Subarna said "theme" meant different designs, not colour shades. Four distinct Hunter System designs are below and wait on a pick. The five colour themes stay as palette options.
@@ -11,7 +12,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Icon set approved (2026-12-13). All 22 other screens are mocked in the Tactical HUD and wait on Subarna's review, screen by screen, before building.
+**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Icon set approved (2026-12-13). Every screen is mocked as a Tactical HUD reskin of the current game (same layouts, 3D kept) and waits on Subarna's review, screen by screen, before building.
 
 ## Review of the current screen
 
@@ -168,3 +169,42 @@ Shared kit used on every screen: top bar with back chevron and screen code, ambe
 The mocks use the portraits in the repo today; the new painted art from the Drive "ranksurge" folder is being swapped in by the Unity build work, and the screens take it with no layout change.
 
 Generators: `tools/icons.py`, `tools/icons2.py`, `tools/screens_base.py`, `tools/screens1.py` to `screens3.py` (kept with the plan copies in project files).
+
+## Reskin of the current screens (1.6)
+
+Subarna's direction (2026-12-13): "For the redesign everything needs to be based on the current UI. for example maps are 3d". So the Tactical HUD is a skin, not a new layout. Every screen keeps the positions, elements and 3D views in the code today (`unity/Assets/Ranksurge/Scripts/Game/*.cs`, reference canvas 1080 wide, mocks at 0.361 scale), and only the look changes: corner-bracket panels, amber chevron buttons, mono labels, rank diamonds and the icon set.
+
+The 1.5 mocks invented layouts and are replaced on the same canvas boards (the old ones stay in the canvas history). Section title: "Tactical HUD on the current screens".
+
+| # | Screen | Code today | What the reskin changes |
+|---|---|---|---|
+| 01 | Title | TitleScreen | Logo, tap prompt and Settings button restyled |
+| 02 | Map (3D) | MapScreen + Arena(map) | District tabs as blades with rank badges, breach markers as diamonds with a halo on the next one, info panel and right-side buttons framed |
+| 03 | Battle (3D) | BattleScreen | Turn strip, stage label and SKIP/AUTO/1x/II restyled; unit labels become framed plates with HP bars; skill circles become diamond buttons; skill text in a panel |
+| 04 | Victory | ResultPanel | Panel rows, loot tiles and echo offer framed |
+| 05 | Defeat | ResultPanel | Same panel, red |
+| 06 | Story | StoryScreen | Rows and Watch buttons restyled |
+| 07 | Cutscene (3D set) | CutsceneScreen | Letterbox, gold name plate and dialogue box restyled |
+| 08 | Hunters | RosterScreen | Team cards and grid cards framed, rank badges |
+| 09 | Hunter detail · Stats | HunterScreen | Header, tabs, stat rows and boxes restyled |
+| 10 | Hunter detail · Skills | HunterScreen | Skill rows restyled |
+| 11 | Gear | HunterScreen gear tab | Worn row, detail panel and stash restyled; the item buttons sit in a 3×2 grid |
+| 12 | Wardrobe | WardrobeScreen | Rows restyled |
+| 13 | Recruit | RecruitScreen | Rift ring, shards panel and Call buttons restyled |
+| 14 | Summon ×10 | RecruitScreen results | Cards and buttons restyled |
+| 15 | Shard Shop | ShardShop | Offer rows restyled |
+| 16 | Missions | MissionsScreen | Tabs, rows and daily chest restyled |
+| 17 | Expeditions | ExpeditionsScreen | Trip and bench rows restyled |
+| 18 | Arena | ArenaScreen | Rank panel and rival cards restyled |
+| 19 | Settings | SettingsScreen | Section rules and row buttons restyled |
+| 20 | Handbook | HandbookScreen | Tip rows framed |
+| 21 | Energy sheet | EnergySheet | Panel restyled, over the 3D map |
+| 22 | Bulk salvage | BulkSalvageSheet | Sheet restyled, over the Gear tab |
+| 23 | Skin preview (3D) | SkinPreview | Bottom panel restyled around the turning model |
+| 24 | Breach sheet | BreachSheet | Sheet restyled, over the 3D map |
+
+Changed most: Battle, Map, Gear and Hunter detail, because they carry the most controls. The list screens (Story, Handbook, Missions, Settings, Shard Shop, Wardrobe, Expeditions) change least. The top bar (back, title, gold and crystal, energy on Map) and the bottom nav (Home, Map, Hunters, Recruit, Missions) match the game.
+
+The 3D scenes use a real battle screenshot from Subarna (battle, results, cutscene set, map skyline, skin model). The map's ground is drawn to match it, so it is close to the game but not exact. Names and numbers on the mocks are examples.
+
+Generators: `tools/reskin_base.py`, `tools/reskin1.py` to `reskin3.py` (with the plan copies in project files).
