@@ -34,7 +34,7 @@ namespace Ranksurge.Game
 
             var lines = new List<string>
             {
-                $"<color=#7DD3FC>◆</color> {r.crystals} crystals    <color=#F5B83D>●</color> {r.gold:N0} gold    {r.xp} XP",
+                (r.crystals > 0 ? $"<color=#7DD3FC>◆</color> {r.crystals} crystals    " : "") + $"<color=#F5B83D>●</color> {r.gold:N0} gold    {r.xp} XP" + (r.energySpent > 0 ? $"    <color=#FACC15>−{r.energySpent} energy</color>" : ""),
             };
             if (r.kaiLevelsGained > 0) lines.Add($"Kai +{r.kaiLevelsGained} levels, {r.statPointsGained} stat points to spend");
             if (r.rankAfter != r.rankBefore) lines.Add($"<color=#F5B83D>RANK UP: {r.rankBefore} → {r.rankAfter}</color>");

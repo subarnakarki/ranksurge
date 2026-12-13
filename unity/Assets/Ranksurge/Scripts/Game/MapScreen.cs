@@ -48,7 +48,7 @@ namespace Ranksurge.Game
             for (int b = 0; b < GameData.BreachesPerDistrict; b++) Node(_nodeLayer, b);
             PlaceNodes();
 
-            Chrome.TopBar(Root, Save, "Kaelport", () => App.Show(new HomeScreen()));
+            Chrome.TopBar(Root, Save, "Kaelport", () => App.Show(new HomeScreen()), energy: true);
             Tabs();
             Info();
             DailyButton();
@@ -300,8 +300,13 @@ namespace Ranksurge.Game
 
             // Rewards
             var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b));
-            var rewards = Ui.Text(panel.transform, $"Rewards  <color=#7DD3FC>◆ {rw.crystals}</color>   <color=#F5B83D>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            string crystalsPart = rw.crystals > 0 ? $"<color=#7DD3FC>◆ {rw.crystals}</color>   " : "";
+            var rewards = Ui.Text(panel.transform, $"Rewards  {crystalsPart}<color=#F5B83D>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
             rewards.rectTransform.Strip(true, -380, 60, 50);
+            // Replays cost energy; a first clear is free.
+            int cost = Energy.CostFor(_s, _d, _b);
+            var energyLine = Ui.Text(panel.transform, cost > 0 ? $"<color=#FACC15>{cost} energy</color> per run" : "First clear: no energy", 30, Palette.TextDim, TextAnchor.MiddleRight, true);
+            energyLine.rectTransform.Strip(true, -320, 50, 50);
 
             // Team
             var teamLabel = Ui.Text(panel.transform, $"Your team · power {Progression.TeamPower(_s):N0}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true);
@@ -347,11 +352,13 @@ namespace Ranksurge.Game
                 fight.GetComponent<RectTransform>().AtC(0.5f, 0, -250, 110, 460, 140);
                 var rep = Ui.Text(panel.transform, "Repeat on Auto", 26, Palette.TextDim, TextAnchor.MiddleCenter, true);
                 rep.rectTransform.AtC(0.5f, 0, 261, 216, 480, 40);
-                for (int i = 0; i < Progression.RepeatCounts.Length; i++)
+                var choices = Progression.RepeatChoices(_s);
+                float step = 500f / choices.Length;
+                for (int i = 0; i < choices.Length; i++)
                 {
-                    int n = Progression.RepeatCounts[i];
+                    int n = choices[i];
                     var b = Ui.Button(panel.transform, "×" + n, () => { Close(); Repeat(_root, _s, _d, _b, n, _oaths.ToList()); }, Ui.Style.Secondary, 40);
-                    b.GetComponent<RectTransform>().AtC(0.5f, 0, 95 + i * 166, 110, 150, 140);
+                    b.GetComponent<RectTransform>().AtC(0.5f, 0, 20 + step * (i + 0.5f), 110, step - 16, 140);
                 }
             }
             else fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
@@ -363,6 +370,13 @@ namespace Ranksurge.Game
         /// </summary>
         public static void Repeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths)
         {
+            long now = Energy.Now();
+            int need = Energy.Cost(d, b) * times;
+            if (Energy.Amount(s, now) < need)
+            {
+                EnergySheet.Short(s, need, times, Progression.RunsAffordable(s, d, b, now), n => Repeat(root, s, d, b, n, oaths));
+                return;
+            }
             int free = Progression.StashFree(s), could = Progression.MaxDropsPerRun(d, b) * times;
             if (free >= could) { RunRepeat(root, s, d, b, times, oaths); return; }
             string body = free == 0
@@ -382,10 +396,20 @@ namespace Ranksurge.Game
             RepeatResult.Open(root, s, d, b, times, oaths, r);
         }
 
-            /// <summary>A district's first breach plays its opening scene the first time.</summary>
+        /// <summary>True when the player can afford this fight; otherwise shows the energy dialog. First clears are free.</summary>
+        public static bool EnoughForReplay(PlayerSave s, int d, int b)
+        {
+            int cost = Energy.CostFor(s, d, b);
+            if (cost <= 0 || Energy.Amount(s, Energy.Now()) >= cost) return true;
+            EnergySheet.Short(s, cost, 1, 0, _ => { });
+            return false;
+        }
+
+        /// <summary>A district's first breach plays its opening scene the first time.</summary>
         void Fight()
         {
             int d = _d, b = _b; var oaths = _oaths;
+            if (!EnoughForReplay(_s, d, b)) return;
             if (b == 0) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, b, oaths));
             else App.I.Show(new BattleScreen(d, b, oaths));
         }

@@ -118,6 +118,7 @@ namespace Ranksurge.Core
             if (!AllDailiesClaimed(s, today)) throw new RulesException("Claim all of today's missions first");
             m.chestClaimed = true;
             s.crystals += ChestCrystals;
+            Energy.GiveFreeRefill(s);
         }
 
         public static void ClaimAchievement(PlayerSave s, int i)

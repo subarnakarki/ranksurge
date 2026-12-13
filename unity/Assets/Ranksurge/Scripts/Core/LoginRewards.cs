@@ -10,8 +10,8 @@ namespace Ranksurge.Core
     {
         public struct Reward
         {
-            public int crystals, gold;
-            public string Label => crystals > 0 && gold > 0 ? $"{crystals} crystals + {gold} gold" : crystals > 0 ? $"{crystals} crystals" : $"{gold} gold";
+            public int crystals, gold, refills;
+            public string Label => (crystals > 0 && gold > 0 ? $"{crystals} crystals + {gold} gold" : crystals > 0 ? $"{crystals} crystals" : $"{gold} gold") + (refills > 0 ? $" + {(refills > 1 ? refills + " energy refills" : "an energy refill")}" : "");
         }
 
         public static readonly Reward[] Cycle =
@@ -22,7 +22,7 @@ namespace Ranksurge.Core
             new Reward { gold = 4000 },
             new Reward { crystals = 200 },
             new Reward { crystals = 100, gold = 5000 },
-            new Reward { crystals = 500 },
+            new Reward { crystals = 500, refills = 1 },
         };
 
         public static int Days => Cycle.Length;
@@ -40,6 +40,7 @@ namespace Ranksurge.Core
             var r = Cycle[NextDay(s)];
             s.crystals += r.crystals;
             s.gold += r.gold;
+            if (r.refills > 0) Energy.GiveFreeRefill(s, r.refills);
             s.login.claimed++;
             s.login.lastDay = today;
             return r;

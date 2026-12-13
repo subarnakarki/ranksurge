@@ -11,6 +11,8 @@ namespace Ranksurge.Core
         public string day = "";
         public int tickets = Ladder.TicketsPerDay;
         public int points, best, fights, wins;
+        /// <summary>Extra tickets bought today with crystals.</summary>
+        public int bought;
     }
 
     public enum RivalLevel { Easy, Even, Hard }
@@ -40,6 +42,30 @@ namespace Ranksurge.Core
     public static class Ladder
     {
         public const int TicketsPerDay = 5;
+        /// <summary>Extra tickets a day can be bought with crystals, at this price each.</summary>
+        public const int ExtraTicketsPerDay = 5, ExtraTicketCrystals = 50;
+
+        public static int ExtraTicketsLeft(PlayerSave s, string today) => Math.Max(0, ExtraTicketsPerDay - State(s, today).bought);
+
+        /// <summary>Why another ticket can't be bought now, or null.</summary>
+        public static string BuyTicketBlock(PlayerSave s, string today)
+        {
+            if (string.IsNullOrEmpty(today)) return "No date";
+            if (!Unlocked(s)) return "The arena opens after the first district is cleared";
+            if (ExtraTicketsLeft(s, today) <= 0) return "No more tickets for sale today";
+            if (s.crystals < ExtraTicketCrystals) return "Not enough crystals";
+            return null;
+        }
+
+        public static void BuyTicket(PlayerSave s, string today)
+        {
+            var why = BuyTicketBlock(s, today);
+            if (why != null) throw new RulesException(why);
+            var l = State(s, today);
+            s.crystals -= ExtraTicketCrystals;
+            l.bought++;
+            l.tickets++;
+        }
         public static int UnlockCleared => GameData.BreachesPerDistrict;
 
         static readonly string[] Guilds =
@@ -77,7 +103,7 @@ namespace Ranksurge.Core
         public static LadderState State(PlayerSave s, string today)
         {
             var l = s.ladder ?? (s.ladder = new LadderState());
-            if (today != null && l.day != today) { l.day = today; l.tickets = TicketsPerDay; }
+            if (today != null && l.day != today) { l.day = today; l.tickets = TicketsPerDay; l.bought = 0; }
             return l;
         }
 

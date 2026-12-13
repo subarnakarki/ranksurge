@@ -54,7 +54,7 @@ namespace Ranksurge.Core
 
     public enum ShopCurrency { Shards, Crystals }
 
-    public enum OfferKind { PickHunter, SkillBook, GearCrate, EchoShards }
+    public enum OfferKind { PickHunter, SkillBook, GearCrate, EchoShards, EnergyTonic }
 
     /// <summary>One thing for sale. Paid offers (skins, crystal packs, a season pass) will join this list later
     /// with their own currency; for now everything is bought with what the game hands out.</summary>
@@ -84,6 +84,8 @@ namespace Ranksurge.Core
                 name = "Epic gear crate", description = "One Epic or better item at your current breach level." },
             new ShopOffer { id = "echo", kind = OfferKind.EchoShards, currency = ShopCurrency.Shards, price = 60,
                 name = "Echo shards", description = "5 Echo shards for a bound Echo of your choice, toward its next rank." },
+            new ShopOffer { id = "tonic", kind = OfferKind.EnergyTonic, currency = ShopCurrency.Shards, price = Energy.TonicShards,
+                name = "Energy tonic", description = "30 energy for replays, even past the cap. Twice a day." },
         };
 
         public static ShopOffer Offer(string id) => Offers.Find(o => o.id == id) ?? throw new RulesException("No offer " + id);
@@ -114,7 +116,7 @@ namespace Ranksurge.Core
             return list;
         }
 
-        public static ShopResult Buy(PlayerSave s, string offerId, string hunterId = null, Rng rng = null)
+        public static ShopResult Buy(PlayerSave s, string offerId, string hunterId = null, Rng rng = null, string today = null, long now = 0)
         {
             var o = Offer(offerId);
             var r = new ShopResult();
@@ -143,6 +145,13 @@ namespace Ranksurge.Core
                     Pay(s, o);
                     s.EchoOf(hunterId).shards += EchoRank.ShardsPerPurchase;
                     r.echoId = hunterId;
+                    break;
+                case OfferKind.EnergyTonic:
+                    if (now == 0) now = Energy.Now();
+                    var why = Energy.TonicBlock(s, today, now);
+                    if (why != null) throw new RulesException(why);
+                    Pay(s, o);
+                    Energy.Tonic(s, today, now);
                     break;
                 case OfferKind.SkillBook:
                     Pay(s, o);

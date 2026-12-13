@@ -55,7 +55,7 @@ namespace Ranksurge.Game
             Spot("house", "Lantern House", DistrictsLine(districts), null, 0);
             PlaceSpots();
 
-            Chrome.TopBar(Root, Save, "Lantern House", null);
+            Chrome.TopBar(Root, Save, "Lantern House", null, energy: true);
             Side();
             NextBreach();
             WhatNext(claim);

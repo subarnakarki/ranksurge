@@ -1790,4 +1790,209 @@ namespace Ranksurge.Tests
             CollectionAssert.AreEquivalent(pick, s.inventory.Where(i => i.equippedBy == "kai").ToList());
         }
     }
+
+    public class EnergyTests
+    {
+        const long T0 = 1_800_000_000;
+        const string Day1 = "2027-01-04", Day2 = "2027-01-05";
+
+        [Test]
+        public void ANewOrOldSaveStartsWithAFullMeter()
+        {
+            var s = Progression.NewSave();
+            Assert.AreEqual(Energy.BaseCap, Energy.Amount(s, T0));
+            var old = Progression.NewSave(); old.energy = null; Progression.Migrate(old);
+            Assert.AreEqual(Energy.BaseCap, Energy.Amount(old, T0), "a save from before energy gets a full meter");
+            s.kai.level = 50;
+            Assert.AreEqual(Energy.BaseCap + 5 * Energy.CapPerRank, Energy.Cap(s, T0), "S rank adds 10 to the cap");
+        }
+
+        [Test]
+        public void EnergyComesBackOneEverySixMinutesUpToTheCap()
+        {
+            var s = Progression.NewSave();
+            Energy.Tick(s, T0);
+            s.energy.amount = 40;
+            s.energy.lastTick = T0;
+            Assert.AreEqual(40, Energy.Amount(s, T0 + 359));
+            Assert.AreEqual(41, Energy.Amount(s, T0 + 360));
+            Assert.AreEqual(Energy.SecondsPerPoint, Energy.SecondsToNext(s, T0 + 360));
+            Assert.AreEqual(50, Energy.Amount(s, T0 + 3600));
+            Assert.AreEqual(Energy.BaseCap, Energy.Amount(s, T0 + 30 * 86400), "a big jump forward gives at most a full meter");
+            Assert.AreEqual(0, Energy.SecondsToNext(s, T0 + 30 * 86400));
+        }
+
+        [Test]
+        public void AClockSetBackGivesNothingUntilItCatchesUp()
+        {
+            var s = Progression.NewSave();
+            Energy.Tick(s, T0);
+            s.energy.amount = 10; s.energy.lastTick = T0;
+            Assert.AreEqual(10, Energy.Amount(s, T0 - 86400));
+            Assert.AreEqual(10, Energy.Amount(s, T0 + 100));
+            Assert.AreEqual(11, Energy.Amount(s, T0 + 360));
+        }
+
+        [Test]
+        public void ReplaysCostEnergyAndFirstClearsAreFree()
+        {
+            Assert.AreEqual(5, Energy.Cost(0, 0));
+            Assert.AreEqual(7, Energy.Cost(0, 3), "a boss costs 2 more");
+            Assert.AreEqual(13, Energy.Cost(6, 3));
+            var s = Progression.NewSave();
+            Energy.Tick(s, T0);
+            var first = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(1), Day1, T0);
+            Assert.AreEqual(0, first.energySpent);
+            Assert.AreEqual(Energy.BaseCap, Energy.Amount(s, T0));
+            var again = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(2), Day1, T0);
+            Assert.AreEqual(5, again.energySpent);
+            Assert.AreEqual(Energy.BaseCap - 5, Energy.Amount(s, T0));
+            var lost = Progression.FinishBreach(s, 0, 0, Side.Enemy, new Rng(3), Day1, T0);
+            Assert.AreEqual(1, lost.energySpent, "a lost replay costs only 1");
+            Assert.AreEqual(Energy.BaseCap - 6, Energy.Amount(s, T0));
+            Assert.AreEqual(Energy.BaseCap - 5, Energy.Amount(s, T0 + 360), "spending from a full meter starts the timer");
+        }
+
+        [Test]
+        public void ReplaysPayNoCrystalsButFirstClearsStillDo()
+        {
+            Assert.AreEqual(0, Breach.Rewards(28, false).crystals);
+            Assert.AreEqual((50 + 12 * 28) * 3, Breach.Rewards(28, true).crystals);
+            Assert.Greater(Breach.Rewards(28, false).gold, 0);
+            var s = Progression.NewSave();
+            Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(1), null, T0);
+            int c = s.crystals;
+            var o = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(2), null, T0);
+            Assert.AreEqual(0, o.crystals);
+            Assert.AreEqual(c, s.crystals);
+        }
+
+        [Test]
+        public void RepeatChecksEnergyForEveryRunAndTakesIt()
+        {
+            var s = Progression.NewSave();
+            s.cleared = 1;
+            Energy.Tick(s, T0);
+            s.energy.amount = 24;
+            Assert.AreEqual(4, Progression.RunsAffordable(s, 0, 0, T0));
+            var ex = Assert.Throws<RulesException>(() => Progression.RepeatBreach(s, 0, 0, 5, 42, null, null, T0));
+            StringAssert.Contains("energy", ex.Message);
+            var r = Progression.RepeatBreach(s, 0, 0, 4, 42, null, null, T0);
+            Assert.AreEqual(4, r.wins);
+            Assert.AreEqual(20, r.energySpent);
+            Assert.AreEqual(4, Energy.Amount(s, T0));
+            Assert.AreEqual(0, r.crystals, "replays pay no crystals");
+            Assert.Throws<RulesException>(() => Progression.RepeatBreach(s, 0, 0, 11, 1, null, null, T0));
+        }
+
+        [Test]
+        public void RefillsCost50Then100Then150UpToTenADay()
+        {
+            var s = Progression.NewSave(crystals: 5000);
+            Energy.Tick(s, T0);
+            s.energy.amount = 0;
+            Assert.AreEqual(50, Energy.RefillPrice(s, Day1));
+            Assert.AreEqual(Energy.BaseCap, Energy.Refill(s, Day1, T0));
+            Assert.AreEqual(4950, s.crystals);
+            Assert.AreEqual(100, Energy.RefillPrice(s, Day1));
+            Energy.Refill(s, Day1, T0);
+            Assert.AreEqual(2 * Energy.BaseCap, Energy.Amount(s, T0), "refills go past the cap");
+            Assert.AreEqual(150, Energy.RefillPrice(s, Day1));
+            for (int i = 2; i < Energy.MaxRefillsPerDay; i++) Energy.Refill(s, Day1, T0);
+            Assert.AreEqual(Energy.MaxStored, Energy.Amount(s, T0), "stored energy stops at 999");
+            s.energy.amount = 0;
+            Assert.AreEqual(0, Energy.RefillsLeft(s, Day1));
+            Assert.Throws<RulesException>(() => Energy.Refill(s, Day1, T0));
+            Assert.AreEqual(50, Energy.RefillPrice(s, Day2), "prices reset the next day");
+            var poor = Progression.NewSave(crystals: 40);
+            Assert.Throws<RulesException>(() => Energy.Refill(poor, Day1, T0));
+        }
+
+        [Test]
+        public void FreeRefillsComeFromTheChestAndDaySevenAndCostNothing()
+        {
+            var s = Progression.NewSave();
+            for (int d = 0; d < LoginRewards.Days; d++) LoginRewards.Claim(s, "2027-02-0" + (d + 1));
+            Assert.AreEqual(1, s.energy.freeRefills, "day 7 of the login calendar gives one");
+            StringAssert.Contains("energy refill", LoginRewards.Cycle[6].Label);
+            Energy.Tick(s, T0);
+            s.energy.amount = 3;
+            int crystals = s.crystals;
+            Energy.Refill(s, Day1, T0, free: true);
+            Assert.AreEqual(3 + Energy.BaseCap, Energy.Amount(s, T0));
+            Assert.AreEqual(crystals, s.crystals);
+            Assert.AreEqual(0, s.energy.freeRefills);
+            Assert.AreEqual(Energy.MaxRefillsPerDay, Energy.RefillsLeft(s, Day1), "free refills don't use up paid ones");
+            Assert.Throws<RulesException>(() => Energy.Refill(s, Day1, T0, free: true));
+        }
+
+        [Test]
+        public void TheShardShopTonicGivesThirtyEnergyTwiceADay()
+        {
+            var s = Progression.NewSave();
+            s.shards = 100;
+            Energy.Tick(s, T0);
+            s.energy.amount = 0;
+            ShardShop.Buy(s, "tonic", null, null, Day1, T0);
+            Assert.AreEqual(Energy.TonicEnergy, Energy.Amount(s, T0));
+            Assert.AreEqual(100 - Energy.TonicShards, s.shards);
+            ShardShop.Buy(s, "tonic", null, null, Day1, T0);
+            Assert.Throws<RulesException>(() => ShardShop.Buy(s, "tonic", null, null, Day1, T0));
+            Assert.AreEqual(100 - 2 * Energy.TonicShards, s.shards, "a refused tonic takes no shards");
+            ShardShop.Buy(s, "tonic", null, null, Day2, T0);
+            Assert.AreEqual(3 * Energy.TonicEnergy, Energy.Amount(s, T0));
+        }
+
+        [Test]
+        public void ExtraLadderTicketsCost50AndStopAtFiveADay()
+        {
+            var s = Progression.NewSave(crystals: 1000);
+            s.cleared = Ladder.UnlockCleared;
+            Ladder.State(s, Day1).tickets = 0;
+            Ladder.BuyTicket(s, Day1);
+            Assert.AreEqual(1, Ladder.State(s, Day1).tickets);
+            Assert.AreEqual(950, s.crystals);
+            for (int i = 1; i < Ladder.ExtraTicketsPerDay; i++) Ladder.BuyTicket(s, Day1);
+            Assert.Throws<RulesException>(() => Ladder.BuyTicket(s, Day1));
+            Assert.AreEqual(Ladder.ExtraTicketsPerDay, Ladder.ExtraTicketsLeft(s, Day2), "the limit resets the next day");
+            Assert.Throws<RulesException>(() => Ladder.BuyTicket(Progression.NewSave(crystals: 1000), Day1), "locked before the arena opens");
+        }
+
+        [Test]
+        public void TheMonthlyPassIsOffUntilPaymentsExist()
+        {
+            var s = Progression.NewSave();
+            Assert.IsFalse(MonthlyPass.Enabled);
+            Assert.Throws<RulesException>(() => MonthlyPass.Grant(s, T0));
+            Assert.IsFalse(MonthlyPass.Active(s, T0));
+            Assert.AreEqual(10, Progression.MaxRepeat(s, T0));
+            CollectionAssert.AreEqual(Progression.RepeatCounts, Progression.RepeatChoices(s, T0));
+        }
+
+        [Test]
+        public void TheMonthlyPassRulesWorkOnceSwitchedOn()
+        {
+            MonthlyPass.Enabled = true;
+            try
+            {
+                var s = Progression.NewSave();
+                int c = s.crystals;
+                MonthlyPass.Grant(s, T0);
+                Assert.AreEqual(c + MonthlyPass.BonusCrystals, s.crystals);
+                Assert.AreEqual(30, MonthlyPass.DaysLeft(s, T0));
+                Assert.AreEqual(Energy.BaseCap + MonthlyPass.CapBonusAmount, Energy.Cap(s, T0));
+                Assert.AreEqual(MonthlyPass.RepeatMax, Progression.MaxRepeat(s, T0));
+                CollectionAssert.Contains(Progression.RepeatChoices(s, T0), 20);
+                MonthlyPass.Claim(s, Day1, T0);
+                Assert.AreEqual(c + MonthlyPass.BonusCrystals + MonthlyPass.DailyCrystals, s.crystals);
+                Assert.AreEqual(1, s.energy.freeRefills);
+                Assert.Throws<RulesException>(() => MonthlyPass.Claim(s, Day1, T0));
+                MonthlyPass.Grant(s, T0 + 10 * MonthlyPass.DaySeconds);
+                Assert.AreEqual(60, MonthlyPass.DaysLeft(s, T0), "buying again before it runs out adds 30 days to the end");
+                Assert.IsFalse(MonthlyPass.Active(s, T0 + 61 * MonthlyPass.DaySeconds));
+                Assert.AreEqual(Energy.BaseCap, Energy.Cap(s, T0 + 61 * MonthlyPass.DaySeconds));
+            }
+            finally { MonthlyPass.Enabled = false; }
+        }
+    }
 }

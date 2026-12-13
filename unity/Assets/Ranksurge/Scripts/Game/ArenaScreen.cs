@@ -83,8 +83,22 @@ namespace Ranksurge.Game
 
             var tk = Ui.Text(p.transform, $"Tickets  <color=#F5B83D>{l.tickets}</color> / {Ladder.TicketsPerDay}", 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
             tk.rectTransform.At(0, 0, 40, 30, 460, 60);
-            var rec = Ui.Text(p.transform, $"Wins {l.wins}   Best {l.best}   Team power {Progression.TeamPower(Save):N0}", 28, Palette.TextDim, TextAnchor.MiddleRight);
-            rec.rectTransform.At(1, 0, -30, 30, 560, 60);
+            // Out of tickets: a few more can be bought with crystals each day.
+            string today = LoginCalendar.Today;
+            bool canBuy = l.tickets <= 0 && Ladder.ExtraTicketsLeft(Save, today) > 0;
+            if (canBuy)
+            {
+                var buy = Ui.Button(p.transform, $"+1 ticket  ◆ {Ladder.ExtraTicketCrystals}", () => Chrome.Dialog("Buy a ticket?",
+                    $"Spend {Ladder.ExtraTicketCrystals} crystals on one more arena ticket? {Ladder.ExtraTicketsLeft(Save, today)} of {Ladder.ExtraTicketsPerDay} left today.", "Buy",
+                    () => { if (Chrome.Try(() => Ladder.BuyTicket(Save, today))) App.Show(new ArenaScreen()); }), Ui.Style.Primary, 30);
+                buy.GetComponent<RectTransform>().At(1, 0, -30, 22, 340, 76);
+                buy.SetEnabled(Ladder.BuyTicketBlock(Save, today) == null);
+            }
+            if (!canBuy)
+            {
+                var rec = Ui.Text(p.transform, $"Wins {l.wins}   Best {l.best}   Team power {Progression.TeamPower(Save):N0}", 28, Palette.TextDim, TextAnchor.MiddleRight);
+                rec.rectTransform.At(1, 0, -30, 30, 560, 60);
+            }
         }
 
         float RivalCard(RectTransform c, float y, Rival r, bool canFight, string today)
