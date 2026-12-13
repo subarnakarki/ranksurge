@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: All 38 Gemini paintings imported as they are (PR #76), Bram the remade bare-handed one. Four small differences from the sheets (Moonfang Alpha cut-in colour, Aya's skirt, Rin's hood, the Crimson Warlord's skin) left for an optional remake. Art pass plan 1.3.
 - 2026-12-13: Bram's first Gemini portrait carried an axe; Subarna is remaking him. Fist-fighter prompts now spell out bare gauntleted hands and no other weapon. Art pass plan 1.2.
 - 2026-12-13: Subarna picked Gemini for the art pass and makes the 38 images by hand from a Claude Doc of prompts, into a Drive folder named "Ranksurge art", Bram first as a style check. No paid generation. Art pass plan 1.1.
 - 2026-12-13: Art pass plan 1.0 written. 32 paintings (38, corrected in 1.1) to bring every hunter, creature, boss, Veyra and district up to the level of the four painted hunters, with prompts built from the approved hunter sheets and an import tool that drops each painting in when it exists. All art must be original and licensed for commercial use. How the images get made (Vercel AI Gateway at about $0.03 an image, Subarna in Gemini, or free Hugging Face spaces) waits on Subarna.
