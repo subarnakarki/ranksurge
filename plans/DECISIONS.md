@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Home screen UI: Subarna asked to see Moonlit Glass on every screen instead of the Tactical HUD. All 24 screens are also built in Moonlit Glass with a matching 66-icon line set, beside the Tactical set; same layouts and 3D. Waits on Subarna's pick. See plans/2026-12-13-home-screen-redesign.md v1.7.
 - 2026-12-13: Home screen UI: Subarna said the redesign must be based on the current UI (maps stay 3D). The Tactical HUD is now a reskin: every screen keeps its current layout, elements and 3D view, with the new style and icons on top. 24 screens mocked; building waits on Subarna's review. See plans/2026-12-13-home-screen-redesign.md v1.6.
 - 2026-12-13: Home screen UI: Subarna approved the custom icon set and asked for every screen mocked in the Tactical HUD. All 22 screens and sheets besides Home are mocked with 66 icons (43 new); building waits on Subarna's screen-by-screen review. See plans/2026-12-13-home-screen-redesign.md v1.5.
 - 2026-12-13: Home screen UI: Subarna picked Design 2, Tactical HUD, and asked for better icons. A custom 23-icon tactical set (two-tone, square, one colour) is drawn and shown on the mockup; building waits on Subarna's look. See plans/2026-12-13-home-screen-redesign.md v1.4.

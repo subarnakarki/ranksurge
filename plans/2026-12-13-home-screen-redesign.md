@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.6** · history:
+**Version 1.7** · history:
 
+- 1.7 (2026-12-13): Subarna asked to see the Moonlit Glass style on every screen instead of the Tactical HUD, to compare. All 24 screens are also built in Moonlit Glass, with its own 66-icon line set, beside the Tactical set. Both wait on Subarna's pick.
 - 1.6 (2026-12-13): Subarna said the redesign must be based on the current UI, for example the maps stay 3D. All screens are redone as a reskin: each keeps its current layout, elements and 3D view, with the Tactical HUD style and icons on top. Two real screens were added (Skin preview, Breach sheet), making 24. They wait on Subarna's review.
 - 1.5 (2026-12-13): Subarna approved the icon set and asked for every screen mocked in the Tactical HUD with the icons. All 22 screens and sheets besides Home are mocked; 43 more icons were drawn for them (66 in all). Each screen waits on Subarna's review.
 - 1.4 (2026-12-13): Subarna picked Design 2, Tactical HUD, and asked for better icons. A custom tactical icon set (23 icons) is drawn and applied to the Tactical HUD mockup; it waits on Subarna's look.
@@ -12,7 +13,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Icon set approved (2026-12-13). Every screen is mocked as a Tactical HUD reskin of the current game (same layouts, 3D kept) and waits on Subarna's review, screen by screen, before building.
+**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Icon set approved (2026-12-13). Every screen is mocked as a reskin of the current game (same layouts, 3D kept) in two styles, Tactical HUD and Moonlit Glass. Subarna picks one, then reviews screen by screen before building.
 
 ## Review of the current screen
 
@@ -208,3 +209,13 @@ Changed most: Battle, Map, Gear and Hunter detail, because they carry the most c
 The 3D scenes use a real battle screenshot from Subarna (battle, results, cutscene set, map skyline, skin model). The map's ground is drawn to match it, so it is close to the game but not exact. Names and numbers on the mocks are examples.
 
 Generators: `tools/reskin_base.py`, `tools/reskin1.py` to `reskin3.py` (with the plan copies in project files).
+
+## Moonlit Glass on the current screens (1.7)
+
+Subarna (2026-12-13): "Can we try using the moonlit theme for all pages? I wanna see how that looks instead of tactical". The same 24 screens are built a second time in Moonlit Glass (UI style 1 from 1.1), with the same layouts, buttons and 3D views. The Tactical HUD set stays as it is, so the two can be compared side by side on the canvas (section "Moonlit Glass on the current screens", boards MG01 to MG24, with the same numbers as TS01 to TS24).
+
+The look: deep navy, frosted glass panels with soft rounded corners, gold gradient buttons, Marcellus for titles and Nunito Sans for text, round portraits and medallions in place of diamonds, a glass bottom bar with a gold pill on the active tab.
+
+Icons: a new 66-icon line set with the same names as the Tactical set (thin strokes, round ends, one soft filled accent, small sparkles on a few), shown on the board "Moonlit Glass icon set". Either set can drop into the game, because the names match.
+
+Generator: `tools/moon_icons.py` and `tools/moon_theme.py`, run the reskin generator with `THEME=moon`.
