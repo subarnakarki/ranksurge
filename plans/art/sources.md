@@ -5,3 +5,34 @@ Every painting in the game, where it came from and when. All must be original an
 | File | Made with | By | Date |
 |---|---|---|---|
 | toma-cutin.png, toma-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| lio-cutin.png, lio-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| jax-cutin.png, jax-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| aya-cutin.png, aya-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| yuna-cutin.png, yuna-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| haru-cutin.png, haru-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| rin-cutin.png, rin-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| ines-cutin.png, ines-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| dex-cutin.png, dex-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| pip-cutin.png, pip-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| eira-cutin.png, eira-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| teo-cutin.png, teo-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| suki-cutin.png, suki-round.png (and the awakened look built from them) | Google Gemini, prompt in [hunter-prompts.md](hunter-prompts.md) | Subarna | 2026-12-13 |
+| monster-ant.png, monster-ant-round.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| monster-golem.png, monster-golem-round.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| monster-orc.png, monster-orc-round.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| monster-demon.png, monster-demon-round.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| monster-wraith.png, monster-wraith-round.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| monster-drake.png, monster-drake-round.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| wolf-boss.png, wolf-boss-round.png, wolf-boss-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| ant-boss.png, ant-boss-round.png, ant-boss-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| golem-boss.png, golem-boss-round.png, golem-boss-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| orc-boss.png, orc-boss-round.png, orc-boss-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| demon-boss.png, demon-boss-round.png, demon-boss-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| drake-boss.png, drake-boss-round.png, drake-boss-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| veyra-cutin.png | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| harbor-7-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| subway-9-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| skyline-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| red-spire-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| rift-core-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| hollow-sun-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |

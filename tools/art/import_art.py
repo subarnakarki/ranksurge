@@ -62,9 +62,11 @@ def round_crop(img, face):
     return crop.resize((ROUND, ROUND), Image.LANCZOS)
 
 
-def cut_background(img, tolerance=38):
+def cut_background(img, tolerance=38, holes=0):
     """Makes a flat background transparent: the colour at the corners, flood-filled in from the edges so the same
-    colour inside the creature stays. Softens the edge and pulls the background tint out of edge pixels."""
+    colour inside the creature stays. Softens the edge and pulls the background tint out of edge pixels.
+    holes > 0 also clears enclosed patches of background colour at least that many pixels big (a gap inside a halo
+    or under an arm). Leave it at 0 for grey creatures, whose own body would match."""
     rgb = np.asarray(img.convert("RGB")).astype(np.int32)
     h, w, _ = rgb.shape
     corners = np.array([rgb[0, 0], rgb[0, w - 1], rgb[h - 1, 0], rgb[h - 1, w - 1]])
@@ -88,6 +90,23 @@ def cut_background(img, tolerance=38):
             if 0 <= ny < h and 0 <= nx < w and near[ny, nx] and not seen[ny, nx]:
                 seen[ny, nx] = True
                 q.append((ny, nx))
+    if holes:
+        done = seen.copy()
+        for sy, sx in zip(*np.nonzero(near & ~seen)):
+            if done[sy, sx]:
+                continue
+            patch, q = [(sy, sx)], deque([(sy, sx)])
+            done[sy, sx] = True
+            while q:
+                y, x = q.popleft()
+                for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                    if 0 <= ny < h and 0 <= nx < w and near[ny, nx] and not done[ny, nx]:
+                        done[ny, nx] = True
+                        q.append((ny, nx))
+                        patch.append((ny, nx))
+            if len(patch) >= holes:
+                ys, xs = zip(*patch)
+                seen[list(ys), list(xs)] = True
     alpha = Image.fromarray(np.where(seen, 0, 255).astype(np.uint8)).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
     a = np.asarray(alpha).astype(np.float32) / 255
     # despill: in half-transparent edge pixels, take out the share of the background colour
@@ -111,7 +130,7 @@ def mark_painted(hid):
         open(PAINTED, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
-def build(kind, ident, src, face=None):
+def build(kind, ident, src, face=None, holes=0):
     """Returns {file name: image} for one painting."""
     img = Image.open(src)
     img.load()
@@ -124,7 +143,7 @@ def build(kind, ident, src, face=None):
             files[ident + "-round.png"] = round_crop(cut, face)
         return files
     if kind in ("monster", "boss"):
-        body = fit_height(cut_background(img), 420 if kind == "monster" else 560)
+        body = fit_height(cut_background(img, holes=holes), 420 if kind == "monster" else 560)
         base = ("monster-" + ident) if kind == "monster" else (ident + "-boss")
         sq = Image.new("RGBA", (max(body.size), max(body.size)), (0, 0, 0, 0))
         sq.paste(body, ((sq.width - body.width) // 2, 0))  # onto a clear canvas: keep the cut-out's own edge alpha
@@ -140,10 +159,11 @@ def main(argv):
     ap.add_argument("id")
     ap.add_argument("src")
     ap.add_argument("--face", help="x,y,size for the round crop")
+    ap.add_argument("--holes", type=int, default=0, help="monster/boss: also clear enclosed background patches this many pixels or bigger")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
     face = tuple(float(v) for v in a.face.split(",")) if a.face else None
-    files = build(a.kind, a.id, a.src, face)
+    files = build(a.kind, a.id, a.src, face, a.holes)
     for name, im in files.items():
         path = os.path.join(OUT, name)
         print(("would write " if a.dry else "wrote ") + name, im.size)
