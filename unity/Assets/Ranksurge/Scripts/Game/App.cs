@@ -71,6 +71,8 @@ namespace Ranksurge.Game
                 if (id == "kai" && look == "" && Save?.kai != null) look = GameData.RankOf(Save.kai.level).ToLowerInvariant();
                 return look == "e" ? "" : look;
             };
+            // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
+            HunterModels.KaiRank = () => Save?.kai != null ? GameData.RankOf(Save.kai.level) : "E";
             Show(new TitleScreen());
             CloudSync.Start();
         }
@@ -268,7 +270,8 @@ namespace Ranksurge.Game
     /// <summary>Stores the save in PlayerPrefs as JSON. A broken save is kept aside and a new one started.</summary>
     public static class SaveStore
     {
-        const string Key = "ranksurge.save.v1";
+        /// <summary>The PlayerPrefs key that holds the save (the capture test puts the old one back afterwards).</summary>
+        public const string Key = "ranksurge.save.v1";
         const string DeviceKey = "ranksurge.device";
 
         /// <summary>A random id for this install, so a save can tell which phone last wrote it.</summary>

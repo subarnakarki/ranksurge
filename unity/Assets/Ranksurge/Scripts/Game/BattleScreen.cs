@@ -27,6 +27,8 @@ namespace Ranksurge.Game
         readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
 
         static bool _auto;
+        /// <summary>Whether Auto is on for the next fight (kept between battles). The CI capture turns it on.</summary>
+        public static bool Auto { get => _auto; set => _auto = value; }
         bool _guideOpen, _statusSeen;
 
         /// <summary>Shows a battle tip once, when it is unlocked, and waits for the player to close it.</summary>

@@ -4,6 +4,7 @@
     "references": [
         "Ranksurge.Core",
         "Ranksurge.Game",
+        "Ranksurge.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -1,0 +1,111 @@
+name: capture
+
+# Acceptance captures for hunter models: a 30 s auto battle video and a roster contact sheet,
+# uploaded as the "capture" artifact. Runs on PRs that change hunter models or the capture itself,
+# and by hand. See plans/2026-12-13-meshy-batch-1-import.md.
+on:
+  pull_request:
+    paths:
+      - 'unity/Assets/Ranksurge/Models/**'
+      - 'unity/Assets/Ranksurge/Tests/Capture/**'
+      - 'unity/Assets/Resources/Shaders/Hunter.shader'
+      - '.github/workflows/capture.yml'
+  workflow_dispatch:
+
+permissions:
+  # Writes the results to the captures branch so they can be opened without downloading the artifact.
+  contents: write
+  # The test runner posts its results as a check run.
+  checks: write
+
+concurrency:
+  group: capture-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UNITY_VERSION: 6000.3.30f1
+
+jobs:
+  license:
+    name: Check for Unity license
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      - id: check
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        run: |
+          if [ -n "$UNITY_LICENSE" ] && [ -n "$UNITY_EMAIL" ]; then echo "ok=yes" >> "$GITHUB_OUTPUT"
+          else echo "ok=no" >> "$GITHUB_OUTPUT"; echo "::notice::Unity secrets not set yet, so the capture is skipped."; fi
+
+  capture:
+    name: Battle video and roster sheet
+    needs: license
+    if: needs.license.outputs.ok == 'yes'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
+      # Reuses the edit-mode test Library so the import is incremental; never saved from here.
+      - uses: actions/cache/restore@v4
+        with:
+          path: unity/Library
+          key: Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: Library-test-${{ env.UNITY_VERSION }}-
+      # Play mode under the image's virtual display, rendering in software through OpenGL.
+      - uses: game-ci/unity-test-runner@v4
+        id: run
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-4
+          testMode: playmode
+          customParameters: -testCategory Capture -force-glcore
+          artifactsPath: capture-logs
+          checkName: Capture results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Join the frames into a video
+        if: always()
+        run: |
+          ls capture || exit 0
+          sudo chown -R "$(id -u):$(id -g)" capture || true
+          if ls capture/frames/f*.jpg >/dev/null 2>&1; then
+            command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+            ffmpeg -loglevel error -y -framerate 30 -start_number 1 -i capture/frames/f%04d.jpg \
+              -c:v libx264 -pix_fmt yuv420p -crf 22 -movflags +faststart capture/battle.mp4
+            cp capture/frames/f0450.jpg capture/battle-mid.jpg || true
+            rm -rf capture/frames
+          fi
+          ls -la capture
+      - name: Publish to the captures branch
+        if: always() && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}
+        run: |
+          ls capture/roster.png capture/battle.mp4 2>/dev/null || { echo "Nothing to publish"; exit 0; }
+          src="$GITHUB_WORKSPACE/capture"
+          cd "$RUNNER_TEMP" && git init -q pub && cd pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin captures; then git checkout -q -b captures FETCH_HEAD; else git checkout -q --orphan captures; fi
+          mkdir -p "$DEST"
+          for f in battle.mp4 battle-mid.jpg roster.png roster.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
+          git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})" && git push -q origin captures
+          echo "Published to the captures branch: $DEST"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture
+          path: |
+            capture
+            capture-logs
+          if-no-files-found: warn
+          retention-days: 14

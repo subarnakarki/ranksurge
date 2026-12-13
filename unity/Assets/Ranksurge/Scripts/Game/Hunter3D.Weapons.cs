@@ -1,0 +1,172 @@
+using Ranksurge.Core;
+using UnityEngine;
+
+namespace Ranksurge.Game
+{
+    /// <summary>
+    /// Held weapons for the rig hunters. Meshy dropped most held weapons from the finished models
+    /// (Eira's glaive, Jax's staff, Lio's bow and the rest), so every hunter gets their weapon from
+    /// GameData built from simple parts and parented to the hand (and back) sockets, like Kai's
+    /// chain blade. Parts follow Kai's convention: the hand bone's +Y runs along the fingers.
+    /// Only the weapon's edge or core glows; the body has no emission.
+    /// </summary>
+    public sealed partial class Hunter3D
+    {
+        void BuildWeapon(string weapon, float height, Color glow)
+        {
+            float u = height / 3.3f;
+            var steel = Arena.Solid(Palette.Hex("#8B93A1"));
+            var dark = Arena.Solid(Palette.Hex("#3A3F47"));
+            var wood = Arena.Solid(Palette.Hex("#5A3E2B"));
+            var grip = Arena.Solid(Palette.Hex("#2B2118"));
+            var edge = Arena.Emissive(glow, glow, 0.45f);
+            switch ((weapon ?? "").ToLowerInvariant())
+            {
+                case "glaive":
+                {
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.35f, 0) * u, new Vector3(0.06f, 1.15f, 0.06f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.05f, 1.72f, 0) * u, new Vector3(0.16f, 0.62f, 0.03f) * u, new Vector3(0, 0, -12), steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.12f, 1.75f, 0) * u, new Vector3(0.03f, 0.6f, 0.035f) * u, new Vector3(0, 0, -12), edge);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, -0.82f, 0) * u, Vector3.one * 0.09f * u, Vector3.zero, steel);
+                    break;
+                }
+                case "staff":
+                {
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.2f, 0) * u, new Vector3(0.065f, 1.05f, 0.065f) * u, Vector3.zero, wood);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 1.22f, 0) * u, new Vector3(0.085f, 0.07f, 0.085f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, -0.82f, 0) * u, new Vector3(0.085f, 0.07f, 0.085f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 1.3f, 0) * u, Vector3.one * 0.09f * u, Vector3.zero, edge);
+                    break;
+                }
+                case "katana":
+                {
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.05f, 0) * u, new Vector3(0.055f, 0.17f, 0.055f) * u, Vector3.zero, grip);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.24f, 0) * u, new Vector3(0.14f, 0.012f, 0.14f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.82f, 0) * u, new Vector3(0.06f, 1.1f, 0.018f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.03f, 0.84f, 0) * u, new Vector3(0.012f, 1.04f, 0.02f) * u, Vector3.zero, edge);
+                    break;
+                }
+                case "rail rifle":
+                {
+                    // Held along the forearm: stock at the hand, long barrel forward, a glowing rail on top.
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.32f, 0.03f) * u, new Vector3(0.15f, 0.82f, 0.17f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, -0.12f, 0.03f) * u, new Vector3(0.12f, 0.26f, 0.2f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 1.02f, 0.03f) * u, new Vector3(0.075f, 0.42f, 0.075f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.42f, 0.15f) * u, new Vector3(0.05f, 0.14f, 0.05f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.62f, 0.12f) * u, new Vector3(0.035f, 0.9f, 0.025f) * u, Vector3.zero, edge);
+                    break;
+                }
+                case "dagger":
+                {
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.06f, 0) * u, new Vector3(0.055f, 0.11f, 0.055f) * u, Vector3.zero, grip);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.2f, 0) * u, new Vector3(0.16f, 0.035f, 0.05f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.5f, 0) * u, new Vector3(0.08f, 0.56f, 0.02f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.035f, 0.5f, 0) * u, new Vector3(0.014f, 0.52f, 0.024f) * u, Vector3.zero, edge);
+                    break;
+                }
+                case "gauntlets":
+                    foreach (var s in new[] { "weaponR", "weaponL" })
+                    {
+                        var h = Holder(s);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.1f, 0) * u, new Vector3(0.2f, 0.26f, 0.17f) * u, Vector3.zero, steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.22f, 0.07f) * u, new Vector3(0.18f, 0.05f, 0.05f) * u, Vector3.zero, edge);
+                        Part(PrimitiveType.Cylinder, h, new Vector3(0, -0.1f, 0) * u, new Vector3(0.17f, 0.07f, 0.17f) * u, Vector3.zero, dark);
+                    }
+                    break;
+                case "bow":
+                {
+                    var l = Holder("weaponL");
+                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.05f, 0) * u, new Vector3(0.05f, 0.1f, 0.05f) * u, Vector3.zero, grip);
+                    for (int i = -4; i <= 4; i++)
+                    {
+                        if (i == 0) continue;
+                        float k = i / 4f;
+                        var p = new Vector3(0, 0.05f, 0) * u + new Vector3(0, 0, 0) + new Vector3(-0.18f * k * k, 0.05f, 0) * u + new Vector3(0, 0, 0.62f * k) * u;
+                        Part(PrimitiveType.Cube, l, p, new Vector3(0.04f, 0.04f, 0.16f) * u, new Vector3(0, k * 30f, 0), wood);
+                    }
+                    Part(PrimitiveType.Cube, l, new Vector3(-0.18f, 0.1f, 0) * u, new Vector3(0.006f, 0.006f, 1.24f) * u, Vector3.zero, edge);
+                    var q = BackHolder(0.2f * u);
+                    Part(PrimitiveType.Cylinder, q, new Vector3(0.1f, 0.05f, 0) * u, new Vector3(0.13f, 0.32f, 0.13f) * u, new Vector3(0, 0, 18), wood);
+                    break;
+                }
+                case "revolvers":
+                    foreach (var s in new[] { "weaponR", "weaponL" })
+                    {
+                        var h = Holder(s);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.06f, 0) * u, new Vector3(0.06f, 0.16f, 0.09f) * u, new Vector3(-15, 0, 0), grip);
+                        Part(PrimitiveType.Cylinder, h, new Vector3(0, 0.17f, 0.06f) * u, new Vector3(0.07f, 0.05f, 0.07f) * u, Vector3.zero, steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.3f, 0.06f) * u, new Vector3(0.04f, 0.26f, 0.04f) * u, Vector3.zero, steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.3f, 0.085f) * u, new Vector3(0.012f, 0.22f, 0.012f) * u, Vector3.zero, edge);
+                    }
+                    break;
+                case "atomizer":
+                {
+                    var l = Holder("weaponL");
+                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.14f, 0.06f) * u, new Vector3(0.13f, 0.11f, 0.13f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.28f, 0.06f) * u, new Vector3(0.04f, 0.04f, 0.04f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Sphere, l, new Vector3(0, 0.0f, 0.06f) * u, Vector3.one * 0.09f * u, Vector3.zero, dark);
+                    break;
+                }
+                case "needles":
+                {
+                    // A fan of four long needles between the fingers, tips glowing.
+                    var r = Holder("weaponR");
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float k = i - 1.5f;
+                        Part(PrimitiveType.Cylinder, r, new Vector3(k * 0.05f, 0.3f, 0.03f) * u, new Vector3(0.022f, 0.24f, 0.022f) * u, new Vector3(0, 0, k * -9f), steel);
+                        Part(PrimitiveType.Sphere, r, new Vector3(k * 0.09f, 0.55f, 0.03f) * u, Vector3.one * 0.035f * u, Vector3.zero, edge);
+                    }
+                    break;
+                }
+                case "skateboard":
+                {
+                    var b = BackHolder(0.16f * u);
+                    Part(PrimitiveType.Cube, b, new Vector3(0, 0.05f, 0) * u, new Vector3(0.32f, 1.1f, 0.035f) * u, new Vector3(0, 0, 12), Arena.Solid(Palette.Hex("#EAB308")));
+                    Part(PrimitiveType.Cube, b, new Vector3(0, 0.05f, -0.02f) * u, new Vector3(0.05f, 0.9f, 0.01f) * u, new Vector3(0, 0, 12), edge);
+                    foreach (var y in new[] { -0.38f, 0.48f })
+                        foreach (var x in new[] { -0.11f, 0.11f })
+                            Part(PrimitiveType.Sphere, b, new Vector3(x + y * 0.2f, y, 0.06f) * u, Vector3.one * 0.06f * u, Vector3.zero, dark);
+                    break;
+                }
+                case "climbing picks":
+                    foreach (var s in new[] { "weaponR", "weaponL" })
+                    {
+                        var h = Holder(s);
+                        Part(PrimitiveType.Cylinder, h, new Vector3(0, 0.18f, 0) * u, new Vector3(0.04f, 0.3f, 0.04f) * u, Vector3.zero, dark);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.48f, 0.08f) * u, new Vector3(0.035f, 0.05f, 0.3f) * u, new Vector3(-12, 0, 0), steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.47f, 0.22f) * u, new Vector3(0.02f, 0.03f, 0.06f) * u, Vector3.zero, edge);
+                    }
+                    break;
+            }
+        }
+
+        /// <summary>A holder on a hand socket that cancels the bone/model scale, so parts are in world units.</summary>
+        Transform Holder(string socket)
+        {
+            var s = Sockets[socket];
+            var t = new GameObject("weapon-" + socket).transform;
+            t.SetParent(s, false);
+            var ls = s.lossyScale;
+            t.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
+            return t;
+        }
+
+        /// <summary>A holder on the back socket, upright and facing the way the model faces, set behind the chest.</summary>
+        Transform BackHolder(float behind)
+        {
+            var s = Sockets["back"];
+            var t = Holder("back");
+            // The prefab is still in its bind pose here, so align to the model root, not to the bone's own axes.
+            var model = Root;
+            t.rotation = Quaternion.LookRotation(model.forward, model.up);
+            t.position = s.position - model.forward * behind;
+            return t;
+        }
+    }
+}
