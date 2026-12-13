@@ -65,16 +65,42 @@ namespace Ranksurge.Game
             return HasPaintedArt(name) ? Painted(name + "-round") : Cached("round-" + hunterId, () => MakeRound(hunterId));
         }
 
+        /// <summary>
+        /// A creature's full body. Painted art imported with tools/art/import_art.py wins: "&lt;id&gt;-boss" for a boss,
+        /// "monster-&lt;id&gt;" otherwise (a boss falls back to it). Then the first paintings, then the drawn crystal creature.
+        /// </summary>
         public static Sprite MonsterBody(string monsterId, bool boss)
         {
+            var painted = (boss ? Painted(monsterId + "-boss", 0f) : null) ?? Painted("monster-" + monsterId, 0f);
+            if (painted != null) return painted;
             if (monsterId == "goblin") return Painted(boss ? "goblin-warlord" : "goblin", 0f);
             if (monsterId == "wolf") return Painted("wolf", 0f);
             return Cached("crystal-" + monsterId, () => MakeCrystalMonster(monsterId), 0f);
         }
 
-        public static Sprite MonsterRound(string monsterId, bool boss) => Cached("mround-" + monsterId + boss, () => MakeMonsterRound(monsterId, boss));
+        /// <summary>A creature's round badge: its imported round art when there is some, otherwise drawn from its body.</summary>
+        public static Sprite MonsterRound(string monsterId, bool boss) =>
+            (boss ? Painted(monsterId + "-boss-round") : null) ?? Painted("monster-" + monsterId + "-round")
+            ?? Cached("mround-" + monsterId + boss, () => MakeMonsterRound(monsterId, boss));
 
-        public static Sprite BossCutin(string monsterId) => monsterId == "goblin" ? Painted("warlord-cutin", 0f) : MonsterBody(monsterId, true);
+        /// <summary>A boss's cut-in: "&lt;id&gt;-boss-cutin" when painted, the Goblin Warlord's first painting, or the boss body.</summary>
+        public static Sprite BossCutin(string monsterId) =>
+            Painted(monsterId + "-boss-cutin", 0f) ?? (monsterId == "goblin" ? Painted("warlord-cutin", 0f) : null) ?? MonsterBody(monsterId, true);
+
+        /// <summary>
+        /// Backdrop for the menu screens: the painted scene of the newest district the player has reached
+        /// ("&lt;district id&gt;-bg"), stepping back to the last district that has one, and the Old Market in the end.
+        /// </summary>
+        public static string MenuBackdrop(PlayerSave s)
+        {
+            int d = s == null ? 0 : Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
+            for (; d > 0; d--)
+            {
+                var name = GameData.Districts[d].id + "-bg";
+                if (Tex(name) != null) return name;
+            }
+            return "old-market-bg";
+        }
 
         /// <summary>Round badge for a status effect (tools/portraits/status_icons.py), or a plain disc if it is missing.</summary>
         public static Sprite StatusIcon(StatusId id) => Icons.Status(id) ?? Painted("status-" + id.ToString().ToLowerInvariant()) ?? Circle;

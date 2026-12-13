@@ -60,7 +60,7 @@ namespace Ranksurge.Game
 
         public static Color DistrictColor(int d) => Palette.Hex(DistrictTint[Mathf.Clamp(d, 0, DistrictTint.Length - 1)]);
 
-        /// <summary>World-space backdrop that covers the camera. Districts past the first reuse the market art, re-lit.</summary>
+        /// <summary>World-space backdrop that covers the camera, tinted toward the district's colour past the first.</summary>
         public static SpriteRenderer WorldBackdrop(Transform parent, string art, int district, float dim = 0.15f)
         {
             var go = new GameObject("backdrop");

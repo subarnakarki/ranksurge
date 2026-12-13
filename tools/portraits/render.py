@@ -731,10 +731,22 @@ def round_icon(cut):
     return crop.resize((S, S), Image.LANCZOS)
 
 
+def painted_ids():
+    """Hunters with painted portraits (tools/art/painted.txt). Their drawings are never written over the paintings."""
+    path = os.path.join(os.path.dirname(__file__), "..", "art", "painted.txt")
+    if not os.path.exists(path):
+        return []
+    return [l.strip() for l in open(path, encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+
 def main(ids):
     os.makedirs(OUT, exist_ok=True)
+    painted = painted_ids()
     for p in PERSONAS:
         if ids and p["id"] not in ids:
+            continue
+        if p["id"] in painted:
+            print("skip", p["id"], "(painted portrait)")
             continue
         cut = render(p)
         cut.save(os.path.join(OUT, p["id"] + "-cutin.png"), optimize=True)
