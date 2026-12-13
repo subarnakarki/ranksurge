@@ -61,6 +61,7 @@ namespace Ranksurge.Game
             BuildSky();
             BuildGround(80f);
             Hometown(Mathf.Clamp(districtsCleared, 0, GameData.Districts.Length));
+            HometownDetail();
             ApplyGlobals(0);
         }
         static Shader _shader;
@@ -884,6 +885,163 @@ namespace Ranksurge.Game
             Debris(4, Palette.Hex("#6B5B4E"));
         }
 
+        // ---------- hometown detail (home redesign build 5) ----------
+
+        /// <summary>
+        /// Which surface each hometown part gets, by the part's name. New map art replaces these parts; a part
+        /// that isn't named here, or that already glows or has its own texture, keeps its look.
+        /// </summary>
+        static readonly Dictionary<string, string> HomeSurface = new Dictionary<string, string>
+        {
+            ["hall"] = "planks", ["barracks"] = "planks", ["counter"] = "planks", ["board"] = "planks",
+            ["board-post"] = "planks", ["post"] = "planks", ["post-back"] = "planks", ["boards"] = "planks", ["barrel"] = "planks",
+            ["hall-base"] = "blocks", ["gate-pillar"] = "blocks", ["gate-arch"] = "blocks", ["summon-plinth"] = "blocks",
+            ["arena-tower"] = "blocks", ["arena-crown"] = "blocks", ["step"] = "blocks",
+            ["hall-roof"] = "lacquer", ["hall-roof-ridge"] = "lacquer", ["barracks-roof"] = "lacquer", ["roof"] = "lacquer", ["board-roof"] = "lacquer",
+            ["guild-banner"] = "cloth", ["house-banner"] = "cloth",
+        };
+
+        /// <summary>
+        /// The detail pass over the Lantern House street: cobbles and puddles, banners on the houses, crates
+        /// and barrels, a cat, textured wood, stone, lacquer and cloth, then one batching step so the extra
+        /// parts cost few draw calls. It has its own random seed, so the street layout above stays the same.
+        /// </summary>
+        void HometownDetail()
+        {
+            var rnd = new System.Random(7177);
+            float Rd(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+
+            // Cobbles down the middle of the street, with a wet sheen that catches the lanterns.
+            var cob = Quad("cobbles", new Vector3(0, 0.012f, 10), new Vector3(20, 34, 1), new Vector3(90, 0, 0));
+            var cm = Mat("home-cobbles", CobbleTex(), Palette.Hex("#6E6874"));
+            cm.mainTextureScale = new Vector2(5, 8.5f);
+            cm.SetFloat("_Wet", 0.4f);
+            cob.GetComponent<Renderer>().sharedMaterial = cm;
+            // Puddles: dark, fully wet discs that mirror the lamp light.
+            var pm = Mat("home-puddle", GrainTex(), Palette.Hex("#141A26"));
+            pm.SetFloat("_Wet", 1);
+            for (int i = 0; i < 6; i++)
+            {
+                var at = new Vector3(Rd(-8.5f, 8.5f), 0.02f, Rd(-3, 20));
+                if (Mathf.Abs(at.x) < 5.5f && at.z > 5 && at.z < 10) at.x = Mathf.Sign(at.x + 0.01f) * Rd(5.5f, 8.5f); // keep the team's spot dry
+                var pd = Cylinder("puddle", at, new Vector3(Rd(1.2f, 2.6f), 0.004f, Rd(0.8f, 1.7f)), Color.white);
+                pd.transform.rotation = Quaternion.Euler(0, Rd(0, 180), 0);
+                pd.GetComponent<Renderer>().sharedMaterial = pm;
+            }
+
+            // Cloth banners on the house fronts facing the street.
+            var cloth = new[] { Palette.Hex("#7A2A2E"), Palette.Hex("#23466A"), Palette.Hex("#8C6A24"), Palette.Hex("#4D3470") };
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 5; i++)
+                {
+                    if (rnd.NextDouble() < 0.35) continue;
+                    float z = -2 + i * 7.5f + Rd(-1.5f, 1.5f);
+                    var col = cloth[(i + (side > 0 ? 1 : 0)) % cloth.Length];
+                    Box("house-banner", new Vector3(side * 12.05f, Rd(3.6f, 4.6f), z), new Vector3(0.06f, 2.4f, 1.1f), new Vector3(0, 0, 0), col);
+                    Box("house-banner-rod", new Vector3(side * 12.0f, 4.9f, z), new Vector3(0.6f, 0.08f, 1.4f), Vector3.zero, Palette.Hex("#2A1810"));
+                }
+
+            // Crates and barrels by the stalls, the barracks and the notice board.
+            var stacks = new[] { new Vector3(-10.4f, 0, 6.5f), new Vector3(10.6f, 0, 7.8f), new Vector3(-6.6f, 0, 2.4f), new Vector3(9.2f, 0, 18.5f), new Vector3(-10.8f, 0, 16.5f) };
+            foreach (var st in stacks)
+            {
+                float s1 = Rd(0.7f, 0.95f);
+                Crate(st, s1);
+                if (rnd.NextDouble() < 0.6) Crate(st + new Vector3(Rd(-0.15f, 0.15f), s1, Rd(-0.15f, 0.15f)), s1 * 0.75f);
+                Barrel(st + new Vector3(Rd(0.9f, 1.3f) * Mathf.Sign(-st.x), 0, Rd(-0.6f, 0.6f)));
+            }
+            // Stone steps up to the hall door.
+            for (int k = 0; k < 3; k++)
+            {
+                float h = 0.6f - k * 0.2f;
+                Box("step", new Vector3(0, h * 0.5f, 18.2f - k * 0.5f), new Vector3(4.2f, h, 0.5f), Vector3.zero, Palette.Hex("#5A5452"));
+            }
+
+            // The guild cat, on a crate by the notice board.
+            Crate(new Vector3(5.0f, 0, 2.3f), 0.8f);
+            Cat(new Vector3(5.0f, 0.8f, 2.3f), 200);
+
+            // Wood, stone, lacquer and cloth textures on the named parts.
+            foreach (var r in _root.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!HomeSurface.TryGetValue(r.gameObject.name, out var kind)) continue;
+                var m = r.sharedMaterial;
+                if (m == null || !m.name.StartsWith("solid-")) continue;
+                r.sharedMaterial = SurfaceMat(kind, m.GetColor("_Color"), r.transform.lossyScale);
+            }
+
+            // Everything that never moves is merged into a few big meshes (one per material) to keep the
+            // draw calls down on phones. Spinning and bobbing parts stay separate.
+            var moving = new HashSet<Transform>();
+            foreach (var sp in _spinners) if (sp.t) moving.Add(sp.t);
+            var still = new List<GameObject>();
+            foreach (var r in _root.GetComponentsInChildren<MeshRenderer>())
+            {
+                bool moves = false;
+                for (var t = r.transform; t != null && t != _root; t = t.parent)
+                    if (moving.Contains(t)) { moves = true; break; }
+                if (!moves) still.Add(r.gameObject);
+            }
+            if (still.Count > 1)
+            {
+                StaticBatchingUtility.Combine(still.ToArray(), _root.gameObject);
+                // The merged meshes outlive their objects, so the street frees them when it goes.
+                var owner = _root.gameObject.AddComponent<MeshOwner>();
+                foreach (var go in still)
+                {
+                    var mf = go.GetComponent<MeshFilter>();
+                    if (mf && mf.sharedMesh && mf.sharedMesh.name.StartsWith("Combined Mesh") && !owner.meshes.Contains(mf.sharedMesh))
+                        owner.meshes.Add(mf.sharedMesh);
+                }
+            }
+        }
+
+
+        /// <summary>A textured surface in the given colour. Tiling follows the part's size in a few steps, so parts share materials.</summary>
+        static Material SurfaceMat(string kind, Color color, Vector3 size)
+        {
+            int tx = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(size.x, size.z) / 2f), 1, 6);
+            int ty = Mathf.Clamp(Mathf.RoundToInt(size.y / 2f), 1, 6);
+            var tex = kind == "planks" ? PlankTex() : kind == "blocks" ? BlockTex() : kind == "lacquer" ? LacquerTex() : ClothTex();
+            var m = Mat($"surf-{kind}-{ColorUtility.ToHtmlStringRGB(color)}-{tx}x{ty}", tex, Color.Lerp(color, Color.white, kind == "blocks" ? 0.15f : 0.05f));
+            m.mainTextureScale = new Vector2(tx, ty);
+            if (kind == "lacquer") m.SetFloat("_Wet", 0.55f);
+            return m;
+        }
+
+        void Barrel(Vector3 at)
+        {
+            var b = Cylinder("barrel", at + Vector3.up * 0.55f, new Vector3(0.8f, 0.55f, 0.8f), Palette.Hex("#6B4A30"));
+            for (int k = -1; k <= 1; k += 2)
+                Cylinder("barrel-hoop", at + Vector3.up * (0.55f + k * 0.32f), new Vector3(0.84f, 0.04f, 0.84f), Palette.Hex("#2C2A2E"));
+        }
+
+        /// <summary>A small black cat sitting up, tail curled round, eyes catching the light.</summary>
+        void Cat(Vector3 at, float yaw)
+        {
+            var fur = Palette.Hex("#26242C");
+            var cat = new GameObject("cat").transform;
+            cat.SetParent(_root, false);
+            cat.position = at;
+            GameObject Part(GameObject go) { go.transform.SetParent(cat, true); return go; }
+            var body = Part(Sphere("cat-body", at + new Vector3(0, 0.26f, 0), 0.24f));
+            body.transform.localScale = new Vector3(0.42f, 0.55f, 0.5f);
+            body.GetComponent<Renderer>().sharedMaterial = Solid(fur);
+            var head = Part(Sphere("cat-head", at + new Vector3(0, 0.62f, 0.1f), 0.16f));
+            head.GetComponent<Renderer>().sharedMaterial = Solid(fur);
+            for (int k = -1; k <= 1; k += 2)
+            {
+                Part(Box("cat-ear", at + new Vector3(k * 0.09f, 0.77f, 0.08f), new Vector3(0.08f, 0.1f, 0.04f), new Vector3(0, 0, k * -20), fur));
+                var eye = Part(Sphere("cat-eye", at + new Vector3(k * 0.06f, 0.64f, 0.245f), 0.025f));
+                Glow(eye, Palette.Hex("#B8F06A"), 2.4f);
+            }
+            var tail = Part(Cylinder("cat-tail", at + new Vector3(0.2f, 0.06f, 0.05f), new Vector3(0.05f, 0.2f, 0.05f), fur));
+            tail.transform.rotation = Quaternion.Euler(0, 0, 80);
+            var tip = Part(Cylinder("cat-tail-tip", at + new Vector3(0.36f, 0.14f, 0.18f), new Vector3(0.045f, 0.12f, 0.045f), fur));
+            tip.transform.rotation = Quaternion.Euler(40, 0, 20);
+            cat.rotation = Quaternion.Euler(0, yaw, 0);
+        }
+
         // ---------- prop builders ----------
 
         void Stall(Vector3 at, int side, Color awning)
@@ -1182,6 +1340,59 @@ namespace Ranksurge.Game
             return new Color(k, k * 0.97f, k * 0.95f, 1);
         });
 
+        /// <summary>Wood planks: horizontal boards with seams, grain and a few knots.</summary>
+        static Texture2D PlankTex() => Tex("planks", 128, 128, true, (u, v) =>
+        {
+            float rows = 6, rv = v * rows;
+            int row = Mathf.FloorToInt(rv);
+            float shift = Hash(row, 1, 61);
+            float seamV = Mathf.Abs(rv - Mathf.Round(rv)) < 0.05f ? 0.55f : 1f;
+            float uu = u * 2 + shift;
+            float seamU = Mathf.Abs(uu - Mathf.Round(uu)) < 0.012f ? 0.6f : 1f;
+            float grain = 0.82f + 0.12f * Mathf.Sin((u * 40 + TNoise(u * 4, rv, 4, 62) * 6) * Mathf.PI) * 0.5f + Hash(row, 2, 63) * 0.1f;
+            float k = grain * seamV * seamU;
+            return new Color(k, k * 0.96f, k * 0.92f, 1);
+        });
+
+        /// <summary>Dressed stone blocks in offset rows with darker mortar.</summary>
+        static Texture2D BlockTex() => Tex("blocks", 128, 128, true, (u, v) =>
+        {
+            float rows = 4, rv = v * rows;
+            int row = Mathf.FloorToInt(rv);
+            float uu = u * 2 + (row % 2) * 0.5f;
+            int col = Mathf.FloorToInt(uu);
+            bool mortar = Mathf.Abs(rv - Mathf.Round(rv)) < 0.04f || Mathf.Abs(uu - Mathf.Round(uu)) < 0.025f;
+            float k = 0.8f + Hash(row, col, 71) * 0.14f + TNoise(u * 16, v * 16, 16, 72) * 0.08f;
+            return mortar ? new Color(0.5f, 0.48f, 0.46f, 1) : new Color(k, k * 0.98f, k * 0.95f, 1);
+        });
+
+        /// <summary>Glazed roof tiles: rows of rounded tiles, light on top of each curve.</summary>
+        static Texture2D LacquerTex() => Tex("lacquer", 128, 64, true, (u, v) =>
+        {
+            float curve = Mathf.Abs(Mathf.Sin(u * Mathf.PI * 8));
+            float rowEdge = Mathf.Repeat(v * 4, 1) < 0.1f ? 0.6f : 1f;
+            float k = (0.7f + curve * 0.3f) * rowEdge;
+            return new Color(k, k, k, 1);
+        });
+
+        /// <summary>Woven cloth: a fine cross weave with soft folds.</summary>
+        static Texture2D ClothTex() => Tex("cloth", 64, 64, true, (u, v) =>
+        {
+            float weave = (Mathf.Sin(u * Mathf.PI * 64) * Mathf.Sin(v * Mathf.PI * 64)) * 0.05f;
+            float fold = 0.88f + 0.12f * Mathf.Sin(u * Mathf.PI * 3);
+            float k = fold + weave;
+            return new Color(k, k, k, 1);
+        });
+
+        /// <summary>Rounded cobbles with dark gaps between them.</summary>
+        static Texture2D CobbleTex() => Tex("cobbles", 256, 256, true, (u, v) =>
+        {
+            float e = VoronoiEdge(u, v, 8, 81);
+            float gap = Mathf.Clamp01(e * 8 / 0.3f);
+            float k = (0.55f + 0.35f * Mathf.Sqrt(gap)) * (0.9f + TNoise(u * 8, v * 8, 8, 82) * 0.1f);
+            return new Color(k, k * 0.98f, k * 0.96f, 1);
+        });
+
         static Texture2D GrainTex() => Tex("grain", 64, 64, true, (u, v) =>
         {
             float k = 0.88f + TNoise(u * 8, v * 8, 8, 2) * 0.12f + (Hash(Mathf.FloorToInt(u * 64), Mathf.FloorToInt(v * 64), 4) - 0.5f) * 0.05f;
@@ -1419,5 +1630,12 @@ namespace Ranksurge.Game
                 }
             }
         }
+    }
+
+    /// <summary>Destroys meshes made at runtime when the scene part that made them goes away.</summary>
+    public sealed class MeshOwner : MonoBehaviour
+    {
+        public readonly List<Mesh> meshes = new List<Mesh>();
+        void OnDestroy() { foreach (var m in meshes) if (m) Object.Destroy(m); }
     }
 }

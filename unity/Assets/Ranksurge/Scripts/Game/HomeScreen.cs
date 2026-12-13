@@ -261,8 +261,10 @@ namespace Ranksurge.Game
             label.rectTransform.AtC(0.5f, 0, 0, 34, 240, 68);
             var t = Ui.Text(label.transform, title, 26, Palette.TextMain, TextAnchor.MiddleCenter, true);
             t.rectTransform.AtC(0.5f, 0.5f, 0, 12, 232, 34);
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 26;
             var st = Ui.Text(label.transform, sub, 20, open != null ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter);
             st.rectTransform.AtC(0.5f, 0.5f, 0, -16, 232, 28);
+            st.resizeTextForBestFit = true; st.resizeTextMinSize = 14; st.resizeTextMaxSize = 20;
             if (badge > 0)
             {
                 var dot = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "badge");
