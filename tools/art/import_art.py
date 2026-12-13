@@ -127,7 +127,7 @@ def build(kind, ident, src, face=None):
         body = fit_height(cut_background(img), 420 if kind == "monster" else 560)
         base = ("monster-" + ident) if kind == "monster" else (ident + "-boss")
         sq = Image.new("RGBA", (max(body.size), max(body.size)), (0, 0, 0, 0))
-        sq.paste(body, ((sq.width - body.width) // 2, 0), body)
+        sq.paste(body, ((sq.width - body.width) // 2, 0))  # onto a clear canvas: keep the cut-out's own edge alpha
         return {base + ".png": body, base + "-round.png": round_crop(sq, face)}
     if kind == "backdrop":
         return {ident + "-bg.jpg": cover(img.convert("RGB"), 1080, 1920, 0.5)}
