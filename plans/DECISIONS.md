@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Home screen redesign: Subarna said "Start it with current assets", so the hold on builds 2 (Hero Square home) and 5 (home detail and polish) is lifted. They are built now with the current town and hunter assets, with models, layout and materials behind swappable references so the new map and character art can drop in later. See plans/2026-12-13-home-screen-redesign.md v1.11.
 - 2026-12-13: New app icon on Subarna's ask: S-rank Kai in a navy and gold Moonlit medallion with an S badge, made from kai-s-cutin.png by tools/icons/make_app_icon.py, as Android adaptive, round and legacy icons; remade with one command when new character art lands. Ships in build 1 of the redesign. See plans/2026-12-13-home-screen-redesign.md v1.10.
 - 2026-12-13: Home screen redesign: new map and character assets are in the making, so Subarna asked to do only the work they won't change. Builds 2 (Hero Square home) and 5 (home detail and polish) are on hold until those assets arrive; builds 1, 3 and 4 (UI overlays only) go ahead. See plans/2026-12-13-home-screen-redesign.md v1.9.
 - 2026-12-13: Home screen UI: Subarna picked Moonlit Glass for every screen, over the Tactical HUD. Same layouts and 3D, with the 66-icon line set; Home becomes Hero Square in the same style. Build plan: five builds (UI kit, Hero Square home, 3D screens, menu screens, home detail and polish). Game code waits on Subarna's go. See plans/2026-12-13-home-screen-redesign.md v1.8.
