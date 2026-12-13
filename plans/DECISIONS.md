@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Summon results page built and merged (PR #77). Summon results plan 1.1.
 - 2026-12-13: Summon results page rebuilt on Subarna's ask: bigger cards with the full portrait and one-line names, a tap during the reveal shows all results at once, and a tap on any summoned hunter opens a details sheet with the portrait, stats, abilities and story. New [summon results plan](2026-12-13-summon-results.md) 1.0.
 - 2026-12-13: Subarna set the Rank Surge art style as a standing rule for all art (hunters, monsters, bosses, boss cut-ins, portraits, backdrops) and every new hunter spec. Every Gemini prompt = subject + the style block word for word + "Then save the finished image to my Google Drive, in the folder named ranksurge, as [filename]." Never use flat or soft cel shading, desaturated colors, muted palette, simple line art or cartoon style. Monsters and bosses keep a plain light-gray background; backdrops keep 9:16, no characters, darker lower third. All 38 prompts rebuilt. New [art/style.md](art/style.md); art pass plan 1.4.
 - 2026-12-13: All 38 Gemini paintings imported as they are (PR #76), Bram the remade bare-handed one. Four small differences from the sheets (Moonfang Alpha cut-in colour, Aya's skirt, Rin's hood, the Crimson Warlord's skin) left for an optional remake. Art pass plan 1.3.

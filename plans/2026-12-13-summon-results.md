@@ -1,7 +1,8 @@
 # Summon results page
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-13): built and merged in PR #77, as described below.
 - 1.0 (2026-12-13): first version. Subarna sent a screenshot of the summon results and asked for three things: tap a summoned hunter to see their stats, abilities, full picture and details; on a 10x summon, tap to show all 10 at once; and a better looking page overall.
 
 ## What was wrong

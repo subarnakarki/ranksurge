@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Summon results page](2026-12-13-summon-results.md) | Bigger summon result cards with the full portrait, tap to show all 10 at once, and a details sheet with stats, abilities and story when a summoned hunter is tapped | 1.0: building |
+| [Summon results page](2026-12-13-summon-results.md) | Bigger summon result cards with the full portrait, tap to show all 10 at once, and a details sheet with stats, abilities and story when a summoned hunter is tapped | 1.1: built (PR #77) |
 | [Art pass](2026-12-13-art-pass.md) | Painted portraits for the 13 drawn hunters, the 6 crystal creatures and their bosses, boss cut-ins, Veyra and a backdrop per district; prompts, style, licensing and the import tool | 1.4: Rank Surge art style is the standing rule ([art/style.md](art/style.md)); all 38 prompts rebuilt in it, remakes come from Subarna |
 | [Balance and monetization](2026-12-12-balance-and-monetization.md) | Limits on Repeat on Auto and replays (energy recommended, replay crystals cut), crystal refills, a monthly pass, rewarded ads and shards, expeditions, extra Ladder tickets, daily gates and deals, and an economy simulator first | 1.2: energy, refills, Shard Shop tonic, extra Ladder tickets and expeditions built; monthly pass built but off; economy simulator next |
 | [Stash crash fix and the work queue](2026-12-12-stash-fix-and-queue.md) | Why Auto-equip best freezes with a huge stash and how to fix it, a stash limit with auto-salvage by rarity and slot, and the state of the build label, cutscene titles, narration voices and skins | Items 1 and 2 built (PRs #70, #71); narration waits on Subarna's pick |
