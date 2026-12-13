@@ -1,7 +1,8 @@
 # Balance and monetization plan
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-13): built and merged: energy, no replay crystals, refills, the Shard Shop tonic and extra Ladder tickets (PR #73), monthly pass rules switched off (PR #73), and expeditions (PR #74). As-built notes below. Energy is still counted on the phone; the move to server time comes with the backend.
 - 1.1 (2026-12-12): Subarna picked energy, then asked to add four extras to the build: the Shard Shop energy item, expeditions for benched hunters, extra Ladder tickets at a modest cost, and the monthly pass, built but switched off until Google Play payments are set up. The other choices take this plan's defaults: no crystals on replays, refills at 50, 100, then 150 crystals up to 10 a day, the pass kept separate from the season pass, daily gates and daily deals later, no rewarded ads for now. Free refills come from the daily mission chest (one a day) and the day 7 login reward (one a week); the 1.0 text said two a day, which was wrong.
 - 1.0 (2026-12-12): first version. Subarna said players can repeat Auto ×10 without paying anything, asked to limit it and see how to monetize it, and asked for a plan covering anything else that could use timed waits or paid upgrades with money or shards. Plan only; nothing here is built.
 
@@ -121,6 +122,20 @@ The improvement plan's top item, never built: a Core simulator that plays a typi
 - **Release readiness and backend:** energy, refills and expedition timers join summons and the Shard Shop in the move to Cloud Code with server time. Real-money items (the monthly pass, crystal packs) still wait on the Play Console account and the Unity Cloud project.
 - **Store and policy:** the content rating already lists in-game purchases. Every price is shown in crystals, and Play shows real-money prices in the player's own currency. No random items are sold for money beyond summons, whose odds stay on the Recruit screen.
 
+## As built (1.2)
+
+| Part | What shipped |
+|---|---|
+| Energy | One point every 6 minutes. Cap 100, plus 2 per Kai rank (110 at S). A new or updated save starts full. A clock set back gives nothing. |
+| Replay cost | 5 + district number, +2 for a boss. First clears are free. A lost replay costs 1. Replays pay gold and XP but no crystals; first clears pay three times the base crystals. |
+| Refills | 50, 100, then 150 crystals, up to 10 a day. A refill adds a full cap and can go past it, up to 999. Free refills from the daily mission chest and login day 7 are saved and don't count toward the 10. |
+| Shard Shop tonic | 20 shards for 30 energy, twice a day, can go past the cap. |
+| Extra Ladder tickets | Up to 5 more a day at 50 crystals each, once the free ones are used. |
+| Monthly pass | Rules only, switched off: +40 cap, 300 crystals on purchase, 100 crystals and a free refill a day, Repeat ×20, a 4th expedition slot. Nothing shows in the game. |
+| Expeditions | Open after breach 4, from the Lantern House on the home screen. Hunters off the team go for 2, 4 or 8 hours. Per trip: gold 0.4 × a breach's gold per hour, XP 0.5 × a breach's XP per hour, 1 Evolve stone per 4 hours, 1 core of the hunter's type per 2 hours, and a skill book on 8 hour trips, at the level when the trip left. Three at once. Return now costs 1 crystal per 2 minutes left. Away hunters can't join the team. |
+
+These numbers go through the economy simulator (next) before release.
+
 ## What was picked (1.1)
 
 | Choice | Picked |
@@ -135,9 +150,9 @@ The improvement plan's top item, never built: a Core simulator that plays a typi
 
 ## Order of work
 
-1. **Energy and replay crystals (M), building now:** the energy meter, costs, refill timer and clock guard, crystal and free refills, the Shard Shop energy tonic, extra Ladder tickets, the Repeat confirm showing energy, migration with a full meter, and tests. On the phone only.
-2. **Expeditions (M), building now.**
-3. **Monthly pass rules and screen (M), building now, switched off.** Turning it on needs Google Play payments and the server receipt check from the skins and shop plan.
+1. **Energy and replay crystals (M), built (PR #73):** the energy meter, costs, refill timer and clock guard, crystal and free refills, the Shard Shop energy tonic, extra Ladder tickets, the Repeat confirm showing energy, migration with a full meter, and tests. On the phone only.
+2. **Expeditions (M), built (PR #74).**
+3. **Monthly pass rules (M), built and switched off (PR #73); the screen waits for payments.** Turning it on needs Google Play payments and the server receipt check from the skins and shop plan.
 4. **Economy simulator (M):** next, to check these numbers before release. Subarna asked for energy to be built straight away, so it comes after rather than first.
 5. **Daily resource gates (M).**
 6. **Server-run energy (part of the backend's server economy, L).**
