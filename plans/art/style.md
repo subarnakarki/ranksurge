@@ -1,7 +1,8 @@
 # Rank Surge art style
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-13): all 42 round cards (37 hunters and Kai's six rank cards) reframed to the card framing rule from the new paintings, with eye and chin points in tools/art/framing.json checked on a roster sheet.
 - 1.1 (2026-12-13): Subarna added the card framing rule for every hunter's round card portrait (marked critical). All 17 round portraits reframed to it with tools/art/frame_rounds.py.
 - 1.0 (2026-12-13): Subarna made this the standing style for all Rank Surge art and every new hunter spec, so every image looks consistent. Subarna plans to remake some of the current paintings in this style.
 

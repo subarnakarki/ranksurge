@@ -36,3 +36,4 @@ Every painting in the game, where it came from and when. All must be original an
 | red-spire-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
 | rift-core-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
 | hollow-sun-bg.jpg | Google Gemini, prompt in [scene-prompts.md](scene-prompts.md) | Subarna | 2026-12-13 |
+| All 68 paintings in the Drive folder "ranksurge" (37 hunters, Kai's six rank cards, Veyra, 6 monsters, 6 bosses, 6 boss cut-ins, 6 backdrops), replacing every earlier file for the same subject | Google Gemini, prompts in the Rank Surge art style ([style.md](style.md), [new hunter specs](../hunters/new-hunters.md)) | Subarna | 2026-12-13 |

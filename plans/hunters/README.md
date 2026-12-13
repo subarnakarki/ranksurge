@@ -4,6 +4,8 @@ One record per hunter, in the format of Subarna's Kai Creation Record ([kai.md](
 
 All 17 are approved (Kai on 2026-12-10, the other 16 on 2026-12-12). Each file has its own version and history at the top; bump it when a hunter changes.
 
+The 20 hunters added on 2026-12-13 (Diego to Wren, with the Charm and Venom types) are specified together in [new-hunters.md](new-hunters.md); Suki is now Charm and Rin is now Venom. They have no creation records or 3D models yet.
+
 | Hunter | Game id | Rank | Element | Weapon | File |
 |---|---|---|---|---|---|
 | Kai | kai | B | Surge | Chain Blade | [kai.md](kai.md) |
