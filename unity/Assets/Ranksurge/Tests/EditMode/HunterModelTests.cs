@@ -1,39 +1,115 @@
-// Needs the Unity engine (Resources), so the plain dotnet test run skips it.
+// Needs the Unity engine and editor (Resources, model importers), so the plain dotnet test run skips it.
 #if UNITY_5_3_OR_NEWER
 using System.Linq;
 using NUnit.Framework;
 using Ranksurge.Core;
+using Ranksurge.EditorTools;
 using Ranksurge.Game;
+using UnityEditor;
+using UnityEditor.Animations;
 using UnityEngine;
 
 namespace Ranksurge.Tests
 {
     public class HunterModelTests
     {
-        [Test]
-        public void AllSeventeenHuntersHaveModels()
+        [OneTimeSetUp]
+        public void BuildGeneratedAssets()
         {
-            Assert.AreEqual(17, HunterModels.Ids.Count());
+            // The repo carries the FBX files and textures; controllers and rig prefabs are generated.
+            HunterModelSetup.Apply();
+        }
+
+        [Test]
+        public void EveryHunterWithAModelLoads()
+        {
+            Assert.AreEqual(19 - 6 + 1 + 8, HunterModels.Ids.Count(), "13 rig hunters, Kai, and 8 older models");
             foreach (var id in HunterModels.Ids)
             {
                 string path = HunterModels.ResourcePath(id);
                 Assert.IsNotNull(Resources.Load<GameObject>(path), "missing model " + path);
-                Assert.IsNotNull(Resources.Load<Texture2D>(path + "-base"), "missing base texture " + path);
+                Assert.IsTrue(Hunter3D.Has(id), id);
+            }
+        }
+
+        [Test]
+        public void RigPrefabsCarryTexturesAndController()
+        {
+            foreach (var m in HunterModels.RigModels)
+            {
+                var prefab = Resources.Load<GameObject>("Models/Hunters/" + m);
+                Assert.IsNotNull(prefab, m);
+                var rig = prefab.GetComponent<HunterRig>();
+                Assert.IsNotNull(rig, m);
+                Assert.IsNotNull(rig.baseMap, m + " base");
+                Assert.IsNotNull(rig.normalMap, m + " normal");
+                Assert.IsNotNull(rig.metallicSmoothness, m + " metallic");
+                Assert.IsNotNull(rig.controller, m + " controller");
+                Assert.LessOrEqual(rig.baseMap.width, 2048, m);
+            }
+        }
+
+        [Test]
+        public void AttacksPlayOnceWithoutSpinningAndReturnToIdle()
+        {
+            foreach (var m in HunterModels.RigModels)
+            {
+                var importer = (ModelImporter)AssetImporter.GetAtPath(HunterModelSetup.RigFbx(m));
+                foreach (var clip in importer.clipAnimations)
+                {
+                    bool loops = clip.name == "Idle" || clip.name == "Running" || clip.name == "Walking";
+                    Assert.AreEqual(loops, clip.loopTime, m + " " + clip.name + " loop");
+                    // The root's turn is left out of the pose, so nothing spins the hunter round.
+                    Assert.IsFalse(clip.lockRootRotation, m + " " + clip.name + " root turn baked in");
+                }
+                var controller = (AnimatorController)Resources.Load<GameObject>("Models/Hunters/" + m).GetComponent<HunterRig>().controller;
+                var sm = controller.layers[0].stateMachine;
+                foreach (var name in new[] { "Basic", "Skill", "Ultimate", "Hit", "Victory" })
+                {
+                    var state = sm.states.Select(s => s.state).FirstOrDefault(s => s.name == name);
+                    Assert.IsNotNull(state, m + " " + name);
+                    Assert.IsTrue(state.transitions.Any(t => t.destinationState.name == "Idle" && t.hasExitTime), m + " " + name + " goes back to Idle");
+                    Assert.IsFalse(((AnimationClip)state.motion).isLooping, m + " " + name + " loops");
+                }
             }
         }
 
         [Test]
         public void SkillClipsLandTheirHitOnTime()
         {
-            foreach (var id in HunterModels.Ids.Where(HunterModels.HasSkillClips))
+            foreach (var id in HunterModels.Ids.Concat(HunterModels.RigModels))
                 foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
                 {
+                    Assert.IsTrue(HunterModels.HasSkillClips(id), id);
                     float delay = HunterModels.ImpactDelay(id, slot);
                     Assert.That(delay, Is.InRange(0.1f, HunterModels.ImpactTarget + 0.01f), id + " " + slot);
                     Assert.That(HunterModels.StartOffset(id, slot), Is.LessThan(HunterModels.ExitTime(id, slot)), id + " " + slot);
                 }
-            Assert.IsFalse(HunterModels.HasSkillClips("kai"));
-            Assert.AreEqual(0f, HunterModels.ImpactDelay("kai", SkillSlot.Basic));
+        }
+
+        [Test]
+        public void KaiSwapsModelWithHisRank()
+        {
+            var before = HunterModels.KaiRank;
+            try
+            {
+                foreach (var (rank, model) in new[] { ("E", "kai-e"), ("D", "kai-d"), ("C", "kai-c"), ("B", "kai-b"), ("A", "kai-a"), ("S", "kai-s") })
+                {
+                    HunterModels.KaiRank = () => rank;
+                    Assert.AreEqual(model, HunterModels.ModelId("kai"));
+                    Assert.AreEqual("Models/Hunters/" + model, HunterModels.ResourcePath("kai"));
+                }
+                Assert.AreEqual("eira", HunterModels.ModelId("eira"));
+            }
+            finally { HunterModels.KaiRank = before; }
+        }
+
+        [Test]
+        public void ChestSwayOnlyForAdultWomen()
+        {
+            Assert.IsTrue(HunterModels.ChestSway("eira"));
+            Assert.IsFalse(HunterModels.ChestSway("pip"));
+            Assert.IsFalse(HunterModels.ChestSway("kai"));
         }
 
         [Test]

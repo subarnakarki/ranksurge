@@ -71,6 +71,8 @@ namespace Ranksurge.Game
                 if (id == "kai" && look == "" && Save?.kai != null) look = GameData.RankOf(Save.kai.level).ToLowerInvariant();
                 return look == "e" ? "" : look;
             };
+            // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
+            HunterModels.KaiRank = () => Save?.kai != null ? GameData.RankOf(Save.kai.level) : "E";
             Show(new TitleScreen());
             CloudSync.Start();
         }

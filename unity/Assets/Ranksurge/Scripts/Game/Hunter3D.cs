@@ -6,12 +6,12 @@ namespace Ranksurge.Game
 {
     /// <summary>
     /// Real 3D hunters for the arena, generated in Meshy from the approved character sheets,
-    /// auto-rigged on a Mixamo humanoid skeleton, with idle/attack/hit/death/run/walk clips.
-    /// Kai came first (Resources/Models/Kai/kai.fbx); the first 17 hunters have models, listed with
-    /// their folders and per-skill clip timing in <see cref="HunterModels"/>. Kai plays one Attack
-    /// clip for every skill; the others play a Basic, Skill or Ultimate clip chosen to match the
-    /// move. See plans/2026-12-11-hunter-3d-models.md. The 20 painted-card hunters added on 2026-12-13
-    /// have no models yet and fight as their painted sprite cards (UnitView falls back when Has is false).
+    /// auto-rigged on a Mixamo humanoid skeleton. The finished Meshy batch (2026-12-13) are rig
+    /// models with the full clip library, their held weapon, hair and cloth sway and a neutral
+    /// light; Kai swaps between six rank models as his license rank rises. The rest are the older
+    /// three-clip models. Each plays a Basic, Skill or Ultimate clip chosen to match the move; see
+    /// <see cref="HunterModels"/> and plans/2026-12-13-meshy-batch-1-import.md. Hunters without a
+    /// model fight as their painted sprite cards (UnitView falls back when Has is false).
     ///
     /// Equipment plan: every hunter exposes named attachment sockets (see <see cref="Sockets"/>)
     /// - weaponR/weaponL at the hands, head, chest, back, wristL/wristR, hipL/hipR - as plain
@@ -25,7 +25,7 @@ namespace Ranksurge.Game
     /// generated assets). At runtime the model is lit with the arena shader and base texture so
     /// hit flash, rim light and dissolve match the monsters.
     /// </summary>
-    public sealed class Hunter3D
+    public sealed partial class Hunter3D
     {
         /// <summary>Model height as a share of the unit height (1 = same as a monster).</summary>
         public const float BodyScale = 1.0f;
@@ -44,21 +44,29 @@ namespace Ranksurge.Game
         float _attackT = 99f;
         bool _ultimate;
         readonly string _id;
+        readonly string _modelId;
         readonly Texture2D _tex;
+        readonly Material _bodyMat;
         Color _glow = Palette.SurgeGold;
 
-        public static bool Has(string id) => HunterModels.Folder(id) != null && Resources.Load<GameObject>(HunterModels.ResourcePath(id)) != null;
+        public static bool Has(string id)
+        {
+            var path = HunterModels.ResourcePath(id);
+            return path != null && Resources.Load<GameObject>(path) != null;
+        }
 
         public Hunter3D(Transform parent, string id, Color glow, float height)
         {
             Root = new GameObject("model-" + id).transform;
             Root.SetParent(parent, false);
             _id = id;
+            _modelId = HunterModels.ModelId(id);
             string path = HunterModels.ResourcePath(id);
 
             var prefab = Resources.Load<GameObject>(path);
             var go = Object.Instantiate(prefab, Root, false);
-            go.name = id;
+            go.name = _modelId;
+            var rig = go.GetComponent<HunterRig>();
             // No inner yaw: UnitView turns the root away from the camera (LookRotation from
             // camera to unit), and the Mixamo FBX already faces local +Z, so the hunter faces
             // the enemies with his back to the camera. PR #36 added a 180-degree yaw here on
@@ -67,11 +75,26 @@ namespace Ranksurge.Game
             // Monsters are the opposite case: built facing -Z so the same root turn makes
             // them face the camera.
 
-            var tex = _tex = Resources.Load<Texture2D>(path + "-base");
+            // Rig models carry their textures on the prefab; older models keep them beside the FBX.
+            var tex = _tex = rig != null ? rig.baseMap : Resources.Load<Texture2D>(path + "-base");
+            var normal = rig != null ? rig.normalMap : Resources.Load<Texture2D>(path + "-normal");
+            var ms = rig != null ? rig.metallicSmoothness : Resources.Load<Texture2D>(path + "-metallic-smoothness");
+            // One material per model, so the sway springs and skins stay per hunter. Neutral light
+            // and true outfit colours (Ranksurge/Hunter), not the warm arena shader.
+            var shader = Shader.Find("Ranksurge/Hunter");
+            _bodyMat = shader != null ? new Material(shader) { name = "hunter-" + _modelId } : new Material(Arena.Textured(id + "-base", tex, Color.white));
+            _bodyMat.mainTexture = tex;
+            if (shader != null)
+            {
+                if (normal != null) _bodyMat.SetTexture("_BumpMap", normal);
+                if (ms != null) _bodyMat.SetTexture("_MSMap", ms);
+                _bodyMat.SetFloat("_UseMaps", normal != null && ms != null ? 1f : 0f);
+                _bodyMat.SetFloat("_Sway", rig != null ? 1f : 0f);
+            }
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Renderers.Add(r);
-                r.sharedMaterial = Arena.Textured(id + "-base", tex, Color.white);
+                r.sharedMaterial = _bodyMat;
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
             }
@@ -97,13 +120,30 @@ namespace Ranksurge.Game
             _animator = go.GetComponentInChildren<Animator>();
             if (_animator != null)
             {
-                var controller = Resources.Load<RuntimeAnimatorController>(path + "-controller");
+                var controller = rig != null ? rig.controller : Resources.Load<RuntimeAnimatorController>(path + "-controller");
                 if (controller != null) _animator.runtimeAnimatorController = controller;
+                // Root motion off: clips play in place and the root never turns, so every attack
+                // ends facing the enemy (the import also leaves the root's turn out of the pose).
                 _animator.applyRootMotion = false;
+                if (rig != null && controller != null)
+                {
+                    // No synchronized idles: each hunter starts its idle at a random point and speed,
+                    // then HunterIdle mixes in the model's idle variants now and then.
+                    _animator.SetFloat("IdleSpeed", Random.Range(0.88f, 1.12f));
+                    _animator.Play("Idle", 0, Random.value);
+                    go.AddComponent<HunterIdle>().Init(_animator, HunterModels.RigOf(_modelId).Idles.Length);
+                }
             }
 
             AddSockets(go.transform);
+            if (rig != null && shader != null)
+            {
+                go.AddComponent<HunterSway>().Init(_bodyMat, FindDeep(go.transform, "mixamorig:Spine2"),
+                    FindDeep(go.transform, "mixamorig:Head"), FindDeep(go.transform, "mixamorig:Hips"),
+                    height * BodyScale, HunterModels.ChestSway(id));
+            }
             if (id == "kai") BuildKaiWeapon(height);
+            else if (rig != null && GameData.Hunters.TryGetValue(id, out var hd)) BuildWeapon(hd.weapon, height, glow);
         }
 
         void AddSockets(Transform model)
@@ -238,7 +278,7 @@ namespace Ranksurge.Game
         public void Wear(SkinDef skin)
         {
             var tint = skin != null ? Palette.Hex(skin.tint) : Color.white;
-            foreach (var r in Renderers) if (r) r.sharedMaterial = Arena.Textured(_id + "-base", _tex, tint);
+            if (_bodyMat != null) _bodyMat.color = tint;
             _glow = skin != null && !string.IsNullOrEmpty(skin.glow) ? Palette.Hex(skin.glow) : Palette.SurgeGold;
             if (_runeMat != null) _runeMat.color = Color.Lerp(Color.white, _glow, 0.6f);
         }
@@ -251,16 +291,17 @@ namespace Ranksurge.Game
         {
             _ultimate = slot == SkillSlot.Ultimate;
             _attackT = 0f;
-            Trigger(HunterModels.HasSkillClips(_id) ? HunterModels.State(slot) : "Attack");
+            Trigger(HunterModels.HasSkillClips(_modelId) ? HunterModels.State(slot) : "Attack");
         }
 
-        /// <summary>Seconds from <see cref="PlaySkill"/> to the clip's impact frame (0 for Kai).</summary>
+        /// <summary>Seconds from <see cref="PlaySkill"/> to the clip's impact frame.</summary>
         public float ImpactDelay(SkillSlot slot) =>
-            HunterModels.ImpactDelay(_id, slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
+            HunterModels.ImpactDelay(_modelId, slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
         public void PlayHit() => Trigger("Hit");
         public void PlayDeath() => Trigger("Death");
         public void PlayRun() => Trigger("Run");
         public void PlayWalk() => Trigger("Walk");
+        public void PlayVictory() => Trigger("Victory");
 
         void Trigger(string name)
         {

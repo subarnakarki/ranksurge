@@ -6,6 +6,16 @@ namespace Ranksurge.Game
 {
     /// <summary>
     /// Hunters with Meshy 3D models, where their assets live, and how each skill clip is timed.
+    ///
+    /// Two kinds of model live side by side:
+    /// - Rig models (the finished Meshy batch, 2026-12-13): one animated FBX per model with the full
+    ///   Meshy clip library, in Assets/Ranksurge/Models/Hunters/{model}/{model}.fbx plus 2K/1K
+    ///   textures. The editor setup builds each one a prefab at Resources/Models/Hunters/{model}
+    ///   carrying a <see cref="HunterRig"/> with its texture and controller. Kai is one hunter with six
+    ///   rank models (kai-e ... kai-s) that swap as his license rank goes up. See
+    ///   plans/2026-12-13-meshy-batch-1-import.md.
+    /// - Older models below, under Resources/Models/{Folder}/, cut to three named skill clips.
+    ///
     /// Assets are Resources/Models/{Folder}/{id}.fbx plus {id}-base.jpg, {id}-normal.png and
     /// {id}-metallic-smoothness.png; the editor setup generates {id}-controller and {id}-material.
     ///
@@ -29,6 +39,24 @@ namespace Ranksurge.Game
             public Clip(float impact, float length) { Impact = impact; Length = length; }
         }
 
+        /// <summary>A rig model: native frame rate, idle variants to rotate through, and the clip
+        /// that plays for each skill slot (Basic, Skill, Ultimate) with its impact timing.</summary>
+        public sealed class Rig
+        {
+            public readonly int Fps;
+            public readonly string[] Idles;
+            public readonly string[] SlotClips;
+            public readonly Clip[] Slots;
+            public Rig(int fps, string[] idles, params (string clip, Clip timing)[] slots)
+            {
+                Fps = fps;
+                Idles = idles;
+                SlotClips = new string[3];
+                Slots = new Clip[3];
+                for (int i = 0; i < 3; i++) { SlotClips[i] = slots[i].clip; Slots[i] = slots[i].timing; }
+            }
+        }
+
         public sealed class Entry
         {
             public readonly string Folder;
@@ -41,37 +69,107 @@ namespace Ranksurge.Game
         }
 
         static Clip C(float impact, float length) => new Clip(impact, length);
+        static (string, Clip) C(string clip, float impact, float length) => (clip, new Clip(impact, length));
+
+        /// <summary>Kai's license rank letter (E..S). App points this at the save; the model swaps with it.</summary>
+        public static System.Func<string> KaiRank = () => "E";
+
+        /// <summary>Kai's rank models, lowest first. kai-d is the Emberchain Vanguard model.</summary>
+        public static readonly string[] KaiModels = { "kai-e", "kai-d", "kai-c", "kai-b", "kai-a", "kai-s" };
+
+        // Basic, Skill and Ultimate clips per rig model. Impact and length are seconds, measured as
+        // the frame where a hand or foot moves fastest. Skill2 and Skill3 in the Meshy library spin
+        // the body 400-650 degrees, so no slot uses them (the brief: no spin loops, end facing the
+        // enemy). Eira, Pip, Teo and Toma use the Ultimates Subarna named.
+        static readonly Dictionary<string, Rig> Rigs = new Dictionary<string, Rig>
+        {
+            ["amara"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
+            ["calla"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
+            ["dex"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("WeaponCombo", 0.53f, 3.67f)),
+            ["eira"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)),
+            ["jax"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("Skill1", 0.43f, 1.07f), C("WeaponCombo", 0.53f, 3.67f)),
+            ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
+            ["kai-d"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
+            ["kai-c"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
+            ["kai-b"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
+            ["kai-a"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            ["kai-s"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ChargedGroundSlam", 1.63f, 3.00f)),
+            ["lio"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
+            ["lucien"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("CowboyQuickDrawShooting", 2.27f, 7.30f), C("WeaponCombo", 0.53f, 3.67f)),
+            ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
+            ["pip"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("SwordJudgment", 1.00f, 4.33f)),
+            ["teo"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
+            ["toma"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("HeavyHammerSwing", 1.53f, 1.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
+            ["wren"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
+            ["yuna"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+        };
 
         static readonly Dictionary<string, Entry> All = new Dictionary<string, Entry>
         {
-            ["kai"] = new Entry("Kai"),
-            ["toma"] = new Entry("Bram", C(0.5f, 2.0f), C(2.13f, 4.83f), C(1.27f, 2.67f)),
-            ["lio"] = new Entry("Lio", C(1.17f, 5.0f), C(0.27f, 7.83f), C(2.8f, 3.73f)),
-            ["jax"] = new Entry("Jax", C(0.6f, 2.27f), C(0.63f, 2.67f), C(1.63f, 3.0f)),
             ["mina"] = new Entry("Narae", C(1.4f, 3.5f), C(1.23f, 3.0f), C(0.87f, 4.3f)),
             ["doha"] = new Entry("Gunho", C(1.1f, 2.37f), C(1.1f, 3.47f), C(0.73f, 2.73f)),
             ["aya"] = new Entry("Aya", C(0.73f, 3.0f), C(1.03f, 3.17f), C(1.63f, 3.0f)),
-            ["yuna"] = new Entry("Yuna", C(1.37f, 3.17f), C(1.17f, 2.2f), C(0.77f, 4.33f)),
             ["sera"] = new Entry("Sera", C(0.53f, 1.5f), C(1.0f, 4.33f), C(2.33f, 5.87f)),
             ["haru"] = new Entry("Haru", C(4.43f, 7.67f), C(0.9f, 2.5f), C(0.77f, 2.73f)),
             ["rin"] = new Entry("Rin", C(0.63f, 2.83f), C(0.7f, 1.17f), C(0.73f, 5.67f)),
             ["ines"] = new Entry("Ines", C(0.93f, 3.33f), C(0.5f, 2.2f), C(0.87f, 4.3f)),
-            ["dex"] = new Entry("Dex", C(3.0f, 4.0f), C(1.33f, 5.33f), C(0.3f, 3.27f)),
-            ["pip"] = new Entry("Pip", C(0.73f, 3.0f), C(5.07f, 9.33f), C(1.2f, 3.03f)),
-            ["eira"] = new Entry("Eira", C(4.1f, 5.9f), C(0.9f, 2.5f), C(0.63f, 2.67f)),
-            ["teo"] = new Entry("Teo", C(1.47f, 1.83f), C(0.93f, 1.37f), C(0.77f, 2.73f)),
             ["suki"] = new Entry("Suki", C(4.0f, 11.37f), C(1.97f, 2.93f), C(0.6f, 1.87f)),
         };
 
-        public static IEnumerable<string> Ids => All.Keys;
+        /// <summary>Every hunter id with a model (rig hunters, Kai once, then the older models).</summary>
+        public static IEnumerable<string> Ids
+        {
+            get
+            {
+                yield return "kai";
+                foreach (var m in Rigs.Keys) if (!m.StartsWith("kai-")) yield return m;
+                foreach (var k in All.Keys) yield return k;
+            }
+        }
 
+        /// <summary>Every rig model id, Kai's six rank models included.</summary>
+        public static IEnumerable<string> RigModels => Rigs.Keys;
+
+        /// <summary>The model a hunter shows now: Kai's follows his rank, everyone else has one.</summary>
+        public static string ModelId(string id)
+        {
+            if (id == "kai")
+            {
+                string r = (KaiRank?.Invoke() ?? "E").ToLowerInvariant();
+                string m = "kai-" + r;
+                return Rigs.ContainsKey(m) ? m : "kai-e";
+            }
+            return id;
+        }
+
+        // Adult women in the hunter specs (plans/hunters/): their chest sways a little too. Everyone
+        // else gets hair and cloth only. Pip is 16 with gender left open, so no chest sway.
+        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren" };
+
+        /// <summary>True when the hunter's chest region sways (adult female hunters only).</summary>
+        public static bool ChestSway(string id) => id != null && ChestSwayIds.Contains(id);
+
+        /// <summary>Rig settings for a model id (or a hunter id), or null for older models.</summary>
+        public static Rig RigOf(string id) => id != null && Rigs.TryGetValue(ModelId(id), out var r) ? r : null;
+
+        /// <summary>Older model folder under Resources/Models, or null (rig models have none).</summary>
         public static string Folder(string id) => id != null && All.TryGetValue(id, out var e) ? e.Folder : null;
 
-        /// <summary>Resources path without extension, e.g. Models/Bram/toma.</summary>
-        public static string ResourcePath(string id) => "Models/" + Folder(id) + "/" + id;
+        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab, Models/Aya/aya for older models.</summary>
+        public static string ResourcePath(string id)
+        {
+            if (RigOf(id) != null) return "Models/Hunters/" + ModelId(id);
+            var f = Folder(id);
+            return f == null ? null : "Models/" + f + "/" + id;
+        }
 
-        /// <summary>True when the hunter has one clip per skill slot (everyone but Kai).</summary>
-        public static bool HasSkillClips(string id) => id != null && All.TryGetValue(id, out var e) && e.Slots != null;
+        /// <summary>True when the hunter has one clip per skill slot (every model now, Kai included).</summary>
+        public static bool HasSkillClips(string id) => RigOf(id) != null || (id != null && All.TryGetValue(id, out var e) && e.Slots != null);
+
+        /// <summary>The clip a rig model plays for a skill slot, or null.</summary>
+        public static string SlotClip(string id, SkillSlot slot) => RigOf(id)?.SlotClips[SlotIndex(slot)];
+
+        static int SlotIndex(SkillSlot slot) => slot == SkillSlot.Basic ? 0 : slot == SkillSlot.Ultimate ? 2 : 1;
 
         /// <summary>Animator state and trigger for a skill slot. Relic skills use the Skill clip.</summary>
         public static string State(SkillSlot slot) => slot == SkillSlot.Basic ? "Basic" : slot == SkillSlot.Ultimate ? "Ultimate" : "Skill";
@@ -79,8 +177,10 @@ namespace Ranksurge.Game
         static bool TryClip(string id, SkillSlot slot, out Clip clip)
         {
             clip = default;
+            var rig = RigOf(id);
+            if (rig != null) { clip = rig.Slots[SlotIndex(slot)]; return clip.Length > 0; }
             if (id == null || !All.TryGetValue(id, out var e) || e.Slots == null) return false;
-            clip = e.Slots[slot == SkillSlot.Basic ? 0 : slot == SkillSlot.Ultimate ? 2 : 1];
+            clip = e.Slots[SlotIndex(slot)];
             return clip.Length > 0;
         }
 
