@@ -91,6 +91,8 @@ namespace Ranksurge.Game
                 _bodyMat.SetFloat("_UseMaps", normal != null && ms != null ? 1f : 0f);
                 _bodyMat.SetFloat("_Sway", rig != null ? 1f : 0f);
             }
+            // The material belongs to this model: it's destroyed with it, so screen changes don't pile up materials.
+            go.AddComponent<OwnedMaterial>().Material = _bodyMat;
             foreach (var r in go.GetComponentsInChildren<Renderer>(true))
             {
                 Renderers.Add(r);

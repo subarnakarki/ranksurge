@@ -139,13 +139,15 @@ namespace Ranksurge.EditorTools
                 var st = sm.AddState(state);
                 st.motion = clip;
                 st.speed = speed;
-                st.cycleOffset = cycleOffset;
                 controller.AddParameter(state, AnimatorControllerParameterType.Trigger);
                 var enter = sm.AddAnyStateTransition(st);
                 enter.AddCondition(AnimatorConditionMode.If, 0, state);
                 enter.hasExitTime = false;
                 enter.duration = strike ? 0.05f : 0.1f;
                 enter.canTransitionToSelf = false;
+                // Start partway in through the entering transition: Unity ignores a state's cycle
+                // offset when the clip doesn't loop, and attacks never loop.
+                enter.offset = cycleOffset;
                 if (!returns) return;
                 var back = st.AddTransition(idle);
                 back.hasExitTime = true;
@@ -252,7 +254,6 @@ namespace Ranksurge.EditorTools
                 {
                     // Long clips speed up a little and skip their wind-up so the hit lands on time.
                     state.speed = HunterModels.Speed(id, slot);
-                    state.cycleOffset = HunterModels.StartOffset(id, slot);
                 }
                 else
                 {
@@ -276,6 +277,8 @@ namespace Ranksurge.EditorTools
                 enter.hasExitTime = false;
                 enter.duration = strike ? 0.04f : 0.08f;
                 enter.canTransitionToSelf = false;
+                // Skip the wind-up through the entering transition (a state's cycle offset does nothing on a clip that doesn't loop).
+                if (perSkill && TrySlot(stateName, out var sl)) enter.offset = HunterModels.StartOffset(id, sl);
                 if (stateName != "Death")
                 {
                     var back = state.AddTransition(idle);

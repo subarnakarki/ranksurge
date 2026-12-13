@@ -66,10 +66,45 @@ namespace Ranksurge.Tests
             return sum / (3f * 255f * Mathf.Max(1, n));
         }
 
+        /// <summary>True when at least 2% of a cell differs from its corner (the camera background), so a
+        /// missing or off-camera model fails while a dark outfit still passes.</summary>
+        static bool HasModel(Texture2D t)
+        {
+            var px = t.GetPixels32();
+            var bg = px[0];
+            int differ = 0, n = 0;
+            for (int i = 0; i < px.Length; i += 13)
+            {
+                n++;
+                if (Mathf.Abs(px[i].r - bg.r) + Mathf.Abs(px[i].g - bg.g) + Mathf.Abs(px[i].b - bg.b) > 30) differ++;
+            }
+            return differ > n / 50;
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator BattleVideo()
         {
             yield return Boot();
+            // The capture swaps in its own save; the one on this machine goes back afterwards.
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var priorAuto = BattleScreen.Auto;
+            try
+            {
+                yield return Battle();
+            }
+            finally
+            {
+                BattleScreen.Auto = priorAuto;
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+        }
+
+        static IEnumerator Battle()
+        {
             var save = Progression.NewSave();
             foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
             save.team = new List<string> { "kai", "eira", "pip", "teo" };
@@ -160,6 +195,7 @@ namespace Ranksurge.Tests
                 for (int i = 0; i < 90; i++) { foreach (var m in models) m.Tick(Time.time, 0); yield return null; }
 
                 var tex = new Texture2D(cw, ch, TextureFormat.RGB24, false);
+                var empty = new List<string>();
                 for (int i = 0; i < cells.Count; i++)
                 {
                     var p = new Vector3(i * 20f, 0, 0);
@@ -169,6 +205,7 @@ namespace Ranksurge.Tests
                     cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(p + Vector3.up * h * 0.5f - eye));
                     cam.Render();
                     Read(rt, tex);
+                    if (!HasModel(tex)) empty.Add(cells[i].rank != null ? "kai-" + cells[i].rank.ToLowerInvariant() : cells[i].id);
                     int c = i % cols, r = rows - 1 - i / cols;
                     sheet.SetPixels(c * cw, r * ch, cw, ch, tex.GetPixels());
                 }
@@ -178,7 +215,7 @@ namespace Ranksurge.Tests
                 File.WriteAllText(Path.Combine(OutDir, "roster.txt"),
                     "Left to right, top to bottom:\n" + string.Join("\n", cells.Select(x => x.rank != null ? "kai-" + x.rank.ToLowerInvariant() : x.id)));
                 Debug.Log($"[capture] roster sheet written to {path}, brightness {Brightness(sheet):0.000}");
-                Assert.Greater(Brightness(sheet), 0.02f, "The roster sheet came out black");
+                Assert.IsEmpty(empty, "These roster cells show only the background: " + string.Join(", ", empty));
             }
             finally
             {

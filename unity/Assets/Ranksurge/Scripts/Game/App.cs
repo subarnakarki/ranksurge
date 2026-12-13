@@ -270,7 +270,8 @@ namespace Ranksurge.Game
     /// <summary>Stores the save in PlayerPrefs as JSON. A broken save is kept aside and a new one started.</summary>
     public static class SaveStore
     {
-        const string Key = "ranksurge.save.v1";
+        /// <summary>The PlayerPrefs key that holds the save (the capture test puts the old one back afterwards).</summary>
+        public const string Key = "ranksurge.save.v1";
         const string DeviceKey = "ranksurge.device";
 
         /// <summary>A random id for this install, so a save can tell which phone last wrote it.</summary>
