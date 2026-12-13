@@ -52,7 +52,13 @@ namespace Ranksurge.Game
                 int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
                 Spot("arena", "Arena hall", tickets > 0 ? $"{tickets} tickets" : "Rival guilds", () => App.Show(new ArenaScreen()), 0);
             }
-            Spot("house", "Lantern House", DistrictsLine(districts), null, 0);
+            if (Expeditions.Unlocked(Save))
+            {
+                int back = Expeditions.ReadyCount(Save, Energy.Now()), away = Expeditions.State(Save).trips.Count;
+                string sub = back > 0 ? $"{back} back from trips" : away > 0 ? $"Expeditions · {away} out" : "Expeditions";
+                Spot("house", "Lantern House", sub, () => App.Show(new ExpeditionsScreen()), back);
+            }
+            else Spot("house", "Lantern House", DistrictsLine(districts), null, 0);
             PlaceSpots();
 
             Chrome.TopBar(Root, Save, "Lantern House", null, energy: true);
