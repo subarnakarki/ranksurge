@@ -18,6 +18,7 @@ namespace Ranksurge.Tests
     /// See plans/2026-12-13-meshy-batch-1-import.md.
     /// </summary>
     [Category("Capture")]
+    [PrebuildSetup(typeof(CaptureSetup))]
     public sealed class CaptureTests
     {
         const int Fps = 30, Seconds = 30, W = 720, H = 1280;
@@ -35,6 +36,7 @@ namespace Ranksurge.Tests
 
         static IEnumerator Boot()
         {
+            Assert.IsTrue(Hunter3D.Has("eira"), "Hunter prefabs weren't generated before play mode");
             for (int i = 0; i < 600 && App.I == null; i++) yield return null;
             Assert.IsNotNull(App.I, "The game didn't start");
             Debug.Log("[capture] graphics device: " + SystemInfo.graphicsDeviceName + " / " + SystemInfo.graphicsDeviceType);
@@ -191,6 +193,24 @@ namespace Ranksurge.Tests
         sealed class BlankScreen : GameScreen
         {
             protected override void Build() { }
+        }
+    }
+
+    /// <summary>
+    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the hunter prefabs and
+    /// controllers are generated here (HunterModelSetup.Apply, called by name to keep this assembly runtime-only).
+    /// </summary>
+    public sealed class CaptureSetup : IPrebuildSetup
+    {
+        public void Setup()
+        {
+#if UNITY_EDITOR
+            var t = System.Type.GetType("Ranksurge.EditorTools.HunterModelSetup, Ranksurge.Editor");
+            Assert.IsNotNull(t, "HunterModelSetup not found");
+            t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            UnityEditor.AssetDatabase.SaveAssets();
+            UnityEditor.AssetDatabase.Refresh();
+#endif
         }
     }
 }

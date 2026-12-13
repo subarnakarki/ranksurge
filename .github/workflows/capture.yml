@@ -13,7 +13,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # Writes the results to the captures branch so they can be opened without downloading the artifact.
+  contents: write
 
 concurrency:
   group: capture-${{ github.ref }}
@@ -78,6 +79,23 @@ jobs:
             rm -rf capture/frames
           fi
           ls -la capture
+      - name: Publish to the captures branch
+        if: always() && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}
+        run: |
+          ls capture/roster.png capture/battle.mp4 2>/dev/null || { echo "Nothing to publish"; exit 0; }
+          src="$GITHUB_WORKSPACE/capture"
+          cd "$RUNNER_TEMP" && git init -q pub && cd pub
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin captures; then git checkout -q -b captures FETCH_HEAD; else git checkout -q --orphan captures; fi
+          mkdir -p "$DEST"
+          for f in battle.mp4 battle-mid.jpg roster.png roster.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
+          git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})" && git push -q origin captures
+          echo "Published to the captures branch: $DEST"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
