@@ -1,14 +1,15 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-13): Subarna said "theme" meant different designs, not colour shades. Four distinct Hunter System designs are below and wait on a pick. The five colour themes stay as palette options.
 - 1.2 (2026-12-13): Subarna picked UI style 2, Hunter System, and asked for more theme ideas built from it. Five colour themes are below and wait on a pick.
 - 1.1 (2026-12-13): Subarna picked Concept A, Hero Square. Before building, they asked for three UI redesigns built on A that look like a modern game; those are below and wait on a pick.
 - 1.0 (2026-12-13): first version. Subarna sent a screenshot of the home screen and asked to see the team better, let the player move the camera, add much more detail, textures and objects to the home areas, and redo the buttons and UI. This plan holds a full review of the current screen and three concepts to pick from. Nothing is built yet.
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A and the Hunter System UI picked (2026-12-13). Waiting on Subarna's pick of a Hunter System colour theme.
+**Status:** Concept A and the Hunter System UI picked (2026-12-13). Waiting on Subarna's pick of one of the four Hunter System designs.
 
 ## Review of the current screen
 
@@ -96,3 +97,12 @@ Same angled HUD layout as UI style 2 (hexagon rank badge, slanted chips, edge ta
 5. **Toxic Rift:** acid green with a teal gradient and pink alerts. Eerie. Chakra Petch.
 
 A theme could also change by district later (for example Red Gate inside a breach), but one theme is picked first.
+
+## Four Hunter System designs (1.3)
+
+Each design changes the layout, the panel and button shapes, the HUD and how the team is shown, not only the colours. All keep the Hero Square scene and drag camera. Mockups are on the same canvas, under "Hunter System: four different designs". Any of the colour themes above can be applied to the chosen design.
+
+1. **System Windows:** the interface is a set of floating system windows with title bars (Status, Inventory, Daily quest, Hunter status). The team stands in the scene with small "[Lv 28] Kai" tags, and tapping one opens a Hunter status window with Gear and Skills. The breach is a red "A gate has opened" alert window with an Enter button. Text menu along the bottom. Fonts: Saira and Share Tech Mono.
+2. **Tactical HUD:** a shooter style HUD in amber on black. Corner brackets frame the scene, a compass strip at the top slides as you turn the camera and names the buildings ahead, and a radar in the corner shows building blips. The team gets a squad bar of four cards with health bars, and a target bracket locks on the tapped hunter. The breach is a chevron "Deploy squad" button with hazard stripes. Fonts: Teko and Share Tech Mono.
+3. **Hunter License:** an association office look in off white, black and red. The header is the Kaelport Hunter Association, Lantern House branch. The team is shown as four hunter license cards with photo, rank stamp, level, power and a barcode, and the tapped card lifts. Buildings are pinned paper tags, shortcuts are paper tabs on the edge, and the breach is a gate permit ticket with a tear-off stub. Fonts: Oswald and Inter.
+4. **Gate Core:** a round, holographic layout in cyan and magenta. The breach is a large glowing gate core with spinning rings at the bottom centre, and Hunters, Recruit, Gear and Missions sit around it as hexagon buttons instead of a bottom bar. Each hunter stands on a glowing hexagon floor tile with a hexagon rank badge above their head. Fonts: Orbitron and Exo 2.

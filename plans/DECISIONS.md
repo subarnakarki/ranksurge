@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Home screen UI: "theme" means different designs, per Subarna. Four distinct Hunter System designs (System Windows, Tactical HUD, Hunter License, Gate Core) wait on a pick; the five colour themes stay as palette options. See plans/2026-12-13-home-screen-redesign.md v1.3.
 - 2026-12-13: Subarna replaced all Rank Surge art with the 68 paintings in the Drive folder "ranksurge" (no old flat or cel art kept), and added the 20 new hunters with two new types, Charm (Suki, Mirelle, Odette, Coralie, Amara) and Venom (Rin, Corvin, Calla, Wren), in PR #79. Charm makes a unit lose its turn (bosses resist half the time); Poison stacks to 3 at 4% of max health per stack; both types are neutral like Surge. Every round card reframed. Art pass plan 1.5, art style 1.2, [new hunter specs](hunters/new-hunters.md) 2.1.
 - 2026-12-13: Home screen UI: Subarna picked UI style 2, Hunter System, for Hero Square. Five colour themes of it (Void Violet, Red Gate, S-Rank Gold, Frost Protocol, Toxic Rift) wait on a pick. See plans/2026-12-13-home-screen-redesign.md v1.2.
 - 2026-12-13: Home screen: Subarna picked Concept A, Hero Square. Three UI styles built on it (Moonlit Glass, Hunter System, Bold Arcade) wait on a pick. See plans/2026-12-13-home-screen-redesign.md v1.1.
