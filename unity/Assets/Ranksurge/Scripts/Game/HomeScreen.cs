@@ -14,26 +14,48 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class HomeScreen : GameScreen
     {
-        static readonly Vector3 CamPos = new Vector3(0, 5.2f, -10.5f), CamLook = new Vector3(0, 3.4f, 12);
-        const float CamHFov = 58f;
-
         Arena _arena;
         RectTransform _labels;
         readonly List<(RectTransform rt, Vector3 world)> _placed = new List<(RectTransform, Vector3)>();
-        readonly List<(Transform t, Vector3 home, float phase)> _team = new List<(Transform, Vector3, float)>();
+        readonly List<TeamMember> _team = new List<TeamMember>();
         float _t;
+
+        // Camera: the player swings (yaw) and zooms (distance); after they let go it glides back.
+        float _yaw, _dist = HometownLayout.StartDistance, _idle = 99;
+        bool _touching;
+        RectTransform _card;
+
+        sealed class TeamMember
+        {
+            public string key;
+            public Transform root;
+            public Hunter3D model;
+            public float phase;
+            public Vector3 home;
+            public bool billboard;
+        }
 
         protected override void Build()
         {
             int districts = Mathf.Clamp(Save.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length);
-            App.Camera3D(CamPos, CamLook, CamHFov);
+            var (pos, rot) = HometownLayout.CameraPose(_yaw, _dist);
+            App.Camera3D(pos, pos + rot * Vector3.forward * 20, HometownLayout.HFov);
             _arena = Arena.Hometown(World, districts);
             Team();
 
-            var top = Ui.Image(FullRoot, Art.GradientV, new Color(0, 0, 0, 0.5f), "shade-top");
+            // Drag anywhere on the street to swing the camera, pinch to zoom, tap a hunter for their card.
+            var pad = Ui.Image(FullRoot, Art.Pixel, new Color(0, 0, 0, 0), "camera-pad");
+            pad.rectTransform.Fill();
+            var cam = pad.gameObject.AddComponent<HomeCameraPad>();
+            cam.Swing = dx => { _yaw += dx * 0.12f; _idle = 0; };
+            cam.Zoom = k => { _dist = Mathf.Clamp(_dist * k, HometownLayout.CloseDistance, HometownLayout.WideDistance); _idle = 0; };
+            cam.Hold = on => { _touching = on; if (on) _idle = 0; };
+            cam.Tap = TapStreet;
+
+            var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.55f), "shade-top");
             top.rectTransform.Strip(true, 0, 360);
             top.raycastTarget = false;
-            var bottom = Ui.Image(FullRoot, Art.GradientV, new Color(0, 0, 0, 0.75f), "shade-bottom");
+            var bottom = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "shade-bottom");
             var brt = bottom.rectTransform.Strip(false, 0, 720);
             brt.pivot = new Vector2(0.5f, 0.5f);
             brt.anchoredPosition = new Vector2(0, 360);
@@ -62,7 +84,7 @@ namespace Ranksurge.Game
             PlaceSpots();
 
             Chrome.TopBar(Root, Save, "Lantern House", null, energy: true);
-            Side();
+            Rail();
             NextBreach();
             WhatNext(claim);
             Chrome.BottomNav(Root, Chrome.Tab.Home);
@@ -75,65 +97,221 @@ namespace Ranksurge.Game
             : cleared >= GameData.Districts.Length ? "Kaelport is safe"
             : cleared == 1 ? "1 district safe" : $"{cleared} districts safe";
 
-        /// <summary>Kai and the team stand in the street in front of the hall.</summary>
+        /// <summary>
+        /// Hero Square: the team stands in an arc at the front of the square on soft glow rings, as 3D models
+        /// where the hunter has one and as their painted card where not. Spacing comes from each model's own
+        /// width (<see cref="HometownLayout.TeamSpots"/>), so new models drop in without moving anything here.
+        /// </summary>
         void Team()
         {
             var keys = Save.team.Where(k => !string.IsNullOrEmpty(k)).Take(4).ToList();
             if (keys.Count == 0) keys.Add("kai");
-            float[] xs = { -1.6f, 1.6f, -4.4f, 4.4f };
-            float[] zs = { 6.6f, 6.6f, 7.8f, 7.8f };
+            float height = HometownLayout.TeamHeight;
+            var widths = new float[keys.Count];
             for (int i = 0; i < keys.Count; i++)
             {
+                var m = new TeamMember { key = keys[i], phase = i * 1.7f };
                 var go = new GameObject("hunter-" + keys[i]);
                 go.transform.SetParent(World, false);
-                var sr = go.AddComponent<SpriteRenderer>();
-                sr.sprite = Chrome.KeyBody(keys[i]);
-                sr.color = Color.Lerp(Color.white, _arena.UnitTint, 0.35f);
-                float h = sr.sprite != null ? sr.sprite.bounds.size.y : 1;
-                float s = h > 0.01f ? 2.6f / h : 1;
-                go.transform.localScale = Vector3.one * s;
-                var at = new Vector3(xs[i], 0, zs[i]);
-                go.transform.position = at;
-                _team.Add((go.transform, at, i * 1.7f));
+                m.root = go.transform;
+                if (!keys[i].StartsWith("echo:") && Hunter3D.Has(keys[i]))
+                {
+                    m.model = new Hunter3D(m.root, keys[i], Chrome.KeyColor(keys[i]), height);
+                    var skin = Skins.Get(Art.LookOf(keys[i]));
+                    if (skin != null) m.model.Wear(skin);
+                    widths[i] = WidthOf(m.model.Renderers);
+                }
+                else
+                {
+                    var sr = go.AddComponent<SpriteRenderer>();
+                    sr.sprite = Chrome.KeyBody(keys[i]);
+                    sr.color = Color.Lerp(Color.white, _arena.UnitTint, 0.35f);
+                    float h = sr.sprite != null ? sr.sprite.bounds.size.y : 1;
+                    go.transform.localScale = Vector3.one * (h > 0.01f ? height * 0.85f / h : 1);
+                    m.billboard = true;
+                    widths[i] = sr.sprite != null ? sr.sprite.bounds.size.x * go.transform.localScale.x * 0.7f : HometownLayout.FallbackWidth;
+                }
+                _team.Add(m);
+            }
+            var spots = HometownLayout.TeamSpots(widths);
+            for (int i = 0; i < _team.Count; i++)
+            {
+                var m = _team[i];
+                m.home = spots[i];
+                m.root.position = spots[i];
+                Ring(spots[i], Mathf.Max(widths[i], 1.2f) * 1.25f, Chrome.KeyColor(m.key));
+            }
+            FaceCamera();
+        }
+
+        static float WidthOf(List<Renderer> renderers)
+        {
+            bool any = false;
+            var b = new Bounds();
+            foreach (var r in renderers)
+            {
+                if (!r || r is ParticleSystemRenderer) continue;
+                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+            }
+            if (!any) return HometownLayout.FallbackWidth;
+            // Models face forward with arms and weapons out, so the narrower side is closer to their footprint.
+            return Mathf.Clamp(Mathf.Min(b.size.x, b.size.z) + 0.4f, 1.0f, 3.2f);
+        }
+
+        /// <summary>A soft light ring on the ground under a hunter, in their colour mixed with moon gold.</summary>
+        void Ring(Vector3 at, float size, Color tint)
+        {
+            var go = new GameObject("glow-ring");
+            go.transform.SetParent(World, false);
+            go.transform.position = at + Vector3.up * 0.03f;
+            go.transform.rotation = Quaternion.Euler(90, 0, 0);
+            var sr = go.AddComponent<SpriteRenderer>();
+            sr.sprite = Art.Glow;
+            sr.color = Color.Lerp(Palette.Gold, tint, 0.4f).WithA(0.55f);
+            float w = sr.sprite != null ? sr.sprite.bounds.size.x : 1;
+            go.transform.localScale = Vector3.one * (w > 0.01f ? size / w : 1);
+        }
+
+        void FaceCamera()
+        {
+            var cam = App.I.Cam;
+            if (!cam) return;
+            foreach (var m in _team)
+            {
+                if (!m.root) continue;
+                var d = cam.transform.position - m.root.position; d.y = 0;
+                if (d.sqrMagnitude < 0.01f) continue;
+                // Cards face the camera straight on; models turn to it.
+                m.root.rotation = m.billboard ? Quaternion.LookRotation(-d) : Quaternion.LookRotation(d);
             }
         }
 
-        /// <summary>A label button that stays over its building as the camera drifts. A count shows rewards or new hunters waiting.</summary>
+        /// <summary>A tap on the street: the nearest team hunter on screen opens their card.</summary>
+        void TapStreet(Vector2 screen)
+        {
+            var cam = App.I.Cam;
+            if (!cam) return;
+            TeamMember best = null;
+            float bestD = Screen.height * 0.09f;
+            foreach (var m in _team)
+            {
+                var p = cam.WorldToScreenPoint(m.home + Vector3.up * HometownLayout.TeamHeight * 0.5f);
+                if (p.z <= 0) continue;
+                // Hunters are tall, so a tap anywhere up the body counts.
+                float dx = Mathf.Abs(p.x - screen.x), dy = Mathf.Abs(p.y - screen.y);
+                float d = Mathf.Max(dx, dy * 0.45f);
+                if (d < bestD) { bestD = d; best = m; }
+            }
+            if (best != null) { Sfx.Play(Sfx.Click, 0.6f); Card(best.key); }
+            else CloseCard();
+        }
+
+        /// <summary>A glass card for one hunter: level, rank, type and power, with a way to their gear.</summary>
+        void Card(string key)
+        {
+            CloseCard();
+            var shade = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "card-shade");
+            shade.rectTransform.Fill();
+            shade.Tappable(CloseCard);
+            _card = shade.rectTransform;
+            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "hunter-card");
+            panel.rectTransform.AtC(0.5f, 0, 0, 640, 860, 330);
+            panel.Tappable(() => { });
+            var portrait = Ui.Image(panel.transform, Chrome.KeyRound(key), Color.white, "portrait");
+            portrait.preserveAspect = true;
+            portrait.rectTransform.AtC(0, 0.5f, 120, 30, 180, 180);
+            var ring = Ui.Image(portrait.transform, Art.CircleRing, Palette.Gold.WithA(0.85f), "ring");
+            ring.rectTransform.Fill(-6, -6, -6, -6);
+            bool echo = key.StartsWith("echo:");
+            int level = Progression.LevelOf(Save, key);
+            string type = echo ? "Echo" : GameData.TypeOf(key).ToString();
+            Ui.Title(panel.transform, GameData.UnitName(key), 48, Palette.Gold, TextAnchor.MiddleLeft).rectTransform.AtC(0, 1, 500, -60, 560, 64);
+            Ui.Text(panel.transform, $"Level {level} · Rank {GameData.RankOf(level)} · {type}", 28, Palette.TextMain, TextAnchor.MiddleLeft)
+                .rectTransform.AtC(0, 1, 500, -116, 560, 40);
+            Ui.Text(panel.transform, $"Power <color=#F2C86B>{Progression.Power(Save, key):N0}</color>", 28, Palette.TextDim, TextAnchor.MiddleLeft)
+                .rectTransform.AtC(0, 1, 500, -160, 560, 40);
+            var gear = Ui.Button(panel.transform, "Gear", () => App.Show(new HunterScreen(key, 2)), Ui.Style.Primary, 30);
+            gear.GetComponent<RectTransform>().AtC(0, 0, 330, 60, 200, 76);
+            var more = Ui.Button(panel.transform, "Details", () => App.Show(new HunterScreen(key, 0)), Ui.Style.Secondary, 30);
+            more.GetComponent<RectTransform>().AtC(0, 0, 550, 60, 200, 76);
+            var close = Ui.Button(panel.transform, "✕", CloseCard, Ui.Style.Ghost, 30);
+            close.GetComponent<RectTransform>().AtC(1, 1, -50, -50, 72, 72);
+        }
+
+        void CloseCard()
+        {
+            if (_card) UnityEngine.Object.Destroy(_card.gameObject);
+            _card = null;
+        }
+
+        /// <summary>A round glass pin that stays over its building as the camera moves. A count shows rewards or new hunters waiting.</summary>
         void Spot(string key, string title, string sub, Action open, int badge)
         {
             if (!_arena.Spots.TryGetValue(key, out var world)) return;
-            var panel = Ui.Panel(_labels, new Color(0.05f, 0.04f, 0.05f, 0.82f), "spot-" + key);
-            var rt = panel.rectTransform;
-            rt.AtC(0.5f, 0.5f, 0, 0, 300, 104);
-            var edge = Ui.Image(panel.transform, Art.Pixel, (open != null ? Palette.SurgeGold : Palette.Amber).WithA(0.7f), "edge");
-            edge.rectTransform.Strip(false, 0, 4);
-            var t = Ui.Text(panel.transform, title, 32, Palette.Parchment, TextAnchor.MiddleCenter, true);
-            t.rectTransform.AtC(0.5f, 0.5f, 0, 18, 290, 44);
-            var st = Ui.Text(panel.transform, sub, 24, open != null ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter);
-            st.rectTransform.AtC(0.5f, 0.5f, 0, -22, 290, 36);
+            var pin = Ui.Rect(_labels, "pin-" + key);
+            pin.AtC(0.5f, 0.5f, 0, 0, 240, 170);
+            var disc = Ui.Image(pin, Art.Circle, Palette.Glass.WithA(0.85f), "disc");
+            disc.rectTransform.AtC(0.5f, 1, 0, -48, 96, 96);
+            var edge = Ui.Image(disc.transform, Art.CircleRing, (open != null ? Palette.Gold : Palette.GlassEdge).WithA(open != null ? 0.85f : 0.4f), "edge");
+            edge.rectTransform.Fill();
+            var icon = Ui.Image(disc.transform, Icons.Get(HometownLayout.PinIcon(key)), open != null ? Palette.Gold : Palette.TextDim, "icon");
+            icon.preserveAspect = true;
+            icon.rectTransform.Fill(20, 20, 20, 20);
+            var label = Ui.Panel(pin, Palette.NavyDeep.WithA(0.72f), "label");
+            label.rectTransform.AtC(0.5f, 0, 0, 34, 240, 68);
+            var t = Ui.Text(label.transform, title, 26, Palette.TextMain, TextAnchor.MiddleCenter, true);
+            t.rectTransform.AtC(0.5f, 0.5f, 0, 12, 232, 34);
+            var st = Ui.Text(label.transform, sub, 20, open != null ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter);
+            st.rectTransform.AtC(0.5f, 0.5f, 0, -16, 232, 28);
             if (badge > 0)
             {
-                var dot = Ui.Image(panel.transform, Art.Circle, Palette.Hex("#F87171"), "badge");
-                dot.rectTransform.AtC(1, 1, -6, -6, 46, 46);
+                var dot = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "badge");
+                dot.rectTransform.AtC(1, 1, 0, 0, 40, 40);
                 dot.gameObject.AddComponent<Pulse>();
-                var n = Ui.Text(dot.transform, badge.ToString(), 26, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                var n = Ui.Text(dot.transform, badge.ToString(), 22, Palette.TextMain, TextAnchor.MiddleCenter, true);
                 n.rectTransform.Fill();
             }
-            if (open != null) panel.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
-            _placed.Add((rt, world));
+            if (open != null)
+            {
+                Action go = () => { Sfx.Play(Sfx.Click, 0.6f); open(); };
+                disc.Tappable(go);
+                label.Tappable(go);
+            }
+            _placed.Add((pin, world));
         }
 
-        void Side()
+        /// <summary>The right rail: round glass buttons for Daily, Shard Shop, Handbook and Settings.</summary>
+        void Rail()
         {
             bool ready = LoginCalendar.Ready;
-            var daily = Ui.Button(Root, ready ? "Daily ●" : "Daily", () => LoginCalendar.Open(), ready ? Ui.Style.Primary : Ui.Style.Secondary, 30);
-            daily.GetComponent<RectTransform>().At(1, 0, -24, 520, 200, 84);
-            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), Ui.Style.Ghost, 28);
-            set.GetComponent<RectTransform>().At(1, 0, -24, 616, 200, 76);
-            var shop = Ui.Button(Root, "Shard Shop", () => App.Show(new ShardShopScreen()), Ui.Style.Secondary, 28);
-            shop.GetComponent<RectTransform>().At(0, 0, 24, 520, 220, 84);
-            var help = Ui.Button(Root, "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), Ui.Style.Ghost, 28);
-            help.GetComponent<RectTransform>().At(0, 0, 24, 616, 220, 76);
+            float y = 760;
+            RailButton("sys-daily", "Daily", () => LoginCalendar.Open(), ready, ref y);
+            RailButton("sys-shard-shop", "Shop", () => App.Show(new ShardShopScreen()), false, ref y);
+            RailButton("sys-handbook", "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), false, ref y);
+            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), false, ref y);
+        }
+
+        void RailButton(string icon, string label, Action open, bool dot, ref float y)
+        {
+            var b = Ui.Rect(Root, "rail-" + label.ToLowerInvariant());
+            b.AtC(1, 0, -78, y, 130, 140);
+            var disc = Ui.Image(b, Art.Circle, Palette.Glass.WithA(0.8f), "disc");
+            disc.rectTransform.AtC(0.5f, 1, 0, -50, 100, 100);
+            var edge = Ui.Image(disc.transform, Art.CircleRing, Palette.GlassEdge.WithA(0.45f), "edge");
+            edge.rectTransform.Fill();
+            var ic = Ui.Image(disc.transform, Icons.Get(icon), Palette.TextMain, "icon");
+            ic.preserveAspect = true;
+            ic.rectTransform.Fill(24, 24, 24, 24);
+            var t = Ui.Text(b, label, 22, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            t.rectTransform.AtC(0.5f, 0, 0, 16, 130, 30);
+            if (dot)
+            {
+                var d = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "dot");
+                d.rectTransform.AtC(1, 1, -8, -8, 24, 24);
+                d.gameObject.AddComponent<Pulse>();
+            }
+            disc.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
+            y += 150;
         }
 
         RectTransform _next;
@@ -149,7 +327,10 @@ namespace Ranksurge.Game
             {
                 int d = Save.cleared / GameData.BreachesPerDistrict, br = Save.cleared % GameData.BreachesPerDistrict;
                 bool boss = br == GameData.BreachesPerDistrict - 1;
-                var label = $"{(boss ? "Boss" : "Next breach")} · {GameData.Districts[d].name} {d + 1}-{br + 1}";
+                // The button names the fight and what it costs: a first clear never takes energy.
+                int cost = Energy.CostFor(Save, d, br);
+                string costLine = cost > 0 ? $"{cost} energy" : "First clear is free";
+                var label = $"{(boss ? "Boss" : "Next breach")} · {GameData.Districts[d].name} {d + 1}-{br + 1}\n<size=26>{costLine}</size>";
                 // The first breach of a district opens with its story scene, as it does from the map.
                 b = Ui.Button(Root, label, () =>
                 {
@@ -158,16 +339,19 @@ namespace Ranksurge.Game
                 }, boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
             }
             _next = b.GetComponent<RectTransform>();
-            _next.AtC(0.5f, 0, 0, 290, 900, 130);
+            _next.AtC(0.5f, 0, 0, 290, 860, 150);
         }
 
         /// <summary>One line over the big button naming the most useful thing to do next. Tapping it goes there.</summary>
         void WhatNext(int claim)
         {
             var next = Nudges.WhatNext(Save, claim, LoginCalendar.Ready);
-            var pill = Ui.Panel(Root, new Color(0.05f, 0.04f, 0.05f, 0.82f), "what-next");
-            pill.rectTransform.AtC(0.5f, 0, 0, 402, 900, 64);
-            var t = Ui.Text(pill.transform, $"<color=#F5B83D>NEXT</color>  {next.text}  ›", 28, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var pill = Ui.Image(Root, Art.Pill, Palette.Glass.WithA(0.8f), "what-next");
+            pill.rectTransform.AtC(0.5f, 0, 0, 414, 860, 64);
+            var pe = Ui.Image(pill.transform, Art.PillEdge, Palette.GlassEdge.WithA(0.3f), "edge");
+            pe.rectTransform.Fill();
+            pe.raycastTarget = false;
+            var t = Ui.Text(pill.transform, $"<color=#F2C86B>Next</color>  {next.text}  ›", 28, Palette.TextMain, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill(16, 0, 16, 0);
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 28;
             pill.Tappable(() =>
@@ -187,7 +371,7 @@ namespace Ranksurge.Game
         void Greet()
         {
             if (Guide.Once(Guide.HomeIntro, "Welcome to the Lantern House",
-                "This is your guild's home. Tap a building to recruit, train your hunters or read the notice board. The big button takes you to the next breach.",
+                "This is your guild's home. Drag to look around the square and pinch to zoom. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter for their card. The big button takes you to the next breach.",
                 _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
             if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
@@ -197,18 +381,32 @@ namespace Ranksurge.Game
         public override void Tick(float dt)
         {
             _t += dt;
-            var pos = CamPos + new Vector3(Mathf.Sin(_t * 0.16f) * 0.9f, Mathf.Sin(_t * 0.1f) * 0.25f, 0);
-            var look = CamLook + new Vector3(Mathf.Sin(_t * 0.16f) * 0.4f, 0, 0);
-            App.SetCameraPose(pos, Quaternion.LookRotation(look - pos, Vector3.up));
-            _arena?.Tick(dt, Array.Empty<UnitView>());
-            var cam = App.I.Cam;
-            foreach (var (t, home, phase) in _team)
+            // Swing limits narrow as the camera pulls back, so the street never leaves the frame.
+            float maxYaw = HometownLayout.MaxYawAt(_dist);
+            _yaw = Mathf.Clamp(_yaw, -maxYaw, maxYaw);
+            if (!_touching)
             {
-                if (!t) continue;
-                // Billboards face the camera and breathe.
-                if (cam) t.rotation = Quaternion.LookRotation(t.position - cam.transform.position, Vector3.up);
-                float s = Mathf.Sin(_t * 1.6f + phase);
-                t.position = home + Vector3.up * (0.03f * s);
+                _idle += dt;
+                if (_idle > HometownLayout.GlideDelay)
+                {
+                    // Glide back to the team shot.
+                    float k = 1 - Mathf.Exp(-dt * 1.6f);
+                    _yaw = Mathf.Lerp(_yaw, 0, k);
+                    _dist = Mathf.Lerp(_dist, HometownLayout.StartDistance, k);
+                }
+            }
+            // A slow breath of movement when nobody is touching, as before.
+            float sway = Mathf.Clamp01((_idle - HometownLayout.GlideDelay) / 3f);
+            var (pos, rot) = HometownLayout.CameraPose(_yaw + Mathf.Sin(_t * 0.16f) * 2.2f * sway, _dist);
+            pos += Vector3.up * (Mathf.Sin(_t * 0.1f) * 0.2f * sway);
+            App.SetCameraPose(pos, rot);
+            _arena?.Tick(dt, Array.Empty<UnitView>());
+            FaceCamera();
+            foreach (var m in _team)
+            {
+                if (!m.root) continue;
+                if (m.model != null) m.model.Tick(_t + m.phase, 0);
+                else m.root.position = m.home + Vector3.up * (0.03f * Mathf.Sin(_t * 1.6f + m.phase));
             }
             PlaceSpots();
         }
@@ -217,7 +415,63 @@ namespace Ranksurge.Game
         {
             if (_labels == null) return;
             foreach (var (rt, world) in _placed)
-                if (rt && App.WorldToRect(world, _labels, out var p)) rt.anchoredPosition = p;
+            {
+                if (!rt) continue;
+                bool on = App.WorldToRect(world, _labels, out var p);
+                if (rt.gameObject.activeSelf != on) rt.gameObject.SetActive(on);
+                if (on) rt.anchoredPosition = p;
+            }
         }
+    }
+
+    /// <summary>
+    /// The invisible layer behind the home screen buttons: one finger drags to swing the camera,
+    /// two fingers (or the mouse wheel) zoom, and a tap that did not move is passed on as a tap.
+    /// Unity only starts a drag past its drag threshold, so a small wobble still counts as a tap.
+    /// </summary>
+    public sealed class HomeCameraPad : MonoBehaviour,
+        UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler,
+        UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler,
+        UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public Action<float> Swing;
+        public Action<float> Zoom;
+        public Action<bool> Hold;
+        public Action<Vector2> Tap;
+        float _pinch = -1;
+        int _down;
+
+        /// <summary>Screen pixels to reference pixels, so a swipe swings the same on every phone.</summary>
+        static float Scale => 1920f / Mathf.Max(1, Screen.height);
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { _down++; Hold?.Invoke(true); }
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { _down = Mathf.Max(0, _down - 1); if (_down == 0) Hold?.Invoke(false); }
+        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData e) { }
+        public void OnDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (Input.touchCount >= 2) return;
+            Swing?.Invoke(e.delta.x * Scale);
+        }
+        public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e) { }
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (e.dragging || Input.touchCount >= 2) return;
+            Tap?.Invoke(e.position);
+        }
+
+        void Update()
+        {
+            if (Input.touchCount == 2)
+            {
+                float d = Vector2.Distance(Input.GetTouch(0).position, Input.GetTouch(1).position);
+                if (_pinch > 0 && d > 1) Zoom?.Invoke(_pinch / d);
+                _pinch = d;
+            }
+            else _pinch = -1;
+            float wheel = Input.mouseScrollDelta.y;
+            if (Mathf.Abs(wheel) > 0.01f) Zoom?.Invoke(1 - wheel * 0.08f);
+        }
+
+        void OnDisable() { if (_down > 0) { _down = 0; Hold?.Invoke(false); } }
     }
 }

@@ -263,6 +263,8 @@ namespace Ranksurge.Game
         static int _tab;
 
         public HunterScreen(string key) { _key = key; }
+        /// <summary>Opens on a tab: 0 stats, 1 skills, 2 gear.</summary>
+        public HunterScreen(string key, int tab) { _key = key; _tab = tab; }
 
         protected override void Build()
         {
