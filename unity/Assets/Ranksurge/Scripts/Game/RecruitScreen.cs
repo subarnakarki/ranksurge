@@ -19,7 +19,7 @@ namespace Ranksurge.Game
 
         protected override void Build()
         {
-            Chrome.WorldBackdrop(World, "old-market-bg", 0, 0.55f);
+            Chrome.WorldBackdrop(World, Art.MenuBackdrop(Save), 0, 0.55f);
             _ring = Fx.GlowSprite(Art.RingTex, new Vector3(0, 1.6f, 0), Palette.SurgeGold, 6.5f, 0, 2.2f);
             _core = Fx.GlowSprite(Art.GlowTex, new Vector3(0, 1.6f, 0), Palette.Amber, 7f, 0, 1.6f);
             _ring.transform.SetParent(World, true);

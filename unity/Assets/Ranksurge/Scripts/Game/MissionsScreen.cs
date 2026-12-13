@@ -13,7 +13,7 @@ namespace Ranksurge.Game
 
         protected override void Build()
         {
-            Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.8f);
+            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.8f);
             Chrome.TopBar(Root, Save, "Missions", () => App.Show(new HomeScreen()));
             string today = LoginCalendar.Today;
 

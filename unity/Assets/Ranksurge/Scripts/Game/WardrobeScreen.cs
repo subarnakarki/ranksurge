@@ -20,7 +20,7 @@ namespace Ranksurge.Game
 
         protected override void Build()
         {
-            Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.85f);
+            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.85f);
             Chrome.TopBar(Root, Save, "Wardrobe", Back);
 
             var head = Ui.Panel(Root, Palette.PanelDark, "about");

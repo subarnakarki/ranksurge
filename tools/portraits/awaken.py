@@ -20,7 +20,17 @@ from personas import PERSONAS  # noqa: E402
 OUT = render.OUT
 GOLD = (245, 184, 61)
 PALE = (255, 236, 170)
-PAINTED = ["sera", "mina", "doha"]  # painted portraits with no drawing recipe
+PAINTED_LIST = os.path.join(os.path.dirname(__file__), "..", "art", "painted.txt")
+
+
+def painted_ids():
+    """Hunters with painted portraits (tools/art/painted.txt): their gold look is built from the painting."""
+    if not os.path.exists(PAINTED_LIST):
+        return ["sera", "mina", "doha"]
+    return [l.strip() for l in open(PAINTED_LIST, encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+
+PAINTED = painted_ids()
 
 
 def rays(w, h, seed, strength=1.0):
@@ -133,7 +143,7 @@ def drawn_awakened(p):
 
 
 def main(ids):
-    by_id = {p["id"]: p for p in PERSONAS}
+    by_id = {p["id"]: p for p in PERSONAS if p["id"] not in PAINTED}
     todo = ids or (list(by_id) + PAINTED)
     for hid in todo:
         if hid in by_id:

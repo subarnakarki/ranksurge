@@ -22,7 +22,7 @@ namespace Ranksurge.Game
                 _new = new HashSet<string>(Save.unseen ?? new List<string>());
                 if (_new.Count > 0) { Save.unseen.Clear(); App.I.Persist(); }
             }
-            Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.72f);
+            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.72f);
             Chrome.TopBar(Root, Save, "Hunters", () => App.Show(new HomeScreen()));
             BuildTeam();
             BuildGrid();
@@ -268,7 +268,7 @@ namespace Ranksurge.Game
         {
             var color = Chrome.KeyColor(_key);
             if (_tab == 2) { BuildGear(color); return; }
-            Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.8f);
+            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.8f);
             var glow = Ui.Image(Root, Art.Glow, color.WithA(0.55f), "glow");
             glow.rectTransform.AtC(0.5f, 1, 0, -560, 1300, 900);
             glow.gameObject.AddComponent<Pulse>();
@@ -293,7 +293,7 @@ namespace Ranksurge.Game
         /// <summary>The gear page trades the big portrait for room: a compact header, then gear and stash.</summary>
         void BuildGear(Color color)
         {
-            Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.88f);
+            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.88f);
             var glow = Ui.Image(Root, Art.Glow, color.WithA(0.4f), "glow");
             glow.rectTransform.AtC(0, 1, 140, -240, 520, 420);
             Chrome.TopBar(Root, Save, "", () => App.Show(new RosterScreen()));

@@ -1,0 +1,5 @@
+# Hunters whose portraits are painted (imported with tools/art/import_art.py), one id per line.
+# render.py never redraws these, and awaken.py builds their gold look from the painted art.
+sera
+mina
+doha

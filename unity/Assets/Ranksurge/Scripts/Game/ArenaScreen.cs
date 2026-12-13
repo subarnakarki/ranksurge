@@ -25,7 +25,7 @@ namespace Ranksurge.Game
 
         protected override void Build()
         {
-            Chrome.UiBackdrop(FullRoot, "old-market-bg", 0.82f);
+            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.82f);
             Chrome.TopBar(Root, Save, "Arena", Back);
             string today = LoginCalendar.Today;
             if (!Ladder.Unlocked(Save)) { Locked(); Chrome.BottomNav(Root, Chrome.Tab.Home); return; }

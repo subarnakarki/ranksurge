@@ -140,7 +140,13 @@ namespace Ranksurge.Game
         {
             tint = Color.white;
             if (string.IsNullOrEmpty(id)) return null;
-            if (id == "veyra") { tint = Palette.Hex("#B9A6FF"); return Art.MonsterBody("wraith", true); }
+            if (id == "veyra")
+            {
+                var painted = Art.Painted("veyra-cutin", 0f);
+                if (painted != null) return painted;
+                tint = Palette.Hex("#B9A6FF");
+                return Art.MonsterBody("wraith", true);
+            }
             if (id.StartsWith("m:")) return Art.BossCutin(id.Substring(2));
             return Art.HeroBody(id, "");
         }
