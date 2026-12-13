@@ -106,7 +106,7 @@ namespace Ranksurge.Game
             _ring = ringGo.AddComponent<SpriteRenderer>();
             _ring.sprite = Art.S(Art.RingTex);
             _ring.sharedMaterial = Art.Additive;
-            _ring.color = Palette.SurgeGold.WithA(0);
+            _ring.color = Palette.Gold.WithA(0);
             _ring.sortingOrder = order - 1;
             ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
             if (_3d)
@@ -183,12 +183,12 @@ namespace Ranksurge.Game
             float w = Boss ? 300 : 210;
             Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
 
-            _nameText = Ui.Text(Hud, "", 26, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
+            _nameText = Ui.Text(Hud, "", 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
             // Long names ("Lv 13 Hive Soldier") wrapped onto the HP bar; keep them on one line.
             _nameText.verticalOverflow = VerticalWrapMode.Truncate;
             _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 16; _nameText.resizeTextMaxSize = 26;
-            _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, new Color(0, 0, 0, 0.75f), true);
+            _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, Palette.NavyDeep.WithA(0.8f), true);
             _hp.GetComponent<RectTransform>().Strip(true, -34, 26);
             // Health as numbers on the bar.
             _hpText = Ui.Text(_hp.transform, "", 19, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
@@ -197,21 +197,21 @@ namespace Ranksurge.Game
             float y = -62;
             if (showUlt)
             {
-                _ult = Bar.Make(Hud, Palette.Ult, new Color(0, 0, 0, 0.7f));
+                _ult = Bar.Make(Hud, Palette.Gold, Palette.NavyDeep.WithA(0.75f));
                 _ult.GetComponent<RectTransform>().Strip(true, y, 10, 20);
                 y -= 12;
             }
             // Turn meter: fills toward this unit's next turn, for allies and enemies alike.
-            _tm = Bar.Make(Hud, TurnMeterColor, new Color(0, 0, 0, 0.7f));
+            _tm = Bar.Make(Hud, TurnMeterColor, Palette.NavyDeep.WithA(0.75f));
             _tm.GetComponent<RectTransform>().Strip(true, y, 8, 20);
             y -= 12;
             // One icon per status under the bars, each with the turns it has left.
             _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
             // Gold tag above the name while this enemy is the team's focus target (hidden until marked).
-            _focusTag = Ui.Panel(Hud, Palette.SurgeGold, "focus").rectTransform.AtC(0.5f, 1f, 0, 22, 120, 34);
+            _focusTag = Ui.Panel(Hud, Palette.Gold, "focus").rectTransform.AtC(0.5f, 1f, 0, 22, 120, 34);
             _focusTag.GetComponent<Image>().raycastTarget = false;
-            var tag = Ui.Text(_focusTag, "FOCUS", 22, Palette.Ink, TextAnchor.MiddleCenter, true);
+            var tag = Ui.Text(_focusTag, "Focus", 22, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             tag.rectTransform.Fill();
             tag.raycastTarget = false;
             _focusTag.gameObject.SetActive(false);
@@ -292,8 +292,8 @@ namespace Ranksurge.Game
 
         public static string StatusHex(StatusId id) => id == StatusId.AtkUp ? "#FCD34D" : id == StatusId.DefDown ? "#C4B5FD" : id == StatusId.Burn ? "#FB923C"
             : id == StatusId.Charm ? "#F472B6" : id == StatusId.Poison ? "#84CC16" : "#93C5FD";
-        public static string StatusShort(StatusId id) => id == StatusId.AtkUp ? "ATK▲" : id == StatusId.DefDown ? "DEF▼" : id == StatusId.Burn ? "BURN"
-            : id == StatusId.Charm ? "CHARM" : id == StatusId.Poison ? "PSN" : "STUN";
+        public static string StatusShort(StatusId id) => id == StatusId.AtkUp ? "ATK▲" : id == StatusId.DefDown ? "DEF▼" : id == StatusId.Burn ? "Burn"
+            : id == StatusId.Charm ? "Charm" : id == StatusId.Poison ? "PSN" : "Stun";
         /// <summary>What the status does, for the pop-up when it lands.</summary>
         public static string StatusEffect(StatusId id) => id == StatusId.AtkUp ? $"+{Battle.Rules.AtkUp * 100:0}% attack"
             : id == StatusId.DefDown ? $"-{Battle.Rules.DefDown * 100:0}% defense"
@@ -303,8 +303,8 @@ namespace Ranksurge.Game
         public static bool IsBuff(StatusId id) => id == StatusId.AtkUp;
         public static string StatusName(StatusId id) => id == StatusId.AtkUp ? "Attack up" : id == StatusId.DefDown ? "Defense down" : id == StatusId.Burn ? "Burn"
             : id == StatusId.Charm ? "Charm" : id == StatusId.Poison ? "Poison" : "Stun";
-        public static string StatusLong(StatusId id) => id == StatusId.AtkUp ? "ATTACK UP" : id == StatusId.DefDown ? "DEFENSE DOWN" : id == StatusId.Burn ? "BURNING"
-            : id == StatusId.Charm ? "CHARMED" : id == StatusId.Poison ? "POISONED" : "STUNNED";
+        public static string StatusLong(StatusId id) => id == StatusId.AtkUp ? "Attack up" : id == StatusId.DefDown ? "Defense down" : id == StatusId.Burn ? "Burning"
+            : id == StatusId.Charm ? "Charmed" : id == StatusId.Poison ? "Poisoned" : "Stunned";
 
         // ---------- per-frame look ----------
 

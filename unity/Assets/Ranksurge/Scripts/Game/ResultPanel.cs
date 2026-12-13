@@ -23,18 +23,18 @@ namespace Ranksurge.Game
 
         public void Open()
         {
-            var shade = Ui.Image(_root, Art.Pixel, new Color(0, 0, 0, 0.0f), "result");
+            var shade = Ui.Image(_root, Art.Pixel, Palette.NavyDeep.WithA(0.0f), "result");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var g = shade.gameObject.AddComponent<CanvasGroup>();
             // Near-opaque: battle HUD (turn strip, AUTO, nameplates) must not bleed through.
-            App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.88f * k); }, Ease.OutQuad));
+            App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = Palette.NavyDeep.WithA(0.88f * k); }, Ease.OutQuad));
 
             bool won = _o.won;
-            var color = won ? Palette.SurgeGold : Palette.HpEnemy;
+            var color = won ? Palette.Gold : Palette.HpEnemy;
             var glow = Ui.Image(shade.transform, Art.Glow, color.WithA(0.55f), "glow");
             glow.rectTransform.AtC(0.5f, 1, 0, -300, 1300, 700);
-            var title = Ui.Text(shade.transform, won ? "VICTORY" : "DEFEAT", 130, won ? Palette.SurgeCore : Palette.Parchment, TextAnchor.MiddleCenter, true)
+            var title = Ui.Text(shade.transform, won ? "Victory" : "Defeat", 130, won ? Palette.GoldLight : Palette.TextMain, TextAnchor.MiddleCenter, true)
                 .Outlined(color, 4).Shadowed(6, 0.8f);
             // Below the turn-order strip, clear of the stage title text.
             title.rectTransform.AtC(0.5f, 1, 0, -300, 1000, 180);
@@ -48,7 +48,7 @@ namespace Ranksurge.Game
             float panelH = Mathf.Clamp(contentH + buttonsH + 80, 560, 1460);
             var panel = Ui.Panel(shade.transform, Palette.PanelDark, "panel");
             panel.rectTransform.At(0.5f, 1, 0, -430, 940, panelH);
-            var frame = Ui.Image(panel.transform, Art.RoundedOutline, color.WithA(0.5f), "frame");
+            var frame = Ui.Image(panel.transform, Art.GlassEdge, color.WithA(0.5f), "frame");
             frame.rectTransform.Fill(-3, -3, -3, -3);
             var body = Ui.Rect(panel.transform, "body").Fill(50, buttonsH, 50, 40);
 
@@ -56,19 +56,19 @@ namespace Ranksurge.Game
             Row(body, ref y, $"{GameData.Districts[_district].name}  {_district + 1}-{_breach + 1}", Palette.TextDim, 34);
             if (won)
             {
-                if (_o.firstClear) Row(body, ref y, "First clear!", Palette.SurgeGold, 40);
-                Row(body, ref y, (_o.crystals > 0 ? $"<color=#7DD3FC>◆</color> {_o.crystals} crystals    " : "") + $"<color=#F5B83D>●</color> {_o.gold:N0} gold    {_o.xp} XP" + (_o.energySpent > 0 ? $"    <color=#FACC15>−{_o.energySpent} energy</color>" : ""), Palette.Parchment, 36);
+                if (_o.firstClear) Row(body, ref y, "First clear!", Palette.Gold, 40);
+                Row(body, ref y, (_o.crystals > 0 ? $"<color=#7DD3FC>◆</color> {_o.crystals} crystals    " : "") + $"<color=#F2C86B>●</color> {_o.gold:N0} gold    {_o.xp} XP" + (_o.energySpent > 0 ? $"    <color=#FACC15>−{_o.energySpent} energy</color>" : ""), Palette.TextMain, 36);
                 if (_o.dailyQuestCrystals > 0) Row(body, ref y, $"Daily quest done: +{_o.dailyQuestCrystals} crystals", Palette.Hex("#7DD3FC"), 34);
-                if (_o.kaiLevelsGained > 0) Row(body, ref y, $"Kai reached level {_save.kai.level}  (+{_o.statPointsGained} stat points)", Palette.SurgeCore, 36);
-                if (_o.rankAfter != _o.rankBefore) Row(body, ref y, $"RANK UP: {_o.rankBefore} → {_o.rankAfter}", Palette.Rank(_o.rankAfter), 46);
+                if (_o.kaiLevelsGained > 0) Row(body, ref y, $"Kai reached level {_save.kai.level}  (+{_o.statPointsGained} stat points)", Palette.GoldLight, 36);
+                if (_o.rankAfter != _o.rankBefore) Row(body, ref y, $"Rank up: {_o.rankBefore} → {_o.rankAfter}", Palette.Rank(_o.rankAfter), 46);
                 if (_o.leveledUp.Count > 0) Row(body, ref y, "Level up: " + string.Join(", ", _o.leveledUp.Select(GameData.UnitName)), Palette.Heal, 32);
                 if (_o.cores != null && _o.cores.Sum() > 0)
                     Row(body, ref y, "+" + string.Join("  +", Infusion.Kinds.Where(a => _o.cores[(int)a] > 0)
-                        .Select(a => $"{_o.cores[(int)a]} <color={Affinities.Hex(a)}>{a}</color> core{(_o.cores[(int)a] > 1 ? "s" : "")}")), Palette.Parchment, 32);
-                if (_o.stones > 0) Row(body, ref y, $"+{_o.stones} Evolve stone{(_o.stones > 1 ? "s" : "")}  <size=28><color=#B9B2A6>({_save.evolveStones} in all)</color></size>", Palette.SurgeGold, 32);
-                if (_o.readyToEvolve.Count > 0) Row(body, ref y, $"Ready to evolve: {string.Join(", ", _o.readyToEvolve.Select(g => g.name))}", Palette.SurgeGold, 30);
-                if (_o.forged != null) Row(body, ref y, $"Echo-forged: <color=#FFB43D>{_o.forged.name}</color>", Palette.SurgeGold, 36);
-                if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#B9B2A6>({duo.name})</color></size>", Palette.Parchment, 32);
+                        .Select(a => $"{_o.cores[(int)a]} <color={Affinities.Hex(a)}>{a}</color> core{(_o.cores[(int)a] > 1 ? "s" : "")}")), Palette.TextMain, 32);
+                if (_o.stones > 0) Row(body, ref y, $"+{_o.stones} Evolve stone{(_o.stones > 1 ? "s" : "")}  <size=28><color=#A7ADC4>({_save.evolveStones} in all)</color></size>", Palette.Gold, 32);
+                if (_o.readyToEvolve.Count > 0) Row(body, ref y, $"Ready to evolve: {string.Join(", ", _o.readyToEvolve.Select(g => g.name))}", Palette.Gold, 30);
+                if (_o.forged != null) Row(body, ref y, $"Echo-forged: <color=#FFB43D>{_o.forged.name}</color>", Palette.Gold, 36);
+                if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#A7ADC4>({duo.name})</color></size>", Palette.TextMain, 32);
                 if (_o.loot.Count > 0)
                 {
                     Row(body, ref y, "Loot", Palette.TextDim, 30);
@@ -76,7 +76,7 @@ namespace Ranksurge.Game
                     {
                         var tile = ItemTile.Make(body, it, 64);
                         tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
-                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#B9B2A6>{Gear.SlotName(it.slot)} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#A7ADC4>{Gear.SlotName(it.slot)} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
                         t.rectTransform.Strip(true, -y, 68); t.rectTransform.offsetMin = new Vector2(80, t.rectTransform.offsetMin.y);
                         y += 74;
                     }
@@ -85,18 +85,18 @@ namespace Ranksurge.Game
                 }
                 if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);
                 if (_o.overflow > 0) Row(body, ref y, $"Stash full: {_o.overflow} item{(_o.overflow > 1 ? "s" : "")} turned into {_o.overflowGold:N0} gold", Palette.Amber, 30);
-                if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.SurgeGold, 38);
+                if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.Gold, 38);
                 if (_o.echoOffer != null) EchoOffer(body, ref y);
                 if (_o.echoShards > 0)
                 {
                     var ep = _save.EchoOf(_o.echoShardsFor);
                     string need = ep.tier >= EchoRank.MaxTier ? "max rank" : $"{ep.shards} / {EchoRank.CostToNext(ep.tier)}";
-                    Row(body, ref y, $"+{_o.echoShards} {GameData.Monsters[_o.echoShardsFor].name} Echo shards  <size=28><color=#B9B2A6>({need})</color></size>", Palette.SurgeGold, 34);
+                    Row(body, ref y, $"+{_o.echoShards} {GameData.Monsters[_o.echoShardsFor].name} Echo shards  <size=28><color=#A7ADC4>({need})</color></size>", Palette.Gold, 34);
                 }
             }
             else
             {
-                Row(body, ref y, "Your team fell. Train hunters, upgrade skills or equip better gear, then try again.", Palette.Parchment, 34, 110);
+                Row(body, ref y, "Your team fell. Train hunters, upgrade skills or equip better gear, then try again.", Palette.TextMain, 34, 110);
             }
 
             var next = Ui.Rect(panel.transform, "buttons").Strip(false, 40, 120, 40);
@@ -200,7 +200,7 @@ namespace Ranksurge.Game
             var pic = Ui.Image(box.transform, Art.MonsterRound(d.bossMonsterId, true), Color.white, "pic");
             pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
             pic.preserveAspect = true;
-            var t = Ui.Text(box.transform, $"The {d.bossName}'s echo lingers. Bind it to fight at your side.", 28, Palette.Parchment, TextAnchor.MiddleLeft);
+            var t = Ui.Text(box.transform, $"The {d.bossName}'s echo lingers. Bind it to fight at your side.", 28, Palette.TextMain, TextAnchor.MiddleLeft);
             t.rectTransform.Fill(176, 70, 20, 10);
             Button bind = null;
             bind = Ui.Button(box.transform, $"Bind ({Breach.EchoBindChance:P0})", () =>
@@ -212,7 +212,7 @@ namespace Ranksurge.Game
                 {
                     bind.SetLabel("Bound!");
                     Sfx.Play(Sfx.RevealBig, 0.9f);
-                    Chrome.Toast($"{d.bossName}'s echo joined your hunters", Palette.SurgeGold);
+                    Chrome.Toast($"{d.bossName}'s echo joined your hunters", Palette.Gold);
                     App.I.StartCoroutine(Tween.Punch(pic.transform, 0.3f, 0.4f));
                 }
                 else

@@ -90,7 +90,7 @@ namespace Ranksurge.Game
             _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
-            var shade = Ui.Image(_hudLayer, Art.GradientV, new Color(0, 0, 0, 0.8f), "bottom-shade");
+            var shade = Ui.Image(_hudLayer, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "bottom-shade");
             shade.raycastTarget = false;
             var srt = shade.rectTransform.Strip(false, 0, 620);
             srt.pivot = new Vector2(0.5f, 0.5f);
@@ -167,7 +167,7 @@ namespace Ranksurge.Game
         void BuildTop()
         {
             var top = Ui.Rect(Root, "top").Strip(true, 0, 260);
-            var shade = Ui.Image(top, Art.GradientV, new Color(0, 0, 0, 0.7f), "shade");
+            var shade = Ui.Image(top, Art.GradientV, Palette.NavyDeep.WithA(0.7f), "shade");
             shade.rectTransform.Fill();
 
             _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
@@ -214,23 +214,23 @@ namespace Ranksurge.Game
             _bossBar = Ui.Rect(Root, "boss-bar");
             _bossBar.At(0.5f, 1, 0, -270, 820, 128);
             _bossBar.pivot = new Vector2(0.5f, 1);
-            var bg = Ui.Image(_bossBar, Art.Rounded, new Color(0.08f, 0.03f, 0.04f, 0.82f), "bg");
+            var bg = Ui.Panel(_bossBar, new Color(0.08f, 0.03f, 0.04f, 0.82f), "bg");
             bg.rectTransform.Fill();
             bg.raycastTarget = false;
 
-            var tag = Ui.Image(_bossBar, Art.Rounded, Palette.HpEnemy, "boss-tag");
+            var tag = Ui.Panel(_bossBar, Palette.HpEnemy, "boss-tag");
             tag.rectTransform.At(0, 1, 16, -12, 96, 36);
             tag.raycastTarget = false;
-            var tagText = Ui.Text(tag.transform, "BOSS", 22, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var tagText = Ui.Text(tag.transform, "Boss", 22, Palette.TextMain, TextAnchor.MiddleCenter, true);
             tagText.rectTransform.Fill();
-            var name = Ui.Text(_bossBar, boss.name, 30, Palette.Parchment, TextAnchor.MiddleLeft, true).Shadowed();
+            var name = Ui.Text(_bossBar, boss.name, 30, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
             name.rectTransform.At(0, 1, 124, -8, 440, 44);
             var lv = Ui.Text(_bossBar, "Lv " + boss.level + "  ·  " + Affinities.Name(boss.affinity), 22, Palette.TextDim, TextAnchor.MiddleRight);
             lv.rectTransform.At(1, 1, -18, -12, 260, 36);
 
             _bossHp = Bar.Make(_bossBar, Palette.HpEnemy, new Color(0, 0, 0, 0.6f), true);
             _bossHp.GetComponent<RectTransform>().At(0, 1, 16, -56, 788, 30);
-            _bossHpText = Ui.Text(_bossHp.transform, "", 20, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            _bossHpText = Ui.Text(_bossHp.transform, "", 20, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             _bossHpText.rectTransform.Fill();
             _bossHpText.raycastTarget = false;
 
@@ -242,7 +242,7 @@ namespace Ranksurge.Game
                 var d = GameData.Districts[_district];
                 if (boss.defId != d.bossMonsterId) { echo = ""; echoColor = Palette.TextDim; }
                 else if (Save.EchoOf(d.bossMonsterId) != null) { echo = "Echo already bound to Kai"; echoColor = Palette.TextDim; }
-                else { echo = $"Win to try binding its Echo ({Mathf.RoundToInt((float)Breach.EchoBindChance * 100)}% chance)"; echoColor = Palette.SurgeGold; }
+                else { echo = $"Win to try binding its Echo ({Mathf.RoundToInt((float)Breach.EchoBindChance * 100)}% chance)"; echoColor = Palette.Gold; }
             }
             if (echo != "")
             {
@@ -310,19 +310,19 @@ namespace Ranksurge.Game
         void BuildSkillPanel()
         {
             _skillPanel = Ui.Rect(Root, "skills").Strip(false, 0, 380);
-            var shade = Ui.Image(_skillPanel, Art.GradientV, new Color(0, 0, 0, 0.0f), "shade");
+            var shade = Ui.Image(_skillPanel, Art.GradientV, Palette.NavyDeep.WithA(0.0f), "shade");
             shade.rectTransform.Fill();
 
             _activePortrait = Ui.Image(_skillPanel, null, Color.white, "portrait");
             _activePortrait.rectTransform.At(0, 0, 30, 200, 130, 130);
             _activePortrait.preserveAspect = true;
-            var ring = Ui.Image(_activePortrait.transform, Art.CircleRing, Palette.SurgeGold, "ring");
+            var ring = Ui.Image(_activePortrait.transform, Art.CircleRing, Palette.Gold, "ring");
             ring.rectTransform.Fill(-6, -6, -6, -6);
-            _activeName = Ui.Text(_skillPanel, "", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true).Shadowed();
+            _activeName = Ui.Text(_skillPanel, "", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
             _activeName.rectTransform.At(0, 0, 175, 270, 360, 50);
-            _skillDesc = Ui.Text(_skillPanel, "", 26, Palette.Parchment, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
+            _skillDesc = Ui.Text(_skillPanel, "", 26, Palette.TextMain, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
             _skillDesc.rectTransform.At(0, 0, 175, 120, 330, 140);
-            _hint = Ui.Text(_skillPanel, "", 28, Palette.SurgeGold, TextAnchor.MiddleLeft, true).Shadowed();
+            _hint = Ui.Text(_skillPanel, "", 28, Palette.Gold, TextAnchor.MiddleLeft, true).Shadowed();
             _hint.rectTransform.At(0, 0, 30, 50, 500, 50);
 
             _skillButtons = new SkillButton[4];
@@ -397,8 +397,8 @@ namespace Ranksurge.Game
             foreach (var h in _views.Values) if (h.Hud) h.Hud.gameObject.SetActive(false);
 
             var boss = enemyViews.FirstOrDefault(v => v.Boss);
-            if (_rival != null) yield return Banner("ARENA", _rival.name, Palette.SurgeGold, 0.9f);
-            else yield return Banner($"BREACH {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
+            if (_rival != null) yield return Banner("Arena", _rival.name, Palette.SurgeGold, 0.9f);
+            else yield return Banner($"Breach {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
 
             foreach (var v in allyViews)
             {
@@ -425,7 +425,7 @@ namespace Ranksurge.Game
             if (boss != null)
             {
                 yield return new WaitForSeconds(0.2f);
-                yield return Cutin(Art.BossCutin(boss.DefId), boss.Name, "BOSS", Palette.HpEnemy, true);
+                yield return Cutin(Art.BossCutin(boss.DefId), boss.Name, "Boss", Palette.HpEnemy, true);
             }
         }
 
@@ -483,7 +483,7 @@ namespace Ranksurge.Game
             {
                 bool awake = actor.IsHunter && !actor.IsEnemy && Save.Hunter(actor.DefId) is HunterProgress hp && Ascension.Awakened(hp.stars);
                 yield return Cutin(actor.IsHunter ? Art.HeroBody(actor.DefId, actor.IsEnemy ? "" : null) : Art.BossCutin(actor.DefId), skill.skillName,
-                    awake ? "AWAKENED ULTIMATE" : "ULTIMATE", awake ? Palette.SurgeGold : actor.Glow, false, awake);
+                    awake ? "Awakened ultimate" : "Ultimate", awake ? Palette.SurgeGold : actor.Glow, false, awake);
             }
             else if (actor.Boss && skill.skill != SkillSlot.Basic)
                 yield return Cutin(Art.BossCutin(actor.DefId), skill.skillName, "", Palette.HpEnemy, true);
@@ -545,19 +545,19 @@ namespace Ranksurge.Game
                 case EventType.Damage:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
                     v.Hit(actor.Glow, e.crit);
-                    string typeLabel = e.matchup > 0 ? "STRONG" : e.matchup < 0 ? "WEAK" : null;
+                    string typeLabel = e.matchup > 0 ? "Strong" : e.matchup < 0 ? "Weak" : null;
                     if (e.crit)
                     {
-                        Popup(v, e.amount.ToString("N0"), Palette.Crit, 78, typeLabel == null ? "CRITICAL" : "CRITICAL  " + typeLabel);
+                        Popup(v, e.amount.ToString("N0"), Palette.Crit, 78, typeLabel == null ? "Critical" : "Critical  " + typeLabel);
                         Fx.Flash(Art.SparkTex, v.Center, Palette.Crit, 3f, 4.5f, 0.2f, 35, 3.5f);
                         Sfx.Play(Sfx.HeavyHit, 0.6f, 1.2f);
                     }
                     else if (e.matchup > 0)
                     {
-                        Popup(v, e.amount.ToString("N0"), Palette.Hex("#BEF264"), 66, "STRONG");
+                        Popup(v, e.amount.ToString("N0"), Palette.Hex("#BEF264"), 66, "Strong");
                         Fx.Flash(Art.SparkTex, v.Center, Palette.Hex("#BEF264"), 2.2f, 3f, 0.15f, 18, 2.5f);
                     }
-                    else if (e.matchup < 0) Popup(v, e.amount.ToString("N0"), Palette.Hex("#A8A29E"), 48, "WEAK");
+                    else if (e.matchup < 0) Popup(v, e.amount.ToString("N0"), Palette.Hex("#A8A29E"), 48, "Weak");
                     else Popup(v, e.amount.ToString("N0"), Color.white, 58);
                     if (e.absorbed > 0) Popup(v, "-" + Math.Round(e.absorbed), Palette.Shield, 34, null, 60);
                     SyncHp(v, e.hp, e.shield);
@@ -570,13 +570,13 @@ namespace Ranksurge.Game
                     break;
                 case EventType.Shield:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
-                    Popup(v, "+" + e.amount.ToString("N0"), Palette.Shield, 46, "SHIELD");
+                    Popup(v, "+" + e.amount.ToString("N0"), Palette.Shield, 46, "Shield");
                     v.Glint(Palette.Shield);
                     SyncHp(v, null, e.shield);
                     break;
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
-                    if (e.amountF < 0) Popup(v, "TURN METER ▲", Palette.SurgeGold, 30, null, -70);
+                    if (e.amountF < 0) Popup(v, "Turn meter ▲", Palette.SurgeGold, 30, null, -70);
                     else Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
                     v.SetTurnMeter(e.turnMeter);
                     break;
@@ -725,7 +725,7 @@ namespace Ranksurge.Game
         {
             if (!_auto) return "";
             string f = _battle.Focus;
-            return f != null ? $"AUTO · focus {_battle.GetUnit(f).name}" : "AUTO · tap an enemy to focus";
+            return f != null ? $"Auto · focus {_battle.GetUnit(f).name}" : "Auto · tap an enemy to focus";
         }
 
         void HideTargeting()
@@ -818,14 +818,14 @@ namespace Ranksurge.Game
             {
                 if (!_views.TryGetValue(order[i], out var v)) continue;
                 float size = i == 0 ? 120 : 88;
-                var frame = Ui.Image(_turnStrip, Art.Circle, v.IsEnemy ? Palette.HpEnemy : (i == 0 ? Palette.SurgeGold : Palette.Hex("#60A5FA")), "t" + i);
+                var frame = Ui.Image(_turnStrip, Art.Circle, v.IsEnemy ? Palette.HpEnemy : (i == 0 ? Palette.Gold : Palette.Info), "t" + i);
                 frame.rectTransform.At(0, 0.5f, x, i == 0 ? 0 : 10, size, size);
                 var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null }), Color.white, "pic");
                 pic.rectTransform.Fill(5, 5, 5, 5);
                 pic.preserveAspect = true;
                 if (i == 0)
                 {
-                    var glow = Ui.Image(frame.transform, Art.Glow, (v.IsEnemy ? Palette.HpEnemy : Palette.SurgeGold).WithA(0.5f), "glow");
+                    var glow = Ui.Image(frame.transform, Art.Glow, (v.IsEnemy ? Palette.HpEnemy : Palette.Gold).WithA(0.5f), "glow");
                     glow.rectTransform.Fill(-40, -40, -40, -40);
                     glow.transform.SetAsFirstSibling();
                 }
@@ -864,14 +864,14 @@ namespace Ranksurge.Game
             rt.AtC(0.5f, 0.5f, pos.x, pos.y + dy, 470, 96);
             var bg = Ui.Panel(rt, new Color(0.05f, 0.045f, 0.07f, ended ? 0.7f : 0.88f), "bg");
             bg.rectTransform.Fill();
-            var edge = Ui.Image(rt, Art.RoundedOutline, (UnitView.IsBuff(id) ? Palette.Hex("#4ADE80") : Palette.Hex("#F87171")).WithA(ended ? 0.35f : 0.9f), "edge");
+            var edge = Ui.Image(rt, Art.GlassEdge, (UnitView.IsBuff(id) ? Palette.Hex("#4ADE80") : Palette.Hex("#F87171")).WithA(ended ? 0.35f : 0.9f), "edge");
             edge.rectTransform.Fill(-2, -2, -2, -2);
             var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white.WithA(ended ? 0.55f : 1f), "icon");
             icon.rectTransform.At(0, 0.5f, 8, 0, 84, 84);
             icon.preserveAspect = true;
-            var t = Ui.Text(rt, ended ? $"<color=#B9B2A6>{title}</color>" : title, 34, color, TextAnchor.UpperLeft, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+            var t = Ui.Text(rt, ended ? $"<color=#A7ADC4>{title}</color>" : title, 34, color, TextAnchor.UpperLeft, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
             t.rectTransform.Fill(104, 40, 12, 6);
-            var d = Ui.Text(rt, detail, 25, ended ? Palette.TextDim : Palette.Parchment, TextAnchor.LowerLeft, true);
+            var d = Ui.Text(rt, detail, 25, ended ? Palette.TextDim : Palette.TextMain, TextAnchor.LowerLeft, true);
             d.rectTransform.Fill(104, 8, 12, 50);
             d.resizeTextForBestFit = true; d.resizeTextMinSize = 16; d.resizeTextMaxSize = 25;
             foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
@@ -915,7 +915,7 @@ namespace Ranksurge.Game
             App.WorldToRect(anchor, _popLayer, out var ap);
             var rt = Ui.Rect(_popLayer, "skill-name");
             rt.AtC(0.5f, 0.5f, ap.x, ap.y, 520, 70);
-            var bg = Ui.Image(rt, Art.Blade, new Color(0, 0, 0, 0.7f), "bg");
+            var bg = Ui.Image(rt, Art.Pill, Palette.NavyDeep.WithA(0.7f), "bg");
             bg.rectTransform.Fill();
             var t = Ui.Text(rt, name, 32, v.Glow, TextAnchor.MiddleCenter, true).Shadowed();
             t.rectTransform.Fill();
@@ -934,13 +934,13 @@ namespace Ranksurge.Game
         {
             var rt = Ui.Rect(_cutinLayer, "banner");
             rt.AtC(0.5f, 0.5f, 0, 150, 1200, 260);
-            var band = Ui.Image(rt, Art.Pixel, new Color(0, 0, 0, 0.75f), "band");
+            var band = Ui.Image(rt, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "band");
             band.rectTransform.Fill(0, 40, 0, 40);
             var line1 = Ui.Image(rt, Art.Pixel, color.WithA(0.9f), "l1"); line1.rectTransform.Strip(true, -36, 4);
             var line2 = Ui.Image(rt, Art.Pixel, color.WithA(0.9f), "l2"); line2.rectTransform.Strip(false, 36, 4);
             var t = Ui.Text(rt, title, 84, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.8f), 3);
             t.rectTransform.Fill(0, 90, 0, 40);
-            var s = Ui.Text(rt, sub, 36, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var s = Ui.Text(rt, sub, 36, Palette.TextMain, TextAnchor.MiddleCenter, true);
             s.rectTransform.Fill(0, 40, 0, 150);
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.alpha = 0;
@@ -971,7 +971,7 @@ namespace Ranksurge.Game
             if (awakened)
             {
                 // An awakened hunter's ultimate: a turning sunburst behind the art and a gold flare on the field.
-                var rays = Ui.Image(rt, Art.S(Art.SlashTex), Palette.SurgeGold.WithA(0.5f), "rays");
+                var rays = Ui.Image(rt, Art.S(Art.SlashTex), Palette.Gold.WithA(0.5f), "rays");
                 rays.material = Art.Additive;
                 rays.rectTransform.AtC(0, 0.5f, 330, 0, 1100, 1100);
                 rays.gameObject.AddComponent<Pulse>();
@@ -1052,24 +1052,27 @@ namespace Ranksurge.Game
         {
             _rt = Ui.Rect(parent, "skill");
             _rt.At(1, 0, pos.x, pos.y, size, size);
-            _select = Ui.Image(_rt, Art.Glow, Palette.SurgeGold.WithA(0), "select");
+            _select = Ui.Image(_rt, Art.Glow, Palette.Gold.WithA(0), "select");
             _select.rectTransform.Fill(-50, -50, -50, -50);
             _charge = Ui.Image(_rt, Art.CircleRing, Palette.Ult, "charge");
             _charge.rectTransform.Fill(-10, -10, -10, -10);
             _charge.type = Image.Type.Filled; _charge.fillMethod = Image.FillMethod.Radial360; _charge.fillOrigin = 2;
-            _bg = Ui.Image(_rt, Art.Circle, Palette.Slate, "bg");
+            _bg = Ui.Image(_rt, Art.Circle, Palette.Glass, "bg");
             _bg.rectTransform.Fill();
-            var inner = Ui.Image(_rt, Art.Circle, new Color(0, 0, 0, 0.55f), "inner");
+            var inner = Ui.Image(_rt, Art.Circle, Palette.Navy.WithA(0.7f), "inner");
             inner.rectTransform.Fill(8, 8, 8, 8);
+            // Moonlit medallion: a thin gold ring around every skill.
+            var rim = Ui.Image(_rt, Art.CircleRing, Palette.Gold.WithA(0.85f), "rim");
+            rim.rectTransform.Fill();
             _icon = Ui.Image(_rt, null, Color.white, "icon");
             _icon.rectTransform.Fill(size * 0.18f, size * 0.18f, size * 0.18f, size * 0.18f);
             _icon.preserveAspect = true;
-            _sweep = Ui.Image(_rt, Art.Circle, new Color(0, 0, 0, 0.7f), "cooldown");
+            _sweep = Ui.Image(_rt, Art.Circle, Palette.NavyDeep.WithA(0.75f), "cooldown");
             _sweep.rectTransform.Fill();
             _sweep.type = Image.Type.Filled; _sweep.fillMethod = Image.FillMethod.Radial360; _sweep.fillOrigin = 2; _sweep.fillClockwise = false;
-            _cd = Ui.Text(_rt, "", 64, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            _cd = Ui.Text(_rt, "", 64, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             _cd.rectTransform.Fill();
-            _name = Ui.Text(_rt, "", 24, Palette.Parchment, TextAnchor.UpperCenter, true).Shadowed(2, 0.9f);
+            _name = Ui.Text(_rt, "", 24, Palette.TextMain, TextAnchor.UpperCenter, true).Shadowed(2, 0.9f);
             _name.rectTransform.AtC(0.5f, 0, 0, -26, size + 40, 40);
             _button = _bg.Tappable(onTap);
             _bg.raycastTarget = true;
@@ -1083,7 +1086,7 @@ namespace Ranksurge.Game
             _icon.sprite = Icons.Skill(info.name) ?? Art.S(Chrome.SkillIcon(info.fx, info.kind));
             _icon.color = Color.white;
             _name.text = info.name;
-            _bg.color = Color.Lerp(Palette.Slate, glow, 0.35f);
+            _bg.color = Color.Lerp(Palette.Glass, glow, 0.35f);
             bool isUlt = info.id == SkillSlot.Ultimate;
             _charge.gameObject.SetActive(isUlt);
             if (isUlt) _charge.fillAmount = (float)(ultCharge / 100.0);
@@ -1098,7 +1101,7 @@ namespace Ranksurge.Game
 
         public void SetSelected(bool on)
         {
-            _select.color = Palette.SurgeGold.WithA(on ? 0.65f : 0);
+            _select.color = Palette.Gold.WithA(on ? 0.65f : 0);
             _rt.localScale = Vector3.one * (on ? 1.08f : 1f);
         }
     }

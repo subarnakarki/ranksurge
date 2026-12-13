@@ -88,17 +88,17 @@ namespace Ranksurge.Game
             _box = Ui.Rect(Root, "box");
             _box.At(0.5f, 0, 0, 320, 1000, 250);
             _box.pivot = new Vector2(0.5f, 0);
-            var panel = Ui.Image(_box, Art.Rounded, new Color(0.05f, 0.045f, 0.06f, 0.9f), "panel");
+            var panel = Ui.Panel(_box, new Color(0.05f, 0.045f, 0.06f, 0.9f), "panel");
             panel.rectTransform.Fill();
-            _plate = Ui.Image(_box, Art.Rounded, Palette.SurgeGold, "plate");
+            _plate = Ui.Panel(_box, Palette.Gold, "plate");
             _plate.rectTransform.At(0, 1, 30, 26, 360, 56);
-            _name = Ui.Text(_plate.transform, "", 30, Palette.Ink, TextAnchor.MiddleCenter, true);
+            _name = Ui.Text(_plate.transform, "", 30, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             _name.rectTransform.Fill();
-            _line = Ui.Text(_box, "", 36, Palette.Parchment, TextAnchor.UpperLeft);
+            _line = Ui.Text(_box, "", 36, Palette.TextMain, TextAnchor.UpperLeft);
             _line.rectTransform.Fill(36, 24, 36, 50);
             _line.horizontalOverflow = HorizontalWrapMode.Wrap;
 
-            _narration = Ui.Text(Root, "", 38, Palette.Parchment, TextAnchor.MiddleCenter).Shadowed();
+            _narration = Ui.Text(Root, "", 38, Palette.TextMain, TextAnchor.MiddleCenter).Shadowed();
             _narration.fontStyle = FontStyle.Italic;
             _narration.rectTransform.At(0.5f, 0, 0, 30, 1000, 240);
             _narration.rectTransform.pivot = new Vector2(0.5f, 0);
@@ -312,7 +312,7 @@ namespace Ranksurge.Game
                             var win = new GameObject("win").AddComponent<SpriteRenderer>();
                             win.transform.SetParent(_set, false);
                             win.sprite = Art.Pixel;
-                            win.color = Palette.SurgeGold.WithA(0.55f);
+                            win.color = Palette.Gold.WithA(0.55f);
                             win.sortingOrder = Fx.OrderBack - 7;
                             win.transform.localScale = new Vector3(0.06f / pb.x, 0.08f / pb.y, 1);
                             win.transform.position = new Vector3(x + bw * (0.25f + 0.25f * k), -hh + 2.6f + (float)rnd.NextDouble() * bh * 0.8f, 0);
@@ -329,7 +329,7 @@ namespace Ranksurge.Game
                 var seg = new GameObject("crack").AddComponent<SpriteRenderer>();
                 seg.transform.SetParent(_set, false);
                 seg.sprite = Art.Glow;
-                seg.color = Palette.SurgeCore.WithA(0);
+                seg.color = Palette.GoldLight.WithA(0);
                 seg.sortingOrder = Fx.OrderBack - 6;
                 var d = q - p;
                 seg.transform.position = (p + q) / 2;
