@@ -14,13 +14,13 @@ namespace Ranksurge.Game
         {
             // World-space art so the drifting surge sparks render over it.
             Chrome.WorldBackdrop(World, "kai-key", 0, 0.0f);
-            var glow = Ui.Image(Root, Art.Glow, Palette.SurgeGold.WithA(0.45f), "glow");
+            var glow = Ui.Image(Root, Art.Glow, Palette.Gold.WithA(0.45f), "glow");
             glow.rectTransform.AtC(0.5f, 0, 0, 520, 1200, 420);
-            var logo = Ui.Text(Root, "RANKSURGE", 150, Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Palette.Amber, 4).Shadowed(8, 0.8f);
+            var logo = Ui.Text(Root, "RANKSURGE", 150, Palette.GoldLight, TextAnchor.MiddleCenter, true).Outlined(Palette.GoldDeep, 4).Shadowed(8, 0.8f);
             logo.rectTransform.AtC(0.5f, 0, 0, 520, 1100, 200);
-            var tag = Ui.Text(Root, "Hunters of Kaelport", 44, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            var tag = Ui.Text(Root, "Hunters of Kaelport", 44, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             tag.rectTransform.AtC(0.5f, 0, 0, 410, 900, 60);
-            var tap = Ui.Text(Root, "Tap to start", 44, Palette.SurgeGold, TextAnchor.MiddleCenter, true).Shadowed();
+            var tap = Ui.Text(Root, "Tap to start", 44, Palette.Gold, TextAnchor.MiddleCenter, true).Shadowed();
             tap.rectTransform.AtC(0.5f, 0, 0, 230, 700, 70);
             tap.gameObject.AddComponent<Pulse>();
             var ver = Ui.Text(Root, "Unity MVP build", 24, Palette.TextDim, TextAnchor.LowerRight);

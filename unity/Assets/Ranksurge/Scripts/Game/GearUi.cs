@@ -71,7 +71,7 @@ namespace Ranksurge.Game
             if (it.stage > 0)
             {
                 // Evolved gear burns brighter with each stage: a gold ring that grows and pulses.
-                var evo = Ui.Image(bg.transform, Art.RingTex != null ? Art.S(Art.RingTex) : Art.CircleRing, Palette.SurgeGold.WithA(0.25f + 0.2f * it.stage), "evolved");
+                var evo = Ui.Image(bg.transform, Art.RingTex != null ? Art.S(Art.RingTex) : Art.CircleRing, Palette.Gold.WithA(0.25f + 0.2f * it.stage), "evolved");
                 evo.material = Art.Additive;
                 evo.rectTransform.Fill(-size * 0.05f * it.stage, -size * 0.05f * it.stage, -size * 0.05f * it.stage, -size * 0.05f * it.stage);
                 evo.gameObject.AddComponent<Pulse>();
@@ -121,23 +121,23 @@ namespace Ranksurge.Game
             if (it.locked && size >= 100)
             {
                 // A small gold padlock, top-left: a shackle ring over a rounded body.
-                var shackle = Ui.Image(bg.transform, Art.CircleRing, Palette.SurgeGold, "lock-shackle");
+                var shackle = Ui.Image(bg.transform, Art.CircleRing, Palette.Gold, "lock-shackle");
                 shackle.rectTransform.At(0, 1, size * 0.07f, -size * 0.04f, size * 0.13f, size * 0.13f);
-                var body = Ui.Image(bg.transform, Art.Rounded, Palette.SurgeGold, "lock");
+                var body = Ui.Panel(bg.transform, Palette.Gold, "lock");
                 body.rectTransform.At(0, 1, size * 0.04f, -size * 0.12f, size * 0.19f, size * 0.14f);
             }
             bool mine = viewer != null && it.equippedBy == viewer;
-            var frame = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : rc, "frame");
+            var frame = Ui.Image(bg.transform, Art.GlassEdge, mine ? Palette.Gold : rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
             if (mine || focused)
             {
-                var frame2 = Ui.Image(bg.transform, Art.RoundedOutline, mine ? Palette.SurgeGold : Color.white.WithA(0.85f), "frame2");
+                var frame2 = Ui.Image(bg.transform, Art.GlassEdge, mine ? Palette.Gold : Color.white.WithA(0.85f), "frame2");
                 frame2.rectTransform.Fill(-6, -6, -6, -6);
             }
             bool small = size < 100;
             if (it.enhance > 0 && !small)
             {
-                var e = Ui.Text(bg.transform, "+" + it.enhance, (int)(size * 0.17f), Palette.Parchment, TextAnchor.UpperLeft, true).Outlined(Color.black, 2);
+                var e = Ui.Text(bg.transform, "+" + it.enhance, (int)(size * 0.17f), Palette.TextMain, TextAnchor.UpperLeft, true).Outlined(Color.black, 2);
                 e.rectTransform.Fill(size * 0.07f, 0, 0, size * 0.04f);
             }
             if (!small)
@@ -147,9 +147,9 @@ namespace Ranksurge.Game
             }
             if (mine)
             {
-                var tag = Ui.Image(bg.transform, Art.Blade, Palette.SurgeGold, "worn");
+                var tag = Ui.Image(bg.transform, Art.Pill, Palette.Gold, "worn");
                 tag.rectTransform.At(1, 1, 4, 6, size * 0.5f, size * 0.2f);
-                var t = Ui.Text(tag.transform, "ON", (int)(size * 0.12f), Palette.Ink, TextAnchor.MiddleCenter, true);
+                var t = Ui.Text(tag.transform, "ON", (int)(size * 0.12f), Palette.GoldInk, TextAnchor.MiddleCenter, true);
                 t.rectTransform.Fill();
             }
             else if (it.Equipped)
@@ -172,7 +172,7 @@ namespace Ranksurge.Game
         public static Image Empty(Transform parent, GearSlot slot, float size)
         {
             var bg = Ui.Panel(parent, new Color(1, 1, 1, 0.05f), "empty-" + slot);
-            var frame = Ui.Image(bg.transform, Art.RoundedOutline, new Color(1, 1, 1, 0.22f), "frame");
+            var frame = Ui.Image(bg.transform, Art.GlassEdge, new Color(1, 1, 1, 0.22f), "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
             var si = Ui.Image(bg.transform, Icons.Slot(slot), new Color(1, 1, 1, 0.5f), "slot-icon");
             si.preserveAspect = true;
@@ -220,7 +220,7 @@ namespace Ranksurge.Game
 
         void Worn()
         {
-            var row = Ui.Panel(_c, new Color(0, 0, 0, 0.5f), "worn");
+            var row = Ui.Panel(_c, Palette.NavyDeep.WithA(0.5f), "worn");
             row.rectTransform.Strip(true, 0, 300);
             var slots = Gear.Slots;
             float colW = 1020f / slots.Length;
@@ -233,15 +233,15 @@ namespace Ranksurge.Game
                 bool sel = _filter == slot;
                 if (sel)
                 {
-                    var glow = Ui.Image(row.transform, Art.Glow, Palette.SurgeGold.WithA(0.45f), "sel-glow");
+                    var glow = Ui.Image(row.transform, Art.Glow, Palette.Gold.WithA(0.45f), "sel-glow");
                     glow.rectTransform.AtC(0, 1, cx, -100, 210, 200);
                 }
                 var tile = it != null ? ItemTile.Make(row.transform, it, tileSize, _key, it.id == _focus) : ItemTile.Empty(row.transform, slot, tileSize);
                 tile.rectTransform.AtC(0, 1, cx, -100, tileSize, tileSize);
-                var label = Ui.Text(row.transform, Gear.SlotName(slot), 20, sel ? Palette.SurgeGold : Palette.TextDim, TextAnchor.MiddleCenter, true);
+                var label = Ui.Text(row.transform, Gear.SlotName(slot), 20, sel ? Palette.Gold : Palette.TextDim, TextAnchor.MiddleCenter, true);
                 label.rectTransform.AtC(0, 1, cx, -190, colW, 30);
                 label.resizeTextForBestFit = true; label.resizeTextMinSize = 14; label.resizeTextMaxSize = 20;
-                var main = Ui.Text(row.transform, it != null ? MainStat(it) : "empty", 20, it != null ? Palette.Parchment : Palette.TextDim, TextAnchor.UpperCenter, true);
+                var main = Ui.Text(row.transform, it != null ? MainStat(it) : "empty", 20, it != null ? Palette.TextMain : Palette.TextDim, TextAnchor.UpperCenter, true);
                 main.rectTransform.AtC(0, 1, cx, -244, colW - 4, 70);
                 main.resizeTextForBestFit = true; main.resizeTextMinSize = 14; main.resizeTextMaxSize = 20;
                 var s = slot; var item = it;
@@ -269,7 +269,7 @@ namespace Ranksurge.Game
                 string sets = SetSummary(Progression.GearOf(_s, _key));
                 var hint = Ui.Text(p.transform, sets.Length > 0 ? sets :
                     $"Tap an item below to put it on {GameData.UnitName(_key)}.\n<size=26><color=#B9B2A6>Tap an item marked ON to take it off. Tap a slot above to show only that slot.</color></size>",
-                    sets.Length > 0 ? 24 : 30, Palette.Parchment, sets.Length > 0 ? TextAnchor.UpperLeft : TextAnchor.MiddleCenter, true);
+                    sets.Length > 0 ? 24 : 30, Palette.TextMain, sets.Length > 0 ? TextAnchor.UpperLeft : TextAnchor.MiddleCenter, true);
                 hint.horizontalOverflow = HorizontalWrapMode.Wrap;
                 hint.rectTransform.Fill(20, 110, 20, 14);
                 var auto = Ui.Button(p.transform, "Auto-equip best", () => StatSheet.AutoEquipPreview(_s, _key, pick =>
@@ -299,7 +299,7 @@ namespace Ranksurge.Game
                     if (Chrome.Try(() => GearGrowth.Evolve(_s, it.id, new Rng(DateTime.UtcNow.Ticks & 0x7fffffff))))
                     {
                         Sfx.Play(Sfx.Ult, 0.6f, 1.1f);
-                        Chrome.Toast($"{it.name} evolved: {GearGrowth.StageNames[it.stage]}", Palette.SurgeGold);
+                        Chrome.Toast($"{it.name} evolved: {GearGrowth.StageNames[it.stage]}", Palette.Gold);
                         Refresh();
                     }
                 }, why == null ? Ui.Style.Primary : Ui.Style.Ghost, 22);
@@ -308,13 +308,13 @@ namespace Ranksurge.Game
             }
             var full = Ui.Button(p.transform, "Compare stats", () => StatSheet.ItemCompare(_s, _key, cmpItem, () => Tap(cmpItem)), Ui.Style.Secondary, 24);
             small.Add(full);
-            string owner = mine ? $"<color=#F5B83D>On {GameData.UnitName(_key)}</color>"
+            string owner = mine ? $"<color=#F2C86B>On {GameData.UnitName(_key)}</color>"
                 : it.Equipped ? $"<color=#B9B2A6>On {GameData.UnitName(it.equippedBy)}</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}"
                 : $"<color=#B9B2A6>In stash</color>  ·  vs worn: {ItemArt.Diff(it, WornIn(it.slot))}";
             string desc = GearPicker.Describe(it);
             if (GearGrowth.Grows(it))
-                owner = (it.stage >= GearGrowth.MaxStage ? "<color=#F5B83D>Fully evolved</color>"
-                    : $"<color=#F5B83D>Growth {it.growXp}/{GearGrowth.NextThreshold(it)}</color>  ·  stones {_s.evolveStones}") + "  ·  " + owner;
+                owner = (it.stage >= GearGrowth.MaxStage ? "<color=#F2C86B>Fully evolved</color>"
+                    : $"<color=#F2C86B>Growth {it.growXp}/{GearGrowth.NextThreshold(it)}</color>  ·  stones {_s.evolveStones}") + "  ·  " + owner;
             var set = GearSets.Get(it.set);
             if (set != null)
             {
@@ -329,7 +329,7 @@ namespace Ranksurge.Game
                 lines[1] = "<size=26>" + string.Join(" · ", up.Select(HunterScreen.Arrow)) + $"  <size=22><color=#B9B2A6>at +{it.enhance + 1}</color></size></size>";
                 desc = string.Join("\n", lines);
             }
-            var t = Ui.Text(p.transform, desc + "\n<size=24>" + owner + "</size>", 30, Palette.Parchment, TextAnchor.UpperLeft, true);
+            var t = Ui.Text(p.transform, desc + "\n<size=24>" + owner + "</size>", 30, Palette.TextMain, TextAnchor.UpperLeft, true);
             t.rectTransform.Fill(246, 154, 16, 12);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
@@ -370,14 +370,14 @@ namespace Ranksurge.Game
         /// <summary>A sheet over the gear page to infuse a weapon with Ember, Frost or Storm, one core each.</summary>
         void InfusePicker(GearItem it)
         {
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, new Color(0, 0, 0, 0.75f), "infuse-picker");
+            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "infuse-picker");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             // A fixed-height panel, centred, so the three rows never cover Close on short screens.
             panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
             panel.rectTransform.offsetMin = new Vector2(30, -400); panel.rectTransform.offsetMax = new Vector2(-30, 400);
-            var t = Ui.Text(panel.transform, "Infuse " + it.name, 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(panel.transform, "Infuse " + it.name, 40, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -16, 70, 20);
             var sub = Ui.Text(panel.transform, Infusion.IsInfused(it)
                     ? $"Now <color={Affinities.Hex(it.infusion)}>{it.infusion}</color>. A new type replaces it. Each costs one core of that type."
@@ -400,7 +400,7 @@ namespace Ranksurge.Game
                 row.rectTransform.sizeDelta = new Vector2(-40, 150);
                 var gem = Ui.Image(row.transform, Art.Diamond, Palette.Hex(Affinities.Hex(a)), "gem");
                 gem.rectTransform.At(0, 0.5f, 30, 0, 80, 80);
-                var n = Ui.Text(row.transform, $"<color={Affinities.Hex(a)}>{a}</color>  <size=26><color=#B9B2A6>cores: {have}</color></size>", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                var n = Ui.Text(row.transform, $"<color={Affinities.Hex(a)}>{a}</color>  <size=26><color=#A7ADC4>cores: {have}</color></size>", 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
                 n.rectTransform.At(0, 1, 140, -12, 700, 56);
                 var e = Ui.Text(row.transform, it.infusion == a ? "Infused now" : Infusion.EffectText(a), 24, Palette.TextDim, TextAnchor.UpperLeft, true);
                 e.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -482,7 +482,7 @@ namespace Ranksurge.Game
             // The stash count against the limit: amber when nearly full, red when full or over.
             string tone = full ? "#EF4444" : stash >= Progression.StashWarnAt ? "#E39B2E" : "#B9B2A6";
             string head = (_filter == null ? "" : $"{Gear.SlotName(_filter.Value)} {items.Count}  ·  ")
-                + $"<color={tone}>STASH {stash:N0} / {Progression.StashLimit}</color>";
+                + $"<color={tone}>Stash {stash:N0} / {Progression.StashLimit}</color>";
             var count = Ui.Text(view.content, head, 24, Palette.TextDim, TextAnchor.MiddleLeft, true);
             count.rectTransform.At(0, 1, 6, -6, 480, 66);
             const int cols = 5; const float size = 188, gap = 20;
@@ -494,7 +494,7 @@ namespace Ranksurge.Game
                 string msg = stash > Progression.StashLimit
                     ? $"Stash over the limit: new drops turn into gold until you're under {Progression.StashLimit}."
                     : "Stash full: new drops turn into gold. Special pieces are always kept.";
-                var wt = Ui.Text(warn.transform, msg, 26, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                var wt = Ui.Text(warn.transform, msg, 26, Palette.TextMain, TextAnchor.MiddleLeft, true);
                 wt.horizontalOverflow = HorizontalWrapMode.Wrap;
                 wt.rectTransform.Fill(24, 0, 300, 0);
                 var wb = Ui.Button(warn.transform, "Bulk salvage", BulkSalvagePicker, Ui.Style.Primary, 26);
@@ -544,7 +544,7 @@ namespace Ranksurge.Game
             {
                 Sfx.Play(Sfx.Shield, 0.5f, mine ? 0.9f : 1.25f);
                 if (mine) Chrome.Toast("Took off " + it.name);
-                else if (from != null) Chrome.Toast($"Moved {it.name} from {GameData.UnitName(from)}", Palette.SurgeGold);
+                else if (from != null) Chrome.Toast($"Moved {it.name} from {GameData.UnitName(from)}", Palette.Gold);
                 Refresh();
             }
         }

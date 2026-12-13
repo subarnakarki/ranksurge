@@ -17,13 +17,13 @@ namespace Ranksurge.Game
         /// <summary>Opens the sheet. <paramref name="done"/> runs after a salvage, to refresh the screen behind.</summary>
         public static void Open(PlayerSave s, Action done = null, GearSlot? slot = null)
         {
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, new Color(0, 0, 0, 0.75f), "bulk-salvage");
+            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "bulk-salvage");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
             panel.rectTransform.offsetMin = new Vector2(30, -480); panel.rectTransform.offsetMax = new Vector2(-30, 480);
-            var t = Ui.Text(panel.transform, "Bulk salvage", 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(panel.transform, "Bulk salvage", 40, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -16, 70, 20);
             var sub = Ui.Text(panel.transform, "Breaks down stash gear into gold. Worn, locked, evolved, infused, Relic, Echo-forged and duo gear are kept.",
                 24, Palette.TextDim, TextAnchor.MiddleCenter, true);
@@ -58,7 +58,7 @@ namespace Ranksurge.Game
                 row.rectTransform.pivot = new Vector2(0.5f, 1);
                 row.rectTransform.anchoredPosition = new Vector2(0, -y);
                 row.rectTransform.sizeDelta = new Vector2(-40, 150);
-                var n = Ui.Text(row.transform, $"<color=#{ColorUtility.ToHtmlStringRGB(ItemArt.Rarity(max))}>{Labels[r]}</color>", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                var n = Ui.Text(row.transform, $"<color=#{ColorUtility.ToHtmlStringRGB(ItemArt.Rarity(max))}>{Labels[r]}</color>", 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
                 n.rectTransform.At(0, 1, 30, -12, 640, 56);
                 var e = Ui.Text(row.transform, list.Count == 0 ? "Nothing to salvage" : $"{list.Count} pieces  ·  +{gold:N0} gold", 26, Palette.TextDim, TextAnchor.UpperLeft, true);
                 e.rectTransform.At(0, 0, 30, 18, 640, 60);
@@ -69,7 +69,7 @@ namespace Ranksurge.Game
                         Close();
                         App.I.Persist();
                         Sfx.Play(Sfx.Coin, 0.7f);
-                        Chrome.Toast($"Salvaged {count} pieces for {got:N0} gold", Palette.SurgeGold);
+                        Chrome.Toast($"Salvaged {count} pieces for {got:N0} gold", Palette.Gold);
                         done?.Invoke();
                     }), list.Count > 0 ? Ui.Style.Primary : Ui.Style.Ghost, 28);
                 go.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 200, 90);
@@ -90,13 +90,13 @@ namespace Ranksurge.Game
         public static void Open(PlayerSave s, Action done = null)
         {
             var a = s.autoSalvage ?? (s.autoSalvage = new AutoSalvage());
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, new Color(0, 0, 0, 0.75f), "auto-salvage");
+            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "auto-salvage");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
             panel.rectTransform.offsetMin = new Vector2(30, -560); panel.rectTransform.offsetMax = new Vector2(-30, 560);
-            var t = Ui.Text(panel.transform, "Auto-salvage", 40, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(panel.transform, "Auto-salvage", 40, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -16, 70, 20);
             var sub = Ui.Text(panel.transform, a.Any
                     ? "New drops that match a rarity and a slot below turn straight into gold. Gear you already have is never touched."
@@ -123,7 +123,7 @@ namespace Ranksurge.Game
                     if (rarity == 3 && !on && !_legendaryArmed)
                     {
                         _legendaryArmed = true;
-                        Chrome.Toast("Tap Legendary again to auto-salvage Legendary drops", Palette.Amber);
+                        Chrome.Toast("Tap Legendary again to auto-salvage Legendary drops", Palette.GoldDeep);
                         return;
                     }
                     _legendaryArmed = false;
@@ -159,7 +159,7 @@ namespace Ranksurge.Game
 
         static void Label(Image panel, ref float y, string text)
         {
-            var l = Ui.Text(panel.transform, text, 28, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var l = Ui.Text(panel.transform, text, 28, Palette.TextMain, TextAnchor.MiddleLeft, true);
             l.rectTransform.Strip(true, -y, 44, 40);
             y += 54;
         }

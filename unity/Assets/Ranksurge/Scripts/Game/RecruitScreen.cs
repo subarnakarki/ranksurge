@@ -29,12 +29,12 @@ namespace Ranksurge.Game
 
             Chrome.TopBar(Root, Save, "Summoning Rift", () => App.Show(new HomeScreen()));
 
-            var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             title.rectTransform.Strip(true, -150, 60, 30);
 
             var shop = Ui.Panel(Root, Palette.PanelDark, "shards");
             shop.rectTransform.Strip(false, 780, 120, 30);
-            var bal = Ui.Text(shop.transform, $"Shards  {ShardShopScreen.Shards(Save.shards)}", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var bal = Ui.Text(shop.transform, $"Shards  {ShardShopScreen.Shards(Save.shards)}", 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
             bal.rectTransform.At(0, 0.5f, 30, 0, 460, 80);
             var shopBtn = Ui.Button(shop.transform, "Shard Shop", () => App.Show(new ShardShopScreen()), Ui.Style.Secondary, 34);
             shopBtn.GetComponent<RectTransform>().At(1, 0.5f, -16, 0, 340, 96);
@@ -42,9 +42,9 @@ namespace Ranksurge.Game
             var panel = Ui.Panel(Root, Palette.PanelDark, "info");
             panel.rectTransform.Strip(false, 200, 560, 30);
             int until = Recruit.UntilGuarantee(Save.pity);
-            var pity = Ui.Text(panel.transform, $"An S-rank hunter is guaranteed within <color=#F5B83D>{until}</color> calls", 32, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var pity = Ui.Text(panel.transform, $"An S-rank hunter is guaranteed within <color=#F2C86B>{until}</color> calls", 32, Palette.TextMain, TextAnchor.MiddleCenter, true);
             pity.rectTransform.Strip(true, -20, 60, 20);
-            var bar = Bar.Make(panel.transform, Palette.SurgeGold, new Color(0, 0, 0, 0.6f));
+            var bar = Bar.Make(panel.transform, Palette.Gold, Palette.NavyDeep.WithA(0.6f));
             bar.GetComponent<RectTransform>().Strip(true, -90, 22, 60);
             bar.Set(Save.pity / (float)Recruit.SRankGuarantee, true);
 
@@ -163,8 +163,8 @@ namespace Ranksurge.Game
             Fx.Shake(best >= HunterRank.A ? 0.6f : 0.3f);
             App.StartCoroutine(PostFx.Pulse(best >= HunterRank.A ? 1.4f : 0.6f, 0.6f));
             Sfx.Play(best >= HunterRank.A ? Sfx.RevealBig : Sfx.Reveal, 1f);
-            if (_skip) shade.color = new Color(0, 0, 0, 0.78f);
-            else yield return Tween.Value(0.3f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.78f * k); });
+            if (_skip) shade.color = Palette.NavyDeep.WithA(0.78f);
+            else yield return Tween.Value(0.3f, k => { if (shade) shade.color = Palette.NavyDeep.WithA(0.78f * k); });
 
             if (results.Count == 1) yield return Single(cards, results[0]);
             else yield return Grid(cards, results);
@@ -175,7 +175,7 @@ namespace Ranksurge.Game
             details.AtC(0.5f, 0.5f, 0, -478, 1000, 56);
             if (results.Any(r => r.isNew))
             {
-                var hint = Ui.Text(cards, "New hunters are marked NEW in Hunters. Tap a team slot there to add them.", 26, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
+                var hint = Ui.Text(cards, "New hunters are marked New in Hunters. Tap a team slot there to add them.", 26, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
                 hint.rectTransform.AtC(0.5f, 0.5f, 0, -540, 1000, 56);
             }
             yield return ShowExits(exitGroup, 0);
@@ -200,7 +200,7 @@ namespace Ranksurge.Game
         {
             var row = Ui.Rect(parent, "hint");
             row.AtC(0.5f, 0.5f, 0, 0, 1000, 56);
-            var t = Ui.Text(row, text, 30, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            var t = Ui.Text(row, text, 30, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             t.rectTransform.Fill();
             var sprite = Icons.System(icon);
             if (sprite != null)
@@ -220,7 +220,7 @@ namespace Ranksurge.Game
             yield return Pop(card, r);
             var h = GameData.Hunters[r.hunterId];
             var type = GameData.TypeOf(r.hunterId);
-            var t = Ui.Text(layer, $"{h.title}\n<size=26><color=#B9B2A6>{h.weapon} · {h.role}</color>\n<color={Affinities.Hex(type)}>{Affinities.Describe(type)}</color></size>", 32, Palette.Parchment, TextAnchor.UpperCenter, true).Shadowed();
+            var t = Ui.Text(layer, $"{h.title}\n<size=26><color=#A7ADC4>{h.weapon} · {h.role}</color>\n<color={Affinities.Hex(type)}>{Affinities.Describe(type)}</color></size>", 32, Palette.TextMain, TextAnchor.UpperCenter, true).Shadowed();
             t.rectTransform.AtC(0.5f, 0.5f, 0, -330, 1000, 180);
         }
 
@@ -229,7 +229,7 @@ namespace Ranksurge.Game
             // Two rows of five tall cards fill the stage's width; a tap lands the rest at once.
             const float w = 200, h = 400, gap = 10;
             var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(g.Key.ToString()))}>{g.Key}</color> ×{g.Count()}");
-            var sum = Ui.Text(layer, string.Join("     ", counts), 36, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            var sum = Ui.Text(layer, string.Join("     ", counts), 36, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             sum.rectTransform.AtC(0.5f, 0.5f, 0, 520, 1000, 60);
             for (int i = 0; i < results.Count; i++)
             {
@@ -240,10 +240,10 @@ namespace Ranksurge.Game
             }
         }
 
-        static string Tag(RecruitResult r) => r.isNew ? "<color=#F5B83D>NEW</color>"
-            : r.awakened ? "<color=#F5B83D>AWAKENED</color>"
+        static string Tag(RecruitResult r) => r.isNew ? "<color=#F2C86B>New</color>"
+            : r.awakened ? "<color=#F2C86B>Awakened</color>"
             : r.shards > 0 ? $"+{r.shards} <color=#C084FC>◆</color>"
-            : $"<color=#F5B83D>{Ui.Stars(r.starsAfter)}</color>";
+            : $"<color=#F2C86B>{Ui.Stars(r.starsAfter)}</color>";
 
         RectTransform Card(RectTransform parent, RecruitResult r, bool big)
         {
@@ -267,21 +267,21 @@ namespace Ranksurge.Game
             pic.preserveAspect = true;
             pic.rectTransform.At(0.5f, 1, 0, 0, boxH * 0.8f, boxH);
 
-            var frame = Ui.Image(card.transform, Art.RoundedOutline, rc, "frame");
+            var frame = Ui.Image(card.transform, Art.GlassEdge, rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
             var badge = Ui.Image(card.transform, Art.Diamond, rc, "rank");
             badge.rectTransform.At(0, 1, 6, -6, 62 * k, 62 * k);
-            var rt = Ui.Text(badge.transform, r.rank.ToString(), (int)(32 * k), Palette.Ink, TextAnchor.MiddleCenter, true);
+            var rt = Ui.Text(badge.transform, r.rank.ToString(), (int)(32 * k), Palette.GoldInk, TextAnchor.MiddleCenter, true);
             rt.rectTransform.Fill();
 
-            var tagBg = Ui.Panel(card.transform, new Color(0, 0, 0, 0.72f), "tag");
+            var tagBg = Ui.Panel(card.transform, Palette.NavyDeep.WithA(0.72f), "tag");
             tagBg.rectTransform.At(1, 1, -6, -10, 112 * k, 40 * k);
-            var tag = Ui.Text(tagBg.transform, Tag(r), (int)(24 * k), Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var tag = Ui.Text(tagBg.transform, Tag(r), (int)(24 * k), Palette.TextMain, TextAnchor.MiddleCenter, true);
             tag.rectTransform.Fill(4, 2, 4, 2);
             tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 12; tag.resizeTextMaxSize = (int)(24 * k);
 
             // One line for the name: long names shrink rather than wrap over the tag.
-            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(GameData.TypeOf(r.hunterId))}>●</color> " + GameData.Hunters[r.hunterId].name, (int)(28 * k), Palette.SurgeCore, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
+            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(GameData.TypeOf(r.hunterId))}>●</color> " + GameData.Hunters[r.hunterId].name, (int)(28 * k), Palette.GoldLight, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
             name.rectTransform.Strip(false, 4, nameH - 6, 6);
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
             name.resizeTextForBestFit = true; name.resizeTextMinSize = 14; name.resizeTextMaxSize = (int)(28 * k);

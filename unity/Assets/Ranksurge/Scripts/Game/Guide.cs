@@ -53,29 +53,29 @@ namespace Ranksurge.Game
         {
             Tips.Mark(App.I.Save, tip.id);
             App.I.Persist();
-            var body = tip.body + (string.IsNullOrEmpty(tip.where) ? "" : $"\n<color=#F5B83D>Find it:</color> {tip.where}");
+            var body = tip.body + (string.IsNullOrEmpty(tip.where) ? "" : $"\n<color=#F2C86B>Find it:</color> {tip.where}");
             Show(tip.title, body, null, top, done, 520, 30);
         }
 
         public static void Show(string title, string body, RectTransform focus, bool top, Action done, float height = 380, int bodySize = 32)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.5f), "guide");
+            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.5f), "guide");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
 
             var card = Ui.Panel(shade.transform, new Color(0.06f, 0.06f, 0.08f, 0.96f), "card");
             card.rectTransform.AtC(0.5f, top ? 1 : 0, 0, top ? -420 - (height - 380) / 2 : 560 + (height - 380) / 2, 960, height);
-            var edge = Ui.Image(card.transform, Art.Pixel, Palette.SurgeGold, "edge");
+            var edge = Ui.Image(card.transform, Art.Pixel, Palette.Gold, "edge");
             edge.rectTransform.Strip(true, 0, 6);
 
             // Kai's portrait as the guide's voice.
             var face = Ui.Image(card.transform, Art.HeroRound("kai"), Color.white, "kai");
             face.rectTransform.At(0, 1, 30, -40, 140, 140);
             face.preserveAspect = true;
-            var t = Ui.Text(card.transform, title, 40, Palette.SurgeCore, TextAnchor.UpperLeft, true).Shadowed();
+            var t = Ui.Text(card.transform, title, 40, Palette.GoldLight, TextAnchor.UpperLeft, true).Shadowed();
             t.rectTransform.Fill(200, 250, 30, 40);
-            var b = Ui.Text(card.transform, body, bodySize, Palette.Parchment, TextAnchor.UpperLeft);
+            var b = Ui.Text(card.transform, body, bodySize, Palette.TextMain, TextAnchor.UpperLeft);
             b.rectTransform.Fill(200, 120, 30, 100);
             b.lineSpacing = 1.05f;
 
@@ -96,7 +96,7 @@ namespace Ranksurge.Game
         /// <summary>A pulsing gold ring drawn on a UI element to show where to tap.</summary>
         public static void Ring(RectTransform focus)
         {
-            var ring = Ui.Image(focus, Art.Glow, Palette.SurgeGold.WithA(0.85f), "guide-ring");
+            var ring = Ui.Image(focus, Art.Glow, Palette.Gold.WithA(0.85f), "guide-ring");
             ring.rectTransform.Fill(-70, -70, -70, -70);
             ring.raycastTarget = false;
             ring.gameObject.AddComponent<Pulse>();
@@ -123,14 +123,14 @@ namespace Ranksurge.Game
         {
             var save = App.I.Save;
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.75f), "login");
+            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "login");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 40, 1000, 1040);
-            var frame = Ui.Image(panel.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.6f), "frame");
+            var frame = Ui.Image(panel.transform, Art.GlassEdge, Palette.Gold.WithA(0.6f), "frame");
             frame.rectTransform.Fill(-4, -4, -4, -4);
-            var title = Ui.Text(panel.transform, "Daily Hunter Supply", 52, Palette.SurgeCore, TextAnchor.MiddleCenter, true).Shadowed();
+            var title = Ui.Text(panel.transform, "Daily Hunter Supply", 52, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
             title.rectTransform.Strip(true, -30, 80);
             var sub = Ui.Text(panel.transform, "Log in each day for a reward. Day 7 is the big one.", 30, Palette.TextDim, TextAnchor.MiddleCenter);
             sub.rectTransform.Strip(true, -110, 50, 40);
@@ -152,27 +152,27 @@ namespace Ranksurge.Game
                 float x = -rowWidth / 2 + col * (cw + gap) + w / 2;
                 float y = row == 0 ? 210 : -50;
 
-                var cell = Ui.Panel(panel.transform, today ? Palette.SurgeGold.WithA(0.22f) : new Color(0, 0, 0, 0.45f), "day" + i);
+                var cell = Ui.Panel(panel.transform, today ? Palette.Gold.WithA(0.22f) : Palette.NavyDeep.WithA(0.45f), "day" + i);
                 cell.rectTransform.AtC(0.5f, 0.5f, x, y, w, ch);
                 if (today)
                 {
-                    var halo = Ui.Image(cell.transform, Art.Glow, Palette.SurgeGold.WithA(0.6f), "halo");
+                    var halo = Ui.Image(cell.transform, Art.Glow, Palette.Gold.WithA(0.6f), "halo");
                     halo.rectTransform.Fill(-40, -40, -40, -40);
                     halo.raycastTarget = false;
                     halo.gameObject.AddComponent<Pulse>();
                     halo.transform.SetAsFirstSibling();
                 }
-                var day = Ui.Text(cell.transform, $"Day {i + 1}", 28, today ? Palette.SurgeCore : Palette.TextDim, TextAnchor.UpperCenter, true);
+                var day = Ui.Text(cell.transform, $"Day {i + 1}", 28, today ? Palette.GoldLight : Palette.TextDim, TextAnchor.UpperCenter, true);
                 day.rectTransform.Strip(true, -12, 40);
                 string icon = r.crystals > 0 ? "◆" : "●";
-                var iconColor = r.crystals > 0 ? Palette.Hex("#7DD3FC") : Palette.SurgeGold;
+                var iconColor = r.crystals > 0 ? Palette.Hex("#7DD3FC") : Palette.Gold;
                 var ic = Ui.Text(cell.transform, icon, big ? 96 : 72, iconColor, TextAnchor.MiddleCenter, true).Shadowed();
                 ic.rectTransform.Fill(0, 60, 0, 50);
-                var amt = Ui.Text(cell.transform, Amount(r), 26, Palette.Parchment, TextAnchor.LowerCenter, true);
+                var amt = Ui.Text(cell.transform, Amount(r), 26, Palette.TextMain, TextAnchor.LowerCenter, true);
                 amt.rectTransform.Strip(false, 12, 60, 6);
                 if (claimed)
                 {
-                    var dim = Ui.Image(cell.transform, Art.Pixel, new Color(0, 0, 0, 0.55f), "claimed");
+                    var dim = Ui.Image(cell.transform, Art.Pixel, Palette.NavyDeep.WithA(0.55f), "claimed");
                     dim.rectTransform.Fill();
                     var tick = Ui.Text(cell.transform, "✓", 80, Palette.Heal, TextAnchor.MiddleCenter, true).Shadowed();
                     tick.rectTransform.Fill();
