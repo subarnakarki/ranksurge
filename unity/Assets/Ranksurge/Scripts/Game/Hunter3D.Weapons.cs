@@ -51,19 +51,22 @@ namespace Ranksurge.Game
                 }
                 case "rail rifle":
                 {
+                    // Held along the forearm: stock at the hand, long barrel forward, a glowing rail on top.
                     var r = Holder("weaponR");
-                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.3f, 0.02f) * u, new Vector3(0.12f, 0.75f, 0.13f) * u, Vector3.zero, dark);
-                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.95f, 0.02f) * u, new Vector3(0.05f, 0.32f, 0.05f) * u, Vector3.zero, steel);
-                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.45f, 0.09f) * u, new Vector3(0.03f, 0.6f, 0.02f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.32f, 0.03f) * u, new Vector3(0.15f, 0.82f, 0.17f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, -0.12f, 0.03f) * u, new Vector3(0.12f, 0.26f, 0.2f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 1.02f, 0.03f) * u, new Vector3(0.075f, 0.42f, 0.075f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.42f, 0.15f) * u, new Vector3(0.05f, 0.14f, 0.05f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.62f, 0.12f) * u, new Vector3(0.035f, 0.9f, 0.025f) * u, Vector3.zero, edge);
                     break;
                 }
                 case "dagger":
                 {
                     var r = Holder("weaponR");
-                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.05f, 0) * u, new Vector3(0.045f, 0.09f, 0.045f) * u, Vector3.zero, grip);
-                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.16f, 0) * u, new Vector3(0.12f, 0.025f, 0.04f) * u, Vector3.zero, dark);
-                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.38f, 0) * u, new Vector3(0.055f, 0.4f, 0.015f) * u, Vector3.zero, steel);
-                    Part(PrimitiveType.Cube, r, new Vector3(0.024f, 0.38f, 0) * u, new Vector3(0.01f, 0.38f, 0.018f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.06f, 0) * u, new Vector3(0.055f, 0.11f, 0.055f) * u, Vector3.zero, grip);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.2f, 0) * u, new Vector3(0.16f, 0.035f, 0.05f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.5f, 0) * u, new Vector3(0.08f, 0.56f, 0.02f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.035f, 0.5f, 0) * u, new Vector3(0.014f, 0.52f, 0.024f) * u, Vector3.zero, edge);
                     break;
                 }
                 case "gauntlets":
@@ -104,18 +107,20 @@ namespace Ranksurge.Game
                 case "atomizer":
                 {
                     var l = Holder("weaponL");
-                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.12f, 0.05f) * u, new Vector3(0.09f, 0.08f, 0.09f) * u, Vector3.zero, edge);
-                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.22f, 0.05f) * u, new Vector3(0.03f, 0.03f, 0.03f) * u, Vector3.zero, steel);
-                    Part(PrimitiveType.Sphere, l, new Vector3(0, 0.02f, 0.05f) * u, Vector3.one * 0.06f * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.14f, 0.06f) * u, new Vector3(0.13f, 0.11f, 0.13f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.28f, 0.06f) * u, new Vector3(0.04f, 0.04f, 0.04f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Sphere, l, new Vector3(0, 0.0f, 0.06f) * u, Vector3.one * 0.09f * u, Vector3.zero, dark);
                     break;
                 }
                 case "needles":
                 {
+                    // A fan of four long needles between the fingers, tips glowing.
                     var r = Holder("weaponR");
-                    for (int i = -1; i <= 1; i++)
+                    for (int i = 0; i < 4; i++)
                     {
-                        Part(PrimitiveType.Cylinder, r, new Vector3(i * 0.035f, 0.2f, 0.02f) * u, new Vector3(0.012f, 0.14f, 0.012f) * u, new Vector3(0, 0, i * -10f), steel);
-                        Part(PrimitiveType.Sphere, r, new Vector3(i * 0.06f, 0.34f, 0.02f) * u, Vector3.one * 0.02f * u, Vector3.zero, edge);
+                        float k = i - 1.5f;
+                        Part(PrimitiveType.Cylinder, r, new Vector3(k * 0.05f, 0.3f, 0.03f) * u, new Vector3(0.022f, 0.24f, 0.022f) * u, new Vector3(0, 0, k * -9f), steel);
+                        Part(PrimitiveType.Sphere, r, new Vector3(k * 0.09f, 0.55f, 0.03f) * u, Vector3.one * 0.035f * u, Vector3.zero, edge);
                     }
                     break;
                 }

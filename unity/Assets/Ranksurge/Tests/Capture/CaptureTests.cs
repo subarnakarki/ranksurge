@@ -66,7 +66,7 @@ namespace Ranksurge.Tests
             return sum / (3f * 255f * Mathf.Max(1, n));
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(1200000)]
         public IEnumerator BattleVideo()
         {
             yield return Boot();
@@ -74,12 +74,13 @@ namespace Ranksurge.Tests
             foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
             save.team = new List<string> { "kai", "eira", "pip", "teo" };
             save.tutorialDone = true;
+            save.cleared = 2; // the third Old Market breach: a bigger enemy group than the first
             save.guideSeen = -1;
             save.tipsSeen = Tips.All.Select(t => t.id).ToList();
             App.I.ReplaceSave(save);
             yield return null;
             BattleScreen.Auto = true;
-            App.I.Show(new BattleScreen(0, 0));
+            App.I.Show(new BattleScreen(0, 2));
 
             var dir = Path.Combine(OutDir, "frames");
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
@@ -113,7 +114,7 @@ namespace Ranksurge.Tests
             Assert.Greater(bright, 0.02f, "The battle frames came out black");
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(600000)]
         public IEnumerator RosterSheet()
         {
             yield return Boot();
