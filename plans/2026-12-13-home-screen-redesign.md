@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.8** · history:
+**Version 1.9** · history:
 
+- 1.9 (2026-12-13): Subarna has new map assets and character assets in the making and asked to do only the work they won't change. Builds 2 (Hero Square home) and 5 (home detail and polish) are on hold until those assets arrive. Build 1 (UI kit) is under way, then builds 3 and 4, which only reskin UI on top of the scenes.
 - 1.8 (2026-12-13): Subarna picked Moonlit Glass for every screen. The build plan below lays the Moonlit Glass reskin and the Hero Square home onto the current UI and 3D scenes in five builds. Nothing is built yet; game code waits on Subarna's go.
 - 1.7 (2026-12-13): Subarna asked to see the Moonlit Glass style on every screen instead of the Tactical HUD, to compare. All 24 screens are also built in Moonlit Glass, with its own 66-icon line set, beside the Tactical set. Both wait on Subarna's pick.
 - 1.6 (2026-12-13): Subarna said the redesign must be based on the current UI, for example the maps stay 3D. All screens are redone as a reskin: each keeps its current layout, elements and 3D view, with the Tactical HUD style and icons on top. Two real screens were added (Skin preview, Breach sheet), making 24. They wait on Subarna's review.
@@ -14,7 +15,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A, Hero Square, picked (2026-12-13). Moonlit Glass picked for every screen (2026-12-13), with its 66-icon line set; the Tactical HUD set stays on the canvas for reference only. Build plan written (1.8); building waits on Subarna's go.
+**Status:** Concept A, Hero Square, picked (2026-12-13). Moonlit Glass picked for every screen (2026-12-13), with its 66-icon line set; the Tactical HUD set stays on the canvas for reference only. Build plan written (1.8). Build 1 under way; builds 3 and 4 follow; builds 2 and 5 are on hold until the new map and character assets arrive (1.9).
 
 ## Review of the current screen
 
@@ -245,6 +246,8 @@ Each build is its own PR with an APK link and a test checklist, merged as checks
 3. **3D screens.** Map (district tabs, node markers, info panel, side buttons), Battle HUD (unit plates, skill buttons as round medallions, turn order), Victory and Defeat, Story, Cutscene, Energy sheet and Breach sheet. The 3D scenes stay as they are; only the UI on top changes.
 4. **Menu screens.** Hunters, Hunter detail (Stats and Skills), Gear and Bulk salvage, Wardrobe and Skin preview, Recruit and Summon results, Shard Shop, Missions, Expeditions, Arena, Settings, Handbook, Title.
 5. **Home detail and polish.** Textured stone, wood, cloth and lacquer on the hometown buildings, props (lantern strings, stalls, crates, banners, puddles, cobbles, a cat), a check that home holds 60 fps on a mid phone, and a sweep for text that wraps or clips with the new fonts.
+
+**On hold (1.9).** Subarna (2026-12-13): "Ok only do work that will not get impacted by the new map assets and character assets". Builds 2 and 5 touch the hometown scene, hunter models and their placement, so they wait until the new assets arrive. Builds 1, 3 and 4 only change UI overlays (panels, buttons, bars, fonts, icons, HUD) and go ahead.
 
 Builds 1 and 2 can be looked at on their own. After build 1 every screen already has the Moonlit frame, buttons and icons, but their inner panels keep the old look until builds 3 and 4.
 
