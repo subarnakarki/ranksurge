@@ -1,0 +1,20 @@
+{
+  "_about": "Round card framing. Each hunter's eyes (midpoint, px) and chin (y, px) in the source image. frame_rounds.py scales every round so the eye-to-chin distance is the same share of the circle and puts the eyes at the same height. Optional dx/dy nudge the centre (fractions of the circle).",
+  "kai":  {"src": "apps/client/public/art/kai-icon.webp",  "eyes": [230, 187], "chin": 282},
+  "sera": {"src": "apps/client/public/art/sera-icon.webp", "eyes": [282, 195], "chin": 282},
+  "mina": {"src": "apps/client/public/art/mina-icon.webp", "eyes": [253, 182], "chin": 266},
+  "doha": {"src": "apps/client/public/art/doha-icon.webp", "eyes": [243, 182], "chin": 266},
+  "toma": {"eyes": [367, 185], "chin": 265},
+  "lio":  {"eyes": [403, 227], "chin": 300},
+  "jax":  {"eyes": [381, 247], "chin": 315},
+  "aya":  {"eyes": [377, 175], "chin": 215},
+  "yuna": {"eyes": [424, 192], "chin": 237},
+  "haru": {"eyes": [385, 240], "chin": 305},
+  "rin":  {"eyes": [378, 225], "chin": 295},
+  "ines": {"eyes": [357, 215], "chin": 275},
+  "dex":  {"eyes": [382, 215], "chin": 285},
+  "pip":  {"eyes": [362, 317], "chin": 400},
+  "eira": {"eyes": [377, 227], "chin": 270},
+  "teo":  {"eyes": [353, 314], "chin": 389},
+  "suki": {"eyes": [385, 220], "chin": 265}
+}
