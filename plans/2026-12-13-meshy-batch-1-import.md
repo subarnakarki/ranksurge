@@ -1,88 +1,109 @@
 # Meshy batch 1 import
 
-**Version 1.0** · history:
+**Version 2.0** · history:
 
-- 1.0 (2026-12-13): first version, from Subarna's import brief for batch 1 (bao, eira, calla, amara, pip, teo, toma, lio). Steps 1 to 5 planned; step 6 (lighting) waits on the rest of Subarna's message. The FBX/GLB zips are on Subarna's machine and not yet in a place the build can read.
+- 2.0 (2026-12-13): rewritten for the 19-hunter brief and the model-parts source, as built in the import PR. 19 models ready (amara, calla, dex, eira, jax, kai-a, kai-b, kai-c, kai-e, kai-s, lio, lucien, mags, pip, teo, toma, wren, yuna, and emberchain-vanguard imported as kai-d). Root turn not baked, spin clips kept out of skill slots, sway done in the shader instead of added bones, weapons built in code, neutral Hunter shader for the lighting fix. Merge only on Subarna's go, even with CI green.
+- 1.0 (2026-12-13): first version, from Subarna's import brief for batch 1 (bao, eira, calla, amara, pip, teo, toma, lio).
 
 ## What Subarna asked for
 
-Import 8 finished, animated Meshy hunters: **bao, eira, calla, amara, pip, teo, toma, lio**. Each zip (`Meshy_AI_<name>_*.zip`) holds one FBX with every animation (Mixamo skeleton, With Skin, 30 fps), with `*_animate.glb` as the backup. Plan and DECISIONS line first, then one PR, merged only when CI is green.
+Import the finished, animated Meshy hunters at Kai's scale, as one PR. Attack, skill and ultimate clips play once, never loop, never spin unless the move is a spin, end facing the enemy and blend back to Idle. Every hunter visibly holds a weapon. Subtle jiggle (women: chest, hair, cloth; men: hair and cloth). Fix the gold wash with a neutral key light and a capped rim, true outfit colours and glow only on weapon, eyes and energy. Acceptance is a 30 s battle video and a roster screenshot. Subarna merges: the PR link is reported and nothing is merged without Subarna's go.
 
-Five of the eight replace models already in the game (eira, pip, teo, lio, and toma, whose folder is `Bram`). Bao, Calla and Amara get 3D models for the first time.
+**Ready now (19 models):** amara, calla, dex, eira, jax, kai-a, kai-b, kai-c, kai-e, kai-s, lio, lucien, mags, pip, teo, toma, wren, yuna, and emberchain-vanguard, which is Kai's D-rank model and is renamed kai-d on import.
 
-## Files: where they have to be
+**Not ready yet:** bao, anselm, aya, brigid, coralie, corvin, diego, ezra, gunho, haru, hollis, ines, juno, kofi, mirelle, nadia, narae, odette, rin, sera, silas, suki, tavita. They keep their current models (or none) until a later batch.
 
-The zips are in `~/workspace/browser_downloads/` on Subarna's computer, which the build session can't read. Any of these works:
+## Source files
 
-- upload the 8 zips (or just the 8 FBX files) to the `ranksurge` Google Drive folder, in a `meshy-batch-1` subfolder; or
-- attach them in the task thread.
-
-Nothing is guessed or rebuilt from the older models in the meantime.
+Drive `ranksurge > model-parts`: each hunter is split into `hunter-<name>.part-NN` files under 10 MB, joined in order (`cat hunter-<name>.part-* > hunter-<name>-pack.zip`) and unzipped. Only the animated FBX and its 2K textures are used; the static character FBX and the big zips and GLBs in the Drive root are ignored.
 
 ## Step 1: import and scale
 
-- Source FBX files go in `unity/Assets/Ranksurge/Models/Hunters/<name>/<name>.fbx`, as asked.
-- The game loads hunters with `Resources.Load`, which only sees `Resources/` folders. So `HunterModelSetup` generates a small prefab per hunter in `Resources/Models/<Folder>/` that points at the FBX; Unity pulls the FBX and textures in through that reference. The old FBX in `Resources/Models/<Folder>/` for the five replaced hunters is removed in the same PR.
-- Importer: Humanoid avatar created from the model, 30 fps clips, textures as before (base, normal, metallic-smoothness, downscaled to Kai's sizes).
-- Scale: same rule as Kai since PR #44 and plan 2.0 of the [hunter 3D models plan](2026-12-11-hunter-3d-models.md): normalized from renderer bounds to the hunter unit height, `Hunter3D.BodyScale = 1.0`, feet on the ground, no inner yaw (Mixamo +Z plus the root turn faces the enemies).
-- Size check: each FBX "30K quad" export with all clips is measured first. Git LFS isn't set up, so anything over about 10 MB is slimmed in Blender (unused clips dropped, keyframes resampled) the way PR #56 did it, and the size is listed in the PR.
+- Each model is slimmed in Blender before it goes in the repo: materials and images stripped from the FBX, clip names normalized, meshes over 80k triangles decimated to 60k (amara, calla, dex, eira, jax, lio, mags), 60 fps sources baked at every other frame. 19 FBX files come to 99 MB.
+- Textures per model: base colour (2K JPG), normal (1K), metallic-smoothness (1K, metallic in R, smoothness in A). 54 MB in all.
+- Files: `unity/Assets/Ranksurge/Models/Hunters/<model>/<model>.fbx` plus the three textures.
+- Importer (`HunterModelSetup`): Humanoid avatar from the model, no imported materials, Mikk tangents, textures capped at 2048.
+- `HunterModelSetup` generates one prefab per model in `Resources/Models/Hunters/<model>.prefab`, with a `HunterRig` component holding its textures and controller, because the game loads hunters through `Resources`.
+- Scale is unchanged from the hunter 3D models plan 2.0: normalized from renderer bounds to the hunter unit height, `Hunter3D.BodyScale = 1.0`.
+- The old models for Kai, Bram (Toma), Lio, Jax, Yuna, Dex, Pip, Eira and Teo are removed from `Resources/Models`. Aya, Gunho, Haru, Ines, Narae, Rin, Sera and Suki keep their current models.
+
+## Kai's rank models
+
+Kai is one hunter with six models: kai-e, kai-d, kai-c, kai-b, kai-a, kai-s. `HunterModels.ModelId("kai")` picks the model for Kai's current rank (E to S by level: 10, 20, 30, 40, 50), falling back to kai-e. The game sets the rank hook at startup, so Kai changes model the next time a battle or screen builds him after a rank-up.
 
 ## Step 2: animator rules
 
-The generated AnimatorController follows these rules for every hunter:
+The generated controller for each model:
 
-- Attack, combo, skill and ultimate states play **once**: `loopTime` and `loopPose` off, never looped.
-- Root rotation is baked into the pose ("Root Transform Rotation: Bake Into Pose, Based Upon Original"), so a clip can't leave the hunter turned. A clip only spins if the move itself is a spin skill.
-- Every one-shot ends facing the enemy and blends back to Idle (about 0.2 s, exit time at the clip's end).
-- An edit-mode test checks each controller: only Idle, Walk and Run loop, and every other state has a transition back to Idle.
+- Idle loops, with a set of idle variants (Idle1 to 3, CombatIdle) that a small `HunterIdle` component picks at random every 7 to 14 s. Each hunter also starts its idle at a random point and a slightly different speed (0.88 to 1.12), so idles never run in sync.
+- Only Idle, Walking and Running loop. Basic, Skill, Ultimate, Hit and Victory play once and return to Idle (0.2 s blend). Death holds.
+- Root rotation is not baked into these clips, so the root never turns: a hunter that faces the enemy before a move faces it after. Hips yaw was measured on every clip; the two that spin (Skill2 about 644°, Skill3 about -421°) are never used for a slot, and Pip's Sword Judgment turns the body but the root doesn't, so it doesn't spin.
+- Edit-mode tests check the importer (only Idle, Walking and Running loop) and the controller (every one-shot returns to Idle and none loop).
 
 ## Step 3: clip map
 
-| FBX clip | Animator state | Plays |
-|---|---|---|
-| Idle, Idle1, Idle2, Idle3, CombatIdle | Idle (random pick from the set each cycle) | loops |
-| Walking | Walk | loops |
-| Running | Run | loops |
-| Attack | Basic | once |
-| DoubleCombo, TripleCombo, WeaponCombo | Combo1 to 3 (variety on basic attacks) | once |
-| Skill1, Skill2, Skill3 | Skill1 to 3 | once |
-| Ultimate | Ultimate | once |
-| HitReaction | Hit | once |
-| Dead | Death (holds last frame) | once |
-| Victory | Victory (played on a battle win) | once |
+| Slot | Clip |
+|---|---|
+| Idle rotation | Idle, Idle1, Idle2, Idle3, CombatIdle |
+| Walk / Run | Walking / Running |
+| Hit / Death / Victory | HitReaction / Dead / Victory |
 
-Ultimates named by Subarna: **Eira** uses her custom Frost Glaive Blizzard, **Pip** uses Sword Judgment, **Teo** and **Toma** use Charged Ground Slam. The others use the clip named Ultimate in their FBX.
+Skill slots (Basic, Skill, Ultimate), with hits timed to each clip's measured impact frame:
 
-Skill-slot mapping: each hunter's skill slots map to Skill1 to Skill3 in order, and hits and effects are re-timed to each new clip's impact frame in `HunterModels` (measured from the clip, as in PR #56). Clip names are read from the files once they arrive; any clip missing from a file is listed in the PR instead of borrowed from another hunter.
+| Model | Basic | Skill | Ultimate |
+|---|---|---|---|
+| amara | Attack | SpellCast | TripleCombo |
+| calla | Attack | ArcheryShot | TripleCombo |
+| dex | Attack | SpellCast | WeaponCombo |
+| eira | Attack | DoubleCombo | Frost Glaive Blizzard |
+| jax | Attack | Skill1 | WeaponCombo |
+| kai-e, kai-d, kai-c | Attack | DoubleCombo | ChargedGroundSlam |
+| kai-b | Attack | WeaponCombo | ShieldPushLeft |
+| kai-a | Attack | DoubleCombo | TripleCombo |
+| kai-s | Attack | WeaponCombo | ChargedGroundSlam |
+| lio | Attack | ArcheryShot | TripleCombo |
+| lucien | Attack | CowboyQuickDrawShooting | WeaponCombo |
+| mags | Attack | WeaponCombo | BasicJump |
+| pip | Attack | DoubleCombo | Sword Judgment |
+| teo | Attack | DoubleCombo | Charged Ground Slam |
+| toma | Attack | HeavyHammerSwing | Charged Ground Slam |
+| wren | Attack | DoubleCombo | ChargedGroundSlam |
+| yuna | Attack | DoubleCombo | TripleCombo |
+
+The ultimates Subarna named are used as named: Eira's Frost Glaive Blizzard, Pip's Sword Judgment, Teo and Toma's Charged Ground Slam. No model has a clip literally named Ultimate, so the others use their strongest one-shot combo.
 
 ## Step 4: weapons in hand
 
-Meshy dropped most held weapons. Every hunter gets a socketed weapon so they visibly hold it:
+Every model was checked for a held weapon; all 19 have bare hands. So each hunter gets a weapon built in code from simple parts (`Hunter3D.Weapons`), sized to the hunter and tinted from the Moonlit palette, with glow only on the edge or charge:
 
-- Sockets on the right hand, left hand and back (the hand sockets exist today; a `back` socket on Spine2 is added).
-- Weapons are built in code the way Kai's chain blade is (`Hunter3D.BuildKaiWeapon`), one builder per weapon type, coloured from the hunter's key colour and the Moonlit palette, sized in world units:
-  - Eira: frost glaive (right hand)
-  - Pip: dagger (right hand)
-  - Lio: bow (left hand), quiver on the back
-  - Teo and Toma: gauntlets on both hands
-  - Calla: needles fanned in the right hand
-  - Bao: rope dart (dart in the right hand, rope coil at the hip)
-  - Amara: atomizer bottle (left hand)
-- If an FBX already carries its weapon, the code weapon is skipped for that hunter.
-- Diego (swords), Coralie (staff), Corvin (gun) and Brigid (axe) were named too; their weapon builders are added now so they're ready, and attached when their models arrive in a later batch.
+- right hand: glaive, staff, katana, rail rifle, dagger, needles
+- both hands: gauntlets, revolvers, climbing picks
+- left hand: bow (with a quiver on the back), atomizer
+- back: skateboard
+- Kai keeps his chain blade builder.
+
+These are simple shapes, not sculpted weapons. Sculpted weapon meshes can replace them later per weapon type.
 
 ## Step 5: jiggle and sway
 
-- Meshy's Mixamo rig has 24 body bones and nothing for hair, chest or cloth, so there is nothing to jiggle yet. Short bone chains are added in Blender before import: hair (2 to 3 chains), skirt or coat tails where the model has them, and for female hunters two chest bones. Vertices are weighted to the new bones by region with a smooth falloff, so the body itself doesn't change.
-- A small `SpringBone` component in the game (no package needed) drives those chains: stiffness, damping and a gravity pull, reacting to the body's movement during run, attack and hit. Settings stay subtle, with a hard cap on how far any bone can swing.
-- Female hunters (eira, calla, amara): chest, hair and skirt or cloth. Male hunters (bao, pip, teo, toma, lio): hair and cloth only.
-- Springs pause when the hunter is off screen and run at a fixed step, so they cost little on a phone.
+The Meshy rig has no hair, chest or cloth bones, and adding bone chains in Blender would change the skinning of 19 models. Instead, a sway mask is painted into each mesh's vertex colours during slimming (red: chest, women only; green: hair; blue: skirt and loose cloth), from the distance to the body's bone capsules. The `Ranksurge/Hunter` shader moves those vertices a little in world space, driven by three damped springs in `HunterSway` that react to the chest, head and hips moving. Settings are subtle and capped (at most about 1 to 3% of body height).
+
+- Chest sway: adult women only (amara, calla, eira, mags, wren, yuna). Pip, whose gender is left open and who is about 16, gets none.
+- Men: hair and cloth only.
 
 ## Step 6: lighting
 
-Subarna asked to fix the gold wash: a neutral key light and a capped rim, and more that hasn't come through yet. This step is written in once the rest of the message arrives.
+The gold wash came from the warm arena lights tinting the whole body plus a strong rim. The new `Ranksurge/Hunter` shader:
+
+- a neutral white key light from the camera side, with soft wrap lighting
+- arena point lights desaturated and capped, so they can't tint the outfit
+- rim capped at 0.35
+- base colour from the 2K texture, normal and gloss maps from the model's textures
+- no body emission; glow stays on weapons and effects
 
 ## Checks before merge
 
-- `dotnet build ci/GameCheck` and `dotnet test ci/CoreTests` locally, then CI: C# rules and compile check, Unity edit-mode tests (with the new animator test), Test Results.
-- Merge only when CI is green, then the APK link and a test checklist (each hunter idles, attacks once and returns to idle facing the enemy, holds a weapon, hair and cloth move a little, no spin, sizes match Kai).
+- Local: `dotnet build ci/GameCheck` and `dotnet test ci/CoreTests`.
+- CI: C# rules and compile check, Unity edit-mode tests (rig prefabs load with textures and controller, one-shots return to Idle and don't loop, skill hits land on time, Kai swaps model by rank, chest sway only for adult women), Test Results.
+- Acceptance: a 30 s battle video and a roster screenshot, made by a capture job in CI.
+- Merge only on Subarna's go, with a test checklist.
