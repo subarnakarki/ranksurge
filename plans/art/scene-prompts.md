@@ -1,13 +1,12 @@
 # Creature, boss, story and district prompts
 
-Hand-written for the art pass ([plan](../2026-12-13-art-pass.md)). Every image ends with the shared style line below.
-Creature and boss bodies go on a flat background so `tools/art/import_art.py` can cut them out.
+Hand-written for the art pass ([plan](../2026-12-13-art-pass.md)). `tools/art/prompts.py` turns each row into a copy-ready prompt in [gemini-prompts.md](gemini-prompts.md).
 
-**Shared style line:** Painted anime illustration for a premium mobile RPG: clean line art, soft cel shading with painterly lighting, slightly desaturated real-world colors, glowing element accents, strong rim light, no text, no logo, no frame, no border, no watermark.
+**Style:** every prompt is the subject below, then the Rank Surge art style block word for word, then the save line with the file name. The block, the never-use list and the variants are in [style.md](style.md).
 
-**Flat background line (bodies only):** Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery.
+**Creatures and bosses** add the light-gray background line from style.md (plain background, same painterly rendering, glossy highlights, dramatic lighting) so `tools/art/import_art.py` can cut them out.
 
-**Negative prompt for every image:** text, letters, logo, watermark, signature, frame, border, extra limbs, blurry, low resolution, photo, 3D render
+**Backdrops** start with the backdrop line from style.md (vertical 9:16, no characters, lower third darker, same dark saturated painterly style).
 
 ## Creatures (3:4, flat background) → `import_art.py monster <id>`
 
@@ -48,11 +47,11 @@ The same boss as above, close and dramatic, in its district. Add "dramatic low a
 
 ## Story (4:5, full scene) → `import_art.py portrait veyra`
 
-**Veyra, the Hollow Herald:** Vertical 3:4 character card illustration, three-quarter body. An androgynous former S-rank hunter in their thirties, pale skin, long silver-white hair drifting as if underwater, calm half-closed violet eyes and a soft, almost kind smile. Wearing a long tattered white-and-black hunter's coat with a high collar, its hem dissolving into black motes, a black sun sigil glowing faintly at the chest. One open hand raised with a small black sun hovering above the palm. Background: a dark void with a faint eclipse behind them.
+**Veyra, the Hollow Herald:** An androgynous former S-rank hunter in their thirties, pale skin, long silver-white hair drifting as if underwater, calm half-closed violet eyes and a soft, almost kind smile. Wearing a long tattered white-and-black hunter's coat with a high collar, its hem dissolving into black motes, a black sun sigil glowing faintly at the chest. One open hand raised with a small black sun hovering above the palm. Background: a dark void with a faint eclipse behind them.
 
 ## District backdrops (9:16, no characters) → `import_art.py backdrop <district id>`
 
-Start each with "Vertical 9:16 mobile game background painting, no characters, no creatures, the lower third darker and quieter for menus," then:
+Start each with the backdrop line from [style.md](style.md), then:
 
 | id | District | Scene |
 |---|---|---|

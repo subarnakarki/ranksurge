@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Art pass](2026-12-13-art-pass.md) | Painted portraits for the 13 drawn hunters, the 6 crystal creatures and their bosses, boss cut-ins, Veyra and a backdrop per district; prompts, style, licensing and the import tool | 1.3: all 38 Gemini paintings imported (PR #76) |
+| [Art pass](2026-12-13-art-pass.md) | Painted portraits for the 13 drawn hunters, the 6 crystal creatures and their bosses, boss cut-ins, Veyra and a backdrop per district; prompts, style, licensing and the import tool | 1.4: Rank Surge art style is the standing rule ([art/style.md](art/style.md)); all 38 prompts rebuilt in it, remakes come from Subarna |
 | [Balance and monetization](2026-12-12-balance-and-monetization.md) | Limits on Repeat on Auto and replays (energy recommended, replay crystals cut), crystal refills, a monthly pass, rewarded ads and shards, expeditions, extra Ladder tickets, daily gates and deals, and an economy simulator first | 1.2: energy, refills, Shard Shop tonic, extra Ladder tickets and expeditions built; monthly pass built but off; economy simulator next |
 | [Stash crash fix and the work queue](2026-12-12-stash-fix-and-queue.md) | Why Auto-equip best freezes with a huge stash and how to fix it, a stash limit with auto-salvage by rarity and slot, and the state of the build label, cutscene titles, narration voices and skins | Items 1 and 2 built (PRs #70, #71); narration waits on Subarna's pick |
 | [Skins and shop](2026-12-12-skins-and-shop.md) | Cosmetic-only skins bought directly with crystals (Palette, Outfit, Signature tiers), crystal packs on Google Play with suggested prices, the Wardrobe preview and looks picker, and server checks of every purchase | Step 1 built (PR #67): Wardrobe, preview, looks picker and one test skin; prices, Season 1 hunters and paid packs wait on Subarna |
@@ -28,4 +28,5 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 - **Builds:** docs-only commits don't start an APK build. The Unity build runs only when game code or assets under `unity/` change.
 - **New plans:** a new file named `YYYY-MM-DD-topic.md`, added to the table above in the same commit.
 
+- **Art style:** every image prompt (hunters, monsters, bosses, cut-ins, portraits, backdrops, and every new hunter spec) is the subject, then the Rank Surge art style block word for word, then the Drive save line. See [art/style.md](art/style.md).
 - **Icons:** anything new that shows in UI (ability, gear, currency, status, set, system, district, nav) ships with its own custom icon in the same PR, generated via `tools/icons/make_icons.py` and wired through `Icons.cs`. No shared shapes or letter badges. See the [custom icons plan](2026-12-12-custom-icons.md).

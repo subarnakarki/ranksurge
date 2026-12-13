@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Subarna set the Rank Surge art style as a standing rule for all art (hunters, monsters, bosses, boss cut-ins, portraits, backdrops) and every new hunter spec. Every Gemini prompt = subject + the style block word for word + "Then save the finished image to my Google Drive, in the folder named ranksurge, as [filename]." Never use flat or soft cel shading, desaturated colors, muted palette, simple line art or cartoon style. Monsters and bosses keep a plain light-gray background; backdrops keep 9:16, no characters, darker lower third. All 38 prompts rebuilt. New [art/style.md](art/style.md); art pass plan 1.4.
 - 2026-12-13: All 38 Gemini paintings imported as they are (PR #76), Bram the remade bare-handed one. Four small differences from the sheets (Moonfang Alpha cut-in colour, Aya's skirt, Rin's hood, the Crimson Warlord's skin) left for an optional remake. Art pass plan 1.3.
 - 2026-12-13: Bram's first Gemini portrait carried an axe; Subarna is remaking him. Fist-fighter prompts now spell out bare gauntleted hands and no other weapon. Art pass plan 1.2.
 - 2026-12-13: Subarna picked Gemini for the art pass and makes the 38 images by hand from a Claude Doc of prompts, into a Drive folder named "Ranksurge art", Bram first as a style check. No paid generation. Art pass plan 1.1.

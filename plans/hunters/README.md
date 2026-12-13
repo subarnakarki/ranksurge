@@ -24,4 +24,8 @@ All 17 are approved (Kai on 2026-12-10, the other 16 on 2026-12-12). Each file h
 | Teo Marlow | teo | A | Ember | Gauntlets | [teo.md](teo.md) |
 | Suki Amano | suki | B | Storm | Staff | [suki.md](suki.md) |
 
+## Art style for new records
+
+Every image prompt in a new hunter record (concept sheet, splash illustration, card portrait) is the character description, then the Rank Surge art style block from [../art/style.md](../art/style.md) word for word, then "Then save the finished image to my Google Drive, in the folder named ranksurge, as [filename]." The block is art style only; the character description stays the record's own.
+
 The approved character sheets the 3D models were made from are in [sheets/](sheets/) (one per hunter, named by game id). The models themselves are in unity/Assets/Resources/Models/<first name>/.
