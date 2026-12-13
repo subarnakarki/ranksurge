@@ -112,16 +112,21 @@ namespace Ranksurge.Game
         public static RectTransform TopBar(RectTransform root, PlayerSave s, string title, Action back = null, bool energy = false)
         {
             var bar = Ui.Rect(root, "topbar").Strip(true, 0, 130);
-            var bg = Ui.Image(bar, Art.GradientV, new Color(0, 0, 0, 0.75f), "bg");
-            bg.rectTransform.Fill();
+            // Moonlit Glass: a navy wash that fades out downward, so the scene shows through under the bar.
+            var bg = Ui.Image(bar, Art.GradientV, Palette.NavyDeep.WithA(0.85f), "bg");
+            bg.rectTransform.Fill(0, -40, 0, 0);
             float x = 24;
             if (back != null)
             {
-                var b = Ui.Button(bar, "‹", back, Ui.Style.Ghost, 64);
-                b.GetComponent<RectTransform>().At(0, 0.5f, 20, 0, 110, 96);
-                x = 150;
+                // Round glass back button with the line "back" icon.
+                var b = Ui.Button(bar, "", back, Ui.Style.Secondary);
+                b.GetComponent<RectTransform>().At(0, 0.5f, 24, 0, 92, 92);
+                var arrow = Ui.Image(b.transform, Icons.Get("line-back"), Palette.TextMain, "icon");
+                arrow.preserveAspect = true;
+                arrow.rectTransform.AtC(0.5f, 0.5f, -2, 0, 56, 56);
+                x = 136;
             }
-            var t = Ui.Text(bar, title, 46, Palette.Parchment, TextAnchor.MiddleLeft, true, "title").Shadowed();
+            var t = Ui.Title(bar, title, 46, Palette.TextMain, TextAnchor.MiddleLeft).Shadowed(2f, 0.6f);
             // With the energy pill there's less room, so a long title shrinks to fit rather than running under it.
             float titleW = energy ? 1080 - 516 - 230 - 12 - x : 520;
             t.rectTransform.At(0, 0.5f, x, 0, titleW, 100);
@@ -135,28 +140,37 @@ namespace Ranksurge.Game
         /// <summary>Energy now and its cap, kept up to date; tapping it opens the energy sheet.</summary>
         static void EnergyPill(RectTransform bar, PlayerSave s, float x, Text crystals)
         {
-            var pill = Ui.Panel(bar, new Color(0, 0, 0, 0.55f), "energy");
+            var pill = GlassPill(bar, "energy");
             pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
             var g = Ui.Image(pill.transform, Icons.Currency("energy"), Color.white, "icon");
             g.preserveAspect = true;
             g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
-            var v = Ui.Text(pill.transform, "", 34, Palette.Parchment, TextAnchor.MiddleRight, true);
+            var v = Ui.Text(pill.transform, "", 34, Palette.TextMain, TextAnchor.MiddleRight, true);
             v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
-            v.gameObject.AddComponent<EnergyClock>().Bind(s, v, (sv, now) => $"{Energy.Amount(sv, now)}<size=24><color=#B9B2A6>/{Energy.Cap(sv, now)}</color></size>");
-            v.text = $"{Energy.Amount(s, Energy.Now())}<size=24><color=#B9B2A6>/{Energy.Cap(s, Energy.Now())}</color></size>";
+            v.gameObject.AddComponent<EnergyClock>().Bind(s, v, (sv, now) => $"{Energy.Amount(sv, now)}<size=24><color=#A7ADC4>/{Energy.Cap(sv, now)}</color></size>");
+            v.text = $"{Energy.Amount(s, Energy.Now())}<size=24><color=#A7ADC4>/{Energy.Cap(s, Energy.Now())}</color></size>";
             pill.Tappable(() => EnergySheet.Open(s, () => { if (crystals) crystals.text = Short(s.crystals); }));
         }
 
         static Text Currency(RectTransform bar, string kind, int value, float x)
         {
-            var pill = Ui.Panel(bar, new Color(0, 0, 0, 0.55f), "pill");
+            var pill = GlassPill(bar, "pill");
             pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
             var g = Ui.Image(pill.transform, Icons.Currency(kind), Color.white, "icon");
             g.preserveAspect = true;
             g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
-            var v = Ui.Text(pill.transform, Short(value), 36, Palette.Parchment, TextAnchor.MiddleRight, true);
+            var v = Ui.Text(pill.transform, Short(value), 36, Palette.TextMain, TextAnchor.MiddleRight, true);
             v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
             return v;
+        }
+
+        /// <summary>A see-through navy pill with a thin white edge: the Moonlit Glass currency chip.</summary>
+        static Image GlassPill(RectTransform parent, string name)
+        {
+            var pill = Ui.Image(parent, Art.Pill, Palette.Glass.WithA(0.7f), name);
+            var edge = Ui.Image(pill.transform, Art.PillEdge, Palette.GlassEdge, "edge");
+            edge.rectTransform.Fill();
+            return pill;
         }
 
         public static string Short(int v) => v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");
@@ -166,10 +180,11 @@ namespace Ranksurge.Game
         public static void BottomNav(RectTransform root, Tab current)
         {
             var nav = Ui.Rect(root, "nav").Strip(false, 0, 170);
-            var bg = Ui.Image(nav, Art.GradientV, new Color(0, 0, 0, 0.9f), "bg");
-            bg.rectTransform.Fill();
-            var line = Ui.Image(nav, Art.Pixel, Palette.SurgeGold.WithA(0.35f), "line");
-            line.rectTransform.Strip(true, 0, 3);
+            // Glass bar with rounded top corners; the rounded bottom hangs off the screen.
+            var bg = Ui.Image(nav, Art.Glass, Palette.Navy.WithA(0.86f), "bg");
+            bg.rectTransform.Fill(0, -60, 0, 0);
+            var edge = Ui.Image(bg.transform, Art.GlassEdge, Palette.GlassEdge, "edge");
+            edge.rectTransform.Fill();
             string[] labels = { "Home", "Map", "Hunters", "Recruit", "Missions" };
             Func<GameScreen>[] make = { () => new HomeScreen(), () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
             int tabs = labels.Length;
@@ -182,13 +197,14 @@ namespace Ranksurge.Game
                 cell.rectTransform.offsetMin = cell.rectTransform.offsetMax = Vector2.zero;
                 if (on)
                 {
-                    var glow = Ui.Image(cell.transform, Art.Glow, Palette.SurgeGold.WithA(0.35f), "glow");
-                    glow.rectTransform.AtC(0.5f, 0.5f, 0, 10, 300, 200);
+                    // A soft gold pill behind the active tab's icon.
+                    var pill = Ui.Image(cell.transform, Art.Pill, Palette.Gold.WithA(0.2f), "active");
+                    pill.rectTransform.AtC(0.5f, 0.5f, 0, 26, 132, 84);
                 }
-                var icon = Ui.Image(cell.transform, Icons.Nav((Tab)k), on ? Color.white : new Color(1, 1, 1, 0.55f), "icon");
+                var icon = Ui.Image(cell.transform, Icons.Nav((Tab)k), on ? Palette.Gold : Palette.TextMain.WithA(0.7f), "icon");
                 icon.preserveAspect = true;
-                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 76, 76);
-                var t = Ui.Text(cell.transform, labels[i], 30, on ? Palette.SurgeCore : Palette.TextDim, TextAnchor.MiddleCenter, on);
+                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 64, 64);
+                var t = Ui.Text(cell.transform, labels[i], 28, on ? Palette.Gold : Palette.TextMain.WithA(0.7f), TextAnchor.MiddleCenter, on);
                 t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 216, 50);
                 var unseen = App.I.Save?.unseen;
                 if (k == 2 && !on && unseen != null && unseen.Count > 0)
@@ -224,9 +240,9 @@ namespace Ranksurge.Game
         public static void Toast(string message, Color? color = null)
         {
             var root = App.I.UiRoot;
-            var panel = Ui.Panel(root, new Color(0.05f, 0.05f, 0.06f, 0.94f), "toast");
+            var panel = Ui.Panel(root, Palette.Navy.WithA(0.92f), "toast");
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 300, 860, 120);
-            var t = Ui.Text(panel.transform, message, 36, color ?? Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(panel.transform, message, 34, color ?? Palette.TextMain, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill(20, 0, 20, 0);
             var g = panel.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
@@ -246,16 +262,14 @@ namespace Ranksurge.Game
         public static RectTransform Dialog(string title, string body, string okLabel, Action ok, string cancelLabel = "Cancel", Action cancel = null)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.7f), "dialog");
+            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.72f), "dialog");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 900, 620);
-            var frame = Ui.Image(panel.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.6f), "frame");
-            frame.rectTransform.Fill(-4, -4, -4, -4);
-            var t = Ui.Text(panel.transform, title, 52, Palette.SurgeCore, TextAnchor.MiddleCenter, true).Shadowed();
+            var t = Ui.Title(panel.transform, title, 52, Palette.Gold).Shadowed(2f, 0.6f);
             t.rectTransform.Strip(true, -30, 80);
-            var b = Ui.Text(panel.transform, body, 36, Palette.Parchment, TextAnchor.UpperCenter);
+            var b = Ui.Text(panel.transform, body, 36, Palette.TextMain, TextAnchor.UpperCenter);
             b.rectTransform.Fill(50, 160, 50, 130);
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
             var okBtn = Ui.Button(panel.transform, okLabel, () => { Close(); ok?.Invoke(); }, Ui.Style.Primary, 40);

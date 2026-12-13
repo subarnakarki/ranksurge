@@ -10,8 +10,28 @@ namespace Ranksurge.Game
     public static class Ui
     {
         public static readonly Vector2 Reference = new Vector2(1080, 1920);
-        static Font _font;
-        public static Font Font => _font != null ? _font : (_font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+        static Font _font, _bold, _title, _builtin;
+
+        /// <summary>Unity's own font: the fallback when a bundled font is missing.</summary>
+        static Font Builtin => _builtin != null ? _builtin : (_builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
+
+        /// <summary>Body text: Nunito Sans SemiBold (Resources/Fonts, SIL Open Font License).</summary>
+        public static Font Font => _font != null ? _font : (_font = Load("NunitoSans-SemiBold"));
+        /// <summary>Bold small text: Nunito Sans ExtraBold.</summary>
+        public static Font BoldFont => _bold != null ? _bold : (_bold = Load("NunitoSans-ExtraBold"));
+        /// <summary>Titles and big numbers: Marcellus.</summary>
+        public static Font TitleFont => _title != null ? _title : (_title = Load("Marcellus-Regular"));
+
+        static Font Load(string name)
+        {
+            var f = Resources.Load<Font>("Fonts/" + name);
+            return f != null ? f : Builtin;
+        }
+
+        /// <summary>Bold text 44 px and up is a title (Marcellus); smaller bold text is ExtraBold.</summary>
+        public const int TitleSize = 44;
+
+        public static Font FontFor(int size, bool bold) => !bold ? Font : size >= TitleSize ? TitleFont : BoldFont;
 
         public static Canvas MakeCanvas(string name, int order)
         {
@@ -95,16 +115,25 @@ namespace Ranksurge.Game
         {
             var rt = Rect(parent, name);
             var t = rt.gameObject.AddComponent<Text>();
-            t.font = Font;
+            t.font = FontFor(size, bold);
             t.text = text;
             t.fontSize = size;
             t.color = color;
             t.alignment = align;
-            t.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+            // The weight comes from the font file, so never let Unity fake a bold on top.
+            t.fontStyle = FontStyle.Normal;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Overflow;
             t.raycastTarget = false;
             t.supportRichText = true;
+            return t;
+        }
+
+        /// <summary>A Marcellus title at any size.</summary>
+        public static Text Title(Transform parent, string text, int size, Color color, TextAnchor align = TextAnchor.MiddleCenter, string name = "title")
+        {
+            var t = Text(parent, text, size, color, align, true, name);
+            t.font = TitleFont;
             return t;
         }
 
@@ -127,37 +156,44 @@ namespace Ranksurge.Game
 
         public enum Style { Primary, Secondary, Ghost, Danger }
 
+        /// <summary>
+        /// Moonlit Glass button: a pill. Primary is gold with a lit top, Secondary is glass with a white edge,
+        /// Ghost is a faint glass, Danger is rose. The root Image keeps the fill colour (BattleScreen recolours it).
+        /// </summary>
         public static Button Button(Transform parent, string label, Action onClick, Style style = Style.Primary, int fontSize = 40)
         {
-            var bg = Image(parent, Art.Blade, Color.white, "button:" + label);
+            var bg = Image(parent, Art.Pill, Color.white, "button:" + label);
             bg.raycastTarget = true;
             var btn = bg.gameObject.AddComponent<Button>();
             btn.transition = Selectable.Transition.None;
-            Color fill, ink;
+            Color fill, ink, edge;
             switch (style)
             {
-                case Style.Primary: fill = Palette.SurgeGold; ink = Palette.Ink; break;
-                case Style.Danger: fill = Palette.Ember; ink = Palette.Parchment; break;
-                case Style.Ghost: fill = new Color(1, 1, 1, 0.08f); ink = Palette.Parchment; break;
-                default: fill = Palette.Slate; ink = Palette.Parchment; break;
+                case Style.Primary: fill = Palette.GoldDeep; ink = Palette.GoldInk; edge = Palette.GoldLight.WithA(0.55f); break;
+                case Style.Danger: fill = Palette.Hex("#B8455A"); ink = Palette.TextMain; edge = Palette.Bad.WithA(0.55f); break;
+                case Style.Ghost: fill = new Color(1, 1, 1, 0.06f); ink = Palette.TextMain; edge = Palette.GlassEdge; break;
+                default: fill = Palette.Glass.WithA(0.75f); ink = Palette.TextMain; edge = new Color(1, 1, 1, 0.4f); break;
             }
             bg.color = fill;
             if (style == Style.Primary)
             {
-                // Inner highlight band gives the gold a forged look.
-                var hi = Image(bg.transform, Art.GradientV, new Color(1, 1, 1, 0.35f), "shine");
-                hi.rectTransform.Fill(6, 0, 6, 0);
-                hi.rectTransform.anchorMin = new Vector2(0, 0.5f);
+                // Light from the top: the gold reads as #ffe7aa fading into #d69634.
+                var hi = Image(bg.transform, Art.PillShine, Palette.GoldLight, "shine");
+                hi.rectTransform.Fill();
+                NoLayout(hi);
             }
-            var edge = Image(bg.transform, Art.Blade, style == Style.Primary ? Palette.SurgeCore.WithA(0.0f) : Palette.SurgeGold.WithA(0.35f), "edge");
-            edge.rectTransform.Fill(-3, -3, -3, -3);
-            edge.transform.SetAsFirstSibling();
+            var e = Image(bg.transform, Art.PillEdge, edge, "edge");
+            e.rectTransform.Fill();
+            NoLayout(e);
             var txt = Text(bg.transform, label, fontSize, ink, TextAnchor.MiddleCenter, true, "label");
-            txt.rectTransform.Fill(12, 0, 12, 0);
+            txt.rectTransform.Fill(24, 0, 24, 0);
             btn.onClick.AddListener(() => { Sfx.Play(Sfx.Click, 0.5f); onClick?.Invoke(); });
             bg.gameObject.AddComponent<Pressable>();
             return btn;
         }
+
+        /// <summary>Keeps a decoration out of any layout group its parent uses.</summary>
+        static void NoLayout(Graphic g) => g.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
 
         public static void SetLabel(this Button b, string label)
         {
@@ -183,7 +219,28 @@ namespace Ranksurge.Game
             return b;
         }
 
-        public static Image Panel(Transform parent, Color color, string name = "panel") => Image(parent, Art.Rounded, color, name);
+        /// <summary>
+        /// A glass card. Dark fills become Moonlit navy glass (keeping their see-through amount); a coloured fill
+        /// keeps its colour. Every card gets a thin white edge.
+        /// </summary>
+        public static Image Panel(Transform parent, Color color, string name = "panel")
+        {
+            var img = Image(parent, Art.Glass, GlassTint(color), name);
+            var edge = Image(img.transform, Art.GlassEdge, Palette.GlassEdge.WithA(Palette.GlassEdge.a * Mathf.Clamp01(color.a * 1.4f)), "edge");
+            edge.rectTransform.Fill();
+            edge.transform.SetAsFirstSibling();
+            NoLayout(edge);
+            return img;
+        }
+
+        /// <summary>Maps the old near-black panel colours onto navy glass; anything brighter stays as given.</summary>
+        public static Color GlassTint(Color c)
+        {
+            Color.RGBToHSV(c, out _, out var sat, out var val);
+            if (val > 0.28f || (sat > 0.45f && val > 0.12f)) return c;
+            var g = Palette.Glass;
+            return new Color(g.r, g.g, g.b, Mathf.Max(c.a, 0.6f));
+        }
 
         /// <summary>GetComponent or AddComponent. Avoids ?? on Unity objects, which can hide missing components.</summary>
         public static T GetOrAdd<T>(GameObject go) where T : Component
@@ -234,11 +291,11 @@ namespace Ranksurge.Game
 
         public static Bar Make(Transform parent, Color color, Color back, bool withExtra = false)
         {
-            var bg = Ui.Image(parent, Art.Rounded, back, "bar");
+            var bg = Ui.Image(parent, Art.Pill, back, "bar");
             var bar = bg.gameObject.AddComponent<Bar>();
-            bar.ghost = Ui.Image(bg.transform, Art.Rounded, new Color(1, 0.95f, 0.85f, 0.85f), "ghost");
-            bar.fill = Ui.Image(bg.transform, Art.Rounded, color, "fill");
-            if (withExtra) bar.extra = Ui.Image(bg.transform, Art.Rounded, Palette.Shield.WithA(0.9f), "extra");
+            bar.ghost = Ui.Image(bg.transform, Art.Pill, new Color(1, 0.95f, 0.85f, 0.85f), "ghost");
+            bar.fill = Ui.Image(bg.transform, Art.Pill, color, "fill");
+            if (withExtra) bar.extra = Ui.Image(bg.transform, Art.Pill, Palette.Shield.WithA(0.9f), "extra");
             foreach (var img in new[] { bar.ghost, bar.fill, bar.extra })
             {
                 if (img == null) continue;

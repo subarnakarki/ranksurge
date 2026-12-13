@@ -48,7 +48,7 @@ namespace Ranksurge.Game
 
         static float Section(RectTransform body, float y, string title)
         {
-            var t = Ui.Text(body, title.ToUpperInvariant(), 34, Palette.SurgeGold, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(body, title, 34, Palette.SurgeGold, TextAnchor.MiddleLeft, true);
             t.rectTransform.At(0, 1, 10, y, 600, 60);
             var rule = Ui.Image(body, Art.Pixel, Palette.SurgeGold.WithA(0.35f), "rule");
             rule.rectTransform.At(0, 1, 10, y - 62, 980, 3);

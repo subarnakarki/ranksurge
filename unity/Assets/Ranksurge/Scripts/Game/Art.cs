@@ -204,6 +204,28 @@ namespace Ranksurge.Game
             float outer = RoundRectAlpha(x, y, w, h, 24, 1.5f), inner = RoundRectAlpha(x - 4, y - 4, w - 8, h - 8, 20, 1.5f, 4);
             return Mathf.Clamp01(outer - inner);
         });
+        // Moonlit Glass shapes (plan 1.8). White alpha only, tinted by the Image colour.
+
+        /// <summary>Glass card: rounded rectangle, radius 28 px at 1x, 9-sliced.</summary>
+        public static Sprite Glass => CachedSliced("glass", 96, 36, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 28, 1.5f));
+        /// <summary>The thin edge drawn over a glass card, with a brighter top highlight.</summary>
+        public static Sprite GlassEdge => CachedSliced("glass-edge", 96, 36, (x, y, w, h) =>
+        {
+            float outer = RoundRectAlpha(x, y, w, h, 28, 1.5f), inner = RoundRectAlpha(x - 2, y - 2, w - 4, h - 4, 26, 1.5f, 2);
+            float top = y >= h - 4 ? 0.35f : 0f; // a faint lit top edge
+            return Mathf.Clamp01(outer - inner + top * outer);
+        });
+        /// <summary>Full pill (round ends), 9-sliced so it stretches to any width.</summary>
+        public static Sprite Pill => CachedSliced("pill", 128, 63, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 64, 1.5f));
+        /// <summary>Outline of a pill, for glass buttons.</summary>
+        public static Sprite PillEdge => CachedSliced("pill-edge", 128, 63, (x, y, w, h) =>
+        {
+            float outer = RoundRectAlpha(x, y, w, h, 64, 1.5f), inner = RoundRectAlpha(x - 3, y - 3, w - 6, h - 6, 61, 1.5f, 3);
+            return Mathf.Clamp01(outer - inner);
+        });
+        /// <summary>Pill that fades from opaque at the top to clear at the bottom: the gold button's light.</summary>
+        public static Sprite PillShine => CachedSliced("pill-shine", 128, 63, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 64, 1.5f) * Mathf.SmoothStep(0, 1, (y + 0.5f) / h));
+
         /// <summary>Angled "blade" panel: cut corners, used for buttons and banners.</summary>
         public static Sprite Blade => CachedSliced("blade", 64, 20, (x, y, w, h) =>
         {
