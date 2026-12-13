@@ -15,6 +15,8 @@ on:
 permissions:
   # Writes the results to the captures branch so they can be opened without downloading the artifact.
   contents: write
+  # The test runner posts its results as a check run.
+  checks: write
 
 concurrency:
   group: capture-${{ github.ref }}
@@ -66,6 +68,8 @@ jobs:
           testMode: playmode
           customParameters: -testCategory Capture -force-glcore
           artifactsPath: capture-logs
+          checkName: Capture results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
       - name: Join the frames into a video
         if: always()
         run: |
