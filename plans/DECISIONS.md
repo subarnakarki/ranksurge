@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Bram's first Gemini portrait carried an axe; Subarna is remaking him. Fist-fighter prompts now spell out bare gauntleted hands and no other weapon. Art pass plan 1.2.
 - 2026-12-13: Subarna picked Gemini for the art pass and makes the 38 images by hand from a Claude Doc of prompts, into a Drive folder named "Ranksurge art", Bram first as a style check. No paid generation. Art pass plan 1.1.
 - 2026-12-13: Art pass plan 1.0 written. 32 paintings (38, corrected in 1.1) to bring every hunter, creature, boss, Veyra and district up to the level of the four painted hunters, with prompts built from the approved hunter sheets and an import tool that drops each painting in when it exists. All art must be original and licensed for commercial use. How the images get made (Vercel AI Gateway at about $0.03 an image, Subarna in Gemini, or free Hugging Face spaces) waits on Subarna.
 - 2026-12-13: Energy, no replay crystals, crystal refills, the Shard Shop energy tonic, extra Ladder tickets and the monthly pass rules (switched off) built in PR #73; expeditions built in PR #74. Numbers as in the plan defaults; expeditions open after breach 4 from the Lantern House. Balance and monetization plan 1.2.

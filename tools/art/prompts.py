@@ -17,6 +17,10 @@ STYLE = (" Painted anime illustration matching a premium mobile RPG card: clean 
          "painterly lighting, slightly desaturated real-world colors, the element glow only on the weapon and one or "
          "two trim details, strong rim light separating the hunter from the background, background slightly "
          "darker and softer than the hunter, no text, no logo, no frame, no border, no watermark.")
+FIST_FRAME = ("Vertical 3:4 gacha game character card illustration, three-quarter body from the knees up, the hunter "
+              "facing the viewer in a confident ready stance with both gauntleted fists raised, ")
+BARE_HANDS = (" Bare-handed fighter: the gauntlets are the only weapon, both hands empty and holding nothing, no axe, "
+              "no sword, no hammer, no polearm, no other weapon anywhere in the picture.")
 NEGATIVE = "text, letters, logo, watermark, signature, frame, border, extra fingers, deformed hands, blurry, low resolution"
 
 
@@ -44,7 +48,10 @@ def build():
         concept = re.search(r'Initial Concept Prompt:\*\*\s*\n\s*\n\*"(.*?)"\*', t, re.S).group(1)
         splash = re.search(r'Splash Illustration Prompt.*?\n\s*\n\*"(.*?)"\*', t, re.S).group(1)
         name = re.search(r"^# Ranksurge: (.*?) Creation Record", t, re.M).group(1)
-        prompt = FRAME + subject(concept) + " Background: " + setting(splash) + "." + STYLE
+        body = subject(concept)
+        fists = re.search(r"gauntlet|knuckle", body, re.I)  # fist fighters: image models like to add a weapon
+        prompt = ((FIST_FRAME if fists else FRAME) + body + (BARE_HANDS if fists else "")
+                  + " Background: " + setting(splash) + "." + STYLE)
         out += [f"## {name} (`{hid}`)", "", "```text", prompt, "```", ""]
     path = os.path.join(ROOT, "plans", "art", "hunter-prompts.md")
     os.makedirs(os.path.dirname(path), exist_ok=True)
