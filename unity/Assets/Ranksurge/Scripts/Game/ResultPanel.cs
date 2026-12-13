@@ -57,7 +57,7 @@ namespace Ranksurge.Game
             if (won)
             {
                 if (_o.firstClear) Row(body, ref y, "First clear!", Palette.SurgeGold, 40);
-                Row(body, ref y, $"<color=#7DD3FC>◆</color> {_o.crystals} crystals    <color=#F5B83D>●</color> {_o.gold:N0} gold    {_o.xp} XP", Palette.Parchment, 36);
+                Row(body, ref y, (_o.crystals > 0 ? $"<color=#7DD3FC>◆</color> {_o.crystals} crystals    " : "") + $"<color=#F5B83D>●</color> {_o.gold:N0} gold    {_o.xp} XP" + (_o.energySpent > 0 ? $"    <color=#FACC15>−{_o.energySpent} energy</color>" : ""), Palette.Parchment, 36);
                 if (_o.dailyQuestCrystals > 0) Row(body, ref y, $"Daily quest done: +{_o.dailyQuestCrystals} crystals", Palette.Hex("#7DD3FC"), 34);
                 if (_o.kaiLevelsGained > 0) Row(body, ref y, $"Kai reached level {_save.kai.level}  (+{_o.statPointsGained} stat points)", Palette.SurgeCore, 36);
                 if (_o.rankAfter != _o.rankBefore) Row(body, ref y, $"RANK UP: {_o.rankBefore} → {_o.rankAfter}", Palette.Rank(_o.rankAfter), 46);
@@ -112,12 +112,12 @@ namespace Ranksurge.Game
             }
             else if (won && hasNext)
             {
-                var b = Ui.Button(next, "Next breach", () => App.I.Show(new BattleScreen(_district, _breach + 1, _oaths)), Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Next breach", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach + 1)) App.I.Show(new BattleScreen(_district, _breach + 1, _oaths)); }, Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
             }
             else if (!won)
             {
-                var b = Ui.Button(next, "Retry", () => App.I.Show(new BattleScreen(_district, _breach, _oaths)), Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Retry", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach)) App.I.Show(new BattleScreen(_district, _breach, _oaths)); }, Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
                 var h = Ui.Button(panel.transform, "Strengthen hunters", () => App.I.Show(new RosterScreen()), Ui.Style.Ghost, 34);
                 h.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 215, 600, 90);

@@ -90,9 +90,9 @@ namespace Ranksurge.Game
             if (all && !chest) { var g = Ui.Image(box.transform, Art.Glow, Palette.SurgeGold.WithA(0.5f), "glow"); g.rectTransform.Fill(-40, -40, -40, -40); g.transform.SetAsFirstSibling(); g.gameObject.AddComponent<Pulse>(); }
             var icon = Ui.Image(box.transform, Icons.Currency("chest"), Color.white, "icon");
             icon.preserveAspect = true; icon.rectTransform.At(0, 0.5f, 24, 0, 140, 140);
-            var t = Ui.Text(box.transform, $"Daily chest  <size=26><color=#B9B2A6>{got} / {Missions.Dailies.Length} claimed</color></size>\n<size=28>{Reward(Missions.ChestCrystals, 0)}</size>", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(box.transform, $"Daily chest  <size=26><color=#B9B2A6>{got} / {Missions.Dailies.Length} claimed</color></size>\n<size=28>{Reward(Missions.ChestCrystals, 0)} + an energy refill</size>", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
             t.rectTransform.Fill(190, 10, 280, 10);
-            var b = Ui.Button(box.transform, chest ? "Opened" : "Open", () => Claim(() => Missions.ClaimChest(Save, today), Reward(Missions.ChestCrystals, 0)), Ui.Style.Primary, 30);
+            var b = Ui.Button(box.transform, chest ? "Opened" : "Open", () => Claim(() => Missions.ClaimChest(Save, today), Reward(Missions.ChestCrystals, 0) + " + an energy refill"), Ui.Style.Primary, 30);
             b.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 230, 84);
             b.SetEnabled(all && !chest);
             return y + 200;

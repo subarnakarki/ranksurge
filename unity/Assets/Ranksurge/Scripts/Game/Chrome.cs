@@ -108,7 +108,8 @@ namespace Ranksurge.Game
 
         // ---------- top bar and navigation ----------
 
-        public static RectTransform TopBar(RectTransform root, PlayerSave s, string title, Action back = null)
+        /// <summary>The top bar: back button, title, crystals and gold, and (on the map and home screens) energy.</summary>
+        public static RectTransform TopBar(RectTransform root, PlayerSave s, string title, Action back = null, bool energy = false)
         {
             var bar = Ui.Rect(root, "topbar").Strip(true, 0, 130);
             var bg = Ui.Image(bar, Art.GradientV, new Color(0, 0, 0, 0.75f), "bg");
@@ -121,13 +122,32 @@ namespace Ranksurge.Game
                 x = 150;
             }
             var t = Ui.Text(bar, title, 46, Palette.Parchment, TextAnchor.MiddleLeft, true, "title").Shadowed();
-            t.rectTransform.At(0, 0.5f, x, 0, 520, 100);
-            Currency(bar, "crystals", s.crystals, -24);
+            // With the energy pill there's less room, so a long title shrinks to fit rather than running under it.
+            float titleW = energy ? 1080 - 516 - 230 - 12 - x : 520;
+            t.rectTransform.At(0, 0.5f, x, 0, titleW, 100);
+            if (energy) { t.resizeTextForBestFit = true; t.resizeTextMinSize = 26; t.resizeTextMaxSize = 46; }
+            var crystals = Currency(bar, "crystals", s.crystals, -24);
             Currency(bar, "gold", s.gold, -270);
+            if (energy) EnergyPill(bar, s, -516, crystals);
             return bar;
         }
 
-        static void Currency(RectTransform bar, string kind, int value, float x)
+        /// <summary>Energy now and its cap, kept up to date; tapping it opens the energy sheet.</summary>
+        static void EnergyPill(RectTransform bar, PlayerSave s, float x, Text crystals)
+        {
+            var pill = Ui.Panel(bar, new Color(0, 0, 0, 0.55f), "energy");
+            pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
+            var g = Ui.Image(pill.transform, Icons.Currency("energy"), Color.white, "icon");
+            g.preserveAspect = true;
+            g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
+            var v = Ui.Text(pill.transform, "", 34, Palette.Parchment, TextAnchor.MiddleRight, true);
+            v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
+            v.gameObject.AddComponent<EnergyClock>().Bind(s, v, (sv, now) => $"{Energy.Amount(sv, now)}<size=24><color=#B9B2A6>/{Energy.Cap(sv, now)}</color></size>");
+            v.text = $"{Energy.Amount(s, Energy.Now())}<size=24><color=#B9B2A6>/{Energy.Cap(s, Energy.Now())}</color></size>";
+            pill.Tappable(() => EnergySheet.Open(s, () => { if (crystals) crystals.text = Short(s.crystals); }));
+        }
+
+        static Text Currency(RectTransform bar, string kind, int value, float x)
         {
             var pill = Ui.Panel(bar, new Color(0, 0, 0, 0.55f), "pill");
             pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
@@ -136,6 +156,7 @@ namespace Ranksurge.Game
             g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
             var v = Ui.Text(pill.transform, Short(value), 36, Palette.Parchment, TextAnchor.MiddleRight, true);
             v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
+            return v;
         }
 
         public static string Short(int v) => v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");

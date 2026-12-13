@@ -30,7 +30,8 @@ namespace Ranksurge.Core
         /// <summary>First clears pay 3x crystals.</summary>
         public static BreachRewards Rewards(int level, bool firstClear) => new BreachRewards
         {
-            crystals = JsMath.RoundInt((50 + 12 * level) * (firstClear ? 3 : 1)),
+            // Replays pay no crystals (energy limits farming; see the balance plan). First clears pay three times the base.
+            crystals = firstClear ? JsMath.RoundInt((50 + 12 * level) * 3) : 0,
             gold = 60 + 25 * level,
             xp = 30 + 14 * level,
         };

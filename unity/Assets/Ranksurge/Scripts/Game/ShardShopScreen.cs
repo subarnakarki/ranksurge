@@ -45,6 +45,12 @@ namespace Ranksurge.Game
                 desc.rectTransform.At(0, 1, 190, -92, 520, 110);
                 bool afford = Save.shards >= o.price;
                 bool any = !Picker(o) || ShardShop.Choices(Save, o).Count > 0;
+                if (o.kind == OfferKind.EnergyTonic)
+                {
+                    int left = Energy.TonicsLeft(Save, LoginCalendar.Today);
+                    desc.text = $"{o.description} <color=#FACC15>{left} left today.</color>";
+                    any = Energy.TonicBlock(Save, LoginCalendar.Today, Energy.Now()) == null;
+                }
                 var buy = Ui.Button(row.transform, $"{(Picker(o) ? "Choose" : "Buy")}\n<size=30>{Shards(o.price)}</size>",
                     () => Pick(o), Ui.Style.Primary, 36);
                 buy.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 250, 170);
@@ -66,7 +72,7 @@ namespace Ranksurge.Game
         {
             if (!Picker(o))
             {
-                string what = o.kind == OfferKind.SkillBook ? "a skill book" : "an Epic or better gear item";
+                string what = o.kind == OfferKind.SkillBook ? "a skill book" : o.kind == OfferKind.EnergyTonic ? $"{Energy.TonicEnergy} energy" : "an Epic or better gear item";
                 Chrome.Dialog(o.name, $"Spend {o.price} shards on {what}?", "Buy", () => Buy(o, null));
                 return;
             }
@@ -130,11 +136,12 @@ namespace Ranksurge.Game
         void Buy(ShopOffer o, string hunterId)
         {
             ShopResult r = default;
-            if (!Chrome.Try(() => r = ShardShop.Buy(Save, o.id, hunterId))) return;
+            if (!Chrome.Try(() => r = ShardShop.Buy(Save, o.id, hunterId, null, LoginCalendar.Today))) return;
             Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
             string msg = o.kind switch
             {
                 OfferKind.SkillBook => $"Skill book added. You have {Save.skillBooks}.",
+                OfferKind.EnergyTonic => $"+{Energy.TonicEnergy} energy. You have {Energy.Amount(Save, Energy.Now())}.",
                 OfferKind.EchoShards => $"{GameData.Monsters[r.echoId].name} Echo now has {Save.EchoOf(r.echoId).shards} Echo shards.",
                 OfferKind.GearCrate => r.item != null ? $"{r.item.name} ({Gear.RarityNames[r.item.rarity]}) is in your gear." : "Gear added.",
                 _ => r.isNew ? $"{GameData.Hunters[r.hunterId].name} joined your hunters."

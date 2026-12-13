@@ -98,6 +98,10 @@ namespace Ranksurge.Core
         public SaveMeta meta = new SaveMeta();
         /// <summary>Auto-salvage settings for new drops. Off by default.</summary>
         public AutoSalvage autoSalvage = new AutoSalvage();
+        /// <summary>Energy for replays (see Energy). All zero until first counted, which fills the meter.</summary>
+        public EnergyState energy = new EnergyState();
+        /// <summary>The 30-day monthly pass (see MonthlyPass). Switched off until Google Play payments exist.</summary>
+        public PassState pass = new PassState();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -127,6 +131,8 @@ namespace Ranksurge.Core
         public string echoShardsFor;
         /// <summary>Drops auto-salvaged, and drops turned into gold because the stash was full (gold already paid).</summary>
         public int autoSalvaged, autoGold, overflow, overflowGold;
+        /// <summary>Energy this fight took: a replay's cost on a win, 1 on a loss, nothing for a first clear.</summary>
+        public int energySpent;
     }
 
     /// <summary>What a chain of repeat runs on a cleared breach came to, added up.</summary>
@@ -142,6 +148,7 @@ namespace Ranksurge.Core
         public bool stoppedByLoss;
         /// <summary>Drops auto-salvaged, and drops turned into gold because the stash was full (gold already paid).</summary>
         public int autoSalvaged, autoGold, overflow, overflowGold;
+        public int energySpent;
     }
 
     /// <summary>Everything that changes the save between battles. Each action validates first, then mutates.</summary>
@@ -250,13 +257,18 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Applies a finished battle. On a loss only counters change. today drives the daily quest (null skips it).</summary>
-        public static BreachOutcome FinishBreach(PlayerSave s, int district, int breach, Side winner, Rng rng, string today = null)
+        /// <remarks>A replay of a cleared breach takes its energy cost on a win and 1 on a loss; the screen checks the
+        /// player has enough before the fight starts (see Energy). now is Unix seconds; 0 reads the clock.</remarks>
+        public static BreachOutcome FinishBreach(PlayerSave s, int district, int breach, Side winner, Rng rng, string today = null, long now = 0)
         {
             if (!IsBreachOpen(s, district, breach)) throw new RulesException($"Breach {district}:{breach} is locked");
+            if (now == 0) now = Energy.Now();
             var o = new BreachOutcome { rankBefore = GameData.RankOf(s.kai.level) };
             o.rankAfter = o.rankBefore;
+            int replayCost = Energy.CostFor(s, district, breach);
             s.stats.battles++;
-            if (winner != Side.Ally) { s.stats.losses++; return o; }
+            if (winner != Side.Ally) { s.stats.losses++; o.energySpent = Energy.Spend(s, Math.Min(replayCost, Energy.LossCost), now); return o; }
+            o.energySpent = Energy.Spend(s, replayCost, now);
 
             s.stats.wins++;
             int idx = Index(district, breach), L = GameData.BreachLevel(district, breach);
@@ -358,23 +370,41 @@ namespace Ranksurge.Core
 
         public static readonly int[] RepeatCounts = { 3, 5, 10 };
 
+        /// <summary>The most runs one repeat can chain: 10, or 20 with the monthly pass.</summary>
+        public static int MaxRepeat(PlayerSave s, long now = 0) => MonthlyPass.Active(s, now == 0 ? Energy.Now() : now) ? MonthlyPass.RepeatMax : 10;
+
+        /// <summary>Repeat buttons to show: ×3, ×5, ×10, and ×20 with the monthly pass.</summary>
+        public static int[] RepeatChoices(PlayerSave s, long now = 0) => MaxRepeat(s, now) > 10 ? new[] { 3, 5, 10, MonthlyPass.RepeatMax } : RepeatCounts;
+
+        /// <summary>How many runs of this breach the player's energy pays for now.</summary>
+        public static int RunsAffordable(PlayerSave s, int district, int breach, long now)
+        {
+            int cost = Energy.CostFor(s, district, breach);
+            return cost <= 0 ? MaxRepeat(s, now) : Math.Min(MaxRepeat(s, now), Energy.Amount(s, now) / cost);
+        }
+
         /// <summary>
         /// Fights a cleared breach several times on Auto, one after another, and pays out each win as usual. Stops at
         /// the first loss. Returns the total, for one combined loot screen.
         /// </summary>
         public static RepeatOutcome RepeatBreach(PlayerSave s, int district, int breach, int times, long seed,
-            IEnumerable<OathId> oaths = null, string today = null)
+            IEnumerable<OathId> oaths = null, string today = null, long now = 0)
         {
             if (!IsBreachCleared(s, district, breach)) throw new RulesException("Clear this breach first to repeat it");
-            if (times < 1 || times > 10) throw new RulesException("Repeat 1 to 10 times");
+            if (now == 0) now = Energy.Now();
+            int max = MaxRepeat(s, now);
+            if (times < 1 || times > max) throw new RulesException($"Repeat 1 to {max} times");
+            int need = Energy.Cost(district, breach) * times, have = Energy.Amount(s, now);
+            if (have < need) throw new RulesException($"Not enough energy: {times} runs need {need}, you have {have}");
             var oathList = (oaths ?? Enumerable.Empty<OathId>()).ToList();
             var rng = new Rng(seed);
             var r = new RepeatOutcome { rankBefore = GameData.RankOf(s.kai.level) };
             for (int i = 0; i < times; i++)
             {
                 var result = Battle.Run(TeamSetup(s, district, breach, seed + 7919L * (i + 1), oathList));
-                var o = FinishBreach(s, district, breach, result.winner, rng, today);
+                var o = FinishBreach(s, district, breach, result.winner, rng, today, now);
                 r.runs++;
+                r.energySpent += o.energySpent;
                 if (!o.won) { r.stoppedByLoss = i < times - 1; break; }
                 r.wins++;
                 r.crystals += o.crystals; r.gold += o.gold; r.xp += o.xp;
@@ -690,6 +720,10 @@ namespace Ranksurge.Core
             s.ladder = s.ladder ?? new LadderState();
             s.meta = s.meta ?? new SaveMeta();
             s.autoSalvage = s.autoSalvage ?? new AutoSalvage();
+            s.energy = s.energy ?? new EnergyState();
+            Energy.Migrate(s);
+            s.pass = s.pass ?? new PassState();
+            if (s.pass.lastClaimDay == null) s.pass.lastClaimDay = "";
             s.autoSalvage.rarities &= 0xF;
             s.autoSalvage.slotsOff &= 0x7F;
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();

@@ -378,6 +378,8 @@ OTHER = {
  "mission-train":("fist","#7DD3FC","#FDE68A",1),
  "offer-pickhunter":("people","#F472B6","#FDE68A",0),"offer-skillbook":("book","#60A5FA","#FFFFFF",1),
  "offer-gearcrate":("chest","#B45309","#FDE68A",2),"offer-echoshards":("gem","#C084FC","#4ADE80",0),
+ "offer-energytonic":("drop","#22D3EE","#FDE68A",1),"cur-energy":("bolt","#FACC15","#22D3EE",0),
+ "sys-expeditions":("boot","#4ADE80","#FDE68A",1),"sys-pass":("key","#F5B83D","#C084FC",0),
  "perk-cleave":("slash","#F97316","#FDE68A",0),"perk-howl":("horn","#FDBA74","#F5B83D",0),
  "perk-chitin":("shield","#A3E635","#365314",2),"perk-taunt":("banner","#A8A29E","#F87171",1),
  "perk-rally":("banner","#EF4444","#FDE68A",0),"perk-riftstep":("foot","#C026D3","#F0ABFC",0),
