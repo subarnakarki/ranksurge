@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.3** · history:
+**Version 1.4** · history:
 
+- 1.4 (2026-12-13): Subarna picked Design 2, Tactical HUD, and asked for better icons. A custom tactical icon set (23 icons) is drawn and applied to the Tactical HUD mockup; it waits on Subarna's look.
 - 1.3 (2026-12-13): Subarna said "theme" meant different designs, not colour shades. Four distinct Hunter System designs are below and wait on a pick. The five colour themes stay as palette options.
 - 1.2 (2026-12-13): Subarna picked UI style 2, Hunter System, and asked for more theme ideas built from it. Five colour themes are below and wait on a pick.
 - 1.1 (2026-12-13): Subarna picked Concept A, Hero Square. Before building, they asked for three UI redesigns built on A that look like a modern game; those are below and wait on a pick.
@@ -9,7 +10,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A and the Hunter System UI picked (2026-12-13). Waiting on Subarna's pick of one of the four Hunter System designs.
+**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Waiting on Subarna's look at the new icon set before building.
 
 ## Review of the current screen
 
@@ -106,3 +107,26 @@ Each design changes the layout, the panel and button shapes, the HUD and how the
 2. **Tactical HUD:** a shooter style HUD in amber on black. Corner brackets frame the scene, a compass strip at the top slides as you turn the camera and names the buildings ahead, and a radar in the corner shows building blips. The team gets a squad bar of four cards with health bars, and a target bracket locks on the tapped hunter. The breach is a chevron "Deploy squad" button with hazard stripes. Fonts: Teko and Share Tech Mono.
 3. **Hunter License:** an association office look in off white, black and red. The header is the Kaelport Hunter Association, Lantern House branch. The team is shown as four hunter license cards with photo, rank stamp, level, power and a barcode, and the tapped card lifts. Buildings are pinned paper tags, shortcuts are paper tabs on the edge, and the breach is a gate permit ticket with a tear-off stub. Fonts: Oswald and Inter.
 4. **Gate Core:** a round, holographic layout in cyan and magenta. The breach is a large glowing gate core with spinning rings at the bottom centre, and Hunters, Recruit, Gear and Missions sit around it as hexagon buttons instead of a bottom bar. Each hunter stands on a glowing hexagon floor tile with a hexagon rank badge above their head. Fonts: Orbitron and Exo 2.
+
+## Tactical HUD with custom icons (1.4)
+
+Subarna picked Design 2, Tactical HUD, and said it needs better icons. The old mockup used thin one-line outline icons that looked generic and got lost on the dark scene. Following the custom icons plan, every element now has its own icon.
+
+Mockups: the "Tactical HUD with custom icons" row on the canvas has the updated home screen (drag and tap work as before) and an icon sheet showing each icon large, at button size and greyed out.
+
+Icon style:
+
+- Drawn on a 24 by 24 grid with square corners and bold, solid shapes so they read at 16 to 24 px.
+- Two tones in one colour: the main shape at full strength and a 35% fill behind it. This lets one icon take any HUD colour (amber when active, grey when not, yellow for energy, ice blue for crystals) with no second asset.
+- In the mockup each icon is a CSS mask that takes the text colour. In Unity the same shapes become single-colour sprites tinted by the Image colour, with the 35% tone baked in as alpha.
+
+The set (23):
+
+- Bottom bar: Home (HQ with a flag), Hunters (squad of three), Recruit (rune portal with a star), Gear (sword over a shield), Missions (clipboard with a target).
+- Side buttons: Daily (calendar with a check), Shop (supply crate), Events (medal on a ribbon), Mail (envelope with signal waves).
+- Currencies: Energy (power cell with a bolt), Gold (coin stack), Crystals (cut gem). These replace the NRG, GLD and CRY text labels.
+- Map pins: Gatehouse (wall with a portcullis), Arena hall (crossed swords), Lantern House (lantern), Summoning Gate (stone arch with a star), Notice board (board with notes). Pins are now an amber icon box with a pointer and a label, with the alert count on the box.
+- Actions: Deploy (crosshair, on the Deploy button), Inspect (magnifier, on the target panel).
+- Hunter roles: Striker (storm cloud with a bolt), Blade (sword with a slash), Healer (cross on a hexagon), Guard (shield with a flame). They show on each squad card and on the target panel.
+
+Next once Subarna is happy with the icons: export the 23 icons as sprites, add them to the UI kit, and build the Hero Square home screen with the Tactical HUD.
