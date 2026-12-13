@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -429,7 +430,7 @@ namespace Ranksurge.Tests
                 {
                     Assert.IsTrue(GameData.Hunters.ContainsKey(id), id);
                     Assert.AreEqual(GameData.Hunters[id].rank, Recruit.Pool.First(p => p.Value.Contains(id)).Key, id);
-                    Assert.AreNotEqual(Affinity.Surge, GameData.TypeOf(id), id + " needs a type");
+                    Assert.IsTrue(GameData.AffinityOf.ContainsKey(id), id + " needs a type");
                 }
         }
 
@@ -886,6 +887,76 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(GearSets.Effects(SetPieces("brawler", 3)));
             CollectionAssert.AreEqual(new[] { SetEffect.Execute }, GearSets.Effects(SetPieces("brawler", 4)));
             Assert.AreEqual(0, none.atk - Gear.GearBonus(b, SetPieces("brawler", 1).Select(g => { g.set = null; return g; })).atk, 1e-6);
+        }
+
+        /// <summary>Hunter vs one golem, with the hunter about to act.</summary>
+        static Battle HunterVsGolem(string hunter, bool boss, int seed, out string me)
+        {
+            var setup = new BattleSetup { seed = seed };
+            setup.allies.Add(UnitDef.Hunter(hunter, 20));
+            var g = UnitDef.Monster("golem", 20); g.boss = boss;
+            setup.enemies.Add(g);
+            var b = new Battle(setup);
+            me = b.NextActor();
+            while (b.GetUnit(me).side != Side.Ally) { b.Act(b.AutoAction(me)); me = b.NextActor(); }
+            return b;
+        }
+
+        [Test]
+        public void PoisonStacksToThreeAndHurtsPerStack()
+        {
+            var b = HunterVsGolem("wren", false, 3, out var me);
+            var ev = b.Act(new BattleAction(me, SkillSlot.Skill, "e0"));
+            var add = ev.First(e => e.type == EventType.StatusAdded && e.status == StatusId.Poison);
+            Assert.AreEqual(3, add.stacks, "Web Drop puts on 3 stacks");
+            var start = new List<BattleEvent>();
+            for (int i = 0; i < 6 && !start.Any(e => e.type == EventType.StatusTick); i++)
+            {
+                var id = b.NextActor(start);
+                if (start.Any(e => e.type == EventType.StatusTick)) break;
+                b.Act(b.AutoAction(id));
+            }
+            var tick = start.First(e => e.type == EventType.StatusTick);
+            Assert.AreEqual(StatusId.Poison, tick.status);
+            var golem = b.GetUnit("e0");
+            Assert.AreEqual(Math.Round(golem.maxHp * Battle.Rules.PoisonShare * 3), tick.amount, 1.0);
+            Assert.LessOrEqual(Battle.Rules.PoisonMaxStacks, 3);
+        }
+
+        [Test]
+        public void CharmSkipsTheTurnAndBossesSometimesResist()
+        {
+            var b = HunterVsGolem("mirelle", false, 5, out var me);
+            var ev = b.Act(new BattleAction(me, SkillSlot.Skill, "e0"));
+            Assert.IsTrue(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Charm), "Heart's Command always charms a normal foe");
+            var start = new List<BattleEvent>();
+            for (int i = 0; i < 6 && !start.Any(e => e.type == EventType.Stunned); i++) { var id = b.NextActor(start); if (!start.Any(e => e.type == EventType.Stunned)) b.Act(b.AutoAction(id)); }
+            var skip = start.First(e => e.type == EventType.Stunned);
+            Assert.AreEqual("e0", skip.unitId);
+            Assert.AreEqual(StatusId.Charm, skip.status);
+
+            int landed = 0, tries = 40;
+            for (int seed = 0; seed < tries; seed++)
+            {
+                var bb = HunterVsGolem("mirelle", true, seed, out var m2);
+                if (bb.Act(new BattleAction(m2, SkillSlot.Skill, "e0")).Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Charm)) landed++;
+            }
+            Assert.Greater(landed, 0, "Bosses can be charmed");
+            Assert.Less(landed, tries, "Bosses sometimes resist Charm");
+        }
+
+        [Test]
+        public void CharmAndVenomAreNeutralTypes()
+        {
+            foreach (var t in new[] { Affinity.Charm, Affinity.Venom })
+                foreach (Affinity o in Enum.GetValues(typeof(Affinity)))
+                {
+                    Assert.AreEqual(0, Affinities.Matchup(t, o));
+                    Assert.AreEqual(0, Affinities.Matchup(o, t));
+                }
+            Assert.AreEqual(Affinity.Charm, GameData.TypeOf("suki"));
+            Assert.AreEqual(Affinity.Venom, GameData.TypeOf("rin"));
+            Assert.AreEqual(37, GameData.Hunters.Count, "17 hunters plus the 20 painted-card hunters");
         }
 
         static Battle Duel(SetEffect? effect, string hunter = "kai", int enemies = 2, int seed = 7)

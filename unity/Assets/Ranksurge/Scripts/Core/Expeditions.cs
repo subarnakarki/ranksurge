@@ -73,7 +73,7 @@ namespace Ranksurge.Core
 
         /// <summary>Ember, Frost and Storm hunters bring back their own cores; anyone else brings Ember.</summary>
         public static Affinity CoreType(string hunterId) =>
-            GameData.AffinityOf.TryGetValue(hunterId ?? "", out var a) && a != Affinity.Surge ? a : Affinity.Ember;
+            GameData.AffinityOf.TryGetValue(hunterId ?? "", out var a) && !Affinities.IsNeutral(a) ? a : Affinity.Ember;
 
         public static string StartBlock(PlayerSave s, string hunterId, int hours, long now)
         {

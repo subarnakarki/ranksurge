@@ -67,25 +67,26 @@ namespace Ranksurge.Game
 
         /// <summary>
         /// A creature's full body. Painted art imported with tools/art/import_art.py wins: "&lt;id&gt;-boss" for a boss,
-        /// "monster-&lt;id&gt;" otherwise (a boss falls back to it). Then the first paintings, then the drawn crystal creature.
+        /// "monster-&lt;id&gt;" otherwise. Each falls back to the other (the wolf has only boss art), then the drawn crystal creature.
         /// </summary>
         public static Sprite MonsterBody(string monsterId, bool boss)
         {
-            var painted = (boss ? Painted(monsterId + "-boss", 0f) : null) ?? Painted("monster-" + monsterId, 0f);
-            if (painted != null) return painted;
-            if (monsterId == "goblin") return Painted(boss ? "goblin-warlord" : "goblin", 0f);
-            if (monsterId == "wolf") return Painted("wolf", 0f);
-            return Cached("crystal-" + monsterId, () => MakeCrystalMonster(monsterId), 0f);
+            var painted = boss
+                ? Painted(monsterId + "-boss", 0f) ?? Painted("monster-" + monsterId, 0f)
+                : Painted("monster-" + monsterId, 0f) ?? Painted(monsterId + "-boss", 0f);
+            return painted ?? Cached("crystal-" + monsterId, () => MakeCrystalMonster(monsterId), 0f);
         }
 
         /// <summary>A creature's round badge: its imported round art when there is some, otherwise drawn from its body.</summary>
         public static Sprite MonsterRound(string monsterId, bool boss) =>
-            (boss ? Painted(monsterId + "-boss-round") : null) ?? Painted("monster-" + monsterId + "-round")
+            (boss
+                ? Painted(monsterId + "-boss-round") ?? Painted("monster-" + monsterId + "-round")
+                : Painted("monster-" + monsterId + "-round") ?? Painted(monsterId + "-boss-round"))
             ?? Cached("mround-" + monsterId + boss, () => MakeMonsterRound(monsterId, boss));
 
-        /// <summary>A boss's cut-in: "&lt;id&gt;-boss-cutin" when painted, the Goblin Warlord's first painting, or the boss body.</summary>
+        /// <summary>A boss's cut-in: "&lt;id&gt;-boss-cutin" when painted, otherwise the boss body.</summary>
         public static Sprite BossCutin(string monsterId) =>
-            Painted(monsterId + "-boss-cutin", 0f) ?? (monsterId == "goblin" ? Painted("warlord-cutin", 0f) : null) ?? MonsterBody(monsterId, true);
+            Painted(monsterId + "-boss-cutin", 0f) ?? MonsterBody(monsterId, true);
 
         /// <summary>
         /// Backdrop for the menu screens: the painted scene of the newest district the player has reached

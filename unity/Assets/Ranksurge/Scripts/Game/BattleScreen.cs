@@ -437,20 +437,27 @@ namespace Ranksurge.Game
                 switch (e.type)
                 {
                     case EventType.StatusTick:
-                        Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#FB923C"), 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
+                    {
+                        bool psn = e.status == StatusId.Poison;
+                        var tc = Palette.Hex(UnitView.StatusHex(psn ? StatusId.Poison : StatusId.Burn));
+                        Fx.Burst(Fx.Kind.Ember, v.Center, tc, 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
                         Sfx.Play(Sfx.Fire, 0.5f);
-                        v.Hit(Palette.Hex("#FB923C"), false);
-                        Popup(v, "-" + e.amount, Palette.Hex("#FB923C"), 52);
-                        StatusPopup(v, StatusId.Burn, "Burn", $"-{e.amount} health", 150);
+                        v.Hit(tc, false);
+                        Popup(v, "-" + e.amount, tc, 52);
+                        StatusPopup(v, psn ? StatusId.Poison : StatusId.Burn, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn", $"-{e.amount} health", 150);
                         SyncHp(v, e.hp, e.shield);
                         yield return new WaitForSeconds(0.45f);
                         break;
+                    }
                     case EventType.Stunned:
-                        StatusPopup(v, StatusId.Stun, "Stunned", "turn skipped", 90);
-                        Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
+                    {
+                        bool charm = e.status == StatusId.Charm;
+                        StatusPopup(v, charm ? StatusId.Charm : StatusId.Stun, charm ? "Charmed" : "Stunned", "turn skipped", 90);
+                        Fx.Flash(Art.RingTex, v.Top, Palette.Hex(UnitView.StatusHex(charm ? StatusId.Charm : StatusId.Stun)), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                         Sfx.Play(Sfx.Stun, 0.6f);
                         yield return new WaitForSeconds(0.55f);
                         break;
+                    }
                     case EventType.StatusExpired:
                         StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
                         RefreshStatuses(v);
@@ -576,8 +583,10 @@ namespace Ranksurge.Game
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}", 90);
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}", 90);
                     if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
+                    if (e.status == StatusId.Charm) Fx.Burst(Fx.Kind.Ember, v.Top, Palette.Hex("#F472B6"), 14, 2.5f, 0.2f, 0.9f, 90, 60, 0.8f);
+                    if (e.status == StatusId.Poison) Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#84CC16"), 16, 2.5f, 0.2f, 0.9f, 90, 40, 0.8f);
                     if (e.status == StatusId.AtkUp) Fx.Burst(Fx.Kind.Ember, v.Feet, Palette.Hex("#FCD34D"), 16, 3f, 0.22f, 0.9f, 90, 40, 0.8f);
                     if (e.status == StatusId.DefDown) Fx.Flash(Art.HexTex, v.Center, Palette.Hex("#C4B5FD"), 2.6f, 1.2f, 0.4f, 0, 2f);
                     RefreshStatuses(v);

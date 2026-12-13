@@ -48,7 +48,7 @@ namespace Ranksurge.Game
             Line(sb, "Turn meter", $"{u.turnMeter * 100:0}%  <color=#B9B2A6>(acts at 100%)</color>");
             if (u.side == Side.Ally && u.kind != UnitKind.Monster) Line(sb, "Ultimate", u.ultCharge >= 1 ? "<color=#F5B83D>Ready</color>" : $"{u.ultCharge * 100:0}%");
             var strong = Affinities.Beats(u.affinity);
-            if (u.affinity != Affinity.Surge)
+            if (!Affinities.IsNeutral(u.affinity))
                 Line(sb, "Type", $"deals {Affinities.StrongMult * 100:0}% to {strong}, {Affinities.WeakMult * 100:0}% to {Affinities.WeakTo(u.affinity)}");
 
             sb.Append("\n<b><color=#F5B83D>STATUSES</color></b>\n");
