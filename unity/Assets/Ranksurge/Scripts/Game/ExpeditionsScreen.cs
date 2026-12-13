@@ -28,7 +28,7 @@ namespace Ranksurge.Game
             icon.preserveAspect = true;
             icon.rectTransform.At(0, 0.5f, 20, 0, 120, 120);
             int out_ = Expeditions.State(Save).trips.Count, slots = Expeditions.Slots(Save, now);
-            var t = Ui.Text(head.transform, $"{out_} of {slots} trips out", 38, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(head.transform, $"{out_} of {slots} trips out", 38, Palette.TextMain, TextAnchor.MiddleLeft, true);
             t.rectTransform.Fill(160, 90, 20, 14);
             var how = Ui.Text(head.transform, "Hunters off the team can go on trips. They can't join the team until they're back.", 26, Palette.TextDim, TextAnchor.UpperLeft);
             how.rectTransform.Fill(160, 10, 20, 82);
@@ -90,9 +90,9 @@ namespace Ranksurge.Game
         {
             var row = Row(content, "trip-" + trip.hunterId, y, 230, Palette.PanelMid);
             Portrait(row, trip.hunterId);
-            var name = Ui.Text(row, $"{GameData.UnitName(trip.hunterId)} · {trip.hours} h trip", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            var name = Ui.Text(row, $"{GameData.UnitName(trip.hunterId)} · {trip.hours} h trip", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true);
             name.rectTransform.At(0, 1, 170, -20, 520, 56);
-            var time = Ui.Text(row, TimeLine(trip, now), 28, Palette.Parchment, TextAnchor.MiddleLeft);
+            var time = Ui.Text(row, TimeLine(trip, now), 28, Palette.TextMain, TextAnchor.MiddleLeft);
             time.rectTransform.At(0, 1, 170, -76, 520, 44);
             _timers.Add((trip, time));
             var rw = Ui.Text(row, RewardLine(Expeditions.Preview(trip.hunterId, trip.hours, trip.level)), 25, Palette.TextDim, TextAnchor.UpperLeft);
@@ -117,7 +117,7 @@ namespace Ranksurge.Game
             var row = Row(content, "bench-" + id, y, 200, Palette.PanelDark);
             Portrait(row, id);
             var h = Save.Hunter(id);
-            var name = Ui.Text(row, $"{GameData.UnitName(id)}  <size=26><color=#9CA3AF>Lv {h.level}</color></size>", 34, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var name = Ui.Text(row, $"{GameData.UnitName(id)}  <size=26><color=#9CA3AF>Lv {h.level}</color></size>", 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
             name.rectTransform.At(0, 1, 170, -20, 520, 56);
             var core = Expeditions.CoreType(id);
             var sub = Ui.Text(row, $"Brings back <color={Affinities.Hex(core)}>{core}</color> cores", 26, Palette.TextDim, TextAnchor.MiddleLeft);
@@ -159,7 +159,7 @@ namespace Ranksurge.Game
                     if (!Chrome.Try(() => Expeditions.Start(Save, id, hours, Energy.Now()))) return;
                     Sfx.Play(Sfx.Click, 0.6f);
                     App.Persist();
-                    Chrome.Toast($"{GameData.UnitName(id)} set out for {hours} hours", Palette.SurgeGold);
+                    Chrome.Toast($"{GameData.UnitName(id)} set out for {hours} hours", Palette.Gold);
                     App.Show(new ExpeditionsScreen());
                 });
         }
@@ -206,7 +206,7 @@ namespace Ranksurge.Game
                 : $"{got.Count} hunters are back: {RewardLine(sum)}{(cores > 0 ? $" · {cores} cores" : "")}";
             var leveled = got.Where(r => r.leveledUp).Select(r => GameData.UnitName(r.hunterId)).ToList();
             if (leveled.Count > 0) line += $". Level up: {string.Join(", ", leveled)}";
-            Chrome.Toast(line, Palette.SurgeGold);
+            Chrome.Toast(line, Palette.Gold);
             App.Show(new ExpeditionsScreen());
         }
     }

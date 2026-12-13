@@ -13,13 +13,13 @@ namespace Ranksurge.Game
         public static Color TierColor(string tier) => tier switch
         {
             "Silver" => Palette.Hex("#CBD5E1"),
-            "Gold" => Palette.SurgeGold,
+            "Gold" => Palette.Gold,
             "Platinum" => Palette.Hex("#7DD3FC"),
             "Surge" => Palette.Hex("#F472B6"),
             _ => Palette.Hex("#D08A4E"),
         };
 
-        static Color LevelColor(RivalLevel lv) => lv == RivalLevel.Easy ? Palette.Hex("#4ADE80") : lv == RivalLevel.Even ? Palette.SurgeGold : Palette.Hex("#F87171");
+        static Color LevelColor(RivalLevel lv) => lv == RivalLevel.Easy ? Palette.Hex("#4ADE80") : lv == RivalLevel.Even ? Palette.Gold : Palette.Hex("#F87171");
 
         public override void Back() => App.Show(new HomeScreen());
 
@@ -43,17 +43,17 @@ namespace Ranksurge.Game
 
         void Locked()
         {
-            var p = Ui.Panel(Root, new Color(0, 0, 0, 0.6f), "locked");
+            var p = Ui.Panel(Root, Palette.NavyDeep.WithA(0.6f), "locked");
             p.rectTransform.AtC(0.5f, 0.5f, 0, 80, 900, 420);
-            var t = Ui.Text(p.transform, "The arena is closed", 52, Palette.Parchment, TextAnchor.MiddleCenter, true).Shadowed();
+            var t = Ui.Text(p.transform, "The arena is closed", 52, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             t.rectTransform.Strip(true, -40, 80, 30);
             int need = Ladder.UnlockCleared;
             var b = Ui.Text(p.transform, $"Clear all {need} breaches of {GameData.Districts[0].name} to fight rival guilds here.", 34, Palette.TextDim, TextAnchor.MiddleCenter);
             b.rectTransform.Strip(true, -140, 120, 60);
-            var bar = Bar.Make(p.transform, Palette.SurgeGold, new Color(1, 1, 1, 0.12f));
+            var bar = Bar.Make(p.transform, Palette.Gold, new Color(1, 1, 1, 0.12f));
             bar.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 700, 28);
             bar.Set(Mathf.Clamp01(Save.cleared / (float)need), true);
-            var c = Ui.Text(p.transform, $"{Mathf.Min(Save.cleared, need)} / {need}", 30, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            var c = Ui.Text(p.transform, $"{Mathf.Min(Save.cleared, need)} / {need}", 30, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             c.rectTransform.AtC(0.5f, 0, 0, 60, 300, 50);
         }
 
@@ -61,7 +61,7 @@ namespace Ranksurge.Game
         {
             var tier = Ladder.Tier(l.points);
             var tc = TierColor(tier);
-            var p = Ui.Panel(Root, new Color(0, 0, 0, 0.62f), "rank");
+            var p = Ui.Panel(Root, Palette.NavyDeep.WithA(0.62f), "rank");
             p.rectTransform.Strip(true, -145, 400, 30);
             var glow = Ui.Image(p.transform, Art.Glow, tc.WithA(0.4f), "glow");
             glow.rectTransform.At(0, 0.5f, -40, 0, 360, 360);
@@ -70,7 +70,7 @@ namespace Ranksurge.Game
             gem.gameObject.AddComponent<Pulse>();
             var tt = Ui.Text(p.transform, tier, 54, tc, TextAnchor.MiddleLeft, true).Outlined(new Color(0, 0, 0, 0.8f), 2);
             tt.rectTransform.At(0, 1, 280, -30, 600, 80);
-            var pts = Ui.Text(p.transform, $"{l.points} points", 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var pts = Ui.Text(p.transform, $"{l.points} points", 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
             pts.rectTransform.At(0, 1, 280, -110, 600, 56);
 
             int next = Ladder.NextTierAt(l.points);
@@ -81,7 +81,7 @@ namespace Ranksurge.Game
             var nt = Ui.Text(p.transform, next > 0 ? $"{next - l.points} to {Ladder.Tier(next)}" : "Top tier", 28, Palette.TextDim, TextAnchor.MiddleLeft);
             nt.rectTransform.At(0, 1, 280, -214, 680, 44);
 
-            var tk = Ui.Text(p.transform, $"Tickets  <color=#F5B83D>{l.tickets}</color> / {Ladder.TicketsPerDay}", 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var tk = Ui.Text(p.transform, $"Tickets  <color=#F2C86B>{l.tickets}</color> / {Ladder.TicketsPerDay}", 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
             tk.rectTransform.At(0, 0, 40, 30, 460, 60);
             // Out of tickets: a few more can be bought with crystals each day.
             string today = LoginCalendar.Today;
@@ -104,16 +104,16 @@ namespace Ranksurge.Game
         float RivalCard(RectTransform c, float y, Rival r, bool canFight, string today)
         {
             var lc = LevelColor(r.level);
-            var card = Ui.Panel(c, new Color(0, 0, 0, 0.6f), "rival");
+            var card = Ui.Panel(c, Palette.NavyDeep.WithA(0.6f), "rival");
             card.rectTransform.Strip(true, -y, 330, 30);
             var edge = Ui.Image(card.transform, Art.Pixel, lc, "edge");
             edge.rectTransform.At(0, 0, 0, 0, 10, 330);
 
-            var name = Ui.Text(card.transform, r.name, 42, Palette.Parchment, TextAnchor.MiddleLeft, true).Shadowed();
+            var name = Ui.Text(card.transform, r.name, 42, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
             name.rectTransform.At(0, 1, 40, -20, 640, 64);
             var badge = Ui.Panel(card.transform, lc, "level");
             badge.rectTransform.At(1, 1, -30, -24, 170, 56);
-            var bt = Ui.Text(badge.transform, r.level.ToString(), 30, Palette.Ink, TextAnchor.MiddleCenter, true);
+            var bt = Ui.Text(badge.transform, r.level.ToString(), 30, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             bt.rectTransform.Fill();
             var pw = Ui.Text(card.transform, $"Power {r.power:N0}   Lv {r.team[0].level}", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
             pw.rectTransform.At(0, 1, 40, -84, 640, 48);
@@ -127,7 +127,7 @@ namespace Ranksurge.Game
                 pic.rectTransform.Fill(5, 5, 5, 5); pic.preserveAspect = true;
             }
 
-            var win = Ui.Text(card.transform, $"Win: <color=#F5B83D>+{r.winPoints} pts</color>  <color=#7DD3FC>◆</color> {r.crystals}  <color=#F5B83D>●</color> {r.gold:N0}\nLose: −{r.lossPoints} pts", 28, Palette.Parchment, TextAnchor.MiddleLeft);
+            var win = Ui.Text(card.transform, $"Win: <color=#F2C86B>+{r.winPoints} pts</color>  <color=#7DD3FC>◆</color> {r.crystals}  <color=#F2C86B>●</color> {r.gold:N0}\nLose: −{r.lossPoints} pts", 28, Palette.TextMain, TextAnchor.MiddleLeft);
             win.rectTransform.At(0, 0, 480, 40, 330, 120);
 
             var fight = Ui.Button(card.transform, "Fight", () => App.Show(new BattleScreen(r)), r.level == RivalLevel.Hard ? Ui.Style.Danger : Ui.Style.Primary, 38);
@@ -145,19 +145,19 @@ namespace Ranksurge.Game
             var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0), "arena-result");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
-            App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = new Color(0, 0, 0, 0.72f * k); }, Ease.OutQuad));
+            App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = Palette.NavyDeep.WithA(0.72f * k); }, Ease.OutQuad));
 
             var p = Ui.Panel(shade.transform, new Color(0.06f, 0.06f, 0.1f, 0.96f), "panel");
             p.rectTransform.AtC(0.5f, 0.5f, 0, 40, 920, 820);
             var tc = ArenaScreen.TierColor(o.tierAfter);
-            var title = Ui.Text(p.transform, o.won ? "VICTORY" : "DEFEAT", 96, o.won ? Palette.SurgeCore : Palette.Hex("#F87171"), TextAnchor.MiddleCenter, true)
+            var title = Ui.Text(p.transform, o.won ? "Victory" : "Defeat", 96, o.won ? Palette.GoldLight : Palette.Hex("#F87171"), TextAnchor.MiddleCenter, true)
                 .Outlined(new Color(0, 0, 0, 0.8f), 3).Shadowed(6, 0.7f);
             title.rectTransform.Strip(true, -40, 130, 20);
             var vs = Ui.Text(p.transform, "vs " + rival.name, 34, Palette.TextDim, TextAnchor.MiddleCenter, true);
             vs.rectTransform.Strip(true, -170, 56, 20);
 
             int diff = o.pointsAfter - o.pointsBefore;
-            var pts = Ui.Text(p.transform, $"{o.pointsBefore}  →  <color=#{ColorUtility.ToHtmlStringRGB(tc)}>{o.pointsAfter}</color> points  ({(diff >= 0 ? "+" : "−")}{Math.Abs(diff)})", 44, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var pts = Ui.Text(p.transform, $"{o.pointsBefore}  →  <color=#{ColorUtility.ToHtmlStringRGB(tc)}>{o.pointsAfter}</color> points  ({(diff >= 0 ? "+" : "−")}{Math.Abs(diff)})", 44, Palette.TextMain, TextAnchor.MiddleCenter, true);
             pts.rectTransform.Strip(true, -260, 70, 20);
             var tier = Ui.Text(p.transform, o.tierAfter != o.tierBefore ? $"New tier: {o.tierAfter}!" : $"Tier: {o.tierAfter}", 40, tc, TextAnchor.MiddleCenter, true);
             tier.rectTransform.Strip(true, -350, 64, 20);
@@ -169,7 +169,7 @@ namespace Ranksurge.Game
             }
             if (o.won)
             {
-                var pay = Ui.Text(p.transform, $"<color=#7DD3FC>◆</color> {o.crystals} crystals    <color=#F5B83D>●</color> {o.gold:N0} gold", 40, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                var pay = Ui.Text(p.transform, $"<color=#7DD3FC>◆</color> {o.crystals} crystals    <color=#F2C86B>●</color> {o.gold:N0} gold", 40, Palette.TextMain, TextAnchor.MiddleCenter, true);
                 pay.rectTransform.Strip(true, -450, 70, 20);
             }
             else

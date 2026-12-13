@@ -21,7 +21,7 @@ namespace Ranksurge.Game
             var with = mine ? StatDetail.WithoutSlot(s, key, it.slot) : StatDetail.WithItem(s, key, it);
             string colB = mine ? "Taken off" : "With it";
             string intro = GearPicker.Describe(it);
-            if (it.Equipped && !mine) intro += $"\n<size=24><color=#F5B83D>Worn by {GameData.UnitName(it.equippedBy)}: equipping moves it.</color></size>";
+            if (it.Equipped && !mine) intro += $"\n<size=24><color=#F2C86B>Worn by {GameData.UnitName(it.equippedBy)}: equipping moves it.</color></size>";
             Show($"{GameData.UnitName(key)}: {(mine ? "without" : "with")} this item", intro, "Now", colB, now, with,
                 mine ? "Take off" : "Equip", equip);
         }
@@ -39,20 +39,20 @@ namespace Ranksurge.Game
         static void Show(string title, string intro, string colA, string colB, StatBlock a, StatBlock b, string okLabel, Action ok)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0.75f), "stat-sheet");
+            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "stat-sheet");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
 
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 980, 1240);
-            var frame = Ui.Image(panel.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.6f), "frame");
+            var frame = Ui.Image(panel.transform, Art.GlassEdge, Palette.Gold.WithA(0.6f), "frame");
             frame.rectTransform.Fill(-4, -4, -4, -4);
             frame.raycastTarget = false;
 
-            var t = Ui.Text(panel.transform, title, 44, Palette.SurgeCore, TextAnchor.MiddleCenter, true).Shadowed();
+            var t = Ui.Text(panel.transform, title, 44, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
             t.rectTransform.Strip(true, -24, 70, 30);
-            var info = Ui.Text(panel.transform, intro, 30, Palette.Parchment, TextAnchor.UpperCenter, true);
+            var info = Ui.Text(panel.transform, intro, 30, Palette.TextMain, TextAnchor.UpperCenter, true);
             info.rectTransform.Strip(true, -104, 260, 40);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;
 
@@ -72,7 +72,7 @@ namespace Ranksurge.Game
                 y -= 86;
             }
             int pa = StatDetail.Power(a), pb = StatDetail.Power(b);
-            var power = Ui.Text(panel.transform, $"Power  {pa:N0} → {pb:N0}  <color={(pb >= pa ? "#4ADE80" : "#F87171")}>({pb - pa:+#,0;-#,0;0})</color>", 36, Palette.SurgeGold, TextAnchor.MiddleCenter, true);
+            var power = Ui.Text(panel.transform, $"Power  {pa:N0} → {pb:N0}  <color={(pb >= pa ? "#4ADE80" : "#F87171")}>({pb - pa:+#,0;-#,0;0})</color>", 36, Palette.Gold, TextAnchor.MiddleCenter, true);
             power.rectTransform.Strip(true, y - 20, 60, 30);
             var note = Ui.Text(panel.transform, "Extra stats in percent scale off the hunter's own stats, so they're included above.", 24, Palette.TextDim, TextAnchor.MiddleCenter);
             note.rectTransform.Strip(true, y - 86, 40, 40);
@@ -97,7 +97,7 @@ namespace Ranksurge.Game
             string[] v = { a, b, c, d };
             for (int i = 0; i < 4; i++)
             {
-                var txt = Ui.Text(row, v[i], size, color ?? (i == 0 ? Palette.TextDim : Palette.Parchment), i == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, true);
+                var txt = Ui.Text(row, v[i], size, color ?? (i == 0 ? Palette.TextDim : Palette.TextMain), i == 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter, true);
                 var rt = txt.rectTransform;
                 rt.anchorMin = new Vector2(x[i], 0); rt.anchorMax = new Vector2(x[i + 1], 1);
                 rt.offsetMin = new Vector2(i == 0 ? 24 : 4, 0); rt.offsetMax = new Vector2(-4, 0);

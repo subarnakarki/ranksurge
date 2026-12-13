@@ -25,7 +25,7 @@ namespace Ranksurge.Game
 
             var head = Ui.Panel(Root, Palette.PanelDark, "about");
             head.rectTransform.Strip(true, -150, 150, 30);
-            var t = Ui.Text(head.transform, "Skins change how a hunter looks, never their stats.", 30, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(head.transform, "Skins change how a hunter looks, never their stats.", 30, Palette.TextMain, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -14, 60, 20);
             var t2 = Ui.Text(head.transform, "Bought once with crystals and kept forever. Tap one to see it first.", 26, Palette.TextDim, TextAnchor.MiddleCenter);
             t2.rectTransform.Strip(true, -76, 56, 20);
@@ -39,13 +39,13 @@ namespace Ranksurge.Game
                 row.rectTransform.pivot = new Vector2(0.5f, 1);
                 row.rectTransform.anchoredPosition = new Vector2(0, -y);
                 row.rectTransform.sizeDelta = new Vector2(0, 230);
-                var ring = Ui.Image(row.transform, Art.Circle, Palette.Hex(string.IsNullOrEmpty(k.glow) ? "#F5B83D" : k.glow), "ring");
+                var ring = Ui.Image(row.transform, Art.Circle, Palette.Hex(string.IsNullOrEmpty(k.glow) ? "#F2C86B" : k.glow), "ring");
                 ring.rectTransform.At(0, 0.5f, 26, 0, 156, 156);
                 var pic = Ui.Image(row.transform, Art.HeroRound(k.hunter, ""), Palette.Hex(k.tint), "pic");
                 pic.rectTransform.At(0, 0.5f, 34, 0, 140, 140);
-                var name = Ui.Text(row.transform, k.name, 38, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+                var name = Ui.Text(row.transform, k.name, 38, Palette.GoldLight, TextAnchor.MiddleLeft, true);
                 name.rectTransform.At(0, 1, 200, -20, 520, 58);
-                var who = Ui.Text(row.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin", 28, Palette.Parchment, TextAnchor.MiddleLeft);
+                var who = Ui.Text(row.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin", 28, Palette.TextMain, TextAnchor.MiddleLeft);
                 who.rectTransform.At(0, 1, 200, -80, 520, 48);
                 bool owned = Skins.Owns(Save, k.id), worn = Skins.LookOf(Save, k.hunter) == k.id;
                 string state = worn ? "<color=#4ADE80>Worn</color>" : owned ? "<color=#4ADE80>Owned</color>"
@@ -115,13 +115,13 @@ namespace Ranksurge.Game
 
         void Panel(SkinDef k)
         {
-            var box = Ui.Panel(Root, new Color(0, 0, 0, 0.78f), "skin-panel");
+            var box = Ui.Panel(Root, Palette.NavyDeep.WithA(0.78f), "skin-panel");
             box.rectTransform.Strip(false, 0, 640);
-            var name = Ui.Text(box.transform, k.name, 46, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            var name = Ui.Text(box.transform, k.name, 46, Palette.GoldLight, TextAnchor.MiddleLeft, true);
             name.rectTransform.Strip(true, -24, 64, 40);
             var who = Ui.Text(box.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin  ·  looks only, no stats", 27, Palette.TextDim, TextAnchor.MiddleLeft);
             who.rectTransform.Strip(true, -90, 44, 40);
-            var blurb = Ui.Text(box.transform, k.blurb, 28, Palette.Parchment, TextAnchor.UpperLeft);
+            var blurb = Ui.Text(box.transform, k.blurb, 28, Palette.TextMain, TextAnchor.UpperLeft);
             blurb.rectTransform.Strip(true, -142, 90, 40);
 
             // Row 1: play the moves and compare with the base look.
@@ -196,7 +196,7 @@ namespace Ranksurge.Game
             App.Persist();
             Sfx.Play(Sfx.Reveal, 0.5f, 1.2f);
             App.Show(new SkinPreviewScreen(_skinId, _back));
-            Chrome.Toast($"{GameData.UnitName(k.hunter)} is wearing {k.name}", Palette.SurgeGold);
+            Chrome.Toast($"{GameData.UnitName(k.hunter)} is wearing {k.name}", Palette.Gold);
         }
 
         public override void Tick(float dt)

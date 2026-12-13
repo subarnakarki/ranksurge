@@ -48,18 +48,18 @@ namespace Ranksurge.Game
 
         static float Section(RectTransform body, float y, string title)
         {
-            var t = Ui.Text(body, title, 34, Palette.SurgeGold, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(body, title, 34, Palette.Gold, TextAnchor.MiddleLeft, true);
             t.rectTransform.At(0, 1, 10, y, 600, 60);
-            var rule = Ui.Image(body, Art.Pixel, Palette.SurgeGold.WithA(0.35f), "rule");
+            var rule = Ui.Image(body, Art.Pixel, Palette.Gold.WithA(0.35f), "rule");
             rule.rectTransform.At(0, 1, 10, y - 62, 980, 3);
             return y - 80;
         }
 
         static RectTransform Row(RectTransform body, float y, string label, string hint)
         {
-            var row = Ui.Panel(body, new Color(0, 0, 0, 0.5f), "row").rectTransform;
+            var row = Ui.Panel(body, Palette.NavyDeep.WithA(0.5f), "row").rectTransform;
             row.At(0, 1, 0, y, 1000, 170);
-            var l = Ui.Text(row, label, 40, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var l = Ui.Text(row, label, 40, Palette.TextMain, TextAnchor.MiddleLeft, true);
             l.rectTransform.At(0, 1, 30, -20, 560, 60);
             var h = Ui.Text(row, hint, 28, Palette.TextDim, TextAnchor.MiddleLeft);
             h.rectTransform.At(0, 1, 30, -86, 560, 60);
@@ -69,10 +69,10 @@ namespace Ranksurge.Game
         float MusicRow(RectTransform body, float y)
         {
             var row = Row(body, y, "Music", "Calm in the city, faster in battle");
-            var bar = Bar.Make(row, Palette.SurgeGold, new Color(1, 1, 1, 0.12f));
+            var bar = Bar.Make(row, Palette.Gold, new Color(1, 1, 1, 0.12f));
             bar.GetComponent<RectTransform>().At(0, 0, 30, 18, 560, 22);
             bar.Set(Music.Volume, true);
-            var pct = Ui.Text(row, Pct(Music.Volume), 36, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            var pct = Ui.Text(row, Pct(Music.Volume), 36, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             pct.rectTransform.At(1, 0.5f, -150, 0, 120, 70);
             void Step(float d)
             {

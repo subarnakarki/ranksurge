@@ -32,19 +32,19 @@ namespace Ranksurge.Game
             float y = 0;
             foreach (var t in tips)
             {
-                var row = Ui.Panel(view.content, new Color(0, 0, 0, 0.55f), "tip-" + t.id);
+                var row = Ui.Panel(view.content, Palette.NavyDeep.WithA(0.55f), "tip-" + t.id);
                 float h = 330;
                 row.rectTransform.anchorMin = new Vector2(0, 1); row.rectTransform.anchorMax = new Vector2(1, 1);
                 row.rectTransform.pivot = new Vector2(0.5f, 1);
                 row.rectTransform.anchoredPosition = new Vector2(0, -y);
                 row.rectTransform.sizeDelta = new Vector2(0, h);
-                var title = Ui.Text(row.transform, t.title, 40, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+                var title = Ui.Text(row.transform, t.title, 40, Palette.GoldLight, TextAnchor.MiddleLeft, true);
                 title.rectTransform.Strip(true, -16, 60, 30);
-                var body = Ui.Text(row.transform, t.body, 30, Palette.Parchment, TextAnchor.UpperLeft);
+                var body = Ui.Text(row.transform, t.body, 30, Palette.TextMain, TextAnchor.UpperLeft);
                 body.rectTransform.Fill(30, 70, 30, 84);
                 if (!string.IsNullOrEmpty(t.where))
                 {
-                    var where = Ui.Text(row.transform, $"<color=#F5B83D>Find it:</color> {t.where}", 28, Palette.TextDim, TextAnchor.MiddleLeft);
+                    var where = Ui.Text(row.transform, $"<color=#F2C86B>Find it:</color> {t.where}", 28, Palette.TextDim, TextAnchor.MiddleLeft);
                     where.rectTransform.Strip(false, 14, 50, 30);
                 }
                 y += h + 20;

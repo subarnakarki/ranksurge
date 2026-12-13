@@ -22,7 +22,7 @@ namespace Ranksurge.Game
         public static void Show(PlayerSave save, string key, string tag = null, Action openPage = null)
         {
             var app = App.I;
-            var shade = Ui.Image(app.UiFullRoot, Art.Pixel, new Color(0, 0, 0, 0.86f), "hunter-peek");
+            var shade = Ui.Image(app.UiFullRoot, Art.Pixel, Palette.NavyDeep.WithA(0.86f), "hunter-peek");
             shade.rectTransform.Fill();
             var canvas = shade.gameObject.AddComponent<Canvas>();
             canvas.overrideSorting = true;
@@ -46,7 +46,7 @@ namespace Ranksurge.Game
             sheet.rectTransform.localScale = Vector3.one * fit;
             // Taps on the sheet itself do nothing, so reading it never closes it by accident.
             OnTap(sheet, null);
-            var frame = Ui.Image(sheet.transform, Art.RoundedOutline, rc, "frame");
+            var frame = Ui.Image(sheet.transform, Art.GlassEdge, rc, "frame");
             frame.rectTransform.Fill(-3, -3, -3, -3);
 
             // ---------- the painting ----------
@@ -69,28 +69,28 @@ namespace Ranksurge.Game
 
             var badge = Ui.Image(sheet.transform, Art.Diamond, rc, "rank");
             badge.rectTransform.At(0, 1, 30, -30, 140, 140);
-            var rt = Ui.Text(badge.transform, rank, 70, Palette.Ink, TextAnchor.MiddleCenter, true);
+            var rt = Ui.Text(badge.transform, rank, 70, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             rt.rectTransform.Fill();
             if (!string.IsNullOrEmpty(tag))
             {
-                var tagBg = Ui.Panel(sheet.transform, new Color(0, 0, 0, 0.7f), "tag");
+                var tagBg = Ui.Panel(sheet.transform, Palette.NavyDeep.WithA(0.7f), "tag");
                 tagBg.rectTransform.At(1, 1, -30, -40, 260, 76);
-                var tagT = Ui.Text(tagBg.transform, tag, 36, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                var tagT = Ui.Text(tagBg.transform, tag, 36, Palette.TextMain, TextAnchor.MiddleCenter, true);
                 tagT.rectTransform.Fill(8, 4, 8, 4);
                 tagT.resizeTextForBestFit = true; tagT.resizeTextMinSize = 20; tagT.resizeTextMaxSize = 36;
             }
 
-            var name = Ui.Text(sheet.transform, GameData.UnitName(key), 78, Palette.SurgeCore, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.85f), 3).Shadowed(5, 0.8f);
+            var name = Ui.Text(sheet.transform, GameData.UnitName(key), 78, Palette.GoldLight, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.85f), 3).Shadowed(5, 0.8f);
             name.rectTransform.At(0, 1, 44, -(ArtH - 250), W - 88, 100);
             name.resizeTextForBestFit = true; name.resizeTextMinSize = 40; name.resizeTextMaxSize = 78;
-            var info = Ui.Text(sheet.transform, InfoLine(save, key), 30, Palette.Parchment, TextAnchor.UpperLeft, true).Shadowed();
+            var info = Ui.Text(sheet.transform, InfoLine(save, key), 30, Palette.TextMain, TextAnchor.UpperLeft, true).Shadowed();
             info.rectTransform.At(0, 1, 48, -(ArtH - 150), W - 96, 150);
 
             // ---------- stats, skills and story, scrolled under the painting ----------
             var scroll = Scroll.Make(sheet.rectTransform, "details", 30, Buttons, 30, ArtH + 10);
             var c = scroll.content;
             float y = 0;
-            y = Section(c, y, "STATS", Icons.System("hunter-info"));
+            y = Section(c, y, "Stats", Icons.System("hunter-info"));
             var parts = StatDetail.Breakdown(save, key);
             var vals = StatDetail.Values(parts.total);
             for (int i = 0; i < vals.Length; i++)
@@ -103,25 +103,25 @@ namespace Ranksurge.Game
                 cell.rectTransform.offsetMax = new Vector2(col == 0 ? -8 : 0, -(y + row * 82));
                 var n = Ui.Text(cell.transform, StatDetail.Names[i], 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
                 n.rectTransform.Fill(20, 0, 20, 0);
-                var v = Ui.Text(cell.transform, StatDetail.Format(i, vals[i]), 36, Palette.Parchment, TextAnchor.MiddleRight, true);
+                var v = Ui.Text(cell.transform, StatDetail.Format(i, vals[i]), 36, Palette.TextMain, TextAnchor.MiddleRight, true);
                 v.rectTransform.Fill(20, 0, 20, 0);
             }
             y += ((vals.Length + 1) / 2) * 82 + 20;
 
-            y = Section(c, y, "ABILITIES", Icons.System("abilities"));
+            y = Section(c, y, "Abilities", Icons.System("abilities"));
             foreach (var s in SkillsOf(save, key))
             {
                 var row = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "skill");
                 row.rectTransform.Strip(true, -y, 210);
-                var iconBg = Ui.Image(row.transform, Art.Circle, Color.Lerp(Palette.Slate, color, 0.4f), "iconbg");
+                var iconBg = Ui.Image(row.transform, Art.Circle, Color.Lerp(Palette.Glass, color, 0.4f), "iconbg");
                 iconBg.rectTransform.At(0, 1, 16, -16, 110, 110);
                 var ic = Ui.Image(iconBg.transform, Icons.Skill(s.name) ?? Art.S(Chrome.SkillIcon(s.fx, s.kind)), Color.white, "icon");
                 ic.rectTransform.Fill(18, 18, 18, 18);
                 ic.preserveAspect = true;
-                string kind = s.id == SkillSlot.Ultimate ? "ULTIMATE" : s.id == SkillSlot.Skill ? $"SKILL · cooldown {s.cooldown}" : "BASIC";
-                var title = Ui.Text(row.transform, $"{s.name}  <size=24><color=#B9B2A6>Lv {s.level} · {kind}</color></size>", 34, Palette.SurgeCore, TextAnchor.UpperLeft, true);
+                string kind = s.id == SkillSlot.Ultimate ? "Ultimate" : s.id == SkillSlot.Skill ? $"Skill · cooldown {s.cooldown}" : "Basic";
+                var title = Ui.Text(row.transform, $"{s.name}  <size=24><color=#A7ADC4>Lv {s.level} · {kind}</color></size>", 34, Palette.GoldLight, TextAnchor.UpperLeft, true);
                 title.rectTransform.Fill(146, 150, 16, 14);
-                var d = Ui.Text(row.transform, s.description, 27, Palette.Parchment, TextAnchor.UpperLeft);
+                var d = Ui.Text(row.transform, s.description, 27, Palette.TextMain, TextAnchor.UpperLeft);
                 d.rectTransform.Fill(146, 12, 16, 64);
                 d.horizontalOverflow = HorizontalWrapMode.Wrap;
                 d.resizeTextForBestFit = true; d.resizeTextMinSize = 18; d.resizeTextMaxSize = 27;
@@ -132,8 +132,8 @@ namespace Ranksurge.Game
             string lore = Lore(key);
             if (!string.IsNullOrEmpty(lore))
             {
-                y = Section(c, y, "STORY", Icons.System("hunter-info"));
-                var l = Ui.Text(c, lore, 29, Palette.Parchment, TextAnchor.UpperLeft);
+                y = Section(c, y, "Story", Icons.System("hunter-info"));
+                var l = Ui.Text(c, lore, 29, Palette.TextMain, TextAnchor.UpperLeft);
                 l.rectTransform.Strip(true, -y, 220);
                 l.horizontalOverflow = HorizontalWrapMode.Wrap;
                 l.resizeTextForBestFit = true; l.resizeTextMinSize = 20; l.resizeTextMaxSize = 29;
@@ -160,7 +160,7 @@ namespace Ranksurge.Game
         {
             var a = GameData.TypeOf(key);
             string type = $"<color={Affinities.Hex(a)}>● {Affinities.Describe(a)}</color>";
-            string level = $"Lv {Progression.LevelOf(save, key)}   <color=#F5B83D>{Ui.Stars(Progression.StarsOf(save, key))}</color>   ⚡ {Progression.Power(save, key):N0}";
+            string level = $"Lv {Progression.LevelOf(save, key)}   <color=#F2C86B>{Ui.Stars(Progression.StarsOf(save, key))}</color>   ⚡ {Progression.Power(save, key):N0}";
             if (GameData.Hunters.TryGetValue(key, out var h))
                 return $"{h.title}  <size=26><color=#B9B2A6>{h.weapon} · {h.role}</color></size>\n<size=26>{type}</size>\n{level}";
             return $"<size=26>{type}</size>\n{level}";
@@ -170,7 +170,7 @@ namespace Ranksurge.Game
 
         static float Section(RectTransform c, float y, string label, Sprite icon)
         {
-            var t = Ui.Text(c, label, 30, Palette.SurgeGold, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(c, label, 30, Palette.Gold, TextAnchor.MiddleLeft, true);
             t.rectTransform.Strip(true, -y, 54, 0);
             t.rectTransform.offsetMin = new Vector2(icon != null ? 58 : 0, t.rectTransform.offsetMin.y);
             if (icon != null)

@@ -20,7 +20,7 @@ namespace Ranksurge.Game
 
             var head = Ui.Panel(Root, Palette.PanelDark, "balance");
             head.rectTransform.Strip(true, -150, 170, 30);
-            var bal = Ui.Text(head.transform, $"Shards  {Shards(Save.shards)}      Skill books  <color=#F5B83D>{Save.skillBooks}</color>", 38, Palette.Parchment, TextAnchor.MiddleCenter, true);
+            var bal = Ui.Text(head.transform, $"Shards  {Shards(Save.shards)}      Skill books  <color=#F2C86B>{Save.skillBooks}</color>", 38, Palette.TextMain, TextAnchor.MiddleCenter, true);
             bal.rectTransform.Strip(true, -14, 70, 20);
             var how = Ui.Text(head.transform, "A hunter at 6 stars turns every new copy into shards.", 27, Palette.TextDim, TextAnchor.MiddleCenter);
             how.rectTransform.Strip(true, -86, 60, 20);
@@ -39,7 +39,7 @@ namespace Ranksurge.Game
                 var icon = Ui.Image(row.transform, Icon(o), Color.white, "icon");
                 icon.preserveAspect = true;
                 icon.rectTransform.At(0, 0.5f, 30, 0, 130, 130);
-                var name = Ui.Text(row.transform, o.name, 38, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+                var name = Ui.Text(row.transform, o.name, 38, Palette.GoldLight, TextAnchor.MiddleLeft, true);
                 name.rectTransform.At(0, 1, 190, -24, 540, 60);
                 var desc = Ui.Text(row.transform, o.description, 28, Palette.TextDim, TextAnchor.UpperLeft);
                 desc.rectTransform.At(0, 1, 190, -92, 520, 110);
@@ -77,12 +77,12 @@ namespace Ranksurge.Game
                 return;
             }
             // Hunter picker: a sheet over the shop with every hunter this offer can give.
-            var shade = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0.75f), "picker");
+            var shade = Ui.Image(Root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "picker");
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.Fill(30, 180, 30, 180);
-            var t = Ui.Text(panel.transform, o.name, 44, Palette.SurgeCore, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(panel.transform, o.name, 44, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -20, 70, 20);
             var close = Ui.Button(panel.transform, "Close", () => Object.Destroy(shade.gameObject), Ui.Style.Secondary, 36);
             close.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 80, 360, 110);
@@ -100,10 +100,10 @@ namespace Ranksurge.Game
                 row.rectTransform.sizeDelta = new Vector2(0, 170);
                 var pic = Ui.Image(row.transform, Art.HeroRound(id), Color.white, "pic");
                 pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
-                var n = Ui.Text(row.transform, $"<color={Affinities.Hex(GameData.TypeOf(id))}>●</color> {d.name}", 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
+                var n = Ui.Text(row.transform, $"<color={Affinities.Hex(GameData.TypeOf(id))}>●</color> {d.name}", 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
                 n.rectTransform.At(0, 1, 180, -18, 560, 60);
                 string state = h == null ? "<color=#4ADE80>Not owned yet</color>"
-                    : $"<color=#F5B83D>{Ui.Stars(h.stars)}</color> → <color=#F5B83D>{Ui.Stars(h.stars + 1)}</color>" + (h.stars + 1 == Ascension.AwakenAt ? "  awakens" : "");
+                    : $"<color=#F2C86B>{Ui.Stars(h.stars)}</color> → <color=#F2C86B>{Ui.Stars(h.stars + 1)}</color>" + (h.stars + 1 == Ascension.AwakenAt ? "  awakens" : "");
                 var s = Ui.Text(row.transform, state, 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
                 s.rectTransform.At(0, 0, 180, 20, 560, 60);
                 string what = h == null ? $"recruit {d.name}" : $"give {d.name} a star ({h.stars}★ to {h.stars + 1}★)";
@@ -124,10 +124,10 @@ namespace Ranksurge.Game
             row.rectTransform.sizeDelta = new Vector2(0, 170);
             var pic = Ui.Image(row.transform, Art.MonsterRound(id, true), Color.white, "pic");
             pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
-            var n = Ui.Text(row.transform, name, 36, Palette.Parchment, TextAnchor.MiddleLeft, true);
+            var n = Ui.Text(row.transform, name, 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
             n.rectTransform.At(0, 1, 180, -18, 560, 60);
             int need = EchoRank.CostToNext(e.tier);
-            var st = Ui.Text(row.transform, $"Rank {e.tier}  ·  <color=#F5B83D>{e.shards} / {need}</color> Echo shards", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
+            var st = Ui.Text(row.transform, $"Rank {e.tier}  ·  <color=#F2C86B>{e.shards} / {need}</color> Echo shards", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
             st.rectTransform.At(0, 0, 180, 20, 560, 60);
             row.Tappable(() => Chrome.Dialog(name, $"Spend {o.price} shards on {EchoRank.ShardsPerPurchase} Echo shards for {name}?", "Buy", () => { Object.Destroy(shade.gameObject); Buy(o, id); }));
             return y + 186;
@@ -149,7 +149,7 @@ namespace Ranksurge.Game
                     : $"{GameData.Hunters[r.hunterId].name} is now {r.starsAfter}★.",
             };
             App.Show(new ShardShopScreen());
-            Chrome.Toast(msg, Palette.SurgeGold);
+            Chrome.Toast(msg, Palette.Gold);
         }
     }
 }

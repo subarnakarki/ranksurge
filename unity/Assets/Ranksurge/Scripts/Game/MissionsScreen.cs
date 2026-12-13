@@ -54,8 +54,8 @@ namespace Ranksurge.Game
         }
 
         static string Reward(int crystals, int gold) =>
-            crystals > 0 && gold > 0 ? $"<color=#7DD3FC>◆</color> {crystals}  <color=#F5B83D>●</color> {gold:N0}"
-            : crystals > 0 ? $"<color=#7DD3FC>◆</color> {crystals} crystals" : $"<color=#F5B83D>●</color> {gold:N0} gold";
+            crystals > 0 && gold > 0 ? $"<color=#7DD3FC>◆</color> {crystals}  <color=#F2C86B>●</color> {gold:N0}"
+            : crystals > 0 ? $"<color=#7DD3FC>◆</color> {crystals} crystals" : $"<color=#F2C86B>●</color> {gold:N0} gold";
 
         float Daily(RectTransform c, string today, float y)
         {
@@ -83,14 +83,14 @@ namespace Ranksurge.Game
             int got = Enumerable.Range(0, Missions.Dailies.Length).Count(i => Missions.DailyClaimed(Save, i, today));
             bool all = Missions.AllDailiesClaimed(Save, today), chest = Missions.ChestClaimed(Save, today);
             y += 10;
-            var box = Ui.Panel(c, Palette.SurgeGold.WithA(all && !chest ? 0.28f : 0.12f), "chest");
+            var box = Ui.Panel(c, Palette.Gold.WithA(all && !chest ? 0.28f : 0.12f), "chest");
             box.rectTransform.Strip(true, -y, 190, 30);
-            var frame = Ui.Image(box.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.8f), "frame");
+            var frame = Ui.Image(box.transform, Art.GlassEdge, Palette.Gold.WithA(0.8f), "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
-            if (all && !chest) { var g = Ui.Image(box.transform, Art.Glow, Palette.SurgeGold.WithA(0.5f), "glow"); g.rectTransform.Fill(-40, -40, -40, -40); g.transform.SetAsFirstSibling(); g.gameObject.AddComponent<Pulse>(); }
+            if (all && !chest) { var g = Ui.Image(box.transform, Art.Glow, Palette.Gold.WithA(0.5f), "glow"); g.rectTransform.Fill(-40, -40, -40, -40); g.transform.SetAsFirstSibling(); g.gameObject.AddComponent<Pulse>(); }
             var icon = Ui.Image(box.transform, Icons.Currency("chest"), Color.white, "icon");
             icon.preserveAspect = true; icon.rectTransform.At(0, 0.5f, 24, 0, 140, 140);
-            var t = Ui.Text(box.transform, $"Daily chest  <size=26><color=#B9B2A6>{got} / {Missions.Dailies.Length} claimed</color></size>\n<size=28>{Reward(Missions.ChestCrystals, 0)} + an energy refill</size>", 34, Palette.SurgeCore, TextAnchor.MiddleLeft, true);
+            var t = Ui.Text(box.transform, $"Daily chest  <size=26><color=#A7ADC4>{got} / {Missions.Dailies.Length} claimed</color></size>\n<size=28>{Reward(Missions.ChestCrystals, 0)} + an energy refill</size>", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true);
             t.rectTransform.Fill(190, 10, 280, 10);
             var b = Ui.Button(box.transform, chest ? "Opened" : "Open", () => Claim(() => Missions.ClaimChest(Save, today), Reward(Missions.ChestCrystals, 0) + " + an energy refill"), Ui.Style.Primary, 30);
             b.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 230, 84);
@@ -116,18 +116,18 @@ namespace Ranksurge.Game
 
         float Row(RectTransform c, float y, string title, int progress, int target, string reward, string button, bool ready, bool finished, Action claim)
         {
-            var row = Ui.Panel(c, ready ? Palette.SurgeGold.WithA(0.16f) : new Color(0, 0, 0, finished ? 0.35f : 0.55f), "row");
+            var row = Ui.Panel(c, ready ? Palette.Gold.WithA(0.16f) : Palette.Glass.WithA(finished ? 0.45f : 0.7f), "row");
             row.rectTransform.Strip(true, -y, 150, 30);
             if (ready)
             {
-                var f = Ui.Image(row.transform, Art.RoundedOutline, Palette.SurgeGold.WithA(0.9f), "frame");
+                var f = Ui.Image(row.transform, Art.GlassEdge, Palette.Gold.WithA(0.9f), "frame");
                 f.rectTransform.Fill(-2, -2, -2, -2);
             }
-            var t = Ui.Text(row.transform, title, 32, finished ? Palette.TextDim : Palette.Parchment, TextAnchor.UpperLeft, true);
+            var t = Ui.Text(row.transform, title, 32, finished ? Palette.TextDim : Palette.TextMain, TextAnchor.UpperLeft, true);
             t.rectTransform.Fill(28, 70, 290, 18);
-            var r = Ui.Text(row.transform, reward, 26, Palette.Parchment, TextAnchor.UpperRight, true);
+            var r = Ui.Text(row.transform, reward, 26, Palette.TextMain, TextAnchor.UpperRight, true);
             r.rectTransform.Fill(28, 70, 290, 20);
-            var bar = Bar.Make(row.transform, ready || finished ? Palette.SurgeGold : Palette.Hex("#7DD3FC"), new Color(0, 0, 0, 0.6f));
+            var bar = Bar.Make(row.transform, ready || finished ? Palette.Gold : Palette.Hex("#7DD3FC"), Palette.NavyDeep.WithA(0.6f));
             bar.GetComponent<RectTransform>().At(0, 0, 28, 30, 560, 22);
             bar.Set(target <= 0 ? 1 : progress / (float)target, true);
             var p = Ui.Text(row.transform, $"{progress} / {target}", 24, Palette.TextDim, TextAnchor.MiddleLeft, true);
@@ -146,7 +146,7 @@ namespace Ranksurge.Game
         {
             if (!Chrome.Try(act)) return;
             Sfx.Play(Sfx.Coin, 0.7f);
-            Chrome.Toast("Claimed " + reward, Palette.SurgeGold);
+            Chrome.Toast("Claimed " + reward, Palette.Gold);
             App.Show(this);
         }
     }
