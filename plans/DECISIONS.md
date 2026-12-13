@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-13: Home screen UI: Subarna picked UI style 2, Hunter System, for Hero Square. Five colour themes of it (Void Violet, Red Gate, S-Rank Gold, Frost Protocol, Toxic Rift) wait on a pick. See plans/2026-12-13-home-screen-redesign.md v1.2.
 - 2026-12-13: Home screen: Subarna picked Concept A, Hero Square. Three UI styles built on it (Moonlit Glass, Hunter System, Bold Arcade) wait on a pick. See plans/2026-12-13-home-screen-redesign.md v1.1.
 - 2026-12-13: Home screen redesign: full review and three concepts written (A Hero Square recommended); building waits on Subarna's pick. See plans/2026-12-13-home-screen-redesign.md.
 - 2026-12-13: Subarna set the card framing rule (critical) for every hunter's round card portrait: eyes about 35% from the top, head fully inside, shoulders and upper chest showing (cleavage for women), the same head size for every hunter, and Kai's E to S rank cards framed the same. Every round is now cut from measured eye and chin points with tools/art/frame_rounds.py. Art style 1.1.

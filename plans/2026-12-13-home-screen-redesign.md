@@ -1,13 +1,14 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-13): Subarna picked UI style 2, Hunter System, and asked for more theme ideas built from it. Five colour themes are below and wait on a pick.
 - 1.1 (2026-12-13): Subarna picked Concept A, Hero Square. Before building, they asked for three UI redesigns built on A that look like a modern game; those are below and wait on a pick.
 - 1.0 (2026-12-13): first version. Subarna sent a screenshot of the home screen and asked to see the team better, let the player move the camera, add much more detail, textures and objects to the home areas, and redo the buttons and UI. This plan holds a full review of the current screen and three concepts to pick from. Nothing is built yet.
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A picked (2026-12-13). Waiting on Subarna's pick of UI style 1, 2 or 3.
+**Status:** Concept A and the Hunter System UI picked (2026-12-13). Waiting on Subarna's pick of a Hunter System colour theme.
 
 ## Review of the current screen
 
@@ -83,3 +84,15 @@ All three keep the Hero Square scene, drag camera and 3D team. They change the t
 3. **Bold Arcade:** chunky, bright buttons with thick dark outlines, bevels and drop shadows, outlined text, green + buttons on currencies, purple shortcut tiles, a big yellow "BREACH!" button and bottom tiles where the open tab pops up. Fonts: Lilita One and Baloo 2. Playful and loud.
 
 Every style still follows the custom icon rule.
+
+## Hunter System colour themes (1.2)
+
+Same angled HUD layout as UI style 2 (hexagon rank badge, slanted chips, edge tabs, hunter info window, long slanted breach button, angled bottom tabs, scan lines). Each theme changes the main colour, the second colour used in gradients, the alert colour, the font, and a light colour wash over the street scene. Mockups are on the same canvas, under "Hunter System: five colour themes". The original cyan and violet version is UI style 2 above.
+
+1. **Void Violet:** violet with a magenta gradient on near black. Dark and royal. Chakra Petch.
+2. **Red Gate:** alarm red with an orange gradient and yellow alerts. Danger and urgency. Chakra Petch.
+3. **S-Rank Gold:** gold with an amber gradient on black. Prestige, like a top rank reward screen. Rajdhani.
+4. **Frost Protocol:** ice white with a pale blue gradient. Cold, clean and the easiest to read. Exo 2.
+5. **Toxic Rift:** acid green with a teal gradient and pink alerts. Eerie. Chakra Petch.
+
+A theme could also change by district later (for example Red Gate inside a breach), but one theme is picked first.
