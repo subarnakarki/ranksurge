@@ -250,6 +250,227 @@ namespace Ranksurge.Core
                     S(U, "Eye of the Storm", SkillKind.Heal, "sanctuary", value: 0.26, shieldValue: 0.1, desc: "Heals and shields every ally."),
                 },
             },
+            // The 20 hunters added with the painted card art (plans/hunters/new-hunters.md). No 3D models yet: they fight as sprite cards.
+            ["diego"] = new HunterData
+            {
+                id = "diego", name = "Diego Salcedo", rank = HunterRank.A, weapon = "Hook swords", role = "DPS, burns", glow = "#EA580C", spd = 116, crit = 0.22,
+                title = "Burnout Stuntman", lore = "A stunt driver who walked out of a burning film set with the props truck's hook swords, now very real.", look = "Olive-tan skin, dark brown eyes, cocky grin, thin scar through the left eyebrow, black undercut with a swept-back quiff.",
+                skills = new[]
+                {
+                    S(B, "Burnout Hook", SkillKind.Single, "slash", mult: 1.1, desc: "A flaming hook at one enemy, sometimes setting it alight.", st: new StatusApply(StatusId.Burn, 1, 0.3)),
+                    S(K, "Hook and Drift", SkillKind.All, "crimson-arc", mult: 1, cd: 3, desc: "A drifting arc of fire that burns every enemy.", st: new StatusApply(StatusId.Burn, 2)),
+                    S(U, "Final Take", SkillKind.Single, "rampage", mult: 4, desc: "A spinning stunt finish on one enemy that breaks its guard.", st: new StatusApply(StatusId.DefDown, 2)),
+                },
+            },
+            ["tavita"] = new HunterData
+            {
+                id = "tavita", name = "Tavita Leota", rank = HunterRank.C, weapon = "War club", role = "Tank, team shields", glow = "#FDBA74", spd = 92, crit = 0.1, hpMul = 1.4, defMul = 1.3,
+                title = "Velvet Rope Wall", lore = "The Red Spire bouncer who held a nightclub door against a Breach for forty minutes.", look = "Warm brown skin, kind dark eyes, calm half smile, black hair in a top knot, full beard, geometric tattoo bands around one forearm.",
+                skills = new[]
+                {
+                    S(B, "Door Policy", SkillKind.Single, "slam", mult: 0.9, desc: "A club swing at one enemy. Enemies aim at him more often."),
+                    S(K, "Not On the List", SkillKind.Shield, "shield", value: 0.16, cd: 4, desc: "Shields every ally."),
+                    S(U, "Last Call", SkillKind.Shield, "titan-wall", mult: 0.8, value: 0.3, desc: "A huge team shield, then a fiery shockwave that burns every enemy.", st: new StatusApply(StatusId.Burn, 2)),
+                },
+            },
+            ["lucien"] = new HunterData
+            {
+                id = "lucien", name = "Lucien Varga", rank = HunterRank.B, weapon = "Revolvers", role = "Support, attack up", glow = "#F59E0B", spd = 110, crit = 0.15,
+                title = "Gilded Host", lore = "The Skyline Towers host whose toasts light real fires in the people he believes in.", look = "Fair skin, gray-blue eyes, lazy charming smile, platinum-blond hair with a long fringe, one gold earring.",
+                skills = new[]
+                {
+                    S(B, "Flare Shot", SkillKind.Single, "fire", mult: 1, ranged: true, desc: "A flare round at one enemy that can crack its defense.", st: new StatusApply(StatusId.DefDown, 1, 0.5)),
+                    S(K, "A Toast to You", SkillKind.Shield, "shield", value: 0, cd: 3, desc: "Raises every ally's attack for 2 turns.", st: new StatusApply(StatusId.AtkUp, 2, 1, true)),
+                    S(U, "Champagne Tower", SkillKind.All, "fireball", mult: 1.6, desc: "Hits every enemy and lowers their defense, and raises every ally's attack.", st: new[] { new StatusApply(StatusId.DefDown, 2), new StatusApply(StatusId.AtkUp, 2, 1, true) }),
+                },
+            },
+            ["bao"] = new HunterData
+            {
+                id = "bao", name = "Bao Wen", rank = HunterRank.D, weapon = "Rope dart", role = "Crowd control, stuns", glow = "#FB7A3C", spd = 108, crit = 0.12,
+                title = "Night Market Dragon", lore = "The Old Market's fire-breather, who found a rope dart ties up a goblin as easily as it thrills a crowd.", look = "Weathered tan skin, sharp black eyes with deep laugh lines, mischievous grin, gray-streaked hair in a short ponytail, thin mustache.",
+                skills = new[]
+                {
+                    S(B, "Spark Dart", SkillKind.Single, "fire", mult: 1, ranged: true, desc: "A spark dart at one enemy that can set it alight.", st: new StatusApply(StatusId.Burn, 1, 0.3)),
+                    S(K, "Knot of Fire", SkillKind.Single, "chain", mult: 1.4, cd: 3, desc: "Binds one enemy in a burning knot: stuns and burns it.", st: new[] { new StatusApply(StatusId.Stun, 1), new StatusApply(StatusId.Burn, 2) }),
+                    S(U, "Dragon Dance", SkillKind.All, "meteor", mult: 2, desc: "A dragon of flame through every enemy that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.4)),
+                },
+            },
+            ["anselm"] = new HunterData
+            {
+                id = "anselm", name = "Anselm Novak", rank = HunterRank.B, weapon = "Censer", role = "Healer, shields", glow = "#A5F3FC", spd = 102, crit = 0.1, hpMul = 1.1,
+                title = "Snowbell Monk", lore = "Caretaker of the cliff chapel above Harbor 7, whose incense carries the cold of a frozen bell.", look = "Pale skin with ruddy cheeks, pale gray eyes, warm patient look, shaved head, thick gray-brown beard with one braid.",
+                skills = new[]
+                {
+                    S(B, "Censer Swing", SkillKind.Single, "slam", mult: 0.9, desc: "A censer swing at one enemy."),
+                    S(K, "Snowfall Prayer", SkillKind.Heal, "heal", value: 0.12, cd: 3, desc: "Heals every ally."),
+                    S(U, "Vigil of Still Snow", SkillKind.Heal, "sanctuary", value: 0.28, shieldValue: 0.12, desc: "Heals and shields every ally."),
+                },
+            },
+            ["silas"] = new HunterData
+            {
+                id = "silas", name = "Silas Crane", rank = HunterRank.A, weapon = "Scythe", role = "Debuffer, breaks armor", glow = "#E0F2FE", spd = 104, crit = 0.15,
+                title = "Frostgrave Undertaker", lore = "The undertaker of the cemetery that sank into Rift Core, who now buries what comes out of it.", look = "Very pale skin, ice-gray eyes with dark circles, quiet sad half smile, chin-length black hair with one white streak.",
+                skills = new[]
+                {
+                    S(B, "Grave Chill", SkillKind.Single, "ice", mult: 1, desc: "A chilling cut at one enemy that can crack its defense.", st: new StatusApply(StatusId.DefDown, 1, 0.4)),
+                    S(K, "Last Rites", SkillKind.All, "blizzard", mult: 1, cd: 3, desc: "Hits every enemy and lowers their defense.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Frozen Wake", SkillKind.All, "blizzard", mult: 2.3, desc: "A frozen wake over every enemy: lowers defense and can freeze them solid.", st: new[] { new StatusApply(StatusId.DefDown, 2), new StatusApply(StatusId.Stun, 1, 0.3) }),
+                },
+            },
+            ["kofi"] = new HunterData
+            {
+                id = "kofi", name = "Kofi Mensah", rank = HunterRank.C, weapon = "Javelins", role = "DPS, stuns", glow = "#8B5CF6", spd = 120, crit = 0.2,
+                title = "Thunder Javelin", lore = "A javelin thrower who was mid-throw when a Breach opened over the stadium, and the javelin came down as lightning.", look = "Dark brown skin, bright brown eyes, wide confident grin, short twists dyed violet at the tips.",
+                skills = new[]
+                {
+                    S(B, "Spark Throw", SkillKind.Single, "volt-arrow", mult: 1.1, ranged: true, desc: "A spark javelin at one enemy."),
+                    S(K, "Thunderclap Throw", SkillKind.Single, "volt", mult: 1.9, cd: 3, ranged: true, desc: "A thunderclap javelin at one enemy that can stun it.", st: new StatusApply(StatusId.Stun, 1, 0.4)),
+                    S(U, "Triple Strike", SkillKind.Single, "thunder-rain", mult: 3.8, ranged: true, desc: "Three javelins at one enemy, stunning it.", st: new StatusApply(StatusId.Stun, 1)),
+                },
+            },
+            ["hollis"] = new HunterData
+            {
+                id = "hollis", name = "Hollis Grange", rank = HunterRank.A, weapon = "Sledgehammer", role = "Tank, team shields", glow = "#818CF8", spd = 94, crit = 0.1, hpMul = 1.4, defMul = 1.4,
+                title = "Third Rail Engineer", lore = "Forty years on the Line 9 tracks, and he knows every tunnel the Breach crawled into.", look = "Weathered light-brown skin, deep-set hazel eyes, stern face that cracks into a grin, white buzz cut, thick white walrus mustache.",
+                skills = new[]
+                {
+                    S(B, "Spike Tap", SkillKind.Single, "slam", mult: 0.9, desc: "A spike tap at one enemy. Enemies aim at him more often."),
+                    S(K, "Mind the Gap", SkillKind.Shield, "shield", value: 0.18, cd: 4, desc: "Shields every ally."),
+                    S(U, "Third Rail", SkillKind.Shield, "titan-wall", mult: 1, value: 0.3, desc: "A huge team shield, then a current wave that can stun every enemy.", st: new StatusApply(StatusId.Stun, 1, 0.4)),
+                },
+            },
+            ["ezra"] = new HunterData
+            {
+                id = "ezra", name = "Ezra Vale", rank = HunterRank.S, weapon = "Boomerang", role = "Crowd control, stuns", glow = "#FDE68A", spd = 122, crit = 0.18,
+                title = "Gravity Arc", lore = "The Rift Core lab intern who was standing inside the first Surge, and walked out with gravity on a string.", look = "Light skin with freckles, pale gold eyes that glow faintly, distracted, curious expression, messy silver-white hair.",
+                skills = new[]
+                {
+                    S(B, "Arc Toss", SkillKind.Single, "surge-hook", mult: 1, ranged: true, desc: "A bending boomerang throw at one enemy."),
+                    S(K, "Gravity Well", SkillKind.All, "tether-storm", mult: 1, cd: 3, desc: "A gravity well over every enemy that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.5)),
+                    S(U, "Event Horizon", SkillKind.All, "tether-storm", mult: 2.4, desc: "Crushes every enemy: stuns them and lowers their defense.", st: new[] { new StatusApply(StatusId.Stun, 1), new StatusApply(StatusId.DefDown, 2) }),
+                },
+            },
+            ["corvin"] = new HunterData
+            {
+                id = "corvin", name = "Corvin Hale", rank = HunterRank.C, weapon = "Flask launcher", role = "Debuffer, poison", glow = "#65A30D", spd = 100, crit = 0.12,
+                title = "Plague Alchemist", lore = "The harbor's quarantine doctor, who learned that the cure and the poison come from the same Breach blood.", look = "Sallow pale skin, sharp green eyes behind round dark lenses, thin knowing smile, shoulder-length black hair tied back, short stubble.",
+                skills = new[]
+                {
+                    S(B, "Dose", SkillKind.Single, "acid", mult: 1, ranged: true, desc: "A flask at one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.5)),
+                    S(K, "Miasma", SkillKind.All, "acid", mult: 0.9, cd: 3, desc: "A cloud that poisons every enemy.", st: new StatusApply(StatusId.Poison, 3)),
+                    S(U, "Black Remedy", SkillKind.All, "acid", mult: 2.2, desc: "Two stacks of Poison on every enemy, and lowers their defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
+                },
+            },
+            ["mirelle"] = new HunterData
+            {
+                id = "mirelle", name = "Mirelle Noctis", rank = HunterRank.S, weapon = "Whip", role = "Debuffer, charm", glow = "#E11D48", spd = 114, crit = 0.2,
+                title = "Crimson Temptress", lore = "A Breach-born succubus who chose the guild over the Breach, and runs the Red Spire's most exclusive lounge.", look = "Fair porcelain skin, crimson eyes with long lashes, half-lidded gaze, dark red lips, waist-length wavy black hair with crimson tips, small curved black horns and a slim heart-tipped tail.",
+                skills = new[]
+                {
+                    S(B, "Velvet Lash", SkillKind.Single, "crimson-arc", mult: 1, desc: "A velvet lash at one enemy that can crack its defense.", st: new StatusApply(StatusId.DefDown, 1, 0.3)),
+                    S(K, "Heart's Command", SkillKind.Single, "petals", mult: 1.6, cd: 3, desc: "Charms one enemy and lowers its defense.", st: new[] { new StatusApply(StatusId.Charm, 1), new StatusApply(StatusId.DefDown, 2) }),
+                    S(U, "Crimson Rapture", SkillKind.All, "petals", mult: 2.3, desc: "Hits every enemy, can charm them, and lowers their defense.", st: new[] { new StatusApply(StatusId.Charm, 1, 0.4), new StatusApply(StatusId.DefDown, 2) }),
+                },
+            },
+            ["odette"] = new HunterData
+            {
+                id = "odette", name = "Odette Lavigne", rank = HunterRank.S, weapon = "Fans", role = "DPS, charm", glow = "#F9A8D4", spd = 118, crit = 0.28,
+                title = "Winter Burlesque", lore = "The headliner of a rooftop cabaret that froze over in a breach, and kept dancing.", look = "Light skin with rosy cheeks, pale blue eyes, a beauty mark under one eye, a playful wink, platinum-blonde victory-roll curls with a pink feather clip.",
+                skills = new[]
+                {
+                    S(B, "Fan Flick", SkillKind.Single, "slash", mult: 1.1, desc: "A razor fan flick at one enemy."),
+                    S(K, "Feather Veil", SkillKind.Single, "petals", mult: 2, cd: 3, desc: "A veil of feathers at one enemy that can charm it.", st: new StatusApply(StatusId.Charm, 1, 0.3)),
+                    S(U, "Grand Finale", SkillKind.All, "petals", mult: 2.4, desc: "A grand finale over every enemy that can charm them.", st: new StatusApply(StatusId.Charm, 1, 0.3)),
+                },
+            },
+            ["coralie"] = new HunterData
+            {
+                id = "coralie", name = "Coralie Vane", rank = HunterRank.A, weapon = "Harp", role = "Crowd control, charm", glow = "#F0ABFC", spd = 112, crit = 0.15,
+                title = "Harbor Siren", lore = "A siren who surfaced at the Harbor 7 piers after the Breach opened over the bay, and sings the monsters away from the boats.", look = "Light olive skin with a faint pearly sheen, sea-green eyes, inviting gaze, lips parted as if singing, long wet wavy aqua hair with small shells woven in.",
+                skills = new[]
+                {
+                    S(B, "Pearl Note", SkillKind.Single, "spirit", mult: 1, ranged: true, desc: "A pearl note at one enemy."),
+                    S(K, "Siren Song", SkillKind.All, "spirit", mult: 1, cd: 3, desc: "A siren song over every enemy that can charm them.", st: new StatusApply(StatusId.Charm, 1, 0.4)),
+                    S(U, "Undertow Serenade", SkillKind.All, "blizzard", mult: 2.2, desc: "An undertow over every enemy: likely charms them and lowers their defense.", st: new[] { new StatusApply(StatusId.Charm, 1, 0.6), new StatusApply(StatusId.DefDown, 2) }),
+                },
+            },
+            ["amara"] = new HunterData
+            {
+                id = "amara", name = "Amara Delacroix", rank = HunterRank.B, weapon = "Atomizer", role = "Healer, charm", glow = "#F472B6", spd = 104, crit = 0.1, hpMul = 1.1,
+                title = "Love Philter Perfumer", lore = "The Old Market perfumer whose love philters turned out to heal wounds and turn monsters' heads.", look = "Deep brown skin with a warm glow, amber eyes, warm sultry smile, voluminous dark curls pinned up with a gold comb, gold hoop earrings.",
+                skills = new[]
+                {
+                    S(B, "Scent Mist", SkillKind.Single, "petals", mult: 0.9, ranged: true, desc: "A scented mist at one enemy."),
+                    S(K, "Rose Philter", SkillKind.Heal, "heal", value: 0.12, cd: 3, desc: "Heals every ally."),
+                    S(U, "Heartstring Philter", SkillKind.Heal, "sanctuary", value: 0.28, shieldValue: 0.1, desc: "Heals and shields every ally, and can charm every enemy.", st: new StatusApply(StatusId.Charm, 1, 0.3)),
+                },
+            },
+            ["calla"] = new HunterData
+            {
+                id = "calla", name = "Calla Moreau", rank = HunterRank.A, weapon = "Needles", role = "Crowd control, poison", glow = "#A3E635", spd = 116, crit = 0.22,
+                title = "Venom Kiss Courtesan", lore = "The most sought-after courtesan of the Red Spire masquerades, whose kiss carries Breach venom.", look = "Pale skin, heavy-lidded green eyes, venom-green lipstick, sleek black hair in an elaborate updo pierced with jade needles.",
+                skills = new[]
+                {
+                    S(B, "Needle Kiss", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A jade needle at one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.5)),
+                    S(K, "Venom Kiss", SkillKind.Single, "acid", mult: 1.6, cd: 3, desc: "Two stacks of Poison on one enemy, and can charm it.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.Charm, 1, 0.5) }),
+                    S(U, "Last Dance", SkillKind.All, "acid", mult: 2.2, desc: "Two stacks of Poison on every enemy, and can charm them.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.Charm, 1, 0.25) }),
+                },
+            },
+            ["brigid"] = new HunterData
+            {
+                id = "brigid", name = "Brigid Haverty", rank = HunterRank.C, weapon = "Foam cannon", role = "Tank, team shields", glow = "#60A5FA", spd = 94, crit = 0.1, hpMul = 1.35, defMul = 1.3,
+                title = "Frostfoam Captain", lore = "The fire captain who found that breach fire goes out under frost, and rebuilt her hose to prove it.", look = "Freckled fair skin, steady blue eyes, soot on one cheek, determined set jaw, short copper-red hair under a pushed-back helmet.",
+                skills = new[]
+                {
+                    S(B, "Foam Burst", SkillKind.Single, "ice", mult: 0.9, desc: "A foam burst at one enemy. Enemies aim at her more often."),
+                    S(K, "Firebreak", SkillKind.Shield, "shield", value: 0.16, cd: 4, desc: "Shields every ally."),
+                    S(U, "Total Freeze-Out", SkillKind.Shield, "titan-wall", mult: 0.8, value: 0.3, desc: "A huge team shield, then a freezing wave that lowers every enemy's defense.", st: new StatusApply(StatusId.DefDown, 2)),
+                },
+            },
+            ["nadia"] = new HunterData
+            {
+                id = "nadia", name = "Nadia Haddad", rank = HunterRank.B, weapon = "Lantern", role = "Healer, shields", glow = "#DDD6FE", spd = 100, crit = 0.1, hpMul = 1.1,
+                title = "Stormlight Keeper", lore = "Keeper of the Harbor 7 lighthouse, whose storm-struck lantern now mends the hunters it guides back.", look = "Olive skin, warm dark eyes with crow's feet, calm patient smile, long dark hair with gray streaks in a thick braid, small gold hoop in one ear.",
+                skills = new[]
+                {
+                    S(B, "Signal Flash", SkillKind.Single, "volt", mult: 0.9, ranged: true, desc: "A signal flash at one enemy."),
+                    S(K, "Harbor Light", SkillKind.Heal, "heal", value: 0.11, cd: 3, desc: "Heals every ally."),
+                    S(U, "Beacon Home", SkillKind.Heal, "sanctuary", value: 0.3, shieldValue: 0.1, desc: "Heals and shields every ally."),
+                },
+            },
+            ["juno"] = new HunterData
+            {
+                id = "juno", name = "Juno Okafor", rank = HunterRank.B, weapon = "Drones", role = "Crowd control, stuns", glow = "#C084FC", spd = 112, crit = 0.15,
+                title = "Swarm Mechanic", lore = "A rail yard mechanic who rebuilt broken inspection drones into a storm-charged swarm.", look = "Dark brown skin, sharp brown eyes, focused smirk, a nose stud, short natural hair in two puffs with a headset over them.",
+                skills = new[]
+                {
+                    S(B, "Drone Zap", SkillKind.Single, "volt", mult: 1, ranged: true, desc: "A drone zap at one enemy."),
+                    S(K, "Swarm Lock", SkillKind.Single, "arc-storm", mult: 1.6, cd: 3, desc: "Locks the swarm on one enemy, stunning it.", st: new StatusApply(StatusId.Stun, 1)),
+                    S(U, "Overclock", SkillKind.All, "arc-storm", mult: 2.2, desc: "Overclocked drones hit every enemy and can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.5)),
+                },
+            },
+            ["mags"] = new HunterData
+            {
+                id = "mags", name = "Mags Delaney", rank = HunterRank.D, weapon = "Skateboard", role = "DPS", glow = "#EAB308", spd = 122, crit = 0.22,
+                title = "Gold Grind", lore = "A skater who grinded straight through a Surge flare under the Line 9 overpass, and came out the other side glowing.", look = "Pale skin with a sunburned nose and a plaster on one cheek, bright hazel eyes, gap-toothed grin, choppy bleached-blonde bob with black roots.",
+                skills = new[]
+                {
+                    S(B, "Kickflip", SkillKind.Single, "punch", mult: 1.1, desc: "A kickflip into one enemy."),
+                    S(K, "Rail Grind", SkillKind.All, "slash", mult: 1.1, cd: 3, desc: "A rail grind through every enemy."),
+                    S(U, "900 Spin", SkillKind.Single, "meteor-fist", mult: 3.9, desc: "A 900 spin into one enemy, stunning it.", st: new StatusApply(StatusId.Stun, 1)),
+                },
+            },
+            ["wren"] = new HunterData
+            {
+                id = "wren", name = "Wren Halloway", rank = HunterRank.B, weapon = "Climbing picks", role = "DPS, poison", glow = "#22C55E", spd = 118, crit = 0.22,
+                title = "Skyline Widow", lore = "A skyscraper window cleaner who was bitten by a breach spider forty floors up, and now hunts like one.", look = "Tanned skin, narrow green eyes, cool unsmiling focus, dark brown hair in a tight high ponytail, faint green web-shaped marks on both forearms.",
+                skills = new[]
+                {
+                    S(B, "Bite", SkillKind.Single, "claw", mult: 1.1, desc: "A pick bite at one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.4)),
+                    S(K, "Web Drop", SkillKind.Single, "acid", mult: 1.8, cd: 3, desc: "Three stacks of Poison on one enemy.", st: new StatusApply(StatusId.Poison, 3, stacks: 3)),
+                    S(U, "Widow's Descent", SkillKind.Single, "rampage", mult: 3.9, desc: "Two stacks of Poison on one enemy, and lowers its defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
+                },
+            },
         };
 
         public static readonly Dictionary<string, MonsterData> Monsters = new Dictionary<string, MonsterData>
@@ -291,8 +512,14 @@ namespace Ranksurge.Core
             ["toma"] = Affinity.Ember, ["jax"] = Affinity.Ember, ["yuna"] = Affinity.Ember,
             ["aya"] = Affinity.Frost, ["doha"] = Affinity.Frost, ["mina"] = Affinity.Frost,
             ["lio"] = Affinity.Storm, ["sera"] = Affinity.Storm,
-            ["haru"] = Affinity.Ember, ["rin"] = Affinity.Storm, ["ines"] = Affinity.Frost, ["dex"] = Affinity.Storm, ["pip"] = Affinity.Frost,
-            ["eira"] = Affinity.Frost, ["teo"] = Affinity.Ember, ["suki"] = Affinity.Storm,
+            ["haru"] = Affinity.Ember, ["rin"] = Affinity.Venom, ["ines"] = Affinity.Frost, ["dex"] = Affinity.Storm, ["pip"] = Affinity.Frost,
+            ["eira"] = Affinity.Frost, ["teo"] = Affinity.Ember, ["suki"] = Affinity.Charm,
+            // The 20 painted-card hunters
+            ["diego"] = Affinity.Ember, ["tavita"] = Affinity.Ember, ["lucien"] = Affinity.Ember, ["bao"] = Affinity.Ember,
+            ["anselm"] = Affinity.Frost, ["silas"] = Affinity.Frost, ["kofi"] = Affinity.Storm, ["hollis"] = Affinity.Storm,
+            ["ezra"] = Affinity.Surge, ["corvin"] = Affinity.Venom, ["mirelle"] = Affinity.Charm, ["odette"] = Affinity.Charm,
+            ["coralie"] = Affinity.Charm, ["amara"] = Affinity.Charm, ["calla"] = Affinity.Venom, ["brigid"] = Affinity.Frost,
+            ["nadia"] = Affinity.Storm, ["juno"] = Affinity.Storm, ["mags"] = Affinity.Surge, ["wren"] = Affinity.Venom,
             ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
             ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
             ["wraith"] = Affinity.Frost, ["drake"] = Affinity.Ember,

@@ -291,7 +291,7 @@ namespace Ranksurge.Game
                 lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
             }
             // Which types hit these enemies hard: helps pick the team.
-            var foeTypes = enemies.Select(x => GameData.TypeOf(x.id)).Where(a => a != Affinity.Surge).Distinct().ToList();
+            var foeTypes = enemies.Select(x => GameData.TypeOf(x.id)).Where(a => !Affinities.IsNeutral(a)).Distinct().ToList();
             if (foeTypes.Count > 0)
             {
                 var tip = Ui.Text(panel.transform, "Strong here: " + string.Join("  ", foeTypes.Select(a => $"<color={Affinities.Hex(Affinities.WeakTo(a))}>● {Affinities.WeakTo(a)}</color>")), 26, Palette.TextDim, TextAnchor.MiddleRight, true);

@@ -130,7 +130,7 @@ def mark_painted(hid):
         open(PAINTED, "w", encoding="utf-8").write("\n".join(lines) + "\n")
 
 
-def build(kind, ident, src, face=None, holes=0):
+def build(kind, ident, src, face=None, holes=0, tolerance=38):
     """Returns {file name: image} for one painting."""
     img = Image.open(src)
     img.load()
@@ -145,7 +145,7 @@ def build(kind, ident, src, face=None, holes=0):
                   "so the round card matches the others (plans/art/style.md, Card framing)")
         return files
     if kind in ("monster", "boss"):
-        body = fit_height(cut_background(img, holes=holes), 420 if kind == "monster" else 560)
+        body = fit_height(cut_background(img, tolerance=tolerance, holes=holes), 420 if kind == "monster" else 560)
         base = ("monster-" + ident) if kind == "monster" else (ident + "-boss")
         sq = Image.new("RGBA", (max(body.size), max(body.size)), (0, 0, 0, 0))
         sq.paste(body, ((sq.width - body.width) // 2, 0))  # onto a clear canvas: keep the cut-out's own edge alpha
@@ -162,10 +162,11 @@ def main(argv):
     ap.add_argument("src")
     ap.add_argument("--face", help="x,y,size for the round crop")
     ap.add_argument("--holes", type=int, default=0, help="monster/boss: also clear enclosed background patches this many pixels or bigger")
+    ap.add_argument("--tolerance", type=int, default=38, help="monster/boss: how far from the background colour still counts as background (60 also takes a soft ground shadow)")
     ap.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
     face = tuple(float(v) for v in a.face.split(",")) if a.face else None
-    files = build(a.kind, a.id, a.src, face, a.holes)
+    files = build(a.kind, a.id, a.src, face, a.holes, a.tolerance)
     for name, im in files.items():
         path = os.path.join(OUT, name)
         print(("would write " if a.dry else "wrote ") + name, im.size)

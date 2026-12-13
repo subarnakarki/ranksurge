@@ -12,22 +12,27 @@ namespace Ranksurge.Core
     /// <summary>single: one enemy. all: every enemy. heal: every ally (optional shield). shield: every ally (optionally also hits every enemy).</summary>
     public enum SkillKind { Single, All, Heal, Shield }
 
-    public enum StatusId { None, AtkUp, DefDown, Burn, Stun }
+    /// <summary>Charm: the unit loses its turn (bosses resist half the time). Poison: stacks up to 3, each stack hurts at turn start.</summary>
+    public enum StatusId { None, AtkUp, DefDown, Burn, Stun, Charm, Poison }
 
     /// <summary>
     /// Hunter and monster types. Ember beats Frost, Frost beats Storm, Storm beats Ember.
-    /// Surge has no strength or weakness. Unity-side addition (see Battle.Options.Affinities).
+    /// Surge, Charm and Venom have no strength or weakness in the type triangle: Charm and Venom
+    /// get their edge from statuses instead (Charm skips turns, Venom stacks Poison).
+    /// Unity-side addition (see Battle.Options.Affinities).
     /// </summary>
-    public enum Affinity { Surge, Ember, Frost, Storm }
+    public enum Affinity { Surge, Ember, Frost, Storm, Charm, Venom }
 
     public static class Affinities
     {
         public const double StrongMult = 1.3, WeakMult = 0.8;
 
         /// <summary>+1 when the attacker is strong against the defender, -1 when weak, 0 otherwise.</summary>
+        public static bool IsNeutral(Affinity a) => a == Affinity.Surge || a == Affinity.Charm || a == Affinity.Venom;
+
         public static int Matchup(Affinity attacker, Affinity defender)
         {
-            if (attacker == Affinity.Surge || defender == Affinity.Surge || attacker == defender) return 0;
+            if (IsNeutral(attacker) || IsNeutral(defender) || attacker == defender) return 0;
             return Beats(attacker) == defender ? 1 : -1;
         }
 
@@ -42,10 +47,13 @@ namespace Ranksurge.Core
         public static string Name(Affinity a) => a.ToString();
 
         public static string Hex(Affinity a) =>
-            a == Affinity.Ember ? "#FB7A3C" : a == Affinity.Frost ? "#7DD3FC" : a == Affinity.Storm ? "#C4B5FD" : "#F5B83D";
+            a == Affinity.Ember ? "#FB7A3C" : a == Affinity.Frost ? "#7DD3FC" : a == Affinity.Storm ? "#C4B5FD"
+            : a == Affinity.Charm ? "#F472B6" : a == Affinity.Venom ? "#84CC16" : "#F5B83D";
 
-        public static string Describe(Affinity a) => a == Affinity.Surge
-            ? "Surge: no strength or weakness."
+        public static string Describe(Affinity a) =>
+            a == Affinity.Surge ? "Surge: no strength or weakness."
+            : a == Affinity.Charm ? "Charm: no strength or weakness. Charm skills make foes lose turns."
+            : a == Affinity.Venom ? "Venom: no strength or weakness. Venom skills stack Poison."
             : $"{a}: strong against {Beats(a)}, weak against {WeakTo(a)}.";
     }
 
@@ -59,9 +67,11 @@ namespace Ranksurge.Core
         public double chance;
         /// <summary>True: goes on the caster's team instead of the targets.</summary>
         public bool onAllies;
+        /// <summary>Poison stacks added per hit (0 counts as 1).</summary>
+        public int stacks;
 
-        public StatusApply(StatusId id, int turns, double chance = 1, bool onAllies = false)
-        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; }
+        public StatusApply(StatusId id, int turns, double chance = 1, bool onAllies = false, int stacks = 1)
+        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; this.stacks = stacks; }
     }
 
     public sealed class SkillDef
@@ -168,6 +178,7 @@ namespace Ranksurge.Core
     {
         public StatusId id;
         public int turns;
+        public int stacks;
     }
 
     public sealed class UnitState
@@ -232,6 +243,8 @@ namespace Ranksurge.Core
         public Side winner;
         public StatusId status;
         public int turns;
+        /// <summary>Poison stacks after the event (StatusAdded, StatusTick).</summary>
+        public int stacks;
 
         /// <summary>Canonical line used to compare with the TypeScript rules (tools/parity).</summary>
         public override string ToString()

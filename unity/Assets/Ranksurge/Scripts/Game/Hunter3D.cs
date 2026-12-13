@@ -7,10 +7,11 @@ namespace Ranksurge.Game
     /// <summary>
     /// Real 3D hunters for the arena, generated in Meshy from the approved character sheets,
     /// auto-rigged on a Mixamo humanoid skeleton, with idle/attack/hit/death/run/walk clips.
-    /// Kai came first (Resources/Models/Kai/kai.fbx); all 17 hunters now have models, listed with
+    /// Kai came first (Resources/Models/Kai/kai.fbx); the first 17 hunters have models, listed with
     /// their folders and per-skill clip timing in <see cref="HunterModels"/>. Kai plays one Attack
     /// clip for every skill; the others play a Basic, Skill or Ultimate clip chosen to match the
-    /// move. See plans/2026-12-11-hunter-3d-models.md.
+    /// move. See plans/2026-12-11-hunter-3d-models.md. The 20 painted-card hunters added on 2026-12-13
+    /// have no models yet and fight as their painted sprite cards (UnitView falls back when Has is false).
     ///
     /// Equipment plan: every hunter exposes named attachment sockets (see <see cref="Sockets"/>)
     /// - weaponR/weaponL at the hands, head, chest, back, wristL/wristR, hipL/hipR - as plain
@@ -84,7 +85,7 @@ namespace Ranksurge.Game
                 else bounds.Encapsulate(r.bounds);
             }
             float native = Mathf.Max(0.01f, bounds.size.y);
-            // All 17 hunters are full-body 3D models now (PR #56), so there are no bust cards
+            // The first 17 hunters are full-body 3D models (PR #56), so there are no bust cards
             // to keep up with. The old 1.85x boost made the allies about 6 units tall, nearest
             // the camera, and they hid the enemy row (device screenshot, 2026-12-12). Match the
             // monsters' unit height instead: the tops of the allies then stay below the enemies'

@@ -64,7 +64,13 @@ namespace Ranksurge.Game
             Sfx.Init(gameObject);
             Music.Init(gameObject);
             Save = SaveStore.Load();
-            Art.LookOf = id => Skins.LookOf(Save, id);
+            Art.LookOf = id =>
+            {
+                var look = Skins.LookOf(Save, id);
+                // Kai's card changes with his rank: kai-d ... kai-s art (plans/art/style.md); E is the base look
+                if (id == "kai" && look == "" && Save?.kai != null) look = GameData.RankOf(Save.kai.level).ToLowerInvariant();
+                return look == "e" ? "" : look;
+            };
             Show(new TitleScreen());
             CloudSync.Start();
         }

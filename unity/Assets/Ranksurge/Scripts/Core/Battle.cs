@@ -25,11 +25,16 @@ namespace Ranksurge.Core
             public const int MaxAllies = 4, MaxEnemies = 3, MaxTurns = 500;
             // Unity-side status effects.
             public const double AtkUp = 0.25, DefDown = 0.35, BurnShare = 0.05;
+            /// <summary>Poison: share of max health lost per stack at turn start; stacks cap.</summary>
+            public const double PoisonShare = 0.04;
+            public const int PoisonMaxStacks = 3;
+            /// <summary>Chance a boss shrugs off Charm when it lands.</summary>
+            public const double CharmBossResist = 0.5;
         }
 
         public sealed class Options
         {
-            /// <summary>Buffs and debuffs (ATK Up, DEF Down, Burn, Stun). Off = identical to the TypeScript rules.</summary>
+            /// <summary>Buffs and debuffs (ATK Up, DEF Down, Burn, Stun, Charm, Poison). Off = identical to the TypeScript rules.</summary>
             public bool StatusEffects = true;
             /// <summary>
             /// Types (strong/weak damage) and enemy target choice weighted by type, low health and guards.
@@ -42,7 +47,7 @@ namespace Ranksurge.Core
             public static Options Classic => new Options { StatusEffects = false, Affinities = false };
         }
 
-        sealed class Status { public StatusId id; public int turns; }
+        sealed class Status { public StatusId id; public int turns; public int stacks = 1; }
 
         sealed class Unit
         {
@@ -278,9 +283,26 @@ namespace Ranksurge.Core
                         continue;
                     }
                 }
-                if (a.Has(StatusId.Stun))
+                // Poison ticks too, harder per stack.
+                var poison = a.statuses.FirstOrDefault(s => s.id == StatusId.Poison);
+                if (poison != null)
                 {
-                    ev.Add(new BattleEvent { type = EventType.Stunned, unitId = a.id, turn = _turn });
+                    double d = JsMath.Round(a.maxHp * Rules.PoisonShare * Math.Max(1, poison.stacks));
+                    a.hp = Math.Max(0, a.hp - d);
+                    ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Poison, stacks = poison.stacks, amount = (int)d, hp = a.hp, shield = a.shield });
+                    if (a.hp <= 0)
+                    {
+                        ev.Add(new BattleEvent { type = EventType.Death, unitId = a.id });
+                        _active = null;
+                        CheckEnd(ev);
+                        continue;
+                    }
+                }
+                // Stun and Charm both cost the unit its turn.
+                if (a.Has(StatusId.Stun) || a.Has(StatusId.Charm))
+                {
+                    var why = a.Has(StatusId.Stun) ? StatusId.Stun : StatusId.Charm;
+                    ev.Add(new BattleEvent { type = EventType.Stunned, unitId = a.id, turn = _turn, status = why });
                     TickStatuses(a, ev);
                     _active = null;
                     CheckEnd(ev);
@@ -480,7 +502,7 @@ namespace Ranksurge.Core
                     ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = t.id, amount = (int)h, hp = t.hp });
                     if (a.Has(SetEffect.Cleanse))
                     {
-                        var bad = t.statuses.FirstOrDefault(x => x.id == StatusId.Stun || x.id == StatusId.Burn || x.id == StatusId.DefDown);
+                        var bad = t.statuses.FirstOrDefault(x => x.id == StatusId.Stun || x.id == StatusId.Charm || x.id == StatusId.Poison || x.id == StatusId.Burn || x.id == StatusId.DefDown);
                         if (bad != null)
                         {
                             t.statuses.Remove(bad);
@@ -492,8 +514,8 @@ namespace Ranksurge.Core
             }
             else
             {
-                // The prototype sizes team shields from the caster's max health.
-                ShieldAll(s.value, Rules.ShieldCap, _ => a.maxHp);
+                // The prototype sizes team shields from the caster's max health. A zero-value one is a pure team buff.
+                if (s.value > 0) ShieldAll(s.value, Rules.ShieldCap, _ => a.maxHp);
                 if (s.mult != 0) foreach (var t in foes) Hit(t, s.mult);
             }
 
@@ -502,17 +524,30 @@ namespace Ranksurge.Core
             {
                 foreach (var st in s.statuses)
                 {
-                    var receivers = st.onAllies ? friends : hitUnits.Distinct().ToList();
+                    // A heal that hits nobody puts its enemy statuses on every enemy (Amara's Heartstring Philter).
+                    var receivers = st.onAllies ? friends : s.kind == SkillKind.Heal && hitUnits.Count == 0 ? foes : hitUnits.Distinct().ToList();
                     foreach (var t in receivers)
                     {
                         if (t.hp <= 0) continue;
                         if (st.chance < 1 && _rng.Next() >= st.chance) continue;
+                        if (st.id == StatusId.Charm && t.boss && _rng.Next() < Rules.CharmBossResist) continue;
                         var existing = t.statuses.FirstOrDefault(x => x.id == st.id);
                         // A unit's own turn ticks its statuses, so a self-buff needs one extra turn to last.
                         int turns = st.turns + (t == a ? 1 : 0);
-                        if (existing != null) existing.turns = Math.Max(existing.turns, turns);
-                        else t.statuses.Add(new Status { id = st.id, turns = turns });
-                        ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = st.id, turns = st.turns });
+                        int add = Math.Max(1, st.stacks);
+                        int stacks;
+                        if (existing != null)
+                        {
+                            existing.turns = Math.Max(existing.turns, turns);
+                            if (st.id == StatusId.Poison) existing.stacks = Math.Min(Rules.PoisonMaxStacks, existing.stacks + add);
+                            stacks = existing.stacks;
+                        }
+                        else
+                        {
+                            stacks = st.id == StatusId.Poison ? Math.Min(Rules.PoisonMaxStacks, add) : 1;
+                            t.statuses.Add(new Status { id = st.id, turns = turns, stacks = stacks });
+                        }
+                        ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = st.id, turns = st.turns, stacks = stacks });
                     }
                 }
             }
@@ -592,7 +627,7 @@ namespace Ranksurge.Core
                     cooldownLeft = u.cd[i], ready = b == BlockedBy.None, blockedBy = b, ranged = s.ranged,
                 });
             }
-            foreach (var st in u.statuses) v.statuses.Add(new StatusState { id = st.id, turns = st.turns });
+            foreach (var st in u.statuses) v.statuses.Add(new StatusState { id = st.id, turns = st.turns, stacks = st.stacks });
             return v;
         }
 
