@@ -1,7 +1,8 @@
 # Home screen redesign (Lantern House)
 
-**Version 1.7** · history:
+**Version 1.8** · history:
 
+- 1.8 (2026-12-13): Subarna picked Moonlit Glass for every screen. The build plan below lays the Moonlit Glass reskin and the Hero Square home onto the current UI and 3D scenes in five builds. Nothing is built yet; game code waits on Subarna's go.
 - 1.7 (2026-12-13): Subarna asked to see the Moonlit Glass style on every screen instead of the Tactical HUD, to compare. All 24 screens are also built in Moonlit Glass, with its own 66-icon line set, beside the Tactical set. Both wait on Subarna's pick.
 - 1.6 (2026-12-13): Subarna said the redesign must be based on the current UI, for example the maps stay 3D. All screens are redone as a reskin: each keeps its current layout, elements and 3D view, with the Tactical HUD style and icons on top. Two real screens were added (Skin preview, Breach sheet), making 24. They wait on Subarna's review.
 - 1.5 (2026-12-13): Subarna approved the icon set and asked for every screen mocked in the Tactical HUD with the icons. All 22 screens and sheets besides Home are mocked; 43 more icons were drawn for them (66 in all). Each screen waits on Subarna's review.
@@ -13,7 +14,7 @@
 
 Mockups (phone sized, the three concepts can be dragged and tapped): https://claude.ai/artifact/HHzz2CNF7Co3nsEbuw5C5D
 
-**Status:** Concept A, the Hunter System UI and Design 2, Tactical HUD, picked (2026-12-13). Icon set approved (2026-12-13). Every screen is mocked as a reskin of the current game (same layouts, 3D kept) in two styles, Tactical HUD and Moonlit Glass. Subarna picks one, then reviews screen by screen before building.
+**Status:** Concept A, Hero Square, picked (2026-12-13). Moonlit Glass picked for every screen (2026-12-13), with its 66-icon line set; the Tactical HUD set stays on the canvas for reference only. Build plan written (1.8); building waits on Subarna's go.
 
 ## Review of the current screen
 
@@ -219,3 +220,37 @@ The look: deep navy, frosted glass panels with soft rounded corners, gold gradie
 Icons: a new 66-icon line set with the same names as the Tactical set (thin strokes, round ends, one soft filled accent, small sparkles on a few), shown on the board "Moonlit Glass icon set". Either set can drop into the game, because the names match.
 
 Generator: `tools/moon_icons.py` and `tools/moon_theme.py`, run the reskin generator with `THEME=moon`.
+
+## Build plan: Moonlit Glass and Hero Square (1.8)
+
+Subarna (2026-12-13), asked which style every screen should use: "Moonlit Glass". Every screen keeps its current layout, elements and 3D view, with the Moonlit Glass look and line icons on top (boards MG01 to MG24 and the icon board on the canvas). Home becomes Concept A, Hero Square, in the same style.
+
+What the game has today: every screen is built in code with uGUI through `Ui`, `Palette`, `Chrome` (top bar, bottom nav, toast, dialog), `Art` (procedural 9-sliced sprites such as `Art.Rounded`) and `Icons` (painted sprites under `Resources/.../Icons`, 249 of them). Text uses the built-in `LegacyRuntime.ttf`. The project is on URP. So most of the look changes in a few shared files, and each screen then needs a pass for its own panels.
+
+### Five builds
+
+Each build is its own PR with an APK link and a test checklist, merged as checks pass.
+
+1. **Moonlit UI kit.** Every screen changes frame at once.
+   - `Palette`: navy (#0d0f1c), glass, gold (#f2c86b) and the Moonlit status and rank colours.
+   - Fonts: Marcellus for titles and Nunito Sans for text (both SIL Open Font License, files and licence added under Resources/Fonts); `Ui.Font` plus a title font, no more forced capitals.
+   - `Art`: glass panel (translucent navy, soft light border, top highlight, 9-sliced), pill, circle medallion, gold gradient button, round portrait mask.
+   - `Ui.Button` styles (Primary gold pill, Secondary glass pill, Ghost, Danger), `Ui.Panel`, `Ui.Bar`.
+   - `Chrome.TopBar` (round glass back button, Marcellus title, currency pills) and `Chrome.BottomNav` (glass bar, gold pill on the active tab), `Toast`, `Dialog`.
+   - Line icons: the 66 Moonlit icons drawn to PNG by a small Python script (PIL, already on the build machine) and dropped in under the same keys for nav, currencies, systems and buttons. Painted skill, gear, status and hunter art stays as it is.
+2. **Hero Square home** (`HomeScreen`, `Arena.Hometown`).
+   - The four team hunters as `Hunter3D` models with idle clips, in an arc at the front of the square on soft glow rings; tap one for a glass card (level, rank, type, power, Gear button).
+   - Player camera: orbit drag about 40 degrees each way, pinch zoom from a close team shot to a wide street shot, limits, glide back to the team, and a tap versus drag threshold so a drag never opens a building.
+   - Round glass pins with name and badge replace the big spot panels; a right rail of round buttons (Daily, Shop, Handbook, Settings); a gold next breach button that names the next fight and its energy cost.
+3. **3D screens.** Map (district tabs, node markers, info panel, side buttons), Battle HUD (unit plates, skill buttons as round medallions, turn order), Victory and Defeat, Story, Cutscene, Energy sheet and Breach sheet. The 3D scenes stay as they are; only the UI on top changes.
+4. **Menu screens.** Hunters, Hunter detail (Stats and Skills), Gear and Bulk salvage, Wardrobe and Skin preview, Recruit and Summon results, Shard Shop, Missions, Expeditions, Arena, Settings, Handbook, Title.
+5. **Home detail and polish.** Textured stone, wood, cloth and lacquer on the hometown buildings, props (lantern strings, stalls, crates, banners, puddles, cobbles, a cat), a check that home holds 60 fps on a mid phone, and a sweep for text that wraps or clips with the new fonts.
+
+Builds 1 and 2 can be looked at on their own. After build 1 every screen already has the Moonlit frame, buttons and icons, but their inner panels keep the old look until builds 3 and 4.
+
+### Watch out for
+
+- **Frosted glass.** uGUI has no blur. Builds 1 to 4 fake the frost with a translucent navy panel, a soft border and a top highlight, which costs nothing. A real blur (a URP renderer feature feeding a UI material) can follow in build 5 if the fake reads flat on a phone, but it costs frame time, so it is tested before it ships.
+- **Wider fonts.** Marcellus runs wider than the current font, so long names and buttons may wrap; build 5 sweeps for that, and each build's checklist names the screens to look at.
+- **Round portraits.** Diamonds and squares become circles; the round cards (`Chrome.KeyRound`) already exist and get the gold ring.
+- **Mock versus game.** Names and numbers on the mocks are examples, and the map ground on the mocks is drawn, not taken from the game.
