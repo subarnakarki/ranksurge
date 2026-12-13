@@ -141,6 +141,8 @@ def build(kind, ident, src, face=None, holes=0):
         files = {name + ".png": cut}
         if kind == "hunter":
             files[ident + "-round.png"] = round_crop(cut, face)
+            print("note: add " + ident + "'s eyes and chin to tools/art/framing.json and run tools/art/frame_rounds.py "
+                  "so the round card matches the others (plans/art/style.md, Card framing)")
         return files
     if kind in ("monster", "boss"):
         body = fit_height(cut_background(img, holes=holes), 420 if kind == "monster" else 560)
