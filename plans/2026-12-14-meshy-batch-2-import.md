@@ -1,7 +1,8 @@
 # Meshy batch 2 import
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-14): Subarna said to review the PRs and merge them if nothing critical turns up, and that Mirelle's Charm Whip is fine as a spin: it is now her ultimate (whip lands at 2.40 s of 2.97 s; the turn stays out of the pose, so she plays it facing the enemy). Review fixes: the new-hunter shots go to new-hunters/ so the Screens capture no longer wipes them, and the censer is an open cage so its ember shows.
 - 1.1 (2026-12-14): all three PRs open (#89 A, #90 B, #91 C). Final clip map below. Eight Drive packs turned out to hold another hunter's model, so five batch 2 hunters are held back and three batch 1 models on main are flagged; see "Duplicate models". Slim threshold lowered to 61k so every model lands at 60k or less. The APK job skips pull requests by design and builds after each merge.
 - 1.0 (2026-12-14): first version, from Subarna's batch 2 brief: the remaining 22 hunters, in three PRs, same pipeline and conventions as batch 1 (plans/2026-12-13-meshy-batch-1-import.md). Merge only on Subarna's go.
 
@@ -87,7 +88,7 @@ Basic is Attack for everyone. Impact and length in seconds at 30 fps.
 | Gunho (doha) | Idle | WeaponCombo | ShieldPushLeft |
 | Juno | Idle1–3, CombatIdle | SpellCast | TripleCombo |
 | Kofi | Idle1–2, CombatIdle | DoubleCombo | FastLightning (SwordJudgment turns 286°, left out) |
-| Mirelle | Idle1–2, CombatIdle | DoubleCombo | TripleCombo (signature CharmWhipHeartUltimate turns 376°; the never-spin rule wins) |
+| Mirelle | Idle1–2, CombatIdle | DoubleCombo | CharmWhipHeartUltimate (a spin by design, Subarna's call in v1.2; played facing the enemy) |
 | Nadia | Idle1–2, CombatIdle | DoubleCombo | ChargedSpellCast |
 | Narae (mina) | Idle1–2, CombatIdle | DoubleCombo | TripleCombo (EiraFrostGlaiveBlizzard turns 264°, left out) |
 | Odette | Idle | SpellCast | WeaponCombo |
