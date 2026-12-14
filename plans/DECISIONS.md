@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: Summoning Rift rates move to S 1.0%, A 5.0%, B 20.0%, C 40.0%, D 34.0% and the S-rank pity to 80 calls (from 1.5/7/21.5/40/30 and 50), read by the rules and the screen from `Recruit`; pity counters carry over as calls since the last S. One PR, merged only on Subarna's go. See plans/2026-12-14-summon-rates.md v1.0.
 - 2026-12-14: The first-10-minutes guide is built in PR 93 without a Stage 1 energy waiver (first clears are already free), with a Settings line showing how long the guide took and a CI capture that plays it end to end. See plans/2026-12-14-first-10-minutes-tutorial.md v1.1.
 - 2026-12-14: First 10 minutes becomes one guided flow (prologue, a safe Kai and Sera fight, a free 10-pull with an A-or-better guarantee behind `tutorialSummonGuaranteed`, one-tap team, Old Market 1, Kai E→D rank-up, boss and Day-7 hook), resumable from a `tutorialStep` in the save; old saves skip it. Adds Surge Sigils, a Kai rank-up and a Day-7 S-rank ticket as minimal systems. One PR, merged only on Subarna's go. See plans/2026-12-14-first-10-minutes-tutorial.md v1.0.
 - 2026-12-14: Batch 2 PRs #88 to #91 all merged. CodeRabbit fixes go in one follow-up PR: Gunho loses his permanent right-hand mace (his spec keeps that hand empty outside the ultimate). See plans/2026-12-14-meshy-batch-2-import.md v1.4.

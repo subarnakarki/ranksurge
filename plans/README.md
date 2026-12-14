@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Summoning Rift rates and pity](2026-12-14-summon-rates.md) | S 1.0%, A 5.0%, B 20.0%, C 40.0%, D 34.0% and S-rank pity at 80 calls, from one source of truth, with pity progress carried over unchanged | Planned |
 | [First 10 minutes tutorial](2026-12-14-first-10-minutes-tutorial.md) | A guided, resumable first-10-minutes flow from the prologue to the first rank-up, with analytics events | Built in PR 93, waiting for Subarna's go |
 | [Meshy batch 2 import](2026-12-14-meshy-batch-2-import.md) | Importing the last 22 Meshy hunters in three PRs (A, B, C) with the batch 1 pipeline: slimmed to 60k triangles, 2K textures, one-shot attacks that end facing the enemy, code-built weapons (Tavita club, Corvin rifle, Bao bow, Rin twin daggers), chest sway for adult women only, and older three-clip models retired; Haru untouched | 1.4: #88 to #91 merged; CodeRabbit follow-up removes Gunho's right-hand mace; 11 hunters imported, 14 need new exports |
 | [New maps and battle backdrops](2026-12-14-maps-backdrops.md) | The painted Kaelport world map as the district select, each district's painted route map with the breach nodes on its rings, and a painted backdrop for every battle stage, replacing the old map and menu backdrops | 1.4: merged by Subarna in PR #87 |
