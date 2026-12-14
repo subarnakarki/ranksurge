@@ -255,8 +255,9 @@ namespace Ranksurge.Tests
                 foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
                 save.team = new List<string> { "kai", "eira", "pip", "teo" };
                 save.tutorialDone = true;
-                // Into the last district: every district open, the earlier ones sealed, hollow-sun 2 of 4.
-                save.cleared = (GameData.Districts.Length - 1) * GameData.BreachesPerDistrict + 2;
+                // Into the last district with every breach open, the boss included: the earlier districts
+                // sealed, hollow-sun 3 of 4. Each district's stage 4 shot needs its boss breach unlocked.
+                save.cleared = GameData.Districts.Length * GameData.BreachesPerDistrict - 1;
                 save.guideSeen = -1;
                 save.tipsSeen = Tips.All.Select(t => t.id).ToList();
                 save.login = new LoginState { lastDay = LoginCalendar.Today };
