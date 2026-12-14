@@ -23,7 +23,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryHunterWithAModelLoads()
         {
-            Assert.AreEqual(24 + 1 + 5, HunterModels.Ids.Count(), "24 rig hunters, Kai, and the older Ines, Narae, Sera, Suki and Haru models");
+            Assert.AreEqual(30 + 1 + 1, HunterModels.Ids.Count(), "30 rig hunters, Kai, and the older Ines model");
             Assert.AreEqual(HunterModels.Ids.Count(), HunterModels.Ids.Distinct().Count(), "a hunter listed twice");
             foreach (var id in HunterModels.Ids)
             {
@@ -118,6 +118,47 @@ namespace Ranksurge.Tests
             Assert.AreEqual("twin daggers", Hunter3D.WeaponShape("rin", GameData.Hunters["rin"].weapon));
         }
 
+        // plans/2026-12-14-meshy-api-batch-import.md: the 9 regenerated hunters are rig models with their weapon in the mesh.
+        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia" };
+
+        [Test]
+        public void ApiBatchReplacesEveryOlderModel()
+        {
+            foreach (var id in ApiBatch)
+            {
+                Assert.IsNotNull(HunterModels.RigOf(id), id + " is a rig model");
+                Assert.AreEqual("Models/Hunters/" + id, HunterModels.ResourcePath(id), id);
+                Assert.IsNull(HunterModels.Folder(id), id + " still has an older model");
+                Assert.AreEqual("Attack", HunterModels.SlotClip(id, SkillSlot.Basic), id);
+                Assert.AreEqual("DoubleCombo", HunterModels.SlotClip(id, SkillSlot.Skill), id);
+                Assert.AreEqual("TripleCombo", HunterModels.SlotClip(id, SkillSlot.Ultimate), id);
+                Assert.IsTrue(HunterModels.TryModeledWeapon(id, out var w), id + " weapon in the mesh");
+                Assert.That(w.Tip.y, Is.InRange(0.05f, 1.05f), id + " tip height");
+            }
+            foreach (var old in new[] { "Haru", "Narae", "Sera", "Suki" })
+                Assert.IsNull(Resources.Load<GameObject>("Models/" + old + "/" + (old == "Narae" ? "mina" : old.ToLowerInvariant())), old + " older model still in Resources");
+            Assert.IsFalse(HunterModels.TryModeledWeapon("eira", out _), "batch 1 weapons stay code-built");
+        }
+
+        [Test]
+        public void ModeledWeaponBonesExistInTheirPrefabs()
+        {
+            foreach (var id in ApiBatch)
+            {
+                Assert.IsTrue(HunterModels.TryModeledWeapon(id, out var w), id);
+                var prefab = Resources.Load<GameObject>(HunterModels.ResourcePath(id));
+                Assert.IsNotNull(prefab, id);
+                Assert.IsNotNull(FindChild(prefab.transform, w.Bone), id + " has no " + w.Bone);
+            }
+        }
+
+        static Transform FindChild(Transform t, string name)
+        {
+            if (t.name == name) return t;
+            for (int i = 0; i < t.childCount; i++) { var f = FindChild(t.GetChild(i), name); if (f != null) return f; }
+            return null;
+        }
+
         [Test]
         public void ChestSwayOnlyForAdultWomen()
         {
@@ -130,6 +171,9 @@ namespace Ranksurge.Tests
             Assert.IsTrue(HunterModels.ChestSway("rin"));
             Assert.IsFalse(HunterModels.ChestSway("tavita"));
             Assert.IsFalse(HunterModels.ChestSway("kai"));
+            Assert.IsTrue(HunterModels.ChestSway("sera"));
+            Assert.IsTrue(HunterModels.ChestSway("suki"));
+            Assert.IsFalse(HunterModels.ChestSway("silas"));
         }
 
         [Test]

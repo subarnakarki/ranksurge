@@ -322,12 +322,20 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(unpainted, "These battles didn't get their painted backdrop: " + string.Join(", ", unpainted));
         }
 
-        /// <summary>The hunters the current Meshy batch 2 PR brings in (plans/2026-12-14-meshy-batch-2-import.md).</summary>
-        static readonly string[] BatchHunters = { "odette", "rin", "tavita" };
+        /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-meshy-api-batch-import.md).</summary>
+        static readonly string[] BatchHunters = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia" };
+
+        /// <summary>Battle teams for the shots: each puts the new hunters beside one already verified hunter (Kai, Eira, Odette) to compare facing and scale.</summary>
+        static readonly string[][] BatchTeams =
+        {
+            new[] { "kai", "sera", "haru", "pip" },
+            new[] { "eira", "silas", "jax", "dex" },
+            new[] { "odette", "mina", "suki", "nadia" },
+        };
 
         /// <summary>
-        /// Acceptance shots for a Meshy batch 2 PR, written to new-hunters/ (Screens clears screens/): the hunter collection with the
-        /// batch's hunters recruited (collection.jpg), and two auto battles fought by them, a frame every
+        /// Acceptance shots for a Meshy import PR, written to new-hunters/ (Screens clears screens/): the hunter collection with the
+        /// batch's hunters recruited (collection.jpg), each one's hunter screen (hunter-ID.jpg), and an auto battle per BatchTeams entry, a frame every
         /// 2/3 s (new-battle-A-NN.jpg, new-battle-B-NN.jpg), to find each one mid-attack. Also lists in
         /// cards.txt every hunter who would still fight as a 2D card (no 3D model).
         /// </summary>
@@ -358,7 +366,9 @@ namespace Ranksurge.Tests
                 PlayerSave NewSave(IEnumerable<string> team)
                 {
                     var save = Progression.NewSave();
-                    foreach (var id in BatchHunters) save.hunters.Add(new HunterProgress { id = id });
+                    // NewSave already recruits the starters (Sera and Narae among them), so add each hunter once.
+                    foreach (var id in BatchHunters.Concat(new[] { "eira", "odette" }))
+                        if (!save.hunters.Any(h => h.id == id)) save.hunters.Add(new HunterProgress { id = id });
                     save.team = team.ToList();
                     save.tutorialDone = true;
                     save.tutorialStep = (int)TutorialStep.Done;
@@ -377,15 +387,22 @@ namespace Ranksurge.Tests
                     if (name != null) File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
                 }
 
-                App.I.ReplaceSave(NewSave(new[] { "kai", BatchHunters[0], BatchHunters[1], BatchHunters[2] }));
+                App.I.ReplaceSave(NewSave(BatchTeams[0]));
                 BattleScreen.Auto = false;
                 yield return null;
                 App.I.Show(new RosterScreen());
                 for (int f = 0; f < 20; f++) { Frame(null); yield return null; }
                 Frame("collection");
 
-                int half = (BatchHunters.Length + 1) / 2;
-                var teams = new[] { BatchHunters.Take(Mathf.Min(4, half)), BatchHunters.Skip(half).Take(4) };
+                // Each new hunter on their own hunter screen.
+                foreach (var id in BatchHunters)
+                {
+                    App.I.Show(new HunterScreen(id));
+                    for (int f = 0; f < 20; f++) { Frame(null); yield return null; }
+                    Frame("hunter-" + id);
+                }
+
+                var teams = BatchTeams;
                 for (int t = 0; t < teams.Length; t++)
                 {
                     App.I.ReplaceSave(NewSave(teams[t]));
