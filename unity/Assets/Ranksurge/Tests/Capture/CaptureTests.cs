@@ -321,7 +321,7 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>The hunters the current Meshy batch 2 PR brings in (plans/2026-12-14-meshy-batch-2-import.md).</summary>
-        static readonly string[] BatchHunters = { "anselm", "aya", "brigid", "coralie", "corvin", "diego" };
+        static readonly string[] BatchHunters = { "doha", "juno", "kofi" };
 
         /// <summary>
         /// Acceptance shots for a Meshy batch 2 PR, written to new-hunters/ (Screens clears screens/): the hunter collection with the

@@ -23,7 +23,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryHunterWithAModelLoads()
         {
-            Assert.AreEqual(19 + 1 + 7, HunterModels.Ids.Count(), "19 rig hunters, Kai, and 7 older models");
+            Assert.AreEqual(21 + 1 + 6, HunterModels.Ids.Count(), "21 rig hunters, Kai, and 6 older models");
             Assert.AreEqual(HunterModels.Ids.Count(), HunterModels.Ids.Distinct().Count(), "a hunter listed twice");
             foreach (var id in HunterModels.Ids)
             {
@@ -113,6 +113,7 @@ namespace Ranksurge.Tests
             Assert.AreEqual("rifle", Hunter3D.WeaponShape("corvin", GameData.Hunters["corvin"].weapon));
             Assert.AreEqual("Rope dart", GameData.Hunters["bao"].weapon);
             Assert.AreEqual("censer", Hunter3D.WeaponShape("anselm", GameData.Hunters["anselm"].weapon));
+            Assert.AreEqual("tower shield", Hunter3D.WeaponShape("doha", GameData.Hunters["doha"].weapon));
         }
 
         [Test]
@@ -122,6 +123,8 @@ namespace Ranksurge.Tests
             Assert.IsFalse(HunterModels.ChestSway("pip"));
             Assert.IsTrue(HunterModels.ChestSway("brigid"));
             Assert.IsFalse(HunterModels.ChestSway("anselm"));
+            Assert.IsTrue(HunterModels.ChestSway("mirelle"));
+            Assert.IsFalse(HunterModels.ChestSway("hollis"));
             Assert.IsFalse(HunterModels.ChestSway("kai"));
         }
 

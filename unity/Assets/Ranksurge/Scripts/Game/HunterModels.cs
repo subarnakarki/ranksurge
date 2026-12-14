@@ -88,14 +88,21 @@ namespace Ranksurge.Game
             ["dex"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("WeaponCombo", 0.53f, 3.67f)),
             ["eira"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)),
             // Batch 2 (plans/2026-12-14-meshy-batch-2-import.md). Aya's Reaping Swing turns the body round
-            // (336 degrees), so it is not used for a slot. Bao's and Ezra's Drive packs hold Lio's and Teo's
-            // models, so those two wait for new exports.
-            ["anselm"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("WeaponCombo", 0.53f, 3.67f)),
+            // (336 degrees), so it is not used for a slot. Bao's, Ezra's and Anselm's Drive packs hold Lio's,
+            // Teo's and Hollis's models, so those three wait for new exports.
             ["aya"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["brigid"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedAxeChop", 4.40f, 7.67f)),
             ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["corvin"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RifleCharge", 0.33f, 0.50f), C("WeaponCombo", 0.53f, 3.67f)),
             ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
+            // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
+            // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs hold Bram's, Odette's,
+            // Amara's and Mags's models, so those four wait for new exports; Ines keeps her older model
+            // meanwhile. When Mirelle's own model arrives, her Charm Whip Heart Ultimate is her ultimate
+            // (Subarna, 2026-12-14: the spin is fine), timed C("CharmWhipHeartUltimate", 2.40f, 2.97f).
+            ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
+            ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
+            ["kofi"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
             ["jax"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("Skill1", 0.43f, 1.07f), C("WeaponCombo", 0.53f, 3.67f)),
             ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-d"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
@@ -116,11 +123,10 @@ namespace Ranksurge.Game
         static readonly Dictionary<string, Entry> All = new Dictionary<string, Entry>
         {
             ["mina"] = new Entry("Narae", C(1.4f, 3.5f), C(1.23f, 3.0f), C(0.87f, 4.3f)),
-            ["doha"] = new Entry("Gunho", C(1.1f, 2.37f), C(1.1f, 3.47f), C(0.73f, 2.73f)),
             ["sera"] = new Entry("Sera", C(0.53f, 1.5f), C(1.0f, 4.33f), C(2.33f, 5.87f)),
+            ["ines"] = new Entry("Ines", C(0.93f, 3.33f), C(0.5f, 2.2f), C(0.87f, 4.3f)),
             ["haru"] = new Entry("Haru", C(4.43f, 7.67f), C(0.9f, 2.5f), C(0.77f, 2.73f)),
             ["rin"] = new Entry("Rin", C(0.63f, 2.83f), C(0.7f, 1.17f), C(0.73f, 5.67f)),
-            ["ines"] = new Entry("Ines", C(0.93f, 3.33f), C(0.5f, 2.2f), C(0.87f, 4.3f)),
             ["suki"] = new Entry("Suki", C(4.0f, 11.37f), C(1.97f, 2.93f), C(0.6f, 1.87f)),
         };
 
@@ -152,7 +158,7 @@ namespace Ranksurge.Game
 
         // Adult women in the hunter specs (plans/hunters/): their chest sways a little too. Everyone
         // else gets hair and cloth only. Pip is 16 with gender left open, so no chest sway.
-        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren", "aya", "brigid", "coralie" };
+        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren", "aya", "brigid", "coralie", "juno", "mirelle", "nadia" };
 
         /// <summary>True when the hunter's chest region sways (adult female hunters only).</summary>
         public static bool ChestSway(string id) => id != null && ChestSwayIds.Contains(id);
