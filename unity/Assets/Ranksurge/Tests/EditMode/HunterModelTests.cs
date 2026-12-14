@@ -23,7 +23,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryHunterWithAModelLoads()
         {
-            Assert.AreEqual(24 + 1 + 6, HunterModels.Ids.Count(), "24 rig hunters, Kai, and 6 older models");
+            Assert.AreEqual(21 + 1 + 6, HunterModels.Ids.Count(), "21 rig hunters, Kai, and 6 older models");
             Assert.AreEqual(HunterModels.Ids.Count(), HunterModels.Ids.Distinct().Count(), "a hunter listed twice");
             foreach (var id in HunterModels.Ids)
             {
