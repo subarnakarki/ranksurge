@@ -23,7 +23,8 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryHunterWithAModelLoads()
         {
-            Assert.AreEqual(19 - 6 + 1 + 8, HunterModels.Ids.Count(), "13 rig hunters, Kai, and 8 older models");
+            Assert.AreEqual(19 + 1 + 7, HunterModels.Ids.Count(), "19 rig hunters, Kai, and 7 older models");
+            Assert.AreEqual(HunterModels.Ids.Count(), HunterModels.Ids.Distinct().Count(), "a hunter listed twice");
             foreach (var id in HunterModels.Ids)
             {
                 string path = HunterModels.ResourcePath(id);
@@ -105,10 +106,22 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void BatchTwoWeaponsFollowTheBrief()
+        {
+            // Bao's Archery Shot and Corvin's Rifle Charge call for a bow and a rifle; GameData keeps its text.
+            Assert.AreEqual("bow", Hunter3D.WeaponShape("bao", GameData.Hunters["bao"].weapon));
+            Assert.AreEqual("rifle", Hunter3D.WeaponShape("corvin", GameData.Hunters["corvin"].weapon));
+            Assert.AreEqual("Rope dart", GameData.Hunters["bao"].weapon);
+            Assert.AreEqual("censer", Hunter3D.WeaponShape("anselm", GameData.Hunters["anselm"].weapon));
+        }
+
+        [Test]
         public void ChestSwayOnlyForAdultWomen()
         {
             Assert.IsTrue(HunterModels.ChestSway("eira"));
             Assert.IsFalse(HunterModels.ChestSway("pip"));
+            Assert.IsTrue(HunterModels.ChestSway("brigid"));
+            Assert.IsFalse(HunterModels.ChestSway("anselm"));
             Assert.IsFalse(HunterModels.ChestSway("kai"));
         }
 
