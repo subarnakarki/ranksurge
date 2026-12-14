@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: Meshy API hunters ship flat normal and neutral metallic-smoothness maps instead of `_UseMaps` 0, so they shade like the rest ([plan 1.1](2026-12-14-meshy-api-batch-import.md)).
 - 2026-12-14: The 9 Meshy API hunters (Sera, Narae, Haru, Pip, Silas, Jax, Dex, Suki, Nadia) replace every older model for those names in one PR: Attack / DoubleCombo / TripleCombo for all, modeled weapons with a weapon-tip socket for the swing trail, Haru's sword rebound to his right arm, Narae's crystal and vines built in code; Anselm and Bao stay on 2D cards. Merged only on Subarna's go. See plans/2026-12-14-meshy-api-batch-import.md v1.0.
 - 2026-12-14: PR 93 (first-10-minutes guided tutorial) is merged to main on Subarna's go. See plans/2026-12-14-first-10-minutes-tutorial.md v1.3.
 - 2026-12-14: Tutorial prompts that point at a button near the bottom of the screen show their subtitle at the top, so the button stays visible while the line is read (found in PR 93's capture). See plans/2026-12-14-first-10-minutes-tutorial.md v1.2.

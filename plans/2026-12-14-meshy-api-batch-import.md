@@ -1,7 +1,8 @@
 # Meshy API batch import (9 regenerated hunters)
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-14): PR 95 opened. Each model ships a flat normal map and a neutral metallic-smoothness map instead of running with `_UseMaps` 0, so it shades like the other hunters. The screenshot save no longer recruits the starters twice. CI green; waiting on Subarna's go.
 - 1.0 (2026-12-14): first version, from Subarna's brief "Import the 9 API-generated hunter models". One PR, merged only on Subarna's go.
 
 ## What Subarna asked for
@@ -20,7 +21,7 @@ Drive `ranksurge > model-parts`: `hunter-<name>.part-NN` (sera 3, narae 4, haru 
 
 1. **Merge (Blender):** the rigged mesh plus every clip file into one armature (rest poses match exactly), bones renamed to the `mixamorig:` names the game's sockets and sway use, clip actions kept and object-level keys dropped so the model stays upright.
 2. **Slim (batch 1 script):** materials stripped, clip names normalized, sway mask painted (chest for adult women, hair, loose cloth). All 9 are 29k to 33k triangles, so nothing is decimated. 15 clips each: Attack, CombatIdle, Dead, DoubleCombo, HitReaction, Idle, Idle1, Idle2, RegularJump, Running, Skill1, Skill2, TripleCombo, Victory, Walking.
-3. **Files:** `unity/Assets/Ranksurge/Models/Hunters/<model>/<model>.fbx` and `<model>-base.jpg` (2K). The packs carry no normal or metallic map, so the shader runs without them (`_UseMaps` 0), as it already does when a map is missing.
+3. **Files:** `unity/Assets/Ranksurge/Models/Hunters/<model>/<model>.fbx` and `<model>-base.jpg` (2K). The packs carry no normal or metallic map, so each model ships a flat normal map and a neutral metallic-smoothness map (`<model>-normal.png`, `<model>-metallic-smoothness.png`, 1024) and shades like the other hunters.
 4. **Older sources retire:** the batch 1 dex, jax and pip files are replaced; the older three-clip Haru, Narae, Sera and Suki models under `Resources/Models/` are deleted and leave the older-model table. Ines keeps hers.
 
 ## Clips and timing
