@@ -173,6 +173,23 @@ namespace Ranksurge.EditorTools
             t.wrapMode = TextureWrapMode.Clamp;
             t.maxTextureSize = 2048;
             t.textureCompression = TextureImporterCompression.CompressedHQ;
+            if (assetPath.StartsWith("Assets/Resources/Art/Maps/") || assetPath.StartsWith("Assets/Resources/Art/Backdrops/"))
+            {
+                // Full-screen paintings (2026-12-14 maps plan): sprites, capped at 2048, ASTC 6x6 on phones.
+                t.textureType = TextureImporterType.Sprite;
+                t.spriteImportMode = SpriteImportMode.Single;
+                t.spritePixelsPerUnit = 100;
+                t.alphaIsTransparency = false;
+                t.textureCompression = TextureImporterCompression.Compressed;
+                var android = t.GetPlatformTextureSettings("Android");
+                android.overridden = true;
+                android.maxTextureSize = 2048;
+                android.format = TextureImporterFormat.ASTC_6x6;
+                android.textureCompression = TextureImporterCompression.Compressed;
+                t.SetPlatformTextureSettings(android);
+            }
         }
+
+        public override uint GetVersion() => 2;
     }
 }

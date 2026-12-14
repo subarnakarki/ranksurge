@@ -89,19 +89,26 @@ namespace Ranksurge.Game
             Painted(monsterId + "-boss-cutin", 0f) ?? MonsterBody(monsterId, true);
 
         /// <summary>
-        /// Backdrop for the menu screens: the painted scene of the newest district the player has reached
-        /// ("&lt;district id&gt;-bg"), stepping back to the last district that has one, and the Old Market in the end.
+        /// Backdrop for the menu screens: the stage 1 painting of the newest district the player has reached
+        /// ("Backdrops/backdrop-&lt;district id&gt;-1"), stepping back to the last district that has one, and the Old Market in the end.
         /// </summary>
         public static string MenuBackdrop(PlayerSave s)
         {
             int d = s == null ? 0 : Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
             for (; d > 0; d--)
             {
-                var name = GameData.Districts[d].id + "-bg";
+                var name = StageBackdrop(GameData.Districts[d].id, 0);
                 if (Tex(name) != null) return name;
             }
-            return "old-market-bg";
+            return StageBackdrop(GameData.Districts[0].id, 0);
         }
+
+        /// <summary>Painted battle backdrop for breach index b (0-3) of a district; stage b+1, stage 4 is the boss.</summary>
+        public static string StageBackdrop(string district, int breach) =>
+            "Backdrops/backdrop-" + district + "-" + (Mathf.Clamp(breach, 0, GameData.BreachesPerDistrict - 1) + 1);
+
+        /// <summary>Painted route map of a district ("Maps/map-&lt;id&gt;"), or the Kaelport world map for "kaelport".</summary>
+        public static string MapArt(string id) => "Maps/map-" + id;
 
         /// <summary>Round badge for a status effect (tools/portraits/status_icons.py), or a plain disc if it is missing.</summary>
         public static Sprite StatusIcon(StatusId id) => Icons.Status(id) ?? Painted("status-" + id.ToString().ToLowerInvariant()) ?? Circle;

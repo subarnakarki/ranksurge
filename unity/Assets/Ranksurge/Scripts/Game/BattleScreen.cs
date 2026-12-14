@@ -61,6 +61,8 @@ namespace Ranksurge.Game
 
         // 3D arena and camera.
         Arena _arena;
+        /// <summary>True when this battle stands in front of a painted stage backdrop (the capture test checks it).</summary>
+        public bool PaintedStage => _arena != null && _arena.Painted;
         Vector3 _focus = Arena.CamLook, _focusTarget = Arena.CamLook;
         float _push, _pushTarget, _camTime, _intro;
 
@@ -89,7 +91,9 @@ namespace Ranksurge.Game
                 : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
             App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
-            _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach);
+            // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
+            _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach,
+                backdrop: _rival != null ? null : Art.StageBackdrop(GameData.Districts[Mathf.Clamp(_district, 0, GameData.Districts.Length - 1)].id, _breach));
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "bottom-shade");

@@ -245,7 +245,10 @@ namespace Ranksurge.Game
         public bool WorldToRect(Vector3 world, RectTransform rect, out Vector2 pos)
         {
             var sp = Cam.WorldToScreenPoint(world);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, sp, null, out var local);
+            // The canvas is an overlay in the game; the capture tests draw it through the camera instead.
+            var canvas = rect.GetComponentInParent<Canvas>();
+            var uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, sp, uiCam, out var local);
             pos = local - rect.rect.center;
             return sp.z > 0;
         }

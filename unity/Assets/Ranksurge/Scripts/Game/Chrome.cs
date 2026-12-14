@@ -68,7 +68,7 @@ namespace Ranksurge.Game
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Art.Painted(art);
             sr.sortingOrder = Fx.OrderBack - 10;
-            var tint = district == 0 ? Color.white : Color.Lerp(Color.white, DistrictColor(district), 0.45f) * 0.8f;
+            var tint = district == 0 || Painting(art) ? Color.white : Color.Lerp(Color.white, DistrictColor(district), 0.45f) * 0.8f;
             tint.a = 1;
             sr.color = Color.Lerp(tint, Color.black, dim);
             if (sr.sprite != null)
@@ -92,6 +92,9 @@ namespace Ranksurge.Game
         }
 
         /// <summary>A full-screen UI image (painted art) behind everything else.</summary>
+        /// <summary>The district paintings (stage backdrops and maps) already carry their district's colour, so they skip the tint.</summary>
+        static bool Painting(string art) => art != null && (art.StartsWith("Backdrops/") || art.StartsWith("Maps/"));
+
         public static Image UiBackdrop(RectTransform parent, string art, float dim = 0.25f, int district = 0)
         {
             var img = Ui.Image(parent, Art.Painted(art), Color.white, "backdrop");
@@ -100,7 +103,7 @@ namespace Ranksurge.Game
             var aspect = img.sprite != null ? img.sprite.rect.width / img.sprite.rect.height : 0.5625f;
             img.gameObject.AddComponent<AspectRatioFitter>().aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             img.GetComponent<AspectRatioFitter>().aspectRatio = aspect;
-            var tint = district == 0 ? Color.white : Color.Lerp(Color.white, DistrictColor(district), 0.45f);
+            var tint = district == 0 || Painting(art) ? Color.white : Color.Lerp(Color.white, DistrictColor(district), 0.45f);
             img.color = Color.Lerp(tint, Color.black, dim);
             img.transform.SetAsFirstSibling();
             return img;
@@ -186,7 +189,7 @@ namespace Ranksurge.Game
             var edge = Ui.Image(bg.transform, Art.GlassEdge, Palette.GlassEdge, "edge");
             edge.rectTransform.Fill();
             string[] labels = { "Home", "Map", "Hunters", "Recruit", "Missions" };
-            Func<GameScreen>[] make = { () => new HomeScreen(), () => new MapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
+            Func<GameScreen>[] make = { () => new HomeScreen(), () => new WorldMapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
             int tabs = labels.Length;
             for (int i = 0; i < tabs; i++)
             {
@@ -231,7 +234,8 @@ namespace Ranksurge.Game
                     var n = Ui.Text(dot.transform, claim.ToString(), 26, Palette.Parchment, TextAnchor.MiddleCenter, true);
                     n.rectTransform.Fill();
                 }
-                if (!on) cell.Tappable(() => App.I.Show(make[k]()));
+                // The Map tab also leads from a district's route map back up to the world map.
+                if (!on || k == (int)Tab.Map) cell.Tappable(() => App.I.Show(make[k]()));
             }
         }
 
