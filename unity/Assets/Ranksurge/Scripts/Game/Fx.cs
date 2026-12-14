@@ -269,12 +269,21 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Freezes the action for a few frames on heavy hits.</summary>
+        /// <summary>Shortest and longest freeze on a contact frame, in real seconds (60-90 ms).</summary>
+        public const float HitStopMin = 0.06f, HitStopMax = 0.09f;
+        static float _stopUntil;
+
+        /// <summary>
+        /// Freezes the battle for a moment on a contact frame. The length is held to 60-90 ms, and
+        /// stops that overlap last as long as the longest one instead of adding up.
+        /// </summary>
         public static IEnumerator HitStop(float seconds)
         {
-            float baseScale = App.I.TimeScale;
+            float end = Time.realtimeSinceStartup + Mathf.Clamp(seconds, HitStopMin, HitStopMax);
+            if (end > _stopUntil) _stopUntil = end;
             Time.timeScale = 0.03f;
-            yield return new WaitForSecondsRealtime(seconds);
-            Time.timeScale = baseScale;
+            while (Time.realtimeSinceStartup < end) yield return null;
+            if (Time.realtimeSinceStartup >= _stopUntil) Time.timeScale = App.I.TimeScale;
         }
 
         public static void ClearAll()

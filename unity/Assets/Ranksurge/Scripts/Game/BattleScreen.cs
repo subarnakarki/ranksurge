@@ -17,7 +17,9 @@ namespace Ranksurge.Game
     public sealed class BattleScreen : GameScreen
     {
         /// <summary>Hunter unit height, and how far the back row of allies stands behind the front.</summary>
-        public const float AllyHeight = 3.3f, AllyBackRow = 0.9f;
+        /// <summary>Hunters stand 18% taller than a normal monster (2026-12-14 playtest: they read small
+        /// next to the golems). The back row sits close behind the front so their heads stay below the enemy row.</summary>
+        public const float EnemyHeight = 3.3f, AllyHeight = 3.9f, AllyBackRow = 0.6f, AllyGap = 2.25f;
 
         readonly int _district, _breach;
         readonly List<OathId> _oaths;
@@ -137,7 +139,7 @@ namespace Ranksurge.Game
                 float x = Spread(i, enemies.Count, enemies.Count >= 3 ? 3.6f : 4.2f);
                 bool back = enemies.Count >= 3 && i == 1;
                 float z = Arena.EnemyZ + (back ? 1.4f : 0f);
-                float h = u.boss ? 5.3f : (u.kind == UnitKind.Echo ? 4.3f : 3.3f);
+                float h = u.boss ? 5.3f : (u.kind == UnitKind.Echo ? 4.3f : EnemyHeight);
                 if (u.boss) { z = Arena.EnemyZ + 0.6f; x *= 0.9f; }
                 var v = new UnitView(World, u, new Vector3(x, 0, z), h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
                 _views[u.id] = v;
@@ -145,7 +147,7 @@ namespace Ranksurge.Game
             for (int i = 0; i < allies.Count; i++)
             {
                 var u = allies[i];
-                float x = Spread(i, allies.Count, 2.4f);
+                float x = Spread(i, allies.Count, AllyGap);
                 bool back = i % 2 == 1;
                 float z = Arena.AllyZ + (back ? AllyBackRow : 0f);
                 var v = new UnitView(World, u, new Vector3(x, 0, z), AllyHeight, Fx.OrderUnits + 20 + (back ? 0 : 10));
@@ -476,6 +478,42 @@ namespace Ranksurge.Game
             RefreshUnits();
         }
 
+        /// <summary>Effect keys that strike up close: a 3D hunter steps in for these (unless its clip shoots or casts).</summary>
+        public static readonly HashSet<string> MeleeFx = new HashSet<string> { "slash", "crimson-arc", "claw", "punch", "meteor-fist", "slam", "chain", "surge-hook" };
+        /// <summary>Hit-stop on a normal contact, in seconds; crits and ultimates use Fx.HitStopMax.</summary>
+        public const float HitStop = 0.075f;
+        /// <summary>Melee lunge: at most this far, stopping this far short of the target's feet.</summary>
+        public const float LungeMax = 3f, LungeStop = 3.2f;
+        /// <summary>Lean back before a strike, back-off distance for a shot or cast, and the walk home.</summary>
+        /// <summary>Seconds the field holds on the winners' Victory clips before the results open.</summary>
+        public const float VictoryHold = 1.1f;
+        public const float LeanBack = 0.25f, LeanTime = 0.12f, LungeMinTime = 0.3f, ReturnTime = 0.3f;
+
+        /// <summary>
+        /// Moves a 3D hunter in time with its clip: a short lean back (anticipation), then for a melee
+        /// strike a lunge toward the target (the middle of the group for a sweep) that arrives on the
+        /// clip's contact frame, turning to face it. A shot or cast only leans back and turns.
+        /// </summary>
+        IEnumerator Lunge(UnitView a, List<IFxUnit> targets, bool melee, float arrive)
+        {
+            var aim = Vector3.zero;
+            foreach (var t in targets) aim += t.Feet;
+            aim /= targets.Count;
+            var dir = aim - a.Home; dir.y = 0;
+            float dist = dir.magnitude;
+            dir = dist > 0.01f ? dir / dist : Vector3.forward;
+            float lean = Mathf.Min(LeanTime, arrive * 0.4f);
+            yield return a.StepTo(a.Home - dir * (melee ? LeanBack : LeanBack * 0.6f), lean, Ease.OutQuad, aim);
+            float step = Mathf.Clamp(dist - LungeStop, 0f, LungeMax);
+            if (!melee || step < 0.1f)
+            {
+                yield return new WaitForSeconds(arrive - lean);
+                yield break;
+            }
+            Sfx.Play(Sfx.Whoosh, 0.6f);
+            yield return a.StepTo(a.Home + dir * step, arrive - lean, Ease.InCubic, aim);
+        }
+
         IEnumerator Animate(List<BattleEvent> events)
         {
             int si = events.FindIndex(e => e.type == EventType.Skill);
@@ -500,6 +538,7 @@ namespace Ranksurge.Game
             var applied = new HashSet<BattleEvent>();
             var targetViews = skill.targetIds.Where(_views.ContainsKey).Select(id => (IFxUnit)_views[id]).ToList();
             var deaths = new List<UnitView>();
+            bool stopped = false;
 
             void ApplyFor(int i)
             {
@@ -512,17 +551,39 @@ namespace Ranksurge.Game
                     if (!mine) continue;
                     applied.Add(e);
                     ApplyEvent(e, actor, deaths);
+                    // Hit-stop: the whole field freezes for a moment on the first contact of the action.
+                    if (e.type == EventType.Damage && !stopped)
+                    {
+                        stopped = true;
+                        App.StartCoroutine(Fx.HitStop(e.crit || ult ? Fx.HitStopMax : HitStop));
+                    }
                 }
             }
 
             var slot = ult ? SkillSlot.Ultimate : skill.skill;
-            actor.PlaySkillAnim(slot);
+            // 3D hunters attack in time with their clip: the screen moves them (lean back, then a
+            // lunge on melee hits that arrives on the contact frame), and SkillFx plays only effects.
+            bool staged = actor.HasHunterModel && targetViews.Count > 0 && !actor.Dead;
+            bool melee = staged && targetViews[0].IsEnemy != actor.IsEnemy && MeleeFx.Contains(skill.fx) && !actor.RangedClip(slot);
+            actor.PlaySkillAnim(slot, melee);
             FocusOn(actor, targetViews, ult);
             // 3D hunters: let the swing, shot or cast reach its impact frame before effects and damage.
             float windup = actor.SkillImpactDelay(slot);
-            if (windup > 0.05f) yield return new WaitForSeconds(Mathf.Min(windup, 0.8f));
+            if (staged)
+            {
+                actor.Staged = true;
+                float arrive = Mathf.Clamp(windup, melee ? LungeMinTime : 0.05f, 0.8f);
+                yield return Lunge(actor, targetViews, melee, arrive);
+            }
+            else if (windup > 0.05f) yield return new WaitForSeconds(Mathf.Min(windup, 0.8f));
             if (targetViews.Count > 0)
                 yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);
+            if (staged)
+            {
+                // Back to the exact home spot, facing the enemy line, before anything else moves.
+                yield return actor.ReturnHome(ReturnTime);
+                actor.Staged = false;
+            }
 
             foreach (var e in pending)
             {
@@ -1027,8 +1088,23 @@ namespace Ranksurge.Game
             var outcome = _rival != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
             App.Persist();
             App.TimeScale = 1f;
+            Time.timeScale = 1f;
+            // Anyone the battle has down but the field still shows standing (a skipped battle, or a
+            // last tick) falls now, so every battle ends with the losers' Death clips.
+            var falling = _views.Where(kv => !kv.Value.Dead && _battle.GetUnit(kv.Key) is UnitState u && !u.alive)
+                .Select(kv => kv.Value.Die()).ToArray();
+            if (falling.Length > 0) yield return Tween.All(falling);
+            // Falls a skip already started are still going: let them land before the results.
+            while (_views.Values.Any(v => v.Falling)) yield return null;
             yield return new WaitForSeconds(0.4f);
 
+            // The winning side's 3D hunters play Victory, and the results wait a moment so it shows.
+            bool cheer = false;
+            foreach (var v in _views.Values.Where(x => !x.Dead && x.CanCheer && x.IsEnemy == (winner == Side.Enemy)))
+            {
+                v.PlayVictory();
+                cheer = true;
+            }
             if (winner == Side.Ally)
             {
                 Sfx.Play(Sfx.Victory, 0.9f);
@@ -1037,10 +1113,11 @@ namespace Ranksurge.Game
                 foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
                 {
                     Fx.Burst(Fx.Kind.Ember, v.Center, v.Glow, 30, 4f, 0.22f, 1.4f, 90, 120, 0.8f);
-                    App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
+                    if (!v.CanCheer) App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
                 }
             }
             else Sfx.Play(Sfx.Defeat, 0.9f);
+            if (cheer) yield return new WaitForSeconds(VictoryHold);
             if (_rival != null) ArenaResult.Open(Root, _rival, arena);
             else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
         }

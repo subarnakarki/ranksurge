@@ -71,17 +71,31 @@ namespace Ranksurge.Game
 
         static Vector3 Toward(IFxUnit a, IFxUnit t, float stop) => t.Center + (a.Center - t.Center).normalized * stop;
 
-        static IEnumerator DashTo(IFxUnit a, Vector3 worldCenter, float dur)
+        /// <summary>
+        /// True while the battle screen moves this unit itself, in time with its 3D clip. Body moves
+        /// and squashes below then do nothing, so the effects land on the clip's contact frame.
+        /// </summary>
+        static bool Still(IFxUnit a) => a is UnitView v && v.Staged;
+
+        static IEnumerator MoveBody(IFxUnit a, Vector3 to, float dur, Func<float, float> ease)
         {
-            var off = a.Body.position - a.Center;
-            Sfx.Play(Sfx.Whoosh, 0.6f);
-            yield return Tween.Move(a.Body, worldCenter + off, dur, Ease.InCubic);
+            if (Still(a)) yield break;
+            yield return Tween.Move(a.Body, to, dur, ease);
         }
 
-        static IEnumerator Return(IFxUnit a, Vector3 home, float dur) => Tween.Move(a.Body, home, dur, Ease.OutCubic);
+        static IEnumerator DashTo(IFxUnit a, Vector3 worldCenter, float dur)
+        {
+            if (Still(a)) yield break;
+            var off = a.Body.position - a.Center;
+            Sfx.Play(Sfx.Whoosh, 0.6f);
+            yield return MoveBody(a, worldCenter + off, dur, Ease.InCubic);
+        }
+
+        static IEnumerator Return(IFxUnit a, Vector3 home, float dur) => MoveBody(a, home, dur, Ease.OutCubic);
 
         static IEnumerator Windup(IFxUnit a, float dur = 0.18f)
         {
+            if (Still(a)) yield break;
             var b = a.Body; var s = b.localScale;
             yield return Tween.Value(dur, k => { if (b) b.localScale = new Vector3(s.x * (1 - 0.06f * k), s.y * (1 + 0.08f * k), s.z); }, Ease.OutQuad);
             yield return Tween.Value(0.08f, k => { if (b) b.localScale = Vector3.Lerp(new Vector3(s.x * 0.94f, s.y * 1.08f, s.z), s, k); }, Ease.OutQuad);
@@ -90,6 +104,13 @@ namespace Ranksurge.Game
         static IEnumerator Charge(IFxUnit a, Color c, float dur = 0.35f)
         {
             Fx.Flash(Art.RingTex, a.Center, c, 3.2f, 0.6f, dur, 0, 2.5f, Fx.OrderFx, Ease.InQuad, 0.6f);
+            if (Still(a))
+            {
+                // A staged 3D hunter already wound up in its clip and is on the contact frame now:
+                // the glow shows, but the hit doesn't wait for it.
+                Fx.Burst(Fx.Kind.Glow, a.Center, c, 8, -3.5f, 0.35f, dur * 0.8f, 90, 360, 1.6f);
+                yield break;
+            }
             for (int i = 0; i < 3; i++)
             {
                 Fx.Burst(Fx.Kind.Glow, a.Center, c, 4, -3.5f, 0.35f, dur * 0.8f, 90, 360, 1.6f);
@@ -133,7 +154,7 @@ namespace Ranksurge.Game
             var home = a.Body.position;
             yield return Charge(a, c, 0.4f);
             // Kai rises, the chain spins out into a molten gold storm over every enemy.
-            yield return Tween.Move(a.Body, home + Vector3.up * 1.1f, 0.25f, Ease.OutCubic);
+            yield return MoveBody(a, home + Vector3.up * 1.1f, 0.25f, Ease.OutCubic);
             var center = Centroid(ts);
             var lines = new List<LineRenderer>();
             for (int i = 0; i < 6; i++) lines.Add(Fx.Line(Art.ChainTex, c, 0.28f, 2, 3f, true, 3f));
@@ -190,7 +211,7 @@ namespace Ranksurge.Game
             Fx.Shake(0.9f);
             for (int i = 0; i < ts.Count; i++) { Fx.Impact(ts[i].Center, c, 1.4f); impact(i); }
             yield return Fx.HitStop(0.1f);
-            yield return Tween.Move(a.Body, home, 0.3f, Ease.OutCubic);
+            yield return MoveBody(a, home, 0.3f, Ease.OutCubic);
         }
 
         static IEnumerator Slash(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact, int hits)
@@ -260,9 +281,9 @@ namespace Ranksurge.Game
                 // Leap high, then drop onto the target fist first.
                 var apex = Toward(a, t, 1.2f) + Vector3.up * 3f;
                 Sfx.Play(Sfx.Whoosh, 0.8f);
-                yield return Tween.Move(a.Body, apex + (a.Body.position - a.Center), 0.25f, Ease.OutCubic);
+                yield return MoveBody(a, apex + (a.Body.position - a.Center), 0.25f, Ease.OutCubic);
                 Fx.Flash(Art.GlowTex, a.Center, c, 1f, 2.5f, 0.2f, 0, 3f);
-                yield return Tween.Move(a.Body, Toward(a, t, 1.1f) + (a.Body.position - a.Center), 0.12f, Ease.InCubic);
+                yield return MoveBody(a, Toward(a, t, 1.1f) + (a.Body.position - a.Center), 0.12f, Ease.InCubic);
             }
             else yield return DashTo(a, Toward(a, t, 1.2f), 0.13f);
             Fx.Impact(t.Center, c, meteor ? 1.6f : 1f);
@@ -280,8 +301,8 @@ namespace Ranksurge.Game
         static IEnumerator Quake(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
             var home = a.Body.position;
-            yield return Tween.Move(a.Body, home + Vector3.up * 0.8f, 0.2f, Ease.OutCubic);
-            yield return Tween.Move(a.Body, home, 0.1f, Ease.InCubic);
+            yield return MoveBody(a, home + Vector3.up * 0.8f, 0.2f, Ease.OutCubic);
+            yield return MoveBody(a, home, 0.1f, Ease.InCubic);
             Sfx.Play(Sfx.Boom, 0.9f);
             Fx.Shake(0.8f);
             Fx.Flash(Art.RingTex, a.Feet, c, 1f, 9f, 0.6f, 0, 2.2f);
@@ -299,7 +320,7 @@ namespace Ranksurge.Game
         static IEnumerator Rampage(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
             // The boss roars: red pulse, then shockwaves roll over the whole team.
-            var b = a.Body; var s = b.localScale;
+            var b = Still(a) ? null : a.Body; var s = a.Body.localScale;
             Sfx.Play(Sfx.Ult, 0.7f, 0.6f);
             Fx.Flash(Art.GlowTex, a.Center, Palette.Ember, 2f, 7f, 0.5f, 0, 2.5f);
             yield return Tween.Value(0.35f, k => { if (b) b.localScale = s * (1 + 0.12f * Mathf.Sin(k * Mathf.PI)); }, Ease.Linear);
@@ -369,7 +390,7 @@ namespace Ranksurge.Game
         {
             yield return Charge(a, c, 0.4f);
             var home = a.Body.position;
-            yield return Tween.Move(a.Body, home + Vector3.up * 0.8f, 0.2f, Ease.OutCubic);
+            yield return MoveBody(a, home + Vector3.up * 0.8f, 0.2f, Ease.OutCubic);
             Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
             // Lightning leaps from the caster to each enemy in turn, then all of them burst.
             var prev = a.Center;
@@ -388,7 +409,7 @@ namespace Ranksurge.Game
             Fx.Burst(Fx.Kind.Spark, center, c, 40, 14f, 0.3f, 0.45f, 90, 360, 2f);
             Fx.Shake(0.5f);
             yield return Fx.HitStop(0.08f);
-            yield return Tween.Move(a.Body, home, 0.25f, Ease.OutCubic);
+            yield return MoveBody(a, home, 0.25f, Ease.OutCubic);
         }
 
         static IEnumerator Fire(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact, bool big)
@@ -595,8 +616,8 @@ namespace Ranksurge.Game
             if (big)
             {
                 var home = a.Body.position;
-                yield return Tween.Move(a.Body, home + Vector3.up * 0.6f, 0.18f, Ease.OutCubic);
-                yield return Tween.Move(a.Body, home, 0.1f, Ease.InCubic);
+                yield return MoveBody(a, home + Vector3.up * 0.6f, 0.18f, Ease.OutCubic);
+                yield return MoveBody(a, home, 0.1f, Ease.InCubic);
                 Fx.Shake(0.5f);
                 Sfx.Play(Sfx.HeavyHit, 0.8f, 0.7f);
                 Fx.Flash(Art.RingTex, a.Feet, c, 1f, 12f, 0.6f, 0, 2.5f);

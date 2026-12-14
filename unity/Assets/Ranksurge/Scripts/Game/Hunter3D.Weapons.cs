@@ -24,6 +24,7 @@ namespace Ranksurge.Game
             {
                 case "glaive":
                 {
+                    _tip = 1.95f;
                     var r = Holder("weaponR");
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.35f, 0) * u, new Vector3(0.06f, 1.15f, 0.06f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, r, new Vector3(0.05f, 1.72f, 0) * u, new Vector3(0.16f, 0.62f, 0.03f) * u, new Vector3(0, 0, -12), steel);
@@ -33,6 +34,7 @@ namespace Ranksurge.Game
                 }
                 case "staff":
                 {
+                    _tip = 1.3f;
                     var r = Holder("weaponR");
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.2f, 0) * u, new Vector3(0.065f, 1.05f, 0.065f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 1.22f, 0) * u, new Vector3(0.085f, 0.07f, 0.085f) * u, Vector3.zero, dark);
@@ -42,6 +44,7 @@ namespace Ranksurge.Game
                 }
                 case "katana":
                 {
+                    _tip = 1.35f;
                     var r = Holder("weaponR");
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.05f, 0) * u, new Vector3(0.055f, 0.17f, 0.055f) * u, Vector3.zero, grip);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.24f, 0) * u, new Vector3(0.14f, 0.012f, 0.14f) * u, Vector3.zero, dark);
@@ -62,6 +65,7 @@ namespace Ranksurge.Game
                 }
                 case "dagger":
                 {
+                    _tip = 0.78f;
                     var r = Holder("weaponR");
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.06f, 0) * u, new Vector3(0.055f, 0.11f, 0.055f) * u, Vector3.zero, grip);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 0.2f, 0) * u, new Vector3(0.16f, 0.035f, 0.05f) * u, Vector3.zero, dark);
@@ -70,6 +74,7 @@ namespace Ranksurge.Game
                     break;
                 }
                 case "gauntlets":
+                    _tip = 0.25f;
                     foreach (var s in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(s);
@@ -135,6 +140,7 @@ namespace Ranksurge.Game
                     break;
                 }
                 case "climbing picks":
+                    _tip = 0.5f;
                     foreach (var s in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(s);
