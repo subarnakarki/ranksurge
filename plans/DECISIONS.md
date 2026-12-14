@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: Batch 2 imports the remaining 22 Meshy hunters in three PRs (A: anselm to ezra, B: gunho to nadia, C: narae to tavita), each built on the one before and merged only on Subarna's go; lucien-fixed stays in PR #88; Narae and Gunho models keep the game's hunter ids (mina, doha); older three-clip models for Aya, Gunho, Ines, Narae, Rin, Sera and Suki retire, Haru's stays. See plans/2026-12-14-meshy-batch-2-import.md v1.0.
 - 2026-12-14: Subarna said yes to merging maps and backdrops PR #87 (merge e98d293). See plans/2026-12-14-maps-backdrops.md v1.4.
 - 2026-12-14: Lucien's fixed Meshy export from Subarna replaces his near-black model in PR #88; unmerged until Subarna's go. See plans/2026-12-13-meshy-batch-1-import.md v2.2.
 - 2026-12-14: Battles on painted stages keep every fighter on the painted floor: per-backdrop floor lines, a still camera, and the painting raised (up to 15%) or zoomed (up to 1.5x) as needed. In PR #87, unmerged until Subarna's go. See plans/2026-12-14-maps-backdrops.md v1.3.
