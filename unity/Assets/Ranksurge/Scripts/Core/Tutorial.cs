@@ -218,7 +218,8 @@ namespace Ranksurge.Core
         {
             if (Step(s) != TutorialStep.RankUp) return 0;
             GrantRankUp(s, p); // a no-op unless an older build skipped it
-            int gained = Progression.KaiRankUp(s);
+            // Never a dead end: if Kai can't rank up (already past E on an odd save), the step still moves on.
+            int gained = Progression.KaiRankUpBlock(s) == null ? Progression.KaiRankUp(s) : 0;
             Analytics.Log(s, "first_rankup", now);
             Advance(s, TutorialStep.RankUp);
             return gained;

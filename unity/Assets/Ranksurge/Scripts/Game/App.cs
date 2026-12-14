@@ -73,7 +73,9 @@ namespace Ranksurge.Game
             };
             // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
             HunterModels.KaiRank = () => Save?.kai != null ? GameData.RankOf(Save.kai.level) : "E";
-            Show(new TitleScreen());
+            // A new install drops straight into the guided first 10 minutes (the prologue cutscene); everyone else gets the title.
+            TutorialFlow.Boot(this);
+            Show(Tutorial.Active(Save) ? TutorialFlow.Route() : new TitleScreen());
             CloudSync.Start();
         }
 
@@ -169,7 +171,8 @@ namespace Ranksurge.Game
             _screen?.Tick(Time.deltaTime);
             CloudSync.Tick();
             Cam.transform.SetPositionAndRotation(_camHome + _camRot * Fx.ShakeOffset(Time.unscaledDeltaTime), _camRot);
-            if (Input.GetKeyDown(KeyCode.Escape)) _screen?.Back();
+            // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
         }
 
         void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }
@@ -183,7 +186,8 @@ namespace Ranksurge.Game
         {
             Save = next;
             SaveStore.WriteQuiet(next);
-            Show(_screen is TitleScreen ? (GameScreen)new TitleScreen() : new HomeScreen());
+            Show(Tutorial.Active(next) && !(_screen is TitleScreen) ? TutorialFlow.Route()
+                : _screen is TitleScreen ? (GameScreen)new TitleScreen() : new HomeScreen());
         }
 
         /// <summary>Replaces the current screen. Clears world objects, effects and UI of the old one.</summary>
@@ -227,7 +231,7 @@ namespace Ranksurge.Game
             next.meta.syncedRevision = old.syncedRevision;
             Save = next;
             Persist();
-            Show(new HomeScreen());
+            Show(Tutorial.Active(next) ? TutorialFlow.Route() : new HomeScreen());
         }
 
         /// <summary>World point to a position inside the safe-area UI root.</summary>
@@ -268,6 +272,8 @@ namespace Ranksurge.Game
         public virtual void Tick(float dt) { }
         public virtual void Close() { }
         public virtual void Back() { }
+        /// <summary>Back while the tutorial runs. Off by default so a guided step can't be left by accident.</summary>
+        public virtual void TutorialBack() { }
     }
 
     /// <summary>Stores the save in PlayerPrefs as JSON. A broken save is kept aside and a new one started.</summary>

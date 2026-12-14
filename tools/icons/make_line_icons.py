@@ -31,7 +31,7 @@ SYSTEM = "#e9ecf6"
 CURRENCY = {
     "cur-gold": "#f2c86b", "cur-crystals": "#a9dcff", "cur-energy": "#ffd96b", "cur-echo-shards": "#c3a6ff",
     "cur-arena-ticket": "#f2c86b", "cur-skill-book": "#a9dcff", "cur-chest": "#f2c86b", "cur-xp": "#7ee0b5",
-    "cur-evolve": "#ff8fa3", "cur-gear-crate": "#e9ecf6",
+    "cur-evolve": "#ff8fa3", "cur-gear-crate": "#e9ecf6", "cur-sigil": "#ffb86b", "cur-s-ticket": "#ffd96b",
 }
 
 

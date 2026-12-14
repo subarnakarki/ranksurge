@@ -110,6 +110,7 @@ namespace Ranksurge.Tests
             foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
             save.team = new List<string> { "kai", "eira", "pip", "teo" };
             save.tutorialDone = true;
+            save.tutorialStep = (int)TutorialStep.Done;
             save.cleared = 2; // the third Old Market breach: a bigger enemy group than the first
             save.guideSeen = -1;
             save.tipsSeen = Tips.All.Select(t => t.id).ToList();
@@ -255,6 +256,7 @@ namespace Ranksurge.Tests
                 foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
                 save.team = new List<string> { "kai", "eira", "pip", "teo" };
                 save.tutorialDone = true;
+                save.tutorialStep = (int)TutorialStep.Done;
                 // Into the last district with every breach open, the boss included: the earlier districts
                 // sealed, hollow-sun 3 of 4. Each district's stage 4 shot needs its boss breach unlocked.
                 save.cleared = GameData.Districts.Length * GameData.BreachesPerDistrict - 1;
@@ -359,6 +361,7 @@ namespace Ranksurge.Tests
                     foreach (var id in BatchHunters) save.hunters.Add(new HunterProgress { id = id });
                     save.team = team.ToList();
                     save.tutorialDone = true;
+                    save.tutorialStep = (int)TutorialStep.Done;
                     save.cleared = 2;
                     save.guideSeen = -1;
                     save.tipsSeen = Tips.All.Select(t => t.id).ToList();
@@ -414,6 +417,125 @@ namespace Ranksurge.Tests
                 PlayerPrefs.Save();
             }
             Debug.Log("[capture] new hunter shots written to " + dir + "; 2D cards: " + string.Join(", ", cards));
+        }
+
+        /// <summary>
+        /// The first-10-minutes guide, played start to finish from a fresh install with every guided tap made
+        /// for the player (TutorialFlow.AutoPlay). Writes 10 fps frames (joined into tutorial.mp4) and
+        /// tutorial-events.txt, the analytics log with seconds since install. The clock is the video's own,
+        /// so the times match what the video shows.
+        /// </summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator TutorialPlaythrough()
+        {
+            yield return Boot();
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var priorAuto = BattleScreen.Auto;
+            try
+            {
+                yield return Playthrough();
+            }
+            finally
+            {
+                TutorialFlow.AutoPlay = false;
+                TutorialFlow.Clock = null;
+                BattleScreen.Auto = priorAuto;
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+        }
+
+        static IEnumerator Playthrough()
+        {
+            const int TFps = 10, TW = 540, TH = 960, Cap = 15 * 60;
+            var dir = Path.Combine(OutDir, "tutorial-frames");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+
+            int frame = 0;
+            long t0 = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            TutorialFlow.Clock = () => t0 + frame / TFps;
+            TutorialFlow.AutoPlay = true;
+            BattleScreen.Auto = true;
+
+            var save = Progression.NewSave();
+            Assert.IsTrue(Tutorial.Active(save), "A new save should start the guide");
+            Analytics.Boot(save, TutorialFlow.Now);
+            Analytics.Log(save, "first_boot", TutorialFlow.Now);
+            App.I.Show(new BlankScreen());
+            App.I.ReplaceSave(save); // a fresh install: routes straight into the Prologue cutscene
+
+            var cam = App.I.Cam;
+            var rt = new RenderTexture(TW, TH, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt;
+            Time.captureFramerate = TFps;
+            Texture2D tex = null;
+            int written = 0;
+            try
+            {
+                // One still a few seconds into each step, for a quick look without the video.
+                var stills = Path.Combine(OutDir, "tutorial-steps");
+                if (Directory.Exists(stills)) Directory.Delete(stills, true);
+                Directory.CreateDirectory(stills);
+                var step = TutorialStep.Prologue;
+                int stepStart = 0;
+                bool stillTaken = false;
+                for (; frame < TFps * Cap && Tutorial.Active(App.I.Save); frame++)
+                {
+                    yield return null;
+                    if (frame == 0) continue;
+                    tex = Read(rt, tex);
+                    var jpg = tex.EncodeToJPG(80);
+                    File.WriteAllBytes(Path.Combine(dir, $"t{written++:00000}.jpg"), jpg);
+                    var now = Tutorial.Step(App.I.Save);
+                    if (now != step) { step = now; stepStart = frame; stillTaken = false; }
+                    if (!stillTaken && frame - stepStart >= TFps * 4)
+                    {
+                        File.WriteAllBytes(Path.Combine(stills, $"{(int)step}-{step}.jpg"), jpg);
+                        stillTaken = true;
+                    }
+                }
+                // A few seconds of free play after the guide ends.
+                for (int f = 0; f < TFps * 3; f++)
+                {
+                    yield return null;
+                    tex = Read(rt, tex);
+                    File.WriteAllBytes(Path.Combine(dir, $"t{written++:00000}.jpg"), tex.EncodeToJPG(80));
+                }
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                cam.targetTexture = null;
+                rt.Release();
+            }
+
+            var s = App.I.Save;
+            var report = Analytics.Report(s);
+            var total = s.analytics?.FirstOrDefault(e => e.name == "tutorial_complete")?.seconds ?? -1;
+            File.WriteAllText(Path.Combine(OutDir, "tutorial-events.txt"),
+                report + "\n\nGuide finished: " + (total >= 0 ? $"{total / 60}:{total % 60:00}" : "no") +
+                $"\nStep at the end: {(TutorialStep)s.tutorialStep}\nFrames: {written} at {TFps} fps\n");
+            Debug.Log("[capture] tutorial events:\n" + report);
+
+            Assert.AreEqual(TutorialStep.Done, (TutorialStep)s.tutorialStep, "The guide didn't reach the end; stopped at " + (TutorialStep)s.tutorialStep);
+            CollectionAssert.AreEqual(Analytics.Funnel, s.analytics.Select(e => e.name).ToArray(), "All nine events, once each, in order");
+            Assert.LessOrEqual(total, 600, "tutorial_complete should land within 10 minutes");
+        }
+
+        /// <summary>The pacing asset the game loads is the one in Resources, with the brief's values.</summary>
+        [Test]
+        public void TutorialPacingAssetLoads()
+        {
+            var asset = Resources.Load<TutorialPacingAsset>("TutorialPacing");
+            Assert.IsNotNull(asset, "Resources/TutorialPacing.asset is missing or its script didn't bind");
+            var p = asset.pacing;
+            Assert.IsTrue(p.tutorialSummonGuaranteed);
+            Assert.AreEqual(HunterRank.A, p.guaranteedMinRank);
+            Assert.AreEqual(10, p.summonPulls);
         }
 
         /// <summary>An empty screen, so nothing else is drawn while the roster is shot.</summary>

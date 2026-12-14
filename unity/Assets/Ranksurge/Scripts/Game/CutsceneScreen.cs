@@ -66,6 +66,9 @@ namespace Ranksurge.Game
 
         public override void Back() => Finish();
 
+        /// <summary>Back during the tutorial skips the scene, like the Skip button.</summary>
+        public override void TutorialBack() => Finish();
+
         public override void Close() => Music.Duck = false;
 
         // ---------- UI ----------
@@ -85,18 +88,9 @@ namespace Ranksurge.Game
             _left = Portrait("left", 0);
             _right = Portrait("right", 1);
 
-            _box = Ui.Rect(Root, "box");
-            _box.At(0.5f, 0, 0, 320, 1000, 250);
-            _box.pivot = new Vector2(0.5f, 0);
-            var panel = Ui.Panel(_box, new Color(0.05f, 0.045f, 0.06f, 0.9f), "panel");
-            panel.rectTransform.Fill();
-            _plate = Ui.Panel(_box, Palette.Gold, "plate");
-            _plate.rectTransform.At(0, 1, 30, 26, 360, 56);
-            _name = Ui.Text(_plate.transform, "", 30, Palette.GoldInk, TextAnchor.MiddleCenter, true);
-            _name.rectTransform.Fill();
-            _line = Ui.Text(_box, "", 36, Palette.TextMain, TextAnchor.UpperLeft);
-            _line.rectTransform.Fill(36, 24, 36, 50);
-            _line.horizontalOverflow = HorizontalWrapMode.Wrap;
+            // The subtitle box is shared with the tutorial's guided prompts (SubtitleBox).
+            var sub = new SubtitleBox(Root);
+            _box = sub.Box; _plate = sub.Plate; _name = sub.Name; _line = sub.Line;
 
             _narration = Ui.Text(Root, "", 38, Palette.TextMain, TextAnchor.MiddleCenter).Shadowed();
             _narration.fontStyle = FontStyle.Italic;

@@ -29,7 +29,8 @@ namespace Ranksurge.Game
         /// </summary>
         public static bool Once(int step, string title, string body, RectTransform focus = null, bool top = false, Action done = null)
         {
-            if (Seen(step)) return false;
+            // The guided first 10 minutes has its own one-line prompts; coach cards wait until it is over.
+            if (Seen(step) || TutorialFlow.Active) return false;
             Mark(step);
             Show(title, body, focus, top, done);
             return true;
@@ -42,7 +43,7 @@ namespace Ranksurge.Game
         public static bool NextTip(Action done = null)
         {
             var s = App.I?.Save;
-            var tip = s == null ? null : Tips.Next(s);
+            var tip = s == null || Tutorial.Active(s) ? null : Tips.Next(s);
             if (tip == null) return false;
             ShowTip(tip, false, done);
             return true;
@@ -164,10 +165,22 @@ namespace Ranksurge.Game
                 }
                 var day = Ui.Text(cell.transform, $"Day {i + 1}", 28, today ? Palette.GoldLight : Palette.TextDim, TextAnchor.UpperCenter, true);
                 day.rectTransform.Strip(true, -12, 40);
-                string icon = r.crystals > 0 ? "◆" : "●";
-                var iconColor = r.crystals > 0 ? Palette.Hex("#7DD3FC") : Palette.Gold;
-                var ic = Ui.Text(cell.transform, icon, big ? 96 : 72, iconColor, TextAnchor.MiddleCenter, true).Shadowed();
-                ic.rectTransform.Fill(0, 60, 0, 50);
+                var ticket = r.sTickets > 0 ? Icons.Currency("s-ticket") : null;
+                if (ticket != null)
+                {
+                    // Day 7's S-rank ticket shows as its own icon.
+                    var ti = Ui.Image(cell.transform, ticket, Color.white, "s-ticket");
+                    ti.rectTransform.Fill(0, 60, 0, 50);
+                    ti.preserveAspect = true;
+                    ti.raycastTarget = false;
+                }
+                else
+                {
+                    string icon = r.crystals > 0 ? "◆" : "●";
+                    var iconColor = r.crystals > 0 ? Palette.Hex("#7DD3FC") : Palette.Gold;
+                    var ic = Ui.Text(cell.transform, icon, big ? 96 : 72, iconColor, TextAnchor.MiddleCenter, true).Shadowed();
+                    ic.rectTransform.Fill(0, 60, 0, 50);
+                }
                 var amt = Ui.Text(cell.transform, Amount(r), 26, Palette.TextMain, TextAnchor.LowerCenter, true);
                 amt.rectTransform.Strip(false, 12, 60, 6);
                 if (claimed)
@@ -204,6 +217,7 @@ namespace Ranksurge.Game
         }
 
         static string Amount(LoginRewards.Reward r) =>
-            r.crystals > 0 && r.gold > 0 ? $"{r.crystals}◆ + {r.gold / 1000}k gold" : r.crystals > 0 ? $"{r.crystals} crystals" : $"{r.gold:N0} gold";
+            r.sTickets > 0 ? (r.crystals > 0 ? $"S-rank ticket + {r.crystals}◆" : "S-rank ticket")
+            : r.crystals > 0 && r.gold > 0 ? $"{r.crystals}◆ + {r.gold / 1000}k gold" : r.crystals > 0 ? $"{r.crystals} crystals" : $"{r.gold:N0} gold";
     }
 }

@@ -19,6 +19,11 @@ namespace Ranksurge.Game
 
         static readonly HunterRank[] Ranks = { HunterRank.S, HunterRank.A, HunterRank.B, HunterRank.C, HunterRank.D };
 
+        /// <summary>The tutorial's free 10-pull: no buttons, the reveal starts at once and has one way on.</summary>
+        readonly bool _tutorial;
+
+        public RecruitScreen(bool tutorial = false) { _tutorial = tutorial; }
+
         protected override void Build()
         {
             Chrome.WorldBackdrop(World, Art.MenuBackdrop(Save), 0, 0.55f);
@@ -26,6 +31,7 @@ namespace Ranksurge.Game
             _core = Fx.GlowSprite(Art.GlowTex, new Vector3(0, 1.6f, 0), Palette.Amber, 7f, 0, 1.6f);
             _ring.transform.SetParent(World, true);
             _core.transform.SetParent(World, true);
+            if (_tutorial) { BuildTutorial(); return; }
 
             Chrome.TopBar(Root, Save, "Summoning Rift", () => App.Show(new HomeScreen()));
 
@@ -65,6 +71,13 @@ namespace Ranksurge.Game
                 var need = Ui.Text(panel.transform, "Clear breaches and the daily quest to earn crystals.", 26, Palette.Hex("#FCA5A5"), TextAnchor.MiddleCenter, true);
                 need.rectTransform.Strip(false, 4, 36, 20);
             }
+            if (Save.sTickets > 0)
+            {
+                // Day 7 of the login calendar gives an S-rank ticket: one guaranteed S-rank hunter.
+                var ticket = Ui.Button(Root, $"Use S-rank ticket ({Save.sTickets})", UseTicket, Ui.Style.Primary, 36);
+                ticket.GetComponent<RectTransform>().Strip(false, 920, 120, 30);
+                TutorialFlow.IconLeft(ticket, Icons.Currency("s-ticket"));
+            }
             Chrome.BottomNav(Root, Chrome.Tab.Recruit);
             Guide.Once(Guide.SummonIntro, "Summon hunters",
                 $"Spend crystals to recruit. Ten at once costs less than ten singles, and at least every {Recruit.SRankGuarantee}th summon is S rank. " +
@@ -72,6 +85,28 @@ namespace Ranksurge.Game
         }
 
         public override void Back() => App.Show(new HomeScreen());
+
+        /// <summary>The free pull: rolled once and saved before the reveal, so a relaunch replays the same cards.</summary>
+        void BuildTutorial()
+        {
+            var results = Tutorial.OpenSummon(Save, TutorialFlow.Pacing, new Rng(DateTime.UtcNow.Ticks ^ 0x5eed), TutorialFlow.Now);
+            App.Persist();
+            _busy = true;
+            _skip = false;
+            TutorialPrompt.Show("sera", "Ten hunters, on the house. Tap to open the rift.", null, () => App.StartCoroutine(Reveal(results)));
+        }
+
+        void UseTicket()
+        {
+            if (_busy) return;
+            RecruitResult got = default;
+            var rng = new Rng(DateTime.UtcNow.Ticks ^ Save.stats.recruits * 104729L);
+            if (!Chrome.Try(() => got = Progression.UseSTicket(Save, rng))) return;
+            App.Persist();
+            _busy = true;
+            _skip = false;
+            App.StartCoroutine(Reveal(new List<RecruitResult> { got }));
+        }
 
         public override void Tick(float dt)
         {
@@ -141,10 +176,20 @@ namespace Ranksurge.Game
             exits.Strip(false, 0, ExitRow, 0);
             var exitGroup = exits.gameObject.AddComponent<CanvasGroup>();
             exitGroup.alpha = 0; exitGroup.interactable = false; exitGroup.blocksRaycasts = false;
-            var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 40);
-            ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -235, 0, 420, 120);
-            var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
-            heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 235, 0, 420, 120);
+            if (_tutorial)
+            {
+                // One way on: the reveal is done, and the step moves to building the team.
+                var next = Ui.Button(exits, "Continue", () => { Tutorial.FinishSummon(Save); App.Persist(); TutorialFlow.Go(); }, Ui.Style.Primary, 40);
+                next.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 520, 120);
+                if (TutorialFlow.AutoPlay) App.StartCoroutine(AutoContinue(exitGroup, next));
+            }
+            else
+            {
+                var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 40);
+                ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -235, 0, 420, 120);
+                var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
+                heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 235, 0, 420, 120);
+            }
             App.StartCoroutine(ShowExits(exitGroup, results.Count == 1 ? 5f : 9f));
             var skipHint = Hint(cards, results.Count == 1 ? "Tap to reveal" : "Tap to show all", "reveal-all");
             skipHint.AtC(0.5f, 0.5f, 0, -478, 1000, 56);
@@ -173,12 +218,19 @@ namespace Ranksurge.Game
             if (skipHint) UnityEngine.Object.Destroy(skipHint.gameObject);
             var details = Hint(cards, "Tap a hunter to see their stats, abilities and story", "hunter-info");
             details.AtC(0.5f, 0.5f, 0, -478, 1000, 56);
-            if (results.Any(r => r.isNew))
+            if (results.Any(r => r.isNew) && !_tutorial)
             {
                 var hint = Ui.Text(cards, "New hunters are marked New in Hunters. Tap a team slot there to add them.", 26, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
                 hint.rectTransform.AtC(0.5f, 0.5f, 0, -540, 1000, 56);
             }
             yield return ShowExits(exitGroup, 0);
+        }
+
+        /// <summary>AutoPlay: presses Continue once it shows.</summary>
+        static IEnumerator AutoContinue(CanvasGroup g, Button b)
+        {
+            while (g && !g.interactable) yield return null;
+            yield return TutorialFlow.After(1.5f, () => { if (b) b.onClick.Invoke(); });
         }
 
         static IEnumerator ShowExits(CanvasGroup g, float after)
