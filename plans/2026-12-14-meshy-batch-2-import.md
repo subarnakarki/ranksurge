@@ -1,7 +1,8 @@
 # Meshy batch 2 import
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-14): the merge review compared every model with its portrait and the batch 1 roster and found six more packs that hold another hunter's model with a new texture, which the byte check missed: Anselm, Mirelle, Nadia, Narae, Sera and Suki. Anselm was already merged in #89, so #90 takes him back out; Mirelle and Nadia leave #90; Narae, Sera and Suki leave #91 and keep their older models. See "Re-textured copies".
 - 1.2 (2026-12-14): Subarna said to review the PRs and merge them if nothing critical turns up, and that Mirelle's Charm Whip is fine as a spin: it is now her ultimate (whip lands at 2.40 s of 2.97 s; the turn stays out of the pose, so she plays it facing the enemy). Review fixes: the new-hunter shots go to new-hunters/ so the Screens capture no longer wipes them, and the censer is an open cage so its ember shows.
 - 1.1 (2026-12-14): all three PRs open (#89 A, #90 B, #91 C). Final clip map below. Eight Drive packs turned out to hold another hunter's model, so five batch 2 hunters are held back and three batch 1 models on main are flagged; see "Duplicate models". Slim threshold lowered to 61k so every model lands at 60k or less. The APK job skips pull requests by design and builds after each merge.
 - 1.0 (2026-12-14): first version, from Subarna's batch 2 brief: the remaining 22 hunters, in three PRs, same pipeline and conventions as batch 1 (plans/2026-12-13-meshy-batch-1-import.md). Merge only on Subarna's go.
@@ -115,3 +116,22 @@ Eight Drive packs hold exactly the same model (byte-identical textures) as anoth
 | gunho | Gunho (correct) | Imported. Batch 1's Kai B rank on main shows this same model |
 
 Needs new exports from Subarna: Bao, Ezra, Hollis, Ines, Silas, and Pip, Dex and Kai B (already on main). Each lands as its own small PR once the files are in Drive.
+
+## Re-textured copies (found in the merge review, v1.3)
+
+These packs hold another hunter's mesh with a different texture, so their files differ but the model does not. Found by comparing each model's preview with its portrait and with the batch 1 roster sheet.
+
+| Pack | Holds | Done |
+|---|---|---|
+| anselm | Hollis's model (hi-vis vest, grey beard) | Merged in #89 by mistake, taken back out in #90; stays a 2D card |
+| mirelle | Amara's model (curly brown hair, green and gold dress) | Held back from #90; stays a 2D card. Her Charm Whip ultimate timing is kept in a code comment for when her own model lands |
+| nadia | Mags's model (blonde, yellow hoodie) | Held back from #90; stays a 2D card |
+| narae | Most likely Eira's model (white hair, white robes) | Held back from #91; keeps her older model |
+| sera | Yuna's model (black ponytail, red armour) | Held back from #91; keeps her older model |
+| suki | Aya's model (same white and blue dress) | Held back from #91; keeps her older model |
+
+Checked and correct: aya, brigid, coralie, corvin, diego, gunho, juno, kofi, odette, rin, tavita.
+
+**Imported in batch 2 (11):** A: aya, brigid, coralie, corvin, diego. B: gunho, juno, kofi. C: odette, rin, tavita.
+
+**Need new exports (14):** Anselm, Bao, Ezra, Hollis, Ines, Mirelle, Nadia, Narae, Sera, Silas, Suki, and Pip, Dex and Kai B from batch 1.

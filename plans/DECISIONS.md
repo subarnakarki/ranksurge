@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: Merge review found six more Drive packs holding another hunter's model with a new texture (Anselm, Mirelle, Nadia, Narae, Sera, Suki); they are held back (Anselm removed again in #90; Narae, Sera and Suki keep their older models), so 14 hunters now need new exports. See plans/2026-12-14-meshy-batch-2-import.md v1.3.
 - 2026-12-14: Subarna's go on batch 2: review PRs #88 to #91 and merge each if nothing critical. Mirelle's Charm Whip becomes her ultimate (Subarna: the spin is fine). See plans/2026-12-14-meshy-batch-2-import.md v1.2.
 - 2026-12-14: Batch 2 PRs #89, #90 and #91 open (merges wait for Subarna's go). Eight Drive packs hold another hunter's model, so Bao, Ezra, Hollis, Ines and Silas are held back (Ines keeps her older model), and Pip, Dex and Kai B on main are flagged as showing Kofi's, Juno's and Gunho's models. New exports needed for all eight. See plans/2026-12-14-meshy-batch-2-import.md v1.1.
 - 2026-12-14: Batch 2 imports the remaining 22 Meshy hunters in three PRs (A: anselm to ezra, B: gunho to nadia, C: narae to tavita), each built on the one before and merged only on Subarna's go; lucien-fixed stays in PR #88; Narae and Gunho models keep the game's hunter ids (mina, doha); older three-clip models for Aya, Gunho, Ines, Narae, Rin, Sera and Suki retire, Haru's stays. See plans/2026-12-14-meshy-batch-2-import.md v1.0.
