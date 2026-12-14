@@ -16,12 +16,19 @@ namespace Ranksurge.Core
         public bool awakened;
     }
 
-    /// <summary>Recruitment portal rules, ported from packages/battle/src/recruit.ts. Odds are published in the UI.</summary>
+    /// <summary>
+    /// Recruitment portal rules, first ported from packages/battle/src/recruit.ts. The single source of truth for the
+    /// odds and the S-rank pity: the roll, the Summoning Rift screen and its coach card all read them from here
+    /// (plans/2026-12-14-summon-rates.md).
+    /// </summary>
     public static class Recruit
     {
+        /// <summary>Published odds per rank, in percent. They sum to exactly 100.</summary>
         public static readonly Dictionary<HunterRank, double> Odds = new Dictionary<HunterRank, double>
-        { { HunterRank.S, 1.5 }, { HunterRank.A, 7 }, { HunterRank.B, 21.5 }, { HunterRank.C, 40 }, { HunterRank.D, 30 } };
-        public const int SRankGuarantee = 50;
+        { { HunterRank.S, 1.0 }, { HunterRank.A, 5.0 }, { HunterRank.B, 20.0 }, { HunterRank.C, 40.0 }, { HunterRank.D, 34.0 } };
+        /// <summary>S-rank pity: the 80th call without an S is always S. The save keeps calls since the last S
+        /// (PlayerSave.pity), so a counter carries over unchanged when this number changes.</summary>
+        public const int SRankGuarantee = 80;
         public const int CostSingle = 100, CostTen = 900;
         public const int MaxStars = Ascension.MaxStars;
 
@@ -43,7 +50,7 @@ namespace Ranksurge.Core
             return HunterRank.D;
         }
 
-        /// <summary>Performs count recruits from pity (recruits since the last S). The 50th without an S is always S.</summary>
+        /// <summary>Performs count recruits from pity (recruits since the last S). The SRankGuarantee-th without an S is always S.</summary>
         public static List<RecruitResult> Roll(Rng rng, ref int pity, int count)
         {
             var results = new List<RecruitResult>();
