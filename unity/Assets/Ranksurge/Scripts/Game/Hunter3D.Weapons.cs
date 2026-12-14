@@ -243,17 +243,14 @@ namespace Ranksurge.Game
                 }
                 case "tower shield":
                 {
-                    // A tall slab of a shield on the left forearm, banded in steel with a glowing boss,
-                    // and a short mace in the right hand.
-                    _tip = 0.75f;
+                    // A tall slab of a shield on the left forearm, banded in steel with a glowing boss.
+                    // The right hand stays empty (plans/hunters/doha.md: empty outside the Ultimate,
+                    // and his Ultimate clip is shield-only), so the swing trail stays at the hand.
                     var l = Holder("weaponL");
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.14f) * u, new Vector3(0.62f, 1.05f, 0.07f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.66f, 0.06f, 0.03f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.06f, 1.08f, 0.03f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Sphere, l, new Vector3(0, 0.2f, 0.2f) * u, Vector3.one * 0.14f * u, Vector3.zero, edge);
-                    var r = Holder("weaponR");
-                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.25f, 0) * u, new Vector3(0.05f, 0.3f, 0.05f) * u, Vector3.zero, grip);
-                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.62f, 0) * u, Vector3.one * 0.2f * u, Vector3.zero, steel);
                     break;
                 }
                 case "sledgehammer":
