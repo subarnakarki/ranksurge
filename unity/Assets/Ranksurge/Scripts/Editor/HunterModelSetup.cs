@@ -75,11 +75,26 @@ namespace Ranksurge.EditorTools
                 if (ApplyRig(model)) done++;
             AssetDatabase.SaveAssets();
             if (done > 0) Debug.Log("Ranksurge: " + done + " hunter models set up (controllers + materials generated).");
+            Directory.CreateDirectory(Root);
+            File.WriteAllText(StampPath, ControllerVersion.ToString());
         }
+
+        /// <summary>Bump when the generated controllers change shape (parameters, states, speeds),
+        /// so an editor that already has controllers rebuilds them on open.</summary>
+        public const int ControllerVersion = 2;
+        static string StampPath => Root + "/.controllers-version";
+
+        static bool StampCurrent =>
+            File.Exists(StampPath) && File.ReadAllText(StampPath).Trim() == ControllerVersion.ToString();
+
+        static bool AnyModel =>
+            HunterModels.Ids.Any(id => HunterModels.Folder(id) != null && File.Exists(FbxPath(id)))
+            || HunterModels.RigModels.Any(m => File.Exists(RigFbx(m)));
 
         public static bool NeedsSetup =>
             HunterModels.Ids.Any(id => HunterModels.Folder(id) != null && File.Exists(FbxPath(id)) && !File.Exists(ControllerPath(id)))
-            || HunterModels.RigModels.Any(m => File.Exists(RigFbx(m)) && !File.Exists(RigPrefab(m)));
+            || HunterModels.RigModels.Any(m => File.Exists(RigFbx(m)) && !File.Exists(RigPrefab(m)))
+            || (AnyModel && !StampCurrent);
 
         // ---------- Rig models ----------
 

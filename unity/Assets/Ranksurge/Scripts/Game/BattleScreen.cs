@@ -1090,11 +1090,13 @@ namespace Ranksurge.Game
             var falling = _views.Where(kv => !kv.Value.Dead && _battle.GetUnit(kv.Key) is UnitState u && !u.alive)
                 .Select(kv => kv.Value.Die()).ToArray();
             if (falling.Length > 0) yield return Tween.All(falling);
+            // Falls a skip already started are still going: let them land before the results.
+            while (_views.Values.Any(v => v.Falling)) yield return null;
             yield return new WaitForSeconds(0.4f);
 
             // The winning side's 3D hunters play Victory, and the results wait a moment so it shows.
             bool cheer = false;
-            foreach (var v in _views.Values.Where(x => !x.Dead && x.HasHunterModel && x.IsEnemy == (winner == Side.Enemy)))
+            foreach (var v in _views.Values.Where(x => !x.Dead && x.CanCheer && x.IsEnemy == (winner == Side.Enemy)))
             {
                 v.PlayVictory();
                 cheer = true;
@@ -1107,7 +1109,7 @@ namespace Ranksurge.Game
                 foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
                 {
                     Fx.Burst(Fx.Kind.Ember, v.Center, v.Glow, 30, 4f, 0.22f, 1.4f, 90, 120, 0.8f);
-                    if (!v.HasHunterModel) App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
+                    if (!v.CanCheer) App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
                 }
             }
             else Sfx.Play(Sfx.Defeat, 0.9f);

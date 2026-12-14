@@ -104,6 +104,13 @@ namespace Ranksurge.Game
         static IEnumerator Charge(IFxUnit a, Color c, float dur = 0.35f)
         {
             Fx.Flash(Art.RingTex, a.Center, c, 3.2f, 0.6f, dur, 0, 2.5f, Fx.OrderFx, Ease.InQuad, 0.6f);
+            if (Still(a))
+            {
+                // A staged 3D hunter already wound up in its clip and is on the contact frame now:
+                // the glow shows, but the hit doesn't wait for it.
+                Fx.Burst(Fx.Kind.Glow, a.Center, c, 8, -3.5f, 0.35f, dur * 0.8f, 90, 360, 1.6f);
+                yield break;
+            }
             for (int i = 0; i < 3; i++)
             {
                 Fx.Burst(Fx.Kind.Glow, a.Center, c, 4, -3.5f, 0.35f, dur * 0.8f, 90, 360, 1.6f);

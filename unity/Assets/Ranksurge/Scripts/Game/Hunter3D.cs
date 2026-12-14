@@ -370,6 +370,16 @@ namespace Ranksurge.Game
         public void PlayRun() => Trigger("Run");
         public void PlayWalk() => Trigger("Walk");
         public void PlayVictory() => Trigger("Victory");
+        /// <summary>True when the controller has a Victory clip (the older baked models don't).</summary>
+        public bool CanCheer => HasTrigger("Victory");
+
+        bool HasTrigger(string name)
+        {
+            if (_animator == null || _animator.runtimeAnimatorController == null) return false;
+            foreach (var p in _animator.parameters)
+                if (p.type == AnimatorControllerParameterType.Trigger && p.name == name) return true;
+            return false;
+        }
 
         void Trigger(string name)
         {

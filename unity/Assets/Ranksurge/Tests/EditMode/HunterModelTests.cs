@@ -181,7 +181,7 @@ namespace Ranksurge.Tests
                 Assert.AreEqual(HunterModelSetup.HitSpeed, hit.destinationState.speed, m);
                 var death = sm.anyStateTransitions.First(t => t.destinationState.name == "Death").destinationState;
                 float fall = ((AnimationClip)death.motion).length * 62f / 89f / death.speed;
-                Assert.Less(fall, UnitView.DeathFall + 0.5f, m + " still falling when the dissolve starts");
+                Assert.LessOrEqual(fall, UnitView.DeathFall, m + " still falling when the dissolve starts");
             }
         }
 

@@ -27,6 +27,8 @@ namespace Ranksurge.Game
         readonly Vector3 _bodyScale;
         public Vector3 Home;
         public bool Dead;
+        /// <summary>True from the start of Die until the unit has fallen and dissolved.</summary>
+        public bool Falling { get; private set; }
         /// <summary>
         /// True while the battle screen moves this unit itself, in time with its 3D clip (lean,
         /// lunge, return). SkillFx then leaves the unit where it is and plays only its effects.
@@ -390,6 +392,8 @@ namespace Ranksurge.Game
         /// <summary>True when the hunter's clip for the slot is a shot or a cast.</summary>
         public bool RangedClip(SkillSlot slot) => _hunter != null && _hunter.RangedClip(slot);
         public void PlayVictory() => _hunter?.PlayVictory();
+        /// <summary>True for a 3D hunter whose controller has a Victory clip.</summary>
+        public bool CanCheer => _hunter != null && _hunter.CanCheer;
 
         /// <summary>Turns the 3D hunter from its home facing toward a point, by k (0 home, 1 facing it).</summary>
         public void Face(Vector3 point, float k)
@@ -461,17 +465,18 @@ namespace Ranksurge.Game
         public void Glint(Color c) { _flash = 0.7f; _flashColor = c; Apply(); }
 
         /// <summary>Seconds a 3D hunter's Dead clip plays before the dissolve starts.</summary>
-        public const float DeathFall = 1.1f;
+        public const float DeathFall = 1.4f;
 
         public IEnumerator Die()
         {
             Dead = true;
+            Falling = true;
             _hunter?.PlayDeath();
             _ring.color = Color.clear;
             Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
-            // 3D hunters fall first: the Dead clip has them down at about 1.3 s (1.6x speed), so the
-            // dissolve waits for it instead of hiding the fall (2026-12-14 playtest).
+            // 3D hunters fall first: the Dead clip has them down at about 1.3 s (frame 62 of 89 at
+            // 1.6x speed), so the dissolve waits until they're on the ground (2026-12-14 playtest).
             if (_hunter != null) yield return new WaitForSeconds(DeathFall);
             yield return Tween.Value(0.9f, k =>
             {
@@ -487,6 +492,7 @@ namespace Ranksurge.Game
             _hunter?.SetActive(false);
             _vis = 0;
             _rank?.Tick(Time.time + _phase, 0);
+            Falling = false;
         }
 
         /// <summary>Tints the painted body to sit in the arena's light.</summary>
