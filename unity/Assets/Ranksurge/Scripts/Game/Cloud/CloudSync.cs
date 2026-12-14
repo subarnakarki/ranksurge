@@ -86,10 +86,12 @@ namespace Ranksurge.Game
         static void UseCloud(PlayerSave cloud)
         {
             SaveSync.MarkSynced(cloud, PlayerId);
-            App.I.ReplaceSave(cloud);
+            // Synced before the swap: opening the new save can write to it straight away (the first-run guide
+            // gives its rewards as its screen opens), and those writes must still go up.
             LastSynced = DateTime.Now;
             _dirty = false;
             Set(State.Synced);
+            App.I.ReplaceSave(cloud);
             Chrome.Toast("Loaded your cloud save");
         }
 

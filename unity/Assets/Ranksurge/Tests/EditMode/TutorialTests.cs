@@ -273,6 +273,31 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void FreeAndTicketRecruitsCountTowardTheRecruitMission()
+        {
+            var prior = Missions.Clock;
+            Missions.Clock = () => "2026-12-14";
+            try
+            {
+                int recruit = System.Array.FindIndex(Missions.Dailies, d => d.kind == MissionKind.Recruit);
+                Assert.GreaterOrEqual(recruit, 0);
+
+                var s = Progression.NewSave();
+                Tutorial.FreeSummon(s, Pacing, new Rng(3));
+                Assert.IsTrue(Missions.DailyDone(s, recruit, "2026-12-14"), "the free pull counts");
+                int before = s.missions.counts[recruit];
+                Tutorial.FreeSummon(s, Pacing, new Rng(4)); // a resumed reveal gives and counts nothing
+                Assert.AreEqual(before, s.missions.counts[recruit]);
+
+                var t = Progression.NewSave();
+                t.sTickets = 1;
+                Progression.UseSTicket(t, new Rng(5));
+                Assert.IsTrue(Missions.DailyDone(t, recruit, "2026-12-14"), "the S-rank ticket counts");
+            }
+            finally { Missions.Clock = prior; }
+        }
+
+        [Test]
         public void DaySevenGivesAnSRankTicketThatRecruitsAnSRankHunter()
         {
             var s = Progression.NewSave();

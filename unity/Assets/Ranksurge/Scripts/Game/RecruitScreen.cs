@@ -338,7 +338,7 @@ namespace Ranksurge.Game
             name.horizontalOverflow = HorizontalWrapMode.Wrap;
             name.resizeTextForBestFit = true; name.resizeTextMinSize = 14; name.resizeTextMaxSize = (int)(28 * k);
 
-            card.Tappable(() => HunterPeek.Show(Save, r.hunterId, Tag(r), () => _busy = false));
+            card.Tappable(() => HunterPeek.Show(Save, r.hunterId, Tag(r), () => _busy = false, !_tutorial));
             return card.rectTransform;
         }
 

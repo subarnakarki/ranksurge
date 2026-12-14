@@ -471,6 +471,14 @@ namespace Ranksurge.Tests
             var cam = App.I.Cam;
             var rt = new RenderTexture(TW, TH, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
+            // The UI renders through the camera so the prompts, buttons and panels are in the frames.
+            var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
+            var priorMode = canvas.renderMode;
+            var priorCam = canvas.worldCamera;
+            var priorPlane = canvas.planeDistance;
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = cam;
+            canvas.planeDistance = 1f;
             Time.captureFramerate = TFps;
             Texture2D tex = null;
             int written = 0;
@@ -491,8 +499,14 @@ namespace Ranksurge.Tests
                     var jpg = tex.EncodeToJPG(80);
                     File.WriteAllBytes(Path.Combine(dir, $"t{written++:00000}.jpg"), jpg);
                     var now = Tutorial.Step(App.I.Save);
-                    if (now != step) { step = now; stepStart = frame; stillTaken = false; }
-                    if (!stillTaken && frame - stepStart >= TFps * 4)
+                    // The first frame of each step is kept at once (short steps still get one), then
+                    // replaced by the frame four seconds in when the step lasts that long.
+                    if (now != step || frame == 1)
+                    {
+                        step = now; stepStart = frame; stillTaken = false;
+                        File.WriteAllBytes(Path.Combine(stills, $"{(int)step}-{step}.jpg"), jpg);
+                    }
+                    else if (!stillTaken && frame - stepStart >= TFps * 4)
                     {
                         File.WriteAllBytes(Path.Combine(stills, $"{(int)step}-{step}.jpg"), jpg);
                         stillTaken = true;
@@ -509,6 +523,9 @@ namespace Ranksurge.Tests
             finally
             {
                 Time.captureFramerate = 0;
+                canvas.renderMode = priorMode;
+                canvas.worldCamera = priorCam;
+                canvas.planeDistance = priorPlane;
                 cam.targetTexture = null;
                 rt.Release();
             }

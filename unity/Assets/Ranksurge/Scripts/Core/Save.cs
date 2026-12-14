@@ -734,6 +734,8 @@ namespace Ranksurge.Core
             s.sTickets--;
             var pool = Core.Recruit.Pool[HunterRank.S];
             var list = new List<RecruitResult> { new RecruitResult { hunterId = pool[rng.Int(pool.Length)], rank = HunterRank.S } };
+            Missions.Track(s, MissionKind.Recruit, 1);
+            s.stats.recruits += 1;
             AddRecruits(s, list);
             return list[0];
         }

@@ -116,6 +116,7 @@ namespace Ranksurge.Core
             var results = Recruit.Roll(rng, ref pity, Math.Max(1, p.summonPulls), p.tutorialSummonGuaranteed ? (HunterRank?)p.guaranteedMinRank : null);
             s.pity = pity;
             s.stats.recruits += results.Count;
+            Missions.Track(s, MissionKind.Recruit, results.Count);
             Progression.AddRecruits(s, results);
             s.tutorialPulls = results.Select(r => r.hunterId).ToList();
             return results;
