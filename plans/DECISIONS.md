@@ -2,6 +2,8 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: The first-10-minutes guide is built in PR 93 without a Stage 1 energy waiver (first clears are already free), with a Settings line showing how long the guide took and a CI capture that plays it end to end. See plans/2026-12-14-first-10-minutes-tutorial.md v1.1.
+- 2026-12-14: First 10 minutes becomes one guided flow (prologue, a safe Kai and Sera fight, a free 10-pull with an A-or-better guarantee behind `tutorialSummonGuaranteed`, one-tap team, Old Market 1, Kai E→D rank-up, boss and Day-7 hook), resumable from a `tutorialStep` in the save; old saves skip it. Adds Surge Sigils, a Kai rank-up and a Day-7 S-rank ticket as minimal systems. One PR, merged only on Subarna's go. See plans/2026-12-14-first-10-minutes-tutorial.md v1.0.
 - 2026-12-14: Batch 2 PRs #88 to #91 all merged. CodeRabbit fixes go in one follow-up PR: Gunho loses his permanent right-hand mace (his spec keeps that hand empty outside the ultimate). See plans/2026-12-14-meshy-batch-2-import.md v1.4.
 - 2026-12-14: Merge review found six more Drive packs holding another hunter's model with a new texture (Anselm, Mirelle, Nadia, Narae, Sera, Suki); they are held back (Anselm removed again in #90; Narae, Sera and Suki keep their older models), so 14 hunters now need new exports. See plans/2026-12-14-meshy-batch-2-import.md v1.3.
 - 2026-12-14: Subarna's go on batch 2: review PRs #88 to #91 and merge each if nothing critical. Mirelle's Charm Whip becomes her ultimate (Subarna: the spin is fine). See plans/2026-12-14-meshy-batch-2-import.md v1.2.
