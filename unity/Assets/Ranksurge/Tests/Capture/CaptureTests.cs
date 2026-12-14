@@ -324,7 +324,7 @@ namespace Ranksurge.Tests
         static readonly string[] BatchHunters = { "doha", "juno", "kofi", "mirelle", "nadia" };
 
         /// <summary>
-        /// Acceptance shots for a Meshy batch 2 PR, written to screens/: the hunter collection with the
+        /// Acceptance shots for a Meshy batch 2 PR, written to new-hunters/ (Screens clears screens/): the hunter collection with the
         /// batch's hunters recruited (collection.jpg), and two auto battles fought by them, a frame every
         /// 2/3 s (new-battle-A-NN.jpg, new-battle-B-NN.jpg), to find each one mid-attack. Also lists in
         /// cards.txt every hunter who would still fight as a 2D card (no 3D model).
@@ -339,7 +339,7 @@ namespace Ranksurge.Tests
             var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
             var cam = App.I.Cam;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
-            var dir = Path.Combine(OutDir, "screens");
+            var dir = Path.Combine(OutDir, "new-hunters");
             Directory.CreateDirectory(dir);
             Texture2D tex = null;
             var cards = GameData.Hunters.Keys.Where(id => !Hunter3D.Has(id)).OrderBy(id => id).ToList();
