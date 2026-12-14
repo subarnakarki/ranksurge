@@ -89,19 +89,57 @@ namespace Ranksurge.Game
             Painted(monsterId + "-boss-cutin", 0f) ?? MonsterBody(monsterId, true);
 
         /// <summary>
-        /// Backdrop for the menu screens: the painted scene of the newest district the player has reached
-        /// ("&lt;district id&gt;-bg"), stepping back to the last district that has one, and the Old Market in the end.
+        /// Backdrop for the menu screens: the stage 1 painting of the newest district the player has reached
+        /// ("Backdrops/backdrop-&lt;district id&gt;-1"), stepping back to the last district that has one, and the Old Market in the end.
         /// </summary>
         public static string MenuBackdrop(PlayerSave s)
         {
             int d = s == null ? 0 : Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
             for (; d > 0; d--)
             {
-                var name = GameData.Districts[d].id + "-bg";
+                var name = StageBackdrop(GameData.Districts[d].id, 0);
                 if (Tex(name) != null) return name;
             }
-            return "old-market-bg";
+            return StageBackdrop(GameData.Districts[0].id, 0);
         }
+
+        /// <summary>Painted battle backdrop for breach index b (0-3) of a district; stage b+1, stage 4 is the boss.</summary>
+        public static string StageBackdrop(string district, int breach) =>
+            "Backdrops/backdrop-" + district + "-" + (Mathf.Clamp(breach, 0, GameData.BreachesPerDistrict - 1) + 1);
+
+        /// <summary>The paintings' usual floor line, for a backdrop with no measured one.</summary>
+        public const float DefaultFloor = 0.62f;
+
+        // How far down each battle backdrop (0 top, 1 bottom) its open floor starts across the middle of
+        // the painting, measured from the paintings on 2026-12-14. The battle raises or zooms the painting
+        // until this line sits above the enemies' feet, so every fighter stands on the painted floor.
+        static readonly Dictionary<string, float> _floors = new Dictionary<string, float>
+        {
+            ["old-market-1"] = 0.58f, ["old-market-2"] = 0.64f, ["old-market-3"] = 0.63f, ["old-market-4"] = 0.64f,
+            ["harbor-7-1"] = 0.62f, ["harbor-7-2"] = 0.64f, ["harbor-7-3"] = 0.60f, ["harbor-7-4"] = 0.54f,
+            ["subway-9-1"] = 0.60f, ["subway-9-2"] = 0.60f, ["subway-9-3"] = 0.64f, ["subway-9-4"] = 0.64f,
+            ["skyline-1"] = 0.68f, ["skyline-2"] = 0.64f, ["skyline-3"] = 0.70f, ["skyline-4"] = 0.69f,
+            ["red-spire-1"] = 0.55f, ["red-spire-2"] = 0.62f, ["red-spire-3"] = 0.63f, ["red-spire-4"] = 0.61f,
+            ["rift-core-1"] = 0.70f, ["rift-core-2"] = 0.70f, ["rift-core-3"] = 0.63f, ["rift-core-4"] = 0.61f,
+            ["hollow-sun-1"] = 0.71f, ["hollow-sun-2"] = 0.74f, ["hollow-sun-3"] = 0.64f, ["hollow-sun-4"] = 0.64f,
+        };
+
+        static string FloorKey(string backdrop)
+        {
+            if (string.IsNullOrEmpty(backdrop)) return "";
+            int slash = backdrop.LastIndexOf('/');
+            string n = slash >= 0 ? backdrop.Substring(slash + 1) : backdrop;
+            return n.StartsWith("backdrop-") ? n.Substring("backdrop-".Length) : n;
+        }
+
+        /// <summary>True when the backdrop's floor line has been measured.</summary>
+        public static bool HasBackdropFloor(string backdrop) => _floors.ContainsKey(FloorKey(backdrop));
+
+        /// <summary>Where a battle backdrop's open floor starts, as a fraction of its height from the top.</summary>
+        public static float BackdropFloor(string backdrop) => _floors.TryGetValue(FloorKey(backdrop), out var f) ? f : DefaultFloor;
+
+        /// <summary>Painted route map of a district ("Maps/map-&lt;id&gt;"), or the Kaelport world map for "kaelport".</summary>
+        public static string MapArt(string id) => "Maps/map-" + id;
 
         /// <summary>Round badge for a status effect (tools/portraits/status_icons.py), or a plain disc if it is missing.</summary>
         public static Sprite StatusIcon(StatusId id) => Icons.Status(id) ?? Painted("status-" + id.ToString().ToLowerInvariant()) ?? Circle;

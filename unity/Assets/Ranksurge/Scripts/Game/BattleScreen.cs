@@ -63,6 +63,8 @@ namespace Ranksurge.Game
 
         // 3D arena and camera.
         Arena _arena;
+        /// <summary>True when this battle stands in front of a painted stage backdrop (the capture test checks it).</summary>
+        public bool PaintedStage => _arena != null && _arena.Painted;
         Vector3 _focus = Arena.CamLook, _focusTarget = Arena.CamLook;
         float _push, _pushTarget, _camTime, _intro;
 
@@ -91,7 +93,10 @@ namespace Ranksurge.Game
                 : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
             App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
-            _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach);
+            // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
+            _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach,
+                backdrop: _rival != null ? null : Art.StageBackdrop(GameData.Districts[Mathf.Clamp(_district, 0, GameData.Districts.Length - 1)].id, _breach));
+            if (PaintedStage) App.Camera3D(Arena.CamPos, Arena.PaintedCamLook, Arena.HFov);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "bottom-shade");
@@ -134,7 +139,7 @@ namespace Ranksurge.Game
                 var u = enemies[i];
                 float x = Spread(i, enemies.Count, enemies.Count >= 3 ? 3.6f : 4.2f);
                 bool back = enemies.Count >= 3 && i == 1;
-                float z = Arena.EnemyZ + (back ? 1.4f : 0f);
+                float z = back ? Arena.EnemyBackZ : Arena.EnemyZ;
                 float h = u.boss ? 5.3f : (u.kind == UnitKind.Echo ? 4.3f : EnemyHeight);
                 if (u.boss) { z = Arena.EnemyZ + 0.6f; x *= 0.9f; }
                 var v = new UnitView(World, u, new Vector3(x, 0, z), h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
@@ -833,6 +838,14 @@ namespace Ranksurge.Game
             float k = 1 - Mathf.Exp(-dt * 3.2f);
             _focus = Vector3.Lerp(_focus, _focusTarget, k);
             _push = Mathf.Lerp(_push, _pushTarget, k);
+
+            // A painted stage keeps the camera still (shake aside): any drift, lean or sweep would slide
+            // the fighters across the painted floor.
+            if (PaintedStage)
+            {
+                App.SetCameraPose(Arena.CamPos, Quaternion.LookRotation(Arena.PaintedCamLook - Arena.CamPos, Vector3.up));
+                return;
+            }
 
             var look = Vector3.Lerp(Arena.CamLook, _focus, 0.45f);
             var pos = Arena.CamPos

@@ -8,60 +8,82 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// District map: the district itself in 3D, seen from above, with four breaches along a glowing route
-    /// (the fourth is the boss), district tabs and the daily quest.
+    /// District map: the district's painted route map with its four breaches on the painted rings
+    /// (the fourth is the boss), a small card with the rank, daily quest and team power, and the
+    /// daily, settings and arena buttons. Back goes to the Kaelport world map.
     /// </summary>
     public sealed class MapScreen : GameScreen
     {
         int _district;
-        // Breaches stand on the district's ground, nearest first; the boss is furthest away.
-        static readonly Vector3[] Nodes = { new Vector3(-2.4f, 0, 3f), new Vector3(2.6f, 0, 7.5f), new Vector3(-2.0f, 0, 12f), new Vector3(1.0f, 0, 17.5f) };
-        static readonly Vector3 CamPos = new Vector3(0, 14, -8), CamLook = new Vector3(0, 0, 8);
-        const float CamHFov = 36f;
-        Arena _arena;
-        RectTransform _nodeLayer;
-        readonly List<(RectTransform rt, Vector3 world)> _placed = new List<(RectTransform, Vector3)>();
-        float _t;
+        readonly Dictionary<int, RectTransform> _nodes = new Dictionary<int, RectTransform>();
+
+        /// <summary>
+        /// Where each breach ring is painted on the district's route map (x from the left, y from the
+        /// top, as fractions of the painting), in breach order; the last is the boss. Measured from the
+        /// 2026-12-14 paintings. Subway-9's route runs down from the station to the cavern mouth, so its
+        /// boss is at the bottom; rift-core's lowest ring is the entry, not a breach.
+        /// </summary>
+        public static readonly Dictionary<string, Vector2[]> Rings = new Dictionary<string, Vector2[]>
+        {
+            ["old-market"] = new[] { new Vector2(0.44f, 0.885f), new Vector2(0.583f, 0.638f), new Vector2(0.353f, 0.422f), new Vector2(0.506f, 0.203f) },
+            ["harbor-7"] = new[] { new Vector2(0.403f, 0.836f), new Vector2(0.606f, 0.630f), new Vector2(0.439f, 0.409f), new Vector2(0.708f, 0.245f) },
+            ["subway-9"] = new[] { new Vector2(0.492f, 0.194f), new Vector2(0.744f, 0.427f), new Vector2(0.50f, 0.544f), new Vector2(0.611f, 0.895f) },
+            ["skyline"] = new[] { new Vector2(0.625f, 0.870f), new Vector2(0.315f, 0.668f), new Vector2(0.34f, 0.456f), new Vector2(0.588f, 0.387f) },
+            ["red-spire"] = new[] { new Vector2(0.486f, 0.875f), new Vector2(0.494f, 0.683f), new Vector2(0.472f, 0.50f), new Vector2(0.436f, 0.320f) },
+            ["rift-core"] = new[] { new Vector2(0.686f, 0.711f), new Vector2(0.325f, 0.570f), new Vector2(0.686f, 0.445f), new Vector2(0.50f, 0.320f) },
+            ["hollow-sun"] = new[] { new Vector2(0.369f, 0.864f), new Vector2(0.611f, 0.664f), new Vector2(0.29f, 0.487f), new Vector2(0.58f, 0.376f) },
+        };
+
+        /// <summary>Breach marker sizes on the painted map: about the size of the painted rings.</summary>
+        public const float NodeSize = 130f, BossSize = 170f;
+        /// <summary>How wide a spot's name label is.</summary>
+        public const float LabelWidth = 400f;
+        /// <summary>How far a node's label reaches below the node.</summary>
+        public const float LabelDrop = 51f;
+        /// <summary>Room the route needs from the safe area's bottom and top: bar, the biggest node, its label and a margin.</summary>
+        public const float PadBottom = PaintedMap.NavBar + BossSize * 0.5f + LabelDrop + 10, PadTop = PaintedMap.TopBar + BossSize * 0.5f + 10;
 
         public MapScreen(int district = -1) { _district = district; }
 
+        public static int CurrentDistrict(PlayerSave s) =>
+            Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
+
         protected override void Build()
         {
-            if (_district < 0) _district = Mathf.Clamp(Save.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
-            App.Camera3D(CamPos, CamLook, CamHFov);
-            _arena = new Arena(World, _district, map: true);
+            if (_district < 0) _district = CurrentDistrict(Save);
+            var d = GameData.Districts[_district];
+            var rings = Rings.TryGetValue(d.id, out var r) ? r : Rings["old-market"];
 
-            // Darken the top and bottom so the bars and the info panel read over the scene.
-            var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.55f), "shade-top");
-            top.rectTransform.Strip(true, 0, 420);
+            // A spot needs room for its marker and the label under it above the nav, and the boss marker under the top bar.
+            var map = PaintedMap.Make(FullRoot, Root, Art.MapArt(d.id), rings, PadBottom, PadTop);
+
+            // Darken the top and bottom so the bars read over the painting.
+            var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.5f), "shade-top");
+            top.rectTransform.Strip(true, 0, 300);
             top.raycastTarget = false;
-            var bottom = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.7f), "shade-bottom");
-            var brt = bottom.rectTransform.Strip(false, 0, 640);
+            var bottom = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.55f), "shade-bottom");
+            var brt = bottom.rectTransform.Strip(false, 0, 300);
             brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.anchoredPosition = new Vector2(0, 320);
+            brt.anchoredPosition = new Vector2(0, 150);
             brt.localScale = new Vector3(1, -1, 1);
             bottom.raycastTarget = false;
 
-            _nodeLayer = Ui.Rect(Root, "nodes");
-            _nodeLayer.Fill();
-            DrawPath();
-            for (int b = 0; b < GameData.BreachesPerDistrict; b++) Node(_nodeLayer, b);
-            PlaceNodes();
+            for (int b = 0; b < GameData.BreachesPerDistrict && b < rings.Length; b++)
+                Node(map.Spot(rings[b], "spot" + b), b);
 
-            Chrome.TopBar(Root, Save, "Kaelport", () => App.Show(new HomeScreen()), energy: true);
-            Tabs();
+            Chrome.TopBar(Root, Save, d.name, () => App.Show(new WorldMapScreen()), energy: true);
             Info();
             DailyButton();
             Chrome.BottomNav(Root, Chrome.Tab.Map);
             Greet();
         }
 
-        public override void Back() => App.Show(new HomeScreen());
+        public override void Back() => App.Show(new WorldMapScreen());
 
         /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
         void Greet()
         {
-            var first = _nodeLayer.Find("breach0") as RectTransform;
+            _nodes.TryGetValue(0, out var first);
             if (Guide.Once(Guide.MapIntro, "Welcome to Kaelport, Hunter",
                 "Breaches are tearing open all over the city. Tap the glowing breach to choose your team and start your first fight.",
                 first, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
@@ -83,9 +105,10 @@ namespace Ranksurge.Game
         void DailyButton()
         {
             bool ready = LoginCalendar.Ready;
+            int d = _district;
             var b = Ui.Button(Root, ready ? "Daily ●" : "Daily", () => LoginCalendar.Open(), ready ? Ui.Style.Primary : Ui.Style.Secondary, 30);
             b.GetComponent<RectTransform>().At(1, 0, -24, 420, 200, 84);
-            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new MapScreen())), Ui.Style.Ghost, 28);
+            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new MapScreen(d))), Ui.Style.Ghost, 28);
             set.GetComponent<RectTransform>().At(1, 0, -24, 516, 200, 76);
             if (Ladder.Unlocked(Save))
             {
@@ -95,134 +118,65 @@ namespace Ranksurge.Game
             }
         }
 
-        public override void Tick(float dt)
-        {
-            _t += dt;
-            // A slow drift over the district keeps the scene alive.
-            var pos = CamPos + new Vector3(Mathf.Sin(_t * 0.18f) * 1.1f, Mathf.Sin(_t * 0.11f) * 0.3f, 0);
-            var look = CamLook + new Vector3(Mathf.Sin(_t * 0.18f) * 0.5f, 0, 0);
-            App.SetCameraPose(pos, Quaternion.LookRotation(look - pos, Vector3.up));
-            _arena?.Tick(dt, System.Array.Empty<UnitView>());
-            PlaceNodes();
-        }
-
-        /// <summary>Keeps each breach marker on its spot in the 3D district as the camera drifts.</summary>
-        void PlaceNodes()
-        {
-            if (_nodeLayer == null) return;
-            foreach (var (rt, world) in _placed)
-                if (rt && App.WorldToRect(world, _nodeLayer, out var p)) rt.anchoredPosition = p;
-        }
-
-        void Tabs()
-        {
-            var bar = Ui.Rect(Root, "districts").Strip(true, -136, 96, 12);
-            int n = GameData.Districts.Length;
-            for (int i = 0; i < n; i++)
-            {
-                int d = i;
-                bool open = Save.cleared >= d * GameData.BreachesPerDistrict;
-                bool on = d == _district;
-                // Moonlit: the open district is a gold pill, the others glass pills with a thin edge.
-                var tab = Ui.Image(bar, Art.Pill, on ? Palette.Gold : open ? Palette.Glass.WithA(0.8f) : Palette.Glass.WithA(0.45f), "tab" + d);
-                if (!on) { var te = Ui.Image(tab.transform, Art.PillEdge, Palette.GlassEdge.WithA(open ? 0.3f : 0.15f), "edge"); te.rectTransform.Fill(); }
-                tab.rectTransform.anchorMin = new Vector2(d / (float)n, 0); tab.rectTransform.anchorMax = new Vector2((d + 1) / (float)n, 1);
-                tab.rectTransform.offsetMin = new Vector2(4, 0); tab.rectTransform.offsetMax = new Vector2(-4, 0);
-                var rank = GameData.Districts[d].rank;
-                var t = Ui.Text(tab.transform, open ? $"{rank}\n<size=20>{GameData.Districts[d].name}</size>" : "—\n<size=20>Locked</size>", 30,
-                    on ? Palette.GoldInk : open ? Palette.Rank(rank) : Palette.TextDim, TextAnchor.MiddleCenter, true);
-                t.rectTransform.Fill(4, 2, 4, 2);
-                if (open) { var di = Ui.Image(tab.transform, Icons.District(GameData.Districts[d].id), Color.white, "district-icon"); di.preserveAspect = true; di.rectTransform.At(0, 1, 2, -2, 34, 34); }
-                t.lineSpacing = 0.8f;
-                if (open && !on) tab.Tappable(() => App.Show(new MapScreen(d)));
-                else if (!open) tab.Tappable(() => Chrome.Toast($"Clear {GameData.Districts[d - 1].name} to open this district"));
-            }
-        }
-
+        /// <summary>A small glass card on the left: the district's rank, the daily quest and team power, clear of the route.</summary>
         void Info()
         {
             var d = GameData.Districts[_district];
             var panel = Ui.Panel(Root, Palette.NavyDeep.WithA(0.62f), "info");
-            panel.rectTransform.At(0.5f, 0, 0, 190, 1020, 210);
-            var name = Ui.Text(panel.transform, $"{d.name}  <color={RankHex(d.rank)}>Rank {d.rank}</color>", 44, Palette.GoldLight, TextAnchor.UpperLeft, true).Shadowed();
-            name.rectTransform.Fill(30, 100, 30, 20);
-            var blurb = Ui.Text(panel.transform, d.blurb ?? $"Boss: {d.bossName}", 26, Palette.TextMain, TextAnchor.UpperLeft);
-            blurb.rectTransform.Fill(30, 60, 30, 80);
+            panel.rectTransform.At(0, 0, 24, 400, 230, 260);
+            var rank = Ui.Text(panel.transform, $"<size=24>Rank</size>\n<color={RankHex(d.rank)}>{d.rank}</color>", 52, Palette.TextDim, TextAnchor.UpperLeft, true).Shadowed();
+            rank.rectTransform.Fill(20, 150, 16, 14);
+            rank.lineSpacing = 0.85f;
             string today = DateTime.Now.ToString("yyyy-MM-dd");
             int clears = Save.daily.day == today ? Save.daily.clears : 0;
             bool claimed = Save.daily.day == today && Save.daily.claimed;
-            var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest: clear {Breach.DailyQuestBreaches} breaches  {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}  <color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
-                26, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.LowerLeft, true);
-            q.rectTransform.Fill(30, 18, 30, 140);
-            var power = Ui.Text(panel.transform, $"Team power\n<size=44><color=#F2C86B>{Progression.TeamPower(Save):N0}</color></size>", 24, Palette.TextDim, TextAnchor.UpperRight, true);
-            power.rectTransform.Fill(600, 60, 30, 20);
+            var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}\n<color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
+                22, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.UpperLeft, true);
+            q.rectTransform.Fill(20, 76, 16, 112);
+            var power = Ui.Text(panel.transform, $"Team power\n<size=34><color=#F2C86B>{Progression.TeamPower(Save):N0}</color></size>", 22, Palette.TextDim, TextAnchor.LowerLeft, true);
+            power.rectTransform.Fill(20, 14, 16, 150);
         }
 
         static string RankHex(string r) => "#" + ColorUtility.ToHtmlStringRGB(Palette.Rank(r));
 
-        void DrawPath()
-        {
-            for (int b = 0; b + 1 < Nodes.Length; b++)
-            {
-                var a = Nodes[b]; var c = Nodes[b + 1];
-                bool lit = Progression.IsBreachCleared(Save, _district, b);
-                int dots = 8;
-                for (int i = 1; i < dots; i++)
-                {
-                    var p = Vector3.Lerp(a, c, i / (float)dots);
-                    _arena.PathDot(p, lit ? Palette.SurgeGold : Palette.Hex("#3A3A40"), lit ? 1.6f : 0f);
-                }
-            }
-            for (int b = 0; b < Nodes.Length; b++)
-            {
-                bool boss = b == Nodes.Length - 1;
-                bool open = Progression.IsBreachOpen(Save, _district, b);
-                bool cleared = Progression.IsBreachCleared(Save, _district, b);
-                var color = !open ? Palette.Hex("#4B4B55") : cleared ? Palette.Heal : boss ? Palette.HpEnemy : Palette.SurgeGold;
-                bool next = open && !cleared;
-                _arena.Beacon(Nodes[b], color, next ? 3f : open ? 1.6f : 0.3f, next, boss ? 4.5f : next ? 3.5f : 1.6f);
-            }
-        }
-
-        void Node(RectTransform nodes, int b)
+        void Node(RectTransform spot, int b)
         {
             bool boss = b == GameData.BreachesPerDistrict - 1;
             bool open = Progression.IsBreachOpen(Save, _district, b);
             bool cleared = Progression.IsBreachCleared(Save, _district, b);
             bool next = open && !cleared;
-            float size = boss ? 200 : 150;
-            var root = Ui.Rect(nodes, "breach" + b);
+            float size = boss ? BossSize : NodeSize;
+            var root = Ui.Rect(spot, "breach" + b);
             root.AtC(0.5f, 0.5f, 0, 0, size, size);
-            // The marker floats just above its beacon's base.
-            _placed.Add((root, Nodes[b] + Vector3.up * (boss ? 1.6f : 1.1f)));
+            _nodes[b] = root;
 
             if (next)
             {
                 var halo = Ui.Image(root, Art.Glow, (boss ? Palette.HpEnemy : Palette.Gold).WithA(0.75f), "halo");
-                halo.rectTransform.Fill(-90, -90, -90, -90);
+                halo.rectTransform.Fill(-80, -80, -80, -80);
                 halo.gameObject.AddComponent<Pulse>();
             }
             var ring = Ui.Image(root, Art.Circle, !open ? Palette.TextMuted.WithA(0.7f) : boss ? Palette.HpEnemy : Palette.Gold, "ring");
             ring.rectTransform.Fill();
             var face = Ui.Image(root, boss ? Art.MonsterRound(GameData.Districts[_district].bossMonsterId, true) : Art.Circle, boss ? Color.white : Palette.Navy, "face");
-            face.rectTransform.Fill(8, 8, 8, 8);
+            face.rectTransform.Fill(7, 7, 7, 7);
             face.preserveAspect = true;
             if (!open && boss) face.color = new Color(0.3f, 0.3f, 0.3f, 1);
             if (!boss)
             {
-                var num = Ui.Text(root, $"{_district + 1}-{b + 1}", 46, open ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
+                var num = Ui.Text(root, $"{_district + 1}-{b + 1}", 42, open ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
                 num.rectTransform.Fill();
             }
             if (cleared)
             {
                 var tick = Ui.Image(root, Art.Circle, Palette.Heal, "cleared");
-                tick.rectTransform.At(1, 0, 6, -6, 54, 54);
-                var mark = Ui.Text(tick.transform, "✓", 36, Palette.GoldInk, TextAnchor.MiddleCenter, true);
+                tick.rectTransform.At(1, 0, 6, -6, 48, 48);
+                var mark = Ui.Text(tick.transform, "✓", 32, Palette.GoldInk, TextAnchor.MiddleCenter, true);
                 mark.rectTransform.Fill();
             }
             var label = Ui.Text(root, boss ? GameData.Districts[_district].bossName : $"Lv {GameData.BreachLevel(_district, b)}", 30, Palette.TextMain, TextAnchor.MiddleCenter, true)
                 .Outlined(new Color(0, 0, 0, 0.9f), 2);
-            label.rectTransform.AtC(0.5f, 0, 0, -30, 400, 46);
+            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 23), LabelWidth, 46);
             int bb = b;
             ring.Tappable(() =>
             {

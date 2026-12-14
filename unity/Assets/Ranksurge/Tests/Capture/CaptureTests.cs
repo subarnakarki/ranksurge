@@ -11,10 +11,11 @@ using UnityEngine.TestTools;
 namespace Ranksurge.Tests
 {
     /// <summary>
-    /// Acceptance captures for hunter models, run only by the capture workflow (category Capture):
-    /// a 30 s auto battle saved as numbered JPG frames (the workflow joins them into battle.mp4),
-    /// and a roster contact sheet with every imported model in its idle (roster.png).
-    /// Only the 3D view is captured; the on-screen buttons are an overlay that doesn't render into the camera.
+    /// Acceptance captures, run only by the capture workflow (category Capture): a 30 s auto battle
+    /// saved as numbered JPG frames (the workflow joins them into battle.mp4), a roster contact sheet
+    /// with every imported model in its idle (roster.png), and screenshots of the map screens and a
+    /// battle per district stage (screens/). The battle video and roster show only the 3D view; the
+    /// screenshots draw the on-screen UI through the camera too.
     /// See plans/2026-12-13-meshy-batch-1-import.md.
     /// </summary>
     [Category("Capture")]
@@ -225,6 +226,98 @@ namespace Ranksurge.Tests
                 Object.Destroy(camGo);
                 Object.Destroy(stage.gameObject);
             }
+        }
+
+        /// <summary>
+        /// Screenshots with the UI for the maps and backdrops PR (plans/2026-12-14-maps-backdrops.md):
+        /// the Kaelport world map, two district route maps, and a battle in every district at stage 1
+        /// and stage 4, written to screens/. The canvas is drawn through the camera for these shots.
+        /// </summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator Screens()
+        {
+            yield return Boot();
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var priorAuto = BattleScreen.Auto;
+            var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
+            var cam = App.I.Cam;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            var dir = Path.Combine(OutDir, "screens");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            Texture2D tex = null;
+            var flat = new List<string>();
+            var unpainted = new List<string>();
+            try
+            {
+                var save = Progression.NewSave();
+                foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
+                save.team = new List<string> { "kai", "eira", "pip", "teo" };
+                save.tutorialDone = true;
+                // Into the last district with every breach open, the boss included: the earlier districts
+                // sealed, hollow-sun 3 of 4. Each district's stage 4 shot needs its boss breach unlocked.
+                save.cleared = GameData.Districts.Length * GameData.BreachesPerDistrict - 1;
+                save.guideSeen = -1;
+                save.tipsSeen = Tips.All.Select(t => t.id).ToList();
+                save.login = new LoginState { lastDay = LoginCalendar.Today };
+                App.I.ReplaceSave(save);
+                BattleScreen.Auto = false;
+                yield return null;
+
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 1f;
+                cam.targetTexture = rt;
+                Time.captureFramerate = Fps;
+
+                IEnumerator Shot(GameScreen screen, string name, int frames)
+                {
+                    App.I.Show(screen);
+                    for (int f = 0; f < frames; f++)
+                    {
+                        if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                        else cam.orthographicSize = App.WorldWidth / ((float)W / H) * 0.5f;
+                        yield return null;
+                    }
+                    tex = Read(rt, tex);
+                    File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+                    if (Brightness(tex) < 0.03f) flat.Add(name);
+                }
+
+                yield return Shot(new WorldMapScreen(), "world-map", 20);
+                yield return Shot(new MapScreen(0), "map-old-market", 20);
+                yield return Shot(new MapScreen(2), "map-subway-9", 20);
+                for (int d = 0; d < GameData.Districts.Length; d++)
+                    foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
+                    {
+                        var battle = new BattleScreen(d, b);
+                        string name = $"battle-{GameData.Districts[d].id}-{b + 1}";
+                        // Past the intro and, on stage 4, the boss cut-in; with auto off the fight waits for a tap.
+                        yield return Shot(battle, name, Fps * 6);
+                        if (!battle.PaintedStage) unpainted.Add(name);
+                        Time.timeScale = 1f;
+                        App.I.TimeScale = 1f;
+                    }
+                yield return Shot(new BlankScreen(), "blank", 2);
+                File.Delete(Path.Combine(dir, "blank.jpg"));
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                cam.targetTexture = null;
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+                rt.Release();
+                BattleScreen.Auto = priorAuto;
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+            Debug.Log($"[capture] screens written to {dir}");
+            Assert.IsEmpty(flat, "These shots came out black: " + string.Join(", ", flat));
+            Assert.IsEmpty(unpainted, "These battles didn't get their painted backdrop: " + string.Join(", ", unpainted));
         }
 
         /// <summary>An empty screen, so nothing else is drawn while the roster is shot.</summary>

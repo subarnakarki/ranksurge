@@ -5,7 +5,8 @@
     python3 tools/art/import_art.py boss ant art/hive-knight.png    # flat background is cut away
     python3 tools/art/import_art.py boss-cutin ant art/hive-knight-scene.png
     python3 tools/art/import_art.py portrait veyra art/veyra.png
-    python3 tools/art/import_art.py backdrop harbor-7 art/harbor-7.png
+    python3 tools/art/import_art.py backdrop harbor-7-2 art/backdrop-harbor-7-2.png   # district harbor-7, stage 2
+    python3 tools/art/import_art.py map harbor-7 art/map-harbor-7.png                 # 'kaelport' is the world map
 
 What each kind writes to unity/Assets/Resources/Art:
     hunter      <id>-cutin.png (765 wide, 4:5, head kept in frame) and <id>-round.png (256, round face crop), then
@@ -14,7 +15,9 @@ What each kind writes to unity/Assets/Resources/Art:
     boss        <id>-boss.png (560 tall, transparent) and <id>-boss-round.png
     boss-cutin  <id>-boss-cutin.png (765 wide, 4:5, keeps its scene)
     portrait    <id>-cutin.png (765 wide, 4:5) for a story character with no card
-    backdrop    <district id>-bg.jpg (1080x1920, cover crop)
+    backdrop    Backdrops/backdrop-<district id>-<stage>.jpg (1152x2048, cover crop); stage 1-4, 4 is the boss
+    map         Maps/map-<district id or kaelport>.jpg (1152x2048, cover crop); breach node and pin spots live
+                in MapScreen.cs and WorldMapScreen.cs as fractions of the image
 
 --face x,y,size moves the round crop: the centre as fractions of the cut-in's width and height, and the square's
 side as a fraction of its width. --dry prints what would be written.
@@ -151,13 +154,15 @@ def build(kind, ident, src, face=None, holes=0, tolerance=38):
         sq.paste(body, ((sq.width - body.width) // 2, 0))  # onto a clear canvas: keep the cut-out's own edge alpha
         return {base + ".png": body, base + "-round.png": round_crop(sq, face)}
     if kind == "backdrop":
-        return {ident + "-bg.jpg": cover(img.convert("RGB"), 1080, 1920, 0.5)}
+        return {"Backdrops/backdrop-" + ident + ".jpg": cover(img.convert("RGB"), 1152, 2048, 0.5)}
+    if kind == "map":
+        return {"Maps/map-" + ident + ".jpg": cover(img.convert("RGB"), 1152, 2048, 0.5)}
     raise SystemExit("unknown kind " + kind)
 
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("kind", choices=["hunter", "monster", "boss", "boss-cutin", "portrait", "backdrop"])
+    ap.add_argument("kind", choices=["hunter", "monster", "boss", "boss-cutin", "portrait", "backdrop", "map"])
     ap.add_argument("id")
     ap.add_argument("src")
     ap.add_argument("--face", help="x,y,size for the round crop")
@@ -171,6 +176,7 @@ def main(argv):
         path = os.path.join(OUT, name)
         print(("would write " if a.dry else "wrote ") + name, im.size)
         if not a.dry:
+            os.makedirs(os.path.dirname(path), exist_ok=True)
             if name.endswith(".jpg"):
                 im.save(path, quality=88, optimize=True)
             else:
