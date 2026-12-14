@@ -332,6 +332,83 @@ namespace Ranksurge.Game
                     Part(PrimitiveType.Sphere, l, new Vector3(0, 0.46f, 0) * u, new Vector3(0.06f, 0.05f, 0.06f) * u, Vector3.zero, steel);
                     break;
                 }
+                case "twin daggers":
+                    // One short blade in each hand, edges glowing.
+                    _tip = 0.78f;
+                    foreach (var side in new[] { "weaponR", "weaponL" })
+                    {
+                        var h = Holder(side);
+                        Part(PrimitiveType.Cylinder, h, new Vector3(0, 0.06f, 0) * u, new Vector3(0.05f, 0.1f, 0.05f) * u, Vector3.zero, grip);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.19f, 0) * u, new Vector3(0.14f, 0.03f, 0.05f) * u, Vector3.zero, dark);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.46f, 0) * u, new Vector3(0.07f, 0.5f, 0.018f) * u, Vector3.zero, steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0.03f, 0.46f, 0) * u, new Vector3(0.012f, 0.46f, 0.022f) * u, Vector3.zero, edge);
+                    }
+                    break;
+                case "fans":
+                    // A folding war fan in each hand: dark ribs spread in a half circle, a glowing rim.
+                    _tip = 0.6f;
+                    foreach (var side in new[] { "weaponR", "weaponL" })
+                    {
+                        var h = Holder(side);
+                        Part(PrimitiveType.Cylinder, h, new Vector3(0, 0.05f, 0) * u, new Vector3(0.04f, 0.08f, 0.04f) * u, Vector3.zero, dark);
+                        for (int i = 0; i < 7; i++)
+                        {
+                            float ang = -60f + i * 20f;
+                            var dir = Quaternion.Euler(0, 0, ang) * Vector3.up;
+                            Part(PrimitiveType.Cube, h, (new Vector3(0, 0.1f, 0) + dir * 0.22f) * u, new Vector3(0.09f, 0.44f, 0.012f) * u, new Vector3(0, 0, ang), steel);
+                            Part(PrimitiveType.Cube, h, (new Vector3(0, 0.1f, 0) + dir * 0.43f) * u, new Vector3(0.1f, 0.03f, 0.016f) * u, new Vector3(0, 0, ang), edge);
+                        }
+                    }
+                    break;
+                case "sword":
+                {
+                    // A straight double-edged sword with a cross guard, the blade's core glowing.
+                    _tip = 1.25f;
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.06f, 0) * u, new Vector3(0.055f, 0.14f, 0.055f) * u, Vector3.zero, grip);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, -0.1f, 0) * u, Vector3.one * 0.07f * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.22f, 0) * u, new Vector3(0.3f, 0.04f, 0.06f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.76f, 0) * u, new Vector3(0.09f, 1.0f, 0.02f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.78f, 0) * u, new Vector3(0.02f, 0.94f, 0.024f) * u, Vector3.zero, edge);
+                    break;
+                }
+                case "scythe":
+                {
+                    // A long dark shaft with a curved blade swept back from the top, its edge glowing.
+                    _tip = 1.9f;
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.4f, 0) * u, new Vector3(0.055f, 1.15f, 0.055f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, -0.72f, 0) * u, new Vector3(0.07f, 0.05f, 0.07f) * u, Vector3.zero, steel);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        float ang = 70f + i * 12f;
+                        var pos = new Vector3(0, 1.5f - i * 0.05f, -0.1f - i * 0.17f);
+                        Part(PrimitiveType.Cube, r, pos * u, new Vector3(0.02f, 0.1f, 0.2f) * u, new Vector3(ang - 70f, 0, 0), steel);
+                        Part(PrimitiveType.Cube, r, (pos + new Vector3(0, -0.06f, 0)) * u, new Vector3(0.024f, 0.02f, 0.2f) * u, new Vector3(ang - 70f, 0, 0), edge);
+                    }
+                    break;
+                }
+                case "war club":
+                {
+                    // Tavita's large wooden war club: a thick haft widening to a heavy head ringed with
+                    // spikes, the spike tips glowing.
+                    _tip = 1.4f;
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.08f, 0) * u, new Vector3(0.075f, 0.16f, 0.075f) * u, Vector3.zero, grip);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.6f, 0) * u, new Vector3(0.1f, 0.42f, 0.1f) * u, Vector3.zero, wood);
+                    Part(PrimitiveType.Capsule, r, new Vector3(0, 1.2f, 0) * u, new Vector3(0.26f, 0.34f, 0.26f) * u, Vector3.zero, wood);
+                    for (int ring = 0; ring < 3; ring++)
+                        for (int i = 0; i < 6; i++)
+                        {
+                            float yaw = i * 60f + ring * 30f;
+                            var dir = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+                            var pos = new Vector3(0, 1.0f + ring * 0.2f, 0) + dir * 0.14f;
+                            var rot = Quaternion.LookRotation(dir) * Quaternion.Euler(90, 0, 0);
+                            Part(PrimitiveType.Cube, r, pos * u, new Vector3(0.035f, 0.12f, 0.035f) * u, rot.eulerAngles, dark);
+                            Part(PrimitiveType.Cube, r, (pos + dir * 0.07f) * u, new Vector3(0.02f, 0.03f, 0.02f) * u, rot.eulerAngles, edge);
+                        }
+                    break;
+                }
                 case "climbing picks":
                     _tip = 0.5f;
                     foreach (var s in new[] { "weaponR", "weaponL" })
