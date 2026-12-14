@@ -48,7 +48,7 @@ namespace Ranksurge.Game
             bar.GetComponent<RectTransform>().Strip(true, -90, 22, 60);
             bar.Set(Save.pity / (float)Recruit.SRankGuarantee, true);
 
-            var odds = string.Join("   ", Ranks.Select(r => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(r.ToString()))}>{r}</color> {Recruit.Odds[r]:0.#}%"));
+            var odds = string.Join("   ", Ranks.Select(r => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(r.ToString()))}>{r}</color> {Recruit.Odds[r]:0.0}%"));
             var oddsT = Ui.Text(panel.transform, odds, 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
             oddsT.rectTransform.Strip(true, -130, 56, 20);
             var dup = Ui.Text(panel.transform, "A hunter you already have gains a star, up to 6. After that, copies become shards.", 25, Palette.TextDim, TextAnchor.MiddleCenter);
