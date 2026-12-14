@@ -151,13 +151,21 @@ namespace Ranksurge.Game
                 }
                 case "censer":
                 {
-                    // A short chain from the fist to a pierced globe with a glowing ember inside.
+                    // A short chain from the fist to an open steel cage with a glowing ember inside:
+                    // six bars between a top and a bottom cap, so the ember shows between them.
                     _tip = 0.7f;
                     var r = Holder("weaponR");
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.08f, 0) * u, new Vector3(0.05f, 0.1f, 0.05f) * u, Vector3.zero, grip);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.36f, 0) * u, new Vector3(0.018f, 0.2f, 0.018f) * u, Vector3.zero, dark);
-                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.66f, 0) * u, new Vector3(0.24f, 0.22f, 0.24f) * u, Vector3.zero, steel);
-                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.66f, 0) * u, Vector3.one * 0.17f * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.56f, 0) * u, new Vector3(0.12f, 0.05f, 0.12f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.77f, 0) * u, new Vector3(0.12f, 0.05f, 0.12f) * u, Vector3.zero, steel);
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = i * 60f * Mathf.Deg2Rad;
+                        Part(PrimitiveType.Cylinder, r, new Vector3(Mathf.Sin(a) * 0.115f, 0.665f, Mathf.Cos(a) * 0.115f) * u,
+                            new Vector3(0.018f, 0.105f, 0.018f) * u, Vector3.zero, steel);
+                    }
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.665f, 0) * u, Vector3.one * 0.17f * u, Vector3.zero, edge);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.79f, 0) * u, new Vector3(0.1f, 0.025f, 0.1f) * u, Vector3.zero, dark);
                     break;
                 }
