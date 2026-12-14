@@ -1,8 +1,9 @@
 # Battle animation polish pass
 
-Version 1.0 (2026-12-14)
+Version 1.1 (2026-12-14)
 
 History:
+- 1.1 (2026-12-14): PR #86 open with all six changes. Three details settled in the build: hunters on the enemy side now face the allies (they showed the allies their backs); hit-stops that overlap last as long as the longest one instead of adding up, and every stop is held to 60-90 ms; a fallen hunter ignores later hit triggers so it stays down. The capture video now also runs on PRs that change battle movement. Waiting on Subarna's go to merge.
 - 1.0 (2026-12-14): Subarna's brief from the batch-1 device playtest: bigger hunters and a closer camera, every idle in use and out of step, attack wind-up, hit-stop, lunge and swing trails, an audit of every slot clip for facing, no foot sliding, and hit, death and victory clips that show. Plan first, then one PR, merged only on Subarna's go.
 
 ## What the playtest showed
