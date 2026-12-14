@@ -33,11 +33,21 @@ namespace Ranksurge.Game
         public static bool Auto { get => _auto; set => _auto = value; }
         bool _guideOpen, _statusSeen;
 
+        /// <summary>Set for the tutorial's prologue fight: pre-built Kai and Sera, guided casts, can't be lost.</summary>
+        Tutorial.PrologueGuide _prologue;
+        /// <summary>True for Old Market 1 played as the tutorial's Stage 1.</summary>
+        bool _tutorialStage;
+        /// <summary>The one skill the player may use this turn (a guided cast), or null.</summary>
+        SkillSlot? _required;
+
+        /// <summary>The tutorial's prologue fight at Old Market (plans/2026-12-14-first-10-minutes-tutorial.md).</summary>
+        public static BattleScreen Prologue() => new BattleScreen(0, 0) { _prologue = new Tutorial.PrologueGuide() };
+
         /// <summary>Shows a battle tip once, when it is unlocked, and waits for the player to close it.</summary>
         IEnumerator BattleTip(string id)
         {
             var tip = Tips.Get(id);
-            if (tip == null || Tips.Seen(Save, id) || !tip.unlocked(Save)) yield break;
+            if (tip == null || Tips.Seen(Save, id) || !tip.unlocked(Save) || TutorialFlow.Active) yield break;
             _guideOpen = true;
             Guide.ShowTip(tip, true, () => _guideOpen = false);
             while (_guideOpen) yield return null;
@@ -86,11 +96,14 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             long seed = DateTime.Now.Ticks & 0x7fffffff;
-            _replay = _rival == null && Progression.IsBreachCleared(Save, _district, _breach);
+            _replay = _rival == null && _prologue == null && Progression.IsBreachCleared(Save, _district, _breach);
+            _tutorialStage = _prologue == null && _rival == null && _district == 0 && _breach == 0 && Tutorial.Step(Save) == TutorialStep.Stage1;
             if (!_replay && _speed > 2) _speed = 2;
-            _battle = new Battle(_rival != null
-                ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
-                : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
+            _battle = _prologue != null
+                ? new Battle(Tutorial.PrologueSetup(TutorialFlow.Pacing, seed), Tutorial.PrologueOptions())
+                : new Battle(_rival != null
+                    ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
+                    : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
             App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
@@ -206,6 +219,9 @@ namespace Ranksurge.Game
             }
             var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
             exit.GetComponent<RectTransform>().At(1, 1, -24, -150, 110, 76);
+            // Guided fights have one way forward: no retreat, and the prologue's casts are the player's own.
+            if (TutorialFlow.Active) exit.gameObject.SetActive(false);
+            if (_prologue != null) _autoBtn.gameObject.SetActive(false);
         }
 
         // ---------- boss bar: a named health bar across the top, and whether its Echo can be taken ----------
@@ -351,6 +367,13 @@ namespace Ranksurge.Game
         IEnumerator Flow()
         {
             yield return Intro();
+            if (_tutorialStage)
+            {
+                // Stage 1 of the guide: the player's own team, and one line about Auto.
+                _guideOpen = true;
+                TutorialPrompt.Show("kai", "Our team now. Tap AUTO any time to let them fight on their own.", _autoBtn.GetComponent<RectTransform>(), () => _guideOpen = false);
+                while (_guideOpen) yield return null;
+            }
             // First battle ever: explain the controls before anyone moves.
             bool reading = Guide.Once(Guide.BattleIntro, "Your first fight",
                 "When one of your hunters glows, it's their turn. Tap a skill at the bottom, then tap an enemy. " +
@@ -373,13 +396,20 @@ namespace Ranksurge.Game
                 var u = _battle.GetUnit(actor);
 
                 BattleAction action;
-                if (u.side == Side.Ally && !_auto)
+                if (u.side == Side.Ally && (!_auto || _prologue != null))
                 {
+                    _required = _prologue?.Required(u);
                     ShowSkills(u, true);
-                    _chosen = null; _awaiting = true;
+                    _chosen = null;
+                    if (_required.HasValue) yield return GuidedCast(u, _required.Value);
+                    else if (_prologue != null && TutorialFlow.AutoPlay) App.StartCoroutine(AutoPick(actor, null));
+                    _awaiting = true;
                     while (_chosen == null) yield return null;
                     _awaiting = false;
                     action = _chosen.Value;
+                    if (_required.HasValue) TutorialPrompt.ClearRing(_skillButtons[(int)_required.Value].Rt);
+                    _required = null;
+                    _prologue?.Note(u, action.skill);
                 }
                 else
                 {
@@ -396,6 +426,28 @@ namespace Ranksurge.Game
             yield return Finish();
         }
 
+        /// <summary>One line pointing at the skill the prologue wants cast now; only that skill can be pressed.</summary>
+        IEnumerator GuidedCast(UnitState u, SkillSlot slot)
+        {
+            bool ult = slot == SkillSlot.Ultimate;
+            string speaker = u.defId == "sera" ? "sera" : "kai";
+            var info = u.skills.FirstOrDefault(x => x.id == slot);
+            string then = info.kind == SkillKind.Single ? "then tap a goblin" : "then tap it again";
+            string line = ult ? $"My ultimate is charged. Tap it, {then}." : $"Watch this. Tap my skill, {then}.";
+            _guideOpen = true;
+            TutorialPrompt.Show(speaker, line, _skillButtons[(int)slot].Rt, () => _guideOpen = false, top: true);
+            while (_guideOpen) yield return null;
+            if (TutorialFlow.AutoPlay) App.StartCoroutine(AutoPick(u.id, slot));
+        }
+
+        /// <summary>AutoPlay (the capture test): makes the guided tap for the player after a short look.</summary>
+        IEnumerator AutoPick(string actor, SkillSlot? slot)
+        {
+            yield return new WaitForSeconds(0.6f);
+            if (_chosen != null || _active != actor || _over) yield break;
+            _chosen = slot.HasValue ? new BattleAction(actor, slot.Value) : _battle.AutoAction(actor);
+        }
+
         IEnumerator Intro()
         {
             var enemyViews = _views.Values.Where(v => v.IsEnemy).ToList();
@@ -406,7 +458,8 @@ namespace Ranksurge.Game
             foreach (var h in _views.Values) if (h.Hud) h.Hud.gameObject.SetActive(false);
 
             var boss = enemyViews.FirstOrDefault(v => v.Boss);
-            if (_rival != null) yield return Banner("Arena", _rival.name, Palette.SurgeGold, 0.9f);
+            if (_prologue != null) yield return Banner("Prologue", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
+            else if (_rival != null) yield return Banner("Arena", _rival.name, Palette.SurgeGold, 0.9f);
             else yield return Banner($"Breach {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
 
             foreach (var v in allyViews)
@@ -709,7 +762,13 @@ namespace Ranksurge.Game
                 _skillButtons[i].Show(has ? info : (SkillInfo?)null, u.ultCharge, v.Glow, interactive);
             }
             _selected = SkillSlot.Basic;
-            if (interactive)
+            if (interactive && _required.HasValue)
+            {
+                // A guided cast: only that skill can be pressed, and it starts selected.
+                for (int i = 0; i < 4; i++) _skillButtons[i].SetInteractable(i == (int)_required.Value);
+                _selected = _required.Value;
+            }
+            else if (interactive)
             {
                 // Pre-select the strongest ready skill, like a seasoned player would.
                 foreach (var s in new[] { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Skill })
@@ -739,6 +798,7 @@ namespace Ranksurge.Game
             var u = _battle.GetUnit(_active);
             var info = u.skills.FirstOrDefault(s => s.id == slot);
             if (!u.skills.Any(s => s.id == slot)) return;
+            if (_required.HasValue && slot != _required.Value) { Chrome.Toast("Use the glowing skill"); return; }
             if (info.blockedBy != BlockedBy.None)
             {
                 string why = info.blockedBy == BlockedBy.Cooldown ? $"Ready in {info.cooldownLeft} turns" : info.blockedBy == BlockedBy.Charge ? "Ultimate still charging" : info.blockedBy == BlockedBy.Oath ? "Your oath forbids it" : "Stunned";
@@ -1094,7 +1154,10 @@ namespace Ranksurge.Game
             var winner = _battle.Outcome ?? Side.Enemy;
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
             var arena = _rival != null ? Ladder.Finish(Save, _rival, winner, LoginCalendar.Today) : null;
-            var outcome = _rival != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
+            var outcome = _rival != null || _prologue != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
+            // The guide's steps move on in the same save as the fight's rewards, so a kill now can't split them.
+            if (_prologue != null && winner == Side.Ally) Tutorial.WinPrologue(Save, TutorialFlow.Now);
+            if (_tutorialStage) Tutorial.FinishStage1(Save, TutorialFlow.Pacing, winner, TutorialFlow.Now);
             App.Persist();
             App.TimeScale = 1f;
             Time.timeScale = 1f;
@@ -1127,7 +1190,10 @@ namespace Ranksurge.Game
             }
             else Sfx.Play(Sfx.Defeat, 0.9f);
             if (cheer) yield return new WaitForSeconds(VictoryHold);
-            if (_rival != null) ArenaResult.Open(Root, _rival, arena);
+            if (_prologue != null)
+                TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left a free summon behind. Let's see who answers."
+                    : "Again. Stay on your feet this time.", null, TutorialFlow.Go);
+            else if (_rival != null) ArenaResult.Open(Root, _rival, arena);
             else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
         }
     }
@@ -1139,6 +1205,8 @@ namespace Ranksurge.Game
         readonly Text _name, _cd;
         readonly RectTransform _rt;
         readonly Button _button;
+        /// <summary>The button's rect, for the tutorial's ring.</summary>
+        public RectTransform Rt => _rt;
 
         public SkillButton(RectTransform parent, Vector2 pos, float size, Action onTap)
         {
@@ -1190,6 +1258,8 @@ namespace Ranksurge.Game
             _button.interactable = interactive;
             if (isUlt && info.blockedBy == BlockedBy.None) App.I.StartCoroutine(Tween.Punch(_rt, 0.12f, 0.35f));
         }
+
+        public void SetInteractable(bool on) => _button.interactable = on;
 
         public void SetSelected(bool on)
         {

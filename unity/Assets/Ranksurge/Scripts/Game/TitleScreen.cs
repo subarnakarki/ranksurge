@@ -57,6 +57,8 @@ namespace Ranksurge.Game
         void Start()
         {
             Sfx.Play(Sfx.Whoosh, 0.8f);
+            // A save still in the guided first 10 minutes picks up where it left off.
+            if (TutorialFlow.Active) { TutorialFlow.Go(); return; }
             // First start: the skippable prologue, then home.
             CutsceneScreen.PlayOnce(Story.PrologueId, () => new HomeScreen());
         }

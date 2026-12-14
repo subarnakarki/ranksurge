@@ -13,6 +13,7 @@ namespace Ranksurge.Core
     [Serializable] public sealed class DailyState { public string day = ""; public int clears; public bool claimed; }
     /// <summary>Daily login rewards: the last day a reward was claimed and how many have been claimed in all.</summary>
     [Serializable] public sealed class LoginState { public string lastDay = ""; public int claimed; }
+    [Serializable] public sealed class AnalyticsEvent { public string name; public long seconds; }
     [Serializable] public sealed class SaveStats { public int battles, wins, losses, bindAttempts, recruits; }
 
     /// <summary>
@@ -54,7 +55,7 @@ namespace Ranksurge.Core
     [Serializable]
     public sealed class PlayerSave
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public int version = Version;
         public KaiProgress kai = new KaiProgress();
         public List<HunterProgress> hunters = new List<HunterProgress>();
@@ -104,6 +105,20 @@ namespace Ranksurge.Core
         public PassState pass = new PassState();
         /// <summary>Hunters away on expeditions (see Expeditions).</summary>
         public ExpeditionState expeditions = new ExpeditionState();
+        /// <summary>The guided first-10-minutes step (see Tutorial). New saves start at 0; saves from before version 2 are Done.</summary>
+        public int tutorialStep;
+        /// <summary>Tutorial rewards already given (bits of Tutorial.Reward), so a resumed step never gives one twice.</summary>
+        public int tutorialGranted;
+        /// <summary>The hunters the tutorial's free 10-pull gave, in order, so a resumed reveal shows the same cards.</summary>
+        public List<string> tutorialPulls = new List<string>();
+        /// <summary>Unix seconds of the first boot, for analytics' time since install. 0 until set.</summary>
+        public long installedAt;
+        /// <summary>Analytics events already logged once (see Analytics), with seconds since install.</summary>
+        public List<AnalyticsEvent> analytics = new List<AnalyticsEvent>();
+        /// <summary>Surge Sigils, spent with gold to rank Kai up (Progression.KaiRankUp).</summary>
+        public int sigils;
+        /// <summary>S-rank tickets: each recruits one random S-rank hunter (Progression.UseSTicket).</summary>
+        public int sTickets;
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -679,6 +694,14 @@ namespace Ranksurge.Core
             var results = Core.Recruit.Roll(rng, ref pity, count);
             s.pity = pity;
             s.stats.recruits += count;
+            AddRecruits(s, results);
+            return results;
+        }
+
+        /// <summary>Gives the hunters a recruit rolled: new ones join the roster (and an empty team slot), copies add stars or shards.
+        /// Fills each result's isNew, starsAfter, shards and awakened.</summary>
+        public static void AddRecruits(PlayerSave s, List<RecruitResult> results)
+        {
             for (int i = 0; i < results.Count; i++)
             {
                 var r = results[i];
@@ -702,7 +725,64 @@ namespace Ranksurge.Core
                 r.starsAfter = h.stars;
                 results[i] = r;
             }
-            return results;
+        }
+
+        /// <summary>Spends one S-rank ticket on one random S-rank hunter from the summon pool. Pity is untouched.</summary>
+        public static RecruitResult UseSTicket(PlayerSave s, Rng rng)
+        {
+            if (s.sTickets < 1) throw new RulesException("No S-rank tickets");
+            s.sTickets--;
+            var pool = Core.Recruit.Pool[HunterRank.S];
+            var list = new List<RecruitResult> { new RecruitResult { hunterId = pool[rng.Int(pool.Length)], rank = HunterRank.S } };
+            Missions.Track(s, MissionKind.Recruit, 1);
+            s.stats.recruits += 1;
+            AddRecruits(s, list);
+            return list[0];
+        }
+
+        // ---------- Kai rank-up ----------
+
+        /// <summary>Kai's ranks and the first level of each (GameData.RankOf).</summary>
+        public static readonly (string rank, int level)[] KaiRanks = { ("E", 1), ("D", 10), ("C", 20), ("B", 30), ("A", 40), ("S", 50) };
+
+        /// <summary>The first level of Kai's next rank, or 0 at S.</summary>
+        public static int KaiNextRankLevel(PlayerSave s)
+        {
+            foreach (var r in KaiRanks) if (r.level > s.kai.level) return r.level;
+            return 0;
+        }
+
+        /// <summary>Surge Sigils and gold to rank Kai up from his current rank to the next (E to D costs the least).</summary>
+        public static (int sigils, int gold) KaiRankUpCost(PlayerSave s)
+        {
+            int rank = Array.FindLastIndex(KaiRanks, r => r.level <= s.kai.level);
+            return (rank + 1, 500 * (rank + 1) * (rank + 1));
+        }
+
+        /// <summary>Why Kai can't rank up now, or null if he can.</summary>
+        public static string KaiRankUpBlock(PlayerSave s)
+        {
+            if (KaiNextRankLevel(s) == 0) return "Kai is already S rank";
+            var c = KaiRankUpCost(s);
+            if (s.sigils < c.sigils) return "Not enough Surge Sigils";
+            if (s.gold < c.gold) return "Not enough gold";
+            return null;
+        }
+
+        /// <summary>Spends sigils and gold to lift Kai to the first level of his next rank, with the stat points those levels give.
+        /// Returns the levels gained.</summary>
+        public static int KaiRankUp(PlayerSave s)
+        {
+            var why = KaiRankUpBlock(s);
+            if (why != null) throw new RulesException(why);
+            var c = KaiRankUpCost(s);
+            int target = KaiNextRankLevel(s), gained = target - s.kai.level;
+            s.sigils -= c.sigils;
+            s.gold -= c.gold;
+            s.kai.level = target;
+            s.kai.xp = 0;
+            s.kai.unspentPoints += gained * GameData.StatPointsPerLevel;
+            return gained;
         }
 
         /// <summary>
@@ -715,8 +795,14 @@ namespace Ranksurge.Core
         {
             if (s == null || s.version > PlayerSave.Version) return;
             if (s.version < 1) s.version = 1;
-            // (No format changes yet. A version 2 would go here: if (s.version == 1) { ...; s.version = 2; })
+            // Version 2 adds the guided tutorial. Players with a save from before it skip the tutorial.
+            if (s.version == 1) { s.tutorialStep = (int)TutorialStep.Done; s.version = 2; }
             s.version = PlayerSave.Version;
+            s.tutorialStep = Math.Max(0, Math.Min((int)TutorialStep.Done, s.tutorialStep));
+            s.tutorialPulls = (s.tutorialPulls ?? new List<string>()).Where(id => GameData.Hunters.ContainsKey(id ?? "")).ToList();
+            s.analytics = (s.analytics ?? new List<AnalyticsEvent>()).Where(e => e != null && !string.IsNullOrEmpty(e.name)).GroupBy(e => e.name).Select(g => g.First()).ToList();
+            if (s.sigils < 0) s.sigils = 0;
+            if (s.sTickets < 0) s.sTickets = 0;
 
             s.kai = s.kai ?? new KaiProgress();
             s.login = s.login ?? new LoginState();

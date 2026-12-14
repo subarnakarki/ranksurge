@@ -42,6 +42,8 @@ namespace Ranksurge.Core
             /// Parity runs turn both StatusEffects and Affinities off.
             /// </summary>
             public bool Affinities = true;
+            /// <summary>The tutorial's scripted-safe fight: allies never drop below 1 HP, so it can't be lost.</summary>
+            public bool AlliesHoldAtOne;
 
             /// <summary>The rules shared with the TypeScript module, for parity runs.</summary>
             public static Options Classic => new Options { StatusEffects = false, Affinities = false };
@@ -114,6 +116,9 @@ namespace Ranksurge.Core
                 _units[y].duo.Add((duo.effect, _units[x]));
             }
         }
+
+        /// <summary>The lowest HP a hit can leave a unit on: 1 for allies in a scripted-safe fight, else 0.</summary>
+        double Floor(Unit u) => Opts.AlliesHoldAtOne && u.side == Side.Ally ? Math.Min(1, u.hp) : 0;
 
         internal static List<SkillDef> SkillsFor(UnitDef def)
         {
@@ -202,7 +207,7 @@ namespace Ranksurge.Core
                 spd = spd,
                 crit = crit,
                 tm = _rng.Next() * Rules.StartMeterMax + (perks.Contains(ForgePerk.RiftStep) ? EchoForge.RiftStepMeter : 0),
-                ug = usesCharge ? Rules.UltStart + (def.stars >= Ascension.AwakenAt ? Ascension.AwakenedUltStart : 0) : 0,
+                ug = usesCharge ? Math.Max(def.startCharge, Rules.UltStart + (def.stars >= Ascension.AwakenAt ? Ascension.AwakenedUltStart : 0)) : 0,
                 usesCharge = usesCharge,
                 skills = skills,
                 skillLevels = lvls,
@@ -273,7 +278,7 @@ namespace Ranksurge.Core
                 if (burn != null)
                 {
                     double d = JsMath.Round(a.maxHp * Rules.BurnShare);
-                    a.hp = Math.Max(0, a.hp - d);
+                    a.hp = Math.Max(Floor(a), a.hp - d);
                     ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Burn, amount = (int)d, hp = a.hp, shield = a.shield });
                     if (a.hp <= 0)
                     {
@@ -288,7 +293,7 @@ namespace Ranksurge.Core
                 if (poison != null)
                 {
                     double d = JsMath.Round(a.maxHp * Rules.PoisonShare * Math.Max(1, poison.stacks));
-                    a.hp = Math.Max(0, a.hp - d);
+                    a.hp = Math.Max(Floor(a), a.hp - d);
                     ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Poison, stacks = poison.stacks, amount = (int)d, hp = a.hp, shield = a.shield });
                     if (a.hp <= 0)
                     {
@@ -411,7 +416,7 @@ namespace Ranksurge.Core
                 double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
-                t.hp = Math.Max(0, t.hp - (d - absorbed));
+                t.hp = Math.Max(Floor(t), t.hp - (d - absorbed));
                 if (t.usesCharge) t.ug = Math.Min(100, t.ug + Rules.UltPerHit);
                 ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = (int)d, crit = crit, matchup = matchup, absorbed = absorbed, hp = t.hp, shield = t.shield, fx = s.fx });
                 hitUnits.Add(t);
@@ -419,7 +424,7 @@ namespace Ranksurge.Core
                 if (absorbed > 0 && t.reflect > 0 && a.hp > 0)
                 {
                     double back = JsMath.Round(absorbed * t.reflect);
-                    a.hp = Math.Max(0, a.hp - back);
+                    a.hp = Math.Max(Floor(a), a.hp - back);
                     ev.Add(new BattleEvent { type = EventType.Damage, sourceId = t.id, targetId = a.id, amount = (int)back, hp = a.hp, shield = a.shield, fx = "shield" });
                 }
                 // Duo resonance: crits surge both partners' turn meters (once per action); kills heal both.

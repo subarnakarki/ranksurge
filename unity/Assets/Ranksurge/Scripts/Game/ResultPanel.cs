@@ -101,6 +101,18 @@ namespace Ranksurge.Game
 
             var next = Ui.Rect(panel.transform, "buttons").Strip(false, 40, 120, 40);
             bool hasNext = won && _breach + 1 < GameData.BreachesPerDistrict && Progression.IsBreachOpen(_save, _district, _breach + 1);
+            if (Tutorial.Active(_save))
+            {
+                // The guided Stage 1 has one way on: Continue to the rank-up after a win, Retry after a loss.
+                var one = won
+                    ? Ui.Button(next, "Continue  ›", TutorialFlow.Go, Ui.Style.Primary, 40)
+                    : Ui.Button(next, "Retry", () => App.I.Show(new BattleScreen(_district, _breach, _oaths)), Ui.Style.Primary, 40);
+                one.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 520, 120);
+                if (TutorialFlow.AutoPlay) App.I.StartCoroutine(TutorialFlow.After(2.5f, () => { if (one) one.onClick.Invoke(); }));
+                g.alpha = 0;
+                App.I.StartCoroutine(Tween.Then(Tween.Wait(0.25f), () => App.I.StartCoroutine(Tween.Fade(g, 1, 0.3f, false))));
+                return;
+            }
             var map = Ui.Button(next, "Map", () => App.I.Show(new MapScreen(_district)), Ui.Style.Secondary, 40);
             map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, 380, 120);
             string ending = won && _o.districtCleared >= 0 ? Story.EndingId(_o.districtCleared) : null;

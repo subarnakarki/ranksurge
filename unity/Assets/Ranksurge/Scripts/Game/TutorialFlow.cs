@@ -1,0 +1,176 @@
+using System;
+using System.Collections;
+using Ranksurge.Core;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Ranksurge.Game
+{
+    /// <summary>
+    /// Runs the guided first 10 minutes (plans/2026-12-14-first-10-minutes-tutorial.md). The rules and the saved step live
+    /// in Core.Tutorial; this class only picks the screen for the saved step, so a relaunch at any point lands on the same
+    /// step with exactly one thing to do.
+    /// </summary>
+    public static class TutorialFlow
+    {
+        static TutorialPacing _pacing;
+        /// <summary>The reward pacing from Resources/TutorialPacing (TutorialPacingAsset).</summary>
+        public static TutorialPacing Pacing => _pacing ?? (_pacing = TutorialPacingAsset.Load());
+
+        /// <summary>Unix seconds, for the analytics timings. The capture test swaps in game time (Clock).</summary>
+        public static long Now => Clock != null ? Clock() : DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        public static Func<long> Clock { get; set; }
+
+        public static bool Active => Tutorial.Active(App.I?.Save);
+
+        /// <summary>The capture test turns this on: every guided prompt closes itself and every guided tap is made for the player.</summary>
+        public static bool AutoPlay { get; set; }
+
+        /// <summary>Called once at start-up: points the analytics at the log and stamps the install time.</summary>
+        public static void Boot(App app)
+        {
+            Analytics.Sink = (name, seconds) => Debug.Log($"[analytics] {name} +{seconds}s");
+            var s = app.Save;
+            Analytics.Boot(s, Now);
+            if (Tutorial.Active(s)) Analytics.Log(s, "first_boot", Now);
+            app.Persist();
+        }
+
+        /// <summary>The screen for the saved step. Free play (the home screen) once the guide is over.</summary>
+        public static GameScreen Route()
+        {
+            var app = App.I;
+            var s = app.Save;
+            switch (Tutorial.Step(s))
+            {
+                case TutorialStep.Prologue:
+                    Tutorial.StartPrologue(s, Now);
+                    app.Persist();
+                    return new CutsceneScreen(Story.PrologueId, () =>
+                    {
+                        Tutorial.FinishPrologue(App.I.Save, Now);
+                        App.I.Persist();
+                        return Route();
+                    });
+                case TutorialStep.PrologueBattle: return BattleScreen.Prologue();
+                case TutorialStep.FirstSummon: return new RecruitScreen(tutorial: true);
+                case TutorialStep.TeamUp:
+                case TutorialStep.Stage1: return new TeamUpScreen();
+                case TutorialStep.RankUp: return new RankUpScreen();
+                case TutorialStep.Hook: return new MapScreen(0);
+                default: return new HomeScreen();
+            }
+        }
+
+        /// <summary>Runs <paramref name="then"/> after some unscaled game seconds (AutoPlay's guided taps).</summary>
+        public static IEnumerator After(float seconds, Action then)
+        {
+            for (float t = 0; t < seconds; t += Time.unscaledDeltaTime) yield return null;
+            then();
+        }
+
+        /// <summary>"Guide finished in 6:52" once the tutorial is over, for Settings (the on-device timer).</summary>
+        public static string FinishedLine(PlayerSave s)
+        {
+            var done = s?.analytics?.Find(e => e.name == "tutorial_complete");
+            return done == null ? null : $"First-run guide finished in {done.seconds / 60}:{done.seconds % 60:00}";
+        }
+
+        /// <summary>Shows the screen for the saved step.</summary>
+        public static void Go() => App.I.Show(Route());
+
+        /// <summary>Marks the coach cards the guided flow already covered, so they don't repeat once free play starts.</summary>
+        public static void MarkCoveredGuides(PlayerSave s) =>
+            s.guideSeen |= Guide.MapIntro | Guide.BattleIntro | Guide.BattleUlt | Guide.AfterFirstWin | Guide.SummonIntro | Guide.TeamIntro;
+
+        /// <summary>Puts an icon at the left of a button's label.</summary>
+        public static void IconLeft(Button b, Sprite icon, float size = 64)
+        {
+            if (b == null || icon == null) return;
+            var img = Ui.Image(b.transform, icon, Color.white, "icon");
+            img.preserveAspect = true;
+            img.raycastTarget = false;
+            img.rectTransform.At(0, 0.5f, 30, 0, size, size);
+            var label = b.GetComponentInChildren<Text>();
+            if (label) label.rectTransform.offsetMin = new Vector2(30 + size, label.rectTransform.offsetMin.y);
+        }
+    }
+
+    /// <summary>
+    /// A guided prompt: one line in the cutscene subtitle box, spoken by a story character, with a gold ring on the one
+    /// thing to tap. A tap anywhere closes it; until then it covers the screen so nothing else can be pressed.
+    /// </summary>
+    public static class TutorialPrompt
+    {
+        /// <summary>Seconds an AutoPlay prompt stays up before it closes itself.</summary>
+        public const float AutoClose = 1.4f;
+
+        /// <summary>
+        /// Shows <paramref name="line"/> said by <paramref name="speakerId"/>. <paramref name="focus"/> gets a pulsing ring
+        /// that stays after the prompt closes (Clear removes it). <paramref name="top"/> moves the box to the top of the
+        /// screen so it doesn't cover the controls it points at.
+        /// </summary>
+        public static GameObject Show(string speakerId, string line, RectTransform focus = null, Action done = null, bool top = false)
+        {
+            var app = App.I;
+            var shade = Ui.Image(app.UiFullRoot, Art.Pixel, Palette.NavyDeep.WithA(0.35f), "tutorial-prompt");
+            shade.rectTransform.Fill();
+            shade.raycastTarget = true;
+            // Its own canvas so it sits over every overlay a screen adds (reveals, the login calendar).
+            var canvas = shade.gameObject.AddComponent<Canvas>();
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = 80;
+            shade.gameObject.AddComponent<GraphicRaycaster>();
+
+            var safe = Ui.Rect(shade.rectTransform, "safe");
+            safe.anchorMin = app.UiRoot.anchorMin; safe.anchorMax = app.UiRoot.anchorMax;
+            safe.offsetMin = safe.offsetMax = Vector2.zero;
+            var box = new SubtitleBox(safe);
+            if (top)
+            {
+                box.Box.anchorMin = box.Box.anchorMax = new Vector2(0.5f, 1);
+                box.Box.pivot = new Vector2(0.5f, 1);
+                box.Box.anchoredPosition = new Vector2(0, -300);
+            }
+            box.SetSpeaker(speakerId);
+            box.Line.text = line;
+            var hint = Ui.Text(box.Box, "Tap to continue", 22, Palette.TextDim.WithA(0.7f), TextAnchor.LowerRight);
+            hint.rectTransform.Strip(false, 12, 30, 30);
+            hint.raycastTarget = false;
+
+            GameObject ring = null;
+            bool closed = false;
+            void Close()
+            {
+                if (closed) return;
+                closed = true;
+                if (shade) UnityEngine.Object.Destroy(shade.gameObject);
+                if (focus) ring = Ring(focus);
+                done?.Invoke();
+            }
+            shade.Tappable(Close);
+
+            var g = box.Box.gameObject.AddComponent<CanvasGroup>();
+            app.StartCoroutine(Tween.Value(0.2f, k => { if (g) g.alpha = k; }, Ease.OutCubic, unscaled: true));
+            Sfx.Play(Sfx.Reveal, 0.3f, 1.3f);
+            if (TutorialFlow.AutoPlay) app.StartCoroutine(TutorialFlow.After(AutoClose, Close));
+            return shade.gameObject;
+        }
+
+        /// <summary>The pulsing gold ring on the thing to tap.</summary>
+        public static GameObject Ring(RectTransform focus)
+        {
+            Guide.Ring(focus);
+            var t = focus.Find("guide-ring");
+            return t ? t.gameObject : null;
+        }
+
+        /// <summary>Removes the rings drawn on <paramref name="focus"/>.</summary>
+        public static void ClearRing(RectTransform focus)
+        {
+            if (!focus) return;
+            for (int i = focus.childCount - 1; i >= 0; i--)
+                if (focus.GetChild(i).name == "guide-ring") UnityEngine.Object.Destroy(focus.GetChild(i).gameObject);
+        }
+    }
+}

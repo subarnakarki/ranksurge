@@ -50,8 +50,11 @@ namespace Ranksurge.Core
             return HunterRank.D;
         }
 
-        /// <summary>Performs count recruits from pity (recruits since the last S). The SRankGuarantee-th without an S is always S.</summary>
-        public static List<RecruitResult> Roll(Rng rng, ref int pity, int count)
+        /// <summary>Performs count recruits from pity (recruits since the last S). The SRankGuarantee-th without an S is always S.
+        /// <paramref name="floor"/> is for the tutorial's free pull only (Tutorial.FreeSummon, behind
+        /// TutorialPacing.tutorialSummonGuaranteed): when no card in the batch reaches it, the last card is raised to it.
+        /// Every other caller leaves it null, so normal rates are unchanged.</summary>
+        public static List<RecruitResult> Roll(Rng rng, ref int pity, int count, HunterRank? floor = null)
         {
             var results = new List<RecruitResult>();
             for (int i = 0; i < count; i++)
@@ -63,6 +66,13 @@ namespace Ranksurge.Core
                 if (rank == HunterRank.S) pity = 0;
                 var pool = Pool[rank];
                 results.Add(new RecruitResult { hunterId = pool[rng.Int(pool.Length)], rank = rank, guaranteed = guaranteed });
+            }
+            if (floor.HasValue && count > 0 && !results.Exists(r => r.rank >= floor.Value))
+            {
+                var raised = floor.Value;
+                if (raised == HunterRank.S) pity = 0;
+                var pool = Pool[raised];
+                results[results.Count - 1] = new RecruitResult { hunterId = pool[rng.Int(pool.Length)], rank = raised, guaranteed = true };
             }
             return results;
         }

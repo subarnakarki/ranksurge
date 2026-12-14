@@ -39,6 +39,8 @@ namespace Ranksurge.Game
             y = Section(body, y - 30, "About");
             var info = Resources.Load<TextAsset>("BuildInfo");
             string build = info != null ? info.text.Trim() : "Build made in the editor";
+            var guide = TutorialFlow.FinishedLine(App.Save);
+            if (guide != null) build += "\n" + guide;
             var about = Ui.Text(body, $"Ranksurge {Application.version}\n{build}\nAll art, music and sound were made for this game.\n" +
                 "Story voices made with Piper open voices. Veyra's voice uses the \"alba\" voice, trained on data from the University of Edinburgh (CC BY 4.0).",
                 32, Palette.TextDim, TextAnchor.UpperLeft);

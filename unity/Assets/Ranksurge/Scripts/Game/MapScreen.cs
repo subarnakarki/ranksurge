@@ -83,6 +83,7 @@ namespace Ranksurge.Game
         /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
         void Greet()
         {
+            if (Tutorial.Step(Save) == TutorialStep.Hook) { Hook(); return; }
             _nodes.TryGetValue(0, out var first);
             if (Guide.Once(Guide.MapIntro, "Welcome to Kaelport, Hunter",
                 "Breaches are tearing open all over the city. Tap the glowing breach to choose your team and start your first fight.",
@@ -101,6 +102,37 @@ namespace Ranksurge.Game
         }
 
         Button _arenaButton;
+
+        /// <summary>
+        /// The tutorial's last step: the boss silhouette at stage 4, then the login calendar with Day 7's S-rank ticket.
+        /// Closing or claiming the calendar ends the guide and free play begins.
+        /// </summary>
+        void Hook()
+        {
+            _nodes.TryGetValue(GameData.BreachesPerDistrict - 1, out var boss);
+            var d = GameData.Districts[_district];
+            TutorialPrompt.Show("kai", $"That shadow at stage 4 is the {d.bossName}. Clear the breaches before it and he's ours.", boss, () =>
+            {
+                LoginCalendar.Open(() =>
+                {
+                    Tutorial.FinishHook(Save, TutorialFlow.Pacing, TutorialFlow.Now);
+                    TutorialFlow.MarkCoveredGuides(Save);
+                    App.Persist();
+                });
+                var day7 = Root.Find("login/panel/day" + (LoginRewards.Days - 1)) as RectTransform;
+                TutorialPrompt.Show("sera", "Log in each day. Day 7 gives an S-rank ticket: one S-rank hunter, guaranteed.", day7, AutoClaim, top: true);
+            });
+        }
+
+        /// <summary>AutoPlay: claims today's login reward once the calendar's prompt closes.</summary>
+        void AutoClaim()
+        {
+            if (!TutorialFlow.AutoPlay) return;
+            var claim = Root.Find("login/panel/button:Claim day " + (LoginRewards.NextDay(Save) + 1));
+            var close = Root.Find("login/panel/button:Close");
+            var b = (claim ? claim : close)?.GetComponent<Button>();
+            if (b) App.StartCoroutine(TutorialFlow.After(1.5f, () => { if (b) b.onClick.Invoke(); }));
+        }
 
         void DailyButton()
         {
@@ -161,7 +193,8 @@ namespace Ranksurge.Game
             var face = Ui.Image(root, boss ? Art.MonsterRound(GameData.Districts[_district].bossMonsterId, true) : Art.Circle, boss ? Color.white : Palette.Navy, "face");
             face.rectTransform.Fill(7, 7, 7, 7);
             face.preserveAspect = true;
-            if (!open && boss) face.color = new Color(0.3f, 0.3f, 0.3f, 1);
+            // A locked boss shows only as a dark silhouette: a reason to come back.
+            if (!open && boss) face.color = new Color(0.03f, 0.02f, 0.05f, 1);
             if (!boss)
             {
                 var num = Ui.Text(root, $"{_district + 1}-{b + 1}", 42, open ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();

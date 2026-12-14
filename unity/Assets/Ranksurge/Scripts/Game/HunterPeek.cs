@@ -19,7 +19,8 @@ namespace Ranksurge.Game
 
         /// <param name="tag">Optional line for the top right corner, such as NEW or +8 shards.</param>
         /// <param name="openPage">Called before going to the hunter's own page, so the caller can tidy up.</param>
-        public static void Show(PlayerSave save, string key, string tag = null, Action openPage = null)
+        /// <param name="allowPage">False hides the Hunter page button (the first-run guide's reveal, which must not be left).</param>
+        public static void Show(PlayerSave save, string key, string tag = null, Action openPage = null, bool allowPage = true)
         {
             var app = App.I;
             var shade = Ui.Image(app.UiFullRoot, Art.Pixel, Palette.NavyDeep.WithA(0.86f), "hunter-peek");
@@ -143,7 +144,9 @@ namespace Ranksurge.Game
 
             // ---------- the way out ----------
             var closeB = Ui.Button(sheet.transform, "Close", close, Ui.Style.Secondary, 36);
-            closeB.GetComponent<RectTransform>().At(0, 0, 30, 30, 470, 110);
+            closeB.GetComponent<RectTransform>().At(allowPage ? 0 : 0.5f, 0, allowPage ? 30 : 0, 30, 470, 110);
+            if (allowPage)
+            {
             var page = Ui.Button(sheet.transform, "Hunter page", () =>
             {
                 openPage?.Invoke();
@@ -151,6 +154,7 @@ namespace Ranksurge.Game
             }, Ui.Style.Primary, 36);
             page.GetComponent<RectTransform>().At(1, 0, -30, 30, 470, 110);
             AddIcon(page.GetComponent<RectTransform>(), Icons.System("hunter-info"));
+            }
 
             Sfx.Play(Sfx.Whoosh, 0.5f, 1.3f);
             app.StartCoroutine(Tween.Punch(sheet.transform, 0.05f, 0.2f));

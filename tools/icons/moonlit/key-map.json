@@ -30,5 +30,9 @@
   "sys-hunter-info": "info",
   "sys-achievements": "trophy",
   "sys-reveal-all": "inspect",
-  "sys-abilities": "blade"
+  "sys-abilities": "blade",
+  "cur-sigil": "sigil",
+  "cur-s-ticket": "sticket",
+  "sys-rank-up": "rankup",
+  "sys-auto-equip": "autoequip"
 }

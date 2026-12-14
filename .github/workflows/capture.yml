@@ -4,7 +4,8 @@ name: capture
 # screenshots, uploaded as the "capture" artifact. Runs on PRs that change hunter models, how hunters
 # move in battle, the painted maps and stages, or the capture itself, and by hand. See
 # plans/2026-12-13-meshy-batch-1-import.md, plans/2026-12-14-animation-polish.md and
-# plans/2026-12-14-maps-backdrops.md.
+# plans/2026-12-14-maps-backdrops.md. Also records the first-10-minutes guide played start to finish
+# (tutorial.mp4 and tutorial-events.txt, plans/2026-12-14-first-10-minutes-tutorial.md).
 on:
   pull_request:
     paths:
@@ -24,6 +25,13 @@ on:
       - 'unity/Assets/Ranksurge/Scripts/Game/MapScreen.cs'
       - 'unity/Assets/Ranksurge/Scripts/Game/WorldMapScreen.cs'
       - 'unity/Assets/Ranksurge/Scripts/Game/PaintedMap.cs'
+      # The first-10-minutes guide.
+      - 'unity/Assets/Ranksurge/Scripts/Core/Tutorial.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/Tutorial*.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/TeamUpScreen.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/RecruitScreen.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/CutsceneScreen.cs'
+      - 'unity/Assets/Resources/TutorialPacing.asset'
       - '.github/workflows/capture.yml'
   workflow_dispatch:
 
@@ -97,6 +105,12 @@ jobs:
             cp capture/frames/f0450.jpg capture/battle-mid.jpg || true
             rm -rf capture/frames
           fi
+          if ls capture/tutorial-frames/t*.jpg >/dev/null 2>&1; then
+            command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+            ffmpeg -loglevel error -y -framerate 10 -start_number 0 -i capture/tutorial-frames/t%05d.jpg \
+              -c:v libx264 -pix_fmt yuv420p -crf 26 -movflags +faststart capture/tutorial.mp4
+            rm -rf capture/tutorial-frames
+          fi
           ls -la capture
       - name: Publish to the captures branch
         if: always() && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch')
@@ -104,7 +118,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}
         run: |
-          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || { echo "Nothing to publish"; exit 0; }
+          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -e capture/tutorial-events.txt ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || { echo "Nothing to publish"; exit 0; }
           src="$GITHUB_WORKSPACE/capture"
           cd "$RUNNER_TEMP" && git init -q pub && cd pub
           git config user.name "github-actions[bot]"
@@ -112,9 +126,10 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git fetch -q --depth 1 origin captures; then git checkout -q -b captures FETCH_HEAD; else git checkout -q --orphan captures; fi
           mkdir -p "$DEST"
-          for f in battle.mp4 battle-mid.jpg roster.png roster.txt cards.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
+          for f in battle.mp4 battle-mid.jpg roster.png roster.txt cards.txt tutorial.mp4 tutorial-events.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
           if [ -d "$src/screens" ]; then mkdir -p "$DEST/screens" && cp "$src"/screens/*.jpg "$DEST/screens/" 2>/dev/null || true; fi
           if [ -d "$src/new-hunters" ]; then mkdir -p "$DEST/new-hunters" && cp "$src"/new-hunters/*.jpg "$DEST/new-hunters/" 2>/dev/null || true; fi
+          if [ -d "$src/tutorial-steps" ]; then mkdir -p "$DEST/tutorial-steps" && cp "$src"/tutorial-steps/*.jpg "$DEST/tutorial-steps/" 2>/dev/null || true; fi
           git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})" && git push -q origin captures
           echo "Published to the captures branch: $DEST"
       - uses: actions/upload-artifact@v4
