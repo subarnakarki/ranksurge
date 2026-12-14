@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: Battles on painted stages keep every fighter on the painted floor: per-backdrop floor lines, a still camera, and the painting raised (up to 15%) or zoomed (up to 1.5x) as needed. In PR #87, unmerged until Subarna's go. See plans/2026-12-14-maps-backdrops.md v1.3.
 - 2026-12-14: Subarna called off the merge of maps and backdrops PR #87; it stays open and unmerged until Subarna says what comes next. See plans/2026-12-14-maps-backdrops.md v1.2.
 - 2026-12-14: Animation polish PR #86 merged on Subarna's go (9dcbcc1), with the review fixes: staged melee hits land on the contact frame, results wait for falls a Skip started, a punch for models with no Victory clip, the dissolve waits 1.4 s for the fall, and stale generated controllers rebuild. See plans/2026-12-14-animation-polish.md v1.2.
 - 2026-12-14: Maps and backdrops PR #87 opened (merge waits for Subarna's go). Settled in the build: the painted map slides to keep nodes clear of the bars over a dimmed copy; nodes sized to the painted rings; the Map tab returns a route map to the world map; painted stages get three lamps in the district's colours; menu backdrops untinted. Repo +16.5 MB net, about 38 MB of ASTC texture data in the APK.
