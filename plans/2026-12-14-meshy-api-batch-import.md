@@ -1,7 +1,8 @@
 # Meshy API batch import (9 regenerated hunters)
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-14): PR 95 merged on Subarna's go.
 - 1.1 (2026-12-14): PR 95 opened. Each model ships a flat normal map and a neutral metallic-smoothness map instead of running with `_UseMaps` 0, so it shades like the other hunters. The screenshot save no longer recruits the starters twice. CI green; waiting on Subarna's go.
 - 1.0 (2026-12-14): first version, from Subarna's brief "Import the 9 API-generated hunter models". One PR, merged only on Subarna's go.
 
