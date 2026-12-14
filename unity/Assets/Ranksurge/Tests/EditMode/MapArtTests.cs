@@ -71,8 +71,8 @@ namespace Ranksurge.Tests
             (1080f, 1920f, 0f, 0f), (1080f, 1920f, 50f, 90f), (1080f, 2340f, 50f, 90f), (1080f, 2400f, 80f, 120f), (1080f, 1440f, 0f, 0f),
         };
 
-        /// <summary>Checks every spot, from its label's bottom to its top edge, sits between the bars.</summary>
-        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float labelDrop, float padBottom, float padTop)
+        /// <summary>Checks every spot, from its label's bottom to its top edge, sits between the bars and inside the screen's width.</summary>
+        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float labelDrop, float labelWidth, float padBottom, float padTop)
         {
             float yMin = 1, yMax = 0;
             foreach (var r in spots) { yMin = Mathf.Min(yMin, r.y); yMax = Mathf.Max(yMax, r.y); }
@@ -86,9 +86,13 @@ namespace Ranksurge.Tests
                     Assert.LessOrEqual(p.z, sb + PaintedMap.NavBar + 0.5f, at + ": bottom edge stays under the nav");
                     Assert.GreaterOrEqual(p.z + p.y, H - st - PaintedMap.TopBar - 0.5f, at + ": top edge stays under the top bar");
                 }
-                else Assert.LessOrEqual(p.x, W + 0.5f, at + ": a shrunk painting fits the width");
                 for (int i = 0; i < spots.Count; i++)
                 {
+                    // The painting is centred across the screen and may be wider than it (its sides are cropped),
+                    // so each spot and its label must still land inside the screen's width.
+                    float x = W * 0.5f + (spots[i].x - 0.5f) * p.x, half = Mathf.Max(size(i), labelWidth) * 0.5f;
+                    Assert.GreaterOrEqual(x - half, -0.5f, at + $": spot {i} and its label stay on screen at the left");
+                    Assert.LessOrEqual(x + half, W + 0.5f, at + $": spot {i} and its label stay on screen at the right");
                     float y = p.z + (1 - spots[i].y) * p.y, s = size(i);
                     Assert.GreaterOrEqual(y - s * 0.5f - labelDrop, sb + PaintedMap.NavBar - 0.5f, at + $": spot {i} and its label clear the nav");
                     Assert.LessOrEqual(y + s * 0.5f, H - st - PaintedMap.TopBar + 0.5f, at + $": spot {i} clears the top bar");
@@ -101,14 +105,14 @@ namespace Ranksurge.Tests
         {
             foreach (var kv in MapScreen.Rings)
                 AssertBetweenBars(kv.Key, kv.Value, i => i == GameData.BreachesPerDistrict - 1 ? MapScreen.BossSize : MapScreen.NodeSize,
-                    MapScreen.LabelDrop, MapScreen.PadBottom, MapScreen.PadTop);
+                    MapScreen.LabelDrop, MapScreen.LabelWidth, MapScreen.PadBottom, MapScreen.PadTop);
         }
 
         [Test]
         public void WorldMapKeepsPinsBetweenTheBars()
         {
             AssertBetweenBars("kaelport", WorldMapScreen.Pins, i => WorldMapScreen.PinSize,
-                WorldMapScreen.LabelDrop, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
+                WorldMapScreen.LabelDrop, WorldMapScreen.LabelWidth, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
         }
     }
 }

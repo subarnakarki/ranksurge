@@ -36,6 +36,8 @@ namespace Ranksurge.Game
 
         /// <summary>Breach marker sizes on the painted map: about the size of the painted rings.</summary>
         public const float NodeSize = 130f, BossSize = 170f;
+        /// <summary>How wide a spot's name label is.</summary>
+        public const float LabelWidth = 400f;
         /// <summary>How far a node's label reaches below the node.</summary>
         public const float LabelDrop = 51f;
         /// <summary>Room the route needs from the safe area's bottom and top: bar, the biggest node, its label and a margin.</summary>
@@ -174,7 +176,7 @@ namespace Ranksurge.Game
             }
             var label = Ui.Text(root, boss ? GameData.Districts[_district].bossName : $"Lv {GameData.BreachLevel(_district, b)}", 30, Palette.TextMain, TextAnchor.MiddleCenter, true)
                 .Outlined(new Color(0, 0, 0, 0.9f), 2);
-            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 23), 400, 46);
+            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 23), LabelWidth, 46);
             int bb = b;
             ring.Tappable(() =>
             {

@@ -26,6 +26,8 @@ namespace Ranksurge.Game
         };
 
         public const float PinSize = 112f;
+        /// <summary>How wide a spot's name label is.</summary>
+        public const float LabelWidth = 360f;
         /// <summary>How far a pin's two-line label reaches below the pin.</summary>
         public const float LabelDrop = 80f;
         /// <summary>Room the pins need from the safe area's bottom and top: bar, pin, label and a margin.</summary>
@@ -88,7 +90,7 @@ namespace Ranksurge.Game
             var label = Ui.Text(root, $"{def.name}  <color={(open ? RankHex(def.rank) : "#9AA0AE")}>{def.rank}</color>\n<size=22>{sub}</size>",
                 28, open ? Palette.TextMain : Palette.TextDim, TextAnchor.UpperCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
             label.lineSpacing = 0.85f;
-            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 36), 360, 72);
+            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 36), LabelWidth, 72);
 
             int dd = d;
             ring.Tappable(() =>
