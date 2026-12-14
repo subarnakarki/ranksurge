@@ -40,7 +40,7 @@ namespace Ranksurge.Game
             string line = equip
                 ? $"{name} is the strongest from the rift. Tap Auto-equip best to bring them in."
                 : "Geared up. Old Market 1 is still open. Let's clear it.";
-            TutorialPrompt.Show("kai", line, brt, AutoPlayTap(btn));
+            TutorialPrompt.Show("kai", line, brt, AutoPlayTap(btn), top: true);
         }
 
         /// <summary>AutoPlay presses the one button once the prompt closes.</summary>
@@ -137,7 +137,7 @@ namespace Ranksurge.Game
 
             if (guided)
                 TutorialPrompt.Show("kai", "Stage 1 paid out a Surge Sigil. That's enough to make D rank. Tap Rank up Kai.", brt,
-                    () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); });
+                    () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); }, top: true);
         }
 
         static string Hex(string rank) => ColorUtility.ToHtmlStringRGB(Palette.Rank(rank));
