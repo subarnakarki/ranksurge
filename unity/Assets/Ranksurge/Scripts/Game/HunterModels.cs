@@ -164,7 +164,7 @@ namespace Ranksurge.Game
         /// <summary>Older model folder under Resources/Models, or null (rig models have none).</summary>
         public static string Folder(string id) => id != null && All.TryGetValue(id, out var e) ? e.Folder : null;
 
-        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab, Models/Aya/aya for older models.</summary>
+        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab, Models/Haru/haru for older models.</summary>
         public static string ResourcePath(string id)
         {
             if (RigOf(id) != null) return "Models/Hunters/" + ModelId(id);
