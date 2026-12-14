@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: PR 93 (first-10-minutes guided tutorial) is merged to main on Subarna's go. See plans/2026-12-14-first-10-minutes-tutorial.md v1.3.
 - 2026-12-14: Tutorial prompts that point at a button near the bottom of the screen show their subtitle at the top, so the button stays visible while the line is read (found in PR 93's capture). See plans/2026-12-14-first-10-minutes-tutorial.md v1.2.
 - 2026-12-14: PR 94 (summon rates S 1.0% / A 5.0% / B 20.0% / C 40.0% / D 34.0%, S pity at 80) is merged to main on Subarna's go; PR 93 still waits for its own go. See plans/2026-12-14-summon-rates.md v1.2.
 - 2026-12-14: The summon rate change is built in PR 94 with no save migration: pity is stored as calls since the last S, so it carries over as is; the published odds show one decimal place. See plans/2026-12-14-summon-rates.md v1.1.
