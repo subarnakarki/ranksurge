@@ -366,7 +366,9 @@ namespace Ranksurge.Tests
                 PlayerSave NewSave(IEnumerable<string> team)
                 {
                     var save = Progression.NewSave();
-                    foreach (var id in BatchHunters.Concat(new[] { "eira", "odette" })) save.hunters.Add(new HunterProgress { id = id });
+                    // NewSave already recruits the starters (Sera and Narae among them), so add each hunter once.
+                    foreach (var id in BatchHunters.Concat(new[] { "eira", "odette" }))
+                        if (!save.hunters.Any(h => h.id == id)) save.hunters.Add(new HunterProgress { id = id });
                     save.team = team.ToList();
                     save.tutorialDone = true;
                     save.tutorialStep = (int)TutorialStep.Done;
