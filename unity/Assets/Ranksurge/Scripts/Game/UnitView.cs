@@ -27,6 +27,14 @@ namespace Ranksurge.Game
         readonly Vector3 _bodyScale;
         public Vector3 Home;
         public bool Dead;
+        /// <summary>True from the start of Die until the unit has fallen and dissolved.</summary>
+        public bool Falling { get; private set; }
+        /// <summary>
+        /// True while the battle screen moves this unit itself, in time with its 3D clip (lean,
+        /// lunge, return). SkillFx then leaves the unit where it is and plays only its effects.
+        /// </summary>
+        public bool Staged;
+        Quaternion _homeFacing = Quaternion.identity;
         readonly bool _3d;
         readonly float _shadowA;
         float _vis = 1f;
@@ -166,8 +174,11 @@ namespace Ranksurge.Game
                     _hunter.Wear(skin);
                     if (!string.IsNullOrEmpty(skin.glow)) _rimColor = Color.Lerp(_rimColor, Palette.Hex(skin.glow), 0.6f);
                 }
+                // Allies look away from the camera, up the field at the enemy line; a hunter on the
+                // enemy side turns round to face the allies instead of showing them its back.
                 var d = feet - Arena.CamPos; d.y = 0;
-                _hunter.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                if (IsEnemy) d = -d;
+                _hunter.Root.rotation = _homeFacing = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
@@ -374,8 +385,60 @@ namespace Ranksurge.Game
         /// <summary>Plays the 3D model's attack clip when this unit acts (no-op for painted bodies).</summary>
         public void PlayAttackAnim() => _hunter?.PlayAttack();
         public void PlayUltimateAnim() => _hunter?.PlayUltimate();
-        /// <summary>Plays the 3D hunter's clip for this skill slot; painted cards ignore it.</summary>
-        public void PlaySkillAnim(SkillSlot slot) => _hunter?.PlaySkill(slot);
+        /// <summary>Plays the 3D hunter's clip for this skill slot; painted cards ignore it. A melee swing lights the weapon trail on its contact frames.</summary>
+        public void PlaySkillAnim(SkillSlot slot, bool swing = false) => _hunter?.PlaySkill(slot, swing);
+        /// <summary>True for a 3D hunter, whose moves the battle screen times to the clip.</summary>
+        public bool HasHunterModel => _hunter != null;
+        /// <summary>True when the hunter's clip for the slot is a shot or a cast.</summary>
+        public bool RangedClip(SkillSlot slot) => _hunter != null && _hunter.RangedClip(slot);
+        public void PlayVictory() => _hunter?.PlayVictory();
+        /// <summary>True for a 3D hunter whose controller has a Victory clip.</summary>
+        public bool CanCheer => _hunter != null && _hunter.CanCheer;
+
+        /// <summary>Turns the 3D hunter from its home facing toward a point, by k (0 home, 1 facing it).</summary>
+        public void Face(Vector3 point, float k)
+        {
+            if (_hunter == null) return;
+            var d = point - Root.position; d.y = 0;
+            var to = d.sqrMagnitude > 0.01f ? Quaternion.LookRotation(d) : _homeFacing;
+            _hunter.Root.rotation = Quaternion.Slerp(_homeFacing, to, Mathf.Clamp01(k));
+        }
+
+        /// <summary>Moves the unit's feet to a point, turning toward <paramref name="faceAt"/> on the way.</summary>
+        public IEnumerator StepTo(Vector3 feet, float duration, System.Func<float, float> ease, Vector3? faceAt = null)
+        {
+            var from = Root.position;
+            float k0 = faceAt.HasValue && _hunter != null ? FacingK(faceAt.Value) : 0f;
+            yield return Tween.Value(duration, k =>
+            {
+                if (!Root) return;
+                Root.position = Vector3.LerpUnclamped(from, feet, k);
+                if (faceAt.HasValue) Face(faceAt.Value, Mathf.Lerp(k0, 1f, Mathf.Clamp01(k)));
+            }, ease);
+        }
+
+        float FacingK(Vector3 point)
+        {
+            var d = point - Root.position; d.y = 0;
+            if (d.sqrMagnitude < 0.01f) return 0f;
+            float full = Quaternion.Angle(_homeFacing, Quaternion.LookRotation(d));
+            return full < 0.5f ? 1f : 1f - Quaternion.Angle(_hunter.Root.rotation, Quaternion.LookRotation(d)) / full;
+        }
+
+        /// <summary>Back to the exact home spot and home facing (toward the enemy line).</summary>
+        public IEnumerator ReturnHome(float duration)
+        {
+            var from = Root.position;
+            var turn = _hunter != null ? _hunter.Root.rotation : _homeFacing;
+            yield return Tween.Value(duration, k =>
+            {
+                if (!Root) return;
+                Root.position = Vector3.Lerp(from, Home, k);
+                if (_hunter != null) _hunter.Root.rotation = Quaternion.Slerp(turn, _homeFacing, k);
+            }, Ease.OutCubic);
+            if (Root) Root.position = Home;
+            if (_hunter != null) _hunter.Root.rotation = _homeFacing;
+        }
         /// <summary>Seconds until the 3D clip's hit lands, so effects and damage can wait for it.</summary>
         public float SkillImpactDelay(SkillSlot slot) => _hunter != null ? _hunter.ImpactDelay(slot) : 0f;
 
@@ -385,25 +448,36 @@ namespace Ranksurge.Game
             _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
             Apply();
             var dir = _3d ? (IsEnemy ? Vector3.forward * 1.6f : Vector3.back * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
-            App.I.StartCoroutine(Knock(dir * (heavy ? 0.35f : 0.2f)));
+            // 3D hunters take a bigger knock so the hit reaction reads from behind (2026-12-14 playtest).
+            float push = _hunter != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
+            App.I.StartCoroutine(Knock(dir * push));
         }
 
         IEnumerator Knock(Vector3 offset)
         {
-            var home = Root.position;
-            yield return Tween.Move(Root, home + offset, 0.06f, Ease.OutQuad);
-            yield return Tween.Move(Root, home, 0.22f, Ease.OutBack);
+            // Knocks always settle back on the home spot (two knocks in a row used to drift),
+            // unless the battle screen is moving this unit right now.
+            var from = Root.position;
+            yield return Tween.Move(Root, from + offset, 0.07f, Ease.OutQuad);
+            yield return Tween.Move(Root, Staged || Dead ? from : Home, 0.3f, Ease.OutBack);
         }
 
         public void Glint(Color c) { _flash = 0.7f; _flashColor = c; Apply(); }
 
+        /// <summary>Seconds a 3D hunter's Dead clip plays before the dissolve starts.</summary>
+        public const float DeathFall = 1.4f;
+
         public IEnumerator Die()
         {
             Dead = true;
+            Falling = true;
             _hunter?.PlayDeath();
             _ring.color = Color.clear;
             Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
+            // 3D hunters fall first: the Dead clip has them down at about 1.3 s (frame 62 of 89 at
+            // 1.6x speed), so the dissolve waits until they're on the ground (2026-12-14 playtest).
+            if (_hunter != null) yield return new WaitForSeconds(DeathFall);
             yield return Tween.Value(0.9f, k =>
             {
                 _dissolve = k; _flash = 0.3f * (1 - k); _vis = 1 - k;
@@ -418,6 +492,7 @@ namespace Ranksurge.Game
             _hunter?.SetActive(false);
             _vis = 0;
             _rank?.Tick(Time.time + _phase, 0);
+            Falling = false;
         }
 
         /// <summary>Tints the painted body to sit in the arena's light.</summary>

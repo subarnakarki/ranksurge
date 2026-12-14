@@ -171,6 +171,18 @@ namespace Ranksurge.Game
 
         static int SlotIndex(SkillSlot slot) => slot == SkillSlot.Basic ? 0 : slot == SkillSlot.Ultimate ? 2 : 1;
 
+        // Shots and casts: the hunter stays put for these, whatever the effect (2026-12-14 polish pass).
+        static readonly string[] RangedWords = { "Archery", "Shoot", "Spell", "Cast", "Lightning" };
+
+        /// <summary>True when a rig model's clip for the slot is a shot or a cast (no lunge, no swing trail).</summary>
+        public static bool RangedClip(string id, SkillSlot slot)
+        {
+            var clip = SlotClip(id, slot);
+            if (clip == null) return false;
+            foreach (var w in RangedWords) if (clip.Contains(w)) return true;
+            return false;
+        }
+
         /// <summary>Animator state and trigger for a skill slot. Relic skills use the Skill clip.</summary>
         public static string State(SkillSlot slot) => slot == SkillSlot.Basic ? "Basic" : slot == SkillSlot.Ultimate ? "Ultimate" : "Skill";
 

@@ -14,7 +14,9 @@ namespace Ranksurge.Game
     {
         // Layout. Allies stand near the camera, enemies across the arena.
         public const float AllyZ = 0f, EnemyZ = 10f;
-        public static readonly Vector3 CamPos = new Vector3(0, 9f, -10f);
+        // Battle camera. 2026-12-14 polish pass: a little closer and lower than (0, 9, -10) so the
+        // bigger hunters read with the golems' presence; HunterModelTests keeps the back row below the enemies' feet.
+        public static readonly Vector3 CamPos = new Vector3(0, 8.5f, -8.9f);
         public static readonly Vector3 CamLook = new Vector3(0, 1f, 6f);
         /// <summary>Horizontal field of view, so the team fits across every phone.</summary>
         public const float HFov = 43f;
