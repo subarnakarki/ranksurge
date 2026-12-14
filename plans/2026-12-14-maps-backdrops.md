@@ -1,8 +1,9 @@
 # New maps and battle backdrops
 
-Version 1.1 (2026-12-14)
+Version 1.2 (2026-12-14)
 
 History:
+- 1.2 (2026-12-14): Subarna called off the merge ("Dont merge 87 actually"). PR #87 stays open and unmerged. Review fixes pushed before that: the painting shrinks to fit when a tall route meets big safe-area insets (sides cropped as before, spots and labels kept inside the screen), and Home's breach map buttons open the world map. Waiting on Subarna for what comes next.
 - 1.1 (2026-12-14): PR #87 open. Settled in the build: the painting slides up or down so the nodes clear the bars, with a dimmed copy under any uncovered edge; nodes are 130 (boss 170) to match the painted rings; the Map tab also leads from a route map back to the world map; three lamps in the district's colours light the hunters on painted stages; the menu backdrops are no longer tinted. Repo +16.5 MB net; about 38 MB of ASTC texture data in the APK. Waiting on Subarna's go to merge.
 - 1.0 (2026-12-14): Subarna's brief: wire the 8 new painted maps and 28 stage backdrops from Drive (ranksurge, maps/ and root) into the district select, the district route screens and battles. Plan first, then one PR with screenshots, merged only on Subarna's go.
 
