@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-14: Subarna said yes to merging maps and backdrops PR #87 (merge e98d293). See plans/2026-12-14-maps-backdrops.md v1.4.
 - 2026-12-14: Lucien's fixed Meshy export from Subarna replaces his near-black model in PR #88; unmerged until Subarna's go. See plans/2026-12-13-meshy-batch-1-import.md v2.2.
 - 2026-12-14: Battles on painted stages keep every fighter on the painted floor: per-backdrop floor lines, a still camera, and the painting raised (up to 15%) or zoomed (up to 1.5x) as needed. In PR #87, unmerged until Subarna's go. See plans/2026-12-14-maps-backdrops.md v1.3.
 - 2026-12-14: Subarna called off the merge of maps and backdrops PR #87; it stays open and unmerged until Subarna says what comes next. See plans/2026-12-14-maps-backdrops.md v1.2.
