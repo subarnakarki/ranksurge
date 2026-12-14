@@ -104,32 +104,30 @@ namespace Ranksurge.EditorTools
             string path = RigController(model);
             if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
             var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
-            controller.AddParameter(new AnimatorControllerParameter { name = "IdleSpeed", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
-            controller.AddParameter("IdleVariant", AnimatorControllerParameterType.Int);
+            AddIdleParameters(controller);
             var sm = controller.layers[0].stateMachine;
             var rig = HunterModels.RigOf(model);
 
             var idle = sm.AddState("Idle");
             idle.motion = clips["Idle"];
-            idle.speedParameter = "IdleSpeed";
+            idle.speedParameter = IdleSpeed;
             idle.speedParameterActive = true;
             sm.defaultState = idle;
 
-            // Idle rotation: at the end of an Idle loop, play the chosen variant once and come back.
-            for (int i = 0; i < rig.Idles.Length; i++)
+            // Every idle the model has is a state of its own. HunterIdle moves each hunter between
+            // them at random moments with a short blend; the variants don't loop, so each one also
+            // has its own way back to Idle and can never freeze on its last frame.
+            foreach (var name in rig.Idles)
             {
-                if (!clips.TryGetValue(rig.Idles[i], out var clip)) continue;
-                var v = sm.AddState(rig.Idles[i]);
+                if (!clips.TryGetValue(name, out var clip)) continue;
+                var v = sm.AddState(name);
                 v.motion = clip;
-                var go = idle.AddTransition(v);
-                go.hasExitTime = true;
-                go.exitTime = 0.95f;
-                go.duration = 0.25f;
-                go.AddCondition(AnimatorConditionMode.Equals, i + 1, "IdleVariant");
+                v.speedParameter = IdleSpeed;
+                v.speedParameterActive = true;
                 var back = v.AddTransition(idle);
                 back.hasExitTime = true;
-                back.exitTime = 0.92f;
-                back.duration = 0.25f;
+                back.exitTime = 0.95f;
+                back.duration = 0.3f;
             }
 
             // One-shots: each fires from any state on its trigger, plays once, and blends back to Idle.
@@ -144,27 +142,84 @@ namespace Ranksurge.EditorTools
                 enter.AddCondition(AnimatorConditionMode.If, 0, state);
                 enter.hasExitTime = false;
                 enter.duration = strike ? 0.05f : 0.1f;
-                enter.canTransitionToSelf = false;
+                // A new hit restarts the hit reaction; everything else plays through.
+                enter.canTransitionToSelf = state == "Hit";
                 // Start partway in through the entering transition: Unity ignores a state's cycle
                 // offset when the clip doesn't loop, and attacks never loop.
                 enter.offset = cycleOffset;
                 if (!returns) return;
-                var back = st.AddTransition(idle);
-                back.hasExitTime = true;
-                back.exitTime = exitTime;
-                back.duration = 0.2f;
+                // Back to Idle at a random point (IdlePhase), so a team hit by one sweep doesn't
+                // settle back in step. A slightly longer blend hides the step home.
+                ReturnToIdle(st, idle, exitTime, 0.3f);
             }
 
             foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
                 OneShot(HunterModels.State(slot), HunterModels.SlotClip(model, slot), HunterModels.Speed(model, slot),
                     HunterModels.StartOffset(model, slot), HunterModels.ExitTime(model, slot), true, true);
-            OneShot("Hit", "HitReaction", 1.3f, 0f, 0.85f, true, true);
-            OneShot("Death", "Dead", 0.9f, 0f, 1f, false, false);
+            // Hit reaction at full speed so it reads (2026-12-14 playtest: barely visible at 1.3x).
+            OneShot("Hit", "HitReaction", HitSpeed, 0f, 0.8f, true, true);
+            // Death plays faster so the hunter is down before the dissolve (UnitView.Die waits for it).
+            OneShot("Death", "Dead", DeathSpeed, 0f, 1f, false, false);
             OneShot("Run", "Running", 1.1f, 0f, 1f, false, true);
             OneShot("Walk", "Walking", 1f, 0f, 1f, false, true);
             OneShot("Victory", "Victory", 1f, 0f, 0.95f, false, true);
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        /// <summary>Clips that keep their steps out of the pose: the battle moves the unit for these.</summary>
+        public static readonly HashSet<string> RootMotionClips = new HashSet<string> { "Running", "Walking", "HitReaction", "Hit_Reaction" };
+
+        /// <summary>
+        /// Root settings for every hunter clip, rig and older models alike (2026-12-14 clip audit,
+        /// plans/2026-12-14-animation-polish.md):
+        /// - The body's turn goes to root motion, which is never applied (applyRootMotion is off and
+        ///   HunterRootLock swallows it), so no clip can spin a hunter round or leave them facing
+        ///   away. Pip's Sword Judgment, Eira's Blizzard and Toma's hammer swing keep their clips locked.
+        /// - Up-and-down motion stays in the pose (jumps, slams, falls).
+        /// - Steps stay in the pose too (root XZ baked), so feet plant where they land instead of
+        ///   sliding; only Running, Walking and the hit reaction leave theirs out, because the battle
+        ///   moves the unit for those.
+        /// </summary>
+        public static void RootSettings(ModelImporterClipAnimation clip)
+        {
+            clip.lockRootRotation = false;
+            clip.keepOriginalOrientation = false;
+            clip.lockRootHeightY = true;
+            clip.keepOriginalPositionY = true;
+            clip.heightFromFeet = false;
+            clip.lockRootPositionXZ = !RootMotionClips.Contains(clip.name);
+            clip.keepOriginalPositionXZ = false;
+        }
+
+        /// <summary>Idle speed (random per hunter) and the point of Idle a one-shot returns to.</summary>
+        public const string IdleSpeed = "IdleSpeed", IdlePhase = "IdlePhase";
+        /// <summary>How many evenly spread points of Idle a one-shot can return to.</summary>
+        public const int IdlePhases = 4;
+        public const float HitSpeed = 1f, DeathSpeed = 1.6f;
+
+        static void AddIdleParameters(AnimatorController controller)
+        {
+            controller.AddParameter(IdleSpeed, AnimatorControllerParameterType.Float);
+            controller.AddParameter(IdlePhase, AnimatorControllerParameterType.Int);
+            // Idles play at normal speed until HunterIdle gives each hunter its own.
+            var ps = controller.parameters;
+            foreach (var p in ps) if (p.name == IdleSpeed) p.defaultFloat = 1f;
+            controller.parameters = ps;
+        }
+
+        /// <summary>One exit to Idle per phase; HunterIdle picks the phase at random, so each return lands somewhere else in the loop.</summary>
+        static void ReturnToIdle(AnimatorState from, AnimatorState idle, float exitTime, float duration)
+        {
+            for (int p = 0; p < IdlePhases; p++)
+            {
+                var back = from.AddTransition(idle);
+                back.hasExitTime = true;
+                back.exitTime = exitTime;
+                back.duration = duration;
+                back.offset = p / (float)IdlePhases + 0.07f;
+                back.AddCondition(AnimatorConditionMode.Equals, p, IdlePhase);
+            }
         }
 
         static void BuildRigPrefab(string model, RuntimeAnimatorController controller)
@@ -240,6 +295,7 @@ namespace Ranksurge.EditorTools
             string path = ControllerPath(id);
             if (File.Exists(path)) AssetDatabase.DeleteAsset(path);
             var controller = AnimatorController.CreateAnimatorControllerAtPath(path);
+            AddIdleParameters(controller);
             var sm = controller.layers[0].stateMachine;
             bool perSkill = HunterModels.HasSkillClips(id);
             var table = perSkill ? SkillClips : KaiClips;
@@ -258,9 +314,10 @@ namespace Ranksurge.EditorTools
                 else
                 {
                     // Battle timing: snappy attack/hit, weighty death, run/walk at travel pace.
-                    state.speed = stateName == "Attack" ? 1.15f : stateName == "Hit" ? 1.3f
-                        : stateName == "Death" ? 0.9f : stateName == "Run" ? 1.1f : 1f;
+                    state.speed = stateName == "Attack" ? 1.15f : stateName == "Hit" ? HitSpeed
+                        : stateName == "Death" ? DeathSpeed : stateName == "Run" ? 1.1f : 1f;
                 }
+                if (stateName == "Idle") { state.speedParameter = IdleSpeed; state.speedParameterActive = true; }
                 states[stateName] = state;
                 if (stateName != "Idle")
                     controller.AddParameter(stateName, AnimatorControllerParameterType.Trigger);
@@ -276,17 +333,12 @@ namespace Ranksurge.EditorTools
                 enter.AddCondition(AnimatorConditionMode.If, 0, stateName);
                 enter.hasExitTime = false;
                 enter.duration = strike ? 0.04f : 0.08f;
-                enter.canTransitionToSelf = false;
+                enter.canTransitionToSelf = stateName == "Hit";
                 // Skip the wind-up through the entering transition (a state's cycle offset does nothing on a clip that doesn't loop).
                 if (perSkill && TrySlot(stateName, out var sl)) enter.offset = HunterModels.StartOffset(id, sl);
                 if (stateName != "Death")
-                {
-                    var back = state.AddTransition(idle);
-                    back.hasExitTime = true;
-                    back.exitTime = loop ? 1f
-                        : perSkill && TrySlot(stateName, out var s) ? HunterModels.ExitTime(id, s) : 0.85f;
-                    back.duration = 0.15f;
-                }
+                    ReturnToIdle(state, idle, loop ? 1f
+                        : perSkill && TrySlot(stateName, out var s) ? HunterModels.ExitTime(id, s) : 0.8f, 0.3f);
             }
             EditorUtility.SetDirty(controller);
         }
@@ -333,6 +385,12 @@ namespace Ranksurge.EditorTools
     /// <summary>Humanoid rig, looping idle/run/walk, and texture types for Meshy hunter assets.</summary>
     public sealed class HunterModelImporter : AssetPostprocessor
     {
+        /// <summary>
+        /// Raised whenever the import settings below change, so Unity re-imports the hunter models
+        /// even from a cached Library. 2: root turn and attack steps kept out (2026-12-14 polish pass).
+        /// </summary>
+        public override uint GetVersion() => 2;
+
         void OnPreprocessModel()
         {
             string model = HunterModelSetup.RigModelAt(assetPath);
@@ -355,6 +413,9 @@ namespace Ranksurge.EditorTools
                 clip.name = HunterModelSetup.CleanName(clip.name);
                 clip.loopTime = HunterModelSetup.LoopClips.Contains(clip.name);
                 clip.loopPose = clip.loopTime;
+                // The older models' Skill and Ultimate takes spin (Rin, Haru, Sera, Doha) and have no
+                // other take to swap in, so their turn is locked out of the pose like the rig models'.
+                HunterModelSetup.RootSettings(clip);
             }
             importer.clipAnimations = clips;
         }
@@ -381,16 +442,7 @@ namespace Ranksurge.EditorTools
                 // Only Idle, Running and Walking loop. Attacks, skills and ultimates play once.
                 clip.loopTime = HunterModelSetup.RigLoopClips.Contains(clip.name);
                 clip.loopPose = clip.loopTime;
-                // The root's turn goes to root motion, which the game never applies (applyRootMotion
-                // is off), so no clip can spin the hunter round or leave them facing away: every
-                // attack ends facing the enemy. Up-and-down motion stays in the pose (jumps, slams);
-                // forward steps stay in place.
-                clip.lockRootRotation = false;
-                clip.keepOriginalOrientation = false;
-                clip.lockRootHeightY = true;
-                clip.keepOriginalPositionY = true;
-                clip.heightFromFeet = false;
-                clip.lockRootPositionXZ = false;
+                HunterModelSetup.RootSettings(clip);
             }
             importer.clipAnimations = clips;
         }

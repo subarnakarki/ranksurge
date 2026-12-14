@@ -127,13 +127,12 @@ namespace Ranksurge.Game
                 // Root motion off: clips play in place and the root never turns, so every attack
                 // ends facing the enemy (the import also leaves the root's turn out of the pose).
                 _animator.applyRootMotion = false;
-                if (rig != null && controller != null)
+                _animator.gameObject.AddComponent<HunterRootLock>();
+                if (controller != null)
                 {
-                    // No synchronized idles: each hunter starts its idle at a random point and speed,
-                    // then HunterIdle mixes in the model's idle variants now and then.
-                    _animator.SetFloat("IdleSpeed", Random.Range(0.88f, 1.12f));
-                    _animator.Play("Idle", 0, Random.value);
-                    go.AddComponent<HunterIdle>().Init(_animator, HunterModels.RigOf(_modelId).Idles.Length);
+                    // No synchronized idles: each hunter starts in a random idle at a random point
+                    // and speed, then HunterIdle moves between every idle clip the model has.
+                    go.AddComponent<HunterIdle>().Init(_animator, rig != null ? HunterModels.RigOf(_modelId).Idles : new string[0]);
                 }
             }
 
@@ -146,6 +145,50 @@ namespace Ranksurge.Game
             }
             if (id == "kai") BuildKaiWeapon(height);
             else if (rig != null && GameData.Hunters.TryGetValue(id, out var hd)) BuildWeapon(hd.weapon, height, glow);
+            BuildSwingTrail(height, glow);
+        }
+
+        // ---------- swing trail ----------
+
+        /// <summary>Distance from the right hand to the weapon tip in world units at 3.3 tall (the hand itself without a blade).</summary>
+        float _tip = 0.15f;
+        TrailRenderer _trail;
+        float _swingOn = -1f, _swingOff = -1f;
+
+        /// <summary>A glowing trail at the weapon tip, off except for a melee swing's contact frames.</summary>
+        void BuildSwingTrail(float height, Color glow)
+        {
+            if (!Sockets.ContainsKey("weaponR")) return;
+            float u = height / 3.3f;
+            var go = new GameObject("swing-trail");
+            go.transform.SetParent(Holder("weaponR"), false);
+            go.transform.localPosition = new Vector3(0, _tip * u, 0);
+            _trail = go.AddComponent<TrailRenderer>();
+            _trail.time = 0.16f;
+            _trail.minVertexDistance = 0.04f;
+            _trail.widthMultiplier = 0.5f * u;
+            _trail.widthCurve = AnimationCurve.Linear(0, 1, 1, 0);
+            _trail.alignment = LineAlignment.View;
+            _trail.numCapVertices = 2;
+            _trail.sharedMaterial = Art.AdditiveWith(Art.BeamTex);
+            var g = new Gradient();
+            g.SetKeys(new[] { new GradientColorKey(Color.Lerp(glow, Color.white, 0.4f), 0), new GradientColorKey(glow, 1) },
+                new[] { new GradientAlphaKey(0.85f, 0), new GradientAlphaKey(0f, 1) });
+            _trail.colorGradient = g;
+            _trail.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _trail.receiveShadows = false;
+            _trail.sortingOrder = Fx.OrderFx;
+            var mpb = new MaterialPropertyBlock();
+            mpb.SetFloat("_Intensity", 2.2f);
+            _trail.SetPropertyBlock(mpb);
+            _trail.emitting = false;
+        }
+
+        void TickSwing()
+        {
+            if (_trail == null) return;
+            bool on = _attackT >= _swingOn && _attackT <= _swingOff;
+            if (on != _trail.emitting) _trail.emitting = on;
         }
 
         void AddSockets(Transform model)
@@ -193,6 +236,7 @@ namespace Ranksurge.Game
             var ls = socket.lossyScale;
             root.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
             float u = height / 3.3f; // 1 at standard hunter height
+            _tip = 1.5f;
             var steel = Arena.Solid(Palette.Hex("#8B93A1"));
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
             var grip = Arena.Solid(Palette.Hex("#2B2118"));
@@ -257,6 +301,7 @@ namespace Ranksurge.Game
             // Chain unspools on attack/ultimate and recalls; runes pulse with energy,
             // staying dim in idle so the model is not washed gold.
             _attackT += Time.deltaTime;
+            TickSwing();
             float reach = _attackT < 0.9f ? Mathf.Sin(Mathf.Clamp01(_attackT / 0.9f) * Mathf.PI) : 0f;
             float amp = _ultimate ? 1.6f : 1f;
             for (int i = 0; i < _chainLinks.Count; i++)
@@ -288,25 +333,47 @@ namespace Ranksurge.Game
         public void PlayAttack() => PlaySkill(SkillSlot.Basic);
         public void PlayUltimate() => PlaySkill(SkillSlot.Ultimate);
 
-        /// <summary>Plays the clip for the skill slot: the slot's own clip, or Kai's Attack clip.</summary>
-        public void PlaySkill(SkillSlot slot)
+        /// <summary>
+        /// Plays the clip for the skill slot: the slot's own clip, or Kai's Attack clip. A melee
+        /// swing lights the weapon trail only around the contact frame (2026-12-14 polish pass).
+        /// </summary>
+        public void PlaySkill(SkillSlot slot, bool swing = false)
         {
             _ultimate = slot == SkillSlot.Ultimate;
             _attackT = 0f;
             Trigger(HunterModels.HasSkillClips(_modelId) ? HunterModels.State(slot) : "Attack");
+            float impact = ImpactDelay(slot);
+            if (swing && impact > 0f) { _swingOn = Mathf.Max(0f, impact - 0.14f); _swingOff = impact + 0.08f; }
+            else _swingOn = _swingOff = -1f;
         }
+
+        /// <summary>True when the slot's clip is a shot or a cast (bow, gun, spell), so the hunter stays put.</summary>
+        public bool RangedClip(SkillSlot slot) => HunterModels.RangedClip(_modelId, slot);
 
         /// <summary>Seconds from <see cref="PlaySkill"/> to the clip's impact frame.</summary>
         public float ImpactDelay(SkillSlot slot) =>
             HunterModels.ImpactDelay(_modelId, slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
         public void PlayHit() => Trigger("Hit");
-        public void PlayDeath() => Trigger("Death");
+
+        /// <summary>
+        /// Plays the fall once. After it nothing else fires, so a last hit landing in the same moment
+        /// can't stand a fallen hunter back up.
+        /// </summary>
+        public void PlayDeath()
+        {
+            if (_down) return;
+            if (_animator != null && _animator.runtimeAnimatorController != null) _animator.ResetTrigger("Hit");
+            Trigger("Death");
+            _down = true;
+        }
+        bool _down;
         public void PlayRun() => Trigger("Run");
         public void PlayWalk() => Trigger("Walk");
         public void PlayVictory() => Trigger("Victory");
 
         void Trigger(string name)
         {
+            if (_down) return;
             if (_animator != null && _animator.runtimeAnimatorController != null)
                 _animator.SetTrigger(name);
         }

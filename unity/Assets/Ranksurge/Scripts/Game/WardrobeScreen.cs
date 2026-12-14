@@ -74,6 +74,8 @@ namespace Ranksurge.Game
     public sealed class SkinPreviewScreen : GameScreen
     {
         static readonly Vector3 CamPos = new Vector3(0, 2.1f, -6.2f), CamLook = new Vector3(0, 0.9f, 0);
+        /// <summary>The Wardrobe frames a 3.3-unit hunter; battle hunters stand taller (BattleScreen.AllyHeight).</summary>
+        const float ModelHeight = 3.3f;
         readonly string _skinId;
         readonly Func<GameScreen> _back;
         Arena _arena;
@@ -96,7 +98,7 @@ namespace Ranksurge.Game
             _arena = new Arena(set, 0);
             if (Hunter3D.Has(k.hunter))
             {
-                _model = new Hunter3D(set, k.hunter, Chrome.UnitColor(k.hunter, true), BattleScreen.AllyHeight);
+                _model = new Hunter3D(set, k.hunter, Chrome.UnitColor(k.hunter, true), ModelHeight);
                 var d = CamPos - _model.Root.position; d.y = 0;
                 _model.Root.rotation = Quaternion.LookRotation(d);
             }

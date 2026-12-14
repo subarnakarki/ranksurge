@@ -1,12 +1,18 @@
 name: capture
 
 # Acceptance captures for hunter models: a 30 s auto battle video and a roster contact sheet,
-# uploaded as the "capture" artifact. Runs on PRs that change hunter models or the capture itself,
-# and by hand. See plans/2026-12-13-meshy-batch-1-import.md.
+# uploaded as the "capture" artifact. Runs on PRs that change hunter models, how hunters move in
+# battle, or the capture itself, and by hand. See plans/2026-12-13-meshy-batch-1-import.md and
+# plans/2026-12-14-animation-polish.md.
 on:
   pull_request:
     paths:
       - 'unity/Assets/Ranksurge/Models/**'
+      - 'unity/Assets/Ranksurge/Scripts/Editor/HunterModelSetup.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/Hunter*.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/UnitView.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/SkillFx.cs'
+      - 'unity/Assets/Ranksurge/Scripts/Game/BattleScreen.cs'
       - 'unity/Assets/Ranksurge/Tests/Capture/**'
       - 'unity/Assets/Resources/Shaders/Hunter.shader'
       - '.github/workflows/capture.yml'

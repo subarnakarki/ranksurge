@@ -123,6 +123,83 @@ namespace Ranksurge.Tests
             float enemyFeet = Elevation(0f, Arena.EnemyZ);
             Assert.Less(allyTop, enemyFeet - 1f, "hunters reach into the enemy row");
         }
+
+        [Test]
+        public void ClipsKeepHuntersFacingTheEnemyAndFeetPlanted()
+        {
+            // 2026-12-14 clip audit: Skill and Ultimate clips turned hunters round, and attack combos
+            // slid them off their spot. The turn is never applied, and attack steps stay in the pose.
+            foreach (var m in HunterModels.RigModels)
+            {
+                var importer = (ModelImporter)AssetImporter.GetAtPath(HunterModelSetup.RigFbx(m));
+                foreach (var clip in importer.clipAnimations)
+                {
+                    string at = m + " " + clip.name;
+                    Assert.IsFalse(clip.lockRootRotation, at + " turn baked into the pose");
+                    Assert.IsTrue(clip.lockRootHeightY, at + " height");
+                    Assert.AreEqual(!HunterModelSetup.RootMotionClips.Contains(clip.name), clip.lockRootPositionXZ, at + " steps");
+                }
+                var prefab = Resources.Load<GameObject>("Models/Hunters/" + m);
+                Assert.IsFalse(prefab.GetComponentInChildren<Animator>(true)?.applyRootMotion ?? false, m + " root motion on");
+            }
+        }
+
+        [Test]
+        public void IdlesTakeTurnsOutOfStep()
+        {
+            foreach (var m in HunterModels.RigModels)
+            {
+                var controller = (AnimatorController)Resources.Load<GameObject>("Models/Hunters/" + m).GetComponent<HunterRig>().controller;
+                Assert.IsTrue(controller.parameters.Any(p => p.name == HunterModelSetup.IdleSpeed), m + " idle speed");
+                Assert.IsTrue(controller.parameters.Any(p => p.name == HunterModelSetup.IdlePhase), m + " idle phase");
+                var states = controller.layers[0].stateMachine.states.Select(s => s.state).ToList();
+                var importer = (ModelImporter)AssetImporter.GetAtPath(HunterModelSetup.RigFbx(m));
+                var clipNames = importer.clipAnimations.Select(c => c.name).ToList();
+                foreach (var name in HunterModels.RigOf(m).Idles.Where(clipNames.Contains).Prepend("Idle"))
+                {
+                    var st = states.FirstOrDefault(s => s.name == name);
+                    Assert.IsNotNull(st, m + " " + name);
+                    Assert.AreEqual(HunterModelSetup.IdleSpeed, st.speedParameter, m + " " + name);
+                    Assert.IsTrue(st.speedParameterActive, m + " " + name);
+                    if (name != "Idle") Assert.IsTrue(st.transitions.Any(t => t.destinationState.name == "Idle"), m + " " + name + " never ends");
+                }
+                // One-shots land back in Idle at one of several points, so a team doesn't settle in step.
+                var basic = states.First(s => s.name == "Basic");
+                Assert.AreEqual(HunterModelSetup.IdlePhases, basic.transitions.Count(t => t.destinationState.name == "Idle"), m);
+            }
+        }
+
+        [Test]
+        public void HitsRestartAndDeathFallsBeforeTheDissolve()
+        {
+            foreach (var m in HunterModels.RigModels)
+            {
+                var controller = (AnimatorController)Resources.Load<GameObject>("Models/Hunters/" + m).GetComponent<HunterRig>().controller;
+                var sm = controller.layers[0].stateMachine;
+                var hit = sm.anyStateTransitions.First(t => t.destinationState.name == "Hit");
+                Assert.IsTrue(hit.canTransitionToSelf, m + " a second hit restarts the reaction");
+                Assert.AreEqual(HunterModelSetup.HitSpeed, hit.destinationState.speed, m);
+                var death = sm.anyStateTransitions.First(t => t.destinationState.name == "Death").destinationState;
+                float fall = ((AnimationClip)death.motion).length * 62f / 89f / death.speed;
+                Assert.Less(fall, UnitView.DeathFall + 0.5f, m + " still falling when the dissolve starts");
+            }
+        }
+
+        [Test]
+        public void HitStopStaysShort()
+        {
+            Assert.AreEqual(0.06f, Fx.HitStopMin, 1e-4f);
+            Assert.AreEqual(0.09f, Fx.HitStopMax, 1e-4f);
+            Assert.That(BattleScreen.HitStop, Is.InRange(Fx.HitStopMin, Fx.HitStopMax));
+        }
+
+        [Test]
+        public void HuntersStandWithTheGolems()
+        {
+            // 2026-12-14 playtest: hunters read small next to the golems. Scale them 15-20% up.
+            float k = BattleScreen.AllyHeight * Hunter3D.BodyScale / BattleScreen.EnemyHeight;
+            Assert.That(k, Is.InRange(1.15f, 1.2f));
+        }
     }
 }
 #endif
