@@ -320,6 +320,102 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(unpainted, "These battles didn't get their painted backdrop: " + string.Join(", ", unpainted));
         }
 
+        /// <summary>The hunters the current Meshy batch 2 PR brings in (plans/2026-12-14-meshy-batch-2-import.md).</summary>
+        static readonly string[] BatchHunters = { "anselm", "aya", "bao", "brigid", "coralie", "corvin", "diego", "ezra" };
+
+        /// <summary>
+        /// Acceptance shots for a Meshy batch 2 PR, written to screens/: the hunter collection with the
+        /// batch's hunters recruited (collection.jpg), and two auto battles fought by them, a frame every
+        /// 2/3 s (new-battle-A-NN.jpg, new-battle-B-NN.jpg), to find each one mid-attack. Also lists in
+        /// cards.txt every hunter who would still fight as a 2D card (no 3D model).
+        /// </summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator NewHunters()
+        {
+            yield return Boot();
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var priorAuto = BattleScreen.Auto;
+            var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
+            var cam = App.I.Cam;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            var dir = Path.Combine(OutDir, "screens");
+            Directory.CreateDirectory(dir);
+            Texture2D tex = null;
+            var cards = GameData.Hunters.Keys.Where(id => !Hunter3D.Has(id)).OrderBy(id => id).ToList();
+            File.WriteAllText(Path.Combine(OutDir, "cards.txt"),
+                "Hunters with no 3D model (they fight as a 2D card):\n" + string.Join("\n", cards));
+            try
+            {
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 1f;
+                cam.targetTexture = rt;
+                Time.captureFramerate = Fps;
+
+                PlayerSave NewSave(IEnumerable<string> team)
+                {
+                    var save = Progression.NewSave();
+                    foreach (var id in BatchHunters) save.hunters.Add(new HunterProgress { id = id });
+                    save.team = team.ToList();
+                    save.tutorialDone = true;
+                    save.cleared = 2;
+                    save.guideSeen = -1;
+                    save.tipsSeen = Tips.All.Select(t => t.id).ToList();
+                    save.login = new LoginState { lastDay = LoginCalendar.Today };
+                    return save;
+                }
+
+                void Frame(string name)
+                {
+                    if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                    else cam.orthographicSize = App.WorldWidth / ((float)W / H) * 0.5f;
+                    tex = Read(rt, tex);
+                    if (name != null) File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+                }
+
+                App.I.ReplaceSave(NewSave(new[] { "kai", BatchHunters[0], BatchHunters[1], BatchHunters[2] }));
+                BattleScreen.Auto = false;
+                yield return null;
+                App.I.Show(new RosterScreen());
+                for (int f = 0; f < 20; f++) { Frame(null); yield return null; }
+                Frame("collection");
+
+                int half = (BatchHunters.Length + 1) / 2;
+                var teams = new[] { BatchHunters.Take(Mathf.Min(4, half)), BatchHunters.Skip(half).Take(4) };
+                for (int t = 0; t < teams.Length; t++)
+                {
+                    App.I.ReplaceSave(NewSave(teams[t]));
+                    BattleScreen.Auto = true;
+                    yield return null;
+                    App.I.Show(new BattleScreen(0, 2));
+                    for (int f = 0; f <= Fps * 14; f++)
+                    {
+                        yield return null;
+                        if (f >= Fps * 2 && f % 20 == 0) Frame($"new-battle-{(char)('A' + t)}-{f / 20:00}");
+                    }
+                    Time.timeScale = 1f;
+                    App.I.TimeScale = 1f;
+                }
+                App.I.Show(new BlankScreen());
+                yield return null;
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                cam.targetTexture = null;
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+                rt.Release();
+                BattleScreen.Auto = priorAuto;
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+            Debug.Log("[capture] new hunter shots written to " + dir + "; 2D cards: " + string.Join(", ", cards));
+        }
+
         /// <summary>An empty screen, so nothing else is drawn while the roster is shot.</summary>
         sealed class BlankScreen : GameScreen
         {

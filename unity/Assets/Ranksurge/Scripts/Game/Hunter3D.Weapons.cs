@@ -12,6 +12,16 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed partial class Hunter3D
     {
+        // Shape overrides from the batch 2 brief, where the model's own moves call for another
+        // weapon than the GameData text: Bao shoots a bow (Archery Shot) and Corvin a rifle
+        // (Rifle Charge). GameData, stats and UI text stay as they are.
+        static readonly System.Collections.Generic.Dictionary<string, string> ShapeOverrides =
+            new System.Collections.Generic.Dictionary<string, string> { ["bao"] = "bow", ["corvin"] = "rifle" };
+
+        /// <summary>The weapon shape built for a hunter: the GameData weapon unless the brief overrides it.</summary>
+        public static string WeaponShape(string id, string weapon) =>
+            id != null && ShapeOverrides.TryGetValue(id, out var w) ? w : (weapon ?? "").ToLowerInvariant();
+
         void BuildWeapon(string weapon, float height, Color glow)
         {
             float u = height / 3.3f;
@@ -20,7 +30,7 @@ namespace Ranksurge.Game
             var wood = Arena.Solid(Palette.Hex("#5A3E2B"));
             var grip = Arena.Solid(Palette.Hex("#2B2118"));
             var edge = Arena.Emissive(glow, glow, 0.45f);
-            switch ((weapon ?? "").ToLowerInvariant())
+            switch (WeaponShape(_id, weapon))
             {
                 case "glaive":
                 {
@@ -137,6 +147,90 @@ namespace Ranksurge.Game
                     foreach (var y in new[] { -0.38f, 0.48f })
                         foreach (var x in new[] { -0.11f, 0.11f })
                             Part(PrimitiveType.Sphere, b, new Vector3(x + y * 0.2f, y, 0.06f) * u, Vector3.one * 0.06f * u, Vector3.zero, dark);
+                    break;
+                }
+                case "censer":
+                {
+                    // A short chain from the fist to a pierced globe with a glowing ember inside.
+                    _tip = 0.7f;
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.08f, 0) * u, new Vector3(0.05f, 0.1f, 0.05f) * u, Vector3.zero, grip);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.36f, 0) * u, new Vector3(0.018f, 0.2f, 0.018f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.66f, 0) * u, new Vector3(0.24f, 0.22f, 0.24f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 0.66f, 0) * u, Vector3.one * 0.17f * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.79f, 0) * u, new Vector3(0.1f, 0.025f, 0.1f) * u, Vector3.zero, dark);
+                    break;
+                }
+                case "lance":
+                {
+                    _tip = 2.3f;
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.55f, 0) * u, new Vector3(0.06f, 1.3f, 0.06f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.3f, 0) * u, new Vector3(0.22f, 0.03f, 0.22f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, 2.05f, 0) * u, new Vector3(0.1f, 0.42f, 0.1f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Sphere, r, new Vector3(0, -0.78f, 0) * u, Vector3.one * 0.08f * u, Vector3.zero, dark);
+                    break;
+                }
+                case "foam cannon":
+                {
+                    // A hose nozzle cannon along the forearm, with a tank on the back.
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.3f, 0.04f) * u, new Vector3(0.17f, 0.4f, 0.17f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#B91C1C")));
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.82f, 0.04f) * u, new Vector3(0.1f, 0.14f, 0.1f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.97f, 0.04f) * u, new Vector3(0.13f, 0.02f, 0.13f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.12f, 0.15f) * u, new Vector3(0.05f, 0.14f, 0.06f) * u, Vector3.zero, dark);
+                    var b = BackHolder(0.2f * u);
+                    Part(PrimitiveType.Cylinder, b, new Vector3(0, 0.05f, 0) * u, new Vector3(0.24f, 0.32f, 0.24f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#B91C1C")));
+                    Part(PrimitiveType.Sphere, b, new Vector3(0, 0.38f, 0) * u, Vector3.one * 0.08f * u, Vector3.zero, steel);
+                    break;
+                }
+                case "harp":
+                {
+                    // A small hand harp in the left hand: a curved frame and glowing strings.
+                    var l = Holder("weaponL");
+                    Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.06f) * u, new Vector3(0.05f, 0.5f, 0.05f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#C9A227")));
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float k = i / 4f;
+                        Part(PrimitiveType.Cube, l, new Vector3(0, 0.45f + 0.04f * Mathf.Sin(k * 3.1f), 0.06f + 0.36f * k) * u, new Vector3(0.045f, 0.045f, 0.1f) * u, new Vector3(-20f + 40f * k, 0, 0), Arena.Solid(Palette.Hex("#C9A227")));
+                    }
+                    Part(PrimitiveType.Cube, l, new Vector3(0, -0.05f, 0.25f) * u, new Vector3(0.04f, 0.04f, 0.42f) * u, new Vector3(-8, 0, 0), Arena.Solid(Palette.Hex("#C9A227")));
+                    for (int i = 1; i < 5; i++)
+                        Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.06f + 0.085f * i) * u, new Vector3(0.006f, 0.48f - 0.05f * i, 0.006f) * u, Vector3.zero, edge);
+                    break;
+                }
+                case "rifle":
+                {
+                    // Held along the forearm: wooden stock at the hand, steel barrel forward, a glowing sight.
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.05f, 0.03f) * u, new Vector3(0.1f, 0.42f, 0.16f) * u, Vector3.zero, wood);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.42f, 0.03f) * u, new Vector3(0.11f, 0.36f, 0.12f) * u, Vector3.zero, dark);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.95f, 0.05f) * u, new Vector3(0.05f, 0.4f, 0.05f) * u, Vector3.zero, steel);
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.62f, 0.02f) * u, new Vector3(0.09f, 0.3f, 0.1f) * u, Vector3.zero, wood);
+                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0.12f) * u, new Vector3(0.035f, 0.07f, 0.035f) * u, Vector3.zero, edge);
+                    break;
+                }
+                case "hook swords":
+                    _tip = 1.1f;
+                    foreach (var s in new[] { "weaponR", "weaponL" })
+                    {
+                        var h = Holder(s);
+                        Part(PrimitiveType.Cylinder, h, new Vector3(0, 0.04f, 0) * u, new Vector3(0.05f, 0.12f, 0.05f) * u, Vector3.zero, grip);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.2f, 0.07f) * u, new Vector3(0.03f, 0.05f, 0.24f) * u, new Vector3(20, 0, 0), steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.64f, 0) * u, new Vector3(0.05f, 0.82f, 0.016f) * u, Vector3.zero, steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 1.08f, -0.08f) * u, new Vector3(0.05f, 0.05f, 0.2f) * u, new Vector3(-35, 0, 0), steel);
+                        Part(PrimitiveType.Cube, h, new Vector3(0, 0.66f, 0.022f) * u, new Vector3(0.012f, 0.78f, 0.012f) * u, Vector3.zero, edge);
+                    }
+                    break;
+                case "boomerang":
+                {
+                    // Two flat arms in a wide V, held by one arm, glowing along the edges.
+                    _tip = 0.6f;
+                    var r = Holder("weaponR");
+                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.22f, 0.02f) * u, new Vector3(0.1f, 0.5f, 0.025f) * u, Vector3.zero, wood);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.2f, 0.5f, 0.02f) * u, new Vector3(0.1f, 0.5f, 0.025f) * u, new Vector3(0, 0, -70), wood);
+                    Part(PrimitiveType.Cube, r, new Vector3(-0.04f, 0.22f, 0.02f) * u, new Vector3(0.015f, 0.48f, 0.03f) * u, Vector3.zero, edge);
+                    Part(PrimitiveType.Cube, r, new Vector3(0.2f, 0.56f, 0.02f) * u, new Vector3(0.015f, 0.48f, 0.03f) * u, new Vector3(0, 0, -70), edge);
                     break;
                 }
                 case "climbing picks":

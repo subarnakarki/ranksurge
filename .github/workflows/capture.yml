@@ -112,7 +112,7 @@ jobs:
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
           if git fetch -q --depth 1 origin captures; then git checkout -q -b captures FETCH_HEAD; else git checkout -q --orphan captures; fi
           mkdir -p "$DEST"
-          for f in battle.mp4 battle-mid.jpg roster.png roster.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
+          for f in battle.mp4 battle-mid.jpg roster.png roster.txt cards.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
           if [ -d "$src/screens" ]; then mkdir -p "$DEST/screens" && cp "$src"/screens/*.jpg "$DEST/screens/" 2>/dev/null || true; fi
           git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})" && git push -q origin captures
           echo "Published to the captures branch: $DEST"
