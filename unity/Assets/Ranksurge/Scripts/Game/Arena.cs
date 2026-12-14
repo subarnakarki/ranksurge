@@ -14,10 +14,18 @@ namespace Ranksurge.Game
     {
         // Layout. Allies stand near the camera, enemies across the arena.
         public const float AllyZ = 0f, EnemyZ = 10f;
+        /// <summary>The middle enemy of three stands this far back; the farthest feet on the field.</summary>
+        public const float EnemyBackZ = EnemyZ + 1.4f;
         // Battle camera. 2026-12-14 polish pass: a little closer and lower than (0, 9, -10) so the
         // bigger hunters read with the golems' presence; HunterModelTests keeps the back row below the enemies' feet.
         public static readonly Vector3 CamPos = new Vector3(0, 8.5f, -8.9f);
         public static readonly Vector3 CamLook = new Vector3(0, 1f, 6f);
+        /// <summary>
+        /// On a painted stage the camera looks a little higher, so the whole field sits lower on screen
+        /// where the paintings have their floor, and it holds still: a moving camera would slide the
+        /// fighters across the painted floor.
+        /// </summary>
+        public static readonly Vector3 PaintedCamLook = new Vector3(0, 2f, 6f);
         /// <summary>Horizontal field of view, so the team fits across every phone.</summary>
         public const float HFov = 43f;
 
@@ -210,7 +218,7 @@ namespace Ranksurge.Game
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Art.Painted(backdrop);
             sr.sortingOrder = Fx.OrderBack - 20;
-            go.AddComponent<CameraBackdrop>();
+            go.AddComponent<CameraBackdrop>().SetUp(Art.BackdropFloor(backdrop));
 
             const float nearZ = -30f, farZ = 40f, width = 110f;
             var floor = Quad("shadow-floor", new Vector3(0, 0.01f, (nearZ + farZ) * 0.5f), new Vector3(width, farZ - nearZ, 1), new Vector3(90, 0, 0));
@@ -1705,27 +1713,78 @@ namespace Ranksurge.Game
     }
 
     /// <summary>
-    /// Keeps a painted backdrop filling the camera's view far behind the arena: it faces the camera,
-    /// follows it (shake included) and scales to cover the view without stretching, cropping the
-    /// painting's sides or top and bottom as the phone's shape needs.
+    /// Keeps a painted backdrop filling the camera's view far behind the arena: it faces the camera and
+    /// follows it (shake included), never stretched. It is raised, and zoomed only as far as it must be,
+    /// until the painting's floor line sits just above the farthest enemy's feet, so every fighter stands
+    /// on the painted floor. A mirrored copy fills the strip a raised painting leaves at the bottom, behind
+    /// the skill bar.
     /// </summary>
     public sealed class CameraBackdrop : MonoBehaviour
     {
         /// <summary>How far in front of the camera the painting hangs: behind everything, inside the far plane.</summary>
         public const float Distance = 140f;
+        /// <summary>Most the painting is raised off the bottom of the screen, in screen heights.</summary>
+        public const float MaxLift = 0.15f;
+        /// <summary>Most the painting is zoomed past filling the screen, so it stays sharp enough.</summary>
+        public const float MaxZoom = 1.5f;
+        /// <summary>How far above the farthest enemy's feet the painted floor line sits, in screen heights.</summary>
+        public const float FloorMargin = 0.02f;
+
+        /// <summary>Where the painting's floor starts, from its top (Art.BackdropFloor).</summary>
+        public float Floor { get; private set; } = Art.DefaultFloor;
+        /// <summary>The farthest feet that must stand on the painted floor.</summary>
+        public static readonly Vector3 FeetPoint = new Vector3(0, 0, Arena.EnemyBackZ);
+
         SpriteRenderer _sr;
 
         void Awake() => _sr = GetComponent<SpriteRenderer>();
+
+        /// <summary>Sets the floor line and adds the mirrored copy under the painting.</summary>
+        public void SetUp(float floor)
+        {
+            Floor = Mathf.Clamp(floor, 0.3f, 0.95f);
+            if (_sr == null) _sr = GetComponent<SpriteRenderer>();
+            if (_sr == null || _sr.sprite == null) return;
+            var go = new GameObject("backdrop-mirror");
+            go.transform.SetParent(transform, false);
+            var b = _sr.sprite.bounds;
+            // Art.Painted pivots in the middle, so one painting height down puts the copy's top on the painting's bottom.
+            go.transform.localPosition = new Vector3(0, -b.size.y, 0);
+            var m = go.AddComponent<SpriteRenderer>();
+            m.sprite = _sr.sprite;
+            m.flipY = true;
+            m.sortingOrder = _sr.sortingOrder;
+            m.sharedMaterial = _sr.sharedMaterial;
+        }
+
+        /// <summary>
+        /// Where the painting goes, in screen heights with 0 at the bottom of the screen: x is its height,
+        /// y its bottom edge. It always covers the screen's width and top; it is raised by up to MaxLift and
+        /// then zoomed (up to MaxZoom) until its floor line is FloorMargin above feetY, the viewport height
+        /// of the farthest enemy's feet. With room to spare it stays centred as before.
+        /// </summary>
+        public static Vector2 Place(float screenAspect, float paintingAspect, float floor, float feetY)
+        {
+            float target = feetY + FloorMargin, below = Mathf.Max(0.01f, 1 - floor);
+            float cover = Mathf.Max(1f, screenAspect / Mathf.Max(0.01f, paintingAspect));
+            float h = Mathf.Max(cover, Mathf.Min((target - MaxLift) / below, MaxZoom));
+            float bottom = Mathf.Clamp(Mathf.Max((1 - h) * 0.5f, target - h * below), 1 - h, MaxLift);
+            return new Vector2(h, bottom);
+        }
 
         void LateUpdate()
         {
             var cam = App.I != null ? App.I.Cam : Camera.main;
             if (cam == null || _sr == null || _sr.sprite == null) return;
             var t = cam.transform;
-            transform.SetPositionAndRotation(t.position + t.forward * Distance, t.rotation);
-            float fh = 2f * Distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), fw = fh * cam.aspect;
+            float fh = 2f * Distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var size = _sr.sprite.bounds.size;
-            float k = Mathf.Max(fw / size.x, fh / size.y) * 1.02f;
+            float feet = cam.WorldToViewportPoint(FeetPoint).y;
+            var p = Place(cam.aspect, size.x / size.y, Floor, feet);
+            // A hair over, so no seam shows at the screen's edges.
+            float k = p.x * fh / size.y * 1.004f;
+            float centre = (p.y + p.x * 0.5f - 0.5f) * fh;
+            transform.SetPositionAndRotation(t.position + t.forward * Distance + t.up * centre, t.rotation);
             transform.localScale = new Vector3(k, k, 1);
         }
     }

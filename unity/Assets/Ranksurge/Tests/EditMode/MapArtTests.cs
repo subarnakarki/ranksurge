@@ -114,6 +114,33 @@ namespace Ranksurge.Tests
             AssertBetweenBars("kaelport", WorldMapScreen.Pins, i => WorldMapScreen.PinSize,
                 WorldMapScreen.LabelDrop, WorldMapScreen.LabelWidth, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
         }
+        [Test]
+        public void EveryFighterStandsOnThePaintedFloor()
+        {
+            float pitch = Mathf.Atan2(Arena.CamPos.y - Arena.PaintedCamLook.y, Arena.PaintedCamLook.z - Arena.CamPos.z);
+            float angle = Mathf.Atan2(Arena.CamPos.y, Arena.EnemyBackZ - Arena.CamPos.z);
+            foreach (var d in GameData.Districts)
+                for (int b = 0; b < GameData.BreachesPerDistrict; b++)
+                {
+                    var name = Art.StageBackdrop(d.id, b);
+                    Assert.IsTrue(Art.HasBackdropFloor(name), name + " has a measured floor line");
+                    float f = Art.BackdropFloor(name);
+                    var tex = Art.Tex(name);
+                    float pa = tex != null ? (float)tex.width / tex.height : 9f / 16f;
+                    foreach (var aspect in new[] { 9f / 16f, 9f / 19.5f, 9f / 20f, 3f / 4f })
+                    {
+                        float tv = Mathf.Tan(Arena.HFov * 0.5f * Mathf.Deg2Rad) / aspect;
+                        float feet = 0.5f + Mathf.Tan(pitch - angle) / (2f * tv);
+                        var p = CameraBackdrop.Place(aspect, pa, f, feet);
+                        string at = name + " at " + aspect.ToString("0.000");
+                        Assert.GreaterOrEqual(p.y + p.x * (1 - f), feet + CameraBackdrop.FloorMargin - 1e-3f, at + ": floor line above the farthest enemy's feet");
+                        Assert.GreaterOrEqual(p.y + p.x, 1f - 1e-4f, at + ": painting covers the top");
+                        Assert.GreaterOrEqual(p.x * pa / aspect, 1f - 1e-4f, at + ": painting covers the width");
+                        Assert.LessOrEqual(p.y, CameraBackdrop.MaxLift + 1e-4f, at + ": lift within the limit");
+                        Assert.LessOrEqual(p.x, Mathf.Max(CameraBackdrop.MaxZoom, aspect / pa) + 1e-4f, at + ": zoom within the limit");
+                    }
+                }
+        }
     }
 }
 #endif
