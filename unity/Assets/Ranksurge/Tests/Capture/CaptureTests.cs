@@ -482,6 +482,12 @@ namespace Ranksurge.Tests
             Time.captureFramerate = TFps;
             Texture2D tex = null;
             int written = 0;
+            // The camera's projection follows the window; frame it for the 540x960 target, as Shot does.
+            void Aim()
+            {
+                if (App.I.Is3D) Fov(cam, Arena.HFov, (float)TW / TH);
+                else cam.orthographicSize = App.WorldWidth / ((float)TW / TH) * 0.5f;
+            }
             try
             {
                 // One still a few seconds into each step, for a quick look without the video.
@@ -493,6 +499,7 @@ namespace Ranksurge.Tests
                 bool stillTaken = false;
                 for (; frame < TFps * Cap && Tutorial.Active(App.I.Save); frame++)
                 {
+                    Aim();
                     yield return null;
                     if (frame == 0) continue;
                     tex = Read(rt, tex);
@@ -515,6 +522,7 @@ namespace Ranksurge.Tests
                 // A few seconds of free play after the guide ends.
                 for (int f = 0; f < TFps * 3; f++)
                 {
+                    Aim();
                     yield return null;
                     tex = Read(rt, tex);
                     File.WriteAllBytes(Path.Combine(dir, $"t{written++:00000}.jpg"), tex.EncodeToJPG(80));

@@ -11,11 +11,19 @@ namespace Ranksurge.Tests
     {
         static readonly TutorialPacing Pacing = new TutorialPacing();
 
-        /// <summary>A relaunch: the save is loaded the way App loads it.</summary>
-        static void Relaunch(PlayerSave s)
+        /// <summary>A relaunch: the save goes through JSON and back, then is loaded the way App loads it.
+        /// The round trip catches a tutorial field that stops being saved.</summary>
+        static PlayerSave Relaunch(PlayerSave s)
         {
-            Progression.Migrate(s);
-            Progression.Validate(s);
+#if UNITY_5_3_OR_NEWER
+            var loaded = UnityEngine.JsonUtility.FromJson<PlayerSave>(UnityEngine.JsonUtility.ToJson(s));
+#else
+            var opts = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
+            var loaded = System.Text.Json.JsonSerializer.Deserialize<PlayerSave>(System.Text.Json.JsonSerializer.Serialize(s, opts), opts);
+#endif
+            Progression.Migrate(loaded);
+            Progression.Validate(loaded);
+            return loaded;
         }
 
         /// <summary>Runs what the current step's screen does, once, from opening it to the action that ends it.
@@ -104,7 +112,7 @@ namespace Ranksurge.Tests
                     var before = Tutorial.Step(s);
                     // A different seed after the relaunch: nothing already given may be rolled again.
                     OpenStep(s, seed, now);
-                    Relaunch(s);
+                    s = Relaunch(s);
                     Assert.AreEqual(before, Tutorial.Step(s), "a relaunch resumes the same step");
                     killAt = -1;
                     RunStep(s, seed + 1, ref now);
@@ -125,7 +133,7 @@ namespace Ranksurge.Tests
             var old = Progression.NewSave();
             old.version = 1;
             old.tutorialStep = 0;
-            Relaunch(old);
+            old = Relaunch(old);
             Assert.AreEqual(PlayerSave.Version, old.version);
             Assert.AreEqual(TutorialStep.Done, Tutorial.Step(old));
             Assert.IsFalse(Tutorial.Active(old));

@@ -215,7 +215,8 @@ namespace Ranksurge.Game
             Save.meta.playerId = old.playerId;
             Save.meta.revision = old.revision;
             Save.meta.syncedRevision = old.syncedRevision;
-            Persist();
+            // A new game is a new install for the guide: stamp the time and log first_boot before it starts (Boot persists).
+            TutorialFlow.Boot(this);
         }
 
         /// <summary>
