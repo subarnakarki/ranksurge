@@ -104,7 +104,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}
         run: |
-          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -d capture/screens ] || { echo "Nothing to publish"; exit 0; }
+          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || { echo "Nothing to publish"; exit 0; }
           src="$GITHUB_WORKSPACE/capture"
           cd "$RUNNER_TEMP" && git init -q pub && cd pub
           git config user.name "github-actions[bot]"
@@ -114,6 +114,7 @@ jobs:
           mkdir -p "$DEST"
           for f in battle.mp4 battle-mid.jpg roster.png roster.txt cards.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
           if [ -d "$src/screens" ]; then mkdir -p "$DEST/screens" && cp "$src"/screens/*.jpg "$DEST/screens/" 2>/dev/null || true; fi
+          if [ -d "$src/new-hunters" ]; then mkdir -p "$DEST/new-hunters" && cp "$src"/new-hunters/*.jpg "$DEST/new-hunters/" 2>/dev/null || true; fi
           git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})" && git push -q origin captures
           echo "Published to the captures branch: $DEST"
       - uses: actions/upload-artifact@v4

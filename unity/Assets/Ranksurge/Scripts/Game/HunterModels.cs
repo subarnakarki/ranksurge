@@ -96,14 +96,16 @@ namespace Ranksurge.Game
             ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["corvin"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RifleCharge", 0.33f, 0.50f), C("WeaponCombo", 0.53f, 3.67f)),
             ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
-            // Batch 2, part B. Gunho plays as "doha". Mirelle's Charm Whip Heart Ultimate turns her
-            // round (376 degrees) and Kofi's Sword Judgment (286), so neither fills a slot.
+            // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
+            // so it fills no slot. Mirelle's Charm Whip Heart Ultimate is a spin by design (Subarna,
+            // 2026-12-14), so it is her ultimate: the root's turn is left out of the pose, so she plays
+            // it once facing the enemy, and the whip lands as the turn completes (frame 72 of 89).
             // Hollis's and Ines's Drive packs hold Bram's and Odette's models, so those two wait for new
             // exports; Ines keeps her older model meanwhile.
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["kofi"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
-            ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
             ["nadia"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedSpellCast", 0.63f, 2.67f)),
             // Batch 2, part C. Narae plays as "mina"; her Frost Glaive Blizzard turns her round (264 degrees),
             // so it fills no slot. Silas's Drive pack holds Kai's S-rank model, so he waits for a new export.
