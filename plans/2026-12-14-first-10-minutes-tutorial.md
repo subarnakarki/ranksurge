@@ -1,7 +1,8 @@
 # Ranksurge first 10 minutes: guided tutorial flow
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-14): CI capture of the full guide: all nine events in order, finished in 2:31 with AutoPlay taps, free pull gave one A. Prompts that point at a bottom button (team-up, rank-up) now sit at the top of the screen so the button stays visible.
 - 1.1 (2026-12-14): built in PR 93. Stage 1 needs no energy waiver (first clears are already free), so the pacing asset has none. Added a Settings > About line with the time the guide took, a capture test that plays the whole guide and records tutorial.mp4 and the event log, and routing in the game layer (`TutorialFlow.Route`).
 - 1.0 (2026-12-14): first version, from Subarna's brief for a guided first-10-minutes flow. One PR, merged only on Subarna's explicit go.
 
