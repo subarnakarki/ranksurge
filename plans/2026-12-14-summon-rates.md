@@ -1,7 +1,8 @@
 # Summoning Rift rates and pity: mainstream gacha norms
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-14): merged to main on Subarna's go (PR 94, merge fac5ecc). PR 93 takes a small merge of `Recruit.cs` before it can merge.
 - 1.1 (2026-12-14): built in PR 94. 10,000-pull simulation (seed 20261214): base draw S 1.11%, A 5.15%; with pity S 1.81% (78 forced), all within tolerance.
 - 1.0 (2026-12-14): first version, from Subarna's brief to bring the Summoning Rift rates and the S-rank pity in line with mainstream gacha games. One PR, merged only on Subarna's explicit go.
 
