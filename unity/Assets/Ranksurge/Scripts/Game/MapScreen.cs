@@ -36,6 +36,10 @@ namespace Ranksurge.Game
 
         /// <summary>Breach marker sizes on the painted map: about the size of the painted rings.</summary>
         public const float NodeSize = 130f, BossSize = 170f;
+        /// <summary>How far a node's label reaches below the node.</summary>
+        public const float LabelDrop = 51f;
+        /// <summary>Room the route needs from the safe area's bottom and top: bar, the biggest node, its label and a margin.</summary>
+        public const float PadBottom = PaintedMap.NavBar + BossSize * 0.5f + LabelDrop + 10, PadTop = PaintedMap.TopBar + BossSize * 0.5f + 10;
 
         public MapScreen(int district = -1) { _district = district; }
 
@@ -49,8 +53,7 @@ namespace Ranksurge.Game
             var rings = Rings.TryGetValue(d.id, out var r) ? r : Rings["old-market"];
 
             // A spot needs room for its marker and the label under it above the nav, and the boss marker under the top bar.
-            var map = PaintedMap.Make(FullRoot, Root, Art.MapArt(d.id), rings,
-                PaintedMap.NavBar + NodeSize * 0.5f + 70, PaintedMap.TopBar + BossSize * 0.5f + 20);
+            var map = PaintedMap.Make(FullRoot, Root, Art.MapArt(d.id), rings, PadBottom, PadTop);
 
             // Darken the top and bottom so the bars read over the painting.
             var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.5f), "shade-top");
@@ -171,7 +174,7 @@ namespace Ranksurge.Game
             }
             var label = Ui.Text(root, boss ? GameData.Districts[_district].bossName : $"Lv {GameData.BreachLevel(_district, b)}", 30, Palette.TextMain, TextAnchor.MiddleCenter, true)
                 .Outlined(new Color(0, 0, 0, 0.9f), 2);
-            label.rectTransform.AtC(0.5f, 0, 0, -28, 400, 46);
+            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 23), 400, 46);
             int bb = b;
             ring.Tappable(() =>
             {

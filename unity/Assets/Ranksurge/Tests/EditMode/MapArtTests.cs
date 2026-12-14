@@ -64,26 +64,51 @@ namespace Ranksurge.Tests
             Assert.AreEqual(Art.StageBackdrop(GameData.Districts[2].id, 0), Art.MenuBackdrop(s));
         }
 
+        // Canvas sizes are in reference pixels (width always 1080): a 9:16 phone with and without a notch
+        // and home bar, a 9:19.5 phone, a tall 9:20 phone with big insets, and a 3:4 tablet.
+        static readonly (float W, float H, float sb, float st)[] Screens =
+        {
+            (1080f, 1920f, 0f, 0f), (1080f, 1920f, 50f, 90f), (1080f, 2340f, 50f, 90f), (1080f, 2400f, 80f, 120f), (1080f, 1440f, 0f, 0f),
+        };
+
+        /// <summary>Checks every spot, from its label's bottom to its top edge, sits between the bars.</summary>
+        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float labelDrop, float padBottom, float padTop)
+        {
+            float yMin = 1, yMax = 0;
+            foreach (var r in spots) { yMin = Mathf.Min(yMin, r.y); yMax = Mathf.Max(yMax, r.y); }
+            foreach (var (W, H, sb, st) in Screens)
+            {
+                var p = PaintedMap.Place(W, H, sb, st, yMin, yMax, padBottom, padTop);
+                string at = $"{name} on {W}x{H} (insets {sb}/{st})";
+                Assert.Greater(p.y, 0, at + " has a painting");
+                if (p.y >= H - 0.5f && p.x >= W - 0.5f)
+                {
+                    Assert.LessOrEqual(p.z, sb + PaintedMap.NavBar + 0.5f, at + ": bottom edge stays under the nav");
+                    Assert.GreaterOrEqual(p.z + p.y, H - st - PaintedMap.TopBar - 0.5f, at + ": top edge stays under the top bar");
+                }
+                else Assert.LessOrEqual(p.x, W + 0.5f, at + ": a shrunk painting fits the width");
+                for (int i = 0; i < spots.Count; i++)
+                {
+                    float y = p.z + (1 - spots[i].y) * p.y, s = size(i);
+                    Assert.GreaterOrEqual(y - s * 0.5f - labelDrop, sb + PaintedMap.NavBar - 0.5f, at + $": spot {i} and its label clear the nav");
+                    Assert.LessOrEqual(y + s * 0.5f, H - st - PaintedMap.TopBar + 0.5f, at + $": spot {i} clears the top bar");
+                }
+            }
+        }
+
         [Test]
         public void MapPlacementKeepsSpotsBetweenTheBars()
         {
-            // A 9:16 phone and a tall 9:19.5 phone with a notch and a home bar.
-            foreach (var (W, H, sb, st) in new[] { (1080f, 1920f, 0f, 0f), (1080f, 2340f, 50f, 90f) })
-                foreach (var kv in MapScreen.Rings)
-                {
-                    float yMin = 1, yMax = 0;
-                    foreach (var r in kv.Value) { yMin = Mathf.Min(yMin, r.y); yMax = Mathf.Max(yMax, r.y); }
-                    var p = PaintedMap.Place(W, H, sb, st, yMin, yMax, PaintedMap.NavBar + MapScreen.NodeSize * 0.5f + 70, PaintedMap.TopBar + MapScreen.BossSize * 0.5f + 20);
-                    Assert.GreaterOrEqual(p.x, W - 0.5f, kv.Key + " covers the width");
-                    Assert.LessOrEqual(p.z, sb + PaintedMap.NavBar + 0.5f, kv.Key + " bottom edge stays under the nav");
-                    Assert.GreaterOrEqual(p.z + p.y, H - st - PaintedMap.TopBar - 0.5f, kv.Key + " top edge stays under the top bar");
-                    foreach (var r in kv.Value)
-                    {
-                        float y = p.z + (1 - r.y) * p.y;
-                        Assert.Greater(y - MapScreen.BossSize * 0.5f, sb + PaintedMap.NavBar - 30, kv.Key + " node above the nav");
-                        Assert.Less(y + MapScreen.BossSize * 0.5f, H - st - PaintedMap.TopBar + 30, kv.Key + " node below the top bar");
-                    }
-                }
+            foreach (var kv in MapScreen.Rings)
+                AssertBetweenBars(kv.Key, kv.Value, i => i == GameData.BreachesPerDistrict - 1 ? MapScreen.BossSize : MapScreen.NodeSize,
+                    MapScreen.LabelDrop, MapScreen.PadBottom, MapScreen.PadTop);
+        }
+
+        [Test]
+        public void WorldMapKeepsPinsBetweenTheBars()
+        {
+            AssertBetweenBars("kaelport", WorldMapScreen.Pins, i => WorldMapScreen.PinSize,
+                WorldMapScreen.LabelDrop, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
         }
     }
 }

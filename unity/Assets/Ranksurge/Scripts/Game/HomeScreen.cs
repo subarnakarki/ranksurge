@@ -65,7 +65,7 @@ namespace Ranksurge.Game
             _labels = Ui.Rect(Root, "spots");
             _labels.Fill();
             int claim = Missions.Claimable(Save, LoginCalendar.Today);
-            Spot("gate", "Gatehouse", "Breach map", () => App.Show(new MapScreen()), 0);
+            Spot("gate", "Gatehouse", "Breach map", () => App.Show(new WorldMapScreen()), 0);
             Spot("summon", "Summoning Gate", "Recruit", () => App.Show(new RecruitScreen()), 0);
             Spot("barracks", "Barracks", "Hunters", () => App.Show(new RosterScreen()), Nudges.Barracks(Save));
             Spot("board", "Notice board", "Missions", () => App.Show(new MissionsScreen()), claim);
@@ -324,7 +324,7 @@ namespace Ranksurge.Game
             int total = GameData.Districts.Length * GameData.BreachesPerDistrict;
             Button b;
             if (Save.cleared >= total)
-                b = Ui.Button(Root, "Breach map", () => App.Show(new MapScreen()), Ui.Style.Primary, 44);
+                b = Ui.Button(Root, "Breach map", () => App.Show(new WorldMapScreen()), Ui.Style.Primary, 44);
             else
             {
                 int d = Save.cleared / GameData.BreachesPerDistrict, br = Save.cleared % GameData.BreachesPerDistrict;

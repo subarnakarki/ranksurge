@@ -26,11 +26,14 @@ namespace Ranksurge.Game
         };
 
         public const float PinSize = 112f;
+        /// <summary>How far a pin's two-line label reaches below the pin.</summary>
+        public const float LabelDrop = 80f;
+        /// <summary>Room the pins need from the safe area's bottom and top: bar, pin, label and a margin.</summary>
+        public const float PadBottom = PaintedMap.NavBar + PinSize * 0.5f + LabelDrop + 10, PadTop = PaintedMap.TopBar + PinSize * 0.5f + 10;
 
         protected override void Build()
         {
-            var map = PaintedMap.Make(FullRoot, Root, Art.MapArt("kaelport"), Pins,
-                PaintedMap.NavBar + PinSize * 0.5f + 80, PaintedMap.TopBar + PinSize * 0.5f + 20);
+            var map = PaintedMap.Make(FullRoot, Root, Art.MapArt("kaelport"), Pins, PadBottom, PadTop);
 
             var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.5f), "shade-top");
             top.rectTransform.Strip(true, 0, 300);
@@ -85,7 +88,7 @@ namespace Ranksurge.Game
             var label = Ui.Text(root, $"{def.name}  <color={(open ? RankHex(def.rank) : "#9AA0AE")}>{def.rank}</color>\n<size=22>{sub}</size>",
                 28, open ? Palette.TextMain : Palette.TextDim, TextAnchor.UpperCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
             label.lineSpacing = 0.85f;
-            label.rectTransform.AtC(0.5f, 0, 0, -44, 360, 72);
+            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 36), 360, 72);
 
             int dd = d;
             ring.Tappable(() =>

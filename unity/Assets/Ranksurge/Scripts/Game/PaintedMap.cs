@@ -7,8 +7,9 @@ namespace Ranksurge.Game
     /// <summary>
     /// A painted 9:16 map (the Kaelport world map or a district's route map) laid over the whole screen.
     /// The painting covers the screen width and is slid up or down so its spots (district pins or
-    /// breach rings) sit between the top bar and the bottom nav on any phone shape; a dimmed copy fills
-    /// whatever edge the slide uncovers, which stays under the bars. Spots are positioned as fractions
+    /// breach rings) and their labels sit between the top bar and the bottom nav on any phone shape; a
+    /// dimmed copy fills whatever edge the slide uncovers. Where the spots can't fit at full width the
+    /// painting shrinks instead (see Place). Spots are positioned as fractions
     /// of the painting (x from the left, y from the top), so they stay on the painted rings.
     /// </summary>
     public sealed class PaintedMap : MonoBehaviour
@@ -74,16 +75,23 @@ namespace Ranksurge.Game
 
         /// <summary>
         /// Width, height and bottom offset of the painting for a W x H screen with safe-area insets sb
-        /// (bottom) and st (top). The spots' vertical span is centred in the band the pads leave, and the
-        /// painting never slides further than the bars can hide.
+        /// (bottom) and st (top). The spots' vertical span is centred in the band the pads leave. A
+        /// painting that covers the screen never slides further than the bars can hide. When the span
+        /// doesn't fit the band at that size (a short screen, or big insets), the painting shrinks until
+        /// it does; the dimmed full-screen copy behind it fills the sides.
         /// </summary>
         public static Vector3 Place(float W, float H, float sb, float st, float yMin, float yMax, float padBottom, float padTop)
         {
-            float h = Mathf.Max(W / Aspect, H), w = h * Aspect;
-            float lo = sb + padBottom, hi = H - st - padTop;
+            float h = Mathf.Max(W / Aspect, H);
+            float lo = sb + padBottom, hi = H - st - padTop, span = yMax - yMin;
+            if (span > 1e-4f && span * h > hi - lo) h = Mathf.Max(hi - lo, 1f) / span;
+            float w = h * Aspect;
             float o = (lo + hi) * 0.5f - (1 - (yMin + yMax) * 0.5f) * h;
-            o = Mathf.Min(o, sb + NavBar);
-            o = Mathf.Max(o, H - st - TopBar - h);
+            if (h >= H - 0.5f && w >= W - 0.5f)
+            {
+                o = Mathf.Min(o, sb + NavBar);
+                o = Mathf.Max(o, H - st - TopBar - h);
+            }
             return new Vector3(w, h, o);
         }
     }
