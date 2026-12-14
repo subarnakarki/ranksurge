@@ -144,6 +144,7 @@ namespace Ranksurge.Game
                     height * BodyScale, HunterModels.ChestSway(id));
             }
             if (id == "kai") BuildKaiWeapon(height);
+            else if (HunterModels.TryModeledWeapon(id, out var modeled)) BuildModeledWeaponTip(go.transform, modeled, native * s);
             else if (rig != null && GameData.Hunters.TryGetValue(id, out var hd)) BuildWeapon(hd.weapon, height, glow);
             BuildSwingTrail(height, glow);
         }
@@ -161,8 +162,12 @@ namespace Ranksurge.Game
             if (!Sockets.ContainsKey("weaponR")) return;
             float u = height / 3.3f;
             var go = new GameObject("swing-trail");
-            go.transform.SetParent(Holder("weaponR"), false);
-            go.transform.localPosition = new Vector3(0, _tip * u, 0);
+            if (Sockets.TryGetValue("weaponTip", out var tip)) go.transform.SetParent(tip, false); // a weapon in the mesh
+            else
+            {
+                go.transform.SetParent(Holder("weaponR"), false);
+                go.transform.localPosition = new Vector3(0, _tip * u, 0);
+            }
             _trail = go.AddComponent<TrailRenderer>();
             _trail.time = 0.16f;
             _trail.minVertexDistance = 0.04f;

@@ -85,7 +85,6 @@ namespace Ranksurge.Game
         {
             ["amara"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["calla"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
-            ["dex"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("WeaponCombo", 0.53f, 3.67f)),
             ["eira"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)),
             // Batch 2 (plans/2026-12-14-meshy-batch-2-import.md). Aya's Reaping Swing turns the body round
             // (336 degrees), so it is not used for a slot. Bao's, Ezra's and Anselm's Drive packs hold Lio's,
@@ -109,7 +108,6 @@ namespace Ranksurge.Game
             ["odette"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("WeaponCombo", 0.53f, 3.67f)),
             ["rin"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
             ["tavita"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
-            ["jax"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("Skill1", 0.43f, 1.07f), C("WeaponCombo", 0.53f, 3.67f)),
             ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-d"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-c"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
@@ -119,20 +117,31 @@ namespace Ranksurge.Game
             ["lio"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
             ["lucien"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("CowboyQuickDrawShooting", 2.27f, 7.30f), C("WeaponCombo", 0.53f, 3.67f)),
             ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
-            ["pip"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("SwordJudgment", 1.00f, 4.33f)),
             ["teo"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["toma"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("HeavyHammerSwing", 1.53f, 1.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["wren"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["yuna"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            // Meshy API batch (plans/2026-12-14-meshy-api-batch-import.md): regenerated from the approved
+            // portraits, one shared clip library. Skill2 turns the body about 650 degrees, so no slot uses it.
+            // These replace the batch 1 Dex, Jax and Pip models (and their clips) and the older Haru,
+            // Narae, Sera and Suki models.
+            ["dex"] = Api(),
+            ["haru"] = Api(),
+            ["jax"] = Api(),
+            ["mina"] = Api(),
+            ["nadia"] = Api(),
+            ["pip"] = Api(),
+            ["sera"] = Api(),
+            ["silas"] = Api(),
+            ["suki"] = Api(),
         };
+
+        /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>
+        static Rig Api() => new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         static readonly Dictionary<string, Entry> All = new Dictionary<string, Entry>
         {
             ["ines"] = new Entry("Ines", C(0.93f, 3.33f), C(0.5f, 2.2f), C(0.87f, 4.3f)),
-            ["mina"] = new Entry("Narae", C(1.4f, 3.5f), C(1.23f, 3.0f), C(0.87f, 4.3f)),
-            ["sera"] = new Entry("Sera", C(0.53f, 1.5f), C(1.0f, 4.33f), C(2.33f, 5.87f)),
-            ["suki"] = new Entry("Suki", C(4.0f, 11.37f), C(1.97f, 2.93f), C(0.6f, 1.87f)),
-            ["haru"] = new Entry("Haru", C(4.43f, 7.67f), C(0.9f, 2.5f), C(0.77f, 2.73f)),
         };
 
         /// <summary>Every hunter id with a model (rig hunters, Kai once, then the older models).</summary>
@@ -161,9 +170,42 @@ namespace Ranksurge.Game
             return id;
         }
 
-        // Adult women in the hunter specs (plans/hunters/): their chest sways a little too. Everyone
+        // Adult women in the hunter specs (plans/hunters/): their chest sways a little too. Narae's robe and
+        // Nadia's coat leave no chest region in their sway mask, so for them it is hair and cloth in practice. Everyone
         // else gets hair and cloth only. Pip is 16 with gender left open, so no chest sway.
-        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren", "aya", "brigid", "coralie", "juno", "mirelle", "nadia", "odette", "rin" };
+        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren", "aya", "brigid", "coralie", "juno", "mina", "mirelle", "nadia", "odette", "rin", "sera", "suki" };
+
+        /// <summary>A weapon that is part of the model's mesh: the bone it is skinned to, and its tip at bind pose
+        /// in the model's own frame (right, up, forward) as a fraction of the model's height, feet at 0.</summary>
+        public readonly struct ModeledWeapon
+        {
+            public readonly string Bone;
+            public readonly Vector3 Tip;
+            public ModeledWeapon(string bone, float right, float up, float forward) { Bone = bone; Tip = new Vector3(right, up, forward); }
+        }
+
+        // The Meshy API batch carries its weapons in the mesh (no code-built weapon). Tips are the farthest
+        // point each weapon bone carries, measured on the imported FBX. Haru's greatsword is bound to his
+        // right upper arm by the import (it was skinned to his head and shoulder and stayed put in swings).
+        static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
+        {
+            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.3583f, 0.1637f, 0.2005f),   // rifle muzzle
+            ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
+            ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
+            ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
+            ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9751f, 0.2494f), // lantern
+            ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.0486f, 0.4587f, 0.2777f),  // ice knife point
+            ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0677f, 0.6361f, 0.2694f), // lightning greatsword point
+            ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
+            ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
+        };
+
+        /// <summary>The weapon in the hunter's mesh, if its model carries one.</summary>
+        public static bool TryModeledWeapon(string id, out ModeledWeapon weapon)
+        {
+            weapon = default;
+            return id != null && ModeledWeapons.TryGetValue(ModelId(id), out weapon);
+        }
 
         /// <summary>True when the hunter's chest region sways (adult female hunters only).</summary>
         public static bool ChestSway(string id) => id != null && ChestSwayIds.Contains(id);
@@ -174,7 +216,7 @@ namespace Ranksurge.Game
         /// <summary>Older model folder under Resources/Models, or null (rig models have none).</summary>
         public static string Folder(string id) => id != null && All.TryGetValue(id, out var e) ? e.Folder : null;
 
-        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab, Models/Haru/haru for older models.</summary>
+        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab, Models/Ines/ines for the older model.</summary>
         public static string ResourcePath(string id)
         {
             if (RigOf(id) != null) return "Models/Hunters/" + ModelId(id);
