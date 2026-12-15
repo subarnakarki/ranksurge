@@ -153,13 +153,19 @@ namespace Ranksurge.Game
             ["nadia"] = Api(),
             ["odette"] = Api(),
             ["pip"] = Api(),
-            ["sera"] = Api(),
-            ["silas"] = Api(),
+            ["sera"] = ApiStanding(),
+            ["silas"] = ApiStanding(),
             ["suki"] = Api(),
         };
 
         /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>
         static Rig Api() => new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Sera and Silas (Subarna's device verdict, 2026-12-15): the Combat_Stance crouch plus
+        // their long coats hides their legs at battle scale - they read as legless. Their idle
+        // rotation skips CombatIdle; the clip stays in the model, just never idles into it.
+        // plans/2026-12-15-battle-idle-fix.md
+        static Rig ApiStanding() => new Rig(30, new[] { "Idle1", "Idle2" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         // Empty since Ines moved to the API rig in the 2026-12-15 review import: every hunter is a
         // rig model now. The table stays so Folder/ResourcePath keep their older-model fallback shape.
