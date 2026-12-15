@@ -199,14 +199,29 @@ def main():
                     fc.data_path = dp.replace('"%s"' % name, '"%s"' % BONE_MAP[name], 1)
 
     # --- 4. normalize clips: drop object keys, rename to the game set -------
+    rig_bones = {b.name for b in arm.data.bones}
+    missing = {}
     actions = []
     for take, a in kept.items():
         game = CLIP_MAP.get(take)
         if game is None:
             bpy.data.actions.remove(a)
             continue
+        bones = {fc.data_path.split('"')[1] for fc in a.fcurves if 'pose.bones["' in fc.data_path}
+        absent = sorted(bones - rig_bones)
+        if absent:
+            missing[game] = absent
         for fc in list(a.fcurves):
             if not fc.data_path.startswith("pose.bones"):
+                a.fcurves.remove(fc)
+            elif fc.data_path.split('"')[1] not in rig_bones:
+                # Curves for bones the rig does not have (the clip files'
+                # leaf "End" bones) can never bind — and Blender's FBX
+                # exporter silently drops any non-active action whose
+                # paths do not all resolve on the armature, so leaving
+                # them in loses the whole clip at export. Same guard as
+                # merge_monster.py; the names checked here are post-rename
+                # (section 3), which is what the exporter resolves.
                 a.fcurves.remove(fc)
         # Name each action with the bare clip name: the FBX exporter prefixes
         # takes with the armature's name, so the take lands as "Armature|<clip>"
@@ -358,6 +373,7 @@ def main():
         "verts": len(me.vertices),
         "tris": sum(p.loop_total - 2 for p in me.polygons),
         "rest_check": rest_check,
+        "missing_bones": missing,
         "mask_nonzero": {
             "r": sum(1 for c in colors if c[0] > 0.01),
             "g": sum(1 for c in colors if c[1] > 0.01),

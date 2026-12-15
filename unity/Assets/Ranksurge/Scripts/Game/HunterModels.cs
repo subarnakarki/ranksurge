@@ -81,8 +81,12 @@ namespace Ranksurge.Game
         // texture under Assets/Ranksurge/Models/Weapons, prefabs generated at
         // Resources/Models/Weapons by WeaponPropSetup. Kai's six rank blades swap with his
         // rank like his models do; the chain link is instanced along his chain.
-        /// <summary>Every weapon prop name, Kai's six blades and the chain link.</summary>
-        public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link" };
+        /// <summary>Every weapon prop name: Kai's six blades, the chain link, and the 23 hunter props.</summary>
+        public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link",
+            "kofi-spear", "toma-gauntlets", "teo-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
+            "eira-glaive", "diego-hookswords", "tavita-club", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
+            "corvin-rifle", "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles", "brigid-foamcannon",
+            "juno-drone", "mags-skateboard", "wren-picks" };
 
         /// <summary>Resources path of a weapon prop prefab: Models/Weapons/kai-blade-s.</summary>
         public static string WeaponPropPath(string name) => "Models/Weapons/" + name;
@@ -245,8 +249,8 @@ namespace Ranksurge.Game
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
             ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3520f, 0.5638f, 0.2357f), // golden censer (re-measured on the legs-visible regen, roster audit 2026-12-15)
-            ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.3524f, 0.0648f),   // rope dart (re-measured on the neutral-stance regen FBX: the dart now hangs from the coil in his hand)
-            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.1834f, 0.4558f, 0.1761f), // rifle muzzle (full-length regen: the rifle is carried in both hands now; the muzzle sits at his left hand — re-measured on the new pack, marker render verified)
+            ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.5078f, 0.0853f),   // rope dart coil (QA sweep fix, plans/2026-12-15-hunter-qa-fixes.md: the farthest point the hand bone carries from the ground origin is the coil at his fist — the dart hangs below it, nearer the origin; the old entry was the farthest-from-hand point and failed the gate's reach check by +0.270)
+            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.0799f, 0.6273f, 0.1185f), // rifle body at the support hand (QA sweep fix, plans/2026-12-15-hunter-qa-fixes.md: the farthest point the hand bone carries from the ground origin — the old entry was the farthest-from-hand point, the down-pointing muzzle, and failed the gate's reach check by +0.231)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", 0.1321f, 0.8359f, 0.1610f), // greatsword point (re-measured on the legs-visible regen, roster audit 2026-12-15)
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
@@ -277,9 +281,10 @@ namespace Ranksurge.Game
         // tables are the per-model corrections; unlisted models keep 1 and 0.
         static readonly Dictionary<string, float> BodyScales = new Dictionary<string, float>
         {
-            // Mina's Idle1 bounds are 2.163 against a roster median of 1.881, and almost all of
-            // it is body (head top 2.108): the roster's only genuine scale outlier. 1.881 / 2.163.
-            ["mina"] = 0.87f,
+            // Empty since the QA sweep fix (plans/2026-12-15-hunter-qa-fixes.md): Mina's 0.87
+            // entry compensated her old all-body pack; her PR #135 pack measures a standard
+            // body fraction (0.9795 vs roster median 0.9809), so the stale entry left her
+            // rendering 13.1% short and it was removed. The table stays for the next outlier.
         };
 
         static readonly Dictionary<string, float> GroundOffsets = new Dictionary<string, float>
@@ -288,6 +293,14 @@ namespace Ranksurge.Game
             // grounding; -0.02 (his units) puts it at ground level. Measured in the plan -
             // the audit's -0.212 is against the FBX origin, which sits 0.247 above his soles.
             ["anselm"] = -0.02f,
+            // Ines floats: her PR #125 pack's lowest idle vertex sits +0.043 above the bind
+            // ground (QA sweep, plans/2026-12-15-hunter-qa-fixes.md). Her feet are sane
+            // (7.9%/7.2% of span), so the whole float is a pure offset.
+            ["ines"] = -0.043f,
+            // Calla's hem (weighted to her right leg) grazes -0.033 at the worst idle sample
+            // while her soles sit at -0.001 (QA sweep fix, same plan). +0.02 centres the
+            // grounding residual at -0.013 at the price of <=0.02 sole clearance.
+            ["calla"] = 0.02f,
         };
 
         /// <summary>Per-model multiplier on Hunter3D's normalized scale (1 when unlisted).</summary>

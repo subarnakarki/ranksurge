@@ -26,6 +26,13 @@ namespace Ranksurge.Game
         bool _touching;
         RectTransform _card;
 
+        // Tap-a-hunter focus: the camera glides to a close-up of one hunter and their card
+        // opens once it arrives. _focusK blends the orbit pivot from the square to the hunter.
+        TeamMember _focus;
+        Vector3 _focusPivot = HometownLayout.Pivot;
+        float _focusDist = HometownLayout.FocusDistance, _focusK;
+        bool _focusCardShown;
+
         sealed class TeamMember
         {
             public string key;
@@ -44,13 +51,21 @@ namespace Ranksurge.Game
             _arena = Arena.Hometown(World, districts);
             Team();
 
-            // Drag anywhere on the street to orbit and tilt the camera, pinch to zoom, tap a hunter for their card.
+            // Drag anywhere on the street to orbit and tilt the camera, pinch to zoom, tap a hunter to step closer.
             var pad = Ui.Image(FullRoot, Art.Pixel, new Color(0, 0, 0, 0), "camera-pad");
             pad.rectTransform.Fill();
+            // Ui.Image defaults raycastTarget off; the pad IS the street's input surface, so turn it
+            // back on — without this the EventSystem never sees it and no drag or tap ever lands.
+            pad.raycastTarget = true;
             var cam = pad.gameObject.AddComponent<HomeCameraPad>();
-            cam.Swing = dx => { _yaw += dx * 0.12f; _idle = 0; };
-            cam.Tilt = dy => { _pitch = Mathf.Clamp(_pitch - dy * 0.05f, HometownLayout.MinPitch, HometownLayout.MaxPitch); _idle = 0; };
-            cam.Zoom = k => { _dist = Mathf.Clamp(_dist * k, HometownLayout.CloseDistance, HometownLayout.WideDistance); _idle = 0; };
+            cam.Swing = dx => { TakeControl(); _yaw += dx * 0.12f; _idle = 0; };
+            cam.Tilt = dy => { TakeControl(); _pitch = Mathf.Clamp(_pitch - dy * 0.05f, HometownLayout.MinPitch, HometownLayout.MaxPitch); _idle = 0; };
+            cam.Zoom = k =>
+            {
+                if (_focus != null) _focusDist = Mathf.Clamp(_focusDist * k, HometownLayout.FocusMin, HometownLayout.FocusMax);
+                else _dist = Mathf.Clamp(_dist * k, HometownLayout.CloseDistance, HometownLayout.WideDistance);
+                _idle = 0;
+            };
             cam.Hold = on => { _touching = on; if (on) _idle = 0; };
             cam.Tap = TapStreet;
 
@@ -188,7 +203,40 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>A tap on the street: the nearest team hunter on screen opens their card.</summary>
+        /// <summary>A drag on the street takes the camera back from a hunter close-up.</summary>
+        void TakeControl()
+        {
+            _focus = null;
+            _focusCardShown = false;
+        }
+
+        /// <summary>Glides the camera in on one hunter; their card opens once the camera arrives.</summary>
+        void FocusOn(TeamMember m)
+        {
+            CloseCard();
+            _focus = m;
+            _focusPivot = m.home + Vector3.up * HometownLayout.FocusHeight;
+            _focusDist = HometownLayout.FocusDistance;
+            _focusCardShown = false;
+            _idle = 0;
+        }
+
+        /// <summary>Leaves the close-up and starts the glide back to the team shot at once.</summary>
+        void LeaveFocus()
+        {
+            TakeControl();
+            _idle = HometownLayout.GlideDelay;
+        }
+
+        /// <summary>Closing the card also steps the camera back to the team shot.</summary>
+        void DismissCard()
+        {
+            CloseCard();
+            if (_focus != null) LeaveFocus();
+        }
+
+        /// <summary>A tap on the street: the nearest team hunter on screen gets the camera's focus.
+        /// Tapping the focused hunter again, or empty street, steps back to the team shot.</summary>
         void TapStreet(Vector2 screen)
         {
             var cam = App.I.Cam;
@@ -204,8 +252,14 @@ namespace Ranksurge.Game
                 float d = Mathf.Max(dx, dy * 0.45f);
                 if (d < bestD) { bestD = d; best = m; }
             }
-            if (best != null) { Sfx.Play(Sfx.Click, 0.6f); Card(best.key); }
-            else CloseCard();
+            if (best != null)
+            {
+                Sfx.Play(Sfx.Click, 0.6f);
+                if (best == _focus && _card == null) LeaveFocus();
+                else FocusOn(best);
+            }
+            else if (_card != null) DismissCard();
+            else if (_focus != null) LeaveFocus();
         }
 
         /// <summary>A glass card for one hunter: level, rank, type and power, with a way to their gear.</summary>
@@ -214,7 +268,7 @@ namespace Ranksurge.Game
             CloseCard();
             var shade = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "card-shade");
             shade.rectTransform.Fill();
-            shade.Tappable(CloseCard);
+            shade.Tappable(DismissCard);
             _card = shade.rectTransform;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "hunter-card");
             panel.rectTransform.AtC(0.5f, 0, 0, 640, 860, 330);
@@ -236,7 +290,7 @@ namespace Ranksurge.Game
             gear.GetComponent<RectTransform>().AtC(0, 0, 330, 60, 200, 76);
             var more = Ui.Button(panel.transform, "Details", () => App.Show(new HunterScreen(key, 0)), Ui.Style.Secondary, 30);
             more.GetComponent<RectTransform>().AtC(0, 0, 550, 60, 200, 76);
-            var close = Ui.Button(panel.transform, "✕", CloseCard, Ui.Style.Ghost, 30);
+            var close = Ui.Button(panel.transform, "✕", DismissCard, Ui.Style.Ghost, 30);
             close.GetComponent<RectTransform>().AtC(1, 1, -50, -50, 72, 72);
         }
 
@@ -387,7 +441,7 @@ namespace Ranksurge.Game
         void Greet()
         {
             if (Guide.Once(Guide.HomeIntro, "Welcome to the Lantern House",
-                "This is your guild's home. Drag to turn all the way around the square, drag up or down to tilt, and pinch to zoom right in on your team. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter for their card. The big button takes you to the next breach.",
+                "This is your guild's home. Drag to turn all the way around the square, drag up or down to tilt, and pinch to zoom right in on your team. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter to step closer and see their card. The big button takes you to the next breach.",
                 _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
             if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
@@ -397,21 +451,34 @@ namespace Ranksurge.Game
         public override void Tick(float dt)
         {
             _t += dt;
+            bool focusing = _focus != null;
             if (!_touching)
             {
                 _idle += dt;
-                if (_idle > HometownLayout.GlideDelay)
+                // A focus glide starts at once; the team shot waits out the glide delay after a drag.
+                if (focusing || _idle > HometownLayout.GlideDelay)
                 {
-                    // Glide back to the team shot, by the shortest arc to the nearest front view.
-                    float k = 1 - Mathf.Exp(-dt * 1.6f);
+                    float k = 1 - Mathf.Exp(-dt * (focusing ? 2.6f : 1.6f));
                     _yaw = Mathf.Lerp(_yaw, _yaw + Mathf.DeltaAngle(_yaw, 0), k);
-                    _pitch = Mathf.Lerp(_pitch, HometownLayout.PitchAt(HometownLayout.StartDistance), k);
-                    _dist = Mathf.Lerp(_dist, HometownLayout.StartDistance, k);
+                    _pitch = Mathf.Lerp(_pitch, focusing ? HometownLayout.FocusPitch : HometownLayout.PitchAt(HometownLayout.StartDistance), k);
+                    _dist = Mathf.Lerp(_dist, focusing ? _focusDist : HometownLayout.StartDistance, k);
                 }
             }
-            // A slow breath of movement when nobody is touching, as before.
-            float sway = Mathf.Clamp01((_idle - HometownLayout.GlideDelay) / 3f);
-            var (pos, rot) = HometownLayout.CameraPose(_yaw + Mathf.Sin(_t * 0.16f) * 2.2f * sway, _pitch, _dist);
+            _focusK = Mathf.MoveTowards(_focusK, focusing ? 1f : 0f, dt * 2.2f);
+            if (focusing && _focusK > 0.9f && !_focusCardShown && _card == null)
+            {
+                _focusCardShown = true;
+                Card(_focus.key);
+            }
+            // A slow breath of movement when nobody is touching and no hunter is in focus, as before.
+            float sway = focusing || _focusK > 0.01f ? 0f : Mathf.Clamp01((_idle - HometownLayout.GlideDelay) / 3f);
+            float yawNow = _yaw + Mathf.Sin(_t * 0.16f) * 2.2f * sway;
+            var rot = Quaternion.Euler(_pitch, yawNow, 0);
+            float blend = _focusK * _focusK * (3f - 2f * _focusK);
+            var pivot = Vector3.Lerp(HometownLayout.Pivot, _focusPivot, blend);
+            // The orbit distance is fitted to the square until the close-up fully takes over.
+            float d = _focusK > 0.99f ? _dist : Mathf.Min(_dist, HometownLayout.MaxDistanceAt(yawNow, _pitch));
+            var pos = pivot - rot * Vector3.forward * d;
             pos += Vector3.up * (Mathf.Sin(_t * 0.1f) * 0.2f * sway);
             App.SetCameraPose(pos, rot);
             _arena?.Tick(dt, Array.Empty<UnitView>());

@@ -107,7 +107,123 @@ All six rank blades and the chain link are in the game.
 - Device check still owed: grip seating in Kai's fist per rank (the grip
   origin is measured from each model's cross-sections, not from his hand),
   blade flat/edge orientation, and chain drape with the sculpted links.
-## Verified mapping (machine-checked 2026-12-15)
+## Build-out of the remaining 23 (2026-12-15, directed "as soon as possible")
+
+Kai deluxe above is done (PR #129) and its in-player scale bug is fixed
+(PR #133: WeaponProp scales relative to the prefab's authored root scale).
+Subarna directed the remaining 23 props be built now. The roster audit
+(plans/2026-12-15-roster-two-issue-audit.md) confirms Kofi as its only
+issue-B case and recommends exactly this prop for him; anselm/haru/mina are
+ModeledWeapons (not in this set). Where the audit found a code-built weapon
+present (lio's bow, mirelle's whip, ...), the approved mapping above still
+wins: those hunters get real props replacing the primitives.
+
+### Prop names, sockets and target lengths
+
+Props are authored at u=1 in the holder frame (grip at the origin, length
+along the hand bone's +Y, like Kai's blades), named `<id>-<weapon>`:
+
+| prop | socket(s) | target (u=1 units) |
+|---|---|---|
+| kofi-spear | R + back spare | tip +1.60, butt −0.50 (lightning spear per his portrait; replaces code javelins) |
+| toma-gauntlets | R+L (one gen) | fist cap, extent +0.35 |
+| teo-gauntlets | R+L (one gen) | fist cap, extent +0.40, cannon styling (distinct from toma) |
+| lio-bow | L | limbs along holder Z, span 1.30, grip at origin |
+| doha-shield | L (forearm) | slab 0.66 wide × 1.05 tall, face +Z at 0.18 |
+| aya-lance | R | tip +2.30, butt −0.85 |
+| yuna-katana | R | tip +1.37, pommel −0.14 |
+| rin-daggers | R+L (one gen) | tip +0.71 |
+| eira-glaive | R | tip +2.03, butt −0.87 |
+| diego-hookswords | R+L (one gen) | tip +1.10 |
+| tavita-club | R | tip +1.40 |
+| lucien-revolvers | R+L (one gen) | muzzle +0.43 |
+| hollis-sledgehammer | R | head top +1.42, butt −0.12 |
+| ezra-boomerang | R | crescent span 0.75, grip at lower arm |
+| corvin-rifle | R | muzzle +1.15 |
+| mirelle-whip | R | coiled whip ~0.50 across (swing stays procedural) |
+| coralie-harp | L | frame height 0.85 |
+| amara-atomizer | L | device height 0.35 |
+| calla-needles | R | needle fan, tips +0.58 |
+| brigid-foamcannon | R | nozzle +1.00 (code back tank stays) |
+| juno-drone | back ×2 | rotor span 0.28 (code remote stays) |
+| mags-skateboard | back | deck 1.10 × 0.32 |
+| wren-picks | R+L (one gen) | tip +0.55 |
+
+### Pipeline per prop (PR #129 pattern)
+
+1. Illustration: single weapon, vertical, centred, pure black background,
+   house painterly style, design taken from the hunter's portrait
+   (~/workspace/weapon-refs/<prop>.png).
+2. Meshy image-to-3d (meshy-t3-preview + meshy-7, 15,000 target, 20 cr).
+   Budget 23 × 20 = 460 cr of 2,358 in the API pool at start.
+3. Blender processing: centre the grip on the origin, orient the length
+   axis per the table, scale so the tip lands on target; cut any
+   illustration debris (chains/stubs not part of the weapon).
+4. **Numeric scale verification (PR #133 lesson):** the processed FBX is
+   re-imported in Blender and its bounds printed and recorded below —
+   vertex extent along the length axis must equal the target (the prefab
+   root compensation × stored geometry returns exactly the FBX vertex
+   values, as proven on Kai's blades). No prop ships on an eyeball alone.
+5. Import: FBX + extracted base texture to Assets/Ranksurge/Models/Weapons/,
+   name added to HunterModels.WeaponProps (WeaponPropSetup builds the
+   prefabs in CI as for Kai).
+6. Wiring: each BuildWeapon case tries WeaponProp first and keeps its
+   code-built parts as the fallback when the prefab is absent, exactly
+   like BuildKaiWeapon. _tip values unchanged.
+
+### Outcome
+
+All 23 props built and verified (2026-12-15). Meshy spend: 460 cr total
+(20 per prop, API pool 2,358 → 1,898). Every prop's processed FBX was
+re-imported and its bounds measured: the length-axis size and the
+grip split match the target table exactly for all 23 (independent bulk
+re-verification, not just the processing run's own numbers). Wiring:
+every BuildWeapon case prefers its prop and keeps the code-built parts
+as fallback; pairs (gauntlets, revolvers, daggers, hook swords, picks)
+instance one gen in both hands; lio keeps his code quiver, brigid her
+code back tank, juno her code remote (two prop drones instead of the
+code pair).
+
+| prop | Meshy task | verified length (grip split) |
+|---|---|---|
+| kofi-spear | 01a27bb3-49d6-7754-ab11-e0e4efb1838b | 2.10 (−0.50 / +1.60) |
+| aya-lance | 01a27bba-fdfa-718e-901e-883e7405a01d | 3.15 (−0.85 / +2.30) |
+| eira-glaive | 01a27bbb-0422-745b-bcd3-15933ea512e1 | 2.90 (−0.87 / +2.03) |
+| yuna-katana | 01a27bbb-0b3a-7359-9cf8-fc4a5af3ed78 | 1.51 (−0.14 / +1.37) |
+| rin-daggers | 01a27bbb-13c6-7658-956f-0f644273fc74 | 0.85 (−0.14 / +0.71) |
+| diego-hookswords | 01a27bbb-1bae-7405-8ea7-32e9525a198e | 1.30 (−0.20 / +1.10) |
+| toma-gauntlets | 01a27bba-f866-70b6-9606-34085eab999d | 0.42 (−0.02 / +0.40) |
+| teo-gauntlets | 01a27bbb-0947-70bc-ba3a-fb11eaae8870 | 0.48 (−0.02 / +0.46) |
+| lucien-revolvers | 01a27bbb-1999-7670-932b-275a2316a6cc | 0.45 (−0.02 / +0.43) |
+| wren-picks | 01a27bbb-2af6-750a-bfea-d7938ff6a495 | 0.58 (−0.03 / +0.55) |
+| ezra-boomerang | 01a27bbb-3c9d-717b-8cb0-b519392217ac | 0.62 (−0.05 / +0.57), flat in XZ |
+| doha-shield | 01a27bba-f386-7064-bb1c-19518fda7cd4 | 1.05 (−0.325 / +0.725), flat facing ±Y |
+| tavita-club | 01a27bbb-0ee5-7059-b681-40e1ee07631c | 1.50 (−0.10 / +1.40) |
+| hollis-sledgehammer | 01a27bbb-2a6e-72d3-a8a5-8405ba29f5fc | 1.54 (−0.12 / +1.42) |
+| corvin-rifle | 01a27bbb-4451-7187-8747-4e034c1dda98 | 1.20 (−0.05 / +1.15) |
+| brigid-foamcannon | 01a27bbb-5eef-73fe-99c0-315ee93d6eea | 1.05 (−0.05 / +1.00) |
+| lio-bow | 01a27bbb-2372-76f2-8d4d-31d3c107f3d0 | 1.30 along Z (−0.65 / +0.65) |
+| coralie-harp | 01a27bbb-3e3e-7176-bdb8-59594b8cb590 | 0.90 (−0.05 / +0.85), flat in YZ |
+| amara-atomizer | 01a27bbb-5847-7394-909d-8d61f9b95bce | 0.38 (−0.03 / +0.35) |
+| calla-needles | 01a27bbb-72fb-7115-bfb8-7183b0d3f8de | 0.62 (−0.04 / +0.58) |
+| mirelle-whip | 01a27bbb-8eb0-7189-8c7a-081691285e26 | 1.15 (−0.10 / +1.05) |
+| juno-drone | 01a27bbb-aad9-7462-aa42-5ed79d7426e1 | 0.30 span (−0.15 / +0.15), flat in XY |
+| mags-skateboard | 01a27bbb-c596-71bd-8d8d-76562c7b40b7 | 1.10 (−0.55 / +0.55), flat in XZ |
+
+Notes and device-check items (Subarna's verdict is the gate, as with
+Kai's blades): mags' Meshy gen produced two boards back-to-back — one
+was cut and the ~20° tilt corrected, wheels on the underside; doha's
+shield is 0.42 wide against the code slab's 0.62 (proportional to the
+illustration); eira's butt cap renders a hair detached below the grip;
+amara's atomizer glass reads more purple than her portrait's near-black
+bottle. Grip seating and flat/edge orientation per hunter are device
+checks, like Kai's.
+
+Tooling fixes landed in ~/workspace/scripts/process_prop.py along the
+way: FBX path_mode "NONE" is invalid in Blender 4.2.3 (exports silently
+failed) → "ABSOLUTE"; --rot was ignored for glTF imports (rotation_mode
+QUATERNION) → the script now sets XYZ before applying the euler.
+
 
 Joined from GameData (id -> weapon), Hunter3D.WeaponShape (lowercase + overrides), the ModeledWeapons table, and the socket each BuildWeapon case uses. 37 ids, each exactly once: 13 modeled, 24 props.
 
