@@ -87,18 +87,22 @@ namespace Ranksurge.Game
             ["calla"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
             ["eira"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)),
             // Batch 2 (plans/2026-12-14-meshy-batch-2-import.md). Aya's Reaping Swing turns the body round
-            // (336 degrees), so it is not used for a slot. Bao's, Ezra's and Anselm's Drive packs hold Lio's,
-            // Teo's and Hollis's models, so those three wait for new exports.
+            // (336 degrees), so it is not used for a slot. Bao's, Ezra's and Anselm's Drive packs held Lio's,
+            // Teo's and Hollis's models; Bao and Anselm landed via the API batch below, and Ezra's own
+            // verified export lands in the missing-hunters import
+            // (plans/2026-12-14-missing-hunters-import.md).
             ["aya"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["brigid"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedAxeChop", 4.40f, 7.67f)),
             ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["corvin"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RifleCharge", 0.33f, 0.50f), C("WeaponCombo", 0.53f, 3.67f)),
             ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
-            // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs hold Bram's, Odette's,
-            // Amara's and Mags's models, so those four wait for new exports; Ines keeps her older model
-            // meanwhile. When Mirelle's own model arrives, her Charm Whip Heart Ultimate is her ultimate
-            // (Subarna, 2026-12-14: the spin is fine), timed C("CharmWhipHeartUltimate", 2.40f, 2.97f).
+            // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs held Bram's, Odette's,
+            // Amara's and Mags's models; Nadia landed via the API batch below, Ines keeps her older model,
+            // and Mirelle's own verified export lands in the missing-hunters import
+            // (plans/2026-12-14-missing-hunters-import.md) with her Charm Whip Heart Ultimate as her
+            // ultimate (Subarna, 2026-12-14: the spin is fine), timed
+            // C("CharmWhipHeartUltimate", 2.40f, 2.97f). Hollis's own model is still outstanding.
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["kofi"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
@@ -129,6 +133,13 @@ namespace Ranksurge.Game
             // replaces the batch's first Dex, whose portrait was waist-up.
             ["anselm"] = Api(),
             ["bao"] = Api(),
+            // Missing-hunters import (plans/2026-12-14-missing-hunters-import.md): the two verified
+            // web exports that never landed. Ezra takes the standard library slots; Mirelle's
+            // ultimate is her Charm Whip spin, timed from the clip map kept above. Both models'
+            // sway masks came out of the standard capsule pass (Mirelle's chest channel is small:
+            // 59 verts clear of the torso capsule, the Odette pattern).
+            ["ezra"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
             ["dex"] = Api(),
             ["haru"] = Api(),
             ["jax"] = Api(),
