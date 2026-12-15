@@ -96,7 +96,7 @@ namespace Ranksurge.Game
                     if (loot.Count > lootShown)
                     {
                         var more = Row(body, ref y, $"+{loot.Count - lootShown} more  <size=26><color=#F2C86B>· tap to see all {loot.Count}</color></size>", Palette.TextDim, 30);
-                        more.Tappable(() => ItemList.Open(loot, "Loot"));
+                        more.Tappable(() => ItemList.Open(ItemArt.ByRarity(loot).ToList(), "Loot"));
                     }
                 }
                 if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);

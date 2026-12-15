@@ -295,7 +295,12 @@ namespace Ranksurge.Tests
                 // over the map, from a mixed batch of loot so every section shows.
                 IEnumerator Snap(string name, int frames)
                 {
-                    for (int f = 0; f < frames; f++) yield return null;
+                    for (int f = 0; f < frames; f++)
+                    {
+                        if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                        else cam.orthographicSize = App.WorldWidth / ((float)W / H) * 0.5f;
+                        yield return null;
+                    }
                     tex = Read(rt, tex);
                     File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
                     if (Brightness(tex) < 0.03f) flat.Add(name);
@@ -313,6 +318,8 @@ namespace Ranksurge.Tests
                 App.I.Show(new MapScreen(0));
                 ItemDetail.Open(loot, 4);
                 yield return Snap("item-details-5", 12);
+                // Take the sample loot back out so the battle shots below use the usual gear.
+                foreach (var it in loot) save.inventory.Remove(it);
                 for (int d = 0; d < GameData.Districts.Length; d++)
                     foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
                     {

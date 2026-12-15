@@ -39,8 +39,12 @@ namespace Ranksurge.Game
             var backBtn = Ui.Button(shade.transform, "Back", Close, Ui.Style.Secondary, 34);
             backBtn.GetComponent<RectTransform>().At(0, 1, 30, -30, 230, 100);
             var head = Ui.Text(shade.transform, "Item details", 40, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
-            head.rectTransform.At(0.5f, 1, 0, -30, 520, 100);
+            head.rectTransform.At(0.5f, 1, 24, -30, 420, 100);
             head.raycastTarget = false;
+            var headIcon = Ui.Image(shade.transform, Icons.Get("line-item-details"), Palette.Gold, "title-icon");
+            headIcon.preserveAspect = true;
+            headIcon.rectTransform.AtC(0.5f, 1, -150, -80, 56, 56);
+            headIcon.raycastTarget = false;
             if (items.Count > 1)
             {
                 var count = Ui.Text(shade.transform, $"{index + 1} of {items.Count}", 32, Palette.TextDim, TextAnchor.MiddleRight, true);
