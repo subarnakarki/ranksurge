@@ -1,5 +1,13 @@
 # CI speedup — measured baseline and changes (2026-12-15)
 
+> **Status: workflow changes are prepared but NOT applied.** The OAuth token
+> used for this repo lacks the `workflow` scope, so GitHub rejected pushing
+> the patched workflow files. They live outside the repo in
+> `~/workspace/your_files/ci-speedup/` (with a README explaining each change);
+> the owner applies them manually with a workflow-scoped token or the GitHub
+> web UI. This PR carries the analysis only — nothing in `.github/workflows/`
+> changes until the owner applies those files.
+
 Subarna's complaint: builds and tests take too long. This plan first measures where the
 wall-clock actually goes (GitHub API timings, 2026-12-15), then changes only what the
 numbers support.
@@ -111,3 +119,95 @@ dependency is false. battle.yml runs take 24–29s total; left alone.
   additionally run all six capture tests (now in 3 parallel jobs).
 - Push to main: the above + Android APK (still gated on the C# job by `needs`).
 - Docs/plans-only PRs: no Unity jobs at all (unchanged).
+
+## Round 2 — parallelize even more (2026-12-15, later)
+
+Subarna asked for more parallelism. Round 1's capture estimates were built on
+two guesses; both were wrong, and this section replaces them with measurements.
+
+### Per-test durations (run 49625398004, NUnit results embedded in the job log)
+
+Test execution was 54m01s of the capture job's 66m23s wall:
+
+| Test | Duration | Share |
+| --- | --- | --- |
+| **Screens** | **21m44s** | 40% |
+| BattleVideo | 9m41s | 18% |
+| BattleLayout | 9m28s | 18% |
+| NewHunters | 8m08s | 15% |
+| TutorialPlaythrough | 4m28s | 8% |
+| RosterSheet | 0m33s | 1% |
+
+(The run had a 7th case, TutorialPacingAssetLoads, at 0.004s — a plain unit
+test in the same assembly, irrelevant here.)
+
+- **The long pole is Screens, not the tutorial** (round 1 guessed the
+  opposite). Inside Screens, the 14 battle-stage shots — 7 districts ×
+  first/last breach × 180 frames at 30 fps ≈ 2,520 of its ~2,700 rendered
+  frames at ~0.48 s/frame in software GL — are roughly 20 of its 21m44s. The
+  map/UI/item shots are only ~2–4 min of it.
+- **Per-job overhead measures ~11–12 min, not ~4.5 min**: job start → first
+  test was 9m15s (checkout, free-disk-space 3m13s, Library restore, ~5 min of
+  Unity launch/import inside the runner step), plus ~3 min after the tests
+  (ffmpeg, publish, upload). Every matrix job pays this.
+
+### Corrected split math
+
+| Configuration | Wall (est.) | Runner minutes (est.) |
+| --- | --- | --- |
+| Single job (measured) | 66m23s | ~66 |
+| 3-way (round 1 file) | ~42 min — the stills job (Screens + NewHunters + RosterSheet = 30m25s of tests) is the pole | ~90 |
+| **6-way (new capture-6way.yml)** | **~33 min — the Screens job alone** | **~122** |
+| 6-way + Screens split in two | ~22 min — BattleVideo becomes the pole | ~133 |
+
+`capture-6way.yml` sits next to the 3-way file in
+`~/workspace/your_files/ci-speedup/`: six matrix parts, one test each,
+everything else identical. Apply one file or the other, not both. The Screens
+split (UI/maps/items in one test, the 14 stage shots halved by district in
+another) needs a small `CaptureTests.cs` change — ordinary code, pushable
+without the workflow scope — and is the only remaining split that buys real
+wall-clock. Below ~22 min, the ~11–12 min fixed overhead is half of every
+job, so further splitting buys almost nothing; free-disk-space (3m13s of
+every job) is the next lever after that.
+
+One correctness fix folded into both capture files: the publish step now
+copies `capture/layout/` (BattleLayout's shots) to the captures branch. The
+current workflow never published them — they existed only inside the
+artifact zip — and in a per-test split the battle-layout job would have
+published nothing at all.
+
+### Recommendation
+
+**Apply the 6-way.** This repo is public and standard GitHub-hosted runners
+are free and unlimited for public repositories, so the ~32 extra
+runner-minutes over the 3-way cost $0; wall-clock is the only currency that
+matters. 66m → ~33m on every model/map PR, ~22m with the Screens split.
+
+Interaction with the model QA gate (`zara/model-qa-gate`): its
+`ModelQaShots` test joins this workflow and renders **every** model's QA
+sheet each run on purpose — the change-scoping is in which sheets the PR
+author attaches, not in what CI renders. It must get its own 7th matrix part
+(a commented entry is in capture-6way.yml): the explicit `-testFilter` lists
+would otherwise silently exclude it. As its own job it runs parallel to the
+six, adds only runner minutes (free here), and its render cost (~0.5 s/frame
+× ~120 frames plus scene loads) keeps it far under the ~33 min pole.
+
+### Main runs: APK/AAB and larger runners
+
+- **APK and AAB are already parallel.** In unity.yml, `android` and `store`
+  both need only `[code, license]`; neither waits for the other. The AAB job
+  is opt-in (manual dispatch, "store" ticked, upload-key secrets set) and is
+  skipped on ordinary pushes — the measured 26m50s main wall is the APK job
+  alone (25m38s; edit-mode's 7m07s already overlaps it). On a store dispatch
+  the two builds run concurrently: wall = the slower build, not the sum.
+  There is no split left to prepare.
+- **Larger runners: not recommended, and not currently available.** Per
+  GitHub's published rates, standard runners are free for public repos but
+  larger runners are billed even there (Linux x64: 8-core $0.022/min,
+  16-core $0.042/min), and larger runners are only offered on GitHub Team /
+  Enterprise Cloud plans — this repo is on a personal account, so they are
+  off the table today. Hypothetically, 16 cores might cut the 21m06s
+  unity-builder step to ~14–16 min (compilation parallelizes; linking and
+  Gradle do not) for ~$0.60–0.70 per main run — real money at this repo's
+  merge cadence, to speed up a downloadable APK rather than a blocked
+  reviewer. Revisit only if release builds become the bottleneck.
