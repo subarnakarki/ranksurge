@@ -99,6 +99,13 @@ def main():
             for fc in list(a.fcurves):
                 if not fc.data_path.startswith("pose.bones"):
                     a.fcurves.remove(fc)
+                elif fc.data_path.split('"')[1] not in rig_bones:
+                    # Curves for bones the rig does not have (the clip files'
+                    # leaf "End" bones) can never bind — and Blender's FBX
+                    # exporter silently drops any non-active action whose
+                    # paths do not all resolve on the armature, so leaving
+                    # them in loses the whole clip at export.
+                    a.fcurves.remove(fc)
             a.name = game
             a.use_fake_user = True
             actions.append(a)
