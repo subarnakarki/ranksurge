@@ -230,12 +230,36 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>
-        /// Screenshots with the UI for the maps and backdrops PR (plans/2026-12-14-maps-backdrops.md):
-        /// the Kaelport world map, two district route maps, and a battle in every district at stage 1
-        /// and stage 4, written to screens/. The canvas is drawn through the camera for these shots.
+        /// Screenshots with the UI for the maps and backdrops PR (plans/2026-12-14-maps-backdrops.md),
+        /// written to screens/ with the canvas drawn through the camera. What was one Screens test is
+        /// three since the CI parallelization (plans/2026-12-15-ci-speedup.md, round 2 addendum):
+        /// ScreensUi takes the world/route maps and the item shots (~2–4 min), and the 14 battle-stage
+        /// shots — 7 districts × stage 1 and stage 4 × 180 frames, ~20 of the old test's 21m44s — are
+        /// halved by district into ScreensStagesA (districts 1–4) and ScreensStagesB (districts 5–7),
+        /// so the capture workflow's matrix can run them as three parallel jobs. Same shots, same
+        /// filenames; each test clears only the files it owns, so the parts compose in any order.
         /// </summary>
-        [UnityTest, Timeout(1800000)]
-        public IEnumerator Screens()
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ScreensUi()
+        {
+            yield return ScreensImpl(uiShots: true, districtFrom: 0, districtTo: -1);
+        }
+
+        /// <summary>Battle-stage shots for districts 1–4 (Old Market through Skyline), first and last breach.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ScreensStagesA()
+        {
+            yield return ScreensImpl(uiShots: false, districtFrom: 0, districtTo: 3);
+        }
+
+        /// <summary>Battle-stage shots for districts 5–7 (Red Spire through Hollow Sun), first and last breach.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ScreensStagesB()
+        {
+            yield return ScreensImpl(uiShots: false, districtFrom: 4, districtTo: GameData.Districts.Length - 1);
+        }
+
+        static IEnumerator ScreensImpl(bool uiShots, int districtFrom, int districtTo)
         {
             yield return Boot();
             var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
@@ -245,8 +269,16 @@ namespace Ranksurge.Tests
             var cam = App.I.Cam;
             var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
             var dir = Path.Combine(OutDir, "screens");
-            if (Directory.Exists(dir)) Directory.Delete(dir, true);
             Directory.CreateDirectory(dir);
+            // The three Screens tests share screens/: each clears only the shots it owns (the old
+            // single test deleted the whole folder), so the parts can run in any order, in one job
+            // or as parallel matrix jobs, without wiping each other's output.
+            if (uiShots)
+                foreach (var name in new[] { "world-map", "map-old-market", "map-subway-9", "world-map-medium", "map-old-market-medium", "item-list", "item-details", "item-details-5" })
+                    File.Delete(Path.Combine(dir, name + ".jpg"));
+            for (int d = districtFrom; d <= districtTo; d++)
+                foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
+                    File.Delete(Path.Combine(dir, $"battle-{GameData.Districts[d].id}-{b + 1}.jpg"));
             Texture2D tex = null;
             var flat = new List<string>();
             var unpainted = new List<string>();
@@ -287,46 +319,49 @@ namespace Ranksurge.Tests
                     if (Brightness(tex) < 0.03f) flat.Add(name);
                 }
 
-                yield return Shot(new WorldMapScreen(), "world-map", 20);
-                yield return Shot(new MapScreen(0), "map-old-market", 20);
-                yield return Shot(new MapScreen(2), "map-subway-9", 20);
-                // Story difficulty (plans/2026-12-15-story-difficulty.md): Medium open and picked, Hard still locked.
-                int clearedBefore = save.cleared;
-                save.cleared = Difficulties.Total; save.clearedMedium = 3; save.tier = (int)Difficulty.Medium;
-                yield return Shot(new WorldMapScreen(), "world-map-medium", 20);
-                yield return Shot(new MapScreen(0), "map-old-market-medium", 20);
-                save.cleared = clearedBefore; save.clearedMedium = 0; save.tier = 0;
-
-                // Item details (plans/2026-12-15-item-details.md): the full list, then one item's details,
-                // over the map, from a mixed batch of loot so every section shows.
-                IEnumerator Snap(string name, int frames)
+                if (uiShots)
                 {
-                    for (int f = 0; f < frames; f++)
+                    yield return Shot(new WorldMapScreen(), "world-map", 20);
+                    yield return Shot(new MapScreen(0), "map-old-market", 20);
+                    yield return Shot(new MapScreen(2), "map-subway-9", 20);
+                    // Story difficulty (plans/2026-12-15-story-difficulty.md): Medium open and picked, Hard still locked.
+                    int clearedBefore = save.cleared;
+                    save.cleared = Difficulties.Total; save.clearedMedium = 3; save.tier = (int)Difficulty.Medium;
+                    yield return Shot(new WorldMapScreen(), "world-map-medium", 20);
+                    yield return Shot(new MapScreen(0), "map-old-market-medium", 20);
+                    save.cleared = clearedBefore; save.clearedMedium = 0; save.tier = 0;
+
+                    // Item details (plans/2026-12-15-item-details.md): the full list, then one item's details,
+                    // over the map, from a mixed batch of loot so every section shows.
+                    IEnumerator Snap(string name, int frames)
                     {
-                        if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
-                        else cam.orthographicSize = App.WorldWidth / ((float)W / H) * 0.5f;
-                        yield return null;
+                        for (int f = 0; f < frames; f++)
+                        {
+                            if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                            else cam.orthographicSize = App.WorldWidth / ((float)W / H) * 0.5f;
+                            yield return null;
+                        }
+                        tex = Read(rt, tex);
+                        File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+                        if (Brightness(tex) < 0.03f) flat.Add(name);
                     }
-                    tex = Read(rt, tex);
-                    File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
-                    if (Brightness(tex) < 0.03f) flat.Add(name);
+                    var rng = new Rng(7);
+                    var loot = new List<GearItem>();
+                    for (int i = 0; i < 9; i++) loot.Add(Gear.RollItem(rng, 20 + i * 3, i < 2, "Goblin Warlord", minRarity: i < 3 ? 2 : 0));
+                    loot[0].equippedBy = "kai";
+                    save.inventory.AddRange(loot);
+                    App.I.Show(new MapScreen(0));
+                    ItemList.Open(loot, "Loot");
+                    yield return Snap("item-list", 12);
+                    ItemDetail.Open(loot, 0);
+                    yield return Snap("item-details", 12);
+                    App.I.Show(new MapScreen(0));
+                    ItemDetail.Open(loot, 4);
+                    yield return Snap("item-details-5", 12);
+                    // Take the sample loot back out so the save is back to the usual gear.
+                    foreach (var it in loot) save.inventory.Remove(it);
                 }
-                var rng = new Rng(7);
-                var loot = new List<GearItem>();
-                for (int i = 0; i < 9; i++) loot.Add(Gear.RollItem(rng, 20 + i * 3, i < 2, "Goblin Warlord", minRarity: i < 3 ? 2 : 0));
-                loot[0].equippedBy = "kai";
-                save.inventory.AddRange(loot);
-                App.I.Show(new MapScreen(0));
-                ItemList.Open(loot, "Loot");
-                yield return Snap("item-list", 12);
-                ItemDetail.Open(loot, 0);
-                yield return Snap("item-details", 12);
-                App.I.Show(new MapScreen(0));
-                ItemDetail.Open(loot, 4);
-                yield return Snap("item-details-5", 12);
-                // Take the sample loot back out so the battle shots below use the usual gear.
-                foreach (var it in loot) save.inventory.Remove(it);
-                for (int d = 0; d < GameData.Districts.Length; d++)
+                for (int d = districtFrom; d <= districtTo; d++)
                     foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
                     {
                         var battle = new BattleScreen(d, b);
@@ -449,7 +484,7 @@ namespace Ranksurge.Tests
         };
 
         /// <summary>
-        /// Acceptance shots for a Meshy import PR, written to new-hunters/ (Screens clears screens/): the hunter collection with the
+        /// Acceptance shots for a Meshy import PR, written to new-hunters/ (its own folder; the Screens tests share screens/): the hunter collection with the
         /// batch's hunters recruited (collection.jpg), each one's hunter screen (hunter-ID.jpg), and an auto battle per BatchTeams entry, a frame every
         /// 2/3 s (new-battle-A-NN.jpg, new-battle-B-NN.jpg), to find each one mid-attack. Also lists in
         /// cards.txt every hunter who would still fight as a 2D card (no 3D model).

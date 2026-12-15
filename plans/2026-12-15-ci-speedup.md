@@ -211,3 +211,47 @@ six, adds only runner minutes (free here), and its render cost (~0.5 s/frame
   Gradle do not) for ~$0.60–0.70 per main run — real money at this repo's
   merge cadence, to speed up a downloadable APK rather than a blocked
   reviewer. Revisit only if release builds become the bottleneck.
+
+## Round 2 addendum — the Screens split, implemented (2026-12-15)
+
+The one remaining split round 2 identified is now done in `CaptureTests.cs`
+(this PR). The old `Screens` test (21m44s measured, 40% of capture test time)
+is three tests sharing one implementation (`ScreensImpl`):
+
+| New test | Content | Test time (est.) |
+| --- | --- | --- |
+| `ScreensUi` | World/route maps (incl. the Medium variants) + item list/details shots | ~2–4 min |
+| `ScreensStagesA` | Battle-stage shots, districts 1–4 (Old Market–Skyline), first + last breach = 8 shots × 180 frames | ~11–12 min |
+| `ScreensStagesB` | Battle-stage shots, districts 5–7 (Red Spire–Hollow Sun), first + last breach = 6 shots × 180 frames | ~8–9 min |
+
+Choice: the stage shots halved **by district** (4 districts / 3 districts),
+not by shot count — the loop is district-major, so the seam is one loop bound,
+and each half stays self-describing. The 8/6 imbalance (~3 min) is accepted:
+with ~11–12 min of per-job overhead on both, the two stage jobs land within
+~3 min of each other either way.
+
+Behaviour preserved, one deliberate exception:
+
+- Same shots, same `screens/` folder, same filenames; the publish step and the
+  captures-branch layout are untouched (including the round-2 `layout/` fix).
+- The old test deleted the whole `screens/` folder on entry. Three tests
+  sharing the folder cannot do that — each now deletes only the files it owns
+  before shooting, so the parts compose in any order, in one job or three.
+- Timeouts retuned per part: UI 10 min, each stage half 20 min (was one
+  30 min for the combined test).
+
+`capture-6way.yml` in `~/workspace/your_files/ci-speedup/` is updated in step:
+the `screens` matrix part is now `screens-ui`, `screens-stages-a`, and
+`screens-stages-b` (8 parts total), so the explicit `-testFilter` names match
+the new tests. The 3-way file's `stills` filter is updated the same way, so
+applying it instead does not silently drop the screens shots. Expected
+capture wall with the 6-way + this split: **~22–23 min** (the StagesA job,
+~11–12 min of tests + ~11–12 min overhead, is the pole, with BattleVideo's
+job ~1 min behind it), down from ~33 min unsplit and 66m23s measured for the
+single job. Runner minutes rise to ~140; free on this public repo.
+
+Verification note: the playmode capture tests run only in CI. This PR's own
+capture run (still the in-repo single-job workflow, which selects by
+`-testCategory Capture`) exercises all three new tests back to back and is
+part of the verification; the matrix wall-clock above is only measurable once
+the owner applies the 6-way file.
