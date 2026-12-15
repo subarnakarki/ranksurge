@@ -1,7 +1,8 @@
 # Meshy API batch import (9 regenerated hunters)
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-14): Anselm and Bao imported, completing the 11. Their clips landed after the API credit top-up, so both join the shared clip library and the `Api()` slots, weapons in the mesh. The batch 1 merge script was never committed to the repo, so the merge ran on a replacement, `tools/models/merge_hunter.py`, committed with this PR and validated first on Sera's pack against PR 95's shipped file: same bones, clips and mesh, sampled poses identical, sway mask matching group by group. Anselm is 37,333 triangles, above the batch's 29k to 33k; nothing is decimated (batch 1 only decimated models over 80k). Bao's model was generated in a dynamic pose, so his rig still needs the in-engine check before his clips are trusted; he is not verified in-game.
 - 1.2 (2026-12-14): PR 95 merged on Subarna's go.
 - 1.1 (2026-12-14): PR 95 opened. Each model ships a flat normal map and a neutral metallic-smoothness map instead of running with `_UseMaps` 0, so it shades like the other hunters. The screenshot save no longer recruits the starters twice. CI green; waiting on Subarna's go.
 - 1.0 (2026-12-14): first version, from Subarna's brief "Import the 9 API-generated hunter models". One PR, merged only on Subarna's go.
@@ -21,7 +22,7 @@ Drive `ranksurge > model-parts`: `hunter-<name>.part-NN` (sera 3, narae 4, haru 
 ## Pipeline
 
 1. **Merge (Blender):** the rigged mesh plus every clip file into one armature (rest poses match exactly), bones renamed to the `mixamorig:` names the game's sockets and sway use, clip actions kept and object-level keys dropped so the model stays upright.
-2. **Slim (batch 1 script):** materials stripped, clip names normalized, sway mask painted (chest for adult women, hair, loose cloth). All 9 are 29k to 33k triangles, so nothing is decimated. 15 clips each: Attack, CombatIdle, Dead, DoubleCombo, HitReaction, Idle, Idle1, Idle2, RegularJump, Running, Skill1, Skill2, TripleCombo, Victory, Walking.
+2. **Slim (batch 1 script; for Anselm and Bao the replacement in `tools/models/merge_hunter.py`, see v1.3):** materials stripped, clip names normalized, sway mask painted (chest for adult women, hair, loose cloth). All 9 are 29k to 33k triangles, so nothing is decimated. 15 clips each: Attack, CombatIdle, Dead, DoubleCombo, HitReaction, Idle, Idle1, Idle2, RegularJump, Running, Skill1, Skill2, TripleCombo, Victory, Walking.
 3. **Files:** `unity/Assets/Ranksurge/Models/Hunters/<model>/<model>.fbx` and `<model>-base.jpg` (2K). The packs carry no normal or metallic map, so each model ships a flat normal map and a neutral metallic-smoothness map (`<model>-normal.png`, `<model>-metallic-smoothness.png`, 1024) and shades like the other hunters.
 4. **Older sources retire:** the batch 1 dex, jax and pip files are replaced; the older three-clip Haru, Narae, Sera and Suki models under `Resources/Models/` are deleted and leave the older-model table. Ines keeps hers.
 
@@ -50,8 +51,10 @@ Chest sway for adult women: Sera, Suki and Nadia (Nadia was already listed). Nar
 
 ## Anselm and Bao
 
-No model in this PR. They keep their 2D cards. When their clips land, Bao's rig is checked in-engine before his clips are trusted.
+Imported in this PR (v1.3), the last two of the 11. Both take the shared clip library and the `Api()` slots, and their code-built weapons are skipped like the other 9: Anselm's golden censer hangs from his right hand (tip 0.3153, 0.4929, 0.3178) and Bao's rope dart is in his right hand (tip −0.0647, 0.4939, 0.3227), measured on the imported FBXs like the rest. Neither gets chest sway. Their packs are in Drive `model-parts` too (3 parts each).
+
+Bao's model was generated in a dynamic pose rather than a bind pose. The rig and clips applied cleanly, but his rig is checked in-engine (this PR's capture shots, then on device) before his clips are trusted; he is not verified in-game yet.
 
 ## Checks
 
-GameCheck, CoreTests and the capture job: a team-screen shot of each of the 9 and a battle shot of the new hunters beside an already verified hunter.
+GameCheck, CoreTests and the capture job: a team-screen shot of each of the 9 and a battle shot of the new hunters beside an already verified hunter. For Anselm and Bao: a hunter-screen shot of each and a battle shot of each beside Kai, Eira and Odette.
