@@ -1,0 +1,13 @@
+first_boot +0s
+prologue_start +0s
+prologue_complete +89s
+first_battle_win +107s
+first_summon +110s
+team_edited +137s
+stage1_clear +155s
+first_rankup +161s
+tutorial_complete +176s
+
+Guide finished: 2:56
+Step at the end: Done
+Frames: 1792 at 10 fps
