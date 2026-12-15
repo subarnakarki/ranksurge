@@ -228,7 +228,7 @@ namespace Ranksurge.Game
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", -0.0647f, 0.4939f, 0.3227f),   // rope dart
             ["dex"] = new ModeledWeapon("mixamorig:RightShoulder", 0.1608f, 0.9423f, -0.1273f), // slung rifle muzzle (leg-fix v3: the rifle rides on his back, muzzle above his right shoulder)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
-            ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3681f, 0.9668f, 0.1859f),   // twisted staff crystal
+            ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
             ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9751f, 0.2494f), // lantern
