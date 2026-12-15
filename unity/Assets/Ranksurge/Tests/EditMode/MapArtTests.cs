@@ -72,7 +72,7 @@ namespace Ranksurge.Tests
         };
 
         /// <summary>Checks every spot, from its label's bottom to its top edge, sits between the bars and inside the screen's width.</summary>
-        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float labelDrop, float labelWidth, float padBottom, float padTop)
+        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float labelDrop, float labelWidth, float padBottom, float padTop, float underTop = 0)
         {
             float yMin = 1, yMax = 0;
             foreach (var r in spots) { yMin = Mathf.Min(yMin, r.y); yMax = Mathf.Max(yMax, r.y); }
@@ -95,7 +95,7 @@ namespace Ranksurge.Tests
                     Assert.LessOrEqual(x + half, W + 0.5f, at + $": spot {i} and its label stay on screen at the right");
                     float y = p.z + (1 - spots[i].y) * p.y, s = size(i);
                     Assert.GreaterOrEqual(y - s * 0.5f - labelDrop, sb + PaintedMap.NavBar - 0.5f, at + $": spot {i} and its label clear the nav");
-                    Assert.LessOrEqual(y + s * 0.5f, H - st - PaintedMap.TopBar + 0.5f, at + $": spot {i} clears the top bar");
+                    Assert.LessOrEqual(y + s * 0.5f, H - st - PaintedMap.TopBar - underTop + 0.5f, at + $": spot {i} clears the top bar" + (underTop > 0 ? " and the strip under it" : ""));
                 }
             }
         }
@@ -112,7 +112,8 @@ namespace Ranksurge.Tests
         public void WorldMapKeepsPinsBetweenTheBars()
         {
             AssertBetweenBars("kaelport", WorldMapScreen.Pins, i => WorldMapScreen.PinSize,
-                WorldMapScreen.LabelDrop, WorldMapScreen.LabelWidth, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
+                WorldMapScreen.LabelDrop, WorldMapScreen.LabelWidth, WorldMapScreen.PadBottom, WorldMapScreen.PadTop,
+                WorldMapScreen.TierStrip);
         }
         [Test]
         public void EveryFighterStandsOnThePaintedFloor()

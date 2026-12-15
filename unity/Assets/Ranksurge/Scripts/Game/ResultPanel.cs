@@ -178,12 +178,13 @@ namespace Ranksurge.Game
         }
 
         // Loot rows shown: as many as fit under the title within the max panel
-        // height, at least 2 when loot exists; the rest collapse to "+N more".
+        // height, at least 1 when loot exists (a busy final clear with the tier unlock
+        // row needs the room); the rest collapse to "+N more", which opens the full list.
         int LootShown(bool won)
         {
             if (!won || _o.loot.Count == 0) return 0;
             int shown = Mathf.Min(5, _o.loot.Count);
-            while (shown > 2 && ContentHeight(won, shown) + 270 > 1460) shown--;
+            while (shown > 1 && ContentHeight(won, shown) + 270 > 1460) shown--;
             return shown;
         }
 

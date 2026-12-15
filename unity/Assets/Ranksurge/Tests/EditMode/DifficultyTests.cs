@@ -186,6 +186,16 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void CloudSyncAsksWhenOnlyTheCloudHasTierProgress()
+        {
+            var local = Progression.NewSave(); local.cleared = Total; local.kai.level = 30;
+            var cloud = Progression.NewSave(); cloud.cleared = Total; cloud.kai.level = 30; cloud.clearedMedium = 1;
+            Assert.AreEqual(SyncChoice.Ask, SaveSync.Choose(local, cloud), "a never-synced phone save must not drop Medium progress");
+            StringAssert.Contains("Medium 1", SaveSync.Describe(cloud));
+            StringAssert.DoesNotContain("Medium", SaveSync.Describe(local));
+        }
+
+        [Test]
         public void MigrateKeepsTierCountersInRange()
         {
             var s = Progression.NewSave();
