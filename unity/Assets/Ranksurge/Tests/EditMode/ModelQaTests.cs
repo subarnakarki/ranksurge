@@ -26,14 +26,34 @@ namespace Ranksurge.Tests
     {
         // Calibration (plan §Calibration): the runtime normalizes every model to the same bounds
         // height (Hunter3D: s = height x BodyScale / native bounds), so what differs on screen
-        // is the body fraction — percentile body span over full bounds span. The roster's body
-        // fractions cluster within -4.8%..+1.1% of the median; Mina's stale 0.87 BodyScales
-        // (tuned for her old all-body pack, kept after her standard-proportioned regen) puts
-        // her at -13.1%.
+        // is the body fraction — percentile body span over full bounds span. Measured on the
+        // shipped prefabs — the stored pose Unity loads, NOT the armature rest pose a Blender
+        // sweep reads (the two differ per pack; the sweep's rest-pose cluster was -4.8%..+1.1%
+        // around 0.981) — the roster's body fractions cluster within -6.9%..+2.0% of the 0.967
+        // median. Mina's stale 0.87 BodyScales (tuned for her old all-body pack, kept after her
+        // standard-proportioned regen) puts her at -13.2%. Haru reads -14.2% the same way: her
+        // pack's stored pose is folded (percentile span -11.7% vs her own rest pose, where the
+        // roster's stored poses sit -1.4..-4.0 points from rest) — a stored-pose irregularity
+        // in the shipped pack, flagged for a model-side fix; her full span (1.890) and rest
+        // proportions (0.934, the roster's lowest passer) are normal, and Hunter3D normalizes
+        // by full span, so she is not mis-sized on screen.
         const float HeightBand = 0.08f;
-        // Anselm's un-compensated idle float measured +0.035 model units; his shipped -0.02
-        // GroundOffsets entry leaves +0.015. The tolerance sits between the two.
-        const float GroundBand = 0.03f;
+        // Grounding, as a fraction of bind height — never in raw units. The prefabs measure
+        // ~100x the metre scale the geometry is authored at (metre vertices under x100 node
+        // scales, UnitScaleFactor 1; Unity keeps the x100, Blender's importer cancels it), so
+        // the plan's original +-0.03 absolute band — calibrated on one model's Blender reading
+        // — is ~100x too tight in-engine: Amara's CI residual of -1.888 native units is -0.011
+        // of her height, mid-roster. The residual is referenced to the stored pose's lowest
+        // point, the ground Hunter3D itself grounds by (the fresh instance's bounds). On that
+        // quantity the roster's idle settle clusters within -0.0275..+0.0196 of height (long
+        // hems dip in idle across the roster; that is the normal look), and the band sits in
+        // the empty space beyond the cluster: Silas's leg-weighted hem swings to -0.0428, and
+        // Ezra's lunging stored pose (a toe planted 0.076 m below his idle ground, so the game
+        // grounds him by the toe and his idle feet hover) leaves him at +0.0316. Recalibrated
+        // for the in-engine quantity from the measured roster distribution (plan §Calibration,
+        // reconciliation note) — the rest-pose sweep's grounding failures (Calla, Ines) do not
+        // reproduce on this quantity: their stored-pose residuals are -0.0023 and +0.0004.
+        const float GroundBand = 0.030f; // of bind height
         // AGENTS rule 11: the shared Attack clip dips the roster in motion. Sampled at 55% of the
         // clip (the stance audit's sample), the current roster reads 0.61-0.87 of idle height;
         // the band adds headroom both ways and still fails a pose that cannot articulate
@@ -280,9 +300,12 @@ namespace Ranksurge.Tests
             foreach (var m in HunterModels.RigModels)
             {
                 var q = NeedMeasure(HunterMeasures, m);
-                float residual = (q.IdleMinY - q.BindMinY) + HunterModels.GroundOffsetOf(m);
+                // Unit-free (see GroundBand): the offset is added first, in native units,
+                // exactly as Hunter3D adds it, then the whole residual is divided by the
+                // bind height so the band means the same thing at any import scale.
+                float residual = ((q.IdleMinY - q.BindMinY) + HunterModels.GroundOffsetOf(m)) / q.BindHeight;
                 Assert.That(residual, Is.InRange(-GroundBand, GroundBand),
-                    m + " idle feet sit " + residual.ToString("0.000") + " off the ground");
+                    m + " idle feet sit " + residual.ToString("0.000") + " of its height off the ground");
             }
         }
 
@@ -319,10 +342,17 @@ namespace Ranksurge.Tests
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 try
                 {
-                    var bind = BakedHeights(go);
-                    float height = bind.Max() - bind.Min();
-                    float groundY = bind.Min();
-                    float reach = 0f;
+                    // The registered tip lives in the model's authored frame (HunterModels: the
+                    // tip "at bind pose in the model's own frame ... as a fraction of the model's
+                    // height"; Hunter3D.BuildModeledWeaponTip places the socket from the fraction
+                    // x the model's height), so the reach is measured in that same frame: the
+                    // shared mesh's raw vertices, with that frame's own floor and height. An
+                    // earlier version mixed frames — raw verts pushed through the renderer's
+                    // world matrix (which carries the prefab's x100 node scales) against a
+                    // floor and height taken from the baked instance — and read Anselm's censer
+                    // at 3.059 against a registered 121.650, where the authored-frame reach is
+                    // 1.382 against a registered 1.340 (diff 0.042, inside tolerance).
+                    float reach = 0f, height = 0f;
                     foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                     {
                         int boneIndex = -1;
@@ -331,7 +361,13 @@ namespace Ranksurge.Tests
                         if (boneIndex < 0) continue;
                         var weights = smr.sharedMesh.boneWeights;
                         var verts = smr.sharedMesh.vertices;
-                        var matrix = smr.localToWorldMatrix;
+                        float groundY = float.MaxValue, topY = float.MinValue;
+                        foreach (var v in verts)
+                        {
+                            groundY = Mathf.Min(groundY, v.y);
+                            topY = Mathf.Max(topY, v.y);
+                        }
+                        height = topY - groundY;
                         for (int i = 0; i < weights.Length; i++)
                         {
                             var bw = weights[i];
@@ -340,7 +376,7 @@ namespace Ranksurge.Tests
                                 || (bw.boneIndex2 == boneIndex && bw.weight2 >= 0.5f)
                                 || (bw.boneIndex3 == boneIndex && bw.weight3 >= 0.5f);
                             if (!carries) continue;
-                            var p = matrix.MultiplyPoint3x4(verts[i]);
+                            var p = verts[i];
                             reach = Mathf.Max(reach, new Vector3(p.x, p.y - groundY, p.z).magnitude);
                         }
                     }

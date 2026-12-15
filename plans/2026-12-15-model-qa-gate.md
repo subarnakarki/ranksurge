@@ -109,6 +109,78 @@ pretending a threshold covers her.
   this range separates sculpting slack from the unit bug by two orders of
   magnitude.
 
+### Reconciliation (first CI run, 49671315132 — gate vs Blender sweep)
+
+The gate's first full CI run disagreed with the Blender sweep on three
+hunters. All three were re-measured from the FBX files (raw binary parse +
+Blender, both bind readings) and reconciled; the Blender replication of the
+in-engine pipeline reproduces CI's numbers exactly (heights median 0.9672
+vs CI 0.968; Haru 0.8295 vs CI 0.829), so the readings below are settled.
+
+- **The prefabs are ~100× the sweep's scale.** Every hunter FBX stores metre
+  geometry under ×100 node scales with `UnitScaleFactor` 1. Blender's
+  importer cancels the ×100; Unity keeps it, so in-engine absolute numbers
+  are centimetre-scale. Every check that compares an absolute value against
+  a metre-calibrated band is broken by that factor; ratio checks (heights,
+  dip, feet, all monster checks) are unaffected — which is why the monster
+  failures matched the sweep exactly.
+- **Bind ≠ rest.** Unity's prefab bind is the file's *stored pose*; the
+  sweep measured the armature *rest pose*. The stored poses sit −1.4…−4.0
+  points of percentile span from rest across the roster, and their lowest
+  points sit off the rest ground by up to ±0.076 m. Any check whose
+  reference is the bind (heights, grounding) reads a different quantity in
+  each pipeline.
+- **Haru (heights, CI 0.829) — the gate is right, the pack is irregular.**
+  Her stored pose is folded: percentile span −11.7% vs her own rest pose,
+  where the roster's stored poses sit −1.4…−4.0 points from rest. Her full
+  span (1.890) and rest proportions (0.934) are normal and `Hunter3D`
+  normalizes by full span, so she is not mis-sized on screen. Verdict: a
+  stored-pose irregularity in the shipped pack — flagged for a model-side
+  fix (re-export with a neutral bind) or acceptance as a known
+  irregularity. Formula and ±8% band unchanged; on the in-engine quantity
+  the roster clusters −6.9%…+2.0% around the 0.967 median, with Haru
+  (−14.2%) and Mina (−13.2%, the known stale `BodyScales`) the only
+  failures, in a clean gap below Silas (−6.9%).
+- **Amara (grounding, CI −1.888) — gate bug, fixed.** −1.888 native units
+  is −0.011 of her height, mid-roster: the absolute ±0.03 band was ~100×
+  too tight in-engine (Amara is simply first in iteration order). The
+  grounding check is now unit-free (residual ÷ bind height, offset added
+  first in native units exactly as `Hunter3D` adds it) and the band is
+  recalibrated to **±0.030 of height** from the measured in-engine
+  distribution: the roster's idle settle clusters −0.0275…+0.0196 (long
+  hems dip in idle roster-wide — the normal look), with Silas's hem at
+  −0.0428 and Ezra at +0.0316 the outliers beyond the band. Ezra's is a
+  stored-pose artifact of the same class as Haru's: his stored pose plants
+  a toe 0.076 m below his idle ground (idle feet measured at −0.0176 m,
+  normally grounded), so the game grounds him by the toe and his idle
+  hovers — a model-side stored-pose fix, not a band problem. Note the
+  rest-pose sweep's grounding failures do not transfer to this quantity:
+  Calla (−0.0023) and Ines (+0.0004) sit dead centre in-engine.
+- **Anselm (weapon reach, CI 3.059 vs registered 121.650) — gate bug,
+  fixed.** The check mixed frames: the registered side took its height
+  from the baked instance (~×100 space) while the reach pushed raw verts
+  through the renderer's world matrix (a third transform). The registry
+  data is correct — in the authored geometry frame Anselm's reach is
+  1.382 vs registered 1.340 (diff 0.042, inside the ±0.190 tolerance),
+  reproduced independently twice. The check now measures entirely in the
+  authored frame (raw verts; that frame's own floor and height). Verified
+  for all 13 modeled-weapon hunters under the fixed formula: 11 pass; the
+  only failures are Bao (0.270) and Dex (0.231) — the known stale tips
+  PR #143 re-registers (its values were derived under this same
+  authored-frame, from-origin definition, so the two PRs agree).
+- **Registry units finding (not fixed here — collides with PR #143).**
+  `HunterModels.GroundOffsets` values are metre-denominated (Anselm
+  −0.02; PR #143 adds Ines −0.043, Calla +0.02), but both consumers —
+  `Hunter3D` (`(−bounds.min.y + GroundOffset) × s` over native bounds)
+  and this gate — work in native prefab units, so as shipped the offsets
+  are ~100× too small to register: Anselm's compensation has never
+  actually compensated in-game (his in-engine residual is the
+  un-compensated +0.0196 of height). In native units the documented
+  intents are ≈ −2.0 (Anselm), −4.3 (Ines), +2.0 (Calla) — and on the
+  in-engine quantity Ines and Calla need no offset at all (see above).
+  Recommend folding the unit conversion into PR #143 or a follow-up;
+  this branch does not touch `HunterModels.cs`.
+
 ### In-engine screenshots — `ModelQaShots` (capture workflow)
 
 `CaptureTests` gains a `ModelQaShots` play-mode test (category `Capture`, so
