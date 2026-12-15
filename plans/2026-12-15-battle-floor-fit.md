@@ -1,8 +1,11 @@
 # Battle floor fit: every fighter on each stage's open floor, no rings, no gold glow
 
-Version 1.0 · 2026-12-15
+Version 1.1 · 2026-12-15
 
 History
+- 1.1 (2026-12-15): Shipped in PR #109, merged by Subarna after a reviewer check found no
+  blockers. The back-right enemy stays at 4.15 (3.95 crowded the boss). Hunters on the painted
+  fallback (no 3D model loaded) lose their rim glow too.
 - 1.0 (2026-12-15): Subarna asked, with a screenshot of Hollow Sun 7-4: "Update it so that for each
   battle, the characters placements are slightly adjusted to fit on the floor properly for the
   stages image. Also remove the circle glowing placement ring so it's not visible and remove the
@@ -47,8 +50,8 @@ History
    (`BattlePaintedCamLook` y 1.9 to 2.5), so the fighters sit lower, deeper into each painting's
    floor, and the painting needs less lift. The front pair's feet stay well above the skill bar.
 4. **Pull the outer slots in.** Front-left ally side -3.65 to -3.35, back-left -3.55 to -3.3, the
-   two inner allies -1.55 to -1.45 and -0.95 to -0.85; front-right enemy 4.0 to 3.8 and back-right
-   4.15 to 3.95. The front-left ally's feet move from 8% to 11% in from the left edge.
+   two inner allies -1.55 to -1.45 and -0.95 to -0.85; front-right enemy 4.0 to 3.8; back-right stays at
+   4.15, since 3.95 put it too close to the boss. The front-left ally's feet move from 8% to 11% in from the left edge.
 5. **No rings.** The unit ring and the battle circle are gone. The acting unit's name glows gold and
    targetable enemies' names pulse red instead, so turn and targeting stay readable without anything
    on the floor.

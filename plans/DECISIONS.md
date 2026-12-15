@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-15: Battle floor fit shipped in PR #109 (merged by Subarna after a reviewer check found no blockers); the back-right enemy slot stays at 4.15, and painted-fallback hunters lose their rim glow too. See plans/2026-12-15-battle-floor-fit.md v1.1.
 - 2026-12-15: Battle paintings are keyed to the farthest fighter's feet with re-measured floor lines for all 28 stages, the painted battle camera looks a little higher and the outer slots pull in, so every fighter stands on each stage's open floor; the unit rings, battle circle, hunter star layers and hunter rim glow are removed in battle (names glow for turn and targets instead), on Subarna's ask. See plans/2026-12-15-battle-floor-fit.md v1.0.
 - 2026-12-15: The UI fixes (PR #106) and item details (PR #107) shipped to main after review found no blocking issues, on Subarna's "merge if theres no blocking findings". See plans/2026-12-15-ui-fixes-overlaps.md v1.1 and plans/2026-12-15-item-details.md v1.1.
 - 2026-12-15: Dropped items on the victory panel and the auto-battle result open a full-screen item details screen (stats, substats, set bonuses, special effects, upgrade and salvage, where it is) with Back to the list and Previous / Next through the other drops; "+N more" opens the full list. Its own PR, merged only on Subarna's go. See plans/2026-12-15-item-details.md v1.0.
