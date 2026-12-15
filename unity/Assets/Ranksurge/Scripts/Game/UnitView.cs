@@ -162,6 +162,12 @@ namespace Ranksurge.Game
                 _gearFade = u.stars <= 1 ? 1f : u.stars == 2 ? 0.45f : 0f;
             }
             string monsterKey = _3d && !IsHunter ? MonsterModels.KeyFor(DefId, view.boss) : null;
+            // A model whose prefab wasn't generated falls back to the code-built body instead of failing the battle.
+            if (monsterKey != null && Resources.Load<GameObject>(MonsterModels.ResourcePath(monsterKey)) == null)
+            {
+                Debug.LogWarning("Ranksurge: monster prefab missing for " + monsterKey + "; using the built body.");
+                monsterKey = null;
+            }
             if (monsterKey != null)
             {
                 _rig = new MonsterModel3D(Root, monsterKey, Glow, height);
