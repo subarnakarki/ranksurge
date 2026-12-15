@@ -41,7 +41,13 @@ namespace Ranksurge.Game
         /// <summary>How far a node's label reaches below the node.</summary>
         public const float LabelDrop = 51f;
         /// <summary>Room the route needs from the safe area's bottom and top: bar, the biggest node, its label and a margin.</summary>
-        public const float PadBottom = PaintedMap.NavBar + BossSize * 0.5f + LabelDrop + 10, PadTop = PaintedMap.TopBar + BossSize * 0.5f + 10;
+        public const float PadBottom = PaintedMap.NavBar + BossSize * 0.5f + LabelDrop + 10, PadTop = PaintedMap.TopBar + StripH + BossSize * 0.5f + 10;
+        /// <summary>
+        /// The glass strip under the top bar that holds the rank, daily quest, team power and the Arena,
+        /// Daily and Settings buttons, so none of them floats over the painted route (UI fixes plan 1.0, fix 5).
+        /// StripH includes a small gap below it.
+        /// </summary>
+        public const float StripH = 150, StripPanelH = 140;
 
         public MapScreen(int district = -1) { _district = district; }
 
@@ -72,8 +78,7 @@ namespace Ranksurge.Game
                 Node(map.Spot(rings[b], "spot" + b), b);
 
             Chrome.TopBar(Root, Save, d.name, () => App.Show(new WorldMapScreen()), energy: true);
-            Info();
-            DailyButton();
+            Strip();
             Chrome.BottomNav(Root, Chrome.Tab.Map);
             Greet();
         }
@@ -95,13 +100,13 @@ namespace Ranksurge.Game
                 return;
             if (_arenaButton != null && Guide.Once(Guide.ArenaIntro, "The arena is open",
                 "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.",
-                _arenaButton.GetComponent<RectTransform>(), done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
+                _arenaButton, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
             if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
             if (LoginCalendar.Ready) LoginCalendar.Open();
         }
 
-        Button _arenaButton;
+        RectTransform _arenaButton;
 
         /// <summary>
         /// The tutorial's last step: the boss silhouette at stage 4, then the login calendar with Day 7's S-rank ticket.
@@ -111,6 +116,7 @@ namespace Ranksurge.Game
         {
             _nodes.TryGetValue(GameData.BreachesPerDistrict - 1, out var boss);
             var d = GameData.Districts[_district];
+            var stages = _nodes.Values.ToList();
             TutorialPrompt.Show("kai", $"That shadow at stage 4 is the {d.bossName}. Clear the breaches before it and he's ours.", boss, () =>
             {
                 LoginCalendar.Open(() =>
@@ -121,7 +127,7 @@ namespace Ranksurge.Game
                 });
                 var day7 = Root.Find("login/panel/day" + (LoginRewards.Days - 1)) as RectTransform;
                 TutorialPrompt.Show("sera", "Log in each day. Day 7 gives an S-rank ticket: one S-rank hunter, guaranteed.", day7, AutoClaim, top: true);
-            });
+            }, avoid: stages);
         }
 
         /// <summary>AutoPlay: claims today's login reward once the calendar's prompt closes.</summary>
@@ -134,39 +140,68 @@ namespace Ranksurge.Game
             if (b) App.StartCoroutine(TutorialFlow.After(1.5f, () => { if (b) b.onClick.Invoke(); }));
         }
 
-        void DailyButton()
-        {
-            bool ready = LoginCalendar.Ready;
-            int d = _district;
-            var b = Ui.Button(Root, ready ? "Daily ●" : "Daily", () => LoginCalendar.Open(), ready ? Ui.Style.Primary : Ui.Style.Secondary, 30);
-            b.GetComponent<RectTransform>().At(1, 0, -24, 420, 200, 84);
-            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new MapScreen(d))), Ui.Style.Ghost, 28);
-            set.GetComponent<RectTransform>().At(1, 0, -24, 516, 200, 76);
-            if (Ladder.Unlocked(Save))
-            {
-                int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
-                var arena = _arenaButton = Ui.Button(Root, tickets > 0 ? $"Arena {tickets}" : "Arena", () => App.Show(new ArenaScreen()), tickets > 0 ? Ui.Style.Primary : Ui.Style.Secondary, 30);
-                arena.GetComponent<RectTransform>().At(1, 0, -24, 612, 200, 84);
-            }
-        }
-
-        /// <summary>A small glass card on the left: the district's rank, the daily quest and team power, clear of the route.</summary>
-        void Info()
+        /// <summary>
+        /// One glass strip under the top bar: the district's rank, today's quest and team power on the
+        /// left, round Arena, Daily and Settings buttons on the right. Replaces the side buttons and the
+        /// left card that sat over the painted route (Subarna, 2026-12-15).
+        /// </summary>
+        void Strip()
         {
             var d = GameData.Districts[_district];
             var panel = Ui.Panel(Root, Palette.NavyDeep.WithA(0.62f), "info");
-            panel.rectTransform.At(0, 0, 24, 400, 230, 260);
-            var rank = Ui.Text(panel.transform, $"<size=24>Rank</size>\n<color={RankHex(d.rank)}>{d.rank}</color>", 52, Palette.TextDim, TextAnchor.UpperLeft, true).Shadowed();
-            rank.rectTransform.Fill(20, 150, 16, 14);
-            rank.lineSpacing = 0.85f;
+            panel.rectTransform.At(0.5f, 1, 0, -PaintedMap.TopBar - 4, 1040, StripPanelH);
+            var edge = Ui.Image(panel.transform, Art.Pixel, Palette.GlassEdge.WithA(0.35f), "edge");
+            edge.rectTransform.Strip(false, 0, 2, 24);
+            edge.raycastTarget = false;
+
+            var rank = Ui.Text(panel.transform, $"<size=22>Rank</size>\n<color={RankHex(d.rank)}>{d.rank}</color>", 46, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
+            rank.rectTransform.At(0, 0.5f, 14, 0, 100, StripPanelH - 16);
+            rank.lineSpacing = 0.8f;
             string today = DateTime.Now.ToString("yyyy-MM-dd");
             int clears = Save.daily.day == today ? Save.daily.clears : 0;
             bool claimed = Save.daily.day == today && Save.daily.claimed;
-            var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}\n<color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
-                22, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.UpperLeft, true);
-            q.rectTransform.Fill(20, 76, 16, 112);
-            var power = Ui.Text(panel.transform, $"Team power\n<size=34><color=#F2C86B>{Progression.TeamPower(Save):N0}</color></size>", 22, Palette.TextDim, TextAnchor.LowerLeft, true);
-            power.rectTransform.Fill(20, 14, 16, 150);
+            var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}  <color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
+                24, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.LowerLeft, true);
+            q.rectTransform.At(0, 0.5f, 124, 6, 380, 40);
+            q.horizontalOverflow = HorizontalWrapMode.Overflow;
+            var power = Ui.Text(panel.transform, $"Team power  <size=32><color=#F2C86B>{Progression.TeamPower(Save):N0}</color></size>", 24, Palette.TextDim, TextAnchor.UpperLeft, true);
+            power.rectTransform.At(0, 0.5f, 124, -2, 380, 44);
+            power.horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            // Round buttons, right to left: Settings, Daily, then Arena once it unlocks.
+            float x = -16;
+            int dd = _district;
+            StripButton(panel.transform, "sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new MapScreen(dd))), false, ref x);
+            StripButton(panel.transform, "sys-daily", "Daily", () => LoginCalendar.Open(), LoginCalendar.Ready, ref x);
+            if (Ladder.Unlocked(Save))
+            {
+                int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
+                _arenaButton = StripButton(panel.transform, "sys-arena", tickets > 0 ? $"Arena {tickets}" : "Arena", () => App.Show(new ArenaScreen()), tickets > 0, ref x);
+            }
+        }
+
+        RectTransform StripButton(Transform parent, string icon, string label, Action open, bool dot, ref float x)
+        {
+            var b = Ui.Rect(parent, "strip-" + Icons.Slug(label.Split(' ')[0]));
+            b.At(1, 0.5f, x, 0, 130, StripPanelH - 8);
+            var disc = Ui.Image(b, Art.Circle, Palette.Glass.WithA(0.85f), "disc");
+            disc.rectTransform.AtC(0.5f, 1, 0, -42, 84, 84);
+            var ring = Ui.Image(disc.transform, Art.CircleRing, (dot ? Palette.Gold : Palette.GlassEdge).WithA(dot ? 0.85f : 0.45f), "edge");
+            ring.rectTransform.Fill();
+            var ic = Ui.Image(disc.transform, Icons.Get(icon), Palette.TextMain, "icon");
+            ic.preserveAspect = true;
+            ic.rectTransform.Fill(20, 20, 20, 20);
+            var t = Ui.Text(b, label, 22, dot ? Palette.GoldLight : Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            t.rectTransform.AtC(0.5f, 0, 0, 16, 130, 30);
+            if (dot)
+            {
+                var dt = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "dot");
+                dt.rectTransform.AtC(1, 1, -6, -6, 22, 22);
+                dt.gameObject.AddComponent<Pulse>();
+            }
+            disc.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
+            x -= 136;
+            return b;
         }
 
         static string RankHex(string r) => "#" + ColorUtility.ToHtmlStringRGB(Palette.Rank(r));
@@ -193,8 +228,22 @@ namespace Ranksurge.Game
             var face = Ui.Image(root, boss ? Art.MonsterRound(GameData.Districts[_district].bossMonsterId, true) : Art.Circle, boss ? Color.white : Palette.Navy, "face");
             face.rectTransform.Fill(7, 7, 7, 7);
             face.preserveAspect = true;
-            // A locked boss shows only as a dark silhouette: a reason to come back.
-            if (!open && boss) face.color = new Color(0.03f, 0.02f, 0.05f, 1);
+            // A locked boss shows dimmed and grey with a lock: its shape still reads, a reason to come back.
+            // (Tinted near-black it was a plain black circle; UI fixes plan 1.0, fix 6.)
+            if (!open && boss)
+            {
+                face.color = new Color(0.34f, 0.33f, 0.38f, 1);
+                var veil = Ui.Image(face.transform, Art.Circle, Palette.NavyDeep.WithA(0.35f), "veil");
+                veil.rectTransform.Fill();
+                veil.raycastTarget = false;
+                var lockDisc = Ui.Image(root, Art.Circle, Palette.NavyDeep.WithA(0.92f), "locked");
+                lockDisc.rectTransform.At(1, 0, 4, -4, 58, 58);
+                lockDisc.raycastTarget = false;
+                var lk = Ui.Image(lockDisc.transform, Icons.Get("line-lock"), Palette.TextMain, "icon");
+                lk.preserveAspect = true;
+                lk.rectTransform.Fill(12, 12, 12, 12);
+                lk.raycastTarget = false;
+            }
             if (!boss)
             {
                 var num = Ui.Text(root, $"{_district + 1}-{b + 1}", 42, open ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();

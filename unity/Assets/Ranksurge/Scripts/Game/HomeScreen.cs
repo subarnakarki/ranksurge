@@ -286,7 +286,7 @@ namespace Ranksurge.Game
         void Rail()
         {
             bool ready = LoginCalendar.Ready;
-            float y = 760;
+            float y = RailBottom;
             RailButton("sys-daily", "Daily", () => LoginCalendar.Open(), ready, ref y);
             RailButton("sys-shard-shop", "Shop", () => App.Show(new ShardShopScreen()), false, ref y);
             RailButton("sys-handbook", "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), false, ref y);
@@ -313,8 +313,15 @@ namespace Ranksurge.Game
                 d.gameObject.AddComponent<Pulse>();
             }
             disc.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
-            y += 150;
+            _railTop = y + RailButtonH * 0.5f;
+            y += RailStep;
         }
+
+        /// <summary>The rail's first button centre (from the bottom of the safe area), its spacing and button height.</summary>
+        public const float RailBottom = 760, RailStep = 138, RailButtonH = 140, RailX = 78, RailW = 130;
+        /// <summary>Pins stay below the top bar and above the "Next" line over the big button.</summary>
+        public const float PinTopClear = 140, PinBottomClear = 460, PinW = 240, PinH = 170;
+        float _railTop;
 
         RectTransform _next;
 
@@ -413,16 +420,33 @@ namespace Ranksurge.Game
             PlaceSpots();
         }
 
+        readonly List<ScreenLayout.Box> _pinBoxes = new List<ScreenLayout.Box>();
+        readonly List<RectTransform> _pinRects = new List<RectTransform>();
+
+        /// <summary>
+        /// Puts each pin over its building, then nudges the pins so none sits under the right rail
+        /// and none covers another (Subarna, 2026-12-15: the side buttons covered the notice board).
+        /// </summary>
         void PlaceSpots()
         {
             if (_labels == null) return;
+            _pinBoxes.Clear(); _pinRects.Clear();
             foreach (var (rt, world) in _placed)
             {
                 if (!rt) continue;
                 bool on = App.WorldToRect(world, _labels, out var p);
                 if (rt.gameObject.activeSelf != on) rt.gameObject.SetActive(on);
-                if (on) rt.anchoredPosition = p;
+                if (!on) continue;
+                _pinBoxes.Add(new ScreenLayout.Box(p.x, p.y, PinW, PinH));
+                _pinRects.Add(rt);
             }
+            var r = _labels.rect;
+            float w = r.width, h = r.height;
+            var bounds = new ScreenLayout.Box(0, (PinBottomClear - PinTopClear) * 0.5f, w + PinW, h - PinTopClear - PinBottomClear);
+            float railLo = RailBottom - RailButtonH * 0.5f, railHi = Mathf.Max(_railTop, railLo + RailButtonH);
+            var rail = new ScreenLayout.Box(w * 0.5f - RailX, -h * 0.5f + (railLo + railHi) * 0.5f, RailW, railHi - railLo);
+            var placed = ScreenLayout.Declutter(_pinBoxes, new[] { rail }, bounds);
+            for (int i = 0; i < placed.Length; i++) _pinRects[i].anchoredPosition = new Vector2(placed[i].x, placed[i].y);
         }
     }
 

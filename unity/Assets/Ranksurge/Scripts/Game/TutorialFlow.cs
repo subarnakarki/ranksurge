@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Ranksurge.Core;
 using UnityEngine;
 using UnityEngine.UI;
@@ -110,7 +111,7 @@ namespace Ranksurge.Game
         /// that stays after the prompt closes (Clear removes it). <paramref name="top"/> moves the box to the top of the
         /// screen so it doesn't cover the controls it points at.
         /// </summary>
-        public static GameObject Show(string speakerId, string line, RectTransform focus = null, Action done = null, bool top = false)
+        public static GameObject Show(string speakerId, string line, RectTransform focus = null, Action done = null, bool top = false, IList<RectTransform> avoid = null)
         {
             var app = App.I;
             var shade = Ui.Image(app.UiFullRoot, Art.Pixel, Palette.NavyDeep.WithA(0.35f), "tutorial-prompt");
@@ -132,6 +133,9 @@ namespace Ranksurge.Game
                 box.Box.pivot = new Vector2(0.5f, 1);
                 box.Box.anchoredPosition = new Vector2(0, -300);
             }
+            // With things to keep clear (a map's stages), the box takes the height that covers the fewest
+            // of them, the focus counting most, once the screen has laid out (UI fixes plan 1.0, fix 8).
+            if (!top && avoid != null && avoid.Count > 0) app.StartCoroutine(PlaceClear(safe, box.Box, focus, avoid));
             box.SetSpeaker(speakerId);
             box.Line.text = line;
             var hint = Ui.Text(box.Box, "Tap to continue", 22, Palette.TextDim.WithA(0.7f), TextAnchor.LowerRight);
@@ -155,6 +159,33 @@ namespace Ranksurge.Game
             Sfx.Play(Sfx.Reveal, 0.3f, 1.3f);
             if (TutorialFlow.AutoPlay) app.StartCoroutine(TutorialFlow.After(AutoClose, Close));
             return shade.gameObject;
+        }
+
+        /// <summary>The box's bottom edge, from the safe area's bottom, when nothing needs avoiding.</summary>
+        public const float BoxBottom = 320, BoxHeight = 250, ClearBelow = 180, ClearAbove = 140;
+
+        static IEnumerator PlaceClear(RectTransform safe, RectTransform box, RectTransform focus, IList<RectTransform> avoid)
+        {
+            yield return null;
+            if (!safe || !box) yield break;
+            Canvas.ForceUpdateCanvases();
+            var bands = new List<ScreenLayout.Band>();
+            var corners = new Vector3[4];
+            void Add(RectTransform rt, float weight)
+            {
+                if (!rt || !rt.gameObject.activeInHierarchy) return;
+                rt.GetWorldCorners(corners);
+                float lo = safe.InverseTransformPoint(corners[0]).y - safe.rect.yMin;
+                float hi = safe.InverseTransformPoint(corners[1]).y - safe.rect.yMin;
+                // Room for a stage's name under it and a little air.
+                bands.Add(new ScreenLayout.Band(Mathf.Min(lo, hi) - 60, Mathf.Max(lo, hi) + 20, weight));
+            }
+            foreach (var rt in avoid) if (rt != focus) Add(rt, 1);
+            Add(focus, 10);
+            float y = ScreenLayout.BestBand(BoxHeight, ClearBelow, safe.rect.height - ClearAbove, bands, BoxBottom);
+            box.anchorMin = box.anchorMax = new Vector2(0.5f, 0);
+            box.pivot = new Vector2(0.5f, 0);
+            box.anchoredPosition = new Vector2(0, y);
         }
 
         /// <summary>The pulsing gold ring on the thing to tap.</summary>

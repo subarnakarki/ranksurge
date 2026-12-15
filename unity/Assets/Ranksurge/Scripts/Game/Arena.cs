@@ -253,12 +253,14 @@ namespace Ranksurge.Game
             m.SetFloat("_Unlit", 1);
             sky.GetComponent<Renderer>().sharedMaterial = m;
             // The breach: a glowing tear in the sky that lights the whole arena.
+            // Drawn as glow only (Ranksurge/RiftGlow): on the opaque Arena shader everything around
+            // the tear showed as a flat white slab (Subarna's home screen, 2026-12-15).
             var rift = Quad("rift", new Vector3(_theme.riftX, 30, 90), new Vector3(16, 48, 1), new Vector3(0, 0, _theme.riftTilt));
-            var rm = Mat("rift-" + _theme.key, RiftTex(), Color.white);
-            rm.SetFloat("_Unlit", 1);
-            rm.SetFloat("_EmitMask", 1);
+            var rm = RiftMat("rift-" + _theme.key);
             rm.SetColor("_Emission", new Color(_theme.rift.r, _theme.rift.g, _theme.rift.b, 2.2f));
             rift.GetComponent<Renderer>().sharedMaterial = rm;
+            // Tall phones see past the top of the sky quad: clear to the sky's top colour, not near-black.
+            if (App.I != null) App.I.SkyColor(_theme.skyTop);
             _lamps.Add(new Lamp { pos = new Vector3(_theme.riftX * 0.4f, 26, 50), range = 95, color = _theme.rift * 0.55f, pulse = 1.3f, phase = 0.5f, glow = rift.GetComponent<Renderer>(), glowColor = new Color(_theme.rift.r, _theme.rift.g, _theme.rift.b, 2.2f) });
         }
 
@@ -1399,6 +1401,23 @@ namespace Ranksurge.Game
             float k = 0.8f + TNoise(u * 4, v * 16, 4, 41) * 0.2f;
             return band < 0.16f ? new Color(0.3f, 0.3f, 0.3f, 0) : new Color(k, k, k, 1);
         });
+
+        /// <summary>The rift's glow-only material; falls back to the old emissive Arena look if the shader is missing.</summary>
+        static Material RiftMat(string key)
+        {
+            if (_mats.TryGetValue(key, out var m) && m != null) return m;
+            var sh = Shader.Find("Ranksurge/RiftGlow");
+            if (sh == null)
+            {
+                m = Mat(key, RiftTex(), Color.white);
+                m.SetFloat("_Unlit", 1);
+                m.SetFloat("_EmitMask", 1);
+                return m;
+            }
+            m = new Material(sh) { name = key, mainTexture = RiftTex() };
+            _mats[key] = m;
+            return m;
+        }
 
         static Material Mat(string key, Texture tex, Color color)
         {
