@@ -20,7 +20,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryRegisteredMonsterModelLoads()
         {
-            Assert.AreEqual(11, MonsterModels.Keys.Count(), "5 regular monsters and 6 bosses");
+            Assert.AreEqual(14, MonsterModels.Keys.Count(), "7 regular monsters and 7 bosses");
             foreach (var key in MonsterModels.Keys)
             {
                 string path = MonsterModels.ResourcePath(key);
@@ -36,9 +36,9 @@ namespace Ranksurge.Tests
             Assert.AreEqual("boss-ant", MonsterModels.KeyFor("ant", true));
             Assert.IsNull(MonsterModels.KeyFor("ant", false), "the regular ant was never rigged (Meshy refuses the quadruped)");
             Assert.AreEqual("boss-wolf", MonsterModels.KeyFor("wolf", true));
-            Assert.IsNull(MonsterModels.KeyFor("wolf", false), "no regular wolf model was generated");
-            Assert.IsNull(MonsterModels.KeyFor("goblin", true), "no goblin model exists");
-            Assert.IsNull(MonsterModels.KeyFor("goblin", false));
+            Assert.AreEqual("wolf", MonsterModels.KeyFor("wolf", false));
+            Assert.AreEqual("boss-goblin", MonsterModels.KeyFor("goblin", true));
+            Assert.AreEqual("goblin", MonsterModels.KeyFor("goblin", false));
         }
     }
 }
