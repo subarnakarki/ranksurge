@@ -1,0 +1,48 @@
+using System.Collections.Generic;
+
+namespace Ranksurge.Game
+{
+    /// <summary>
+    /// The real 3D monster and boss models (Meshy API batch, 2026-12-14;
+    /// plans/2026-12-14-monster-model-import.md). Keys are model folder names under
+    /// Assets/Ranksurge/Models/Monsters/: regular monsters use their GameData id,
+    /// bosses use "boss-" + id. Every model carries the same standard clip library
+    /// as the hunters (Attack / DoubleCombo / TripleCombo in the skill slots), so
+    /// there is no per-model rig table — a model is either in the set or it isn't.
+    ///
+    /// Coverage: regulars demon, drake, golem, orc, wraith; bosses boss-ant,
+    /// boss-demon, boss-drake, boss-golem, boss-orc, boss-wolf. The regular ant has
+    /// no model (Meshy's rigger refuses the quadruped) and goblin has none, so
+    /// those units — and the regular wolf — keep the code-built Monster3D bodies.
+    /// </summary>
+    public static class MonsterModels
+    {
+        static readonly HashSet<string> Models = new HashSet<string>
+        {
+            "demon", "drake", "golem", "orc", "wraith",
+            "boss-ant", "boss-demon", "boss-drake", "boss-golem", "boss-orc", "boss-wolf",
+        };
+
+        public static IEnumerable<string> Keys => Models;
+
+        public static bool Has(string key) => key != null && Models.Contains(key);
+
+        /// <summary>The model key for a unit: the boss model when this is a boss (or an
+        /// Echo of one) and one exists, else the regular model, else null.</summary>
+        public static string KeyFor(string id, bool boss)
+        {
+            if (boss && Models.Contains("boss-" + id)) return "boss-" + id;
+            return Models.Contains(id) ? id : null;
+        }
+
+        public static string ResourcePath(string key) => "Models/Monsters/" + key;
+
+        /// <summary>Idle variants every monster model ships (Idle_02 / Idle_03 / Combat_Stance
+        /// in the library), rotated by HunterIdle like the hunters'.</summary>
+        public static readonly string[] Idles = { "Idle1", "Idle2", "CombatIdle" };
+
+        /// <summary>The clip in each skill slot; every monster uses the standard set.</summary>
+        public static string SlotClip(SkillSlot slot) =>
+            slot == SkillSlot.Basic ? "Attack" : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";
+    }
+}

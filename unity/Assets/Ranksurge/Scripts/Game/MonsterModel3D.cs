@@ -1,0 +1,127 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Ranksurge.Game
+{
+    /// <summary>
+    /// A real Meshy monster/boss model in the arena: the model-side counterpart of
+    /// <see cref="Hunter3D"/>, minus weapons, skins and sway (creatures have none).
+    /// Loads the prefab <see cref="MonsterModelSetup"/> generated, plays the model's
+    /// own clip library through its Animator, and normalizes the model to the unit's
+    /// height like the hunters. UnitView drives it exactly where it used to drive
+    /// only hunters: attack/skill clips when the unit acts, hit and death clips.
+    /// Battle timing is unchanged — SkillImpactDelay stays hunter-only (0 here), so
+    /// a monster's damage lands when it always did; the clips are presentation.
+    /// </summary>
+    public sealed class MonsterModel3D
+    {
+        public readonly Transform Root;
+        public readonly List<Renderer> Renderers = new List<Renderer>();
+        /// <summary>Always empty: real boss models wear no code-built gear (Monster3D's
+        /// DressBoss crowns belong to the primitive bodies). Kept for UnitView parity.</summary>
+        public readonly List<Renderer> GearRenderers = new List<Renderer>();
+        readonly Animator _animator;
+        readonly Material _bodyMat;
+        bool _down;
+
+        public MonsterModel3D(Transform parent, string key, Color glow, float height)
+        {
+            Root = new GameObject("model-" + key).transform;
+            Root.SetParent(parent, false);
+
+            string path = MonsterModels.ResourcePath(key);
+            var prefab = Resources.Load<GameObject>(path);
+            var go = Object.Instantiate(prefab, Root, false);
+            go.name = key;
+            var rig = go.GetComponent<MonsterRig>();
+
+            // Same body shader as the hunters (neutral light, true colours), no sway.
+            var tex = rig != null ? rig.baseMap : null;
+            var normal = rig != null ? rig.normalMap : null;
+            var ms = rig != null ? rig.metallicSmoothness : null;
+            var shader = Shader.Find("Ranksurge/Hunter");
+            _bodyMat = shader != null ? new Material(shader) { name = "monster-" + key } : new Material(Arena.Textured(key + "-base", tex, Color.white));
+            _bodyMat.mainTexture = tex;
+            if (shader != null)
+            {
+                if (normal != null) _bodyMat.SetTexture("_BumpMap", normal);
+                if (ms != null) _bodyMat.SetTexture("_MSMap", ms);
+                _bodyMat.SetFloat("_UseMaps", normal != null && ms != null ? 1f : 0f);
+                _bodyMat.SetFloat("_Sway", 0f);
+            }
+            go.AddComponent<OwnedMaterial>().Material = _bodyMat;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                Renderers.Add(r);
+                r.sharedMaterial = _bodyMat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+
+            // Normalize to the unit's height whatever units Meshy exported, feet on the ground.
+            var bounds = new Bounds(Root.position, Vector3.zero);
+            bool first = true;
+            foreach (var r in Renderers)
+            {
+                if (first) { bounds = r.bounds; first = false; }
+                else bounds.Encapsulate(r.bounds);
+            }
+            float native = Mathf.Max(0.01f, bounds.size.y);
+            float s = height / native;
+            go.transform.localScale = Vector3.one * s;
+            go.transform.localPosition = new Vector3(0, -bounds.min.y * s, 0);
+
+            _animator = go.GetComponentInChildren<Animator>();
+            if (_animator != null)
+            {
+                if (rig != null && rig.controller != null) _animator.runtimeAnimatorController = rig.controller;
+                _animator.applyRootMotion = false;
+                _animator.gameObject.AddComponent<HunterRootLock>();
+                if (_animator.runtimeAnimatorController != null)
+                    go.AddComponent<HunterIdle>().Init(_animator, MonsterModels.Idles);
+            }
+        }
+
+        /// <summary>Idle plays on its own; energy speeds the Animator up while the unit acts.</summary>
+        public void Tick(float t, float energy)
+        {
+            if (_animator != null) _animator.speed = 1f + energy * 0.6f;
+        }
+
+        public void PlayAttack() => PlaySkill(SkillSlot.Basic);
+        public void PlayUltimate() => PlaySkill(SkillSlot.Ultimate);
+        public void PlaySkill(SkillSlot slot) => Trigger(HunterModels.State(slot));
+        public void PlayHit() => Trigger("Hit");
+
+        /// <summary>Plays the fall once; nothing else fires after it.</summary>
+        public void PlayDeath()
+        {
+            if (_down) return;
+            if (_animator != null && _animator.runtimeAnimatorController != null) _animator.ResetTrigger("Hit");
+            Trigger("Death");
+            _down = true;
+        }
+
+        public void PlayRun() => Trigger("Run");
+        public void PlayWalk() => Trigger("Walk");
+        public void PlayVictory() => Trigger("Victory");
+        public bool CanCheer => HasTrigger("Victory");
+
+        bool HasTrigger(string name)
+        {
+            if (_animator == null || _animator.runtimeAnimatorController == null) return false;
+            foreach (var p in _animator.parameters)
+                if (p.type == AnimatorControllerParameterType.Trigger && p.name == name) return true;
+            return false;
+        }
+
+        void Trigger(string name)
+        {
+            if (_down) return;
+            if (_animator != null && _animator.runtimeAnimatorController != null)
+                _animator.SetTrigger(name);
+        }
+
+        public void SetActive(bool on) => Root.gameObject.SetActive(on);
+    }
+}
