@@ -116,13 +116,13 @@ namespace Ranksurge.Game
         // fighter stands on the painted floor.
         static readonly Dictionary<string, float> _floors = new Dictionary<string, float>
         {
-            ["old-market-1"] = 0.55f, ["old-market-2"] = 0.52f, ["old-market-3"] = 0.57f, ["old-market-4"] = 0.55f,
-            ["harbor-7-1"] = 0.38f, ["harbor-7-2"] = 0.52f, ["harbor-7-3"] = 0.52f, ["harbor-7-4"] = 0.44f,
-            ["subway-9-1"] = 0.55f, ["subway-9-2"] = 0.55f, ["subway-9-3"] = 0.55f, ["subway-9-4"] = 0.55f,
-            ["skyline-1"] = 0.47f, ["skyline-2"] = 0.50f, ["skyline-3"] = 0.59f, ["skyline-4"] = 0.40f,
-            ["red-spire-1"] = 0.45f, ["red-spire-2"] = 0.52f, ["red-spire-3"] = 0.55f, ["red-spire-4"] = 0.55f,
-            ["rift-core-1"] = 0.52f, ["rift-core-2"] = 0.41f, ["rift-core-3"] = 0.48f, ["rift-core-4"] = 0.53f,
-            ["hollow-sun-1"] = 0.50f, ["hollow-sun-2"] = 0.50f, ["hollow-sun-3"] = 0.55f, ["hollow-sun-4"] = 0.55f,
+            ["old-market-1"] = 0.50f, ["old-market-2"] = 0.61f, ["old-market-3"] = 0.66f, ["old-market-4"] = 0.64f,
+            ["harbor-7-1"] = 0.66f, ["harbor-7-2"] = 0.48f, ["harbor-7-3"] = 0.49f, ["harbor-7-4"] = 0.50f,
+            ["subway-9-1"] = 0.57f, ["subway-9-2"] = 0.64f, ["subway-9-3"] = 0.72f, ["subway-9-4"] = 0.68f,
+            ["skyline-1"] = 0.70f, ["skyline-2"] = 0.66f, ["skyline-3"] = 0.72f, ["skyline-4"] = 0.72f,
+            ["red-spire-1"] = 0.55f, ["red-spire-2"] = 0.67f, ["red-spire-3"] = 0.51f, ["red-spire-4"] = 0.62f,
+            ["rift-core-1"] = 0.72f, ["rift-core-2"] = 0.69f, ["rift-core-3"] = 0.51f, ["rift-core-4"] = 0.66f,
+            ["hollow-sun-1"] = 0.51f, ["hollow-sun-2"] = 0.565f, ["hollow-sun-3"] = 0.59f, ["hollow-sun-4"] = 0.615f,
         };
 
         static string FloorKey(string backdrop)
