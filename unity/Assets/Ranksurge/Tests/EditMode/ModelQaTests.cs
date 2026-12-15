@@ -1,7 +1,6 @@
 // Needs the Unity engine and editor (Resources, model importers, animation sampling), so the
 // plain dotnet test run skips it.
 #if UNITY_5_3_OR_NEWER
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -184,7 +183,7 @@ namespace Ranksurge.Tests
                 m.AttackSpanFull = atk.Max() - atk.Min();
                 return m;
             }
-            catch (Exception e)
+            catch (System.Exception e) // fully qualified: a plain "using System" would make Object ambiguous in this file
             {
                 m.Error = "measurement failed: " + e.GetType().Name + ": " + e.Message;
                 return m;
