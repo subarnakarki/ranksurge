@@ -93,7 +93,7 @@ namespace Ranksurge.Game
             // (plans/2026-12-14-missing-hunters-import.md).
             ["aya"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["brigid"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedAxeChop", 4.40f, 7.67f)),
-            ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
+            ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["corvin"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RifleCharge", 0.33f, 0.50f), C("WeaponCombo", 0.53f, 3.67f)),
             ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
@@ -135,7 +135,7 @@ namespace Ranksurge.Game
             // the batch and Dex's model is regenerated in the leg-fix regeneration
             // (plans/2026-12-14-leg-fix-regeneration.md): hers replaces her batch 2 web model, his
             // replaces the batch's first Dex, whose portrait was waist-up.
-            ["anselm"] = Api(),
+            ["anselm"] = ApiStanding(),
             ["bao"] = Api(),
             // Missing-hunters import (plans/2026-12-14-missing-hunters-import.md): the two verified
             // web exports that never landed. Ezra takes the standard library slots; Mirelle's
@@ -145,12 +145,12 @@ namespace Ranksurge.Game
             ["ezra"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
             ["dex"] = Api(),
-            ["haru"] = Api(),
+            ["haru"] = ApiStanding(),
             ["hollis"] = Api(),
             ["ines"] = Api(),
             ["jax"] = Api(),
-            ["mina"] = Api(),
-            ["nadia"] = Api(),
+            ["mina"] = ApiStanding(),
+            ["nadia"] = ApiStanding(),
             ["odette"] = Api(),
             ["pip"] = Api(),
             ["sera"] = ApiStanding(),
