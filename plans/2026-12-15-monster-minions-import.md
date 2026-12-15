@@ -58,3 +58,20 @@ with the PR #105 batch. MonsterModelTests updated: registry count 14, and
 KeyFor now resolves wolf and goblin at both ranks. The MonsterModels doc
 comment's coverage note is updated; the regular ant is the only monster left
 on a primitive body.
+
+## Ant resolution (2026-12-15, follow-up PR)
+
+Subarna asked for one more ant attempt: a fresh generation from
+monster-ant.png (task 01a27921-f571-76c5-b0ba-f09fa69eb65d) was rigged
+(task 01a27922-d150-755b-8358-39ccd892fa28) and refused a third time. The
+rejection is a deterministic input validation: the source art is a dynamic
+action pose and Meshy's rigger only accepts a neutral stance, so further
+regenerations from the same art are a lottery with bad odds.
+
+Subarna's call: regular ants use the boss-ant model. `MonsterModels.KeyFor`
+now falls back to the boss key when no regular model exists (the ant is the
+only id this reaches — every other monster has both), so Hive Soldiers render
+the Hive Knight's model at regular scale and no monster unit is left on a
+code-built primitive. The registry still holds 14 keys; MonsterModelTests
+pins the ant fallback. If a riggable ant model ever lands, adding the "ant"
+key and folder is all it takes — KeyFor prefers the regular model first.

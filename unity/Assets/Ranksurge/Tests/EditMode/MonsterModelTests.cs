@@ -34,7 +34,7 @@ namespace Ranksurge.Tests
             Assert.AreEqual("boss-demon", MonsterModels.KeyFor("demon", true));
             Assert.AreEqual("demon", MonsterModels.KeyFor("demon", false));
             Assert.AreEqual("boss-ant", MonsterModels.KeyFor("ant", true));
-            Assert.IsNull(MonsterModels.KeyFor("ant", false), "the regular ant was never rigged (Meshy refuses the quadruped)");
+            Assert.AreEqual("boss-ant", MonsterModels.KeyFor("ant", false), "the regular ant uses the boss-ant model (Meshy refuses to rig the quadruped)");
             Assert.AreEqual("boss-wolf", MonsterModels.KeyFor("wolf", true));
             Assert.AreEqual("wolf", MonsterModels.KeyFor("wolf", false));
             Assert.AreEqual("boss-goblin", MonsterModels.KeyFor("goblin", true));

@@ -14,9 +14,10 @@ namespace Ranksurge.Game
     /// Coverage: regulars demon, drake, goblin, golem, orc, wolf, wraith; bosses
     /// boss-ant, boss-demon, boss-drake, boss-goblin, boss-golem, boss-orc,
     /// boss-wolf (the minions batch, 2026-12-15; plans/2026-12-15-monster-minions-import.md).
-    /// Only the regular ant has no model — Meshy's rigger refuses the quadruped
-    /// (retried 2026-12-15 with the generic skeleton named explicitly, refused
-    /// again) — so Hive Soldier units keep the code-built Monster3D bodies.
+    /// The regular ant has no model of its own — Meshy's rigger refuses the
+    /// quadruped (three refusals across two generations) — so KeyFor falls back
+    /// to the boss-ant model for regular ants, and every monster unit renders a
+    /// real 3D model.
     /// </summary>
     public static class MonsterModels
     {
@@ -31,11 +32,16 @@ namespace Ranksurge.Game
         public static bool Has(string key) => key != null && Models.Contains(key);
 
         /// <summary>The model key for a unit: the boss model when this is a boss (or an
-        /// Echo of one) and one exists, else the regular model, else null.</summary>
+        /// Echo of one) and one exists, else the regular model, else the boss model as
+        /// a fallback (the regular ant), else null.</summary>
         public static string KeyFor(string id, bool boss)
         {
             if (boss && Models.Contains("boss-" + id)) return "boss-" + id;
-            return Models.Contains(id) ? id : null;
+            if (Models.Contains(id)) return id;
+            // The regular ant has no model of its own (Meshy's rigger refuses the
+            // quadruped), so regular ants use the boss-ant model at regular scale
+            // (Subarna's call, 2026-12-15).
+            return Models.Contains("boss-" + id) ? "boss-" + id : null;
         }
 
         public static string ResourcePath(string key) => "Models/Monsters/" + key;
