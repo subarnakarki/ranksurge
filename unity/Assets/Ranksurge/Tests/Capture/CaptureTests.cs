@@ -323,14 +323,13 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-meshy-api-batch-import.md).</summary>
-        static readonly string[] BatchHunters = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia" };
+        static readonly string[] BatchHunters = { "anselm", "bao" };
 
-        /// <summary>Battle teams for the shots: each puts the new hunters beside one already verified hunter (Kai, Eira, Odette) to compare facing and scale.</summary>
+        /// <summary>Battle teams for the shots: each puts a new hunter beside already verified hunters (Kai, Eira, Odette) to compare facing and scale.</summary>
         static readonly string[][] BatchTeams =
         {
-            new[] { "kai", "sera", "haru", "pip" },
-            new[] { "eira", "silas", "jax", "dex" },
-            new[] { "odette", "mina", "suki", "nadia" },
+            new[] { "kai", "anselm", "eira", "odette" },
+            new[] { "kai", "bao", "eira", "odette" },
         };
 
         /// <summary>

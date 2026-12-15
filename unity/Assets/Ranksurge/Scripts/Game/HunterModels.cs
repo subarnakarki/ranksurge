@@ -124,7 +124,9 @@ namespace Ranksurge.Game
             // Meshy API batch (plans/2026-12-14-meshy-api-batch-import.md): regenerated from the approved
             // portraits, one shared clip library. Skill2 turns the body about 650 degrees, so no slot uses it.
             // These replace the batch 1 Dex, Jax and Pip models (and their clips) and the older Haru,
-            // Narae, Sera and Suki models.
+            // Narae, Sera and Suki models. Anselm and Bao complete the batch (plan v1.3).
+            ["anselm"] = Api(),
+            ["bao"] = Api(),
             ["dex"] = Api(),
             ["haru"] = Api(),
             ["jax"] = Api(),
@@ -189,6 +191,8 @@ namespace Ranksurge.Game
         // right upper arm by the import (it was skinned to his head and shoulder and stayed put in swings).
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
+            ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3153f, 0.4929f, 0.3178f), // golden censer
+            ["bao"] = new ModeledWeapon("mixamorig:RightHand", -0.0647f, 0.4939f, 0.3227f),   // rope dart
             ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.3583f, 0.1637f, 0.2005f),   // rifle muzzle
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
