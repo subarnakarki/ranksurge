@@ -30,7 +30,7 @@ namespace Ranksurge.EditorTools
             if (Application.isBatchMode) return;
             EditorApplication.delayCall += () =>
             {
-                if (!File.Exists(ScenePath) || GraphicsSettings.defaultRenderPipeline == null || HunterModelSetup.NeedsSetup) Apply();
+                if (!File.Exists(ScenePath) || GraphicsSettings.defaultRenderPipeline == null || HunterModelSetup.NeedsSetup || MonsterModelSetup.NeedsSetup) Apply();
             };
         }
 
@@ -53,6 +53,7 @@ namespace Ranksurge.EditorTools
 
             PostFxProfile();
             HunterModelSetup.Apply();
+            MonsterModelSetup.Apply();
             Player();
             Scene();
             AssetDatabase.SaveAssets();

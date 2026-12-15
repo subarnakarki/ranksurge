@@ -45,9 +45,10 @@ namespace Ranksurge.Game
         RectTransform _layer;
         /// <summary>A real 3D creature in the arena, used in place of the painted body for some monsters.</summary>
         readonly Monster3D _model;
+        readonly MonsterModel3D _rig;
         /// <summary>A real 3D hunter in the arena, used in place of the painted body for hunters with a model.</summary>
         readonly Hunter3D _hunter;
-        bool HasModel => _model != null || _hunter != null;
+        bool HasModel => _model != null || _rig != null || _hunter != null;
         float _energy;
         /// <summary>The hunter's star layers (aura, rune, sparks, halo, wings); null below 2 stars.</summary>
         readonly RankLook _rank;
@@ -160,7 +161,17 @@ namespace Ranksurge.Game
                 _rimBoost *= (u.stars <= 1 ? 1.6f : 1f) * (1 + 0.08f * Mathf.Floor(u.level / 10f));
                 _gearFade = u.stars <= 1 ? 1f : u.stars == 2 ? 0.45f : 0f;
             }
-            if (_3d && !IsHunter && Monster3D.Has(DefId))
+            string monsterKey = _3d && !IsHunter ? MonsterModels.KeyFor(DefId, view.boss) : null;
+            if (monsterKey != null)
+            {
+                _rig = new MonsterModel3D(Root, monsterKey, Glow, height);
+                // Real models face local +Z like the hunters (the Meshy export), not -Z like
+                // the code-built bodies, so they take the hunters' stance call.
+                _rig.Root.rotation = Arena.StanceFacing(feet, IsEnemy, false);
+                _body.enabled = false;
+                _rim = 0.2f;
+            }
+            else if (_3d && !IsHunter && Monster3D.Has(DefId))
             {
                 _model = new Monster3D(Root, DefId, view.boss, Glow, height);
                 // The 3/4 stance, turned round: monster models face local -Z (Arena.StanceFacing).
@@ -341,6 +352,7 @@ namespace Ranksurge.Game
             {
                 _energy = Mathf.MoveTowards(_energy, active ? 1 : 0, dt * 3f);
                 _model?.Tick(t, _energy);
+                _rig?.Tick(t, _energy);
                 _hunter?.Tick(t, _energy);
             }
             PlaceHud();
@@ -367,6 +379,7 @@ namespace Ranksurge.Game
                 _mpb.Clear();
                 SetFx(_mpb);
                 if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                if (_rig != null) foreach (var r in _rig.Renderers) if (r) r.SetPropertyBlock(_mpb);
                 if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); foreach (var r in _hunter.GearRenderers) if (r) r.SetPropertyBlock(_mpb); }
                 if (_gearFade > 0 && _model != null && _model.GearRenderers.Count > 0)
                 {
@@ -394,17 +407,17 @@ namespace Ranksurge.Game
         // ---------- reactions ----------
 
         /// <summary>Plays the 3D model's attack clip when this unit acts (no-op for painted bodies).</summary>
-        public void PlayAttackAnim() => _hunter?.PlayAttack();
-        public void PlayUltimateAnim() => _hunter?.PlayUltimate();
-        /// <summary>Plays the 3D hunter's clip for this skill slot; painted cards ignore it. A melee swing lights the weapon trail on its contact frames.</summary>
-        public void PlaySkillAnim(SkillSlot slot, bool swing = false) => _hunter?.PlaySkill(slot, swing);
+        public void PlayAttackAnim() { _hunter?.PlayAttack(); _rig?.PlayAttack(); }
+        public void PlayUltimateAnim() { _hunter?.PlayUltimate(); _rig?.PlayUltimate(); }
+        /// <summary>Plays the 3D model's clip for this skill slot; painted cards ignore it. A melee swing lights the hunter's weapon trail on its contact frames.</summary>
+        public void PlaySkillAnim(SkillSlot slot, bool swing = false) { _hunter?.PlaySkill(slot, swing); _rig?.PlaySkill(slot); }
         /// <summary>True for a 3D hunter, whose moves the battle screen times to the clip.</summary>
         public bool HasHunterModel => _hunter != null;
         /// <summary>True when the hunter's clip for the slot is a shot or a cast.</summary>
         public bool RangedClip(SkillSlot slot) => _hunter != null && _hunter.RangedClip(slot);
-        public void PlayVictory() => _hunter?.PlayVictory();
-        /// <summary>True for a 3D hunter whose controller has a Victory clip.</summary>
-        public bool CanCheer => _hunter != null && _hunter.CanCheer;
+        public void PlayVictory() { _hunter?.PlayVictory(); _rig?.PlayVictory(); }
+        /// <summary>True for a 3D model whose controller has a Victory clip.</summary>
+        public bool CanCheer => (_hunter != null && _hunter.CanCheer) || (_rig != null && _rig.CanCheer);
 
         /// <summary>Turns the 3D hunter from its home facing toward a point, by k (0 home, 1 facing it).</summary>
         public void Face(Vector3 point, float k)
@@ -456,11 +469,12 @@ namespace Ranksurge.Game
         public void Hit(Color by, bool heavy)
         {
             _hunter?.PlayHit();
+            _rig?.PlayHit();
             _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
             Apply();
             var dir = _3d ? (IsEnemy ? Arena.FormationSide * 1.6f : -Arena.FormationSide * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
-            // 3D hunters take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
-            float push = _hunter != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
+            // 3D models take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
+            float push = _hunter != null || _rig != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
             App.I.StartCoroutine(Knock(dir * push));
         }
 
@@ -483,12 +497,13 @@ namespace Ranksurge.Game
             Dead = true;
             Falling = true;
             _hunter?.PlayDeath();
+            _rig?.PlayDeath();
             _ring.color = Color.clear;
             Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
-            // 3D hunters fall first: the Dead clip has them down at about 1.3 s (frame 62 of 89 at
+            // 3D models fall first: the Dead clip has them down at about 1.3 s (frame 62 of 89 at
             // 1.6x speed), so the dissolve waits until they're on the ground (2026-12-14 playtest).
-            if (_hunter != null) yield return new WaitForSeconds(DeathFall);
+            if (_hunter != null || _rig != null) yield return new WaitForSeconds(DeathFall);
             yield return Tween.Value(0.9f, k =>
             {
                 _dissolve = k; _flash = 0.3f * (1 - k); _vis = 1 - k;
@@ -500,6 +515,7 @@ namespace Ranksurge.Game
             if (_hitArea) _hitArea.gameObject.SetActive(false);
             _body.enabled = false;
             _model?.SetActive(false);
+            _rig?.SetActive(false);
             _hunter?.SetActive(false);
             _vis = 0;
             _rank?.Tick(Time.time + _phase, 0);
