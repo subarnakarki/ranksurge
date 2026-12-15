@@ -132,7 +132,7 @@ namespace Ranksurge.Tests
             {
                 for (int f = 0; f < Fps * Seconds + 1; f++)
                 {
-                    Fov(cam, Arena.HFov, (float)W / H);
+                    Fov(cam, Arena.BattleHFov, (float)W / H);
                     yield return null;
                     if (f == 0) continue; // the first read holds the frame before the camera moved to the RT
                     tex = Read(rt, tex);
@@ -369,7 +369,7 @@ namespace Ranksurge.Tests
                     App.I.Show(new BattleScreen(d, b));
                     for (int f = 0; f < Fps * 6; f++)
                     {
-                        if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                        if (App.I.Is3D) Fov(cam, Arena.BattleHFov, (float)W / H);
                         yield return null;
                     }
                     tex = Read(rt, tex);
@@ -460,7 +460,7 @@ namespace Ranksurge.Tests
 
                 void Frame(string name)
                 {
-                    if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                    if (App.I.Is3D) Fov(cam, Arena.BattleHFov, (float)W / H);
                     else cam.orthographicSize = App.WorldWidth / ((float)W / H) * 0.5f;
                     tex = Read(rt, tex);
                     if (name != null) File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
@@ -581,7 +581,7 @@ namespace Ranksurge.Tests
             // The camera's projection follows the window; frame it for the 540x960 target, as Shot does.
             void Aim()
             {
-                if (App.I.Is3D) Fov(cam, Arena.HFov, (float)TW / TH);
+                if (App.I.Is3D) Fov(cam, Arena.BattleHFov, (float)TW / TH);
                 else cam.orthographicSize = App.WorldWidth / ((float)TW / TH) * 0.5f;
             }
             try

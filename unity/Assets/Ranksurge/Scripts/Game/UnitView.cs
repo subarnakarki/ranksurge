@@ -243,7 +243,15 @@ namespace Ranksurge.Game
             // Every plate rides above its unit's head (allies used to anchor at their feet, where
             // the whole team's plates piled onto the same line); back-row units add PlateLift.
             var anchor = Home + Vector3.up * (_height + 0.25f + PlateLift);
-            if (App.I.WorldToRect(anchor, _layer, out var p) && Hud) Hud.anchoredPosition = p + new Vector2(0, 30);
+            if (App.I.WorldToRect(anchor, _layer, out var p) && Hud)
+            {
+                // The framing-v3 camera puts the outer units near the frame edges; keep the whole
+                // plate on screen instead of letting it overhang (the front-left ally's plate
+                // stuck out ~55px at 1080 wide before this clamp).
+                float halfW = Mathf.Max(0f, _layer.rect.width * 0.5f - Hud.rect.width * 0.5f - 6f);
+                p.x = Mathf.Clamp(p.x, -halfW, halfW);
+                Hud.anchoredPosition = p + new Vector2(0, 30);
+            }
             if (!_hitArea) return;
             var body = Root.position;
             if (App.I.WorldToRect(body, _layer, out var foot) && App.I.WorldToRect(body + Vector3.up * _height, _layer, out var head))

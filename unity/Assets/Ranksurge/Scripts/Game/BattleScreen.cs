@@ -104,11 +104,11 @@ namespace Ranksurge.Game
                     ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
                     : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
-            App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.HFov);
+            App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.BattleHFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
             _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach,
                 backdrop: _rival != null ? null : Art.StageBackdrop(GameData.Districts[Mathf.Clamp(_district, 0, GameData.Districts.Length - 1)].id, _breach));
-            if (PaintedStage) App.Camera3D(Arena.BattleCamPos, Arena.BattlePaintedCamLook, Arena.HFov);
+            if (PaintedStage) App.Camera3D(Arena.BattleCamPos, Arena.BattlePaintedCamLook, Arena.BattleHFov);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "bottom-shade");
@@ -146,9 +146,13 @@ namespace Ranksurge.Game
 
             // The 3/4 side layout (plans/2026-12-14-battle-layout-three-quarter.md): fixed slots from
             // Arena's table, computed once here. The team fills its diagonal front pair first, then
-            // the back pair; enemies mirror it, and a boss takes the far back slot. Back slots draw
-            // behind front slots, as the old rows did.
-            var foeSlots = EnemyFill(enemies.Count(e => !e.boss));
+            // the back pair; enemies mirror it. A boss takes the front-centre slot ahead of its
+            // guards (framing v3, plans/2026-12-14-battle-framing-v3.md), so its guards fall in
+            // behind it on the back slots instead of the front pair. Back slots draw behind front
+            // slots, as the old rows did.
+            var foeSlots = enemies.Any(e => e.boss)
+                ? EnemyBackFill(enemies.Count(e => !e.boss))
+                : EnemyFill(enemies.Count(e => !e.boss));
             int foe = 0;
             foreach (var u in enemies)
             {
@@ -192,6 +196,15 @@ namespace Ranksurge.Game
                 : n == 3
                     ? new[] { Arena.EnemySlots[0], Arena.EnemySlots[1], Arena.EnemySlots[2] }
                     : Arena.EnemySlots;
+
+        /// <summary>Which slots a boss's guards fill: the back pair first, so the boss ahead of
+        /// them stays the primary figure on the enemy side; a third guard takes the inner front
+        /// slot.</summary>
+        static Vector3[] EnemyBackFill(int n) => n <= 1
+            ? new[] { Arena.EnemySlots[2] }
+            : n == 2
+                ? new[] { Arena.EnemySlots[2], Arena.EnemySlots[3] }
+                : new[] { Arena.EnemySlots[2], Arena.EnemySlots[3], Arena.EnemySlots[1] };
 
         void BuildTop()
         {
