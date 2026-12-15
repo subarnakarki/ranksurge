@@ -1775,7 +1775,7 @@ namespace Ranksurge.Game
     /// <summary>
     /// Keeps a painted backdrop filling the camera's view far behind the arena: it faces the camera and
     /// follows it (shake included), never stretched. It is raised, and zoomed only as far as it must be,
-    /// until the painting's floor line sits just above the farthest enemy's feet, so every fighter stands
+    /// until the painting's floor line sits just above the boss's feet (FeetPoint), so every fighter stands
     /// on the painted floor. A mirrored copy fills the strip a raised painting leaves at the bottom, behind
     /// the skill bar.
     /// </summary>
@@ -1787,12 +1787,14 @@ namespace Ranksurge.Game
         public const float MaxLift = 0.15f;
         /// <summary>Most the painting is zoomed past filling the screen, so it stays sharp enough.</summary>
         public const float MaxZoom = 1.5f;
-        /// <summary>How far above the farthest enemy's feet the painted floor line sits, in screen heights.</summary>
+        /// <summary>How far above the boss's feet the painted floor line sits, in screen heights.</summary>
         public const float FloorMargin = 0.02f;
 
         /// <summary>Where the painting's floor starts, from its top (Art.BackdropFloor).</summary>
         public float Floor { get; private set; } = Art.DefaultFloor;
-        /// <summary>The farthest feet that must stand on the painted floor.</summary>
+        /// <summary>The feet the painted floor line is keyed to: the boss's. Since framing v3 the boss
+        /// stands front-centre, so his feet are the NEAREST on the enemy side; his guards' feet project
+        /// a little above the line the placement sets, onto the paintings' terrace strips.</summary>
         public static readonly Vector3 FeetPoint = Arena.BossSlot;
 
         SpriteRenderer _sr;
@@ -1821,7 +1823,7 @@ namespace Ranksurge.Game
         /// Where the painting goes, in screen heights with 0 at the bottom of the screen: x is its height,
         /// y its bottom edge. It always covers the screen's width and top; it is raised by up to MaxLift and
         /// then zoomed (up to MaxZoom) until its floor line is FloorMargin above feetY, the viewport height
-        /// of the farthest enemy's feet. With room to spare it stays centred as before.
+        /// of the boss's feet (FeetPoint). With room to spare it stays centred as before.
         /// </summary>
         public static Vector2 Place(float screenAspect, float paintingAspect, float floor, float feetY)
         {

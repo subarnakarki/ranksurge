@@ -125,7 +125,7 @@ namespace Ranksurge.Tests
                 var up = Vector3.Cross(fwd, right);
                 var v = CameraBackdrop.FeetPoint - Arena.BattleCamPos;
                 float z = Vector3.Dot(v, fwd);
-                float tanH = Mathf.Tan(Arena.HFov * 0.5f * Mathf.Deg2Rad);
+                float tanH = Mathf.Tan(Arena.BattleHFov * 0.5f * Mathf.Deg2Rad);
                 return 0.5f + Vector3.Dot(v, up) / (z * tanH / aspect) * 0.5f;
             }
             foreach (var d in GameData.Districts)

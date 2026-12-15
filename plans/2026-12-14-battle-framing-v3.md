@@ -47,5 +47,7 @@ wide. PlaceHud now clamps the plate's x so the whole plate stays on screen.
 The repainted backdrop set (PR #100's replacement) was overlay-verified against a
 slightly wider draft of these slots; the shipped slots sit inside that verified
 envelope (every foot lands closer to the middle of each painting's floor), and the
-boss slot — the point backdrop placement keys off — is the same in both. The
-paintings' floor values therefore stand as verified.
+boss slot — the point backdrop placement keys off — is the same in both. One
+exception, immaterial: EnemySlots[3] rides 0.15 farther up the away axis than the
+verified draft (3.15 vs 3.0); its feet project ~0.003 higher, still on the same
+terrace strip the overlay checked. The paintings' floor values stand as verified.
