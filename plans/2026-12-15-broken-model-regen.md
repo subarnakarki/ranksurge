@@ -56,6 +56,8 @@ regeneration retries. API pool balance at start: 1,645 cr.
 Local builds: CoreTests, GameCheck, UgsCheck (0 errors). PR for separate
 review; not merged by the author.
 
+## Outcome (2026-12-15)
+
 - **ines — DONE.** Gen `01a27adc-8d11` (16,191 faces) verified full-body
   against the portrait; rig `01a27ae0-be65` (unity_humanoid, 1.7 m); clips
   `01a27ae2-84c3` / `01a27ae2-843a`; merged 28 bones / 15 clips / 29,597 tris.
