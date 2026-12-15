@@ -77,6 +77,19 @@ namespace Ranksurge.Game
         /// <summary>Kai's rank models, lowest first. kai-d is the Emberchain Vanguard model.</summary>
         public static readonly string[] KaiModels = { "kai-e", "kai-d", "kai-c", "kai-b", "kai-a", "kai-s" };
 
+        // Standalone Meshy weapon props (plans/2026-12-15-weapon-props.md): source FBX + base
+        // texture under Assets/Ranksurge/Models/Weapons, prefabs generated at
+        // Resources/Models/Weapons by WeaponPropSetup. Kai's six rank blades swap with his
+        // rank like his models do; the chain link is instanced along his chain.
+        /// <summary>Every weapon prop name, Kai's six blades and the chain link.</summary>
+        public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link" };
+
+        /// <summary>Resources path of a weapon prop prefab: Models/Weapons/kai-blade-s.</summary>
+        public static string WeaponPropPath(string name) => "Models/Weapons/" + name;
+
+        /// <summary>The chain blade prop Kai holds at his current rank: kai-blade-e ... kai-blade-s.</summary>
+        public static string KaiBladeProp => "kai-blade-" + (KaiRank?.Invoke() ?? "E").ToLowerInvariant();
+
         // Basic, Skill and Ultimate clips per rig model. Impact and length are seconds, measured as
         // the frame where a hand or foot moves fastest. Skill2 and Skill3 in the Meshy library spin
         // the body 400-650 degrees, so no slot uses them (the brief: no spin loops, end facing the
