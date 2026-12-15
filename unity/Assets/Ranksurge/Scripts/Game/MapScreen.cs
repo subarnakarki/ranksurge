@@ -343,7 +343,11 @@ namespace Ranksurge.Game
             // Rewards
             var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b, _t), _t == Difficulty.Normal);
             string crystalsPart = rw.crystals > 0 ? $"<color=#7DD3FC>◆ {rw.crystals}</color>   " : "";
-            var rewards = Ui.Text(panel.transform, $"Rewards  {crystalsPart}<color=#F2C86B>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
+            // Sealing a tier pays a one-time crystal bonus; say so on the sheet that starts the fight.
+            bool sealsTier = _t != Difficulty.Normal && _d == GameData.Districts.Length - 1 && _b == GameData.BreachesPerDistrict - 1
+                && !Progression.IsBreachCleared(_s, _d, _b, _t);
+            string sealPart = sealsTier ? $"   <color=#7DD3FC>◆ {Difficulties.TierCompletionCrystals} for sealing {Difficulties.Name(_t)}</color>" : "";
+            var rewards = Ui.Text(panel.transform, $"Rewards  {crystalsPart}<color=#F2C86B>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops{sealPart}", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
             rewards.rectTransform.Strip(true, -380, 60, 50);
             // Replays cost energy; a first clear is free.
             int cost = Energy.CostFor(_s, _d, _b, _t);
