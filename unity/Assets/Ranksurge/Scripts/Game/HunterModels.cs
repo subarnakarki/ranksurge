@@ -95,7 +95,7 @@ namespace Ranksurge.Game
             ["brigid"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedAxeChop", 4.40f, 7.67f)),
             ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["corvin"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RifleCharge", 0.33f, 0.50f), C("WeaponCombo", 0.53f, 3.67f)),
-            ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
+            ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
             // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs held Bram's, Odette's,
             // Amara's and Mags's models; Nadia landed via the API batch below, Ines kept her older model
@@ -127,7 +127,7 @@ namespace Ranksurge.Game
             ["teo"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["toma"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("HeavyHammerSwing", 1.53f, 1.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["wren"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
-            ["yuna"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            ["yuna"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             // Meshy API batch (plans/2026-12-14-meshy-api-batch-import.md): regenerated from the approved
             // portraits, one shared clip library. Skill2 turns the body about 650 degrees, so no slot uses it.
             // These replace the batch 1 Dex, Jax and Pip models (and their clips) and the older Haru,
@@ -229,12 +229,12 @@ namespace Ranksurge.Game
             ["dex"] = new ModeledWeapon("mixamorig:RightShoulder", 0.1608f, 0.9423f, -0.1273f), // slung rifle muzzle (leg-fix v3: the rifle rides on his back, muzzle above his right shoulder)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
-            ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
+            ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
             ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
             ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.3549f, 0.8471f, 0.1243f), // raised fan tip
             ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.1175f, 0.7758f, 0.1878f),  // ice knife point (re-measured on the 2026-12-15 regen FBX)
-            ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0677f, 0.6361f, 0.2694f), // lightning greatsword point
+            ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0603f, 0.7513f, 0.1932f), // lightning greatsword point
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
         };
