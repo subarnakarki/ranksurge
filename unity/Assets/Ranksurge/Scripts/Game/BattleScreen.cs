@@ -21,6 +21,8 @@ namespace Ranksurge.Game
         public const float EnemyHeight = 3.3f, AllyHeight = 3.9f;
 
         readonly int _district, _breach;
+        /// <summary>The story tier this breach is fought on (Normal for the prologue, tutorial and arena).</summary>
+        readonly Difficulty _tier;
         readonly List<OathId> _oaths;
         /// <summary>Set for an arena fight against a rival guild instead of a breach.</summary>
         readonly Rival _rival;
@@ -77,9 +79,9 @@ namespace Ranksurge.Game
         Vector3 _focus = Arena.BattleCamLook, _focusTarget = Arena.BattleCamLook;
         float _push, _pushTarget, _camTime, _intro;
 
-        public BattleScreen(int district, int breach, IEnumerable<OathId> oaths = null)
+        public BattleScreen(int district, int breach, IEnumerable<OathId> oaths = null, Difficulty tier = Difficulty.Normal)
         {
-            _district = district; _breach = breach;
+            _district = district; _breach = breach; _tier = tier;
             _oaths = (oaths ?? Enumerable.Empty<OathId>()).ToList();
         }
 
@@ -95,14 +97,14 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             long seed = DateTime.Now.Ticks & 0x7fffffff;
-            _replay = _rival == null && _prologue == null && Progression.IsBreachCleared(Save, _district, _breach);
+            _replay = _rival == null && _prologue == null && Progression.IsBreachCleared(Save, _district, _breach, _tier);
             _tutorialStage = _prologue == null && _rival == null && _district == 0 && _breach == 0 && Tutorial.Step(Save) == TutorialStep.Stage1;
             if (!_replay && _speed > 2) _speed = 2;
             _battle = _prologue != null
                 ? new Battle(Tutorial.PrologueSetup(TutorialFlow.Pacing, seed), Tutorial.PrologueOptions())
                 : new Battle(_rival != null
                     ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
-                    : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
+                    : Progression.TeamSetup(Save, _district, _breach, seed, _oaths, _tier));
 
             App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.BattleHFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
@@ -215,7 +217,7 @@ namespace Ranksurge.Game
             _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
 
             var d = GameData.Districts[_district];
-            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1} · {Arena.StageName(_district, _breach)}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
+            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1} · {(_tier == Difficulty.Normal ? Arena.StageName(_district, _breach) : Difficulties.Name(_tier))}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
             label.rectTransform.At(0, 1, 28, -160, 520, 60);
             if (_oaths.Count > 0)
             {
@@ -484,7 +486,7 @@ namespace Ranksurge.Game
             var boss = enemyViews.FirstOrDefault(v => v.Boss);
             if (_prologue != null) yield return Banner("Prologue", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
             else if (_rival != null) yield return Banner("Arena", _rival.name, Palette.SurgeGold, 0.9f);
-            else yield return Banner($"Breach {_district + 1}-{_breach + 1}", GameData.Districts[_district].name, Palette.SurgeGold, 0.9f);
+            else yield return Banner($"Breach {_district + 1}-{_breach + 1}", GameData.Districts[_district].name + (_tier == Difficulty.Normal ? "" : " · " + Difficulties.Name(_tier)), Palette.SurgeGold, 0.9f);
 
             foreach (var v in allyViews)
             {
@@ -1179,7 +1181,7 @@ namespace Ranksurge.Game
             var winner = _battle.Outcome ?? Side.Enemy;
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
             var arena = _rival != null ? Ladder.Finish(Save, _rival, winner, LoginCalendar.Today) : null;
-            var outcome = _rival != null || _prologue != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"));
+            var outcome = _rival != null || _prologue != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"), 0, _tier);
             // The guide's steps move on in the same save as the fight's rewards, so a kill now can't split them.
             if (_prologue != null && winner == Side.Ally) Tutorial.WinPrologue(Save, TutorialFlow.Now);
             if (_tutorialStage) Tutorial.FinishStage1(Save, TutorialFlow.Pacing, winner, TutorialFlow.Now);

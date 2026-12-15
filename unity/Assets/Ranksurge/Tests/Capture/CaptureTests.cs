@@ -290,6 +290,12 @@ namespace Ranksurge.Tests
                 yield return Shot(new WorldMapScreen(), "world-map", 20);
                 yield return Shot(new MapScreen(0), "map-old-market", 20);
                 yield return Shot(new MapScreen(2), "map-subway-9", 20);
+                // Story difficulty (plans/2026-12-15-story-difficulty.md): Medium open and picked, Hard still locked.
+                int clearedBefore = save.cleared;
+                save.cleared = Difficulties.Total; save.clearedMedium = 3; save.tier = (int)Difficulty.Medium;
+                yield return Shot(new WorldMapScreen(), "world-map-medium", 20);
+                yield return Shot(new MapScreen(0), "map-old-market-medium", 20);
+                save.cleared = clearedBefore; save.clearedMedium = 0; save.tier = 0;
 
                 // Item details (plans/2026-12-15-item-details.md): the full list, then one item's details,
                 // over the map, from a mixed batch of loot so every section shows.

@@ -330,22 +330,26 @@ namespace Ranksurge.Game
         void NextBreach()
         {
             int total = GameData.Districts.Length * GameData.BreachesPerDistrict;
+            // Follows the Normal story until it is done, then the tier picked on the Kaelport map.
+            var tier = Save.cleared < total ? Difficulty.Normal : Difficulties.Selected(Save);
+            int done = Difficulties.Cleared(Save, tier);
             Button b;
-            if (Save.cleared >= total)
+            if (done >= total)
                 b = Ui.Button(Root, "Breach map", () => App.Show(new WorldMapScreen()), Ui.Style.Primary, 44);
             else
             {
-                int d = Save.cleared / GameData.BreachesPerDistrict, br = Save.cleared % GameData.BreachesPerDistrict;
+                int d = done / GameData.BreachesPerDistrict, br = done % GameData.BreachesPerDistrict;
                 bool boss = br == GameData.BreachesPerDistrict - 1;
                 // The button names the fight and what it costs: a first clear never takes energy.
-                int cost = Energy.CostFor(Save, d, br);
+                int cost = Energy.CostFor(Save, d, br, tier);
                 string costLine = cost > 0 ? $"{cost} energy" : "First clear is free";
-                var label = $"{(boss ? "Boss" : "Next breach")} · {GameData.Districts[d].name} {d + 1}-{br + 1}\n<size=26>{costLine}</size>";
-                // The first breach of a district opens with its story scene, as it does from the map.
+                string where = tier == Difficulty.Normal ? "" : $" · {Difficulties.Name(tier)}";
+                var label = $"{(boss ? "Boss" : tier == Difficulty.Normal ? "Next breach" : "Next")} · {GameData.Districts[d].name} {d + 1}-{br + 1}{where}\n<size=26>{costLine}</size>";
+                // The first breach of a district opens with its story scene, as it does from the map (Normal only).
                 b = Ui.Button(Root, label, () =>
                 {
-                    if (br == 0) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, br));
-                    else App.Show(new BattleScreen(d, br));
+                    if (br == 0 && tier == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, br));
+                    else App.Show(new BattleScreen(d, br, null, tier));
                 }, boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
             }
             _next = b.GetComponent<RectTransform>();

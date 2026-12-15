@@ -53,7 +53,7 @@ namespace Ranksurge.Game
             var body = Ui.Rect(panel.transform, "body").Fill(50, buttonsH, 50, 40);
 
             float y = 0;
-            Row(body, ref y, $"{GameData.Districts[_district].name}  {_district + 1}-{_breach + 1}", Palette.TextDim, 34);
+            Row(body, ref y, $"{GameData.Districts[_district].name}  {_district + 1}-{_breach + 1}{(_o.tier == Difficulty.Normal ? "" : " · " + Difficulties.Name(_o.tier))}", Palette.TextDim, 34);
             if (won)
             {
                 if (_o.firstClear) Row(body, ref y, "First clear!", Palette.Gold, 40);
@@ -102,6 +102,11 @@ namespace Ranksurge.Game
                 if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);
                 if (_o.overflow > 0) Row(body, ref y, $"Stash full: {_o.overflow} item{(_o.overflow > 1 ? "s" : "")} turned into {_o.overflowGold:N0} gold", Palette.Amber, 30);
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.Gold, 38);
+                if (_o.tierUnlocked)
+                {
+                    Row(body, ref y, $"{Difficulties.Name(_o.tierOpened)} unlocked: stronger monsters, bigger rewards", Palette.Gold, 32);
+                    Chrome.Toast($"{Difficulties.Name(_o.tierOpened)} difficulty unlocked. Pick it on the Kaelport map.");
+                }
                 if (_o.echoOffer != null) EchoOffer(body, ref y);
                 if (_o.echoShards > 0)
                 {
@@ -116,7 +121,7 @@ namespace Ranksurge.Game
             }
 
             var next = Ui.Rect(panel.transform, "buttons").Strip(false, 40, 120, 40);
-            bool hasNext = won && _breach + 1 < GameData.BreachesPerDistrict && Progression.IsBreachOpen(_save, _district, _breach + 1);
+            bool hasNext = won && _breach + 1 < GameData.BreachesPerDistrict && Progression.IsBreachOpen(_save, _district, _breach + 1, _o.tier);
             if (Tutorial.Active(_save))
             {
                 // The guided Stage 1 has one way on: Continue to the rank-up after a win, Retry after a loss.
@@ -140,12 +145,12 @@ namespace Ranksurge.Game
             }
             else if (won && hasNext)
             {
-                var b = Ui.Button(next, "Next breach", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach + 1)) App.I.Show(new BattleScreen(_district, _breach + 1, _oaths)); }, Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Next breach", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach + 1, _o.tier)) App.I.Show(new BattleScreen(_district, _breach + 1, _oaths, _o.tier)); }, Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
             }
             else if (!won)
             {
-                var b = Ui.Button(next, "Retry", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach)) App.I.Show(new BattleScreen(_district, _breach, _oaths)); }, Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Retry", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach, _o.tier)) App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier)); }, Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
                 var h = Ui.Button(panel.transform, "Strengthen hunters", () => App.I.Show(new RosterScreen()), Ui.Style.Ghost, 34);
                 h.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 215, 600, 90);
@@ -206,6 +211,7 @@ namespace Ranksurge.Game
             if (_o.autoSalvaged > 0) y += 52;
             if (_o.overflow > 0) y += 52;
             if (_o.districtCleared >= 0) y += 60;
+            if (_o.tierUnlocked) y += 60;
             if (_o.echoOffer != null) y += 190;
             if (_o.echoShards > 0) y += 56;
             return y;

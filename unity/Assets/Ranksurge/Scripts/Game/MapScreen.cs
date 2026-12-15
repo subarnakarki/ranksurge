@@ -51,8 +51,11 @@ namespace Ranksurge.Game
 
         public MapScreen(int district = -1) { _district = district; }
 
+        /// <summary>The district to play next on the selected story tier.</summary>
         public static int CurrentDistrict(PlayerSave s) =>
-            Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
+            Mathf.Clamp(Difficulties.Cleared(s, Difficulties.Selected(s)) / GameData.BreachesPerDistrict, 0, GameData.Districts.Length - 1);
+
+        Difficulty Tier => Difficulties.Selected(Save);
 
         protected override void Build()
         {
@@ -77,7 +80,7 @@ namespace Ranksurge.Game
             for (int b = 0; b < GameData.BreachesPerDistrict && b < rings.Length; b++)
                 Node(map.Spot(rings[b], "spot" + b), b);
 
-            Chrome.TopBar(Root, Save, d.name, () => App.Show(new WorldMapScreen()), energy: true);
+            Chrome.TopBar(Root, Save, Tier == Difficulty.Normal ? d.name : $"{d.name} · {Difficulties.Name(Tier)}", () => App.Show(new WorldMapScreen()), energy: true);
             Strip();
             Chrome.BottomNav(Root, Chrome.Tab.Map);
             Greet();
@@ -209,8 +212,8 @@ namespace Ranksurge.Game
         void Node(RectTransform spot, int b)
         {
             bool boss = b == GameData.BreachesPerDistrict - 1;
-            bool open = Progression.IsBreachOpen(Save, _district, b);
-            bool cleared = Progression.IsBreachCleared(Save, _district, b);
+            bool open = Progression.IsBreachOpen(Save, _district, b, Tier);
+            bool cleared = Progression.IsBreachCleared(Save, _district, b, Tier);
             bool next = open && !cleared;
             float size = boss ? BossSize : NodeSize;
             var root = Ui.Rect(spot, "breach" + b);
@@ -256,7 +259,7 @@ namespace Ranksurge.Game
                 var mark = Ui.Text(tick.transform, "✓", 32, Palette.GoldInk, TextAnchor.MiddleCenter, true);
                 mark.rectTransform.Fill();
             }
-            var label = Ui.Text(root, boss ? GameData.Districts[_district].bossName : $"Lv {GameData.BreachLevel(_district, b)}", 30, Palette.TextMain, TextAnchor.MiddleCenter, true)
+            var label = Ui.Text(root, boss ? GameData.Districts[_district].bossName : $"Lv {Difficulties.Level(_district, b, Tier)}", 30, Palette.TextMain, TextAnchor.MiddleCenter, true)
                 .Outlined(new Color(0, 0, 0, 0.9f), 2);
             label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 23), LabelWidth, 46);
             int bb = b;
@@ -288,9 +291,10 @@ namespace Ranksurge.Game
         readonly RectTransform _root;
         readonly PlayerSave _s;
         readonly int _d, _b;
+        readonly Difficulty _t;
         readonly HashSet<OathId> _oaths = new HashSet<OathId>();
 
-        public BreachSheet(RectTransform root, PlayerSave s, int d, int b) { _root = root; _s = s; _d = d; _b = b; }
+        public BreachSheet(RectTransform root, PlayerSave s, int d, int b) { _root = root; _s = s; _d = d; _b = b; _t = Difficulties.Selected(s); }
 
         public void Open()
         {
@@ -309,14 +313,14 @@ namespace Ranksurge.Game
 
             bool boss = _b == GameData.BreachesPerDistrict - 1;
             var d = GameData.Districts[_d];
-            int level = GameData.BreachLevel(_d, _b);
+            int level = Difficulties.Level(_d, _b, _t);
             var title = Ui.Text(panel.transform, boss ? $"Boss  {d.bossName}" : $"Breach {_d + 1}-{_b + 1}", 56, boss ? Palette.HpEnemy : Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
             title.rectTransform.Strip(true, -30, 80, 50);
-            var sub = Ui.Text(panel.transform, $"{d.name} · {Arena.StageName(_d, _b)} · Enemy level {level}", 32, Palette.TextDim, TextAnchor.MiddleLeft);
+            var sub = Ui.Text(panel.transform, $"{d.name} · {Arena.StageName(_d, _b)} · {(_t == Difficulty.Normal ? "" : Difficulties.Name(_t) + " · ")}Enemy level {level}", 32, Palette.TextDim, TextAnchor.MiddleLeft);
             sub.rectTransform.Strip(true, -110, 50, 50);
 
             // Enemies
-            var enemies = Breach.Enemies(_d, _b);
+            var enemies = Breach.Enemies(_d, _b, _t);
             var row = Ui.Rect(panel.transform, "enemies").Strip(true, -180, 180, 50);
             for (int i = 0; i < enemies.Count; i++)
             {
@@ -337,12 +341,12 @@ namespace Ranksurge.Game
             }
 
             // Rewards
-            var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b));
+            var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b, _t), GameData.BreachLevel(_d, _b));
             string crystalsPart = rw.crystals > 0 ? $"<color=#7DD3FC>◆ {rw.crystals}</color>   " : "";
             var rewards = Ui.Text(panel.transform, $"Rewards  {crystalsPart}<color=#F2C86B>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
             rewards.rectTransform.Strip(true, -380, 60, 50);
             // Replays cost energy; a first clear is free.
-            int cost = Energy.CostFor(_s, _d, _b);
+            int cost = Energy.CostFor(_s, _d, _b, _t);
             var energyLine = Ui.Text(panel.transform, cost > 0 ? $"<color=#FACC15>{cost} energy</color> per run" : "First clear: no energy", 30, Palette.TextDim, TextAnchor.MiddleRight, true);
             energyLine.rectTransform.Strip(true, -320, 50, 50);
 
@@ -384,7 +388,7 @@ namespace Ranksurge.Game
             }
 
             var fight = Ui.Button(panel.transform, boss ? "Face the boss" : "Fight", () => Fight(), boss ? Ui.Style.Danger : Ui.Style.Primary, 52);
-            if (Progression.IsBreachCleared(_s, _d, _b))
+            if (Progression.IsBreachCleared(_s, _d, _b, _t))
             {
                 // Cleared before: fight it again several times on Auto, with one loot screen at the end.
                 fight.GetComponent<RectTransform>().AtC(0.5f, 0, -250, 110, 460, 140);
@@ -395,7 +399,7 @@ namespace Ranksurge.Game
                 for (int i = 0; i < choices.Length; i++)
                 {
                     int n = choices[i];
-                    var b = Ui.Button(panel.transform, "×" + n, () => { Close(); Repeat(_root, _s, _d, _b, n, _oaths.ToList()); }, Ui.Style.Secondary, 40);
+                    var b = Ui.Button(panel.transform, "×" + n, () => { Close(); Repeat(_root, _s, _d, _b, n, _oaths.ToList(), _t); }, Ui.Style.Secondary, 40);
                     b.GetComponent<RectTransform>().AtC(0.5f, 0, 20 + step * (i + 0.5f), 110, step - 16, 140);
                 }
             }
@@ -406,50 +410,50 @@ namespace Ranksurge.Game
         /// Checks the stash has room for what the chain could drop, then runs it. When it might not, the player
         /// can bulk salvage first or go ahead with the extras turned into gold.
         /// </summary>
-        public static void Repeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths)
+        public static void Repeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, Difficulty tier = Difficulty.Normal)
         {
             long now = Energy.Now();
             int need = Energy.Cost(d, b) * times;
             if (Energy.Amount(s, now) < need)
             {
-                EnergySheet.Short(s, need, times, Progression.RunsAffordable(s, d, b, now), n => Repeat(root, s, d, b, n, oaths));
+                EnergySheet.Short(s, need, times, Progression.RunsAffordable(s, d, b, now, tier), n => Repeat(root, s, d, b, n, oaths, tier));
                 return;
             }
             int free = Progression.StashFree(s), could = Progression.MaxDropsPerRun(d, b) * times;
-            if (free >= could) { RunRepeat(root, s, d, b, times, oaths); return; }
+            if (free >= could) { RunRepeat(root, s, d, b, times, oaths, tier); return; }
             string body = free == 0
                 ? "Your stash is full, so new drops will turn into gold. Echo-forged, Relic and duo pieces are always kept."
                 : $"Your stash has {free} free space{(free > 1 ? "s" : "")}, and this run could drop up to {could}. Drops past the limit turn into gold. Echo-forged, Relic and duo pieces are always kept.";
-            Chrome.Dialog("Stash nearly full", body, "Go ahead", () => RunRepeat(root, s, d, b, times, oaths),
+            Chrome.Dialog("Stash nearly full", body, "Go ahead", () => RunRepeat(root, s, d, b, times, oaths, tier),
                 "Bulk salvage", () => BulkSalvageSheet.Open(s));
         }
 
-        static void RunRepeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths)
+        static void RunRepeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, Difficulty tier)
         {
             RepeatOutcome r;
-            try { r = Progression.RepeatBreach(s, d, b, times, System.DateTime.Now.Ticks & 0x7fffffff, oaths, System.DateTime.Now.ToString("yyyy-MM-dd")); }
+            try { r = Progression.RepeatBreach(s, d, b, times, System.DateTime.Now.Ticks & 0x7fffffff, oaths, System.DateTime.Now.ToString("yyyy-MM-dd"), 0, tier); }
             catch (RulesException e) { Chrome.Toast(e.Message); return; }
             App.I.Persist();
             Sfx.Play(r.wins > 0 ? Sfx.Victory : Sfx.Defeat, 0.8f);
-            RepeatResult.Open(root, s, d, b, times, oaths, r);
+            RepeatResult.Open(root, s, d, b, times, oaths, r, tier);
         }
 
         /// <summary>True when the player can afford this fight; otherwise shows the energy dialog. First clears are free.</summary>
-        public static bool EnoughForReplay(PlayerSave s, int d, int b)
+        public static bool EnoughForReplay(PlayerSave s, int d, int b, Difficulty tier = Difficulty.Normal)
         {
-            int cost = Energy.CostFor(s, d, b);
+            int cost = Energy.CostFor(s, d, b, tier);
             if (cost <= 0 || Energy.Amount(s, Energy.Now()) >= cost) return true;
             EnergySheet.Short(s, cost, 1, 0, _ => { });
             return false;
         }
 
-        /// <summary>A district's first breach plays its opening scene the first time.</summary>
+        /// <summary>A district's first breach plays its opening scene the first time (Normal only; Medium and Hard go straight in).</summary>
         void Fight()
         {
-            int d = _d, b = _b; var oaths = _oaths;
-            if (!EnoughForReplay(_s, d, b)) return;
-            if (b == 0) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, b, oaths));
-            else App.I.Show(new BattleScreen(d, b, oaths));
+            int d = _d, b = _b; var oaths = _oaths; var t = _t;
+            if (!EnoughForReplay(_s, d, b, t)) return;
+            if (b == 0 && t == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, b, oaths));
+            else App.I.Show(new BattleScreen(d, b, oaths, t));
         }
     }
 

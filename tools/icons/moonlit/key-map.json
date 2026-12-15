@@ -34,5 +34,6 @@
   "cur-sigil": "sigil",
   "cur-s-ticket": "sticket",
   "sys-rank-up": "rankup",
-  "sys-auto-equip": "autoequip"
+  "sys-auto-equip": "autoequip",
+  "sys-difficulty": "difficulty"
 }

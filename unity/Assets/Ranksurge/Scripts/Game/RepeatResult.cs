@@ -11,7 +11,8 @@ namespace Ranksurge.Game
     {
         const int MaxTiles = 15;
 
-        public static void Open(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, RepeatOutcome r)
+        public static void Open(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, RepeatOutcome r,
+            Difficulty tier = Difficulty.Normal)
         {
             var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.88f), "repeat-result");
             shade.rectTransform.Fill();
@@ -29,7 +30,7 @@ namespace Ranksurge.Game
             var title = Ui.Text(panel.transform, $"Repeat ×{times}", 72, any ? Palette.GoldLight : Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(color, 3);
             title.rectTransform.Strip(true, -30, 100, 30);
             string record = r.stoppedByLoss ? $"{r.wins} of {times} won. A loss ended the chain early." : $"{r.wins} of {r.runs} won";
-            var sub = Ui.Text(panel.transform, $"{GameData.Districts[d].name}  {d + 1}-{b + 1}  ·  {record}", 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
+            var sub = Ui.Text(panel.transform, $"{GameData.Districts[d].name}  {d + 1}-{b + 1}{(tier == Difficulty.Normal ? "" : " · " + Difficulties.Name(tier))}  ·  {record}", 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
             sub.rectTransform.Strip(true, -132, 50, 30);
 
             var lines = new List<string>
@@ -75,7 +76,7 @@ namespace Ranksurge.Game
                 more.Tappable(() => ItemList.Open(all, "Gear"));
             }
 
-            var again = Ui.Button(panel.transform, $"Again ×{times}", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths); },
+            var again = Ui.Button(panel.transform, $"Again ×{times}", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths, tier); },
                 any ? Ui.Style.Primary : Ui.Style.Secondary, 40);
             again.GetComponent<RectTransform>().AtC(0.5f, 0, -230, 90, 420, 120);
             var done = Ui.Button(panel.transform, "Done", () => App.I.Show(new MapScreen(d)), Ui.Style.Secondary, 40);
