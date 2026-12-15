@@ -81,8 +81,12 @@ namespace Ranksurge.Game
         // texture under Assets/Ranksurge/Models/Weapons, prefabs generated at
         // Resources/Models/Weapons by WeaponPropSetup. Kai's six rank blades swap with his
         // rank like his models do; the chain link is instanced along his chain.
-        /// <summary>Every weapon prop name, Kai's six blades and the chain link.</summary>
-        public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link" };
+        /// <summary>Every weapon prop name: Kai's six blades, the chain link, and the 23 hunter props.</summary>
+        public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link",
+            "kofi-spear", "toma-gauntlets", "teo-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
+            "eira-glaive", "diego-hookswords", "tavita-club", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
+            "corvin-rifle", "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles", "brigid-foamcannon",
+            "juno-drone", "mags-skateboard", "wren-picks" };
 
         /// <summary>Resources path of a weapon prop prefab: Models/Weapons/kai-blade-s.</summary>
         public static string WeaponPropPath(string name) => "Models/Weapons/" + name;

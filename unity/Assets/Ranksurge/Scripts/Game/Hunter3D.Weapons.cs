@@ -85,6 +85,7 @@ namespace Ranksurge.Game
                 {
                     _tip = 1.95f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("eira-glaive", r, u) != null) break;
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.35f, 0) * u, new Vector3(0.06f, 1.15f, 0.06f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, r, new Vector3(0.05f, 1.72f, 0) * u, new Vector3(0.16f, 0.62f, 0.03f) * u, new Vector3(0, 0, -12), steel);
                     Part(PrimitiveType.Cube, r, new Vector3(0.12f, 1.75f, 0) * u, new Vector3(0.03f, 0.6f, 0.035f) * u, new Vector3(0, 0, -12), edge);
@@ -105,6 +106,7 @@ namespace Ranksurge.Game
                 {
                     _tip = 1.35f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("yuna-katana", r, u) != null) break;
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.05f, 0) * u, new Vector3(0.055f, 0.17f, 0.055f) * u, Vector3.zero, grip);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.24f, 0) * u, new Vector3(0.14f, 0.012f, 0.14f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 0.82f, 0) * u, new Vector3(0.06f, 1.1f, 0.018f) * u, Vector3.zero, steel);
@@ -134,6 +136,11 @@ namespace Ranksurge.Game
                 }
                 case "gauntlets":
                     _tip = 0.25f;
+                    if (WeaponProp(_id + "-gauntlets", Holder("weaponR"), u) != null)
+                    {
+                        WeaponProp(_id + "-gauntlets", Holder("weaponL"), u);
+                        break;
+                    }
                     foreach (var s in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(s);
@@ -145,20 +152,28 @@ namespace Ranksurge.Game
                 case "bow":
                 {
                     var l = Holder("weaponL");
-                    Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.05f, 0) * u, new Vector3(0.05f, 0.1f, 0.05f) * u, Vector3.zero, grip);
-                    for (int i = -4; i <= 4; i++)
+                    if (WeaponProp("lio-bow", l, u) == null)
                     {
-                        if (i == 0) continue;
-                        float k = i / 4f;
-                        var p = new Vector3(0, 0.05f, 0) * u + new Vector3(0, 0, 0) + new Vector3(-0.18f * k * k, 0.05f, 0) * u + new Vector3(0, 0, 0.62f * k) * u;
-                        Part(PrimitiveType.Cube, l, p, new Vector3(0.04f, 0.04f, 0.16f) * u, new Vector3(0, k * 30f, 0), wood);
+                        Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.05f, 0) * u, new Vector3(0.05f, 0.1f, 0.05f) * u, Vector3.zero, grip);
+                        for (int i = -4; i <= 4; i++)
+                        {
+                            if (i == 0) continue;
+                            float k = i / 4f;
+                            var p = new Vector3(0, 0.05f, 0) * u + new Vector3(0, 0, 0) + new Vector3(-0.18f * k * k, 0.05f, 0) * u + new Vector3(0, 0, 0.62f * k) * u;
+                            Part(PrimitiveType.Cube, l, p, new Vector3(0.04f, 0.04f, 0.16f) * u, new Vector3(0, k * 30f, 0), wood);
+                        }
+                        Part(PrimitiveType.Cube, l, new Vector3(-0.18f, 0.1f, 0) * u, new Vector3(0.006f, 0.006f, 1.24f) * u, Vector3.zero, edge);
                     }
-                    Part(PrimitiveType.Cube, l, new Vector3(-0.18f, 0.1f, 0) * u, new Vector3(0.006f, 0.006f, 1.24f) * u, Vector3.zero, edge);
                     var q = BackHolder(0.2f * u);
                     Part(PrimitiveType.Cylinder, q, new Vector3(0.1f, 0.05f, 0) * u, new Vector3(0.13f, 0.32f, 0.13f) * u, new Vector3(0, 0, 18), wood);
                     break;
                 }
                 case "revolvers":
+                    if (WeaponProp("lucien-revolvers", Holder("weaponR"), u) != null)
+                    {
+                        WeaponProp("lucien-revolvers", Holder("weaponL"), u);
+                        break;
+                    }
                     foreach (var s in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(s);
@@ -171,6 +186,7 @@ namespace Ranksurge.Game
                 case "atomizer":
                 {
                     var l = Holder("weaponL");
+                    if (WeaponProp("amara-atomizer", l, u) != null) break;
                     Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.14f, 0.06f) * u, new Vector3(0.13f, 0.11f, 0.13f) * u, Vector3.zero, edge);
                     Part(PrimitiveType.Cylinder, l, new Vector3(0, 0.28f, 0.06f) * u, new Vector3(0.04f, 0.04f, 0.04f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Sphere, l, new Vector3(0, 0.0f, 0.06f) * u, Vector3.one * 0.09f * u, Vector3.zero, dark);
@@ -180,6 +196,7 @@ namespace Ranksurge.Game
                 {
                     // A fan of four long needles between the fingers, tips glowing.
                     var r = Holder("weaponR");
+                    if (WeaponProp("calla-needles", r, u) != null) break;
                     for (int i = 0; i < 4; i++)
                     {
                         float k = i - 1.5f;
@@ -191,6 +208,12 @@ namespace Ranksurge.Game
                 case "skateboard":
                 {
                     var b = BackHolder(0.16f * u);
+                    var board = WeaponProp("mags-skateboard", b, u);
+                    if (board != null)
+                    {
+                        board.transform.localRotation = Quaternion.Euler(0, 0, 12);
+                        break;
+                    }
                     Part(PrimitiveType.Cube, b, new Vector3(0, 0.05f, 0) * u, new Vector3(0.32f, 1.1f, 0.035f) * u, new Vector3(0, 0, 12), Arena.Solid(Palette.Hex("#EAB308")));
                     Part(PrimitiveType.Cube, b, new Vector3(0, 0.05f, -0.02f) * u, new Vector3(0.05f, 0.9f, 0.01f) * u, new Vector3(0, 0, 12), edge);
                     foreach (var y in new[] { -0.38f, 0.48f })
@@ -222,6 +245,7 @@ namespace Ranksurge.Game
                 {
                     _tip = 2.3f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("aya-lance", r, u) != null) break;
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.55f, 0) * u, new Vector3(0.06f, 1.3f, 0.06f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.3f, 0) * u, new Vector3(0.22f, 0.03f, 0.22f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Sphere, r, new Vector3(0, 2.05f, 0) * u, new Vector3(0.1f, 0.42f, 0.1f) * u, Vector3.zero, edge);
@@ -232,10 +256,13 @@ namespace Ranksurge.Game
                 {
                     // A hose nozzle cannon along the forearm, with a tank on the back.
                     var r = Holder("weaponR");
-                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.3f, 0.04f) * u, new Vector3(0.17f, 0.4f, 0.17f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#B91C1C")));
-                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.82f, 0.04f) * u, new Vector3(0.1f, 0.14f, 0.1f) * u, Vector3.zero, steel);
-                    Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.97f, 0.04f) * u, new Vector3(0.13f, 0.02f, 0.13f) * u, Vector3.zero, edge);
-                    Part(PrimitiveType.Cube, r, new Vector3(0, 0.12f, 0.15f) * u, new Vector3(0.05f, 0.14f, 0.06f) * u, Vector3.zero, dark);
+                    if (WeaponProp("brigid-foamcannon", r, u) == null)
+                    {
+                        Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.3f, 0.04f) * u, new Vector3(0.17f, 0.4f, 0.17f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#B91C1C")));
+                        Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.82f, 0.04f) * u, new Vector3(0.1f, 0.14f, 0.1f) * u, Vector3.zero, steel);
+                        Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.97f, 0.04f) * u, new Vector3(0.13f, 0.02f, 0.13f) * u, Vector3.zero, edge);
+                        Part(PrimitiveType.Cube, r, new Vector3(0, 0.12f, 0.15f) * u, new Vector3(0.05f, 0.14f, 0.06f) * u, Vector3.zero, dark);
+                    }
                     var b = BackHolder(0.2f * u);
                     Part(PrimitiveType.Cylinder, b, new Vector3(0, 0.05f, 0) * u, new Vector3(0.24f, 0.32f, 0.24f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#B91C1C")));
                     Part(PrimitiveType.Sphere, b, new Vector3(0, 0.38f, 0) * u, Vector3.one * 0.08f * u, Vector3.zero, steel);
@@ -245,6 +272,7 @@ namespace Ranksurge.Game
                 {
                     // A small hand harp in the left hand: a curved frame and glowing strings.
                     var l = Holder("weaponL");
+                    if (WeaponProp("coralie-harp", l, u) != null) break;
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.06f) * u, new Vector3(0.05f, 0.5f, 0.05f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#C9A227")));
                     for (int i = 0; i < 5; i++)
                     {
@@ -260,6 +288,7 @@ namespace Ranksurge.Game
                 {
                     // Held along the forearm: wooden stock at the hand, steel barrel forward, a glowing sight.
                     var r = Holder("weaponR");
+                    if (WeaponProp("corvin-rifle", r, u) != null) break;
                     Part(PrimitiveType.Cube, r, new Vector3(0, 0.05f, 0.03f) * u, new Vector3(0.1f, 0.42f, 0.16f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 0.42f, 0.03f) * u, new Vector3(0.11f, 0.36f, 0.12f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.95f, 0.05f) * u, new Vector3(0.05f, 0.4f, 0.05f) * u, Vector3.zero, steel);
@@ -269,6 +298,11 @@ namespace Ranksurge.Game
                 }
                 case "hook swords":
                     _tip = 1.1f;
+                    if (WeaponProp("diego-hookswords", Holder("weaponR"), u) != null)
+                    {
+                        WeaponProp("diego-hookswords", Holder("weaponL"), u);
+                        break;
+                    }
                     foreach (var s in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(s);
@@ -284,6 +318,7 @@ namespace Ranksurge.Game
                     // Two flat arms in a wide V, held by one arm, glowing along the edges.
                     _tip = 0.6f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("ezra-boomerang", r, u) != null) break;
                     Part(PrimitiveType.Cube, r, new Vector3(0, 0.22f, 0.02f) * u, new Vector3(0.1f, 0.5f, 0.025f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Cube, r, new Vector3(0.2f, 0.5f, 0.02f) * u, new Vector3(0.1f, 0.5f, 0.025f) * u, new Vector3(0, 0, -70), wood);
                     Part(PrimitiveType.Cube, r, new Vector3(-0.04f, 0.22f, 0.02f) * u, new Vector3(0.015f, 0.48f, 0.03f) * u, Vector3.zero, edge);
@@ -296,6 +331,12 @@ namespace Ranksurge.Game
                     // The right hand stays empty (plans/hunters/doha.md: empty outside the Ultimate,
                     // and his Ultimate clip is shield-only), so the swing trail stays at the hand.
                     var l = Holder("weaponL");
+                    var shield = WeaponProp("doha-shield", l, u);
+                    if (shield != null)
+                    {
+                        shield.transform.localPosition = new Vector3(0, 0, 0.12f) * u;
+                        break;
+                    }
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.14f) * u, new Vector3(0.62f, 1.05f, 0.07f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.66f, 0.06f, 0.03f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.06f, 1.08f, 0.03f) * u, Vector3.zero, steel);
@@ -307,6 +348,7 @@ namespace Ranksurge.Game
                     // A long wooden haft with a heavy steel head, its striking face glowing.
                     _tip = 1.35f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("hollis-sledgehammer", r, u) != null) break;
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.5f, 0) * u, new Vector3(0.06f, 0.75f, 0.06f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 1.3f, 0) * u, new Vector3(0.22f, 0.24f, 0.5f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 1.3f, 0.26f) * u, new Vector3(0.2f, 0.22f, 0.02f) * u, Vector3.zero, edge);
@@ -320,6 +362,19 @@ namespace Ranksurge.Game
                     Part(PrimitiveType.Cube, r, new Vector3(0, 0.14f, 0.03f) * u, new Vector3(0.09f, 0.18f, 0.04f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Sphere, r, new Vector3(0, 0.19f, 0.055f) * u, Vector3.one * 0.03f * u, Vector3.zero, edge);
                     var b = BackHolder(0.1f * u);
+                    var drone = WeaponProp("juno-drone", b, u);
+                    if (drone != null)
+                    {
+                        drone.transform.localPosition = new Vector3(-0.45f, 0.55f, -0.05f) * u;
+                        drone.transform.localRotation = Quaternion.Euler(0, 45, 0);
+                        var drone2 = WeaponProp("juno-drone", b, u);
+                        if (drone2 != null)
+                        {
+                            drone2.transform.localPosition = new Vector3(0.45f, 0.55f, -0.05f) * u;
+                            drone2.transform.localRotation = Quaternion.Euler(0, 45, 0);
+                        }
+                        break;
+                    }
                     foreach (var side in new[] { -1f, 1f })
                     {
                         var c = new Vector3(0.45f * side, 0.55f, -0.05f) * u;
@@ -332,9 +387,17 @@ namespace Ranksurge.Game
                 }
                 case "javelins":
                 {
-                    // One javelin in the hand and two more in a quiver on the back.
+                    // One javelin in the hand and two more in a quiver on the back. Kofi's
+                    // Meshy lightning spear (plans/2026-12-15-weapon-props.md) replaces the
+                    // set when its prefab exists: one in his hand, one spare on his back.
                     _tip = 1.6f;
                     var r = Holder("weaponR");
+                    if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
+                    {
+                        var spare = WeaponProp("kofi-spear", BackHolder(0.18f * u), u);
+                        if (spare != null) spare.transform.localRotation = Quaternion.Euler(0, 0, 12);
+                        break;
+                    }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 1.58f, 0) * u, new Vector3(0.07f, 0.18f, 0.02f) * u, new Vector3(0, 0, 45), edge);
                     var b = BackHolder(0.18f * u);
@@ -351,6 +414,7 @@ namespace Ranksurge.Game
                     // A short handle and a whip that hangs in a loose S, its tip glowing.
                     _tip = 1.1f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("mirelle-whip", r, u) != null) break;
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.12f, 0) * u, new Vector3(0.045f, 0.16f, 0.045f) * u, Vector3.zero, grip);
                     Part(PrimitiveType.Sphere, r, new Vector3(0, 0.29f, 0) * u, Vector3.one * 0.06f * u, Vector3.zero, Arena.Solid(Palette.Hex("#9F1239")));
                     for (int i = 0; i < 8; i++)
@@ -381,6 +445,11 @@ namespace Ranksurge.Game
                 case "twin daggers":
                     // One short blade in each hand, edges glowing.
                     _tip = 0.78f;
+                    if (WeaponProp("rin-daggers", Holder("weaponR"), u) != null)
+                    {
+                        WeaponProp("rin-daggers", Holder("weaponL"), u);
+                        break;
+                    }
                     foreach (var side in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(side);
@@ -440,6 +509,7 @@ namespace Ranksurge.Game
                     // spikes, the spike tips glowing.
                     _tip = 1.4f;
                     var r = Holder("weaponR");
+                    if (WeaponProp("tavita-club", r, u) != null) break;
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.08f, 0) * u, new Vector3(0.075f, 0.16f, 0.075f) * u, Vector3.zero, grip);
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.6f, 0) * u, new Vector3(0.1f, 0.42f, 0.1f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Capsule, r, new Vector3(0, 1.2f, 0) * u, new Vector3(0.26f, 0.34f, 0.26f) * u, Vector3.zero, wood);
@@ -457,6 +527,11 @@ namespace Ranksurge.Game
                 }
                 case "climbing picks":
                     _tip = 0.5f;
+                    if (WeaponProp("wren-picks", Holder("weaponR"), u) != null)
+                    {
+                        WeaponProp("wren-picks", Holder("weaponL"), u);
+                        break;
+                    }
                     foreach (var s in new[] { "weaponR", "weaponL" })
                     {
                         var h = Holder(s);
