@@ -235,7 +235,7 @@ namespace Ranksurge.Game
         }
 
 
-        // ---------- Kai's chain blade (socketed, procedural until a Meshy weapon mesh lands) ----------
+        // ---------- Kai's chain blade (socketed; Meshy prop per rank, procedural fallback) ----------
 
         void BuildKaiWeapon(float height)
         {
@@ -247,29 +247,39 @@ namespace Ranksurge.Game
             root.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
             float u = height / 3.3f; // 1 at standard hunter height
             _tip = 1.5f;
-            var steel = Arena.Solid(Palette.Hex("#8B93A1"));
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
             var grip = Arena.Solid(Palette.Hex("#2B2118"));
             _runeMat = new Material(Arena.Emissive(Palette.SurgeGold, Palette.SurgeGold, 0.55f));
-            // Heavy single-edged cleaver along the hand bone's +Y (finger direction).
-            Part(PrimitiveType.Cube, root, new Vector3(0, 0.78f, 0) * u, new Vector3(0.20f, 1.05f, 0.045f) * u, Vector3.zero, steel); // blade
-            Part(PrimitiveType.Cube, root, new Vector3(0.02f, 1.38f, 0) * u, new Vector3(0.20f, 0.34f, 0.045f) * u, new Vector3(0, 0, -28), steel); // clipped tip
-            Part(PrimitiveType.Cube, root, new Vector3(0.115f, 0.85f, 0) * u, new Vector3(0.035f, 1.15f, 0.05f) * u, Vector3.zero, _runeMat); // glowing edge
-            for (int i = 0; i < 4; i++) // Surge runes down the flat
-                Part(PrimitiveType.Cube, root, new Vector3(-0.03f, 0.5f + i * 0.24f, 0.03f) * u, new Vector3(0.07f, 0.035f, 0.012f) * u, new Vector3(0, 0, i % 2 == 0 ? 35 : -35), _runeMat);
-            Part(PrimitiveType.Cube, root, new Vector3(0, 0.22f, 0) * u, new Vector3(0.34f, 0.07f, 0.10f) * u, Vector3.zero, darkSteel); // guard
-            Part(PrimitiveType.Cylinder, root, new Vector3(0, 0.02f, 0) * u, new Vector3(0.075f, 0.20f, 0.075f) * u, Vector3.zero, grip); // grip
-            Part(PrimitiveType.Sphere, root, new Vector3(0, -0.22f, 0) * u, Vector3.one * 0.11f * u, Vector3.zero, darkSteel); // swivel pommel
+            // The Meshy chain blade for Kai's current rank (plans/2026-12-15-weapon-props.md):
+            // the prop is authored at u=1 with the grip at the origin and the tip at +1.55
+            // along the hand bone's +Y, and swaps when his rank changes, like his model.
+            // A build whose prop prefabs were not generated falls back to the procedural blade.
+            if (WeaponProp(HunterModels.KaiBladeProp, root, u) == null)
+                BuildProceduralKaiBlade(root, u);
             // Link chain from the pommel, looping back toward the forearm. Links unspool
-            // outward on attack (see Tick) and recall to this home curve.
+            // outward on attack (see Tick) and recall to this home curve. Each link is the
+            // sculpted Meshy link prop when its prefab exists, a squashed sphere otherwise.
+            var linkPrefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath("kai-chain-link"));
             for (int i = 0; i < 14; i++)
             {
                 float k = i / 13f;
                 var pos = Vector3.Lerp(new Vector3(0, -0.28f, 0), new Vector3(-0.55f, -0.95f, 0.18f), k) * u
                           + new Vector3(Mathf.Sin(k * Mathf.PI) * -0.22f, Mathf.Sin(k * Mathf.PI) * -0.18f, 0) * u;
-                var link = Part(PrimitiveType.Sphere, root, pos, new Vector3(0.085f, 0.13f, 0.04f) * u,
-                    new Vector3(i % 2 == 0 ? 90 : 0, 0, -35 - k * 40), i % 4 == 0 ? _runeMat : darkSteel);
-                _chainLinks.Add(link.transform);
+                var euler = new Vector3(i % 2 == 0 ? 90 : 0, 0, -35 - k * 40);
+                Transform link;
+                var inst = linkPrefab != null ? WeaponProp("kai-chain-link", root, u) : null;
+                if (inst != null)
+                {
+                    inst.transform.localPosition = pos;
+                    inst.transform.localRotation = Quaternion.Euler(euler);
+                    link = inst.transform;
+                }
+                else
+                {
+                    link = Part(PrimitiveType.Sphere, root, pos, new Vector3(0.085f, 0.13f, 0.04f) * u,
+                        euler, i % 4 == 0 ? _runeMat : darkSteel).transform;
+                }
+                _chainLinks.Add(link);
                 _chainHome.Add(pos);
             }
             // Surge wrist wraps: glowing bands on both forearms.
@@ -284,6 +294,24 @@ namespace Ranksurge.Game
                     Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.62f + i * 0.13f) * u, 0),
                         new Vector3(0.20f, 0.045f, 0.20f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
             }
+        }
+
+        /// <summary>The original code-built cleaver, kept as the fallback when a build has no
+        /// generated prop prefab for Kai's rank (see BuildKaiWeapon).</summary>
+        void BuildProceduralKaiBlade(Transform root, float u)
+        {
+            var steel = Arena.Solid(Palette.Hex("#8B93A1"));
+            var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
+            var grip = Arena.Solid(Palette.Hex("#2B2118"));
+            // Heavy single-edged cleaver along the hand bone's +Y (finger direction).
+            Part(PrimitiveType.Cube, root, new Vector3(0, 0.78f, 0) * u, new Vector3(0.20f, 1.05f, 0.045f) * u, Vector3.zero, steel); // blade
+            Part(PrimitiveType.Cube, root, new Vector3(0.02f, 1.38f, 0) * u, new Vector3(0.20f, 0.34f, 0.045f) * u, new Vector3(0, 0, -28), steel); // clipped tip
+            Part(PrimitiveType.Cube, root, new Vector3(0.115f, 0.85f, 0) * u, new Vector3(0.035f, 1.15f, 0.05f) * u, Vector3.zero, _runeMat); // glowing edge
+            for (int i = 0; i < 4; i++) // Surge runes down the flat
+                Part(PrimitiveType.Cube, root, new Vector3(-0.03f, 0.5f + i * 0.24f, 0.03f) * u, new Vector3(0.07f, 0.035f, 0.012f) * u, new Vector3(0, 0, i % 2 == 0 ? 35 : -35), _runeMat);
+            Part(PrimitiveType.Cube, root, new Vector3(0, 0.22f, 0) * u, new Vector3(0.34f, 0.07f, 0.10f) * u, Vector3.zero, darkSteel); // guard
+            Part(PrimitiveType.Cylinder, root, new Vector3(0, 0.02f, 0) * u, new Vector3(0.075f, 0.20f, 0.075f) * u, Vector3.zero, grip); // grip
+            Part(PrimitiveType.Sphere, root, new Vector3(0, -0.22f, 0) * u, Vector3.one * 0.11f * u, Vector3.zero, darkSteel); // swivel pommel
         }
 
         GameObject Part(PrimitiveType type, Transform parent, Vector3 pos, Vector3 scale, Vector3 euler, Material mat)

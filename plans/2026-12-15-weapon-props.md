@@ -65,6 +65,48 @@ credits on hand.
    Meshy -> import -> grip/tip registration -> chain instancing).
 2. The other 23 in parallel generation batches, PR per batch with render
    checks, same review flow as the model PRs.
+
+## Outcome: Kai deluxe (2026-12-15)
+
+All six rank blades and the chain link are in the game.
+
+- Illustrations: E/B/S + chain existed; D/C/A generated to sit between them
+  (D plain maintained steel, no runes; C bright steel, faint gold rune etch,
+  brass guard; A dark steel, glowing gold runes, gold guard and pommel) in
+  ~/workspace/weapon-refs/kai-blade-{d,c,a}.png, each checked against its
+  rank portrait and the neighbouring ranks' illustrations.
+- Meshy image-to-3d (meshy-t3-preview, meshy-7, 15,000 target, 20 cr each):
+  E 01a27a4e-0e8d-711a-831a-338dd9842790, D 01a27af8-e524-73e3-ae84-c61d1377f8e7,
+  C 01a27af8-f0d5-70c8-b7ad-9e5e0c02b477, B 01a27a4e-16fa-7704-a89e-580b39b4e7a6,
+  A 01a27af8-fba1-740d-8ea1-34b17a14c722, S 01a27a4e-20e0-750b-886d-b9debd6fe348,
+  chain 01a27a4e-28b3-7323-8ef4-a2b56cc889bc. This session spent 60 cr (D/C/A);
+  the full Kai set is 140 cr as budgeted. GLB+FBX in ~/workspace/api-models/weapons/.
+- Processing (Blender): each blade's hanging chain stub below the pommel ring
+  was cut (the game's chain system takes over from the ring), the grip centred
+  on the origin and the mesh scaled so the tip sits at +1.55 along the length
+  axis, matching the procedural blade's reach and the swing trail's _tip.
+  S needed a second pass: its model wraps a long chain down the grip's side,
+  removed as separate link shells. The chain model was a 4-link segment; one
+  central link was split out and normalised to the old links' footprint
+  (0.085 x 0.13 x 0.04). Render checks: every processed FBX re-imported and
+  rendered front/side before import.
+- Assets: Assets/Ranksurge/Models/Weapons/kai-blade-{e,d,c,b,a,s}.fbx and
+  kai-chain-link.fbx, each with its extracted -base.jpg (Meshy exports carry
+  only a base-colour map; materials read metallic 0 / roughness 0.8, so the
+  generated material is URP Lit with the map, metallic 0.25, smoothness 0.4).
+- Wiring: WeaponPropSetup (Editor) builds a prefab per prop at
+  Resources/Models/Weapons on project setup, following the hunter pattern;
+  HunterModels.WeaponProps/KaiBladeProp name them. Hunter3D.BuildKaiWeapon
+  instantiates the blade for Kai's current rank (same KaiRank trigger as his
+  model/portrait swap) and instances the sculpted link 14 times along the
+  existing _chainLinks home curve, keeping the unspool animation in Tick.
+  The procedural cleaver and sphere links stay as fallbacks for a build whose
+  prefabs were not generated. With the sculpted links the old every-4th-link
+  rune material no longer applies; the rune pulse still drives the wrist wraps.
+- Gate: CoreTests, GameCheck and UgsCheck build with 0 errors.
+- Device check still owed: grip seating in Kai's fist per rank (the grip
+  origin is measured from each model's cross-sections, not from his hand),
+  blade flat/edge orientation, and chain drape with the sculpted links.
 ## Verified mapping (machine-checked 2026-12-15)
 
 Joined from GameData (id -> weapon), Hunter3D.WeaponShape (lowercase + overrides), the ModeledWeapons table, and the socket each BuildWeapon case uses. 37 ids, each exactly once: 13 modeled, 24 props.
