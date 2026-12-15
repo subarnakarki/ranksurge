@@ -28,7 +28,7 @@ task, this file wins unless the owner personally says otherwise.
 animation, or texture must attach **in-engine (Unity-rendered) screenshots** of
 every changed model: idle and attack poses, front view, at battle scale, next
 to its portrait art. Blender renders do not count — the game breaks models in
-ways only the engine shows (see rule 8).
+ways only the engine shows (see rule 7).
 
 Every rule below exists because it shipped broken once (2026-12-15):
 
