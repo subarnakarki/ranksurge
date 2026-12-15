@@ -24,7 +24,6 @@ import re
 
 import bpy
 import json
-import os
 import sys
 from mathutils import Vector
 
@@ -79,9 +78,6 @@ CLIP_MAP = {
     "victory": "Victory",
     "Walking": "Walking",
 }
-
-CLIP_FILES = ["clips-a.fbx", "clips-b.fbx", "walking.fbx", "running.fbx"]
-
 
 def smoothstep(a, b, x):
     if x <= a:

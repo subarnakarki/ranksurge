@@ -102,7 +102,10 @@ namespace Ranksurge.Game
             // and Mirelle's own verified export lands in the missing-hunters import
             // (plans/2026-12-14-missing-hunters-import.md) with her Charm Whip Heart Ultimate as her
             // ultimate (Subarna, 2026-12-14: the spin is fine), timed
-            // C("CharmWhipHeartUltimate", 2.40f, 2.97f). Hollis's own model is still outstanding.
+            // C("CharmWhipHeartUltimate", 2.40f, 2.97f). Hollis's own model lands in the Hollis
+            // import (plans/2026-12-14-missing-hunters-import.md): regenerated through the API
+            // at the full 15,000 target after the first generation came out at half density
+            // (Subarna's call, 2026-12-15).
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["kofi"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
@@ -142,6 +145,7 @@ namespace Ranksurge.Game
             ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
             ["dex"] = Api(),
             ["haru"] = Api(),
+            ["hollis"] = Api(),
             ["jax"] = Api(),
             ["mina"] = Api(),
             ["nadia"] = Api(),

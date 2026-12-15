@@ -41,3 +41,15 @@ regenerated from his portrait through the Meshy API (image-to-3D task
 01a277be-5700-7659-8707-6399c6bb458f, started 2026-12-14) and lands as his own PR
 through the API pipeline (merge_hunter.py, Api() rig entry) once the rig and clips
 complete — the same treatment as the 11 API hunters.
+
+**Landed 2026-12-15 (Hollis import PR).** The first generation came out at half
+density (7,986 faces; the task ran at a 7,500 target instead of 15,000). Subarna
+chose to regenerate at the full target: image-to-3D task
+01a27820-24ae-7120-a959-ed1bf7d3ec15 (15,545 faces), rig task
+01a27820-c6ab-72cc-a477-dbbbd0cb71b5 (unity_humanoid, 1.9 m), animation tasks
+01a27821-5aa0-706b-a025-015db3ec3dde and 01a27821-5d9f-7499-a198-8150a30e5b8d
+(the standard 13 actions; Walking/Running came with the rig). Merged with
+merge_hunter.py: 28 bones, 15 clips, 28,908 tris, render-verified in his Idle
+pose before import. Like Bao, he was generated mid-stance with his sledgehammer
+fused to both hands, so his in-engine rig check is still owed. With Hollis in,
+every one of the 37 hunters has a real 3D model.
