@@ -162,10 +162,10 @@ namespace Ranksurge.Game
             bool claimed = Save.daily.day == today && Save.daily.claimed;
             var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}  <color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
                 24, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.LowerLeft, true);
-            q.rectTransform.At(0, 0.5f, 124, 6, 380, 40);
+            q.rectTransform.At(0, 0.5f, 124, 24, 380, 40); // above the centre line
             q.horizontalOverflow = HorizontalWrapMode.Overflow;
             var power = Ui.Text(panel.transform, $"Team power  <size=32><color=#F2C86B>{Progression.TeamPower(Save):N0}</color></size>", 24, Palette.TextDim, TextAnchor.UpperLeft, true);
-            power.rectTransform.At(0, 0.5f, 124, -2, 380, 44);
+            power.rectTransform.At(0, 0.5f, 124, -24, 380, 44); // below it
             power.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             // Round buttons, right to left: Settings, Daily, then Arena once it unlocks.
