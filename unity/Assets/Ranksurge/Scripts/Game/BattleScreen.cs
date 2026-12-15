@@ -156,12 +156,14 @@ namespace Ranksurge.Game
                 var at = u.boss ? Arena.BossSlot : foeSlots[Mathf.Min(foe++, foeSlots.Length - 1)];
                 bool back = u.boss || at == Arena.EnemySlots[2] || at == Arena.EnemySlots[3];
                 var v = new UnitView(World, u, at, h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
+                if (back && !u.boss) v.PlateLift = 1.0f;
                 _views[u.id] = v;
             }
             for (int i = 0; i < allies.Count; i++)
             {
                 var u = allies[i];
                 var v = new UnitView(World, u, Arena.AllySlots[Mathf.Min(i, Arena.AllySlots.Length - 1)], AllyHeight, Fx.OrderUnits + 20 + (i < 2 ? 10 : 0));
+                if (i >= 2) v.PlateLift = 1.0f;
                 _views[u.id] = v;
             }
             foreach (var u in units)

@@ -212,6 +212,20 @@ namespace Ranksurge.Tests
             float bossTop = Project(Arena.BossSlot + Vector3.up * 5.3f, aspect).y;
             foreach (var s in Arena.EnemySlots)
                 Assert.Greater(bossTop, Project(s + Vector3.up * BattleScreen.EnemyHeight, aspect).y, "boss not the tallest on its side");
+
+            // The tuning (plans/2026-12-14-battle-layout-tuning.md): nothing is cropped by the
+            // frame — the boss included — and the ally slots keep real daylight between them, so
+            // bodies and nameplates stop piling up.
+            foreach (var s in Arena.AllySlots.Concat(Arena.EnemySlots))
+            {
+                var f = Project(s, aspect);
+                Assert.GreaterOrEqual(f.x, 0.04f, "feet cropped by the frame");
+                Assert.LessOrEqual(f.x, 0.96f, "feet cropped by the frame");
+            }
+            Assert.LessOrEqual(Project(Arena.BossSlot + Vector3.up * 5.3f, aspect).x, 0.96f, "boss head cropped by the frame");
+            for (int i = 0; i < Arena.AllySlots.Length; i++)
+                for (int j = i + 1; j < Arena.AllySlots.Length; j++)
+                    Assert.GreaterOrEqual(Vector2.Distance(Project(Arena.AllySlots[i], aspect), Project(Arena.AllySlots[j], aspect)), 0.09f, "ally slots too close together");
         }
 
         [Test]
