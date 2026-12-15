@@ -122,7 +122,8 @@ namespace Ranksurge.Game
             }
 
             var next = Ui.Rect(panel.transform, "buttons").Strip(false, 40, 120, 40);
-            bool hasNext = won && _breach + 1 < GameData.BreachesPerDistrict && Progression.IsBreachOpen(_save, _district, _breach + 1, _o.tier);
+            int nd = _district, nb = _breach; var nt = _o.tier;
+            bool hasNext = won && TryNext(out nd, out nb, out nt);
             if (Tutorial.Active(_save))
             {
                 // The guided Stage 1 has one way on: Continue to the rank-up after a win, Retry after a loss.
@@ -136,18 +137,30 @@ namespace Ranksurge.Game
                 return;
             }
             var map = Ui.Button(next, "Map", () => App.I.Show(new MapScreen(_district)), Ui.Style.Secondary, 40);
-            map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, 380, 120);
+            map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, won ? 250 : 380, 120);
+            if (won)
+            {
+                // Redo the same breach from here (Subarna, 2026-12-15), through the map's energy gate.
+                var redo = Ui.Button(next, "Redo", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach, _o.tier)) App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier)); }, Ui.Style.Secondary, 40);
+                redo.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -15, 0, 250, 120);
+            }
             string ending = won && _o.districtCleared >= 0 ? Story.EndingId(_o.districtCleared) : null;
             if (ending != null && !Story.Seen(_save, ending))
             {
                 int cleared = _o.districtCleared;
                 var b = Ui.Button(next, "Continue  ›", () => App.I.Show(new CutsceneScreen(ending, () => new HomeScreen())), Ui.Style.Primary, 40);
-                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
+                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, won ? 300 : 420, 120);
             }
             else if (won && hasNext)
             {
-                var b = Ui.Button(next, "Next breach", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach + 1, _o.tier)) App.I.Show(new BattleScreen(_district, _breach + 1, _oaths, _o.tier)); }, Ui.Style.Primary, 40);
-                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
+                var b = Ui.Button(next, "Next breach", () =>
+                {
+                    if (!BreachSheet.EnoughForReplay(_save, nd, nb, nt)) return;
+                    // A district's first breach on Normal plays its opening scene first, like the map.
+                    if (nb == 0 && nt == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(nd), () => new BattleScreen(nd, nb, _oaths));
+                    else App.I.Show(new BattleScreen(nd, nb, _oaths, nt));
+                }, Ui.Style.Primary, 40);
+                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 300, 120);
             }
             else if (!won)
             {
@@ -159,11 +172,27 @@ namespace Ranksurge.Game
             else
             {
                 var b = Ui.Button(next, "Hunters", () => App.I.Show(new RosterScreen()), Ui.Style.Primary, 40);
-                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 420, 120);
+                b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 300, 120);
             }
 
             g.alpha = 0;
             App.I.StartCoroutine(Tween.Then(Tween.Wait(0.25f), () => App.I.StartCoroutine(Tween.Fade(g, 1, 0.3f, false))));
+        }
+
+        /// <summary>Where "Next breach" goes (2026-12-15: it used to stop at the district boundary):
+        /// the next breach in this district, else the next district's first breach on this tier,
+        /// else the next tier's first breach once that tier is unlocked.</summary>
+        bool TryNext(out int d, out int b, out Difficulty t)
+        {
+            d = _district; b = _breach; t = _o.tier;
+            if (_breach + 1 < GameData.BreachesPerDistrict && Progression.IsBreachOpen(_save, _district, _breach + 1, t)) { b = _breach + 1; return true; }
+            if (_district + 1 < GameData.Districts.Length && Progression.IsBreachOpen(_save, _district + 1, 0, t)) { d = _district + 1; b = 0; return true; }
+            if (t != Difficulty.Hard)
+            {
+                var nt = t == Difficulty.Normal ? Difficulty.Medium : Difficulty.Hard;
+                if (Difficulties.Unlocked(_save, nt)) { d = 0; b = 0; t = nt; return true; }
+            }
+            return false;
         }
 
         static IEnumerator TitleIn(RectTransform t, RectTransform glow)

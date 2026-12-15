@@ -16,6 +16,8 @@ namespace Ranksurge.Game
         bool _busy;
         // Set by a tap during the reveal: the rest of the cards land at once.
         bool _skip;
+        // The running reveal, so "Again" can stop it before starting the next call's reveal.
+        Coroutine _revealCo;
 
         static readonly HunterRank[] Ranks = { HunterRank.S, HunterRank.A, HunterRank.B, HunterRank.C, HunterRank.D };
 
@@ -93,7 +95,7 @@ namespace Ranksurge.Game
             App.Persist();
             _busy = true;
             _skip = false;
-            TutorialPrompt.Show("sera", "Ten hunters, on the house. Tap to open the rift.", null, () => App.StartCoroutine(Reveal(results)));
+            TutorialPrompt.Show("sera", "Ten hunters, on the house. Tap to open the rift.", null, () => _revealCo = App.StartCoroutine(Reveal(results)));
         }
 
         void UseTicket()
@@ -105,7 +107,7 @@ namespace Ranksurge.Game
             App.Persist();
             _busy = true;
             _skip = false;
-            App.StartCoroutine(Reveal(new List<RecruitResult> { got }));
+            _revealCo = App.StartCoroutine(Reveal(new List<RecruitResult> { got }));
         }
 
         public override void Tick(float dt)
@@ -128,13 +130,15 @@ namespace Ranksurge.Game
             if (!Chrome.Try(() => results = Progression.Recruit(Save, count, rng))) return;
             _busy = true;
             _skip = false;
-            App.StartCoroutine(Reveal(results));
+            _revealCo = App.StartCoroutine(Reveal(results, count));
         }
 
         // The reveal's cards are laid out on a fixed 1040 x 1200 stage, scaled to fit above the exit row.
         const float StageW = 1040, StageH = 1200, ExitRow = 200;
 
-        IEnumerator Reveal(List<RecruitResult> results)
+        /// <param name="repeat">The crystal call size that produced these results (1 or 10), offered
+        /// again in the exits; 0 for the S-ticket and tutorial reveals, which were not crystal calls.</param>
+        IEnumerator Reveal(List<RecruitResult> results, int repeat = 0)
         {
             var best = results.Max(r => r.rank);
             var col = Palette.Rank(best.ToString());
@@ -182,6 +186,24 @@ namespace Ranksurge.Game
                 var next = Ui.Button(exits, "Continue", () => { Tutorial.FinishSummon(Save); App.Persist(); TutorialFlow.Go(); }, Ui.Style.Primary, 40);
                 next.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 520, 120);
                 if (TutorialFlow.AutoPlay) App.StartCoroutine(AutoContinue(exitGroup, next));
+            }
+            else if (repeat > 0)
+            {
+                // The same call again without going back to the gate (Subarna, 2026-12-15).
+                int cost = repeat == 10 ? Recruit.CostTen : Recruit.CostSingle;
+                var again = Ui.Button(exits, $"Again ×{repeat}  ◆ {cost}", () =>
+                {
+                    _busy = false;
+                    if (_revealCo != null) App.I.StopCoroutine(_revealCo);
+                    UnityEngine.Object.Destroy(shade.gameObject);
+                    Call(repeat);
+                }, Ui.Style.Primary, 36);
+                again.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -360, 0, 330, 120);
+                again.SetEnabled(Save.crystals >= cost);
+                var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Secondary, 36);
+                ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 330, 120);
+                var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
+                heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 360, 0, 330, 120);
             }
             else
             {
