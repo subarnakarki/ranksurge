@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Story difficulty](2026-12-15-story-difficulty.md) | Normal, Medium and Hard story tiers: Medium unlocks after the story, Hard after Medium; monsters +10 and +20 levels; gold, XP and gear scale with the tier, first-clear crystals stay as on Normal; tier bar on the Kaelport map | 1.0: building, one PR |
 | [Battle floor fit](2026-12-15-battle-floor-fit.md) | Every fighter on each stage's open floor (painting keyed to the farthest feet, 28 re-measured floor lines, lower field, slots pulled in), no rings and no gold glow on hunters | 1.1: shipped (PR #109) |
 | [Item details after battle](2026-12-15-item-details.md) | Tap a dropped item after a battle or auto battle for a full details screen, with Back to the list and Previous / Next | 1.1: shipped (PR #107) |
 | [UI fixes: overlaps and readability](2026-12-15-ui-fixes-overlaps.md) | Home pins clear of the side rail and each other, sky rift and sky colour, map side buttons in a strip, locked boss, hunter page text panel, story boxes that avoid the map stages | 1.1: shipped (PR #106) |
