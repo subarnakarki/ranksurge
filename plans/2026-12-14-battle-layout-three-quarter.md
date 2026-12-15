@@ -48,21 +48,23 @@ the right with the boss anchored far upper-right.
 
 ## What changes
 
-- `Arena.cs`: new `CamPos` / `CamLook` / `PaintedCamLook` for the 3/4 side
-  view; a `Formation` slot table (ally slots, enemy slots, boss slot) built
-  from the layout axes; `CameraBackdrop.FeetPoint` moves to the new farthest
-  feet (the enemy back slot) so the painted floor line still sits above every
-  fighter's feet. `AllyZ` / `EnemyZ` / `EnemyBackZ` stay as the arena
-  corridor markers the scenery is built around.
+- `Arena.cs`: the battle gets its own camera constants (`BattleCamPos` /
+  `BattleCamLook` / `BattlePaintedCamLook`) for the 3/4 side view — the
+  shared `CamPos` stays for cutscenes; a `Formation` slot table (ally
+  slots, enemy slots, boss slot) built from the layout axes;
+  `CameraBackdrop.FeetPoint` moves to the new farthest feet (the boss
+  slot) so the painted floor line still sits above every fighter's feet.
+  `AllyZ` / `EnemyZ` / `EnemyBackZ` stay as the arena corridor markers
+  the scenery is built around.
 - `BattleScreen.BuildUnits`: places units from the slot table instead of the
   old row spread; heights and draw order unchanged in spirit (back slots draw
   behind front slots).
 - `UnitView`: home facing comes from the stance (side + 30° yaw toward the
   camera) instead of the camera-to-unit direction.
-- `HunterModelTests`: the screen-order test is rewritten against the new
-  camera and slot table (project the real slot positions; the back row must
-  stay below the enemy front feet line, and allies must project to the left
-  half, enemies to the right).
+- `HunterModelTests`: the old back-row elevation test is replaced by a
+  projection test against the new camera and slot table (allies project
+  to the left half, enemies to the right, the back pair rides above the
+  front pair, the boss anchors far-right and tallest).
 - `CaptureTests`: a dedicated `BattleLayout` capture renders the new layout
   in three districts — Old Market (1), Subway Line 9 (3) and Hollow Sun (7),
   stage 1 and the stage-4 boss fight — so the PR carries front-view renders

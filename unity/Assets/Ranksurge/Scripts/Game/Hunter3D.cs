@@ -67,13 +67,13 @@ namespace Ranksurge.Game
             var go = Object.Instantiate(prefab, Root, false);
             go.name = _modelId;
             var rig = go.GetComponent<HunterRig>();
-            // No inner yaw: UnitView turns the root away from the camera (LookRotation from
-            // camera to unit), and the Mixamo FBX already faces local +Z, so the hunter faces
-            // the enemies with his back to the camera. PR #36 added a 180-degree yaw here on
-            // the assumption arena models face -Z; the first device screenshot (2026-12-11)
-            // showed Kai facing the user in idle and mid-attack, so that yaw was wrong.
-            // Monsters are the opposite case: built facing -Z so the same root turn makes
-            // them face the camera.
+            // No inner yaw: UnitView sets the root to Arena.StanceFacing (the 3/4 stance —
+            // facing the enemy side, yawed toward the camera), and the Mixamo FBX already
+            // faces local +Z, so the hunter's front reads three-quarter to the camera.
+            // PR #36 added a 180-degree yaw here on the assumption arena models face -Z;
+            // the first device screenshot (2026-12-11) showed Kai facing the user in idle
+            // and mid-attack, so that yaw was wrong. Monsters are the opposite case: built
+            // facing -Z, so StanceFacing turns them round.
 
             // Rig models carry their textures on the prefab; older models keep them beside the FBX.
             var tex = _tex = rig != null ? rig.baseMap : Resources.Load<Texture2D>(path + "-base");

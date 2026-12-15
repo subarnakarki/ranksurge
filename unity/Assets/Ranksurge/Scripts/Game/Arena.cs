@@ -51,7 +51,7 @@ namespace Ranksurge.Game
         /// <summary>The four player slots: front pair first (nearer the camera, lower-left), then the back
         /// pair up the diagonal. Exactly four — the team size.</summary>
         public static readonly Vector3[] AllySlots = { Slot(-4.25f, 0f), Slot(-2.35f, 0f), Slot(-3.75f, 1.7f), Slot(-1.85f, 1.7f) };
-        /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slot.</summary>
+        /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slots.</summary>
         public static readonly Vector3[] EnemySlots = { Slot(4.25f, 0f), Slot(2.35f, 0f), Slot(1.85f, 1.7f), Slot(3.75f, 1.7f) };
         /// <summary>Where a boss stands: the far back slot, anchored far-right.</summary>
         public static readonly Vector3 BossSlot = Slot(4.1f, 1.9f);
