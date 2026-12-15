@@ -1,6 +1,7 @@
 // Needs the Unity engine and editor (Resources, model importers, animation sampling), so the
 // plain dotnet test run skips it.
 #if UNITY_5_3_OR_NEWER
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -58,6 +59,11 @@ namespace Ranksurge.Tests
 
         sealed class Measure
         {
+            // Set when the model could not be measured at all (prefab or clip missing, bake
+            // failed). Measurement never asserts: a broken pack is recorded here and the check
+            // tests fail it by name, so one bad pack cannot abort OneTimeSetUp and mask the
+            // rest of the gate in the same run.
+            public string Error;
             public float BindMinY, BindHeight, BindSpanPct;
             public float IdleMinY, IdleMidMinY, IdleSpanPct, IdleSpanFull;
             public float AttackSpanFull;
@@ -134,13 +140,17 @@ namespace Ranksurge.Tests
 
         static Measure MeasureModel(GameObject prefab, AnimationClip idleClip, AnimationClip attackClip)
         {
-            Assert.IsNotNull(prefab, "prefab not generated");
-            Assert.IsNotNull(idleClip, "idle clip missing");
-            Assert.IsNotNull(attackClip, "attack clip missing");
+            // No asserts in here: this runs inside OneTimeSetUp, where one assert would fail
+            // the whole fixture and hide every other model's results. A model that cannot be
+            // measured gets its reason recorded on the Measure instead; the check tests turn
+            // it into a named failure via NeedMeasure.
+            var m = new Measure();
+            if (prefab == null) { m.Error = "prefab not generated"; return m; }
+            if (idleClip == null) { m.Error = "idle clip missing"; return m; }
+            if (attackClip == null) { m.Error = "attack clip missing"; return m; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             try
             {
-                var m = new Measure();
                 var bind = BakedHeights(go);
                 bind.Sort();
                 m.BindMinY = bind[0];
@@ -174,7 +184,20 @@ namespace Ranksurge.Tests
                 m.AttackSpanFull = atk.Max() - atk.Min();
                 return m;
             }
+            catch (Exception e)
+            {
+                m.Error = "measurement failed: " + e.GetType().Name + ": " + e.Message;
+                return m;
+            }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Fails, naming the model, when its measurement could not be taken.</summary>
+        static Measure NeedMeasure(Dictionary<string, Measure> measures, string id)
+        {
+            var q = measures[id];
+            Assert.IsNull(q.Error, id + " could not be measured: " + q.Error);
+            return q;
         }
 
         static AnimatorController ControllerOf(GameObject prefab)
@@ -239,12 +262,14 @@ namespace Ranksurge.Tests
             // its BodyScales entry. A pack whose proportions change under a stale compensation
             // (Mina) drifts from the roster even though its raw height looks normal.
             var scaled = HunterModels.RigModels
+                .Where(m => HunterMeasures[m].Error == null)
                 .Select(m => HunterMeasures[m].BindSpanPct / HunterMeasures[m].BindHeight * HunterModels.BodyScaleOf(m))
                 .OrderBy(v => v).ToList();
             float median = scaled[scaled.Count / 2];
             foreach (var m in HunterModels.RigModels)
             {
-                float v = HunterMeasures[m].BindSpanPct / HunterMeasures[m].BindHeight * HunterModels.BodyScaleOf(m);
+                var q = NeedMeasure(HunterMeasures, m);
+                float v = q.BindSpanPct / q.BindHeight * HunterModels.BodyScaleOf(m);
                 Assert.That(v / median - 1f, Is.InRange(-HeightBand, HeightBand),
                     m + " body fraction " + v.ToString("0.000") + " vs roster median " + median.ToString("0.000"));
             }
@@ -255,7 +280,7 @@ namespace Ranksurge.Tests
         {
             foreach (var m in HunterModels.RigModels)
             {
-                var q = HunterMeasures[m];
+                var q = NeedMeasure(HunterMeasures, m);
                 float residual = (q.IdleMinY - q.BindMinY) + HunterModels.GroundOffsetOf(m);
                 Assert.That(residual, Is.InRange(-GroundBand, GroundBand),
                     m + " idle feet sit " + residual.ToString("0.000") + " off the ground");
@@ -267,7 +292,7 @@ namespace Ranksurge.Tests
         {
             foreach (var m in HunterModels.RigModels)
             {
-                var q = HunterMeasures[m];
+                var q = NeedMeasure(HunterMeasures, m);
                 float dip = q.AttackSpanFull / q.IdleSpanFull;
                 Assert.That(dip, Is.InRange(DipMin, DipMax), m + " attack height ratio " + dip.ToString("0.000"));
             }
@@ -278,7 +303,7 @@ namespace Ranksurge.Tests
         {
             foreach (var m in HunterModels.RigModels)
             {
-                var q = HunterMeasures[m];
+                var q = NeedMeasure(HunterMeasures, m);
                 Assert.IsTrue(q.HasFootL && q.HasFootR, m + " foot bones not found");
                 Assert.LessOrEqual((q.FootL - q.IdleMidMinY) / q.IdleSpanPct, FootBand, m + " left foot held up");
                 Assert.LessOrEqual((q.FootR - q.IdleMidMinY) / q.IdleSpanPct, FootBand, m + " right foot held up");
@@ -388,7 +413,7 @@ namespace Ranksurge.Tests
         {
             foreach (var key in MonsterModels.Keys)
             {
-                var q = MonsterMeasures[key];
+                var q = NeedMeasure(MonsterMeasures, key);
                 float drift = (q.IdleMinY - q.BindMinY) / q.BindHeight;
                 Assert.That(drift, Is.InRange(-MonsterGroundBand, MonsterGroundBand),
                     key + " idle sinks/floats " + drift.ToString("0.000") + " of its height");
