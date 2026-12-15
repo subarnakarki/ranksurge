@@ -23,7 +23,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryHunterWithAModelLoads()
         {
-            Assert.AreEqual(30 + 1 + 1, HunterModels.Ids.Count(), "30 rig hunters, Kai, and the older Ines model");
+            Assert.AreEqual(32 + 1 + 1, HunterModels.Ids.Count(), "32 rig hunters, Kai, and the older Ines model");
             Assert.AreEqual(HunterModels.Ids.Count(), HunterModels.Ids.Distinct().Count(), "a hunter listed twice");
             foreach (var id in HunterModels.Ids)
             {
@@ -118,8 +118,8 @@ namespace Ranksurge.Tests
             Assert.AreEqual("twin daggers", Hunter3D.WeaponShape("rin", GameData.Hunters["rin"].weapon));
         }
 
-        // plans/2026-12-14-meshy-api-batch-import.md: the 9 regenerated hunters are rig models with their weapon in the mesh.
-        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia" };
+        // plans/2026-12-14-meshy-api-batch-import.md: the 11 regenerated hunters are rig models with their weapon in the mesh.
+        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia", "anselm", "bao" };
 
         [Test]
         public void ApiBatchReplacesEveryOlderModel()
