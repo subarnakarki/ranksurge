@@ -46,8 +46,10 @@ Projecting every slot through the battle camera with the new constants:
 - `BattleLayoutSplitsTheField` keeps its existing assertions (all still pass) and gains:
   nothing cropped (feet/head x within [0.04, 0.96], boss head included) and ally slots at
   least 0.09 apart on screen.
-- The painted-floor contract eases: the boss slot's painted feet Y moves 0.459 → 0.441,
-  giving `CameraBackdrop.Place` more room, as in PR #97.
+- The painted-floor contract is unchanged: through the painted camera `MapArtTests` uses,
+  the boss slot's feet Y is 0.441 before and after (the camera and boss-slot moves cancel),
+  so `CameraBackdrop.Place` has exactly the headroom it had in PR #97. (Corrected after the
+  PR #99 review — an earlier draft of this plan quoted the non-painted camera's figure.)
 
 The visual gate is unchanged: the capture run's battle screens, then Subarna's verdict on
 device. Green CI proves the geometry, not the feel.
