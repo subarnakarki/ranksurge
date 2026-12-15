@@ -252,7 +252,7 @@ namespace Ranksurge.Game
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
             ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
-            ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.3549f, 0.8471f, 0.1243f), // raised fan tip
+            ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.0681f, 0.9453f, 0.1644f), // raised fan tip (re-measured on the 2026-12-15 legs-visible regen FBX)
             ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.1175f, 0.7758f, 0.1878f),  // ice knife point (re-measured on the 2026-12-15 regen FBX)
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0603f, 0.7513f, 0.1932f), // lightning greatsword point
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
