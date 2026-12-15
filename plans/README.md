@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Item details after battle](2026-12-15-item-details.md) | Tap a dropped item after a battle or auto battle for a full details screen, with Back to the list and Previous / Next | 1.0: building, own PR |
 | [UI fixes: overlaps and readability](2026-12-15-ui-fixes-overlaps.md) | Home pins clear of the side rail and each other, sky rift and sky colour, map side buttons in a strip, locked boss, hunter page text panel, story boxes that avoid the map stages | 1.0: building, one PR |
 | [Summoning Rift rates and pity](2026-12-14-summon-rates.md) | S 1.0%, A 5.0%, B 20.0%, C 40.0%, D 34.0% and S-rank pity at 80 calls, from one source of truth, with pity progress carried over unchanged | Merged (PR 94) |
 | [First 10 minutes tutorial](2026-12-14-first-10-minutes-tutorial.md) | A guided, resumable first-10-minutes flow from the prologue to the first rank-up, with analytics events | Merged (PR 93) |
