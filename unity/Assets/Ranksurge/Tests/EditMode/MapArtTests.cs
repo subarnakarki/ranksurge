@@ -117,8 +117,17 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryFighterStandsOnThePaintedFloor()
         {
-            float pitch = Mathf.Atan2(Arena.CamPos.y - Arena.PaintedCamLook.y, Arena.PaintedCamLook.z - Arena.CamPos.z);
-            float angle = Mathf.Atan2(Arena.CamPos.y, Arena.EnemyBackZ - Arena.CamPos.z);
+            // The farthest feet (the boss slot) projected through the painted battle camera.
+            float FeetY(float aspect)
+            {
+                var fwd = (Arena.BattlePaintedCamLook - Arena.BattleCamPos).normalized;
+                var right = Vector3.Cross(Vector3.up, fwd).normalized;
+                var up = Vector3.Cross(fwd, right);
+                var v = CameraBackdrop.FeetPoint - Arena.BattleCamPos;
+                float z = Vector3.Dot(v, fwd);
+                float tanH = Mathf.Tan(Arena.HFov * 0.5f * Mathf.Deg2Rad);
+                return 0.5f + Vector3.Dot(v, up) / (z * tanH / aspect) * 0.5f;
+            }
             foreach (var d in GameData.Districts)
                 for (int b = 0; b < GameData.BreachesPerDistrict; b++)
                 {
@@ -129,8 +138,7 @@ namespace Ranksurge.Tests
                     float pa = tex != null ? (float)tex.width / tex.height : 9f / 16f;
                     foreach (var aspect in new[] { 9f / 16f, 9f / 19.5f, 9f / 20f, 3f / 4f })
                     {
-                        float tv = Mathf.Tan(Arena.HFov * 0.5f * Mathf.Deg2Rad) / aspect;
-                        float feet = 0.5f + Mathf.Tan(pitch - angle) / (2f * tv);
+                        float feet = FeetY(aspect);
                         var p = CameraBackdrop.Place(aspect, pa, f, feet);
                         string at = name + " at " + aspect.ToString("0.000");
                         Assert.GreaterOrEqual(p.y + p.x * (1 - f), feet + CameraBackdrop.FloorMargin - 1e-3f, at + ": floor line above the farthest enemy's feet");

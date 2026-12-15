@@ -16,10 +16,9 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class BattleScreen : GameScreen
     {
-        /// <summary>Hunter unit height, and how far the back row of allies stands behind the front.</summary>
-        /// <summary>Hunters stand 18% taller than a normal monster (2026-12-14 playtest: they read small
-        /// next to the golems). The back row sits close behind the front so their heads stay below the enemy row.</summary>
-        public const float EnemyHeight = 3.3f, AllyHeight = 3.9f, AllyBackRow = 0.6f, AllyGap = 2.25f;
+        /// <summary>Hunter unit height. Hunters stand 18% taller than a normal monster (2026-12-14
+        /// playtest: they read small next to the golems). Where units stand is Arena's slot table.</summary>
+        public const float EnemyHeight = 3.3f, AllyHeight = 3.9f;
 
         readonly int _district, _breach;
         readonly List<OathId> _oaths;
@@ -75,7 +74,7 @@ namespace Ranksurge.Game
         Arena _arena;
         /// <summary>True when this battle stands in front of a painted stage backdrop (the capture test checks it).</summary>
         public bool PaintedStage => _arena != null && _arena.Painted;
-        Vector3 _focus = Arena.CamLook, _focusTarget = Arena.CamLook;
+        Vector3 _focus = Arena.BattleCamLook, _focusTarget = Arena.BattleCamLook;
         float _push, _pushTarget, _camTime, _intro;
 
         public BattleScreen(int district, int breach, IEnumerable<OathId> oaths = null)
@@ -105,11 +104,11 @@ namespace Ranksurge.Game
                     ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
                     : Progression.TeamSetup(Save, _district, _breach, seed, _oaths));
 
-            App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
+            App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.HFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
             _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach,
                 backdrop: _rival != null ? null : Art.StageBackdrop(GameData.Districts[Mathf.Clamp(_district, 0, GameData.Districts.Length - 1)].id, _breach));
-            if (PaintedStage) App.Camera3D(Arena.CamPos, Arena.PaintedCamLook, Arena.HFov);
+            if (PaintedStage) App.Camera3D(Arena.BattleCamPos, Arena.BattlePaintedCamLook, Arena.HFov);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "bottom-shade");
@@ -145,26 +144,24 @@ namespace Ranksurge.Game
             var enemies = units.Where(u => u.side == Side.Enemy).ToList();
             var allies = units.Where(u => u.side == Side.Ally).ToList();
 
-            // Enemies stand across the arena, the team in front of the camera. Far units are drawn larger
-            // so the perspective doesn't shrink them out of reach.
-            for (int i = 0; i < enemies.Count; i++)
+            // The 3/4 side layout (plans/2026-12-14-battle-layout-three-quarter.md): fixed slots from
+            // Arena's table, computed once here. The team fills its diagonal front pair first, then
+            // the back pair; enemies mirror it, and a boss takes the far back slot. Back slots draw
+            // behind front slots, as the old rows did.
+            var foeSlots = EnemyFill(enemies.Count(e => !e.boss));
+            int foe = 0;
+            foreach (var u in enemies)
             {
-                var u = enemies[i];
-                float x = Spread(i, enemies.Count, enemies.Count >= 3 ? 3.6f : 4.2f);
-                bool back = enemies.Count >= 3 && i == 1;
-                float z = back ? Arena.EnemyBackZ : Arena.EnemyZ;
                 float h = u.boss ? 5.3f : (u.kind == UnitKind.Echo ? 4.3f : EnemyHeight);
-                if (u.boss) { z = Arena.EnemyZ + 0.6f; x *= 0.9f; }
-                var v = new UnitView(World, u, new Vector3(x, 0, z), h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
+                var at = u.boss ? Arena.BossSlot : foeSlots[Mathf.Min(foe++, foeSlots.Length - 1)];
+                bool back = u.boss || at == Arena.EnemySlots[2] || at == Arena.EnemySlots[3];
+                var v = new UnitView(World, u, at, h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
                 _views[u.id] = v;
             }
             for (int i = 0; i < allies.Count; i++)
             {
                 var u = allies[i];
-                float x = Spread(i, allies.Count, AllyGap);
-                bool back = i % 2 == 1;
-                float z = Arena.AllyZ + (back ? AllyBackRow : 0f);
-                var v = new UnitView(World, u, new Vector3(x, 0, z), AllyHeight, Fx.OrderUnits + 20 + (back ? 0 : 10));
+                var v = new UnitView(World, u, Arena.AllySlots[Mathf.Min(i, Arena.AllySlots.Length - 1)], AllyHeight, Fx.OrderUnits + 20 + (i < 2 ? 10 : 0));
                 _views[u.id] = v;
             }
             foreach (var u in units)
@@ -184,7 +181,15 @@ namespace Ranksurge.Game
             }
         }
 
-        static float Spread(int i, int n, float gap) => (i - (n - 1) * 0.5f) * gap;
+        /// <summary>Which enemy slots a group of non-boss enemies fills: a lone enemy takes the near
+        /// front slot, a pair takes the front pair, then the back slots fill near to far.</summary>
+        static Vector3[] EnemyFill(int n) => n <= 1
+            ? new[] { Arena.EnemySlots[1] }
+            : n == 2
+                ? new[] { Arena.EnemySlots[0], Arena.EnemySlots[1] }
+                : n == 3
+                    ? new[] { Arena.EnemySlots[0], Arena.EnemySlots[1], Arena.EnemySlots[2] }
+                    : Arena.EnemySlots;
 
         void BuildTop()
         {
@@ -903,14 +908,15 @@ namespace Ranksurge.Game
             // the fighters across the painted floor.
             if (PaintedStage)
             {
-                App.SetCameraPose(Arena.CamPos, Quaternion.LookRotation(Arena.PaintedCamLook - Arena.CamPos, Vector3.up));
+                App.SetCameraPose(Arena.BattleCamPos, Quaternion.LookRotation(Arena.BattlePaintedCamLook - Arena.BattleCamPos, Vector3.up));
                 return;
             }
 
-            var look = Vector3.Lerp(Arena.CamLook, _focus, 0.45f);
-            var pos = Arena.CamPos
+            var look = Vector3.Lerp(Arena.BattleCamLook, _focus, 0.45f);
+            var lean = _focus - Arena.BattleCamLook; lean.y = 0;
+            var pos = Arena.BattleCamPos
                 + new Vector3(Mathf.Sin(_camTime * 0.23f) * 0.55f, Mathf.Sin(_camTime * 0.17f) * 0.25f, 0)
-                + new Vector3((_focus.x - Arena.CamLook.x) * 0.3f, 0, 0);
+                + lean * 0.3f;
             pos += (look - pos).normalized * (_push * 1.8f);
 
             // Opening sweep: from high above the arena down to the battle view.
@@ -939,7 +945,7 @@ namespace Ranksurge.Game
 
         void ResetFocus()
         {
-            _focusTarget = Arena.CamLook;
+            _focusTarget = Arena.BattleCamLook;
             _pushTarget = 0;
         }
 
@@ -1180,7 +1186,7 @@ namespace Ranksurge.Game
             if (winner == Side.Ally)
             {
                 Sfx.Play(Sfx.Victory, 0.9f);
-                _focusTarget = new Vector3(0, 2.2f, Arena.AllyZ);
+                _focusTarget = Arena.AllyAnchor + Vector3.up * 2.2f;
                 _pushTarget = 1.2f;
                 foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
                 {

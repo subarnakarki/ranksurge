@@ -18,6 +18,7 @@ namespace Ranksurge.Game
         public const float EnemyBackZ = EnemyZ + 1.4f;
         // Battle camera. 2026-12-14 polish pass: a little closer and lower than (0, 9, -10) so the
         // bigger hunters read with the golems' presence; HunterModelTests keeps the back row below the enemies' feet.
+        // This stays the shared arena camera (cutscenes stage on it); battles use the 3/4 side view below.
         public static readonly Vector3 CamPos = new Vector3(0, 8.5f, -8.9f);
         public static readonly Vector3 CamLook = new Vector3(0, 1f, 6f);
         /// <summary>
@@ -28,6 +29,54 @@ namespace Ranksurge.Game
         public static readonly Vector3 PaintedCamLook = new Vector3(0, 2f, 6f);
         /// <summary>Horizontal field of view, so the team fits across every phone.</summary>
         public const float HFov = 43f;
+
+        // ---------- battle layout: the 3/4 side view (plans/2026-12-14-battle-layout-three-quarter.md) ----------
+
+        /// <summary>The battle camera: south-east of the field, looking north-west across it, so the
+        /// player's team reads on the left with its fronts showing instead of its backs.</summary>
+        public static readonly Vector3 BattleCamPos = new Vector3(9.8f, 6.9f, -4.6f);
+        public static readonly Vector3 BattleCamLook = new Vector3(-0.4f, 1.5f, 5.6f);
+        /// <summary>The painted-stage battle view: same camera, looking a little higher (see PaintedCamLook).</summary>
+        public static readonly Vector3 BattlePaintedCamLook = new Vector3(-0.4f, 1.9f, 5.6f);
+
+        /// <summary>Ground axis pointing screen-right from the battle camera (north-east).</summary>
+        public static readonly Vector3 FormationSide = new Vector3(0.7071f, 0, 0.7071f);
+        /// <summary>Ground axis pointing away from the battle camera (north-west): farther along it reads higher and smaller.</summary>
+        public static readonly Vector3 FormationAway = new Vector3(-0.7071f, 0, 0.7071f);
+        /// <summary>The middle of the battle field, between the old ally and enemy lines.</summary>
+        public static readonly Vector3 FormationCenter = new Vector3(0, 0, 5f);
+
+        static Vector3 Slot(float side, float away) => FormationCenter + FormationSide * side + FormationAway * away;
+
+        /// <summary>The four player slots: front pair first (nearer the camera, lower-left), then the back
+        /// pair up the diagonal. Exactly four — the team size.</summary>
+        public static readonly Vector3[] AllySlots = { Slot(-4.25f, 0f), Slot(-2.35f, 0f), Slot(-3.75f, 1.7f), Slot(-1.85f, 1.7f) };
+        /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slot.</summary>
+        public static readonly Vector3[] EnemySlots = { Slot(4.25f, 0f), Slot(2.35f, 0f), Slot(1.85f, 1.7f), Slot(3.75f, 1.7f) };
+        /// <summary>Where a boss stands: the far back slot, anchored far-right.</summary>
+        public static readonly Vector3 BossSlot = Slot(4.1f, 1.9f);
+        /// <summary>The middle of the player's formation, for camera focus.</summary>
+        public static readonly Vector3 AllyAnchor = Slot(-3.3f, 0.85f);
+
+        /// <summary>How far a unit's home facing turns from the enemy line toward the battle camera (degrees).</summary>
+        public const float StanceYaw = 30f;
+
+        /// <summary>
+        /// A unit's home facing in the 3/4 view: facing the enemy side, yawed StanceYaw toward the
+        /// camera, so fronts read three-quarter instead of profile or backs. Monster models face
+        /// local -Z (their fronts point opposite their root), so theirs is turned round.
+        /// </summary>
+        public static Quaternion StanceFacing(Vector3 feet, bool enemy, bool modelFacesAway)
+        {
+            var toward = enemy ? -FormationSide : FormationSide;
+            var toCam = BattleCamPos - feet; toCam.y = 0;
+            if (toCam.sqrMagnitude < 0.01f) toCam = -FormationAway;
+            toCam.Normalize();
+            float ang = Vector3.SignedAngle(toward, toCam, Vector3.up);
+            var dir = Quaternion.AngleAxis(Mathf.Sign(ang) * Mathf.Min(Mathf.Abs(ang), StanceYaw), Vector3.up) * toward;
+            if (modelFacesAway) dir = -dir;
+            return Quaternion.LookRotation(dir);
+        }
 
         const int MaxPoints = 8, MaxShadows = 8;
 
@@ -1733,7 +1782,7 @@ namespace Ranksurge.Game
         /// <summary>Where the painting's floor starts, from its top (Art.BackdropFloor).</summary>
         public float Floor { get; private set; } = Art.DefaultFloor;
         /// <summary>The farthest feet that must stand on the painted floor.</summary>
-        public static readonly Vector3 FeetPoint = new Vector3(0, 0, Arena.EnemyBackZ);
+        public static readonly Vector3 FeetPoint = Arena.BossSlot;
 
         SpriteRenderer _sr;
 
