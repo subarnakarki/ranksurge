@@ -27,6 +27,10 @@ namespace Ranksurge.Game
         readonly Vector3 _bodyScale;
         public Vector3 Home;
         public bool Dead;
+        /// <summary>Extra world-space height for this unit's HUD anchor, set by the battle screen
+        /// for back-row units so their nameplates clear the front row's (layout tuning,
+        /// plans/2026-12-14-battle-layout-tuning.md).</summary>
+        public float PlateLift;
         /// <summary>True from the start of Die until the unit has fallen and dissolved.</summary>
         public bool Falling { get; private set; }
         /// <summary>
@@ -188,7 +192,7 @@ namespace Ranksurge.Game
         {
             _layer = layer;
             Hud = Ui.Rect(layer, "hud-" + Id);
-            float w = Boss ? 300 : 210;
+            float w = Boss ? 300 : 150;
             Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
 
             _nameText = Ui.Text(Hud, "", 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
@@ -236,8 +240,10 @@ namespace Ranksurge.Game
         public void PlaceHud()
         {
             if (_layer == null || App.I == null) return;
-            var anchor = IsEnemy ? Home + Vector3.up * (_height + 0.25f) : Home + Vector3.down * 0.2f;
-            if (App.I.WorldToRect(anchor, _layer, out var p) && Hud) Hud.anchoredPosition = p + new Vector2(0, IsEnemy ? 30 : -45);
+            // Every plate rides above its unit's head (allies used to anchor at their feet, where
+            // the whole team's plates piled onto the same line); back-row units add PlateLift.
+            var anchor = Home + Vector3.up * (_height + 0.25f + PlateLift);
+            if (App.I.WorldToRect(anchor, _layer, out var p) && Hud) Hud.anchoredPosition = p + new Vector2(0, 30);
             if (!_hitArea) return;
             var body = Root.position;
             if (App.I.WorldToRect(body, _layer, out var foot) && App.I.WorldToRect(body + Vector3.up * _height, _layer, out var head))
