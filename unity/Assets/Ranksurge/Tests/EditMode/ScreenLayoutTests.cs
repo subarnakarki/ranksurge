@@ -79,5 +79,24 @@ namespace Ranksurge.Tests
             float y = BestBand(250, 170, 2000, keep, 1500);
             Assert.LessOrEqual(y + 250, 1000.01f, "covers a plain stage, not the focus");
         }
+
+        [Test]
+        public void AClampThatCausesAnOverlapIsResolved()
+        {
+            // Clear of each other at first; pulling the top one on screen lands it on the other.
+            var pins = new[] { new Box(-200, 1000, 240, 170), new Box(-200, 800, 240, 170) };
+            var o = Declutter(pins, new Box[0], Screen);
+            Assert.IsFalse(o[0].Overlaps(o[1]), "clamped pin pushed off the other");
+            foreach (var b in o) Assert.LessOrEqual(b.Top, Screen.Top + 0.01f);
+        }
+
+        [Test]
+        public void ANarrowClearGapBetweenBandsIsFound()
+        {
+            // Off the 10 px grid: the only clear spot for a 100 px box is exactly 103..203.
+            var bands = new[] { new Band(0, 103), new Band(203, 600) };
+            float y = BestBand(100, 0, 600, bands, 300);
+            Assert.AreEqual(103, y, 0.01f);
+        }
     }
 }

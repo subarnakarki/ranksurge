@@ -66,7 +66,10 @@ namespace Ranksurge.Core
                         o[i].x = roomLeft >= roomRight ? f.Left - gap - o[i].w * 0.5f : f.Right + gap + o[i].w * 0.5f;
                         moved = true;
                     }
-                    o[i] = Clamp(o[i], bounds);
+                    // A clamp that moves a label can push it onto another, so it counts as a move too.
+                    var c = Clamp(o[i], bounds);
+                    if (c.x != o[i].x || c.y != o[i].y) moved = true;
+                    o[i] = c;
                 }
                 if (!moved) break;
             }
@@ -107,12 +110,17 @@ namespace Ranksurge.Core
             }
             float hiY = Math.Max(min, max - boxH);
             float best = Math.Max(min, Math.Min(hiY, preferred)), bestCost = Cost(best);
-            for (float y = min; y <= hiY + 0.01f; y += step)
+            void Try(float y)
             {
+                y = Math.Max(min, Math.Min(hiY, y));
                 float c = Cost(y);
                 if (c < bestCost - 0.01f || (Math.Abs(c - bestCost) <= 0.01f && Math.Abs(y - preferred) < Math.Abs(best - preferred)))
                 { best = y; bestCost = c; }
             }
+            for (float y = min; y <= hiY + 0.01f; y += step) Try(y);
+            // The grid can step over a narrow clear gap, so also try sitting right on each band's edges.
+            Try(min); Try(hiY);
+            foreach (var b in keepClear) { Try(b.hi); Try(b.lo - boxH); }
             return best;
         }
     }
