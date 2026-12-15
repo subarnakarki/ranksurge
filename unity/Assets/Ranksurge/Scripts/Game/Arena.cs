@@ -875,6 +875,20 @@ namespace Ranksurge.Game
                     b.GetComponent<Renderer>().sharedMaterial = m;
                     Box("roof", new Vector3(x, h + 0.6f, z), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(0, 0, side * 8), woodDark);
                 }
+
+            // The south row closes the square, so the 360° home orbit (plans/2026-12-15-home-360-camera.md)
+            // never looks down an empty street: four houses across the south end, same recipe.
+            for (int i = 0; i < 4; i++)
+            {
+                float x = -11.25f + i * 7.5f, h = R(5, 9), w = R(5, 6.5f);
+                var b = Box("house", new Vector3(x, h * 0.5f, -22), new Vector3(w, h, 6.5f), Vector3.zero, Color.white);
+                var m = new Material(Mat("home-house", wt, Palette.Hex("#3A3034"))) { name = "house" };
+                m.mainTextureScale = new Vector2(2, Mathf.Round(h / 2.6f));
+                m.SetFloat("_EmitMask", 1);
+                m.SetColor("_Emission", new Color(warm.r, warm.g, warm.b, R(0.5f, 1.3f)));
+                b.GetComponent<Renderer>().sharedMaterial = m;
+                Box("roof", new Vector3(x, h + 0.6f, -22), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(-8, 0, 0), woodDark);
+            }
             Skyline(48, 75, 14, 8, 22, Palette.Hex("#22191C"), warm, 80);
 
             // The Lantern House: the guild hall at the end of the street.
@@ -1028,9 +1042,10 @@ namespace Ranksurge.Game
             float Rd(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
 
             // Cobbles down the middle of the street, with a wet sheen that catches the lanterns.
-            var cob = Quad("cobbles", new Vector3(0, 0.012f, 10), new Vector3(20, 34, 1), new Vector3(90, 0, 0));
+            // They run south to the closing row of houses (the 360° orbit sees the whole square).
+            var cob = Quad("cobbles", new Vector3(0, 0.012f, 1.5f), new Vector3(20, 51, 1), new Vector3(90, 0, 0));
             var cm = Mat("home-cobbles", CobbleTex(), Palette.Hex("#6E6874"));
-            cm.mainTextureScale = new Vector2(5, 8.5f);
+            cm.mainTextureScale = new Vector2(5, 12.75f);
             cm.SetFloat("_Wet", 0.4f);
             cob.GetComponent<Renderer>().sharedMaterial = cm;
             // Puddles: dark, fully wet discs that mirror the lamp light.
@@ -1038,7 +1053,7 @@ namespace Ranksurge.Game
             pm.SetFloat("_Wet", 1);
             for (int i = 0; i < 6; i++)
             {
-                var at = new Vector3(Rd(-8.5f, 8.5f), 0.02f, Rd(-3, 20));
+                var at = new Vector3(Rd(-8.5f, 8.5f), 0.02f, Rd(-14, 20));
                 if (Mathf.Abs(at.x) < 5.5f && at.z > 5 && at.z < 10) at.x = Mathf.Sign(at.x + 0.01f) * Rd(5.5f, 8.5f); // keep the team's spot dry
                 var pd = Cylinder("puddle", at, new Vector3(Rd(1.2f, 2.6f), 0.004f, Rd(0.8f, 1.7f)), Color.white);
                 pd.transform.rotation = Quaternion.Euler(0, Rd(0, 180), 0);
@@ -1072,6 +1087,28 @@ namespace Ranksurge.Game
                 float h = 0.6f - k * 0.2f;
                 Box("step", new Vector3(0, h * 0.5f, 18.2f - k * 0.5f), new Vector3(4.2f, h, 0.5f), Vector3.zero, Palette.Hex("#5A5452"));
             }
+
+            // A ring of lantern posts around the team plaza, so the team is framed from every
+            // orbit angle (the 360° home camera), and strings of lanterns sagging across the
+            // street — a lit canopy from behind, the night-market look from the front.
+            var lampWarm = Palette.Hex("#FFB547");
+            var lampOrange = Palette.Hex("#FF7A45");
+            var postWood = Palette.Hex("#2A1810");
+            for (int i = 0; i < 8; i++)
+            {
+                float a = i / 8f * Mathf.PI * 2 + Mathf.PI / 8;
+                var at = new Vector3(Mathf.Cos(a) * 6f, 0, 7.2f + Mathf.Sin(a) * 6f);
+                Cylinder("plaza-post", at + Vector3.up * 1.1f, new Vector3(0.09f, 1.1f, 0.09f), postWood);
+                var bulb = Sphere("plaza-lantern", at + Vector3.up * 2.35f, 0.17f);
+                Glow(bulb, i % 2 == 0 ? lampWarm : lampOrange, 2.4f);
+            }
+            foreach (float sz in new[] { 0.5f, 8.5f, 16.5f })
+                for (int i = 0; i <= 12; i++)
+                {
+                    float x = -12f + i * 2f, k = Mathf.Abs(x) / 12f;
+                    var bulb = Sphere("string-lantern", new Vector3(x, 6.1f + 1.3f * k * k, sz), 0.11f);
+                    Glow(bulb, i % 2 == 0 ? lampWarm : lampOrange, 1.8f);
+                }
 
             // The guild cat, on a crate by the notice board.
             Crate(new Vector3(5.0f, 0, 2.3f), 0.8f);

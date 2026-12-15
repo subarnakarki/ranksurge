@@ -25,11 +25,15 @@ namespace Ranksurge.Game
         /// <summary>The point the camera orbits and looks at.</summary>
         public static readonly Vector3 Pivot = new Vector3(0, 3.2f, 9.5f);
         /// <summary>Distance to the pivot: close team shot, the opening shot, a wide street shot.</summary>
-        public const float CloseDistance = 10f, StartDistance = 20f, WideDistance = 28f;
-        /// <summary>Downward tilt at the close and the wide distance.</summary>
+        public const float CloseDistance = 6.5f, StartDistance = 20f, WideDistance = 28f;
+        /// <summary>Downward tilt at the close and the wide distance; the opening tilt comes from here.</summary>
         public const float ClosePitch = 3f, WidePitch = 14f;
-        /// <summary>How far the player can swing the camera each way, close and wide (wide is tighter so the houses stay off the lens).</summary>
-        public const float MaxYawClose = 40f, MaxYawWide = 28f;
+        /// <summary>How far the player can tilt the camera by dragging up or down (2026-12-15: the full
+        /// 360° orbit — yaw is unbounded, and the pose distance is fitted to the square instead).</summary>
+        public const float MinPitch = 2f, MaxPitch = 34f;
+        /// <summary>Free room around the pivot before the camera would enter a building: the hall to the
+        /// north, the house faces to the sides, and the south row that closes the square.</summary>
+        public const float NorthReach = 8.5f, SideReach = 11f, SouthReach = 26.5f;
         public const float HFov = 58f;
         /// <summary>Seconds after the player lets go before the camera glides back to the team.</summary>
         public const float GlideDelay = 2.5f;
@@ -48,13 +52,28 @@ namespace Ranksurge.Game
 
         public static float Zoom01(float distance) => Mathf.InverseLerp(CloseDistance, WideDistance, distance);
         public static float PitchAt(float distance) => Mathf.Lerp(ClosePitch, WidePitch, Zoom01(distance));
-        public static float MaxYawAt(float distance) => Mathf.Lerp(MaxYawClose, MaxYawWide, Zoom01(distance));
 
-        /// <summary>Camera position and rotation for a swing (yaw) and distance.</summary>
-        public static (Vector3 pos, Quaternion rot) CameraPose(float yaw, float distance)
+        /// <summary>
+        /// The farthest the camera can sit from the pivot facing a given way without entering a
+        /// building: a horizontal ray from the pivot along the camera's offset direction, measured
+        /// against the square's free box (hall north, house faces at the sides, open street south).
+        /// </summary>
+        public static float MaxDistanceAt(float yaw, float pitch)
         {
-            var rot = Quaternion.Euler(PitchAt(distance), yaw, 0);
-            return (Pivot - rot * Vector3.forward * distance, rot);
+            float r = yaw * Mathf.Deg2Rad;
+            float dx = -Mathf.Sin(r), dz = -Mathf.Cos(r); // pivot -> camera, horizontal
+            float t = float.MaxValue;
+            if (dx > 0.001f) t = Mathf.Min(t, SideReach / dx); else if (dx < -0.001f) t = Mathf.Min(t, SideReach / -dx);
+            if (dz > 0.001f) t = Mathf.Min(t, NorthReach / dz); else if (dz < -0.001f) t = Mathf.Min(t, SouthReach / -dz);
+            return Mathf.Min(WideDistance, t / Mathf.Max(0.5f, Mathf.Cos(pitch * Mathf.Deg2Rad)));
+        }
+
+        /// <summary>Camera position and rotation for an orbit (yaw), tilt (pitch) and distance.
+        /// The distance is fitted by MaxDistanceAt, so a full turn never enters a building.</summary>
+        public static (Vector3 pos, Quaternion rot) CameraPose(float yaw, float pitch, float distance)
+        {
+            var rot = Quaternion.Euler(pitch, yaw, 0);
+            return (Pivot - rot * Vector3.forward * Mathf.Min(distance, MaxDistanceAt(yaw, pitch)), rot);
         }
 
         /// <summary>

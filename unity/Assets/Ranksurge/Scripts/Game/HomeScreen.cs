@@ -20,8 +20,9 @@ namespace Ranksurge.Game
         readonly List<TeamMember> _team = new List<TeamMember>();
         float _t;
 
-        // Camera: the player swings (yaw) and zooms (distance); after they let go it glides back.
-        float _yaw, _dist = HometownLayout.StartDistance, _idle = 99;
+        // Camera: the player orbits (yaw, a full 360°), tilts (pitch) and zooms (distance);
+        // after they let go it glides back to the front team shot.
+        float _yaw, _pitch = HometownLayout.PitchAt(HometownLayout.StartDistance), _dist = HometownLayout.StartDistance, _idle = 99;
         bool _touching;
         RectTransform _card;
 
@@ -38,16 +39,17 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             int districts = Mathf.Clamp(Save.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length);
-            var (pos, rot) = HometownLayout.CameraPose(_yaw, _dist);
+            var (pos, rot) = HometownLayout.CameraPose(_yaw, _pitch, _dist);
             App.Camera3D(pos, pos + rot * Vector3.forward * 20, HometownLayout.HFov);
             _arena = Arena.Hometown(World, districts);
             Team();
 
-            // Drag anywhere on the street to swing the camera, pinch to zoom, tap a hunter for their card.
+            // Drag anywhere on the street to orbit and tilt the camera, pinch to zoom, tap a hunter for their card.
             var pad = Ui.Image(FullRoot, Art.Pixel, new Color(0, 0, 0, 0), "camera-pad");
             pad.rectTransform.Fill();
             var cam = pad.gameObject.AddComponent<HomeCameraPad>();
             cam.Swing = dx => { _yaw += dx * 0.12f; _idle = 0; };
+            cam.Tilt = dy => { _pitch = Mathf.Clamp(_pitch - dy * 0.05f, HometownLayout.MinPitch, HometownLayout.MaxPitch); _idle = 0; };
             cam.Zoom = k => { _dist = Mathf.Clamp(_dist * k, HometownLayout.CloseDistance, HometownLayout.WideDistance); _idle = 0; };
             cam.Hold = on => { _touching = on; if (on) _idle = 0; };
             cam.Tap = TapStreet;
@@ -385,7 +387,7 @@ namespace Ranksurge.Game
         void Greet()
         {
             if (Guide.Once(Guide.HomeIntro, "Welcome to the Lantern House",
-                "This is your guild's home. Drag to look around the square and pinch to zoom. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter for their card. The big button takes you to the next breach.",
+                "This is your guild's home. Drag to turn all the way around the square, drag up or down to tilt, and pinch to zoom right in on your team. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter for their card. The big button takes you to the next breach.",
                 _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
             if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
@@ -395,23 +397,21 @@ namespace Ranksurge.Game
         public override void Tick(float dt)
         {
             _t += dt;
-            // Swing limits narrow as the camera pulls back, so the street never leaves the frame.
-            float maxYaw = HometownLayout.MaxYawAt(_dist);
-            _yaw = Mathf.Clamp(_yaw, -maxYaw, maxYaw);
             if (!_touching)
             {
                 _idle += dt;
                 if (_idle > HometownLayout.GlideDelay)
                 {
-                    // Glide back to the team shot.
+                    // Glide back to the team shot, by the shortest arc to the nearest front view.
                     float k = 1 - Mathf.Exp(-dt * 1.6f);
-                    _yaw = Mathf.Lerp(_yaw, 0, k);
+                    _yaw = Mathf.Lerp(_yaw, _yaw + Mathf.DeltaAngle(_yaw, 0), k);
+                    _pitch = Mathf.Lerp(_pitch, HometownLayout.PitchAt(HometownLayout.StartDistance), k);
                     _dist = Mathf.Lerp(_dist, HometownLayout.StartDistance, k);
                 }
             }
             // A slow breath of movement when nobody is touching, as before.
             float sway = Mathf.Clamp01((_idle - HometownLayout.GlideDelay) / 3f);
-            var (pos, rot) = HometownLayout.CameraPose(_yaw + Mathf.Sin(_t * 0.16f) * 2.2f * sway, _dist);
+            var (pos, rot) = HometownLayout.CameraPose(_yaw + Mathf.Sin(_t * 0.16f) * 2.2f * sway, _pitch, _dist);
             pos += Vector3.up * (Mathf.Sin(_t * 0.1f) * 0.2f * sway);
             App.SetCameraPose(pos, rot);
             _arena?.Tick(dt, Array.Empty<UnitView>());
@@ -460,8 +460,8 @@ namespace Ranksurge.Game
     }
 
     /// <summary>
-    /// The invisible layer behind the home screen buttons: one finger drags to swing the camera,
-    /// two fingers (or the mouse wheel) zoom, and a tap that did not move is passed on as a tap.
+    /// The invisible layer behind the home screen buttons: one finger drags to orbit and tilt the
+    /// camera, two fingers (or the mouse wheel) zoom, and a tap that did not move is passed on as a tap.
     /// Unity only starts a drag past its drag threshold, so a small wobble still counts as a tap.
     /// </summary>
     public sealed class HomeCameraPad : MonoBehaviour,
@@ -470,6 +470,7 @@ namespace Ranksurge.Game
         UnityEngine.EventSystems.IPointerClickHandler
     {
         public Action<float> Swing;
+        public Action<float> Tilt;
         public Action<float> Zoom;
         public Action<bool> Hold;
         public Action<Vector2> Tap;
@@ -486,6 +487,7 @@ namespace Ranksurge.Game
         {
             if (Input.touchCount >= 2) return;
             Swing?.Invoke(e.delta.x * Scale);
+            Tilt?.Invoke(e.delta.y * Scale);
         }
         public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e) { }
         public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e)
