@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace Ranksurge.Game
 {
-    /// <summary>Key art, the logo with a gold surge and tap to start.</summary>
+    /// <summary>The loading banner (plans/2026-12-15-loading-banner.md), the logo with a gold surge and tap to start.</summary>
     public sealed class TitleScreen : GameScreen
     {
         float _spark;
@@ -13,7 +13,7 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             // World-space art so the drifting surge sparks render over it.
-            Chrome.WorldBackdrop(World, "kai-key", 0, 0.0f);
+            Chrome.WorldBackdrop(World, "loading-banner", 0, 0.0f);
             var glow = Ui.Image(Root, Art.Glow, Palette.Gold.WithA(0.45f), "glow");
             glow.rectTransform.AtC(0.5f, 0, 0, 520, 1200, 420);
             var logo = Ui.Text(Root, "RANKSURGE", 150, Palette.GoldLight, TextAnchor.MiddleCenter, true).Outlined(Palette.GoldDeep, 4).Shadowed(8, 0.8f);
