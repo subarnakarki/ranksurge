@@ -61,6 +61,8 @@ namespace Ranksurge.Game
         public RectTransform Hud;
         Bar _hp, _ult, _tm;
         Text _nameText, _hpText;
+        /// <summary>An Echo (a bound boss on the player's side) keeps its gold ghost edge.</summary>
+        readonly bool _echo;
         RectTransform _statusRow;
         readonly HashSet<StatusId> _shownStatuses = new HashSet<StatusId>();
         Image _hitArea;
@@ -121,6 +123,9 @@ namespace Ranksurge.Game
             _ring.sharedMaterial = Art.Additive;
             _ring.color = Palette.Gold.WithA(0);
             _ring.sortingOrder = order - 1;
+            // No ring on the floor: Subarna asked for the glowing placement ring to go (2026-12-15,
+            // plans/2026-12-15-battle-floor-fit.md). The name glows for the turn and for targets instead.
+            _ring.enabled = false;
             ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
             if (_3d)
             {
@@ -146,8 +151,11 @@ namespace Ranksurge.Game
             _rimColor = Glow;
             _rim = IsEnemy ? 0.35f : 0.55f;
             bool echo = u.kind == UnitKind.Echo;
+            _echo = echo;
             int look = echo ? RankLook.EchoStars(u.stars) : DefId == "kai" ? RankLook.KaiStars(GameData.RankOf(u.level)) : IsHunter ? u.stars : 0;
-            if (look >= 2)
+            // On the 3D battlefield hunters get no star layers (aura, rune ring, motes, halo, wings): their
+            // gold glow washed the models out (Subarna, 2026-12-15). Painted cards keep them.
+            if (look >= 2 && !_3d)
             {
                 var lookColor = echo ? Palette.SurgeGold : Glow;
                 _rank = RankLook.Attach(Root, look, lookColor, height, order, _3d);
@@ -198,7 +206,7 @@ namespace Ranksurge.Game
                 // fronts show (Arena.StanceFacing). Attacks turn from here and return to it.
                 _hunter.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
                 _body.enabled = false;
-                _rim = 0.2f;
+                _rim = echo ? 0.2f : 0f;
             }
             Apply();
         }
@@ -364,14 +372,19 @@ namespace Ranksurge.Game
             PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
-            float ringA = active ? 0.75f + 0.25f * Mathf.Sin(Time.time * 6f) : targetable ? 0.45f + 0.35f * Mathf.Sin(Time.time * 8f) : 0;
-            var rc = targetable ? Palette.HpEnemy : Palette.SurgeGold;
-            _ring.color = Color.Lerp(_ring.color, rc.WithA(ringA), 1 - Mathf.Exp(-dt * 14f));
-            _ring.transform.Rotate(0, 0, dt * 40f);
+            // The turn and the targets show on the name, not as a ring on the floor: the acting unit's
+            // name glows gold, targetable enemies' names pulse red.
+            if (_nameText)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (targetable ? 8f : 6f));
+                var nc = active ? Color.Lerp(Palette.TextMain, Palette.SurgeGold, 0.6f + 0.4f * pulse)
+                    : targetable ? Color.Lerp(Palette.TextMain, Palette.HpEnemy, 0.35f + 0.65f * pulse) : Palette.TextMain;
+                _nameText.color = Color.Lerp(_nameText.color, nc, 1 - Mathf.Exp(-dt * 14f));
+            }
             float rimTarget = (active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
-            // Textured hunter models wash out gold under the full monster rim (Kai screenshot,
-            // 2026-12-11); keep the rank glow readable but let the texture show.
-            if (_hunter != null) rimTarget *= 0.45f;
+            // No rim glow on 3D hunters at all (Subarna, 2026-12-15: "remove the yellow glow around
+            // all the hunters"), so their textures pop. Echoes keep their gold ghost edge.
+            if (_3d && IsHunter && !_echo) rimTarget = 0;
             _rank?.Tick(t, _vis, _3d ? App.I.Cam.transform.rotation : (Quaternion?)null);
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();

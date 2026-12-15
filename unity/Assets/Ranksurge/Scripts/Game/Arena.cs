@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using Ranksurge.Core;
 using UnityEngine;
@@ -42,8 +43,9 @@ namespace Ranksurge.Game
         /// fighters fill more of the frame.</summary>
         public static readonly Vector3 BattleCamPos = new Vector3(7.6f, 5.7f, -2.3f);
         public static readonly Vector3 BattleCamLook = new Vector3(-0.45f, 1.65f, 5.7f);
-        /// <summary>The painted-stage battle view: same camera, looking a little higher (see PaintedCamLook).</summary>
-        public static readonly Vector3 BattlePaintedCamLook = new Vector3(-0.45f, 1.9f, 5.7f);
+        /// <summary>The painted-stage battle view: same camera, looking higher (see PaintedCamLook), so the
+        /// fighters sit lower, deeper into each painting's open floor (plans/2026-12-15-battle-floor-fit.md).</summary>
+        public static readonly Vector3 BattlePaintedCamLook = new Vector3(-0.45f, 2.5f, 5.7f);
 
         /// <summary>Ground axis pointing screen-right from the battle camera (north-east).</summary>
         public static readonly Vector3 FormationSide = new Vector3(0.7071f, 0, 0.7071f);
@@ -59,9 +61,11 @@ namespace Ranksurge.Game
         /// (plans/2026-12-14-battle-framing-v3.md): the back pair rides 2.9 up the away axis, and
         /// the outer slots are pulled in just enough that the nearer camera keeps every head in
         /// frame, so no two hunters share a silhouette or a nameplate.</summary>
-        public static readonly Vector3[] AllySlots = { Slot(-3.65f, 0f), Slot(-1.55f, 0f), Slot(-3.55f, 2.9f), Slot(-0.95f, 2.9f) };
+        /// The outer slots were pulled in by the floor-fit pass (plans/2026-12-15-battle-floor-fit.md) so the
+        /// front-left hunter no longer stands half off a tall phone's left edge.
+        public static readonly Vector3[] AllySlots = { Slot(-3.35f, 0f), Slot(-1.45f, 0f), Slot(-3.3f, 2.9f), Slot(-0.85f, 2.9f) };
         /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slots.</summary>
-        public static readonly Vector3[] EnemySlots = { Slot(4.0f, 0f), Slot(1.65f, 0f), Slot(1.05f, 3.0f), Slot(4.15f, 3.15f) };
+        public static readonly Vector3[] EnemySlots = { Slot(3.8f, 0f), Slot(1.65f, 0f), Slot(1.05f, 3.0f), Slot(4.15f, 3.15f) };
         /// <summary>Where a boss stands: front and centre of the enemy side, ahead of its guards —
         /// the primary thing on its side of the field, biggest in frame and never behind another
         /// unit (framing v3; it used to anchor the far back).</summary>
@@ -293,18 +297,7 @@ namespace Ranksurge.Game
             if (_shadowMat != null) { fr.sharedMaterial = _shadowMat; fr.sortingOrder = Fx.OrderBack - 10; }
             else fr.enabled = false;
 
-            // A faint battle circle between the two sides, as on the 3D ground.
-            var ring = new GameObject("battle-ring");
-            ring.transform.SetParent(_root, false);
-            ring.transform.position = new Vector3(0, 0.02f, EnemyZ * 0.5f);
-            ring.transform.rotation = Quaternion.Euler(90, 0, 0);
-            ring.transform.localScale = new Vector3(12, 12, 1);
-            var rr = ring.AddComponent<SpriteRenderer>();
-            rr.sprite = Art.S(Art.RingTex);
-            rr.sharedMaterial = Art.Additive;
-            rr.color = _theme.rift.WithA(0.14f);
-            rr.sortingOrder = Fx.OrderBack;
-            _spinners.Add(new Spinner { t = ring.transform, axis = Vector3.up, speed = 6f });
+            // No battle circle: Subarna asked for no glowing rings on the floor (2026-12-15).
 
             // The breach light from above and two side lamps, so the fighters keep their district light.
             _lamps.Add(new Lamp { pos = new Vector3(_theme.riftX * 0.4f, 26, 50), range = 95, color = _theme.rift * 0.55f, pulse = 1.3f, phase = 0.5f });
@@ -327,19 +320,7 @@ namespace Ranksurge.Game
             }
             g.GetComponent<Renderer>().sharedMaterial = m;
 
-            if (_map || _home) return;
-            // A faint battle circle between the two sides.
-            var ring = new GameObject("battle-ring");
-            ring.transform.SetParent(_root, false);
-            ring.transform.position = new Vector3(0, 0.02f, EnemyZ * 0.5f);
-            ring.transform.rotation = Quaternion.Euler(90, 0, 0);
-            ring.transform.localScale = new Vector3(12, 12, 1);
-            var sr = ring.AddComponent<SpriteRenderer>();
-            sr.sprite = Art.S(Art.RingTex);
-            sr.sharedMaterial = Art.Additive;
-            sr.color = _theme.rift.WithA(0.18f);
-            sr.sortingOrder = Fx.OrderBack;
-            _spinners.Add(new Spinner { t = ring.transform, axis = Vector3.up, speed = 6f });
+            // No battle circle on the 3D ground either (2026-12-15, plans/2026-12-15-battle-floor-fit.md).
         }
 
         void Skyline(float zFrom, float zTo, int count, float minH, float maxH, Color body, Color windows, float spread = 70f)
@@ -1794,8 +1775,8 @@ namespace Ranksurge.Game
     /// <summary>
     /// Keeps a painted backdrop filling the camera's view far behind the arena: it faces the camera and
     /// follows it (shake included), never stretched. It is raised, and zoomed only as far as it must be,
-    /// until the painting's floor line sits just above the boss's feet (FeetPoint), so every fighter stands
-    /// on the painted floor. A mirrored copy fills the strip a raised painting leaves at the bottom, behind
+    /// until the painting's floor line sits just above the farthest fighter's feet (FeetPoints), so every
+    /// fighter stands on the painted open floor. A mirrored copy fills the strip a raised painting leaves at the bottom, behind
     /// the skill bar.
     /// </summary>
     public sealed class CameraBackdrop : MonoBehaviour
@@ -1806,15 +1787,24 @@ namespace Ranksurge.Game
         public const float MaxLift = 0.15f;
         /// <summary>Most the painting is zoomed past filling the screen, so it stays sharp enough.</summary>
         public const float MaxZoom = 1.5f;
-        /// <summary>How far above the boss's feet the painted floor line sits, in screen heights.</summary>
-        public const float FloorMargin = 0.02f;
+        /// <summary>How far above the farthest feet the painted floor line sits, in screen heights.</summary>
+        public const float FloorMargin = 0.025f;
 
         /// <summary>Where the painting's floor starts, from its top (Art.BackdropFloor).</summary>
         public float Floor { get; private set; } = Art.DefaultFloor;
-        /// <summary>The feet the painted floor line is keyed to: the boss's. Since framing v3 the boss
-        /// stands front-centre, so his feet are the NEAREST on the enemy side; his guards' feet project
-        /// a little above the line the placement sets, onto the paintings' terrace strips.</summary>
-        public static readonly Vector3 FeetPoint = Arena.BossSlot;
+        /// <summary>Every fighter's feet: the four ally slots, the four enemy slots and the boss slot. The
+        /// painted floor line is keyed to whichever projects highest on screen (the farthest back), so the
+        /// back row stands on the open floor too, not on the paintings' ledges and walls behind it. It used
+        /// to be keyed to the boss alone (plans/2026-12-15-battle-floor-fit.md).</summary>
+        public static readonly Vector3[] FeetPoints = Arena.AllySlots.Concat(Arena.EnemySlots).Concat(new[] { Arena.BossSlot }).ToArray();
+
+        /// <summary>The highest of FeetPoints in a camera's viewport (0 bottom, 1 top).</summary>
+        public static float FarthestFeet(Camera cam)
+        {
+            float y = 0;
+            foreach (var p in FeetPoints) y = Mathf.Max(y, cam.WorldToViewportPoint(p).y);
+            return y;
+        }
 
         SpriteRenderer _sr;
 
@@ -1842,7 +1832,7 @@ namespace Ranksurge.Game
         /// Where the painting goes, in screen heights with 0 at the bottom of the screen: x is its height,
         /// y its bottom edge. It always covers the screen's width and top; it is raised by up to MaxLift and
         /// then zoomed (up to MaxZoom) until its floor line is FloorMargin above feetY, the viewport height
-        /// of the boss's feet (FeetPoint). With room to spare it stays centred as before.
+        /// of the farthest feet (FarthestFeet). With room to spare it stays centred as before.
         /// </summary>
         public static Vector2 Place(float screenAspect, float paintingAspect, float floor, float feetY)
         {
@@ -1860,7 +1850,7 @@ namespace Ranksurge.Game
             var t = cam.transform;
             float fh = 2f * Distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var size = _sr.sprite.bounds.size;
-            float feet = cam.WorldToViewportPoint(FeetPoint).y;
+            float feet = FarthestFeet(cam);
             var p = Place(cam.aspect, size.x / size.y, Floor, feet);
             // A hair over, so no seam shows at the screen's edges.
             float k = p.x * fh / size.y * 1.004f;
