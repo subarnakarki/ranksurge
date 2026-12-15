@@ -324,13 +324,13 @@ namespace Ranksurge.Game
             string rank = Chrome.KeyRank(_key, Save);
             int level = Progression.LevelOf(Save, _key);
             var info = HunterInfo();
-            var name = Ui.Text(Root, GameData.UnitName(_key), 76, Palette.GoldLight, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.8f), 3).Shadowed(5, 0.8f);
-            name.rectTransform.At(0, 1, 40, -160, 800, 100);
             // A dark glass panel behind the title, type and lore, so they read over the portrait art
-            // (UI fixes plan 1.0, fix 7).
+            // (UI fixes plan 1.0, fix 7). Made before the name so it never draws over the name's descenders.
             var backing = Ui.Panel(Root, Palette.NavyDeep.WithA(0.66f), "info-backing");
             backing.rectTransform.At(0, 1, 26, -248, 600, 348);
             backing.raycastTarget = false;
+            var name = Ui.Text(Root, GameData.UnitName(_key), 76, Palette.GoldLight, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.8f), 3).Shadowed(5, 0.8f);
+            name.rectTransform.At(0, 1, 40, -160, 800, 100);
             var title = Ui.Text(Root, info, 30, Palette.TextMain, TextAnchor.UpperLeft, true).Shadowed();
             title.rectTransform.At(0, 1, 44, -262, 568, 320);
             title.resizeTextForBestFit = true; title.resizeTextMinSize = 20; title.resizeTextMaxSize = 30;
