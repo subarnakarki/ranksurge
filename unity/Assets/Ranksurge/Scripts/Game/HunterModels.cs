@@ -144,7 +144,7 @@ namespace Ranksurge.Game
             // 59 verts clear of the torso capsule, the Odette pattern).
             ["ezra"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
-            ["dex"] = Api(),
+            ["dex"] = ApiNoIdle1(),
             ["haru"] = ApiStanding(),
             ["hollis"] = Api(),
             ["ines"] = Api(),
@@ -166,6 +166,12 @@ namespace Ranksurge.Game
         // rotation skips CombatIdle; the clip stays in the model, just never idles into it.
         // plans/2026-12-15-battle-idle-fix.md
         static Rig ApiStanding() => new Rig(30, new[] { "Idle1", "Idle2" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Dex (stance audit, 2026-12-15): his Idle1 stands on one leg with the other folded up
+        // at knee height, held by his hand - a leg-grab stretch, not an idle. His rotation drops
+        // Idle1; Idle2 and the combat stance stay (his legs read clearly in both). The clip stays
+        // in the model, just never idles into it. plans/2026-12-15-model-fixes-batch-b.md
+        static Rig ApiNoIdle1() => new Rig(30, new[] { "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         // Empty since Ines moved to the API rig in the 2026-12-15 review import: every hunter is a
         // rig model now. The table stays so Folder/ResourcePath keep their older-model fallback shape.
@@ -242,6 +248,33 @@ namespace Ranksurge.Game
 
         /// <summary>True when the hunter's chest region sways (adult female hunters only).</summary>
         public static bool ChestSway(string id) => id != null && ChestSwayIds.Contains(id);
+
+        // Per-model presentation fixes from the 2026-12-15 stance audit
+        // (plans/2026-12-15-model-fixes-batch-b.md). Hunter3D normalizes every model to the
+        // unit height by its full bounds, weapons and hems included, so a model whose bounds
+        // are almost all body stands taller than the roster; and it grounds by the bind-pose
+        // lowest point, which a long robe can sit a hair off in the standing idles. These two
+        // tables are the per-model corrections; unlisted models keep 1 and 0.
+        static readonly Dictionary<string, float> BodyScales = new Dictionary<string, float>
+        {
+            // Mina's Idle1 bounds are 2.163 against a roster median of 1.881, and almost all of
+            // it is body (head top 2.108): the roster's only genuine scale outlier. 1.881 / 2.163.
+            ["mina"] = 0.87f,
+        };
+
+        static readonly Dictionary<string, float> GroundOffsets = new Dictionary<string, float>
+        {
+            // Anselm's standing-idle hem rests +0.035 of his own units above the bind-pose
+            // grounding; -0.02 (his units) puts it at ground level. Measured in the plan -
+            // the audit's -0.212 is against the FBX origin, which sits 0.247 above his soles.
+            ["anselm"] = -0.02f,
+        };
+
+        /// <summary>Per-model multiplier on Hunter3D's normalized scale (1 when unlisted).</summary>
+        public static float BodyScaleOf(string id) => id != null && BodyScales.TryGetValue(ModelId(id), out var s) ? s : 1f;
+
+        /// <summary>Per-model ground nudge in the model's own units (0 when unlisted).</summary>
+        public static float GroundOffsetOf(string id) => id != null && GroundOffsets.TryGetValue(ModelId(id), out var y) ? y : 0f;
 
         /// <summary>Rig settings for a model id (or a hunter id), or null for older models.</summary>
         public static Rig RigOf(string id) => id != null && Rigs.TryGetValue(ModelId(id), out var r) ? r : null;
