@@ -20,9 +20,13 @@ History
   **+20 on Hard**, so Medium's Hollow Sun boss is level 38 and Hard's is level 48 (Normal's is 28).
   Same monsters and line-ups as Normal, so the painted stages and placement all still fit.
 - **Rewards scale with the tier (default).** Gold, XP, gear item level and gear growth use the
-  tier's higher level. First-clear crystals stay the same as the Normal stage (so the crystal
-  economy doesn't jump), and replays still pay no crystals. Boss first clears still add +1 Evolve
-  stone on each tier.
+  tier's higher level. First-clear crystals pay on **Normal only** (review change, Zara 2026-12-15:
+  paying the Normal value on all three tiers would have tripled the campaign faucet from the
+  approved 18,816 to 56,448 crystals — ~62 ten-pulls — and gutted the summon chase; Medium and Hard
+  pay in gold, XP, higher-level gear and Evolve stones instead), and replays still pay no crystals.
+  Sealing a whole Medium or Hard tier pays a one-time bonus of 900 crystals
+  (`Difficulties.TierCompletionCrystals` — one 10-pull), so the all-tiers total is at most 20,616.
+  Boss first clears still add +1 Evolve stone on each tier.
 - **Energy is the same** as Normal: first clears are free, replays cost the stage's usual energy.
 - **Story scenes play on Normal only**; Medium and Hard go straight to the fight.
 
@@ -54,14 +58,15 @@ History
 - `Progression.IsBreachOpen / IsBreachCleared / TeamSetup / FinishBreach / RepeatBreach /
   RunsAffordable` and `Energy.CostFor` take a `Difficulty tier = Normal` argument, so every
   existing caller (and the story, tutorial and missions, which key off Normal) is unchanged.
-- `FinishBreach` advances that tier's counter, pays rewards from the tier level (crystals from the
-  Normal level), and sets `BreachOutcome.tierUnlocked` when the win opens the next tier.
+- `FinishBreach` advances that tier's counter, pays rewards from the tier level (first-clear
+  crystals Normal-only; a tier-sealing win above Normal adds the 900-crystal tier bonus), and sets
+  `BreachOutcome.tierUnlocked` when the win opens the next tier.
   `districtCleared` (which drives the district ending scene) stays Normal only.
 - UI: `WorldMapScreen` (tier bar, pins), `MapScreen` (title, nodes, `BreachSheet`, repeat),
   `BattleScreen`, `ResultPanel`, `RepeatResult` and `HomeScreen` pass the selected tier.
-- Tests in `CoreTests`: unlock order, independent progress per tier, enemy levels per tier, rewards
-  (crystals from Normal level, gold and XP from tier level), tier unlock flag, locked tier refused,
-  old save loads as Normal.
+- Tests in `DifficultyTests`: unlock order, independent progress per tier, enemy levels per tier, rewards
+  (no crystals above Normal, gold and XP from tier level, tier bonus on sealing), tier unlock flag,
+  locked tier refused, old save loads as Normal.
 - After the build, a reviewer subagent checks the balance (Subarna's ask) before merge.
 
 ## Not in this version

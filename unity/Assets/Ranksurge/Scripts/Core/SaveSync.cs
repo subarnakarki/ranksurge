@@ -38,6 +38,8 @@ namespace Ranksurge.Core
     public struct SaveSummary
     {
         public int cleared, hunters, stars, kaiLevel, crystals;
+        /// <summary>Breaches sealed on Medium and Hard (plans/2026-12-15-story-difficulty.md).</summary>
+        public int clearedMedium, clearedHard;
         public long savedAt;
         public double score;
     }
@@ -66,12 +68,14 @@ namespace Ranksurge.Core
         public static SaveSummary Summarize(PlayerSave s) => new SaveSummary
         {
             cleared = s.cleared,
+            clearedMedium = s.clearedMedium,
+            clearedHard = s.clearedHard,
             hunters = s.hunters.Count,
             stars = s.hunters.Sum(h => h.stars),
             kaiLevel = s.kai?.level ?? 1,
             crystals = s.crystals,
             savedAt = s.meta?.savedAt ?? 0,
-            score = s.cleared * 1000 + s.hunters.Sum(h => h.stars * 40 + h.level * 5) + (s.kai?.level ?? 1) * 20 + (s.stats?.recruits ?? 0),
+            score = (s.cleared + s.clearedMedium + s.clearedHard) * 1000 + s.hunters.Sum(h => h.stars * 40 + h.level * 5) + (s.kai?.level ?? 1) * 20 + (s.stats?.recruits ?? 0),
         };
 
         /// <summary>A save that has done nothing yet (new install): never worth keeping over a cloud copy.</summary>
@@ -109,11 +113,12 @@ namespace Ranksurge.Core
             return SyncChoice.Ask;
         }
 
-        /// <summary>Describes a save for the choice dialog: "Breach 12 · 9 hunters · Kai Lv 18".</summary>
+        /// <summary>Describes a save for the choice dialog: "Breach 28 cleared · Medium 3 · 9 hunters · Kai Lv 18".</summary>
         public static string Describe(PlayerSave s)
         {
             var m = Summarize(s);
-            return $"Breach {m.cleared} cleared · {m.hunters} hunters · Kai Lv {m.kaiLevel}";
+            string tiers = (m.clearedMedium > 0 ? $" · Medium {m.clearedMedium}" : "") + (m.clearedHard > 0 ? $" · Hard {m.clearedHard}" : "");
+            return $"Breach {m.cleared} cleared{tiers} · {m.hunters} hunters · Kai Lv {m.kaiLevel}";
         }
     }
 }

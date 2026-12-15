@@ -45,7 +45,8 @@ namespace Ranksurge.Core
         public static int Cost(int district, int breach) => 5 + district + (breach == GameData.BreachesPerDistrict - 1 ? BossExtra : 0);
 
         /// <summary>What fighting this breach costs now: nothing for a first clear.</summary>
-        public static int CostFor(PlayerSave s, int district, int breach) => Progression.IsBreachCleared(s, district, breach) ? Cost(district, breach) : 0;
+        public static int CostFor(PlayerSave s, int district, int breach, Difficulty tier = Difficulty.Normal) =>
+            Progression.IsBreachCleared(s, district, breach, tier) ? Cost(district, breach) : 0;
 
         /// <summary>Counts the energy that came back since the last count. A clock that went backwards gives nothing until it
         /// catches up, and a jump forward gives at most a full meter, because the timer stops at the cap.</summary>

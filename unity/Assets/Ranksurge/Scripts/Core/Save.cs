@@ -64,6 +64,9 @@ namespace Ranksurge.Core
         public List<string> team = new List<string>();
         /// <summary>Breaches cleared in order: 4 = Old Market done, 28 = all seven districts.</summary>
         public int cleared;
+        /// <summary>Breaches cleared on Medium and Hard, and the tier picked on the map (0 Normal, 1 Medium, 2 Hard).
+        /// See Difficulties.</summary>
+        public int clearedMedium, clearedHard, tier;
         public int crystals, gold, pity;
         public List<GearItem> inventory = new List<GearItem>();
         public DailyState daily = new DailyState();
@@ -150,6 +153,11 @@ namespace Ranksurge.Core
         public int autoSalvaged, autoGold, overflow, overflowGold;
         /// <summary>Energy this fight took: a replay's cost on a win, 1 on a loss, nothing for a first clear.</summary>
         public int energySpent;
+        /// <summary>The story tier this fight was on.</summary>
+        public Difficulty tier;
+        /// <summary>True when this win opened the next story tier (see tierOpened).</summary>
+        public bool tierUnlocked;
+        public Difficulty tierOpened;
     }
 
     /// <summary>What a chain of repeat runs on a cleared breach came to, added up.</summary>
@@ -254,21 +262,24 @@ namespace Ranksurge.Core
 
         static int Index(int district, int breach) => district * GameData.BreachesPerDistrict + breach;
 
-        public static bool IsBreachOpen(PlayerSave s, int district, int breach) =>
-            breach >= 0 && breach < GameData.BreachesPerDistrict && district >= 0 && district < GameData.Districts.Length && Index(district, breach) <= s.cleared;
+        public static bool IsBreachOpen(PlayerSave s, int district, int breach, Difficulty tier = Difficulty.Normal) =>
+            breach >= 0 && breach < GameData.BreachesPerDistrict && district >= 0 && district < GameData.Districts.Length
+            && Difficulties.Unlocked(s, tier) && Index(district, breach) <= Difficulties.Cleared(s, tier);
 
-        public static bool IsBreachCleared(PlayerSave s, int district, int breach) => Index(district, breach) < s.cleared;
+        public static bool IsBreachCleared(PlayerSave s, int district, int breach, Difficulty tier = Difficulty.Normal) =>
+            Index(district, breach) < Difficulties.Cleared(s, tier);
 
         // ---------- breach flow ----------
 
-        public static BattleSetup TeamSetup(PlayerSave s, int district, int breach, long seed, IEnumerable<OathId> oaths = null)
+        public static BattleSetup TeamSetup(PlayerSave s, int district, int breach, long seed, IEnumerable<OathId> oaths = null,
+            Difficulty tier = Difficulty.Normal)
         {
-            if (!IsBreachOpen(s, district, breach)) throw new RulesException($"Breach {district}:{breach} is locked");
+            if (!IsBreachOpen(s, district, breach, tier)) throw new RulesException($"Breach {district}:{breach} is locked on {Difficulties.Name(tier)}");
             return new BattleSetup
             {
                 seed = seed,
                 allies = s.team.Where(k => !string.IsNullOrEmpty(k)).Select(k => UnitDefOf(s, k)).ToList(),
-                enemies = Breach.Enemies(district, breach),
+                enemies = Breach.Enemies(district, breach, tier),
                 oaths = (oaths ?? Enumerable.Empty<OathId>()).ToList(),
             };
         }
@@ -276,22 +287,25 @@ namespace Ranksurge.Core
         /// <summary>Applies a finished battle. On a loss only counters change. today drives the daily quest (null skips it).</summary>
         /// <remarks>A replay of a cleared breach takes its energy cost on a win and 1 on a loss; the screen checks the
         /// player has enough before the fight starts (see Energy). now is Unix seconds; 0 reads the clock.</remarks>
-        public static BreachOutcome FinishBreach(PlayerSave s, int district, int breach, Side winner, Rng rng, string today = null, long now = 0)
+        public static BreachOutcome FinishBreach(PlayerSave s, int district, int breach, Side winner, Rng rng, string today = null, long now = 0,
+            Difficulty tier = Difficulty.Normal)
         {
-            if (!IsBreachOpen(s, district, breach)) throw new RulesException($"Breach {district}:{breach} is locked");
+            if (!IsBreachOpen(s, district, breach, tier)) throw new RulesException($"Breach {district}:{breach} is locked on {Difficulties.Name(tier)}");
             if (now == 0) now = Energy.Now();
-            var o = new BreachOutcome { rankBefore = GameData.RankOf(s.kai.level) };
+            var o = new BreachOutcome { rankBefore = GameData.RankOf(s.kai.level), tier = tier };
             o.rankAfter = o.rankBefore;
-            int replayCost = Energy.CostFor(s, district, breach);
+            int replayCost = Energy.CostFor(s, district, breach, tier);
             s.stats.battles++;
             if (winner != Side.Ally) { s.stats.losses++; o.energySpent = Energy.Spend(s, Math.Min(replayCost, Energy.LossCost), now); return o; }
             o.energySpent = Energy.Spend(s, replayCost, now);
 
             s.stats.wins++;
-            int idx = Index(district, breach), L = GameData.BreachLevel(district, breach);
-            bool firstClear = idx == s.cleared;
-            var rw = Breach.Rewards(L, firstClear);
+            // Gold, XP, gear and gear growth use the tier's level; first-clear crystals pay on Normal only.
+            int idx = Index(district, breach), L = Difficulties.Level(district, breach, tier);
+            bool firstClear = idx == Difficulties.Cleared(s, tier);
+            var rw = Breach.Rewards(L, firstClear, tier == Difficulty.Normal);
             s.crystals += rw.crystals;
+            int tierBonus = 0;
             s.gold += rw.gold;
 
             int kl = s.kai.level, kx = s.kai.xp;
@@ -317,7 +331,7 @@ namespace Ranksurge.Core
             }
 
             var d = GameData.Districts[district];
-            var enemies = Breach.Enemies(district, breach).Select(e => e.kind == UnitKind.Monster && e.boss);
+            var enemies = Breach.Enemies(district, breach, tier).Select(e => e.kind == UnitKind.Monster && e.boss);
             var loot = Gear.RollLoot(rng, L, enemies, d.bossName, district);
             bool isBoss = breach == GameData.BreachesPerDistrict - 1;
             // The boss's Echo-forged piece: guaranteed until it has been paid out once (first win, or the
@@ -354,7 +368,26 @@ namespace Ranksurge.Core
                 s.evolveStones += o.stones;
             }
 
-            if (firstClear) s.cleared++;
+            if (firstClear)
+            {
+                Difficulties.SetCleared(s, tier, idx + 1);
+                if (idx + 1 == Difficulties.Total)
+                {
+                    // Sealing the last breach of a tier for the first time opens the next tier.
+                    if (tier < Difficulty.Hard)
+                    {
+                        o.tierUnlocked = true;
+                        o.tierOpened = tier + 1;
+                    }
+                    // Sealing Medium or Hard pays the one-time tier bonus (per-stage first-clear
+                    // crystals are Normal-only, so this is the tiers' only crystal payout).
+                    if (tier != Difficulty.Normal)
+                    {
+                        tierBonus = Difficulties.TierCompletionCrystals;
+                        s.crystals += tierBonus;
+                    }
+                }
+            }
 
             if (today != null)
             {
@@ -371,9 +404,10 @@ namespace Ranksurge.Core
             Missions.Track(s, MissionKind.Win, 1, today);
             if (isBoss) Missions.Track(s, MissionKind.BossWin, 1, today);
 
-            o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
+            o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals + tierBonus; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
             o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.RankOf(s.kai.level);
-            o.districtCleared = isBoss && firstClear ? district : -1;
+            // The district ending scene belongs to the Normal story.
+            o.districtCleared = isBoss && firstClear && tier == Difficulty.Normal ? district : -1;
             o.echoOffer = isBoss && s.EchoOf(d.bossMonsterId) == null ? d.bossMonsterId : null;
             if (isBoss && s.EchoOf(d.bossMonsterId) is EchoProgress bound && bound.tier < EchoRank.MaxTier)
             {
@@ -394,9 +428,9 @@ namespace Ranksurge.Core
         public static int[] RepeatChoices(PlayerSave s, long now = 0) => MaxRepeat(s, now) > 10 ? new[] { 3, 5, 10, MonthlyPass.RepeatMax } : RepeatCounts;
 
         /// <summary>How many runs of this breach the player's energy pays for now.</summary>
-        public static int RunsAffordable(PlayerSave s, int district, int breach, long now)
+        public static int RunsAffordable(PlayerSave s, int district, int breach, long now, Difficulty tier = Difficulty.Normal)
         {
-            int cost = Energy.CostFor(s, district, breach);
+            int cost = Energy.CostFor(s, district, breach, tier);
             return cost <= 0 ? MaxRepeat(s, now) : Math.Min(MaxRepeat(s, now), Energy.Amount(s, now) / cost);
         }
 
@@ -405,9 +439,9 @@ namespace Ranksurge.Core
         /// the first loss. Returns the total, for one combined loot screen.
         /// </summary>
         public static RepeatOutcome RepeatBreach(PlayerSave s, int district, int breach, int times, long seed,
-            IEnumerable<OathId> oaths = null, string today = null, long now = 0)
+            IEnumerable<OathId> oaths = null, string today = null, long now = 0, Difficulty tier = Difficulty.Normal)
         {
-            if (!IsBreachCleared(s, district, breach)) throw new RulesException("Clear this breach first to repeat it");
+            if (!IsBreachCleared(s, district, breach, tier)) throw new RulesException("Clear this breach first to repeat it");
             if (now == 0) now = Energy.Now();
             int max = MaxRepeat(s, now);
             if (times < 1 || times > max) throw new RulesException($"Repeat 1 to {max} times");
@@ -418,8 +452,8 @@ namespace Ranksurge.Core
             var r = new RepeatOutcome { rankBefore = GameData.RankOf(s.kai.level) };
             for (int i = 0; i < times; i++)
             {
-                var result = Battle.Run(TeamSetup(s, district, breach, seed + 7919L * (i + 1), oathList));
-                var o = FinishBreach(s, district, breach, result.winner, rng, today, now);
+                var result = Battle.Run(TeamSetup(s, district, breach, seed + 7919L * (i + 1), oathList, tier));
+                var o = FinishBreach(s, district, breach, result.winner, rng, today, now, tier);
                 r.runs++;
                 r.energySpent += o.energySpent;
                 if (!o.won) { r.stoppedByLoss = i < times - 1; break; }
@@ -854,7 +888,7 @@ namespace Ranksurge.Core
             s.daily = s.daily ?? new DailyState();
             s.stats = s.stats ?? new SaveStats();
             s.unseen = (s.unseen ?? new List<string>()).Where(k => s.Hunter(k) != null).Distinct().ToList();
-            s.cleared = Math.Max(0, s.cleared); s.crystals = Math.Max(0, s.crystals); s.gold = Math.Max(0, s.gold); s.pity = Math.Max(0, s.pity);
+            s.cleared = Math.Max(0, s.cleared); Difficulties.Sanitize(s); s.crystals = Math.Max(0, s.crystals); s.gold = Math.Max(0, s.gold); s.pity = Math.Max(0, s.pity);
 
             // Team: four slots, owned units only, no repeats, never empty.
             var team = (s.team ?? new List<string>()).Select(k => k ?? "").Take(TeamSize).ToList();
