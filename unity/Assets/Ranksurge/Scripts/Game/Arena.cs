@@ -29,17 +29,21 @@ namespace Ranksurge.Game
         public static readonly Vector3 PaintedCamLook = new Vector3(0, 2f, 6f);
         /// <summary>Horizontal field of view, so the team fits across every phone.</summary>
         public const float HFov = 43f;
+        /// <summary>The battle camera's own horizontal field of view (framing v3,
+        /// plans/2026-12-14-battle-framing-v3.md): a touch narrower than the shared one, with the
+        /// camera dollied in, so the fighters fill more of the frame.</summary>
+        public const float BattleHFov = 42f;
 
         // ---------- battle layout: the 3/4 side view (plans/2026-12-14-battle-layout-three-quarter.md) ----------
 
         /// <summary>The battle camera: south-east of the field, looking north-west across it, so the
-        /// player's team reads on the left with its fronts showing instead of its backs. Moved in
-        /// from (9.8, 6.9, -4.6) by the layout tuning (plans/2026-12-14-battle-layout-tuning.md) so
-        /// the fighters fill more of the frame.</summary>
-        public static readonly Vector3 BattleCamPos = new Vector3(9.0f, 6.5f, -3.8f);
-        public static readonly Vector3 BattleCamLook = new Vector3(-0.4f, 1.5f, 5.6f);
+        /// player's team reads on the left with its fronts showing instead of its backs. Dollied in
+        /// from (9.0, 6.5, -3.8) by the framing pass (plans/2026-12-14-battle-framing-v3.md) so the
+        /// fighters fill more of the frame.</summary>
+        public static readonly Vector3 BattleCamPos = new Vector3(7.6f, 5.7f, -2.3f);
+        public static readonly Vector3 BattleCamLook = new Vector3(-0.45f, 1.65f, 5.7f);
         /// <summary>The painted-stage battle view: same camera, looking a little higher (see PaintedCamLook).</summary>
-        public static readonly Vector3 BattlePaintedCamLook = new Vector3(-0.4f, 1.9f, 5.6f);
+        public static readonly Vector3 BattlePaintedCamLook = new Vector3(-0.45f, 1.9f, 5.7f);
 
         /// <summary>Ground axis pointing screen-right from the battle camera (north-east).</summary>
         public static readonly Vector3 FormationSide = new Vector3(0.7071f, 0, 0.7071f);
@@ -51,18 +55,19 @@ namespace Ranksurge.Game
         static Vector3 Slot(float side, float away) => FormationCenter + FormationSide * side + FormationAway * away;
 
         /// <summary>The four player slots: front pair first (nearer the camera, lower-left), then the back
-        /// pair up the diagonal. Exactly four — the team size. Spread and staggered by the layout
-        /// tuning (plans/2026-12-14-battle-layout-tuning.md): the pairs stand 2.6 apart, the back
-        /// pair rides 2.4 up the away axis and half a step sideways, so no two hunters share a
-        /// silhouette or a nameplate.</summary>
-        public static readonly Vector3[] AllySlots = { Slot(-4.3f, 0f), Slot(-1.7f, 0f), Slot(-3.85f, 2.4f), Slot(-0.95f, 2.4f) };
+        /// pair up the diagonal. Exactly four — the team size. Spread wider by the framing pass
+        /// (plans/2026-12-14-battle-framing-v3.md): the back pair rides 2.9 up the away axis, and
+        /// the outer slots are pulled in just enough that the nearer camera keeps every head in
+        /// frame, so no two hunters share a silhouette or a nameplate.</summary>
+        public static readonly Vector3[] AllySlots = { Slot(-3.65f, 0f), Slot(-1.55f, 0f), Slot(-3.55f, 2.9f), Slot(-0.95f, 2.9f) };
         /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slots.</summary>
-        public static readonly Vector3[] EnemySlots = { Slot(4.3f, 0f), Slot(1.7f, 0f), Slot(0.95f, 2.4f), Slot(3.85f, 2.4f) };
-        /// <summary>Where a boss stands: the far back slot, anchored right but pulled in from the
-        /// frame edge so it is never cropped.</summary>
-        public static readonly Vector3 BossSlot = Slot(3.35f, 2.15f);
+        public static readonly Vector3[] EnemySlots = { Slot(4.0f, 0f), Slot(1.65f, 0f), Slot(1.05f, 3.0f), Slot(4.15f, 3.15f) };
+        /// <summary>Where a boss stands: front and centre of the enemy side, ahead of its guards —
+        /// the primary thing on its side of the field, biggest in frame and never behind another
+        /// unit (framing v3; it used to anchor the far back).</summary>
+        public static readonly Vector3 BossSlot = Slot(2.8f, 1.0f);
         /// <summary>The middle of the player's formation, for camera focus.</summary>
-        public static readonly Vector3 AllyAnchor = Slot(-2.7f, 1.2f);
+        public static readonly Vector3 AllyAnchor = Slot(-2.43f, 1.45f);
 
         /// <summary>How far a unit's home facing turns from the enemy line toward the battle camera (degrees).</summary>
         public const float StanceYaw = 30f;
