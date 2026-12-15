@@ -15,8 +15,8 @@ Subarna's to organise).
 | sera | Sera Vance | S | sera | API model |
 | haru | Haru Kagami | S | haru | API model |
 | eira | Eira Solberg | S | eira | |
-| ezra | Ezra Vale | S | **none — importing** | verified pack in Drive (hunter-ezra) |
-| mirelle | Mirelle Noctis | S | **none — importing** | verified pack in Drive (hunter-mirelle) |
+| ezra | Ezra Vale | S | ezra | web export, landed in PR #102 |
+| mirelle | Mirelle Noctis | S | mirelle | web export, landed in PR #102 |
 | odette | Odette Lavigne | S | odette | API regen (leg fix, PR #98) |
 | aya | Aya Fuyuno | A | aya | |
 | yuna | Yuna Mori | A | yuna | |
@@ -24,7 +24,7 @@ Subarna's to organise).
 | teo | Teo Marlow | A | teo | the cannon/bazooka man — not Ezra |
 | diego | Diego Salcedo | A | diego | |
 | silas | Silas Crane | A | silas | API model |
-| hollis | Hollis Grange | A | **none — regenerating** | no Drive pack; API regen in the import PR |
+| hollis | Hollis Grange | A | hollis | API regen at the 15,000 target, landed in the Hollis import PR |
 | coralie | Coralie Vane | A | coralie | |
 | calla | Calla Moreau | A | calla | |
 | mina | Narae Seol | B | mina | ⚠ ID ≠ first name; Drive pack is hunter-narae |
