@@ -1,0 +1,154 @@
+# Weapon props for the 24 code-built hunters + Kai deluxe (2026-12-15)
+
+Subarna's ask (2026-12-15): every hunter should carry a Meshy-quality weapon.
+13 already do (the ModeledWeapons table: anselm, bao, dex, haru, ines, jax,
+mina, nadia, odette, pip, sera, silas, suki). The other 24 get code-built
+primitive weapons from Hunter3D.Weapons.cs. Kai's builder is even commented
+"procedural until a Meshy weapon mesh lands" - this is that landing.
+
+## Approach: weapon-only Meshy props (no character regeneration)
+
+Per hunter: a standalone weapon illustration in the house style (from the
+hunter's portrait as reference) -> Meshy image-to-3D (~20 cr, no rigging; a
+weapon is rigid) -> FBX prop under Resources/Models/Weapons/ -> attached in
+Hunter3D to the same hand/arm socket the code-built weapon used, with a
+per-hunter grip offset + measured tip registered like ModeledWeapons, and
+the code-built shape for that hunter removed. Grip verified by an in-engine
+style render check before the PR; Subarna's device verdict is the gate.
+
+Budget: 24 props x ~20 cr = ~480; Kai deluxe ~140; total ~620 of ~1,686 API
+credits on hand.
+
+## The 24
+
+| id | weapon (GameData) | notes |
+|---|---|---|
+| kai | Chain blade | DELUXE, see below |
+| toma | Gauntlets | pair, one gen mirrored |
+| lio | Bow | |
+| doha | Tower shield | arm socket, not hand |
+| aya | Lance | |
+| yuna | Katana | |
+| rin | Twin daggers | pair, one gen mirrored |
+| eira | Glaive | |
+| teo | Gauntlets | pair, one gen mirrored; distinct from toma's |
+| diego | Hook swords | pair, one gen mirrored |
+| tavita | War club | the code-built spiked club is replaced too |
+| lucien | Revolvers | pair, one gen mirrored |
+| kofi | Javelins | one gen, two instances (hand + back) |
+| hollis | Sledgehammer | her API rig currently takes a code-built hammer |
+| ezra | Boomerang | crescent blade per his model/portrait |
+| corvin | Flask launcher | ShapeOverrides build a RIFLE (his moves); prop is the rifle |
+| mirelle | Whip | coiled whip prop; the swing stays procedural |
+| coralie | Harp | |
+| amara | Atomizer | |
+| calla | Needles | fan of needles prop |
+| brigid | Foam cannon | |
+| juno | Drones | one gen, three instances orbiting |
+| mags | Skateboard | under the feet, not the hand |
+| wren | Climbing picks | pair, one gen mirrored |
+
+## Kai deluxe
+
+- Six blades, one per rank E/D/C/B/A/S, generated from his rank portraits:
+  E plain worn steel, no runes; ornament, gold inlay and glowing rune
+  etchings escalate to the S portrait's black-and-gold rune blade. The prop
+  swaps when Kai's rank letter changes (same trigger as his portrait swap).
+- Chain: one sculpted gold link mesh; the existing _chainLinks system
+  (links unspool from the pommel, per-frame homes) keeps its motion, but
+  each link renders the Meshy link mesh instead of a primitive torus.
+- Cost: 7 gens ~140 cr.
+
+## Order of work
+
+1. Kai deluxe end-to-end first (proves the prop pipeline: illustration ->
+   Meshy -> import -> grip/tip registration -> chain instancing).
+2. The other 23 in parallel generation batches, PR per batch with render
+   checks, same review flow as the model PRs.
+
+## Outcome: Kai deluxe (2026-12-15)
+
+All six rank blades and the chain link are in the game.
+
+- Illustrations: E/B/S + chain existed; D/C/A generated to sit between them
+  (D plain maintained steel, no runes; C bright steel, faint gold rune etch,
+  brass guard; A dark steel, glowing gold runes, gold guard and pommel) in
+  ~/workspace/weapon-refs/kai-blade-{d,c,a}.png, each checked against its
+  rank portrait and the neighbouring ranks' illustrations.
+- Meshy image-to-3d (meshy-t3-preview, meshy-7, 15,000 target, 20 cr each):
+  E 01a27a4e-0e8d-711a-831a-338dd9842790, D 01a27af8-e524-73e3-ae84-c61d1377f8e7,
+  C 01a27af8-f0d5-70c8-b7ad-9e5e0c02b477, B 01a27a4e-16fa-7704-a89e-580b39b4e7a6,
+  A 01a27af8-fba1-740d-8ea1-34b17a14c722, S 01a27a4e-20e0-750b-886d-b9debd6fe348,
+  chain 01a27a4e-28b3-7323-8ef4-a2b56cc889bc. This session spent 60 cr (D/C/A);
+  the full Kai set is 140 cr as budgeted. GLB+FBX in ~/workspace/api-models/weapons/.
+- Processing (Blender): each blade's hanging chain stub below the pommel ring
+  was cut (the game's chain system takes over from the ring), the grip centred
+  on the origin and the mesh scaled so the tip sits at +1.55 along the length
+  axis, matching the procedural blade's reach and the swing trail's _tip.
+  S needed a second pass: its model wraps a long chain down the grip's side,
+  removed as separate link shells. The chain model was a 4-link segment; one
+  central link was split out and normalised to the old links' footprint
+  (0.085 x 0.13 x 0.04). Render checks: every processed FBX re-imported and
+  rendered front/side before import.
+- Assets: Assets/Ranksurge/Models/Weapons/kai-blade-{e,d,c,b,a,s}.fbx and
+  kai-chain-link.fbx, each with its extracted -base.jpg (Meshy exports carry
+  only a base-colour map; materials read metallic 0 / roughness 0.8, so the
+  generated material is URP Lit with the map, metallic 0.25, smoothness 0.4).
+- Wiring: WeaponPropSetup (Editor) builds a prefab per prop at
+  Resources/Models/Weapons on project setup, following the hunter pattern;
+  HunterModels.WeaponProps/KaiBladeProp name them. Hunter3D.BuildKaiWeapon
+  instantiates the blade for Kai's current rank (same KaiRank trigger as his
+  model/portrait swap) and instances the sculpted link 14 times along the
+  existing _chainLinks home curve, keeping the unspool animation in Tick.
+  The procedural cleaver and sphere links stay as fallbacks for a build whose
+  prefabs were not generated. With the sculpted links the old every-4th-link
+  rune material no longer applies; the rune pulse still drives the wrist wraps.
+- Gate: CoreTests, GameCheck and UgsCheck build with 0 errors.
+- Device check still owed: grip seating in Kai's fist per rank (the grip
+  origin is measured from each model's cross-sections, not from his hand),
+  blade flat/edge orientation, and chain drape with the sculpted links.
+## Verified mapping (machine-checked 2026-12-15)
+
+Joined from GameData (id -> weapon), Hunter3D.WeaponShape (lowercase + overrides), the ModeledWeapons table, and the socket each BuildWeapon case uses. 37 ids, each exactly once: 13 modeled, 24 props.
+
+| id | hunter | GameData weapon | built shape | status | socket(s) |
+|---|---|---|---|---|---|
+| kai | Kai | Chain blade | chain blade | PROP | R (own builder) |
+| toma | Bram Okoro | Gauntlets | gauntlets | PROP | R+L |
+| lio | Lio Hart | Bow | bow | PROP | L (+back quiver) |
+| jax | Jax Rivera | Staff | - | MODELED (in mesh) | - |
+| mina | Narae Seol | Staff | - | MODELED (in mesh) | - |
+| doha | Gunho Pyo | Tower shield | tower shield | PROP | L |
+| aya | Aya Fuyuno | Lance | lance | PROP | R |
+| yuna | Yuna Mori | Katana | katana | PROP | R |
+| sera | Sera Vance | Sword | - | MODELED (in mesh) | - |
+| haru | Haru Kagami | Greatsword | - | MODELED (in mesh) | - |
+| rin | Rin Asagiri | Twin daggers | twin daggers | PROP | R+L |
+| ines | Ines Calder | Staff | - | MODELED (in mesh) | - |
+| dex | Dex Nakamura | Rail rifle | - | MODELED (in mesh) | - |
+| pip | Pip Lowell | Dagger | - | MODELED (in mesh) | - |
+| eira | Eira Solberg | Glaive | glaive | PROP | R |
+| teo | Teo Marlow | Gauntlets | gauntlets | PROP | R+L |
+| suki | Suki Amano | Staff | - | MODELED (in mesh) | - |
+| diego | Diego Salcedo | Hook swords | hook swords | PROP | R+L |
+| tavita | Tavita Leota | War club | war club | PROP | R |
+| lucien | Lucien Varga | Revolvers | revolvers | PROP | R+L |
+| bao | Bao Wen | Rope dart | - | MODELED (in mesh) | - |
+| anselm | Anselm Novak | Censer | - | MODELED (in mesh) | - |
+| silas | Silas Crane | Scythe | - | MODELED (in mesh) | - |
+| kofi | Kofi Mensah | Javelins | javelins | PROP | R (+back spare) |
+| hollis | Hollis Grange | Sledgehammer | sledgehammer | PROP | R |
+| ezra | Ezra Vale | Boomerang | boomerang | PROP | R |
+| corvin | Corvin Hale | Flask launcher | rifle | PROP | R |
+| mirelle | Mirelle Noctis | Whip | whip | PROP | R |
+| odette | Odette Lavigne | Fans | - | MODELED (in mesh) | - |
+| coralie | Coralie Vane | Harp | harp | PROP | L |
+| amara | Amara Delacroix | Atomizer | atomizer | PROP | L |
+| calla | Calla Moreau | Needles | needles | PROP | R |
+| brigid | Brigid Haverty | Foam cannon | foam cannon | PROP | R (+back tank) |
+| nadia | Nadia Haddad | Lantern | - | MODELED (in mesh) | - |
+| juno | Juno Okafor | Drones | drones | PROP | R + back |
+| mags | Mags Delaney | Skateboard | skateboard | PROP | BACK |
+| wren | Wren Halloway | Climbing picks | climbing picks | PROP | R+L |
+
+Cross-checks that bit: mags' skateboard is built on the BACK holder today (not under her feet) - the prop goes on the back. corvin's GameData text says 'Flask launcher' but WeaponShape overrides him to a rifle, matching his model's moves - the prop is the rifle. bao's override (bow) is moot: his rope dart is modeled. Kai's chain blade has its own builder, not the switch.

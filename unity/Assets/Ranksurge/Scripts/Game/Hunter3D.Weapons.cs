@@ -469,6 +469,28 @@ namespace Ranksurge.Game
         }
 
         /// <summary>A holder on a hand socket that cancels the bone/model scale, so parts are in world units.</summary>
+        /// <summary>
+        /// Instantiates a Meshy weapon prop prefab (HunterModels.WeaponProps, authored at u=1:
+        /// grip at the origin, length along the hand bone's +Y) under a weapon holder, scaled by
+        /// u, with its renderers registered as gear. Returns the instance, or null when the
+        /// prefab was not generated into the build, so callers keep a code-built fallback.
+        /// </summary>
+        GameObject WeaponProp(string name, Transform holder, float u)
+        {
+            var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(name));
+            if (prefab == null) return null;
+            var inst = Object.Instantiate(prefab, holder, false);
+            inst.name = name;
+            inst.transform.localScale = Vector3.one * u;
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+            {
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+                GearRenderers.Add(r);
+            }
+            return inst;
+        }
+
         Transform Holder(string socket)
         {
             var s = Sockets[socket];

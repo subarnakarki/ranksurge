@@ -77,6 +77,19 @@ namespace Ranksurge.Game
         /// <summary>Kai's rank models, lowest first. kai-d is the Emberchain Vanguard model.</summary>
         public static readonly string[] KaiModels = { "kai-e", "kai-d", "kai-c", "kai-b", "kai-a", "kai-s" };
 
+        // Standalone Meshy weapon props (plans/2026-12-15-weapon-props.md): source FBX + base
+        // texture under Assets/Ranksurge/Models/Weapons, prefabs generated at
+        // Resources/Models/Weapons by WeaponPropSetup. Kai's six rank blades swap with his
+        // rank like his models do; the chain link is instanced along his chain.
+        /// <summary>Every weapon prop name, Kai's six blades and the chain link.</summary>
+        public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link" };
+
+        /// <summary>Resources path of a weapon prop prefab: Models/Weapons/kai-blade-s.</summary>
+        public static string WeaponPropPath(string name) => "Models/Weapons/" + name;
+
+        /// <summary>The chain blade prop Kai holds at his current rank: kai-blade-e ... kai-blade-s.</summary>
+        public static string KaiBladeProp => "kai-blade-" + (KaiRank?.Invoke() ?? "E").ToLowerInvariant();
+
         // Basic, Skill and Ultimate clips per rig model. Impact and length are seconds, measured as
         // the frame where a hand or foot moves fastest. Skill2 and Skill3 in the Meshy library spin
         // the body 400-650 degrees, so no slot uses them (the brief: no spin loops, end facing the
@@ -92,9 +105,16 @@ namespace Ranksurge.Game
             // verified export lands in the missing-hunters import
             // (plans/2026-12-14-missing-hunters-import.md).
             ["aya"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
-            ["brigid"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedAxeChop", 4.40f, 7.67f)),
+            // Full-length regeneration batch 1 (plans/2026-12-15-fullbody-batch-1.md): brigid, corvin,
+            // dex, ezra, kofi, lucien and teo were regenerated through the API from new full-length
+            // portraits (their old portraits were cropped at the waist or mid-thigh, and the old web
+            // packs carried the crop). They run the standard API clip set, so the web packs' custom
+            // clip names (ChargedAxeChop, RifleCharge, FastLightning, CowboyQuickDrawShooting,
+            // WeaponCombo, Idle3) no longer exist for them. Teo's ultimate slot takes TripleCombo:
+            // his named ChargedGroundSlam is a web-library clip the API library cannot produce.
+            ["brigid"] = Api(),
             ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["corvin"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RifleCharge", 0.33f, 0.50f), C("WeaponCombo", 0.53f, 3.67f)),
+            ["corvin"] = Api(),
             ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
             // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs held Bram's, Odette's,
@@ -109,7 +129,7 @@ namespace Ranksurge.Game
             // (Subarna's call, 2026-12-15).
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["kofi"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
+            ["kofi"] = Api(),
             // Batch 2, part C. Narae's, Sera's, Suki's and Silas's Drive packs hold Eira's, Yuna's, Aya's and
             // S-rank Kai's models, so those four wait for new exports; Narae, Sera and Suki keep their older
             // models meanwhile.
@@ -122,9 +142,9 @@ namespace Ranksurge.Game
             ["kai-a"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["kai-s"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["lio"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
-            ["lucien"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("CowboyQuickDrawShooting", 2.27f, 7.30f), C("WeaponCombo", 0.53f, 3.67f)),
+            ["lucien"] = Api(),
             ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
-            ["teo"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
+            ["teo"] = Api(),
             ["toma"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("HeavyHammerSwing", 1.53f, 1.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["wren"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["yuna"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
@@ -226,7 +246,7 @@ namespace Ranksurge.Game
         {
             ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3153f, 0.4929f, 0.3178f), // golden censer
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.3524f, 0.0648f),   // rope dart (re-measured on the neutral-stance regen FBX: the dart now hangs from the coil in his hand)
-            ["dex"] = new ModeledWeapon("mixamorig:RightShoulder", 0.1608f, 0.9423f, -0.1273f), // slung rifle muzzle (leg-fix v3: the rifle rides on his back, muzzle above his right shoulder)
+            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.1834f, 0.4558f, 0.1761f), // rifle muzzle (full-length regen: the rifle is carried in both hands now; the muzzle sits at his left hand — re-measured on the new pack, marker render verified)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
