@@ -230,6 +230,183 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>
+        /// The model QA gate (plans/2026-12-15-model-qa-gate.md): for every hunter rig model (Kai at
+        /// all six ranks), every monster and every weapon prop, an in-engine sheet in model-qa/ —
+        /// portrait art, idle and the Basic attack at its impact frame, front view at battle scale,
+        /// rendered through the game's own Hunter3D / MonsterModel3D views. A model PR attaches the
+        /// changed models' sheets (or links the copies on the captures branch): no screenshots, no
+        /// merge. Every model is rendered every run, so the set doubles as the regression record.
+        /// </summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ModelQaShots()
+        {
+            yield return Boot();
+            App.I.Show(new BlankScreen());
+            yield return null;
+
+            var dir = Path.Combine(OutDir, "model-qa");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+
+            const int cw = 360, ch = 560;
+            var bg = new Color32(22, 26, 40, 255);
+            var stage = new GameObject("qa-stage").transform;
+            var camGo = new GameObject("qa-cam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.086f, 0.10f, 0.157f);
+            cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+            cam.fieldOfView = 28f;
+            cam.enabled = false;
+            var rt = new RenderTexture(cw, ch, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt;
+            var read = new Texture2D(cw, ch, TextureFormat.RGB24, false);
+            var index = new List<string>();
+            var saved = HunterModels.KaiRank;
+
+            Texture2D RenderCell(float h)
+            {
+                float dist = h * 0.62f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                // Models face +Z, so the camera stands on +Z looking back at them, a little from the side.
+                var eye = new Vector3(dist * 0.22f, h * 0.58f, dist);
+                cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(Vector3.up * h * 0.5f - eye));
+                cam.Render();
+                Read(rt, read);
+                var copy = new Texture2D(cw, ch, TextureFormat.RGB24, false);
+                copy.SetPixels(read.GetPixels());
+                copy.Apply();
+                return copy;
+            }
+
+            Texture2D PortraitCell(string artName)
+            {
+                var cell = new Texture2D(cw, ch, TextureFormat.RGBA32, false);
+                cell.SetPixels32(Enumerable.Repeat(bg, cw * ch).ToArray());
+                var src = Resources.Load<Texture2D>("Art/" + artName);
+                if (src != null)
+                {
+                    var prt = new RenderTexture(cw, ch, 0, RenderTextureFormat.ARGB32);
+                    Graphics.Blit(src, prt);
+                    var prev = RenderTexture.active;
+                    RenderTexture.active = prt;
+                    var tmp = new Texture2D(cw, ch, TextureFormat.RGBA32, false);
+                    tmp.ReadPixels(new Rect(0, 0, cw, ch), 0, 0);
+                    tmp.Apply();
+                    RenderTexture.active = prev;
+                    prt.Release();
+                    var sp = tmp.GetPixels32();
+                    var dp = cell.GetPixels32();
+                    for (int i = 0; i < sp.Length; i++)
+                    {
+                        float a = sp[i].a / 255f;
+                        dp[i] = new Color32(
+                            (byte)(sp[i].r * a + dp[i].r * (1f - a)),
+                            (byte)(sp[i].g * a + dp[i].g * (1f - a)),
+                            (byte)(sp[i].b * a + dp[i].b * (1f - a)), 255);
+                    }
+                    cell.SetPixels32(dp);
+                    cell.Apply();
+                    Object.Destroy(tmp);
+                }
+                return cell;
+            }
+
+            void SaveStrip(string name, params Texture2D[] cells)
+            {
+                var strip = new Texture2D(cw * cells.Length, ch, TextureFormat.RGB24, false);
+                for (int i = 0; i < cells.Length; i++) strip.SetPixels(i * cw, 0, cw, ch, cells[i].GetPixels());
+                strip.Apply();
+                File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), strip.EncodeToJPG(88));
+                foreach (var c in cells) Object.Destroy(c);
+                Object.Destroy(strip);
+            }
+
+            try
+            {
+                // Hunters: Kai at each rank, then every other rig model.
+                var hunters = new List<(string model, string id, string rank)>();
+                foreach (var r in new[] { "E", "D", "C", "B", "A", "S" }) hunters.Add(("kai-" + r.ToLowerInvariant(), "kai", r));
+                foreach (var m in HunterModels.RigModels.Where(m => !m.StartsWith("kai-")).OrderBy(m => m)) hunters.Add((m, m, null));
+                foreach (var (model, id, rank) in hunters)
+                {
+                    if (rank != null) { var rr = rank; HunterModels.KaiRank = () => rr; }
+                    var slot = new GameObject("qa-" + model).transform;
+                    slot.SetParent(stage, false);
+                    var view = new Hunter3D(slot, id, Chrome.KeyColor(id), BattleScreen.AllyHeight);
+                    for (int i = 0; i < 45; i++) { view.Tick(Time.time, 0); yield return null; }
+                    var idle = RenderCell(BattleScreen.AllyHeight);
+                    view.PlayAttack();
+                    float wait = Mathf.Max(0.2f, view.ImpactDelay(SkillSlot.Basic) * 0.95f);
+                    for (float acc = 0; acc < wait; acc += Time.deltaTime) { view.Tick(Time.time, 0); yield return null; }
+                    var atk = RenderCell(BattleScreen.AllyHeight);
+                    string art = rank != null ? (rank == "E" ? "kai-cutin" : "kai-" + rank.ToLowerInvariant() + "-cutin") : model + "-cutin";
+                    SaveStrip(model, PortraitCell(art), idle, atk);
+                    index.Add($"{model}.jpg — portrait {art}, idle, Basic attack at impact");
+                    Object.Destroy(slot.gameObject);
+                    yield return null;
+                }
+                HunterModels.KaiRank = saved;
+
+                // Monsters at battle height (bosses at boss height).
+                foreach (var key in MonsterModels.Keys.OrderBy(k => k))
+                {
+                    bool boss = key.StartsWith("boss-");
+                    string mid = boss ? key.Substring(5) : key;
+                    float h = boss ? 5.3f : BattleScreen.EnemyHeight;
+                    var slot = new GameObject("qa-" + key).transform;
+                    slot.SetParent(stage, false);
+                    var view = new MonsterModel3D(slot, key, Chrome.UnitColor(mid, false), h);
+                    for (int i = 0; i < 45; i++) { view.Tick(Time.time, 0); yield return null; }
+                    var idle = RenderCell(h);
+                    view.PlayAttack();
+                    float wait = Mathf.Max(0.2f, view.ImpactDelay(SkillSlot.Basic) * 0.95f);
+                    for (float acc = 0; acc < wait; acc += Time.deltaTime) { view.Tick(Time.time, 0); yield return null; }
+                    var atk = RenderCell(h);
+                    string art = boss ? mid + "-boss" : "monster-" + mid;
+                    if (Resources.Load<Texture2D>("Art/" + art) == null) art = boss ? "monster-" + mid : mid + "-boss";
+                    SaveStrip(key, PortraitCell(art), idle, atk);
+                    index.Add($"{key}.jpg — portrait {art}, idle, Basic attack at impact");
+                    Object.Destroy(slot.gameObject);
+                    yield return null;
+                }
+
+                // Weapon props on their own, framed on their bounds: the sculpt is the point.
+                foreach (var name in HunterModels.WeaponProps)
+                {
+                    var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(name));
+                    Assert.IsNotNull(prefab, "weapon prop prefab not generated: " + name);
+                    var inst = Object.Instantiate(prefab, stage);
+                    var bounds = new Bounds(inst.transform.position, Vector3.zero);
+                    bool first = true;
+                    foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                    {
+                        if (first) { bounds = r.bounds; first = false; }
+                        else bounds.Encapsulate(r.bounds);
+                    }
+                    float h = Mathf.Max(bounds.size.y, bounds.size.x, 0.2f);
+                    var wasPos = inst.transform.position;
+                    inst.transform.position = wasPos - bounds.center + Vector3.up * h * 0.5f;
+                    var cell = RenderCell(h);
+                    SaveStrip(name, cell);
+                    index.Add($"{name}.jpg — weapon prop alone, framed on its bounds");
+                    Object.Destroy(inst);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                HunterModels.KaiRank = saved;
+                cam.targetTexture = null;
+                rt.Release();
+                Object.Destroy(camGo);
+                Object.Destroy(stage.gameObject);
+            }
+            File.WriteAllText(Path.Combine(dir, "model-qa.txt"),
+                "Model QA sheets (portrait | idle | attack at impact), one per model:\n" + string.Join("\n", index));
+            Debug.Log($"[capture] model QA sheets written to {dir}: {index.Count} models");
+        }
+
+        /// <summary>
         /// Screenshots with the UI for the maps and backdrops PR (plans/2026-12-14-maps-backdrops.md):
         /// the Kaelport world map, two district route maps, and a battle in every district at stage 1
         /// and stage 4, written to screens/. The canvas is drawn through the camera for these shots.
