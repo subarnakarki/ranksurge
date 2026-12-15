@@ -118,7 +118,7 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void FirstClearCrystalsStayAtNormalWhileGoldAndXpUseTheTierLevel()
+        public void FirstClearCrystalsPayOnNormalOnlyWhileGoldAndXpUseTheTierLevel()
         {
             var s = Progression.NewSave();
             s.cleared = Total; s.clearedMedium = Total; s.energy.amount = 1000; s.energy.lastTick = 1;
@@ -127,17 +127,43 @@ namespace Ranksurge.Tests
             int crystals = s.crystals;
             var o = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(4), null, 1, Difficulty.Hard);
             var normal = Breach.Rewards(normalL, true);
-            var hard = Breach.Rewards(hardL, true);
-            Assert.AreEqual(normal.crystals, o.crystals, "first-clear crystals at the Normal value");
+            var hard = Breach.Rewards(hardL, true, false);
+            Assert.AreEqual(0, o.crystals, "first clears above Normal pay no crystals");
             Assert.AreEqual(hard.gold, o.gold);
             Assert.AreEqual(hard.xp, o.xp);
             Assert.Greater(o.gold, normal.gold);
-            Assert.AreEqual(crystals + o.crystals, s.crystals);
+            Assert.AreEqual(crystals, s.crystals, "the crystal faucet stays at the Normal campaign total");
 
             var again = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(5), null, 1, Difficulty.Hard);
             Assert.IsFalse(again.firstClear);
             Assert.AreEqual(0, again.crystals, "replays pay no crystals on any tier");
             Assert.AreEqual(hard.gold, again.gold);
+        }
+
+        [Test]
+        public void SealingAMediumOrHardTierPaysAOneTimeCrystalBonus()
+        {
+            var s = Progression.NewSave();
+            s.cleared = Total; s.clearedMedium = Total - 1; s.energy.amount = 1000; s.energy.lastTick = 1;
+            int crystals = s.crystals;
+            var o = Progression.FinishBreach(s, LastDistrict, LastBreach, Side.Ally, new Rng(6), null, 1, Difficulty.Medium);
+            Assert.IsTrue(o.firstClear);
+            Assert.IsTrue(o.tierUnlocked); Assert.AreEqual(Difficulty.Hard, o.tierOpened);
+            Assert.AreEqual(Difficulties.TierCompletionCrystals, o.crystals, "the boss stage itself pays no crystals on Medium; the tier bonus does");
+            Assert.AreEqual(crystals + Difficulties.TierCompletionCrystals, s.crystals);
+
+            s.clearedHard = Total - 1;
+            var h = Progression.FinishBreach(s, LastDistrict, LastBreach, Side.Ally, new Rng(7), null, 1, Difficulty.Hard);
+            Assert.IsTrue(h.firstClear);
+            Assert.IsFalse(h.tierUnlocked, "nothing opens after Hard");
+            Assert.AreEqual(Difficulties.TierCompletionCrystals, h.crystals);
+
+            var n = Progression.NewSave();
+            n.cleared = Total - 1; n.energy.amount = 1000; n.energy.lastTick = 1;
+            var no = Progression.FinishBreach(n, LastDistrict, LastBreach, Side.Ally, new Rng(8), null, 1, Difficulty.Normal);
+            Assert.IsTrue(no.tierUnlocked);
+            Assert.AreEqual(Breach.Rewards(Difficulties.Level(LastDistrict, LastBreach, Difficulty.Normal), true).crystals, no.crystals,
+                "sealing Normal pays the stage's crystals and no tier bonus");
         }
 
         [Test]

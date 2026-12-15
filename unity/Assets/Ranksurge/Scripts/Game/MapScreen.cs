@@ -341,7 +341,7 @@ namespace Ranksurge.Game
             }
 
             // Rewards
-            var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b, _t), GameData.BreachLevel(_d, _b));
+            var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b, _t), _t == Difficulty.Normal);
             string crystalsPart = rw.crystals > 0 ? $"<color=#7DD3FC>◆ {rw.crystals}</color>   " : "";
             var rewards = Ui.Text(panel.transform, $"Rewards  {crystalsPart}<color=#F2C86B>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
             rewards.rectTransform.Strip(true, -380, 60, 50);

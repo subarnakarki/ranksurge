@@ -29,12 +29,14 @@ namespace Ranksurge.Core
             return outList;
         }
 
-        /// <summary>First clears pay 3x crystals. crystalLevel (default: level) sets the crystals, so Medium and Hard
-        /// first clears pay the Normal stage's crystals while gold and XP follow the tier's higher level.</summary>
-        public static BreachRewards Rewards(int level, bool firstClear, int crystalLevel = 0) => new BreachRewards
+        /// <summary>First clears pay 3x crystals — on Normal only. Medium and Hard first clears pass
+        /// payCrystals: false: the premium faucet stays at the approved Normal campaign total (18,816), and
+        /// the higher tiers pay in gold, XP, higher-level gear and Evolve stones instead, plus a one-time
+        /// bonus for sealing the whole tier (Difficulties.TierCompletionCrystals).</summary>
+        public static BreachRewards Rewards(int level, bool firstClear, bool payCrystals = true) => new BreachRewards
         {
             // Replays pay no crystals (energy limits farming; see the balance plan). First clears pay three times the base.
-            crystals = firstClear ? JsMath.RoundInt((50 + 12 * (crystalLevel > 0 ? crystalLevel : level)) * 3) : 0,
+            crystals = firstClear && payCrystals ? JsMath.RoundInt((50 + 12 * level) * 3) : 0,
             gold = 60 + 25 * level,
             xp = 30 + 14 * level,
         };

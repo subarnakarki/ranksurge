@@ -300,11 +300,12 @@ namespace Ranksurge.Core
             o.energySpent = Energy.Spend(s, replayCost, now);
 
             s.stats.wins++;
-            // Gold, XP, gear and gear growth use the tier's level; first-clear crystals stay at the Normal value.
+            // Gold, XP, gear and gear growth use the tier's level; first-clear crystals pay on Normal only.
             int idx = Index(district, breach), L = Difficulties.Level(district, breach, tier);
             bool firstClear = idx == Difficulties.Cleared(s, tier);
-            var rw = Breach.Rewards(L, firstClear, GameData.BreachLevel(district, breach));
+            var rw = Breach.Rewards(L, firstClear, tier == Difficulty.Normal);
             s.crystals += rw.crystals;
+            int tierBonus = 0;
             s.gold += rw.gold;
 
             int kl = s.kai.level, kx = s.kai.xp;
@@ -370,11 +371,21 @@ namespace Ranksurge.Core
             if (firstClear)
             {
                 Difficulties.SetCleared(s, tier, idx + 1);
-                // Sealing the last breach of a tier for the first time opens the next tier.
-                if (idx + 1 == Difficulties.Total && tier < Difficulty.Hard)
+                if (idx + 1 == Difficulties.Total)
                 {
-                    o.tierUnlocked = true;
-                    o.tierOpened = tier + 1;
+                    // Sealing the last breach of a tier for the first time opens the next tier.
+                    if (tier < Difficulty.Hard)
+                    {
+                        o.tierUnlocked = true;
+                        o.tierOpened = tier + 1;
+                    }
+                    // Sealing Medium or Hard pays the one-time tier bonus (per-stage first-clear
+                    // crystals are Normal-only, so this is the tiers' only crystal payout).
+                    if (tier != Difficulty.Normal)
+                    {
+                        tierBonus = Difficulties.TierCompletionCrystals;
+                        s.crystals += tierBonus;
+                    }
                 }
             }
 
@@ -393,7 +404,7 @@ namespace Ranksurge.Core
             Missions.Track(s, MissionKind.Win, 1, today);
             if (isBoss) Missions.Track(s, MissionKind.BossWin, 1, today);
 
-            o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
+            o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals + tierBonus; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
             o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.RankOf(s.kai.level);
             // The district ending scene belongs to the Normal story.
             o.districtCleared = isBoss && firstClear && tier == Difficulty.Normal ? district : -1;

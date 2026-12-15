@@ -8,11 +8,17 @@ namespace Ranksurge.Core
     /// <summary>
     /// Story difficulty rules: Medium opens when the Eclipse Wyrm is first cleared on Normal, Hard when it is first
     /// cleared on Medium. Each tier is its own run of the 28 breaches, with every monster a set number of levels
-    /// above Normal. Gold, XP and gear use the tier's level; first-clear crystals stay at the Normal value.
+    /// above Normal. Gold, XP and gear use the tier's level; first-clear crystals pay on Normal only, and sealing
+    /// a whole Medium or Hard tier pays a one-time crystal bonus (TierCompletionCrystals).
     /// </summary>
     public static class Difficulties
     {
         public static readonly Difficulty[] All = { Difficulty.Normal, Difficulty.Medium, Difficulty.Hard };
+
+        /// <summary>Crystals for sealing a whole tier above Normal: one 10-pull (Recruit.CostTen), paid once when
+        /// the tier's last breach first-clears. Per-stage first-clear crystals are Normal-only, so the campaign
+        /// crystal total stays at the approved 18,816 plus at most two of these bonuses.</summary>
+        public const int TierCompletionCrystals = 900;
 
         /// <summary>Monster levels added on top of the Normal breach level: +10 on Medium, +20 on Hard.</summary>
         public static int LevelOffset(Difficulty t) => t == Difficulty.Hard ? 20 : t == Difficulty.Medium ? 10 : 0;
