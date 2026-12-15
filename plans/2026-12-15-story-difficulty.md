@@ -1,8 +1,13 @@
 # Story difficulty: Normal, Medium and Hard
 
-Version 1.0 · 2026-12-15
+Version 1.1 · 2026-12-15
 
 History
+- 1.1 (2026-12-15): Shipped in PR #112 (merged by Subarna). Review changes in that PR: Medium and Hard
+  first clears pay no crystals, with a one-time 900-crystal bonus for sealing each of those tiers (Zara);
+  cloud sync scores and describes tier progress; the result panel can drop to one loot row so the unlock
+  row never pushes Echo binding into the buttons. Energy cost by tier and an easier-start level curve
+  were left for after playtesting.
 - 1.0 (2026-12-15): Subarna asked: "Let's work on different difficulties for the sotry now. Once.
   Player clears story once, another difficulties unlocks for medium difficulty and once they do
   that, then hard difficulty is available. Each has.stronger monsters then the last". Then:
