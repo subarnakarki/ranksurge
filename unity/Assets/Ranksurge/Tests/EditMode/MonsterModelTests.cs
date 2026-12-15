@@ -1,5 +1,6 @@
 // Needs the Unity engine and editor (Resources, model importers), so the plain dotnet test run skips it.
 #if UNITY_5_3_OR_NEWER
+using System.Linq;
 using NUnit.Framework;
 using Ranksurge.EditorTools;
 using Ranksurge.Game;

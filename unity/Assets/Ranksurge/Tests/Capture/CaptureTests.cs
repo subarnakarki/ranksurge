@@ -667,17 +667,21 @@ namespace Ranksurge.Tests
     }
 
     /// <summary>
-    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the hunter prefabs and
-    /// controllers are generated here (HunterModelSetup.Apply, called by name to keep this assembly runtime-only).
+    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the hunter and monster prefabs
+    /// and controllers are generated here (HunterModelSetup.Apply and MonsterModelSetup.Apply, called by name to keep
+    /// this assembly runtime-only).
     /// </summary>
     public sealed class CaptureSetup : IPrebuildSetup
     {
         public void Setup()
         {
 #if UNITY_EDITOR
-            var t = System.Type.GetType("Ranksurge.EditorTools.HunterModelSetup, Ranksurge.Editor");
-            Assert.IsNotNull(t, "HunterModelSetup not found");
-            t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            foreach (var name in new[] { "HunterModelSetup", "MonsterModelSetup" })
+            {
+                var t = System.Type.GetType("Ranksurge.EditorTools." + name + ", Ranksurge.Editor");
+                Assert.IsNotNull(t, name + " not found");
+                t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            }
             UnityEditor.AssetDatabase.SaveAssets();
             UnityEditor.AssetDatabase.Refresh();
 #endif

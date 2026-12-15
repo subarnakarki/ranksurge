@@ -128,6 +128,12 @@ namespace Ranksurge.Game
             Cam.transform.SetPositionAndRotation(position, rotation);
         }
 
+        /// <summary>
+        /// The colour the camera clears to. A 3D arena sets its sky's top colour, so a tall phone that
+        /// sees past the sky quad shows sky, not a black band under the header; each screen change resets it.
+        /// </summary>
+        public void SkyColor(Color c) { if (Cam != null) Cam.backgroundColor = c; }
+
         /// <summary>Back to the flat orthographic view used by menus.</summary>
         public void Camera2D()
         {
@@ -201,6 +207,7 @@ namespace Ranksurge.Game
             Ui.Clear(UiRoot);
             Ui.Clear(UiFullRoot);
             if (_persp) Camera2D();
+            SkyColor(Palette.Ink);
             _screen = next;
             Music.Play(next is BattleScreen ? Music.Track.Battle : Music.Track.City);
             next.Open(this);
