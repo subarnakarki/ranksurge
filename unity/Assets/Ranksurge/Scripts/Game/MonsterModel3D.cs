@@ -11,8 +11,9 @@ namespace Ranksurge.Game
     /// own clip library through its Animator, and normalizes the model to the unit's
     /// height like the hunters. UnitView drives it exactly where it used to drive
     /// only hunters: attack/skill clips when the unit acts, hit and death clips.
-    /// Battle timing is unchanged — SkillImpactDelay stays hunter-only (0 here), so
-    /// a monster's damage lands when it always did; the clips are presentation.
+    /// UnitView also asks ImpactDelay for the clip's hit frame, so a monster's damage
+    /// lands with its strike and BattleScreen stages it like a hunter (2026-12-15
+    /// review — damage used to fire at the wind-up, about a second early).
     /// </summary>
     public sealed class MonsterModel3D
     {
@@ -88,6 +89,11 @@ namespace Ranksurge.Game
         {
             if (_animator != null) _animator.speed = 1f + energy * 0.6f;
         }
+
+        /// <summary>Seconds until the playing clip's hit lands (the shared library's measured impact
+        /// frames), so effects and damage wait for the strike instead of firing at the wind-up.</summary>
+        public float ImpactDelay(SkillSlot slot) =>
+            MonsterModels.ImpactDelay(slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
 
         public void PlayAttack() => PlaySkill(SkillSlot.Basic);
         public void PlayUltimate() => PlaySkill(SkillSlot.Ultimate);

@@ -21,6 +21,7 @@ namespace Ranksurge.Game
         string _setKind;           // "arena", "sky", "key", "dark"
         Arena _arena;
         Monster3D _monster;
+        MonsterModel3D _monsterRig;
         string _monsterId;
         SpriteRenderer _keyArt;
         readonly List<Transform> _crack = new List<Transform>();
@@ -240,7 +241,7 @@ namespace Ranksurge.Game
         {
             if (_set != null) UnityEngine.Object.Destroy(_set.gameObject);
             _crack.Clear();
-            _arena = null; _monster = null; _monsterId = null; _keyArt = null;
+            _arena = null; _monster = null; _monsterRig = null; _monsterId = null; _keyArt = null;
             Fx.ClearAll();
             _set = new GameObject("set").transform;
             _set.SetParent(World, false);
@@ -335,17 +336,34 @@ namespace Ranksurge.Game
             }
         }
 
+        /// <summary>The on-stage monster's root, whichever body is showing.</summary>
+        Transform ShownMonster => _monsterRig != null ? _monsterRig.Root : _monster?.Root;
+
         void ShowMonster(string id)
         {
             if (id == _monsterId) return;
             if (_monster != null) UnityEngine.Object.Destroy(_monster.Root.gameObject);
             _monster = null;
+            if (_monsterRig != null) UnityEngine.Object.Destroy(_monsterRig.Root.gameObject);
+            _monsterRig = null;
             _monsterId = id;
-            if (string.IsNullOrEmpty(id) || _set == null || !Monster3D.Has(id)) return;
+            if (string.IsNullOrEmpty(id) || _set == null) return;
+            // The real boss models first (they shipped in PRs #105/#110; cutscenes kept the
+            // code-built bodies until the 2026-12-15 review). Primitives remain the fallback.
+            var key = MonsterModels.KeyFor(id, true);
+            if (key != null)
+            {
+                _monsterRig = new MonsterModel3D(_set, key, Palette.HpEnemy, 5.3f);
+                _monsterRig.Root.position = new Vector3(0, 0, Arena.EnemyZ + 0.6f);
+                var d = Arena.CamPos - _monsterRig.Root.position; d.y = 0;
+                _monsterRig.Root.rotation = Quaternion.LookRotation(d);
+                return;
+            }
+            if (!Monster3D.Has(id)) return;
             _monster = new Monster3D(_set, id, true, Palette.HpEnemy, 5.3f);
             _monster.Root.position = new Vector3(0, 0, Arena.EnemyZ + 0.6f);
-            var d = Arena.CamPos - _monster.Root.position; d.y = 0;
-            _monster.Root.rotation = Quaternion.LookRotation(d);
+            var d2 = Arena.CamPos - _monster.Root.position; d2.y = 0;
+            _monster.Root.rotation = Quaternion.LookRotation(d2);
         }
 
         // ---------- camera ----------
@@ -441,7 +459,8 @@ namespace Ranksurge.Game
         IEnumerator Bind()
         {
             Sfx.Play(Sfx.Chain, 0.7f);
-            Vector3 from = _monster != null ? _monster.Root.position + Vector3.up * 2.5f : new Vector3(0, 3f, Arena.EnemyZ);
+            var shown = ShownMonster;
+            Vector3 from = shown != null ? shown.position + Vector3.up * 2.5f : new Vector3(0, 3f, Arena.EnemyZ);
             Vector3 size = _monster != null ? _monster.Root.localScale : Vector3.one;
             for (int i = 0; i < 20; i++)
             {
@@ -465,6 +484,7 @@ namespace Ranksurge.Game
             PoseCamera(k);
             _arena?.Tick(dt, Array.Empty<UnitView>());
             _monster?.Tick(Time.time, 0.3f);
+            _monsterRig?.Tick(Time.time, 0.3f);
             if (_keyArt != null) _keyArt.transform.localScale *= 1 + dt * 0.012f;
 
             float t = Time.time;

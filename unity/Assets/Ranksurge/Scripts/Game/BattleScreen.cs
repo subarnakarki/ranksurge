@@ -643,11 +643,11 @@ namespace Ranksurge.Game
             var slot = ult ? SkillSlot.Ultimate : skill.skill;
             // 3D hunters attack in time with their clip: the screen moves them (lean back, then a
             // lunge on melee hits that arrives on the contact frame), and SkillFx plays only effects.
-            bool staged = actor.HasHunterModel && targetViews.Count > 0 && !actor.Dead;
+            bool staged = (actor.HasHunterModel || actor.HasRigModel) && targetViews.Count > 0 && !actor.Dead;
             bool melee = staged && targetViews[0].IsEnemy != actor.IsEnemy && MeleeFx.Contains(skill.fx) && !actor.RangedClip(slot);
             actor.PlaySkillAnim(slot, melee);
             FocusOn(actor, targetViews, ult);
-            // 3D hunters: let the swing, shot or cast reach its impact frame before effects and damage.
+            // 3D models: let the swing, shot or cast reach its impact frame before effects and damage.
             float windup = actor.SkillImpactDelay(slot);
             if (staged)
             {

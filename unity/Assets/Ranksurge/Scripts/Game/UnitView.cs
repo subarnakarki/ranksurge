@@ -432,6 +432,9 @@ namespace Ranksurge.Game
         public void PlaySkillAnim(SkillSlot slot, bool swing = false) { _hunter?.PlaySkill(slot, swing); _rig?.PlaySkill(slot); }
         /// <summary>True for a 3D hunter, whose moves the battle screen times to the clip.</summary>
         public bool HasHunterModel => _hunter != null;
+
+        /// <summary>True for a real monster model (MonsterModel3D), which stages like a hunter.</summary>
+        public bool HasRigModel => _rig != null;
         /// <summary>True when the hunter's clip for the slot is a shot or a cast.</summary>
         public bool RangedClip(SkillSlot slot) => _hunter != null && _hunter.RangedClip(slot);
         public void PlayVictory() { _hunter?.PlayVictory(); _rig?.PlayVictory(); }
@@ -483,7 +486,8 @@ namespace Ranksurge.Game
             if (_hunter != null) _hunter.Root.rotation = _homeFacing;
         }
         /// <summary>Seconds until the 3D clip's hit lands, so effects and damage can wait for it.</summary>
-        public float SkillImpactDelay(SkillSlot slot) => _hunter != null ? _hunter.ImpactDelay(slot) : 0f;
+        public float SkillImpactDelay(SkillSlot slot) =>
+            _hunter != null ? _hunter.ImpactDelay(slot) : _rig != null ? _rig.ImpactDelay(slot) : 0f;
 
         public void Hit(Color by, bool heavy)
         {

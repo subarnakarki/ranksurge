@@ -53,5 +53,10 @@ namespace Ranksurge.Game
         /// <summary>The clip in each skill slot; every monster uses the standard set.</summary>
         public static string SlotClip(SkillSlot slot) =>
             slot == SkillSlot.Basic ? "Attack" : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";
+
+        /// <summary>Measured impact frames (seconds) of the standard slot clips — the same Meshy library
+        /// clips, with the same measured values, as the hunters' shared API rig (HunterModels.Api).</summary>
+        public static float ImpactDelay(SkillSlot slot) =>
+            slot == SkillSlot.Basic ? 1.07f : slot == SkillSlot.Ultimate ? 0.77f : 0.63f;
     }
 }
