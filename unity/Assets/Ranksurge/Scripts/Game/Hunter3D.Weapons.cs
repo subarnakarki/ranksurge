@@ -43,8 +43,8 @@ namespace Ranksurge.Game
             model.position + model.right * (frac.x * tall) + model.up * (frac.y * tall) + model.forward * (frac.z * tall);
 
         // Narae's staff shaft at bind pose, as fractions of her height: the end in her hand and the top.
-        static readonly Vector3 NaraeShaftBase = new Vector3(0.0704f, 0.4498f, 0.1781f);
-        static readonly Vector3 NaraeShaftTop = new Vector3(-0.0512f, 0.4518f, 0.2275f);
+        static readonly Vector3 NaraeShaftBase = new Vector3(-0.1704f, 0.6985f, 0.0918f);
+        static readonly Vector3 NaraeShaftTop = new Vector3(-0.1930f, 0.8959f, 0.1390f);
 
         /// <summary>Narae's pale green crystal at the top of her staff and a green vine wrapped down the shaft (plans/hunters/mina.md).</summary>
         void BuildNaraeStaffTop(Transform model, Transform hand, float tall)

@@ -244,13 +244,13 @@ namespace Ranksurge.Game
         // right upper arm by the import (it was skinned to his head and shoulder and stayed put in swings).
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
-            ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3153f, 0.4929f, 0.3178f), // golden censer
+            ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3520f, 0.5638f, 0.2357f), // golden censer (re-measured on the legs-visible regen, roster audit 2026-12-15)
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.3524f, 0.0648f),   // rope dart (re-measured on the neutral-stance regen FBX: the dart now hangs from the coil in his hand)
             ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.1834f, 0.4558f, 0.1761f), // rifle muzzle (full-length regen: the rifle is carried in both hands now; the muzzle sits at his left hand — re-measured on the new pack, marker render verified)
-            ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
+            ["haru"] = new ModeledWeapon("mixamorig:RightArm", 0.1321f, 0.8359f, 0.1610f), // greatsword point (re-measured on the legs-visible regen, roster audit 2026-12-15)
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
-            ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
+            ["mina"] = new ModeledWeapon("mixamorig:LeftHand", -0.1930f, 0.8959f, 0.1390f), // staff top (crystal and vines are code-built; the legs-visible regen holds the staff in her left hand)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
             ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.0681f, 0.9453f, 0.1644f), // raised fan tip (re-measured on the 2026-12-15 legs-visible regen FBX)
             ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.1175f, 0.7758f, 0.1878f),  // ice knife point (re-measured on the 2026-12-15 regen FBX)
