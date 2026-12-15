@@ -402,14 +402,14 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(flat, "These layout shots came out black: " + string.Join(", ", flat));
         }
 
-        /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-meshy-api-batch-import.md).</summary>
-        static readonly string[] BatchHunters = { "anselm", "bao" };
+        /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-leg-fix-regeneration.md).</summary>
+        static readonly string[] BatchHunters = { "odette", "dex" };
 
-        /// <summary>Battle teams for the shots: each puts a new hunter beside already verified hunters (Kai, Eira, Odette) to compare facing and scale.</summary>
+        /// <summary>Battle teams for the shots: each puts both regenerated hunters beside already verified hunters (Kai, Eira, Odette, Sera) to compare facing and scale.</summary>
         static readonly string[][] BatchTeams =
         {
-            new[] { "kai", "anselm", "eira", "odette" },
-            new[] { "kai", "bao", "eira", "odette" },
+            new[] { "kai", "odette", "dex", "eira" },
+            new[] { "kai", "dex", "odette", "sera" },
         };
 
         /// <summary>

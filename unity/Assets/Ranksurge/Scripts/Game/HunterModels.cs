@@ -105,7 +105,6 @@ namespace Ranksurge.Game
             // Batch 2, part C. Narae's, Sera's, Suki's and Silas's Drive packs hold Eira's, Yuna's, Aya's and
             // S-rank Kai's models, so those four wait for new exports; Narae, Sera and Suki keep their older
             // models meanwhile.
-            ["odette"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("WeaponCombo", 0.53f, 3.67f)),
             ["rin"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
             ["tavita"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
             ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
@@ -124,7 +123,10 @@ namespace Ranksurge.Game
             // Meshy API batch (plans/2026-12-14-meshy-api-batch-import.md): regenerated from the approved
             // portraits, one shared clip library. Skill2 turns the body about 650 degrees, so no slot uses it.
             // These replace the batch 1 Dex, Jax and Pip models (and their clips) and the older Haru,
-            // Narae, Sera and Suki models. Anselm and Bao complete the batch (plan v1.3).
+            // Narae, Sera and Suki models. Anselm and Bao complete the batch (plan v1.3). Odette joins
+            // the batch and Dex's model is regenerated in the leg-fix regeneration
+            // (plans/2026-12-14-leg-fix-regeneration.md): hers replaces her batch 2 web model, his
+            // replaces the batch's first Dex, whose portrait was waist-up.
             ["anselm"] = Api(),
             ["bao"] = Api(),
             ["dex"] = Api(),
@@ -132,6 +134,7 @@ namespace Ranksurge.Game
             ["jax"] = Api(),
             ["mina"] = Api(),
             ["nadia"] = Api(),
+            ["odette"] = Api(),
             ["pip"] = Api(),
             ["sera"] = Api(),
             ["silas"] = Api(),
@@ -193,11 +196,12 @@ namespace Ranksurge.Game
         {
             ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3153f, 0.4929f, 0.3178f), // golden censer
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", -0.0647f, 0.4939f, 0.3227f),   // rope dart
-            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.3583f, 0.1637f, 0.2005f),   // rifle muzzle
+            ["dex"] = new ModeledWeapon("mixamorig:RightShoulder", 0.1608f, 0.9423f, -0.1273f), // slung rifle muzzle (leg-fix v3: the rifle rides on his back, muzzle above his right shoulder)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
             ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9751f, 0.2494f), // lantern
+            ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.3549f, 0.8471f, 0.1243f), // raised fan tip
             ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.0486f, 0.4587f, 0.2777f),  // ice knife point
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0677f, 0.6361f, 0.2694f), // lightning greatsword point
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade

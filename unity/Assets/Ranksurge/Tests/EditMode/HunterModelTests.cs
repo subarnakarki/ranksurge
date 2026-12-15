@@ -118,8 +118,9 @@ namespace Ranksurge.Tests
             Assert.AreEqual("twin daggers", Hunter3D.WeaponShape("rin", GameData.Hunters["rin"].weapon));
         }
 
-        // plans/2026-12-14-meshy-api-batch-import.md: the 11 regenerated hunters are rig models with their weapon in the mesh.
-        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia", "anselm", "bao" };
+        // plans/2026-12-14-meshy-api-batch-import.md plus Odette from plans/2026-12-14-leg-fix-regeneration.md:
+        // the 12 regenerated hunters are rig models with their weapon in the mesh.
+        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia", "anselm", "bao", "odette" };
 
         [Test]
         public void ApiBatchReplacesEveryOlderModel()
