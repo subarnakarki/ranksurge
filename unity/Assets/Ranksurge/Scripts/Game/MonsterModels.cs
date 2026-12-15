@@ -32,7 +32,8 @@ namespace Ranksurge.Game
         public static bool Has(string key) => key != null && Models.Contains(key);
 
         /// <summary>The model key for a unit: the boss model when this is a boss (or an
-        /// Echo of one) and one exists, else the regular model, else null.</summary>
+        /// Echo of one) and one exists, else the regular model, else the boss model as
+        /// a fallback (the regular ant), else null.</summary>
         public static string KeyFor(string id, bool boss)
         {
             if (boss && Models.Contains("boss-" + id)) return "boss-" + id;
