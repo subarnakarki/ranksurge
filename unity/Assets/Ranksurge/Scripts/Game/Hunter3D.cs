@@ -115,9 +115,14 @@ namespace Ranksurge.Game
             // the camera, and they hid the enemy row (device screenshot, 2026-12-12). Match the
             // monsters' unit height instead: the tops of the allies then stay below the enemies'
             // feet from the battle camera.
-            float s = height * BodyScale / native;
+            // Per-model corrections from the stance audit (HunterModels.BodyScaleOf /
+            // GroundOffsetOf, plans/2026-12-15-model-fixes-batch-b.md): Mina's bounds are
+            // almost all body, so equal-bounds normalization leaves her 15% tall; Anselm's
+            // standing-idle hem rests a hair above the bind-pose grounding.
+            float bodyScale = BodyScale * HunterModels.BodyScaleOf(_modelId);
+            float s = height * bodyScale / native;
             go.transform.localScale = Vector3.one * s;
-            go.transform.localPosition = new Vector3(0, -bounds.min.y * s, 0);
+            go.transform.localPosition = new Vector3(0, (-bounds.min.y + HunterModels.GroundOffsetOf(_modelId)) * s, 0);
 
             _animator = go.GetComponentInChildren<Animator>();
             if (_animator != null)
@@ -141,7 +146,7 @@ namespace Ranksurge.Game
             {
                 go.AddComponent<HunterSway>().Init(_bodyMat, FindDeep(go.transform, "mixamorig:Spine2"),
                     FindDeep(go.transform, "mixamorig:Head"), FindDeep(go.transform, "mixamorig:Hips"),
-                    height * BodyScale, HunterModels.ChestSway(id));
+                    height * bodyScale, HunterModels.ChestSway(id));
             }
             if (id == "kai") BuildKaiWeapon(height);
             else if (HunterModels.TryModeledWeapon(id, out var modeled)) BuildModeledWeaponTip(go.transform, modeled, native * s);

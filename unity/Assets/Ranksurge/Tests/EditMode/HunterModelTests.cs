@@ -320,6 +320,23 @@ namespace Ranksurge.Tests
             float k = BattleScreen.AllyHeight * Hunter3D.BodyScale / BattleScreen.EnemyHeight;
             Assert.That(k, Is.InRange(1.15f, 1.2f));
         }
+
+        [Test]
+        public void StanceAuditFixesStayApplied()
+        {
+            // plans/2026-12-15-model-fixes-batch-b.md: Mina is the roster's one genuine scale
+            // outlier (Idle1 bounds 2.163 vs median 1.881), Anselm's standing-idle hem needs
+            // its measured nudge, and Dex's Idle1 is a one-leg stretch, not an idle.
+            Assert.AreEqual(0.87f, HunterModels.BodyScaleOf("mina"), 1e-4f);
+            Assert.AreEqual(1f, HunterModels.BodyScaleOf("sera"), 1e-4f);
+            Assert.AreEqual(-0.02f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
+            Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
+            var dex = HunterModels.RigOf("dex");
+            Assert.IsFalse(dex.Idles.Contains("Idle1"), "dex idles into the leg-fold clip");
+            Assert.IsTrue(dex.Idles.Contains("Idle2"), "dex keeps his standing idle");
+            Assert.AreEqual("Attack", HunterModels.SlotClip("dex", SkillSlot.Basic), "dex slots unchanged");
+            Assert.AreEqual("TripleCombo", HunterModels.SlotClip("dex", SkillSlot.Ultimate), "dex slots unchanged");
+        }
     }
 }
 #endif
