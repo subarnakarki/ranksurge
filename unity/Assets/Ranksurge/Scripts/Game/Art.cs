@@ -110,19 +110,20 @@ namespace Ranksurge.Game
         /// <summary>The paintings' usual floor line, for a backdrop with no measured one.</summary>
         public const float DefaultFloor = 0.62f;
 
-        // How far down each battle backdrop (0 top, 1 bottom) its open floor starts across the middle of
-        // the painting, measured from the paintings on 2026-12-14 (v3 set, overlay-verified; plans/2026-12-14-backdrops-v2.md).
-        // The battle raises or zooms the painting until this line sits above the enemies' feet, so every
-        // fighter stands on the painted floor.
+        // How far down each battle backdrop (0 top, 1 bottom) its flat, open floor starts across the middle of
+        // the painting, past ledges, steps, walls and railings. Re-measured on 2026-12-15 from an overlay grid of
+        // every painting (plans/2026-12-15-battle-floor-fit.md); the 2026-12-14 lines sat on some ledges' tops.
+        // The battle raises or zooms the painting until this line sits above the farthest fighter's feet, so
+        // every fighter stands on the open floor.
         static readonly Dictionary<string, float> _floors = new Dictionary<string, float>
         {
-            ["old-market-1"] = 0.50f, ["old-market-2"] = 0.61f, ["old-market-3"] = 0.66f, ["old-market-4"] = 0.64f,
-            ["harbor-7-1"] = 0.66f, ["harbor-7-2"] = 0.48f, ["harbor-7-3"] = 0.49f, ["harbor-7-4"] = 0.50f,
-            ["subway-9-1"] = 0.57f, ["subway-9-2"] = 0.64f, ["subway-9-3"] = 0.72f, ["subway-9-4"] = 0.68f,
-            ["skyline-1"] = 0.70f, ["skyline-2"] = 0.66f, ["skyline-3"] = 0.72f, ["skyline-4"] = 0.72f,
-            ["red-spire-1"] = 0.55f, ["red-spire-2"] = 0.67f, ["red-spire-3"] = 0.51f, ["red-spire-4"] = 0.62f,
-            ["rift-core-1"] = 0.72f, ["rift-core-2"] = 0.69f, ["rift-core-3"] = 0.51f, ["rift-core-4"] = 0.66f,
-            ["hollow-sun-1"] = 0.51f, ["hollow-sun-2"] = 0.565f, ["hollow-sun-3"] = 0.59f, ["hollow-sun-4"] = 0.615f,
+            ["old-market-1"] = 0.56f, ["old-market-2"] = 0.61f, ["old-market-3"] = 0.67f, ["old-market-4"] = 0.65f,
+            ["harbor-7-1"] = 0.66f, ["harbor-7-2"] = 0.56f, ["harbor-7-3"] = 0.52f, ["harbor-7-4"] = 0.51f,
+            ["subway-9-1"] = 0.66f, ["subway-9-2"] = 0.69f, ["subway-9-3"] = 0.74f, ["subway-9-4"] = 0.70f,
+            ["skyline-1"] = 0.71f, ["skyline-2"] = 0.67f, ["skyline-3"] = 0.74f, ["skyline-4"] = 0.73f,
+            ["red-spire-1"] = 0.56f, ["red-spire-2"] = 0.68f, ["red-spire-3"] = 0.53f, ["red-spire-4"] = 0.63f,
+            ["rift-core-1"] = 0.74f, ["rift-core-2"] = 0.74f, ["rift-core-3"] = 0.53f, ["rift-core-4"] = 0.67f,
+            ["hollow-sun-1"] = 0.60f, ["hollow-sun-2"] = 0.61f, ["hollow-sun-3"] = 0.60f, ["hollow-sun-4"] = 0.655f,
         };
 
         static string FloorKey(string backdrop)

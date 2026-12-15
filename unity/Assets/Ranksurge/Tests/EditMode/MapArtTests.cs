@@ -117,16 +117,22 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryFighterStandsOnThePaintedFloor()
         {
-            // The farthest feet (the boss slot) projected through the painted battle camera.
+            // The farthest feet (the highest on screen of every ally, enemy and boss slot) projected
+            // through the painted battle camera (plans/2026-12-15-battle-floor-fit.md).
             float FeetY(float aspect)
             {
                 var fwd = (Arena.BattlePaintedCamLook - Arena.BattleCamPos).normalized;
                 var right = Vector3.Cross(Vector3.up, fwd).normalized;
                 var up = Vector3.Cross(fwd, right);
-                var v = CameraBackdrop.FeetPoint - Arena.BattleCamPos;
-                float z = Vector3.Dot(v, fwd);
                 float tanH = Mathf.Tan(Arena.BattleHFov * 0.5f * Mathf.Deg2Rad);
-                return 0.5f + Vector3.Dot(v, up) / (z * tanH / aspect) * 0.5f;
+                float best = 0;
+                foreach (var point in CameraBackdrop.FeetPoints)
+                {
+                    var v = point - Arena.BattleCamPos;
+                    float z = Vector3.Dot(v, fwd);
+                    best = Mathf.Max(best, 0.5f + Vector3.Dot(v, up) / (z * tanH / aspect) * 0.5f);
+                }
+                return best;
             }
             foreach (var d in GameData.Districts)
                 for (int b = 0; b < GameData.BreachesPerDistrict; b++)
@@ -141,7 +147,7 @@ namespace Ranksurge.Tests
                         float feet = FeetY(aspect);
                         var p = CameraBackdrop.Place(aspect, pa, f, feet);
                         string at = name + " at " + aspect.ToString("0.000");
-                        Assert.GreaterOrEqual(p.y + p.x * (1 - f), feet + CameraBackdrop.FloorMargin - 1e-3f, at + ": floor line above the farthest enemy's feet");
+                        Assert.GreaterOrEqual(p.y + p.x * (1 - f), feet + CameraBackdrop.FloorMargin - 1e-3f, at + ": floor line above the farthest fighter's feet");
                         Assert.GreaterOrEqual(p.y + p.x, 1f - 1e-4f, at + ": painting covers the top");
                         Assert.GreaterOrEqual(p.x * pa / aspect, 1f - 1e-4f, at + ": painting covers the width");
                         Assert.LessOrEqual(p.y, CameraBackdrop.MaxLift + 1e-4f, at + ": lift within the limit");
