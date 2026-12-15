@@ -23,7 +23,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryHunterWithAModelLoads()
         {
-            Assert.AreEqual(35 + 1 + 1, HunterModels.Ids.Count(), "35 rig hunters, Kai, and the older Ines model");
+            Assert.AreEqual(36 + 1, HunterModels.Ids.Count(), "36 rig hunters and Kai (Ines joined the rigs in the 2026-12-15 review import)");
             Assert.AreEqual(HunterModels.Ids.Count(), HunterModels.Ids.Distinct().Count(), "a hunter listed twice");
             foreach (var id in HunterModels.Ids)
             {
@@ -118,9 +118,10 @@ namespace Ranksurge.Tests
             Assert.AreEqual("twin daggers", Hunter3D.WeaponShape("rin", GameData.Hunters["rin"].weapon));
         }
 
-        // plans/2026-12-14-meshy-api-batch-import.md plus Odette from plans/2026-12-14-leg-fix-regeneration.md:
-        // the 12 regenerated hunters are rig models with their weapon in the mesh.
-        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia", "anselm", "bao", "odette" };
+        // plans/2026-12-14-meshy-api-batch-import.md plus Odette from plans/2026-12-14-leg-fix-regeneration.md
+        // and Ines from plans/2026-12-15-review-fixes-game.md:
+        // the 13 regenerated hunters are rig models with their weapon in the mesh.
+        static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia", "anselm", "bao", "odette", "ines" };
 
         [Test]
         public void ApiBatchReplacesEveryOlderModel()
@@ -136,7 +137,7 @@ namespace Ranksurge.Tests
                 Assert.IsTrue(HunterModels.TryModeledWeapon(id, out var w), id + " weapon in the mesh");
                 Assert.That(w.Tip.y, Is.InRange(0.05f, 1.05f), id + " tip height");
             }
-            foreach (var old in new[] { "Haru", "Narae", "Sera", "Suki" })
+            foreach (var old in new[] { "Haru", "Narae", "Sera", "Suki", "Ines" })
                 Assert.IsNull(Resources.Load<GameObject>("Models/" + old + "/" + (old == "Narae" ? "mina" : old.ToLowerInvariant())), old + " older model still in Resources");
             Assert.IsFalse(HunterModels.TryModeledWeapon("eira", out _), "batch 1 weapons stay code-built");
         }
