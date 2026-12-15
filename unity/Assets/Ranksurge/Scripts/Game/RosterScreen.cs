@@ -546,11 +546,14 @@ namespace Ranksurge.Game
 
         /// <summary>
         /// The looks picker: Base, Awakened (6 stars) and every skin for this hunter. Owned looks are worn with a tap;
-        /// a skin not owned yet opens its preview in the Wardrobe.
+        /// a skin not owned yet opens its preview in the Wardrobe. While skins are off (Features.Skins) it has only
+        /// Base and Awakened and no Wardrobe button, and Kai, who has no Awakened look, gets no panel.
         /// </summary>
         float LooksPanel(RectTransform c, float y)
         {
             var hp = Save.Hunter(_key);
+            bool skins = Skins.Enabled;
+            if (!skins && hp == null) return y;
             string current = Skins.LookOf(Save, _key);
             var options = new List<(string look, string label, bool can, string note)> { ("", "Base look", true, "") };
             if (hp != null)
@@ -561,7 +564,7 @@ namespace Ranksurge.Game
             foreach (var k in Skins.For(_key))
                 options.Add((k.id, k.name, Skins.Owns(Save, k.id), Skins.Owns(Save, k.id) ? "" : "◆ " + k.price));
             int rows = (options.Count + 1) / 2;
-            float h = 90 + rows * 110 + 90;
+            float h = 90 + rows * 110 + (skins ? 90 : 20);
             var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "looks");
             box.rectTransform.Strip(true, -y, h);
             var head = Ui.Text(box.transform, "Looks", 36, Palette.GoldLight, TextAnchor.MiddleLeft, true);
@@ -584,10 +587,13 @@ namespace Ranksurge.Game
                 rt.offsetMin = new Vector2(24, -(90 + row * 110 + 96)); rt.offsetMax = new Vector2(-24, -(90 + row * 110));
                 b.SetEnabled(!on && (can || skin != null));
             }
-            var shop = Ui.Button(box.transform, "Open the Wardrobe", () => App.Show(new WardrobeScreen(() => new HunterScreen(_key))), Ui.Style.Ghost, 28);
-            var srt = shop.GetComponent<RectTransform>();
-            srt.anchorMin = new Vector2(0, 0); srt.anchorMax = new Vector2(1, 0); srt.pivot = new Vector2(0.5f, 0);
-            srt.offsetMin = new Vector2(24, 14); srt.offsetMax = new Vector2(-24, 84);
+            if (skins)
+            {
+                var shop = Ui.Button(box.transform, "Open the Wardrobe", () => App.Show(new WardrobeScreen(() => new HunterScreen(_key))), Ui.Style.Ghost, 28);
+                var srt = shop.GetComponent<RectTransform>();
+                srt.anchorMin = new Vector2(0, 0); srt.anchorMax = new Vector2(1, 0); srt.pivot = new Vector2(0.5f, 0);
+                srt.offsetMin = new Vector2(24, 14); srt.offsetMax = new Vector2(-24, 84);
+            }
             return y + h + 20;
         }
 

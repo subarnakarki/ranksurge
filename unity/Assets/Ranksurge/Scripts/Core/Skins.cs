@@ -38,24 +38,35 @@ namespace Ranksurge.Core
 
         public static SkinDef Get(string id) => string.IsNullOrEmpty(id) ? null : All.FirstOrDefault(k => k.id == id);
 
-        public static IEnumerable<SkinDef> For(string hunterId) => All.Where(k => k.hunter == hunterId);
+        /// <summary>True when skins are switched on (<see cref="Features.Skins"/>; off for the MVP).</summary>
+        public static bool Enabled => Features.Skins;
+
+        /// <summary>The message shown when something asks for a skin while skins are switched off.</summary>
+        public const string OffMessage = "Skins aren't available yet";
+
+        /// <summary>Skins on sale for a hunter; none while skins are switched off.</summary>
+        public static IEnumerable<SkinDef> For(string hunterId) => Enabled ? All.Where(k => k.hunter == hunterId) : Enumerable.Empty<SkinDef>();
 
         public static bool Owns(PlayerSave s, string skinId) => s.skins != null && s.skins.Contains(skinId);
 
         /// <summary>Kai is always on the roster; other hunters must be recruited first.</summary>
         public static bool HasHunter(PlayerSave s, string hunterId) => hunterId == "kai" || s.Hunter(hunterId) != null;
 
-        /// <summary>The look a hunter wears: "", "awakened" or a skin id.</summary>
+        /// <summary>
+        /// The look a hunter wears: "", "awakened" or a skin id. While skins are switched off a worn skin reads as
+        /// the base look; the save keeps it for when skins come back.
+        /// </summary>
         public static string LookOf(PlayerSave s, string hunterId)
         {
             if (s == null) return "";
-            if (hunterId == "kai") return s.kai?.look ?? "";
-            return s.Hunter(hunterId)?.look ?? "";
+            string look = hunterId == "kai" ? s.kai?.look ?? "" : s.Hunter(hunterId)?.look ?? "";
+            return !Enabled && Get(look) != null ? "" : look;
         }
 
         /// <summary>Buys a skin with crystals. It is kept forever and can be worn at once.</summary>
         public static void Buy(PlayerSave s, string skinId)
         {
+            if (!Enabled) throw new RulesException(OffMessage);
             var k = Get(skinId) ?? throw new RulesException("Unknown skin: " + skinId);
             if (Owns(s, skinId)) throw new RulesException("You already own " + k.name);
             if (!HasHunter(s, k.hunter)) throw new RulesException($"Recruit {GameData.Hunters[k.hunter].name} first");
@@ -86,24 +97,36 @@ namespace Ranksurge.Core
             }
             var k = Get(look);
             if (k == null || k.hunter != hunterId) { why = "Unknown look: " + look; return false; }
+            if (!Enabled) { why = OffMessage; return false; }
             if (!Owns(s, look)) { why = $"Buy {k.name} first"; return false; }
             return true;
         }
 
-        /// <summary>Drops unknown skins and any look the save can no longer wear.</summary>
+        /// <summary>
+        /// Drops unknown skins and any look the save can no longer wear. While skins are switched off, an owned
+        /// skin a hunter was wearing stays on the save (it reads as the base look) so it comes back with skins.
+        /// </summary>
         public static void Migrate(PlayerSave s)
         {
             s.skins = (s.skins ?? new List<string>()).Where(id => Get(id) != null).Distinct().ToList();
             if (s.kai != null)
             {
                 s.kai.look = s.kai.look ?? "";
-                if (!CanWear(s, "kai", s.kai.look, out _)) s.kai.look = "";
+                if (!Keeps(s, "kai", s.kai.look)) s.kai.look = "";
             }
             foreach (var h in s.hunters)
             {
                 h.look = h.look ?? "";
-                if (!CanWear(s, h.id, h.look, out _)) h.look = "";
+                if (!Keeps(s, h.id, h.look)) h.look = "";
             }
+        }
+
+        static bool Keeps(PlayerSave s, string hunterId, string look)
+        {
+            if (CanWear(s, hunterId, look, out _)) return true;
+            if (Enabled) return false;
+            var k = Get(look);
+            return k != null && k.hunter == hunterId && HasHunter(s, hunterId) && Owns(s, look);
         }
     }
 }
