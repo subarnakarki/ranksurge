@@ -111,7 +111,7 @@ namespace Ranksurge.Game
         public const float DefaultFloor = 0.62f;
 
         // How far down each battle backdrop (0 top, 1 bottom) its open floor starts across the middle of
-        // the painting, measured from the paintings on 2026-12-14 (v2 set, plans/2026-12-14-backdrops-v2.md).
+        // the painting, measured from the paintings on 2026-12-14 (v3 set, overlay-verified; plans/2026-12-14-backdrops-v2.md).
         // The battle raises or zooms the painting until this line sits above the enemies' feet, so every
         // fighter stands on the painted floor.
         static readonly Dictionary<string, float> _floors = new Dictionary<string, float>

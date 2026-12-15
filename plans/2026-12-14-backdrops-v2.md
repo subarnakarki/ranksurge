@@ -22,6 +22,9 @@ for the tuned layout (PR #99):
 
 ## Floor lines
 
+(Superseded by the v3 section at the bottom of this doc — the values discussed here are
+the v2 set's and no longer ship.)
+
 `Art._floors` re-measured for the new paintings (generation-review estimates, verified by
 `MapArtTests.EveryFighterStandsOnThePaintedFloor`, which checks `CameraBackdrop.Place` can
 satisfy the floor contract for each value at four aspects). Most land at 0.47–0.59. Five sit
