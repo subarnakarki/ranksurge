@@ -176,16 +176,42 @@ namespace Ranksurge.Tests
             Assert.IsFalse(HunterModels.ChestSway("silas"));
         }
 
-        [Test]
-        public void AlliesDoNotHideTheEnemyRow()
+        static Vector2 Project(Vector3 p, float aspect)
         {
-            // From the battle camera (no roll, centre line), the top of a back-row hunter must
-            // sit below an enemy's feet on screen. Device screenshot, 2026-12-12: 6-unit-tall
-            // hunters hid the enemies.
-            float Elevation(float y, float z) => Mathf.Atan2(y - Arena.CamPos.y, z - Arena.CamPos.z) * Mathf.Rad2Deg;
-            float allyTop = Elevation(BattleScreen.AllyHeight * Hunter3D.BodyScale, Arena.AllyZ + BattleScreen.AllyBackRow);
-            float enemyFeet = Elevation(0f, Arena.EnemyZ);
-            Assert.Less(allyTop, enemyFeet - 1f, "hunters reach into the enemy row");
+            var fwd = (Arena.BattleCamLook - Arena.BattleCamPos).normalized;
+            var right = Vector3.Cross(Vector3.up, fwd).normalized;
+            var up = Vector3.Cross(fwd, right);
+            var v = p - Arena.BattleCamPos;
+            float z = Vector3.Dot(v, fwd);
+            float tanH = Mathf.Tan(Arena.HFov * 0.5f * Mathf.Deg2Rad);
+            return new Vector2(0.5f + Vector3.Dot(v, right) / (z * tanH) * 0.5f,
+                               0.5f + Vector3.Dot(v, up) / (z * tanH / aspect) * 0.5f);
+        }
+
+        [Test]
+        public void BattleLayoutSplitsTheField()
+        {
+            // The 3/4 layout (plans/2026-12-14-battle-layout-three-quarter.md), projected through the
+            // battle camera at the capture aspect: allies hold the left half with their fronts to the
+            // camera, enemies the right, the back pair rides higher than the front pair (the diagonal),
+            // and the boss anchors the far back, tallest on its side. The old layout's rule — back-row
+            // hunters below the enemy row — died with the south-axis camera that caused it.
+            const float aspect = 9f / 16f;
+            foreach (var s in Arena.AllySlots)
+            {
+                Assert.Less(Project(s, aspect).x, 0.45f, "ally slot in the enemy half");
+                Assert.Less(Project(s + Vector3.up * BattleScreen.AllyHeight * Hunter3D.BodyScale, aspect).x, 0.5f, "ally head crosses the middle");
+            }
+            foreach (var s in Arena.EnemySlots)
+                Assert.Greater(Project(s, aspect).x, 0.55f, "enemy slot in the ally half");
+            Assert.Greater(Project(Arena.AllySlots[2], aspect).y, Project(Arena.AllySlots[0], aspect).y, "back pair below the front pair");
+            Assert.Greater(Project(Arena.AllySlots[3], aspect).y, Project(Arena.AllySlots[1], aspect).y, "back pair below the front pair");
+            var boss = Project(Arena.BossSlot, aspect);
+            Assert.Greater(boss.x, 0.7f, "boss not anchored right");
+            Assert.Greater(boss.y, Project(Arena.EnemySlots[0], aspect).y, "boss not in the back row");
+            float bossTop = Project(Arena.BossSlot + Vector3.up * 5.3f, aspect).y;
+            foreach (var s in Arena.EnemySlots)
+                Assert.Greater(bossTop, Project(s + Vector3.up * BattleScreen.EnemyHeight, aspect).y, "boss not the tallest on its side");
         }
 
         [Test]

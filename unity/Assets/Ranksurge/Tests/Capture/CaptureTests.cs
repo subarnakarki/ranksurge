@@ -322,6 +322,86 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(unpainted, "These battles didn't get their painted backdrop: " + string.Join(", ", unpainted));
         }
 
+        /// <summary>
+        /// The 3/4 battle layout (plans/2026-12-14-battle-layout-three-quarter.md), written to
+        /// layout/: stage 1 and the stage-4 boss fight in Old Market, Subway Line 9 and Hollow Sun,
+        /// so the front-view diagonal can be judged in real stages.
+        /// </summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator BattleLayout()
+        {
+            yield return Boot();
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var priorAuto = BattleScreen.Auto;
+            var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
+            var cam = App.I.Cam;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            var dir = Path.Combine(OutDir, "layout");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+            Texture2D tex = null;
+            var flat = new List<string>();
+            try
+            {
+                var save = Progression.NewSave();
+                foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
+                save.team = new List<string> { "kai", "eira", "pip", "teo" };
+                save.tutorialDone = true;
+                save.tutorialStep = (int)TutorialStep.Done;
+                save.cleared = GameData.Districts.Length * GameData.BreachesPerDistrict - 1;
+                save.guideSeen = -1;
+                save.tipsSeen = Tips.All.Select(t => t.id).ToList();
+                save.login = new LoginState { lastDay = LoginCalendar.Today };
+                App.I.ReplaceSave(save);
+                BattleScreen.Auto = false;
+                yield return null;
+
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 1f;
+                cam.targetTexture = rt;
+                Time.captureFramerate = Fps;
+
+                IEnumerator Shot(int d, int b)
+                {
+                    string name = $"layout-{GameData.Districts[d].id}-{b + 1}";
+                    App.I.Show(new BattleScreen(d, b));
+                    for (int f = 0; f < Fps * 6; f++)
+                    {
+                        if (App.I.Is3D) Fov(cam, Arena.HFov, (float)W / H);
+                        yield return null;
+                    }
+                    tex = Read(rt, tex);
+                    File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+                    if (Brightness(tex) < 0.03f) flat.Add(name);
+                    Time.timeScale = 1f;
+                    App.I.TimeScale = 1f;
+                }
+
+                foreach (var d in new[] { 0, 2, 6 })
+                    foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
+                        yield return Shot(d, b);
+                App.I.Show(new BlankScreen());
+                yield return null;
+            }
+            finally
+            {
+                Time.captureFramerate = 0;
+                cam.targetTexture = null;
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+                rt.Release();
+                BattleScreen.Auto = priorAuto;
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+            Debug.Log($"[capture] layout shots written to {dir}");
+            Assert.IsEmpty(flat, "These layout shots came out black: " + string.Join(", ", flat));
+        }
+
         /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-meshy-api-batch-import.md).</summary>
         static readonly string[] BatchHunters = { "anselm", "bao" };
 

@@ -159,9 +159,8 @@ namespace Ranksurge.Game
             if (_3d && !IsHunter && Monster3D.Has(DefId))
             {
                 _model = new Monster3D(Root, DefId, view.boss, Glow, height);
-                // Face the camera's side of the field, turned a little toward the middle.
-                var d = feet - Arena.CamPos; d.y = 0;
-                _model.Root.rotation = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                // The 3/4 stance, turned round: monster models face local -Z (Arena.StanceFacing).
+                _model.Root.rotation = Arena.StanceFacing(feet, IsEnemy, true);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
@@ -174,11 +173,9 @@ namespace Ranksurge.Game
                     _hunter.Wear(skin);
                     if (!string.IsNullOrEmpty(skin.glow)) _rimColor = Color.Lerp(_rimColor, Palette.Hex(skin.glow), 0.6f);
                 }
-                // Allies look away from the camera, up the field at the enemy line; a hunter on the
-                // enemy side turns round to face the allies instead of showing them its back.
-                var d = feet - Arena.CamPos; d.y = 0;
-                if (IsEnemy) d = -d;
-                _hunter.Root.rotation = _homeFacing = Quaternion.LookRotation(d.sqrMagnitude > 0.01f ? d : Vector3.forward);
+                // Home is the 3/4 stance: facing the enemy side, yawed toward the camera, so the
+                // fronts show (Arena.StanceFacing). Attacks turn from here and return to it.
+                _hunter.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
@@ -447,8 +444,8 @@ namespace Ranksurge.Game
             _hunter?.PlayHit();
             _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
             Apply();
-            var dir = _3d ? (IsEnemy ? Vector3.forward * 1.6f : Vector3.back * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
-            // 3D hunters take a bigger knock so the hit reaction reads from behind (2026-12-14 playtest).
+            var dir = _3d ? (IsEnemy ? Arena.FormationSide * 1.6f : -Arena.FormationSide * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
+            // 3D hunters take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
             float push = _hunter != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
             App.I.StartCoroutine(Knock(dir * push));
         }
