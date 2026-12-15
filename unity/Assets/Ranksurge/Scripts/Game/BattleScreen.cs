@@ -226,6 +226,10 @@ namespace Ranksurge.Game
             }
             var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
             exit.GetComponent<RectTransform>().At(1, 1, -24, -150, 110, 76);
+            // Button labels are inset 24px a side, which leaves "Auto" 72px at font 32: it wrapped
+            // to "Aut/o" on device (Subarna, 2026-12-14). The top-bar labels never wrap.
+            foreach (var b in new[] { _speedBtn, _autoBtn, _skipBtn, exit })
+                if (b != null) b.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
             // Guided fights have one way forward: no retreat, and the prologue's casts are the player's own.
             if (TutorialFlow.Active) exit.gameObject.SetActive(false);
             if (_prologue != null) _autoBtn.gameObject.SetActive(false);

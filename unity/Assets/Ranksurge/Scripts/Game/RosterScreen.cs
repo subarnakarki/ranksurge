@@ -613,7 +613,10 @@ namespace Ranksurge.Game
                 var n = Ui.Text(row.transform, $"{s.name}  <size=26><color=#A7ADC4>Lv {s.level} · {kind}</color></size>", 36, Palette.GoldLight, TextAnchor.UpperLeft, true);
                 n.rectTransform.Fill(170, 150, 20, 20);
                 var d = Ui.Text(row.transform, s.description, 27, Palette.TextMain, TextAnchor.UpperLeft);
-                d.rectTransform.Fill(170, 80, 20, 140);
+                // Between the title and the next-level line: the old box (bottom 80, top 140) sat
+                // ON the next-level line, so any description past one line printed over it.
+                d.rectTransform.Fill(170, 146, 20, 62);
+                d.resizeTextForBestFit = true; d.resizeTextMinSize = 20; d.resizeTextMaxSize = 27;
                 // What the next level changes, so the player knows what the gold buys.
                 var change = UpgradePreview.Skill(Save, _key, slot);
                 if (change.Count > 0)
@@ -653,7 +656,11 @@ namespace Ranksurge.Game
                 }
                 y += 316;
             }
-            c.sizeDelta = new Vector2(0, y);
+            // Bottom padding, and more than the other lists' 20: with four skills the content
+            // barely exceeds a tall phone's viewport, which left almost no scroll range and the
+            // fourth card stuck below the fold (Subarna, 2026-12-14). The pad gives the scroll
+            // real range and lets the last card lift fully into view.
+            c.sizeDelta = new Vector2(0, y + 120);
         }
 
         /// <summary>"ATK 46 → 52" with the new value in green.</summary>
