@@ -332,9 +332,17 @@ namespace Ranksurge.Game
                 }
                 case "javelins":
                 {
-                    // One javelin in the hand and two more in a quiver on the back.
+                    // One javelin in the hand and two more in a quiver on the back. Kofi's
+                    // Meshy lightning spear (plans/2026-12-15-weapon-props.md) replaces the
+                    // set when its prefab exists: one in his hand, one spare on his back.
                     _tip = 1.6f;
                     var r = Holder("weaponR");
+                    if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
+                    {
+                        var spare = WeaponProp("kofi-spear", BackHolder(0.18f * u), u);
+                        if (spare != null) spare.transform.localRotation = Quaternion.Euler(0, 0, 12);
+                        break;
+                    }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);
                     Part(PrimitiveType.Cube, r, new Vector3(0, 1.58f, 0) * u, new Vector3(0.07f, 0.18f, 0.02f) * u, new Vector3(0, 0, 45), edge);
                     var b = BackHolder(0.18f * u);

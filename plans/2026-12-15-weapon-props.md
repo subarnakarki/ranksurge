@@ -107,7 +107,74 @@ All six rank blades and the chain link are in the game.
 - Device check still owed: grip seating in Kai's fist per rank (the grip
   origin is measured from each model's cross-sections, not from his hand),
   blade flat/edge orientation, and chain drape with the sculpted links.
-## Verified mapping (machine-checked 2026-12-15)
+## Build-out of the remaining 23 (2026-12-15, directed "as soon as possible")
+
+Kai deluxe above is done (PR #129) and its in-player scale bug is fixed
+(PR #133: WeaponProp scales relative to the prefab's authored root scale).
+Subarna directed the remaining 23 props be built now. The roster audit
+(plans/2026-12-15-roster-two-issue-audit.md) confirms Kofi as its only
+issue-B case and recommends exactly this prop for him; anselm/haru/mina are
+ModeledWeapons (not in this set). Where the audit found a code-built weapon
+present (lio's bow, mirelle's whip, ...), the approved mapping above still
+wins: those hunters get real props replacing the primitives.
+
+### Prop names, sockets and target lengths
+
+Props are authored at u=1 in the holder frame (grip at the origin, length
+along the hand bone's +Y, like Kai's blades), named `<id>-<weapon>`:
+
+| prop | socket(s) | target (u=1 units) |
+|---|---|---|
+| kofi-spear | R + back spare | tip +1.60, butt −0.50 (lightning spear per his portrait; replaces code javelins) |
+| toma-gauntlets | R+L (one gen) | fist cap, extent +0.35 |
+| teo-gauntlets | R+L (one gen) | fist cap, extent +0.40, cannon styling (distinct from toma) |
+| lio-bow | L | limbs along holder Z, span 1.30, grip at origin |
+| doha-shield | L (forearm) | slab 0.66 wide × 1.05 tall, face +Z at 0.18 |
+| aya-lance | R | tip +2.30, butt −0.85 |
+| yuna-katana | R | tip +1.37, pommel −0.14 |
+| rin-daggers | R+L (one gen) | tip +0.71 |
+| eira-glaive | R | tip +2.03, butt −0.87 |
+| diego-hookswords | R+L (one gen) | tip +1.10 |
+| tavita-club | R | tip +1.40 |
+| lucien-revolvers | R+L (one gen) | muzzle +0.43 |
+| hollis-sledgehammer | R | head top +1.42, butt −0.12 |
+| ezra-boomerang | R | crescent span 0.75, grip at lower arm |
+| corvin-rifle | R | muzzle +1.15 |
+| mirelle-whip | R | coiled whip ~0.50 across (swing stays procedural) |
+| coralie-harp | L | frame height 0.85 |
+| amara-atomizer | L | device height 0.35 |
+| calla-needles | R | needle fan, tips +0.58 |
+| brigid-foamcannon | R | nozzle +1.00 (code back tank stays) |
+| juno-drone | back ×2 | rotor span 0.28 (code remote stays) |
+| mags-skateboard | back | deck 1.10 × 0.32 |
+| wren-picks | R+L (one gen) | tip +0.55 |
+
+### Pipeline per prop (PR #129 pattern)
+
+1. Illustration: single weapon, vertical, centred, pure black background,
+   house painterly style, design taken from the hunter's portrait
+   (~/workspace/weapon-refs/<prop>.png).
+2. Meshy image-to-3d (meshy-t3-preview + meshy-7, 15,000 target, 20 cr).
+   Budget 23 × 20 = 460 cr of 2,358 in the API pool at start.
+3. Blender processing: centre the grip on the origin, orient the length
+   axis per the table, scale so the tip lands on target; cut any
+   illustration debris (chains/stubs not part of the weapon).
+4. **Numeric scale verification (PR #133 lesson):** the processed FBX is
+   re-imported in Blender and its bounds printed and recorded below —
+   vertex extent along the length axis must equal the target (the prefab
+   root compensation × stored geometry returns exactly the FBX vertex
+   values, as proven on Kai's blades). No prop ships on an eyeball alone.
+5. Import: FBX + extracted base texture to Assets/Ranksurge/Models/Weapons/,
+   name added to HunterModels.WeaponProps (WeaponPropSetup builds the
+   prefabs in CI as for Kai).
+6. Wiring: each BuildWeapon case tries WeaponProp first and keeps its
+   code-built parts as the fallback when the prefab is absent, exactly
+   like BuildKaiWeapon. _tip values unchanged.
+
+### Outcome
+
+(to be filled as props land)
+
 
 Joined from GameData (id -> weapon), Hunter3D.WeaponShape (lowercase + overrides), the ModeledWeapons table, and the socket each BuildWeapon case uses. 37 ids, each exactly once: 13 modeled, 24 props.
 
