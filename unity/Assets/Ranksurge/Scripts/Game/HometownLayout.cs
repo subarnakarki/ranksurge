@@ -37,6 +37,10 @@ namespace Ranksurge.Game
         public const float HFov = 58f;
         /// <summary>Seconds after the player lets go before the camera glides back to the team.</summary>
         public const float GlideDelay = 2.5f;
+        /// <summary>Tap-a-hunter close-up: how far the camera sits from the hunter, the pinch range
+        /// while focused, the gentle downward tilt, and the height on the hunter it frames (chest
+        /// height of a TeamHeight hunter).</summary>
+        public const float FocusDistance = 5.4f, FocusMin = 3.4f, FocusMax = 8.5f, FocusPitch = 8f, FocusHeight = 1.65f;
 
         /// <summary>The icon on each building's pin, by the scene's spot key.</summary>
         public static string PinIcon(string spot) => spot switch
