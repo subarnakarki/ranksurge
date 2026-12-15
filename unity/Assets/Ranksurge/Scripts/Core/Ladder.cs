@@ -150,7 +150,10 @@ namespace Ranksurge.Core
                 rival.power += (int)Power(b + bonus);
             }
             rival.winPoints = lv == RivalLevel.Easy ? 10 : lv == RivalLevel.Even ? 20 : 32;
-            rival.lossPoints = lv == RivalLevel.Easy ? 12 : lv == RivalLevel.Even ? 8 : 4;
+            // Loss points rise with the rival level, mirroring the win ladder. They used to run the
+            // other way (12/8/4), so Hard both paid the most for a win and cost the least for a loss
+            // and Easy was a trap (2026-12-15 review).
+            rival.lossPoints = lv == RivalLevel.Easy ? 4 : lv == RivalLevel.Even ? 8 : 12;
             rival.crystals = lv == RivalLevel.Easy ? 15 : lv == RivalLevel.Even ? 30 : 50;
             rival.gold = 400 + 40 * rl;
             return rival;

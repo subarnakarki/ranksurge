@@ -141,6 +141,8 @@ namespace Ranksurge.Core
         public int echoShards;
         /// <summary>Evolve stones from a boss win, and weapons that just became ready to evolve.</summary>
         public int stones;
+        /// <summary>Surge Sigils from this win: 1 for a boss first clear on Medium or Hard, else 0.</summary>
+        public int sigils;
         public List<GearItem> readyToEvolve = new List<GearItem>();
         /// <summary>Infusion cores this win dropped, indexed by Affinity.</summary>
         public int[] cores = new int[4];
@@ -366,6 +368,11 @@ namespace Ranksurge.Core
             {
                 o.stones = GearGrowth.StonesPerBossWin + (firstClear ? 1 : 0);
                 s.evolveStones += o.stones;
+                // Surge Sigils: the tiers' unique reward. A boss first clear on Medium or Hard pays 1,
+                // so the 14 tier bosses plus the tutorial's 1 exactly cover the 15 the E-to-S rank path
+                // costs (see KaiRankUpCost). Before this, sigils had no source past the tutorial and
+                // Kai could never rank up (2026-12-15 review).
+                if (firstClear && tier != Difficulty.Normal) { o.sigils = 1; s.sigils += 1; }
             }
 
             if (firstClear)
@@ -525,8 +532,10 @@ namespace Ranksurge.Core
             if (LevelOf(s, key) >= LevelCapOf(s, key)) throw new RulesException(key.StartsWith("echo:") ? "Rank up the Echo to raise its level cap" : "Already at the level cap");
             if (s.gold < cost) throw new RulesException("Not enough gold");
             s.gold -= cost;
-            if (key.StartsWith("echo:")) { var e = Echo(s, key); e.level++; e.xp = 0; }
-            else { var h = Hunter(s, key); h.level++; h.xp = 0; }
+            // Banked XP carries over the purchased level — zeroing it silently deleted XP the unit
+            // had already earned toward that level (2026-12-15 review). The next GainXp settles it.
+            if (key.StartsWith("echo:")) { var e = Echo(s, key); e.level++; }
+            else { var h = Hunter(s, key); h.level++; }
             Missions.Track(s, MissionKind.Train);
         }
 
