@@ -54,16 +54,25 @@ namespace Ranksurge.Game
             var lootLabel = Ui.Text(panel.transform, r.loot.Count == 0 ? "No gear dropped" : $"Gear  ·  {r.loot.Count}", 28, Palette.TextDim, TextAnchor.MiddleLeft, true);
             lootLabel.rectTransform.Strip(true, -top, 50, 50);
             const float size = 150, gap = 18;
-            var shown = ItemArt.ByRarity(r.loot).Take(MaxTiles).ToList();
+            var all = ItemArt.ByRarity(r.loot).ToList();
+            var shown = all.Take(MaxTiles).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
                 var tile = ItemTile.Make(panel.transform, shown[i], size);
                 tile.rectTransform.At(0, 1, 50 + (i % 5) * (size + gap), -(top + 60 + (i / 5) * (size + gap)), size, size);
+                ItemTile.Tappable(tile, all, i);
             }
-            if (r.loot.Count > MaxTiles)
+            if (all.Count > 0)
             {
-                var more = Ui.Text(panel.transform, $"+{r.loot.Count - MaxTiles} more in your stash", 26, Palette.TextDim, TextAnchor.MiddleLeft, true);
+                var tapHint = Ui.Text(panel.transform, "Tap an item for details", 24, Palette.TextDim, TextAnchor.MiddleRight, true);
+                tapHint.rectTransform.Strip(true, -top, 50, 50);
+                tapHint.raycastTarget = false;
+            }
+            if (all.Count > MaxTiles)
+            {
+                var more = Ui.Text(panel.transform, $"+{all.Count - MaxTiles} more  <size=24><color=#F2C86B>· tap to see all {all.Count}</color></size>", 26, Palette.TextDim, TextAnchor.MiddleLeft, true);
                 more.rectTransform.Strip(true, -(top + 60 + 3 * (size + gap)), 46, 50);
+                more.Tappable(() => ItemList.Open(all, "Gear"));
             }
 
             var again = Ui.Button(panel.transform, $"Again ×{times}", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths); },

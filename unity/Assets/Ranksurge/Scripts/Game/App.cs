@@ -178,7 +178,8 @@ namespace Ranksurge.Game
             CloudSync.Tick();
             Cam.transform.SetPositionAndRotation(_camHome + _camRot * Fx.ShakeOffset(Time.unscaledDeltaTime), _camRot);
             // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
+            // An overlay with its own Back (item details, item list) closes first, top one only.
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
         }
 
         void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }

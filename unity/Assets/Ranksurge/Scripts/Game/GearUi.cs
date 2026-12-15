@@ -162,6 +162,27 @@ namespace Ranksurge.Game
             return bg;
         }
 
+        /// <summary>
+        /// Makes a tile open the item details screen for items[index], stepping through the rest. Tiles of 100 px
+        /// and up get a small details badge on their bottom edge so they read as tappable.
+        /// </summary>
+        public static void Tappable(Image tile, IList<GearItem> items, int index, bool badge = true)
+        {
+            tile.Tappable(() => ItemDetail.Open(items, index));
+            float size = tile.rectTransform.rect.width > 0 ? tile.rectTransform.rect.width : tile.rectTransform.sizeDelta.x;
+            if (!badge || size < 100) return;
+            var disc = Ui.Image(tile.transform, Art.Circle, Palette.NavyDeep.WithA(0.92f), "details-badge");
+            disc.rectTransform.AtC(0.5f, 0, 0, 0, size * 0.24f, size * 0.24f);
+            disc.raycastTarget = false;
+            var ring = Ui.Image(disc.transform, Art.CircleRing, Palette.Gold.WithA(0.8f), "ring");
+            ring.rectTransform.Fill();
+            ring.raycastTarget = false;
+            var icon = Ui.Image(disc.transform, Icons.Get("line-item-details"), Palette.GoldLight, "icon");
+            icon.preserveAspect = true;
+            icon.rectTransform.Fill(size * 0.035f, size * 0.035f, size * 0.035f, size * 0.035f);
+            icon.raycastTarget = false;
+        }
+
         /// <summary>A letter or two for the slot, on items that have no painted icon yet.</summary>
         public static string Short(GearSlot s) => s switch
         {

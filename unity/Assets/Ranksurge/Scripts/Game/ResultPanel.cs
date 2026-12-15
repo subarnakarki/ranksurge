@@ -71,17 +71,33 @@ namespace Ranksurge.Game
                 if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#A7ADC4>({duo.name})</color></size>", Palette.TextMain, 32);
                 if (_o.loot.Count > 0)
                 {
-                    Row(body, ref y, "Loot", Palette.TextDim, 30);
-                    foreach (var it in _o.loot.Take(lootShown))
+                    Row(body, ref y, "Loot  <size=24>· tap an item for details</size>", Palette.TextDim, 30);
+                    var loot = _o.loot;
+                    for (int i = 0; i < lootShown; i++)
                     {
-                        var tile = ItemTile.Make(body, it, 64);
-                        tile.rectTransform.At(0, 1, 0, -y - 2, 64, 64);
-                        var t = Ui.Text(body, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#A7ADC4>{Gear.SlotName(it.slot)} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
-                        t.rectTransform.Strip(true, -y, 68); t.rectTransform.offsetMin = new Vector2(80, t.rectTransform.offsetMin.y);
+                        var it = loot[i];
+                        int index = i;
+                        // The whole row opens the item's details; the badge at the right says so.
+                        var row = Ui.Image(body, Art.Pixel, new Color(1, 1, 1, i % 2 == 0 ? 0.05f : 0.02f), "loot-row");
+                        row.rectTransform.Strip(true, -y, 68);
+                        row.Tappable(() => ItemDetail.Open(loot, index));
+                        var tile = ItemTile.Make(row.transform, it, 64);
+                        tile.rectTransform.At(0, 1, 0, -2, 64, 64);
+                        tile.raycastTarget = false;
+                        var t = Ui.Text(row.transform, $"<color={Gear.RarityColors[it.rarity]}>{it.name}</color>  <size=26><color=#A7ADC4>{Gear.SlotName(it.slot)} · {Gear.RarityNames[it.rarity]} · iLv {it.itemLevel}</color></size>", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
+                        t.rectTransform.Fill(80, 0, 64, 0);
+                        t.raycastTarget = false;
+                        var hint = Ui.Image(row.transform, Icons.Get("line-item-details"), Palette.Gold, "details");
+                        hint.preserveAspect = true;
+                        hint.rectTransform.AtC(1, 0.5f, -28, 0, 46, 46);
+                        hint.raycastTarget = false;
                         y += 74;
                     }
-                    if (_o.loot.Count > lootShown)
-                        Row(body, ref y, $"+{_o.loot.Count - lootShown} more in your gear", Palette.TextDim, 30);
+                    if (loot.Count > lootShown)
+                    {
+                        var more = Row(body, ref y, $"+{loot.Count - lootShown} more  <size=26><color=#F2C86B>· tap to see all {loot.Count}</color></size>", Palette.TextDim, 30);
+                        more.Tappable(() => ItemList.Open(ItemArt.ByRarity(loot).ToList(), "Loot"));
+                    }
                 }
                 if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);
                 if (_o.overflow > 0) Row(body, ref y, $"Stash full: {_o.overflow} item{(_o.overflow > 1 ? "s" : "")} turned into {_o.overflowGold:N0} gold", Palette.Amber, 30);
@@ -195,12 +211,13 @@ namespace Ranksurge.Game
             return y;
         }
 
-        static void Row(RectTransform body, ref float y, string text, Color color, int size, float height = 0)
+        static Text Row(RectTransform body, ref float y, string text, Color color, int size, float height = 0)
         {
             float h = height > 0 ? height : size + 22;
             var t = Ui.Text(body, text, size, color, TextAnchor.MiddleLeft, true);
             t.rectTransform.Strip(true, -y, h);
             y += h;
+            return t;
         }
 
         void EchoOffer(RectTransform body, ref float y)
