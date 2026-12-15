@@ -324,10 +324,16 @@ namespace Ranksurge.Tests
         [Test]
         public void StanceAuditFixesStayApplied()
         {
-            // plans/2026-12-15-model-fixes-batch-b.md: Mina is the roster's one genuine scale
-            // outlier (Idle1 bounds 2.163 vs median 1.881), Anselm's standing-idle hem needs
-            // its measured nudge, and Dex's Idle1 is a one-leg stretch, not an idle.
-            Assert.AreEqual(0.87f, HunterModels.BodyScaleOf("mina"), 1e-4f);
+            // plans/2026-12-15-model-fixes-batch-b.md: Anselm's standing-idle hem needs its
+            // measured nudge, and Dex's Idle1 is a one-leg stretch, not an idle. Mina's entry
+            // from that batch (BodyScales 0.87, compensating her old pack — Idle1 bounds 2.163
+            // vs median 1.881) was removed by the QA sweep fix
+            // (plans/2026-12-15-hunter-qa-fixes.md): her PR #135 regeneration is
+            // standard-proportioned (gate-measured body fraction 0.9795 vs roster median
+            // 0.9809), so she has no BodyScales entry and renders at the default scale. Her
+            // proportions are now guarded numerically by the QA gate's body-fraction check
+            // (ModelQaTests) instead of by the compensation entry.
+            Assert.AreEqual(1f, HunterModels.BodyScaleOf("mina"), 1e-4f);
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("sera"), 1e-4f);
             Assert.AreEqual(-0.02f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
             Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
