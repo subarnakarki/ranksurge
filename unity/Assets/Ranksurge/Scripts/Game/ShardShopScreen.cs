@@ -25,9 +25,13 @@ namespace Ranksurge.Game
             var how = Ui.Text(head.transform, "A hunter at 6 stars turns every new copy into shards.", 27, Palette.TextDim, TextAnchor.MiddleCenter);
             how.rectTransform.Strip(true, -86, 60, 20);
 
-            var wardrobe = Ui.Button(Root, "Wardrobe: skins for your hunters  ›", () => App.Show(new WardrobeScreen()), Ui.Style.Secondary, 32);
-            wardrobe.GetComponent<RectTransform>().Strip(true, -340, 96, 30);
-            var view = Scroll.Make(Root, "offers", 30, 200, 30, 456);
+            // Skins are off for the MVP (Features.Skins): no Wardrobe button, and the offers move up into its space.
+            if (Skins.Enabled)
+            {
+                var wardrobe = Ui.Button(Root, "Wardrobe: skins for your hunters  ›", () => App.Show(new WardrobeScreen()), Ui.Style.Secondary, 32);
+                wardrobe.GetComponent<RectTransform>().Strip(true, -340, 96, 30);
+            }
+            var view = Scroll.Make(Root, "offers", 30, 200, 30, Skins.Enabled ? 456 : 340);
             float y = 0;
             foreach (var o in ShardShop.Offers)
             {

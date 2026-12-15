@@ -209,8 +209,13 @@ namespace Ranksurge.Tests
         }
     }
 
+    /// <summary>Skins as they work when switched on (Features.Skins is off for the MVP).</summary>
     public class SkinTests
     {
+        bool _was;
+        [SetUp] public void On() { _was = Features.Skins; Features.Skins = true; }
+        [TearDown] public void Restore() => Features.Skins = _was;
+
         [Test]
         public void BuyingASkinSpendsCrystalsOnceAndLetsItBeWorn()
         {
@@ -259,6 +264,73 @@ namespace Ranksurge.Tests
             Assert.AreEqual(new[] { "kai.lantern" }, s.skins.ToArray());
             Assert.AreEqual("kai.lantern", s.kai.look);
             Progression.Validate(s);
+        }
+    }
+
+    /// <summary>Skins switched off, as in the MVP (plans/2026-12-15-skins-off-for-mvp.md).</summary>
+    public class SkinsOffTests
+    {
+        bool _was;
+        [SetUp] public void Off() { _was = Features.Skins; Features.Skins = false; }
+        [TearDown] public void Restore() => Features.Skins = _was;
+
+        [Test]
+        public void SkinsAreOffByDefault()
+        {
+            Features.Skins = _was;
+            Assert.IsFalse(Features.Skins, "Skins stay off for the MVP");
+            Assert.IsFalse(Skins.Enabled);
+        }
+
+        [Test]
+        public void NoSkinIsOfferedBoughtOrWorn()
+        {
+            var s = Progression.NewSave(crystals: 5000);
+            Assert.IsEmpty(Skins.For("kai").ToList());
+            var e = Assert.Throws<RulesException>(() => Skins.Buy(s, "kai.lantern"));
+            StringAssert.Contains("aren't available", e.Message);
+            Assert.AreEqual(5000, s.crystals, "Nothing is spent");
+            Assert.IsEmpty(s.skins);
+            s.skins.Add("kai.lantern");
+            Assert.Throws<RulesException>(() => Skins.Wear(s, "kai", "kai.lantern"), "An owned skin can't be put on either");
+            Assert.AreEqual("", s.kai.look);
+            Skins.Wear(s, "kai", "");
+        }
+
+        [Test]
+        public void AWornSkinReadsAsTheBaseLookAndIsKept()
+        {
+            var s = Progression.NewSave();
+            s.skins = new List<string> { "kai.lantern" };
+            s.kai.look = "kai.lantern";
+            Assert.AreEqual("", Skins.LookOf(s, "kai"), "Nothing renders the skin while skins are off");
+            Progression.Migrate(s);
+            Assert.AreEqual(new[] { "kai.lantern" }, s.skins.ToArray(), "Bought skins stay on the save");
+            Assert.AreEqual("kai.lantern", s.kai.look, "The worn skin is kept for when skins come back");
+            Progression.Validate(s);
+            Features.Skins = true;
+            Assert.AreEqual("kai.lantern", Skins.LookOf(s, "kai"), "Turning skins on brings it back");
+        }
+
+        [Test]
+        public void MigrateStillDropsSkinsThatArentOwned()
+        {
+            var s = Progression.NewSave();
+            s.kai.look = "kai.lantern";
+            Progression.Migrate(s);
+            Assert.AreEqual("", s.kai.look);
+        }
+
+        [Test]
+        public void TheAwakenedLookStillWorks()
+        {
+            var s = Progression.NewSave();
+            var h = s.hunters.First();
+            h.stars = Ascension.MaxStars;
+            Ascension.SetLook(s, h.id, Ascension.AwakenedLook);
+            Assert.AreEqual(Ascension.AwakenedLook, Skins.LookOf(s, h.id));
+            Ascension.SetLook(s, h.id, "");
+            Assert.AreEqual("", h.look);
         }
     }
 
