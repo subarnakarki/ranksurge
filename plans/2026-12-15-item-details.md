@@ -1,8 +1,9 @@
 # Item details after battle
 
-Version 1.0 · 2026-12-15
+Version 1.1 · 2026-12-15
 
 History
+- 1.1 (2026-12-15): Shipped in PR #107 on Subarna's go ("merge if theres no blocking findings"). Review follow-ups: the phone's Back key closes the item screens first, and relic effects show their scaled percentage.
 - 1.0 (2026-12-15): Subarna asked "Add a feature so that i can tap to see items in the end battle
   or auto battle" and "I want to see detailed item stats in a new screen and a back button to see
   other items if they exists". One PR, merged only on his go.

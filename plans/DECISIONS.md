@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-15: The UI fixes (PR #106) and item details (PR #107) shipped to main after review found no blocking issues, on Subarna's "merge if theres no blocking findings". See plans/2026-12-15-ui-fixes-overlaps.md v1.1 and plans/2026-12-15-item-details.md v1.1.
 - 2026-12-15: Dropped items on the victory panel and the auto-battle result open a full-screen item details screen (stats, substats, set bonuses, special effects, upgrade and salvage, where it is) with Back to the list and Previous / Next through the other drops; "+N more" opens the full list. Its own PR, merged only on Subarna's go. See plans/2026-12-15-item-details.md v1.0.
 - 2026-12-15: Eight UI fixes ship in one PR on Subarna's pick ("Fix them all as part of 1 PR"): home pins kept clear of the side rail and of each other, the sky rift drawn as glow only, the sky colour behind tall phones' headers, the map's side buttons docked in a strip under the top bar, a readable locked boss, a panel behind the hunter page text, and story boxes that avoid the map stages. Merged only on his go. See plans/2026-12-15-ui-fixes-overlaps.md v1.0.
 - 2026-12-14: Meshy API hunters ship flat normal and neutral metallic-smoothness maps instead of `_UseMaps` 0, so they shade like the rest ([plan 1.1](2026-12-14-meshy-api-batch-import.md)).

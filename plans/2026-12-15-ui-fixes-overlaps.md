@@ -1,8 +1,9 @@
 # UI fixes: home overlaps, sky, map side buttons, locked boss, hunter text, story box
 
-Version 1.0 · 2026-12-15
+Version 1.1 · 2026-12-15
 
 History
+- 1.1 (2026-12-15): Shipped in PR #106 on Subarna's go ("merge if theres no blocking findings"). The rail step ended at 142, not 138. Review follow-ups: the map strip's quest and power lines sit above and below its centre line, Declutter rechecks after clamping a pin, and BestBand also tries band edges so it finds narrow clear gaps. The PR also fixed main's monster-model test compile and screenshot setup.
 - 1.0 (2026-12-15): Subarna asked for UI improvements like the item details screen and named
   one himself: on the home screen the side buttons cover another button (his device screenshot).
   The review found eight problems; he chose "Fix them all as part of 1 PR". One PR, merged only
@@ -15,7 +16,7 @@ History
    their buildings as the camera swings, so a pin can slide under the rail (Subarna's screenshot:
    "Notice board" behind Handbook, its badge behind Settings). Every frame, `PlaceSpots` now runs
    the projected pins through `ScreenLayout.Declutter`, which pushes any pin that overlaps the rail
-   column to its left. The rail is tightened (step 150 to 138).
+   column to its left. The rail is tightened (step 150 to 142).
 2. **Home place labels pile up.** Zoomed in, several buildings project to nearly the same point
    and their pins stack (the tutorial capture shows Lantern House, Barracks, Notice board and
    Summoning Gate on one spot). `Declutter` also separates overlapping pins along the shorter
