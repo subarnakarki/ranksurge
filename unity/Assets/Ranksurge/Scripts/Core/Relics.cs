@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace Ranksurge.Core
@@ -58,8 +59,13 @@ namespace Ranksurge.Core
             double k = Power(it);
             s.mult = s.mult != 0 ? s.mult * k : 0;
             s.value = s.value != 0 ? s.value * k : 0;
+            // The description names the base percentage; show the scaled one this item really gives.
+            if (r.skill.value != 0 && !string.IsNullOrEmpty(s.description))
+                s.description = s.description.Replace(Pct(r.skill.value, "0"), Pct(s.value, "0.#"));
             return s;
         }
+
+        static string Pct(double v, string fmt) => (v * 100).ToString(fmt, CultureInfo.InvariantCulture) + "%";
 
         /// <summary>How much stronger the Relic's skill is than its base: +8% per rarity step and +3% per enhance.</summary>
         public static double Power(GearItem it) => 1 + 0.08 * it.rarity + 0.03 * it.enhance;

@@ -30,6 +30,7 @@ namespace Ranksurge.Game
             var save = App.I != null ? App.I.Save : null;
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); back?.Invoke(); }
             void Go(int i) { if (shade) Build(shade, items, i, back); }
+            OverlayBack.Set(shade.gameObject, Close);
 
             var rc = ItemArt.Rarity(it.rarity);
             var glow = Ui.Image(shade.transform, Art.Glow, rc.WithA(0.35f), "glow");
@@ -116,6 +117,7 @@ namespace Ranksurge.Game
             shade.rectTransform.Fill();
             shade.raycastTarget = true;
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
+            OverlayBack.Set(shade.gameObject, Close);
 
             var backBtn = Ui.Button(shade.transform, "Back", Close, Ui.Style.Secondary, 34);
             backBtn.GetComponent<RectTransform>().At(0, 1, 30, -30, 230, 100);

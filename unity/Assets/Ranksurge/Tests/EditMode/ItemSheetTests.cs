@@ -67,5 +67,16 @@ namespace Ranksurge.Tests
             CollectionAssert.AreEqual(new[] { "None" }, secs.First(x => x.title == "Substats").lines);
             Assert.AreEqual("Armour · Common · iLv 1", ItemSheet.Subtitle(it));
         }
+
+        [Test]
+        public void RelicsShowTheirScaledPercentage()
+        {
+            var it = new GearItem { id = "r1", slot = GearSlot.Relic, rarity = 2, itemLevel = 10, name = "Rift Lantern", relic = "lantern" };
+            var special = ItemSheet.Build(null, it).First(x => x.title == "Special").lines;
+            Assert.IsTrue(special.Any(l => l.Contains("16.2%")), string.Join(" | ", special));
+            Assert.IsFalse(special.Any(l => l.Contains("14%")));
+            var plain = new GearItem { id = "r2", slot = GearSlot.Relic, rarity = 0, name = "Rift Lantern", relic = "lantern" };
+            Assert.AreEqual("Heals every ally for 14% of their health.", Relics.SkillFor(plain).description);
+        }
     }
 }
