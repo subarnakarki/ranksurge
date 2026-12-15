@@ -65,3 +65,48 @@ credits on hand.
    Meshy -> import -> grip/tip registration -> chain instancing).
 2. The other 23 in parallel generation batches, PR per batch with render
    checks, same review flow as the model PRs.
+## Verified mapping (machine-checked 2026-12-15)
+
+Joined from GameData (id -> weapon), Hunter3D.WeaponShape (lowercase + overrides), the ModeledWeapons table, and the socket each BuildWeapon case uses. 37 ids, each exactly once: 13 modeled, 24 props.
+
+| id | hunter | GameData weapon | built shape | status | socket(s) |
+|---|---|---|---|---|---|
+| kai | Kai | Chain blade | chain blade | PROP | R (own builder) |
+| toma | Bram Okoro | Gauntlets | gauntlets | PROP | R+L |
+| lio | Lio Hart | Bow | bow | PROP | L (+back quiver) |
+| jax | Jax Rivera | Staff | - | MODELED (in mesh) | - |
+| mina | Narae Seol | Staff | - | MODELED (in mesh) | - |
+| doha | Gunho Pyo | Tower shield | tower shield | PROP | L |
+| aya | Aya Fuyuno | Lance | lance | PROP | R |
+| yuna | Yuna Mori | Katana | katana | PROP | R |
+| sera | Sera Vance | Sword | - | MODELED (in mesh) | - |
+| haru | Haru Kagami | Greatsword | - | MODELED (in mesh) | - |
+| rin | Rin Asagiri | Twin daggers | twin daggers | PROP | R+L |
+| ines | Ines Calder | Staff | - | MODELED (in mesh) | - |
+| dex | Dex Nakamura | Rail rifle | - | MODELED (in mesh) | - |
+| pip | Pip Lowell | Dagger | - | MODELED (in mesh) | - |
+| eira | Eira Solberg | Glaive | glaive | PROP | R |
+| teo | Teo Marlow | Gauntlets | gauntlets | PROP | R+L |
+| suki | Suki Amano | Staff | - | MODELED (in mesh) | - |
+| diego | Diego Salcedo | Hook swords | hook swords | PROP | R+L |
+| tavita | Tavita Leota | War club | war club | PROP | R |
+| lucien | Lucien Varga | Revolvers | revolvers | PROP | R+L |
+| bao | Bao Wen | Rope dart | - | MODELED (in mesh) | - |
+| anselm | Anselm Novak | Censer | - | MODELED (in mesh) | - |
+| silas | Silas Crane | Scythe | - | MODELED (in mesh) | - |
+| kofi | Kofi Mensah | Javelins | javelins | PROP | R (+back spare) |
+| hollis | Hollis Grange | Sledgehammer | sledgehammer | PROP | R |
+| ezra | Ezra Vale | Boomerang | boomerang | PROP | R |
+| corvin | Corvin Hale | Flask launcher | rifle | PROP | R |
+| mirelle | Mirelle Noctis | Whip | whip | PROP | R |
+| odette | Odette Lavigne | Fans | - | MODELED (in mesh) | - |
+| coralie | Coralie Vane | Harp | harp | PROP | L |
+| amara | Amara Delacroix | Atomizer | atomizer | PROP | L |
+| calla | Calla Moreau | Needles | needles | PROP | R |
+| brigid | Brigid Haverty | Foam cannon | foam cannon | PROP | R (+back tank) |
+| nadia | Nadia Haddad | Lantern | - | MODELED (in mesh) | - |
+| juno | Juno Okafor | Drones | drones | PROP | R + back |
+| mags | Mags Delaney | Skateboard | skateboard | PROP | BACK |
+| wren | Wren Halloway | Climbing picks | climbing picks | PROP | R+L |
+
+Cross-checks that bit: mags' skateboard is built on the BACK holder today (not under her feet) - the prop goes on the back. corvin's GameData text says 'Flask launcher' but WeaponShape overrides him to a rifle, matching his model's moves - the prop is the rifle. bao's override (bow) is moot: his rope dart is modeled. Kai's chain blade has its own builder, not the switch.
