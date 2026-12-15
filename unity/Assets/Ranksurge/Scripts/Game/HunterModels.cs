@@ -225,7 +225,7 @@ namespace Ranksurge.Game
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
             ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3153f, 0.4929f, 0.3178f), // golden censer
-            ["bao"] = new ModeledWeapon("mixamorig:RightHand", -0.0647f, 0.4939f, 0.3227f),   // rope dart
+            ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.3524f, 0.0648f),   // rope dart (re-measured on the neutral-stance regen FBX: the dart now hangs from the coil in his hand)
             ["dex"] = new ModeledWeapon("mixamorig:RightShoulder", 0.1608f, 0.9423f, -0.1273f), // slung rifle muzzle (leg-fix v3: the rifle rides on his back, muzzle above his right shoulder)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
