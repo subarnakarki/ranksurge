@@ -472,8 +472,9 @@ namespace Ranksurge.Game
         /// <summary>
         /// Instantiates a Meshy weapon prop prefab (HunterModels.WeaponProps, authored at u=1:
         /// grip at the origin, length along the hand bone's +Y) under a weapon holder, scaled by
-        /// u, with its renderers registered as gear. Returns the instance, or null when the
-        /// prefab was not generated into the build, so callers keep a code-built fallback.
+        /// u relative to the prefab's authored root scale, with its renderers registered as
+        /// gear. Returns the instance, or null when the prefab was not generated into the
+        /// build, so callers keep a code-built fallback.
         /// </summary>
         GameObject WeaponProp(string name, Transform holder, float u)
         {
@@ -481,7 +482,13 @@ namespace Ranksurge.Game
             if (prefab == null) return null;
             var inst = Object.Instantiate(prefab, holder, false);
             inst.name = name;
-            inst.transform.localScale = Vector3.one * u;
+            // Scale relative to the authored root scale, never overwrite it: the generated
+            // prefab's root carries the FBX importer's unit compensation (the Blender-processed
+            // weapon FBXs declare centimetre units over metre-scale vertices, so Unity stores
+            // the geometry at 0.01x and the root at 100x). Replacing the root scale with u alone
+            // shrank Kai's blades and chain links to ~1 cm in the built player
+            // (plans/2026-12-15-kai-weapon-visibility.md).
+            inst.transform.localScale = prefab.transform.localScale * u;
             foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
             {
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
