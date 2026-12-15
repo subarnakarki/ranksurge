@@ -33,7 +33,7 @@ namespace Ranksurge.Game
         public const float MinPitch = 2f, MaxPitch = 34f;
         /// <summary>Free room around the pivot before the camera would enter a building: the hall to the
         /// north, the house faces to the sides, and the south row that closes the square.</summary>
-        public const float NorthReach = 8.5f, SideReach = 11f, SouthReach = 19f;
+        public const float NorthReach = 8.5f, SideReach = 11f, SouthReach = 26.5f;
         public const float HFov = 58f;
         /// <summary>Seconds after the player lets go before the camera glides back to the team.</summary>
         public const float GlideDelay = 2.5f;
