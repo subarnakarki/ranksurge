@@ -1,0 +1,82 @@
+# GEMINI.md — rules for every agent working in this repo (mirror of AGENTS.md)
+
+These rules are the owner's standing instructions for Rank Surge. They apply to
+any AI agent (Muse, Gemini, Codex, Jules, or any other) and any human
+contributor. CLAUDE.md and GEMINI.md carry the same rules for tools that read
+only their own file. If a rule here conflicts with a one-off instruction in a
+task, this file wins unless the owner personally says otherwise.
+
+## Workflow
+
+- **Plan first.** Every change starts as a dated plan doc in `plans/`
+  (`plans/YYYY-MM-DD-<slug>.md`) before code or assets change.
+- **PR for everything.** Branch, PR, independent review by a *different* agent
+  than the author, address findings, then merge.
+- **Local gate:** `unity/ci/CoreTests`, `GameCheck`, and `UgsCheck` must build
+  with 0 errors. The local gate does **not** run Unity edit-mode tests — CI
+  does. When a PR exists to fix a CI test, wait for that CI job to report
+  before merging.
+- **Standing approval:** the owner has pre-approved git clone and all
+  processing of this repository. Never ask for clone permission.
+- **Never call a model done or perfected** on the strength of Blender renders,
+  filenames, or green CI alone. The owner's device verdict is the final visual
+  gate.
+
+## Model & asset QA — screenshots before merge
+
+**No screenshots, no merge.** Any PR that adds or changes a model, weapon,
+animation, or texture must attach **in-engine (Unity-rendered) screenshots** of
+every changed model: idle and attack poses, front view, at battle scale, next
+to its portrait art. Blender renders do not count — the game breaks models in
+ways only the engine shows (see rule 8).
+
+Every rule below exists because it shipped broken once (2026-12-15):
+
+1. **Identity by game ID.** Verify each model against its portrait art by game
+   ID. Never trust Meshy asset names, thumbnails, or filenames — packs have
+   contained a different character's model. Canonical IDs: `mina` = Narae Seol,
+   `doha` = Gunho Pyo, `toma` = Bram Okoro; Veyra is story-only.
+2. **Anatomy in motion.** Check idle *and* attack/skill poses. Legs must be
+   separate and visible; no fused garment masses (shipped: Odette, Anselm,
+   Haru, Mina), no truncated limbs. Portraits cropped at the waist or mid-thigh
+   produce cropped models (shipped: Nadia, Pip) — extend the portrait to full
+   body before generating.
+3. **Proportions.** Model height after `BodyScales` must sit within tolerance
+   of the roster median (~1.88). Scale outliers shipped at +11% and +15%.
+4. **Grounding.** Feet on the ground in idle: no floating, no sunk hems
+   (shipped: Anselm, both directions at different times).
+5. **Clips complete.** Every clip slotted in the rig table must exist in the
+   imported pack, and the generated AnimatorController must have Basic, Skill,
+   Ultimate, Hit, and Victory states. Missing clips fail *silently* — Kai
+   shipped with no Skill or Ultimate at most ranks. `HunterModelTests` in CI
+   is the gate; never weaken a test to make it pass.
+6. **Weapon presence.** Every hunter's weapon must be visible in the captures.
+   In-mesh weapons can dissolve during generation (shipped: Kofi's lightning
+   spear, reduced to shards). If the weapon did not survive, build a prop.
+7. **Weapon prop scale.** FBX unit declarations lie: centimetre-declared props
+   import at 0.01× with a 100× compensating root scale. Verify every prop's
+   size *numerically* — imported bounds × root scale against the registered
+   tip reach. Kai's S-rank dagger shipped at ~1 cm (a yellow speck).
+8. **Quadrupeds are high-risk.** Meshy's rigger struggles with four-legged
+   models: the ant could not be rigged at all, and the wolf collapsed into a
+   blob. Quadrupeds need pose renders across *all* clips before import and
+   in-engine captures after.
+9. **In-game registration.** A file in Drive or a folder is not a model in the
+   game. Verify the model is registered and actually renders in-engine
+   (shipped: Mirelle as a flat 2D card).
+10. **Attacks behave.** Attacks play once, with no spinning and no root drift,
+    and return to idle. Root motion is locked by design; do not re-enable it.
+11. **Know the non-defects.** The shared Attack clip dips the whole roster to
+    ~66–76% of idle height; that dip alone is *not* a defect (Calla, Coralie,
+    and Eira are correct). Judge by whether the anatomy is modeled and
+    visible, not by the dip.
+
+## Art & generation
+
+- One house style for all art: dark rich painterly anime glamour splash art,
+  glossy, dramatic rim light, deep shadows, saturated jewel tones. Restyles
+  preserve outfit and identity; the reference image is the spec.
+- Meshy: API-first (web UI only when the API cannot do it). The API and web
+  credit pools are separate — say which pool a number comes from.
+- Kai's weapon is a short broad chain-dagger, not a sword. The city is
+  Kaelport.
