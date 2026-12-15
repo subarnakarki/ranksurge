@@ -48,7 +48,7 @@ namespace Ranksurge.Game
         readonly MonsterModel3D _rig;
         /// <summary>A real 3D hunter in the arena, used in place of the painted body for hunters with a model.</summary>
         readonly Hunter3D _hunter;
-        bool HasModel => _model != null || _hunter != null;
+        bool HasModel => _model != null || _rig != null || _hunter != null;
         float _energy;
         /// <summary>The hunter's star layers (aura, rune, sparks, halo, wings); null below 2 stars.</summary>
         readonly RankLook _rank;

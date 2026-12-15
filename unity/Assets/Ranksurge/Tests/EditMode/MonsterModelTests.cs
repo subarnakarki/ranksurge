@@ -1,4 +1,5 @@
-using System.Linq;
+// Needs the Unity engine and editor (Resources, model importers), so the plain dotnet test run skips it.
+#if UNITY_5_3_OR_NEWER
 using NUnit.Framework;
 using Ranksurge.EditorTools;
 using Ranksurge.Game;
@@ -8,8 +9,8 @@ namespace Ranksurge.Tests
 {
     public class MonsterModelTests
     {
-        [SetUp]
-        public void SetUp()
+        [OneTimeSetUp]
+        public void BuildGeneratedAssets()
         {
             // The repo carries the FBX files and textures; controllers and prefabs are generated.
             MonsterModelSetup.Apply();
@@ -40,3 +41,4 @@ namespace Ranksurge.Tests
         }
     }
 }
+#endif

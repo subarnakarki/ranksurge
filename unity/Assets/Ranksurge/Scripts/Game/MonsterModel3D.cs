@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Ranksurge.Core;
 using UnityEngine;
 
 namespace Ranksurge.Game
