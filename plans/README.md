@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Battle floor fit](2026-12-15-battle-floor-fit.md) | Every fighter on each stage's open floor (painting keyed to the farthest feet, 28 re-measured floor lines, lower field, slots pulled in), no rings and no gold glow on hunters | 1.0: building, one PR |
 | [Item details after battle](2026-12-15-item-details.md) | Tap a dropped item after a battle or auto battle for a full details screen, with Back to the list and Previous / Next | 1.1: shipped (PR #107) |
 | [UI fixes: overlaps and readability](2026-12-15-ui-fixes-overlaps.md) | Home pins clear of the side rail and each other, sky rift and sky colour, map side buttons in a strip, locked boss, hunter page text panel, story boxes that avoid the map stages | 1.1: shipped (PR #106) |
 | [Summoning Rift rates and pity](2026-12-14-summon-rates.md) | S 1.0%, A 5.0%, B 20.0%, C 40.0%, D 34.0% and S-rank pity at 80 calls, from one source of truth, with pity progress carried over unchanged | Merged (PR 94) |
