@@ -27,11 +27,18 @@ Usage:
   blender -b --factory-startup -noaudio --python author_quadruped_clips.py -- \
       <rigged.fbx> <tag> <out_dir> <MODE> [PROFILE]
 
-PROFILE is wolf (default), drake or wyrm (boss-drake): the drake and the
-serpent wyrm have different bone roles from the wolves (measured per rig —
-plans/2026-12-15-drake-quadruped-audit.md), so each profile carries its own
-driver table and clip designs. The wolf profile is the original behaviour,
-unchanged.
+PROFILE is wolf (default), drake, wyrm (boss-drake) or ant (boss-ant):
+the drake and the serpent wyrm have different bone roles from the wolves
+(measured per rig — plans/2026-12-15-drake-quadruped-audit.md), so each
+profile carries its own driver table and clip designs. The ant
+(plans/2026-12-15-boss-ant-clips.md) is an upright bipedal brute on the
+same humanoid template, whose segmented abdomen blends across
+Hips/Spine02/Spine01 — the library clips' pelvic rotations and crouches
+whip that mass through the floor (gate sweep: idle drift -23.8%, span
+1.30x); its clips are authored on the same measured-driver method with
+body-plan rules of their own (Hips rotation stays at zero everywhere,
+Hips travel stays small, spine pitches stay small outside attacks). The
+wolf profile is the original behaviour, unchanged.
 
 Clip design notes: 30 fps; bite impacts sit on the frames
 MonsterModels.ImpactDelay already assumes (Attack f32, DoubleCombo first
@@ -75,6 +82,34 @@ SANITY = {
     "front_foot": lambda c: c.z < 0.35 and c.y < 0.2,
     # a hind paw target sits in the rear half, below back height
     "hind": lambda c: c.y > 0.3 and c.z < 1.3,
+}
+
+# ------------------------------------------------------------- ant profile --
+# Boss-ant drivers: same measurement contract, biped-brute semantics. The
+# targets are the same vertex groups (the rig is the same 28-bone template);
+# what differs is which motions the body plan tolerates.
+CLAW = Vector((0, -0.35, 1)).normalized()  # claw rises and comes slightly forward
+
+ANT_DRIVERS = {
+    "torso_pitch": (["Spine02", "Spine01"], "headfront", DOWN, None),  # + = torso leans in
+    "body_pitch":  (["Spine", "Spine01"], "headfront", DOWN, None),     # + = upper body dips
+    "head_pitch":  (["Head", "neck"], "headfront", DOWN, None),         # + = head down
+    "snout":       (["headfront"], "headfront", UP, None),              # + = snout up / mandibles
+    "arm_l":       (["LeftArm"], "LeftHand", FWD, "hand"),             # + = claw swings forward
+    "arm_r":       (["RightArm"], "RightHand", FWD, "hand"),
+    "claw_l":      (["LeftForeArm"], "LeftHand", CLAW, "hand"),        # + = claw raises (elbow fold)
+    "claw_r":      (["RightForeArm"], "RightHand", CLAW, "hand"),
+    "swing_l":     (["LeftUpLeg"], "LeftToeBase", FWD, "foot"),        # + = leg strides forward
+    "swing_r":     (["RightUpLeg"], "RightToeBase", FWD, "foot"),
+    "fold_l":      (["LeftLeg"], "LeftFoot", FOLD, "foot"),            # + = foot lifts and tucks
+    "fold_r":      (["RightLeg"], "RightFoot", FOLD, "foot"),
+}
+
+ANT_SANITY = {
+    # a claw-hand target hangs mid-body, well off centre
+    "hand": lambda c: 0.5 < c.z < 1.8 and abs(c.x) > 0.5,
+    # a toe target sits on the ground
+    "foot": lambda c: c.z < 0.35,
 }
 
 MIN_STRENGTH = 0.05  # centroid metres moved per radian; below this the bone barely drives the target
@@ -134,6 +169,7 @@ PROFILES = {
     "wolf": (DRIVERS, SANITY),
     "drake": (DRIVERS_DRAKE, SANITY_DRAKE),
     "wyrm": (DRIVERS_WYRM, SANITY),
+    "ant": (ANT_DRIVERS, ANT_SANITY),
 }
 
 
@@ -801,7 +837,175 @@ def build_clips_wyrm(arm, table, hips_basis=None):
     return A
 
 
-BUILDERS = {"wolf": build_clips, "drake": build_clips_drake, "wyrm": build_clips_wyrm}
+# ------------------------------------------------------------ ant clips ----
+def build_ant_clips(arm, table, hips_basis=None):
+    """Boss-ant clip set: same 15 takes and frame counts as the shipped pack,
+    authored for an upright brute with a trailing abdomen. Hips rotation is
+    never keyed (the Rig only keys driver bones + Hips location), Hips travel
+    stays small, and Idle_02 — the take the QA gate samples — stays near bind.
+    """
+    rig = Rig(arm, table, hips_basis)
+    A = {}
+
+    def P(drivers=None, hips=(0, 0, 0)):
+        drivers = drivers or {}
+        return lambda f: ({k: (v.at(f) if isinstance(v, Track) else v) for k, v in drivers.items()},
+                          (hips[0].at(f) if isinstance(hips[0], Track) else hips[0],
+                           hips[1].at(f) if isinstance(hips[1], Track) else hips[1],
+                           hips[2].at(f) if isinstance(hips[2], Track) else hips[2]))
+
+    # --- idles -------------------------------------------------------------
+    A["Idle"] = (121, P({
+        "torso_pitch": sine_track(121, 0.012),
+        "body_pitch": sine_track(121, 0.010, phase=0.5),
+        "head_pitch": sine_track(121, -0.010, phase=1.1),
+        "arm_l": sine_track(121, 0.008, phase=0.3),
+        "arm_r": sine_track(121, 0.008, phase=0.3 + math.pi),
+    }, hips=(0, 0, sine_track(121, 0.003))))
+    # Idle_02 is the gate's sampled idle: keep it near bind — sway only.
+    A["Idle_02"] = (57, P({
+        "torso_pitch": sine_track(57, 0.008),
+        "head_pitch": sine_track(57, 0.006, phase=0.8),
+        "arm_l": sine_track(57, 0.005),
+        "arm_r": sine_track(57, 0.005, phase=math.pi),
+    }, hips=(0, 0, sine_track(57, 0.002))))
+    A["Idle_03"] = (129, P({  # survey: look down, raise a claw, look up
+        "head_pitch": combine(bump_track(129, 40, 80, 0.13), bump_track(129, 88, 122, -0.08)),
+        "snout": bump_track(129, 46, 74, -0.08),
+        "arm_l": bump_track(129, 30, 70, 0.22),
+        "claw_l": bump_track(129, 34, 66, 0.15),
+        "torso_pitch": sine_track(129, 0.010, cycles=2),
+    }, hips=(0, 0, sine_track(129, 0.003, cycles=2))))
+    A["Combat_Stance"] = (51, P({
+        "torso_pitch": const(0.045),
+        "body_pitch": const(0.02),
+        "head_pitch": const(0.05),
+        "claw_r": bump_track(51, 24, 44, 0.38),   # claw scrape
+        "arm_r": bump_track(51, 24, 44, -0.14),
+        "arm_l": sine_track(51, 0.010, cycles=2),
+    }, hips=(0, 0, const(-0.010))))
+
+    # --- gait (biped: legs counter-swing, arms counter to the same-side leg) --
+    def gait(frames, swing_amp, fold_amp, arm_amp, bob, pitch):
+        ph = lambda f, off: 2 * math.pi * (f - 1) / max(1, frames - 1) + off
+        def fn(f):
+            vals = {
+                "swing_l": swing_amp * math.sin(ph(f, 0)),
+                "swing_r": swing_amp * math.sin(ph(f, math.pi)),
+                "fold_l": fold_amp * max(0.0, math.sin(ph(f, -0.9))),
+                "fold_r": fold_amp * max(0.0, math.sin(ph(f, math.pi - 0.9))),
+                "arm_l": arm_amp * math.sin(ph(f, math.pi)),
+                "arm_r": arm_amp * math.sin(ph(f, 0)),
+                "claw_l": 0.05,
+                "claw_r": 0.05,
+                "torso_pitch": pitch,
+                "head_pitch": -pitch * 0.6,
+            }
+            return vals, (0, 0, bob * math.sin(ph(f, 0) * 2))
+        return fn
+    A["Walking"] = (32, gait(32, 0.26, 0.30, 0.10, 0.008, 0.03))
+    A["Running"] = (20, gait(20, 0.42, 0.38, 0.16, 0.018, 0.06))
+
+    # --- attacks --------------------------------------------------------------
+    def swipe(frames, strikes, amp=0.55, lunge=0.20):
+        """strikes: list of (impact frame, 'l'|'r'). Windup back, snap forward
+        so the claw crosses the target on the impact frame."""
+        zero = Track([(1, 0)])
+        acc = {k: zero for k in ("arm_l", "arm_r", "claw_l", "claw_r", "torso_pitch", "head_pitch")}
+        y = zero
+        z = zero
+        for imp, side in strikes:
+            acc["arm_" + side] = combine(acc["arm_" + side],
+                                         bump_track(frames, imp - 26, imp - 14, -0.55 * amp),
+                                         bump_track(frames, imp - 17, imp + 9, amp))
+            acc["claw_" + side] = combine(acc["claw_" + side],
+                                          bump_track(frames, imp - 4, imp + 8, 0.25))
+            acc["torso_pitch"] = combine(acc["torso_pitch"], bump_track(frames, imp - 14, imp + 10, 0.10))
+            acc["head_pitch"] = combine(acc["head_pitch"], bump_track(frames, imp - 12, imp + 10, 0.06))
+            y = combine(y, bump_track(frames, imp - 15, imp + 13, -lunge))
+            z = combine(z, bump_track(frames, imp - 10, imp + 10, -0.008))
+        return lambda f: ({k: t.at(f) for k, t in acc.items()}, (0, y.at(f), z.at(f)))
+    A["Attack"] = (85, swipe(85, [(32, "r")]))
+    A["Double_Combo_Attack"] = (86, swipe(86, [(19, "l"), (58, "r")], amp=0.50, lunge=0.16))
+    base_triple = swipe(131, [(23, "l"), (52, "r")], amp=0.50, lunge=0.17)
+    def triple(f):
+        vals, loc = base_triple(f)
+        # finisher: hop, then a two-claw overhead slam at f88
+        vals["arm_l"] = vals.get("arm_l", 0) + bump_track(131, 64, 80, -0.45).at(f) \
+            + bump_track(131, 80, 100, 0.85).at(f)
+        vals["arm_r"] = vals.get("arm_r", 0) + bump_track(131, 64, 80, -0.45).at(f) \
+            + bump_track(131, 80, 100, 0.85).at(f)
+        vals["claw_l"] = vals.get("claw_l", 0) + bump_track(131, 84, 100, 0.30).at(f)
+        vals["claw_r"] = vals.get("claw_r", 0) + bump_track(131, 84, 100, 0.30).at(f)
+        vals["torso_pitch"] = vals.get("torso_pitch", 0) + bump_track(131, 78, 102, 0.20).at(f)
+        vals["head_pitch"] = vals.get("head_pitch", 0) + bump_track(131, 80, 100, 0.12).at(f)
+        vals["fold_l"] = bump_track(131, 66, 88, 0.35).at(f)
+        vals["fold_r"] = bump_track(131, 66, 88, 0.35).at(f)
+        hop = bump_track(131, 66, 84, 0.05).at(f)
+        dip = bump_track(131, 84, 100, -0.030).at(f)
+        return vals, (loc[0], loc[1], loc[2] + hop + dip)
+    A["Triple_Combo_Attack"] = (131, triple)
+
+    # --- reactions ------------------------------------------------------------
+    A["Hit_Reaction"] = (50, P({
+        "torso_pitch": bump_track(50, 2, 22, -0.09),
+        "head_pitch": combine(bump_track(50, 2, 20, -0.16), sine_track(50, 0.015, cycles=5)),
+        "claw_l": bump_track(50, 4, 20, 0.18),
+        "claw_r": bump_track(50, 4, 20, 0.18),
+        "arm_l": bump_track(50, 4, 20, -0.12),
+        "arm_r": bump_track(50, 4, 20, -0.12),
+    }, hips=(0, bump_track(50, 2, 24, 0.10), bump_track(50, 2, 24, 0.006))))
+    A["Dead"] = (90, P({
+        "fold_l": Track([(1, 0), (26, 0.68), (90, 0.68)]),
+        "fold_r": Track([(1, 0), (30, 0.68), (90, 0.68)]),
+        "swing_l": Track([(1, 0), (28, 0.30), (90, 0.30)]),
+        "swing_r": Track([(1, 0), (32, 0.30), (90, 0.30)]),
+        "torso_pitch": Track([(1, 0), (34, 0.34), (90, 0.34)]),
+        "head_pitch": Track([(1, 0), (36, 0.38), (90, 0.38)]),
+        "claw_l": Track([(1, 0), (30, 0.55), (90, 0.55)]),
+        "claw_r": Track([(1, 0), (30, 0.55), (90, 0.55)]),
+        "arm_l": Track([(1, 0), (30, 0.20), (90, 0.20)]),
+        "arm_r": Track([(1, 0), (30, 0.20), (90, 0.20)]),
+    }, hips=(0, Track([(1, 0), (36, 0.04), (90, 0.04)]),
+             Track([(1, 0), (40, -0.38), (52, -0.36), (90, -0.36)]))))
+    A["victory"] = (257, P({  # two threat displays on a long hold, head high
+        "head_pitch": bump_track(257, 10, 246, -0.14),
+        "torso_pitch": combine(bump_track(257, 10, 246, -0.03), sine_track(257, 0.008, cycles=3)),
+        "arm_l": combine(bump_track(257, 36, 84, 0.50), bump_track(257, 150, 200, 0.55),
+                         sine_track(257, 0.010, cycles=4)),
+        "arm_r": combine(bump_track(257, 36, 84, 0.50), bump_track(257, 150, 200, 0.55),
+                         sine_track(257, 0.010, cycles=4, phase=1.2)),
+        "claw_l": combine(bump_track(257, 40, 80, 0.30), bump_track(257, 154, 196, 0.30)),
+        "claw_r": combine(bump_track(257, 40, 80, 0.30), bump_track(257, 154, 196, 0.30)),
+        "snout": bump_track(257, 120, 160, -0.08),
+    }, hips=(0, 0, sine_track(257, 0.005, cycles=2))))
+    A["Skill_01"] = (33, P({  # cross swipe, both claws, impact ~f15
+        "arm_l": combine(bump_track(33, 2, 10, -0.30), bump_track(33, 8, 22, 0.60)),
+        "arm_r": combine(bump_track(33, 2, 10, -0.30), bump_track(33, 8, 22, 0.60)),
+        "claw_l": bump_track(33, 10, 20, 0.25),
+        "claw_r": bump_track(33, 10, 20, 0.25),
+        "torso_pitch": bump_track(33, 8, 22, 0.08),
+    }, hips=(0, bump_track(33, 8, 22, -0.12), bump_track(33, 8, 22, -0.006))))
+    A["Skill_02"] = (40, P({  # pounce-bite, impact f22
+        "head_pitch": bump_track(40, 5, 31, 0.36),
+        "snout": bump_track(40, 19, 29, 0.24),
+        "torso_pitch": bump_track(40, 8, 30, 0.10),
+        "body_pitch": bump_track(40, 8, 30, 0.05),
+    }, hips=(0, bump_track(40, 7, 33, -0.26), bump_track(40, 7, 33, -0.010))))
+    A["Regular_Jump"] = (57, P({
+        "fold_l": bump_track(57, 10, 40, 0.42),
+        "fold_r": bump_track(57, 10, 40, 0.42),
+        "swing_l": bump_track(57, 12, 36, -0.15),
+        "swing_r": bump_track(57, 12, 36, -0.15),
+        "arm_l": bump_track(57, 14, 36, -0.20),
+        "arm_r": bump_track(57, 14, 36, -0.20),
+        "torso_pitch": bump_track(57, 10, 38, 0.06),
+    }, hips=(0, 0, Track([(1, 0), (12, -0.035), (20, 0.0), (26, 0.15),
+                          (36, 0.02), (44, -0.03), (57, 0)]))))
+    return A
+
+BUILDERS = {"wolf": build_clips, "drake": build_clips_drake, "wyrm": build_clips_wyrm,
+            "ant": build_ant_clips}
 
 
 SETS = {
