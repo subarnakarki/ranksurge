@@ -98,7 +98,8 @@ namespace Ranksurge.Game
             ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
             // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs held Bram's, Odette's,
-            // Amara's and Mags's models; Nadia landed via the API batch below, Ines keeps her older model,
+            // Amara's and Mags's models; Nadia landed via the API batch below, Ines kept her older model
+            // until the 2026-12-15 review import regenerated her through the API like the rest,
             // and Mirelle's own verified export lands in the missing-hunters import
             // (plans/2026-12-14-missing-hunters-import.md) with her Charm Whip Heart Ultimate as her
             // ultimate (Subarna, 2026-12-14: the spin is fine), timed
@@ -146,6 +147,7 @@ namespace Ranksurge.Game
             ["dex"] = Api(),
             ["haru"] = Api(),
             ["hollis"] = Api(),
+            ["ines"] = Api(),
             ["jax"] = Api(),
             ["mina"] = Api(),
             ["nadia"] = Api(),
@@ -159,9 +161,10 @@ namespace Ranksurge.Game
         /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>
         static Rig Api() => new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
+        // Empty since Ines moved to the API rig in the 2026-12-15 review import: every hunter is a
+        // rig model now. The table stays so Folder/ResourcePath keep their older-model fallback shape.
         static readonly Dictionary<string, Entry> All = new Dictionary<string, Entry>
         {
-            ["ines"] = new Entry("Ines", C(0.93f, 3.33f), C(0.5f, 2.2f), C(0.87f, 4.3f)),
         };
 
         /// <summary>Every hunter id with a model (rig hunters, Kai once, then the older models).</summary>
@@ -193,7 +196,7 @@ namespace Ranksurge.Game
         // Adult women in the hunter specs (plans/hunters/): their chest sways a little too. Narae's robe and
         // Nadia's coat leave no chest region in their sway mask, so for them it is hair and cloth in practice. Everyone
         // else gets hair and cloth only. Pip is 16 with gender left open, so no chest sway.
-        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren", "aya", "brigid", "coralie", "juno", "mina", "mirelle", "nadia", "odette", "rin", "sera", "suki" };
+        static readonly HashSet<string> ChestSwayIds = new HashSet<string> { "eira", "yuna", "amara", "calla", "mags", "wren", "aya", "brigid", "coralie", "juno", "ines", "mina", "mirelle", "nadia", "odette", "rin", "sera", "suki" };
 
         /// <summary>A weapon that is part of the model's mesh: the bone it is skinned to, and its tip at bind pose
         /// in the model's own frame (right, up, forward) as a fraction of the model's height, feet at 0.</summary>
@@ -213,6 +216,7 @@ namespace Ranksurge.Game
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", -0.0647f, 0.4939f, 0.3227f),   // rope dart
             ["dex"] = new ModeledWeapon("mixamorig:RightShoulder", 0.1608f, 0.9423f, -0.1273f), // slung rifle muzzle (leg-fix v3: the rifle rides on his back, muzzle above his right shoulder)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
+            ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3681f, 0.9668f, 0.1859f),   // twisted staff crystal
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
             ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9751f, 0.2494f), // lantern
@@ -239,7 +243,7 @@ namespace Ranksurge.Game
         /// <summary>Older model folder under Resources/Models, or null (rig models have none).</summary>
         public static string Folder(string id) => id != null && All.TryGetValue(id, out var e) ? e.Folder : null;
 
-        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab, Models/Ines/ines for the older model.</summary>
+        /// <summary>Resources path without extension: Models/Hunters/eira for a rig prefab (every hunter is one now).</summary>
         public static string ResourcePath(string id)
         {
             if (RigOf(id) != null) return "Models/Hunters/" + ModelId(id);
