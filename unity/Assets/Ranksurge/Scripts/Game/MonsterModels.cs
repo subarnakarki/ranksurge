@@ -11,17 +11,19 @@ namespace Ranksurge.Game
     /// as the hunters (Attack / DoubleCombo / TripleCombo in the skill slots), so
     /// there is no per-model rig table — a model is either in the set or it isn't.
     ///
-    /// Coverage: regulars demon, drake, golem, orc, wraith; bosses boss-ant,
-    /// boss-demon, boss-drake, boss-golem, boss-orc, boss-wolf. The regular ant has
-    /// no model (Meshy's rigger refuses the quadruped) and goblin has none, so
-    /// those units — and the regular wolf — keep the code-built Monster3D bodies.
+    /// Coverage: regulars demon, drake, goblin, golem, orc, wolf, wraith; bosses
+    /// boss-ant, boss-demon, boss-drake, boss-goblin, boss-golem, boss-orc,
+    /// boss-wolf (the minions batch, 2026-12-15; plans/2026-12-15-monster-minions-import.md).
+    /// Only the regular ant has no model — Meshy's rigger refuses the quadruped
+    /// (retried 2026-12-15 with the generic skeleton named explicitly, refused
+    /// again) — so Hive Soldier units keep the code-built Monster3D bodies.
     /// </summary>
     public static class MonsterModels
     {
         static readonly HashSet<string> Models = new HashSet<string>
         {
-            "demon", "drake", "golem", "orc", "wraith",
-            "boss-ant", "boss-demon", "boss-drake", "boss-golem", "boss-orc", "boss-wolf",
+            "demon", "drake", "goblin", "golem", "orc", "wolf", "wraith",
+            "boss-ant", "boss-demon", "boss-drake", "boss-goblin", "boss-golem", "boss-orc", "boss-wolf",
         };
 
         public static IEnumerable<string> Keys => Models;
