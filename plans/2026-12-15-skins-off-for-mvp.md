@@ -1,8 +1,10 @@
 # Skins off for the MVP (feature flag)
 
-Version 1.0 · 2026-12-15
+Version 1.1 · 2026-12-15
 
 History
+- 1.1 (2026-12-15): Shipped in PR #122. Review found no blockers. Known gap for later: once a hunter
+  other than Kai has a skin, picking Awakened (or reaching 6 stars) while skins are off replaces a kept skin.
 - 1.0 (2026-12-15): Subarna asked: "Remove skins for the mvp. Its causing some bugs. If theres a
   feature flag we can add for it so we can disable it, that would be nice". One PR, plan first,
   subagent review, merge if nothing blocks.

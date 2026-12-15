@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-15: Skins are off for the MVP behind `Features.Skins` (default off), on Subarna's ask because they were causing bugs: no Wardrobe or skin choices, every hunter in the base or Awakened look, bought and worn skins kept on the save for when the flag is turned on. Shipped in PR #122 after a reviewer check found no blockers. See plans/2026-12-15-skins-off-for-mvp.md v1.1.
 - 2026-12-15: Story difficulty shipped in PR #112 (merged by Subarna after a balance review and Zara's review change): Medium and Hard first clears pay no crystals, sealing either tier pays a one-time 900 crystals (story total at most 20,616); energy cost by tier and an easier early curve wait for playtesting. See plans/2026-12-15-story-difficulty.md v1.1.
 - 2026-12-15: Story difficulty tiers: Medium unlocks after the first Normal clear of the Eclipse Wyrm, Hard after the Medium clear; each tier is its own run with monsters +10 (Medium) and +20 (Hard) levels; gold, XP and gear scale with the tier level while first-clear crystals stay at the Normal value (default, Subarna can change it); story scenes play on Normal only; tier picked on the Kaelport map, on Subarna's ask. See plans/2026-12-15-story-difficulty.md v1.0.
 - 2026-12-15: Battle floor fit shipped in PR #109 (merged by Subarna after a reviewer check found no blockers); the back-right enemy slot stays at 4.15, and painted-fallback hunters lose their rim glow too. See plans/2026-12-15-battle-floor-fit.md v1.1.

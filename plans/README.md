@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Skins off for the MVP](2026-12-15-skins-off-for-mvp.md) | Skins hidden for the MVP behind `Features.Skins` (off by default): no Wardrobe button, no skin choices on the Looks panel, every hunter in the base or Awakened look; saves keep bought and worn skins for when the flag is turned back on | 1.0: in progress |
+| [Skins off for the MVP](2026-12-15-skins-off-for-mvp.md) | Skins hidden for the MVP behind `Features.Skins` (off by default): no Wardrobe button, no skin choices on the Looks panel, every hunter in the base or Awakened look; saves keep bought and worn skins for when the flag is turned back on | 1.1: shipped (PR #122) |
 | [Story difficulty](2026-12-15-story-difficulty.md) | Normal, Medium and Hard story tiers: Medium unlocks after the story, Hard after Medium; monsters +10 and +20 levels; gold, XP and gear scale with the tier, first-clear crystals on Normal only plus a 900-crystal bonus for sealing Medium or Hard; tier bar on the Kaelport map | 1.1: shipped (PR #112) |
 | [Battle floor fit](2026-12-15-battle-floor-fit.md) | Every fighter on each stage's open floor (painting keyed to the farthest feet, 28 re-measured floor lines, lower field, slots pulled in), no rings and no gold glow on hunters | 1.1: shipped (PR #109) |
 | [Item details after battle](2026-12-15-item-details.md) | Tap a dropped item after a battle or auto battle for a full details screen, with Back to the list and Previous / Next | 1.1: shipped (PR #107) |
