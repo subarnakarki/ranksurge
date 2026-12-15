@@ -68,4 +68,30 @@ Expected spend: 64 cr per hunter (128 total) plus any rejected re-gens.
 
 ## Outcome
 
-_Filled in when the work lands._
+Both hunters regenerated first-try and imported on `zara/bao-hollis-regen`.
+
+- **Bao** — gen `01a27aed-0d8d-76c4-b9fb-fac4a3e4cb34` (12,146 faces) from
+  `bao-neutral.png`; rig `01a27aee-74f2-722f-8c7a-858de96f3852`; clips
+  `01a27aef-2f22` (a) / `01a27aef-2eca` (b). Merged: **28 bones, 15 clips,
+  21,764 tris**. Animated Idle1 render: **upright standing idle** (was a deep
+  squat in every idle); Walking upright mid-stride. Rope-dart tip re-measured
+  on the new FBX: (−0.0647, 0.4939, 0.3227) → **(0.1982, 0.3524, 0.0648)** —
+  the dart now hangs from the coil in his hand instead of extending in the
+  old swing pose.
+- **Hollis** — gen `01a27aed-0dab-757f-936e-7ee07e3f6b26` (16,518 faces) from
+  `hollis-neutral.png`; rig `01a27aee-74b8-708d-866a-b502809020ea`; clips
+  `01a27aef-2e97` (a) / `01a27aef-2f69` (b). Merged: **28 bones, 15 clips,
+  30,200 tris**. Animated Idle1 render: **upright standing idle** (was a
+  forward-hunched stoop); Walking upright mid-stride. No modeled-weapon
+  entry to update.
+- Both unrigged models were render-verified against their portraits before
+  rigging (identity, anatomy, neutral stance — front/back review renders in
+  `~/workspace/api-models/<id>-v2/`). Both Attack renders show the shared
+  clip's mid-swing pelvis dip — the roster-wide clip trait the audit already
+  documents, not a baked stance.
+- Base textures re-extracted from the new GLBs (2048×2048 JPEG, same as
+  shipped); normal / metallic-smoothness placeholders unchanged.
+- Credits: **128 spent** (64 per hunter: 20 gen + 5 rig + 39 clips, each
+  confirmed in its task record), no re-gens needed. (Pool read 1,461 before
+  this work and 3,945 after — it was topped up independently in between.)
+- Local gate: CoreTests, GameCheck, UgsCheck — 0 errors each.
