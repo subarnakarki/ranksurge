@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-15: Eight UI fixes ship in one PR on Subarna's pick ("Fix them all as part of 1 PR"): home pins kept clear of the side rail and of each other, the sky rift drawn as glow only, the sky colour behind tall phones' headers, the map's side buttons docked in a strip under the top bar, a readable locked boss, a panel behind the hunter page text, and story boxes that avoid the map stages. Merged only on his go. See plans/2026-12-15-ui-fixes-overlaps.md v1.0.
 - 2026-12-14: Meshy API hunters ship flat normal and neutral metallic-smoothness maps instead of `_UseMaps` 0, so they shade like the rest ([plan 1.1](2026-12-14-meshy-api-batch-import.md)).
 - 2026-12-14: The 9 Meshy API hunters (Sera, Narae, Haru, Pip, Silas, Jax, Dex, Suki, Nadia) replace every older model for those names in one PR: Attack / DoubleCombo / TripleCombo for all, modeled weapons with a weapon-tip socket for the swing trail, Haru's sword rebound to his right arm, Narae's crystal and vines built in code; Anselm and Bao stay on 2D cards. Merged only on Subarna's go. See plans/2026-12-14-meshy-api-batch-import.md v1.0.
 - 2026-12-14: PR 93 (first-10-minutes guided tutorial) is merged to main on Subarna's go. See plans/2026-12-14-first-10-minutes-tutorial.md v1.3.
