@@ -384,7 +384,7 @@ namespace Ranksurge.Game
             float rimTarget = (active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
             // No rim glow on 3D hunters at all (Subarna, 2026-12-15: "remove the yellow glow around
             // all the hunters"), so their textures pop. Echoes keep their gold ghost edge.
-            if (_hunter != null && !_echo) rimTarget = 0;
+            if (_3d && IsHunter && !_echo) rimTarget = 0;
             _rank?.Tick(t, _vis, _3d ? App.I.Cam.transform.rotation : (Quaternion?)null);
             _rim = Mathf.MoveTowards(_rim, rimTarget, dt * 3f);
             Apply();
