@@ -111,17 +111,18 @@ namespace Ranksurge.Game
         public const float DefaultFloor = 0.62f;
 
         // How far down each battle backdrop (0 top, 1 bottom) its open floor starts across the middle of
-        // the painting, measured from the paintings on 2026-12-14. The battle raises or zooms the painting
-        // until this line sits above the enemies' feet, so every fighter stands on the painted floor.
+        // the painting, measured from the paintings on 2026-12-14 (v2 set, plans/2026-12-14-backdrops-v2.md).
+        // The battle raises or zooms the painting until this line sits above the enemies' feet, so every
+        // fighter stands on the painted floor.
         static readonly Dictionary<string, float> _floors = new Dictionary<string, float>
         {
-            ["old-market-1"] = 0.58f, ["old-market-2"] = 0.64f, ["old-market-3"] = 0.63f, ["old-market-4"] = 0.64f,
-            ["harbor-7-1"] = 0.62f, ["harbor-7-2"] = 0.64f, ["harbor-7-3"] = 0.60f, ["harbor-7-4"] = 0.54f,
-            ["subway-9-1"] = 0.60f, ["subway-9-2"] = 0.60f, ["subway-9-3"] = 0.64f, ["subway-9-4"] = 0.64f,
-            ["skyline-1"] = 0.68f, ["skyline-2"] = 0.64f, ["skyline-3"] = 0.70f, ["skyline-4"] = 0.69f,
-            ["red-spire-1"] = 0.55f, ["red-spire-2"] = 0.62f, ["red-spire-3"] = 0.63f, ["red-spire-4"] = 0.61f,
-            ["rift-core-1"] = 0.70f, ["rift-core-2"] = 0.70f, ["rift-core-3"] = 0.63f, ["rift-core-4"] = 0.61f,
-            ["hollow-sun-1"] = 0.71f, ["hollow-sun-2"] = 0.74f, ["hollow-sun-3"] = 0.64f, ["hollow-sun-4"] = 0.64f,
+            ["old-market-1"] = 0.55f, ["old-market-2"] = 0.52f, ["old-market-3"] = 0.57f, ["old-market-4"] = 0.55f,
+            ["harbor-7-1"] = 0.38f, ["harbor-7-2"] = 0.52f, ["harbor-7-3"] = 0.52f, ["harbor-7-4"] = 0.44f,
+            ["subway-9-1"] = 0.55f, ["subway-9-2"] = 0.55f, ["subway-9-3"] = 0.55f, ["subway-9-4"] = 0.55f,
+            ["skyline-1"] = 0.47f, ["skyline-2"] = 0.50f, ["skyline-3"] = 0.59f, ["skyline-4"] = 0.40f,
+            ["red-spire-1"] = 0.45f, ["red-spire-2"] = 0.52f, ["red-spire-3"] = 0.55f, ["red-spire-4"] = 0.55f,
+            ["rift-core-1"] = 0.52f, ["rift-core-2"] = 0.41f, ["rift-core-3"] = 0.48f, ["rift-core-4"] = 0.53f,
+            ["hollow-sun-1"] = 0.50f, ["hollow-sun-2"] = 0.50f, ["hollow-sun-3"] = 0.55f, ["hollow-sun-4"] = 0.55f,
         };
 
         static string FloorKey(string backdrop)

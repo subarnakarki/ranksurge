@@ -405,7 +405,7 @@ namespace Ranksurge.Tests
         /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-leg-fix-regeneration.md).</summary>
         static readonly string[] BatchHunters = { "odette", "dex" };
 
-        /// <summary>Battle teams for the shots: each puts both regenerated hunters beside already verified hunters (Kai, Eira, Odette, Sera) to compare facing and scale.</summary>
+        /// <summary>Battle teams for the shots: each puts both regenerated hunters (Odette, Dex) beside already verified hunters (Kai, Eira, Sera) to compare facing and scale.</summary>
         static readonly string[][] BatchTeams =
         {
             new[] { "kai", "odette", "dex", "eira" },

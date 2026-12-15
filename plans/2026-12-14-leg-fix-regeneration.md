@@ -36,3 +36,12 @@ Tips are measured on the imported FBXs the same way as the rest of the API batch
 ## Checks
 
 Hunter model tests: the API batch grows from 11 to 12 (`ApiBatch` gains `odette`); the hunter totals do not move (Odette was already one of the 32 rig hunters, Dex was already in the batch). Capture shots: a hunter screen for each, and battles with each beside Kai, Eira, Odette and Sera (`BatchHunters` / `BatchTeams` in CaptureTests).
+
+## v1.1 note (PR #98 review)
+
+Odette was merged with `--chest-sway`, but her sway red channel came out empty: her mesh has
+only 48 chest-bone-dominant verts, all inside the mask's body-hugging ramp start (max 0.103
+against the 0.16 threshold — her corset hugs the torso chain). Her sway in practice is the
+hair-and-cloth kind, the documented Narae/Nadia outcome, not a skipped step. Recorded here
+after the PR #98 review flagged that the plan said "chest sway like the other adult women"
+without this detail.
