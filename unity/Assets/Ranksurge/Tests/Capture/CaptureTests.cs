@@ -290,6 +290,29 @@ namespace Ranksurge.Tests
                 yield return Shot(new WorldMapScreen(), "world-map", 20);
                 yield return Shot(new MapScreen(0), "map-old-market", 20);
                 yield return Shot(new MapScreen(2), "map-subway-9", 20);
+
+                // Item details (plans/2026-12-15-item-details.md): the full list, then one item's details,
+                // over the map, from a mixed batch of loot so every section shows.
+                IEnumerator Snap(string name, int frames)
+                {
+                    for (int f = 0; f < frames; f++) yield return null;
+                    tex = Read(rt, tex);
+                    File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+                    if (Brightness(tex) < 0.03f) flat.Add(name);
+                }
+                var rng = new Rng(7);
+                var loot = new List<GearItem>();
+                for (int i = 0; i < 9; i++) loot.Add(Gear.RollItem(rng, 20 + i * 3, i < 2, "Goblin Warlord", minRarity: i < 3 ? 2 : 0));
+                loot[0].equippedBy = "kai";
+                save.inventory.AddRange(loot);
+                App.I.Show(new MapScreen(0));
+                ItemList.Open(loot, "Loot");
+                yield return Snap("item-list", 12);
+                ItemDetail.Open(loot, 0);
+                yield return Snap("item-details", 12);
+                App.I.Show(new MapScreen(0));
+                ItemDetail.Open(loot, 4);
+                yield return Snap("item-details-5", 12);
                 for (int d = 0; d < GameData.Districts.Length; d++)
                     foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
                     {
