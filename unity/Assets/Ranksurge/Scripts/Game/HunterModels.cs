@@ -232,15 +232,15 @@ namespace Ranksurge.Game
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
             ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3153f, 0.4929f, 0.3178f), // golden censer
-            ["bao"] = new ModeledWeapon("mixamorig:RightHand", -0.0647f, 0.4939f, 0.3227f),   // rope dart
+            ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.3524f, 0.0648f),   // rope dart (re-measured on the neutral-stance regen FBX: the dart now hangs from the coil in his hand)
             ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.1834f, 0.4558f, 0.1761f), // rifle muzzle (full-length regen: the rifle is carried in both hands now; the muzzle sits at his left hand — re-measured on the new pack, marker render verified)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", -0.1805f, 0.9976f, -0.3466f), // greatsword point
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2792f, 0.9824f, 0.2557f),   // torch-mace head
             ["mina"] = new ModeledWeapon("mixamorig:RightHand", -0.0476f, 0.4431f, 0.2367f), // staff top (crystal and vines are code-built)
-            ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9751f, 0.2494f), // lantern
+            ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
             ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.3549f, 0.8471f, 0.1243f), // raised fan tip
-            ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.0486f, 0.4587f, 0.2777f),  // ice knife point
+            ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.1175f, 0.7758f, 0.1878f),  // ice knife point (re-measured on the 2026-12-15 regen FBX)
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0677f, 0.6361f, 0.2694f), // lightning greatsword point
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
