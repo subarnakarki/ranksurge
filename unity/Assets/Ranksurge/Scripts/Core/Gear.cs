@@ -204,8 +204,15 @@ namespace Ranksurge.Core
         public static int EnhanceCost(GearItem it) => EnhanceCost(it.enhance, it.itemLevel, it.rarity);
         static int EnhanceCost(int enhance, int itemLevel, int rarity) => JsMath.RoundInt(80 * (enhance + 1) * (1 + itemLevel / 8.0) * RarityMult[rarity]);
 
-        public static int SalvageValue(GearItem it) =>
-            JsMath.RoundInt(40 * Math.Pow(RarityMult[it.rarity], 2) * (1 + it.itemLevel / 6.0)) + JsMath.RoundInt(EnhanceCost(Math.Max(0, it.enhance - 1), it.itemLevel, it.rarity) * it.enhance * 0.5);
+        /// <summary>Salvage pays the base value plus half of everything ever spent enhancing the item.
+        /// The old formula used the last step's cost times the enhance level, which refunds ~91% of the
+        /// total spend at +10 and more beyond it (2026-12-15 review).</summary>
+        public static int SalvageValue(GearItem it)
+        {
+            int spent = 0;
+            for (int i = 0; i < it.enhance; i++) spent += EnhanceCost(i, it.itemLevel, it.rarity);
+            return JsMath.RoundInt(40 * Math.Pow(RarityMult[it.rarity], 2) * (1 + it.itemLevel / 6.0)) + JsMath.RoundInt(spent * 0.5);
+        }
 
         /// <summary>Most candidates auto-equip compares in one slot, and most combinations it scores in one search.</summary>
         public const int MaxCandidatesPerSlot = 6;

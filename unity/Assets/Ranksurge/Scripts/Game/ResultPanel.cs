@@ -66,6 +66,7 @@ namespace Ranksurge.Game
                     Row(body, ref y, "+" + string.Join("  +", Infusion.Kinds.Where(a => _o.cores[(int)a] > 0)
                         .Select(a => $"{_o.cores[(int)a]} <color={Affinities.Hex(a)}>{a}</color> core{(_o.cores[(int)a] > 1 ? "s" : "")}")), Palette.TextMain, 32);
                 if (_o.stones > 0) Row(body, ref y, $"+{_o.stones} Evolve stone{(_o.stones > 1 ? "s" : "")}  <size=28><color=#A7ADC4>({_save.evolveStones} in all)</color></size>", Palette.Gold, 32);
+                if (_o.sigils > 0) Row(body, ref y, $"+{_o.sigils} Surge Sigil{(_o.sigils > 1 ? "s" : "")}  <size=28><color=#A7ADC4>({_save.sigils} in all)</color></size>", Palette.Gold, 32);
                 if (_o.readyToEvolve.Count > 0) Row(body, ref y, $"Ready to evolve: {string.Join(", ", _o.readyToEvolve.Select(g => g.name))}", Palette.Gold, 30);
                 if (_o.forged != null) Row(body, ref y, $"Echo-forged: <color=#FFB43D>{_o.forged.name}</color>", Palette.Gold, 36);
                 if (Resonance.Get(_o.duo?.duo) is Duo duo) Row(body, ref y, $"Duo half: <color=#F9A8D4>{_o.duo.name}</color>  <size=28><color=#A7ADC4>({duo.name})</color></size>", Palette.TextMain, 32);
@@ -200,6 +201,7 @@ namespace Ranksurge.Game
             if (_o.rankAfter != _o.rankBefore) y += 68;
             if (_o.leveledUp.Count > 0) y += 54;
             if (_o.stones > 0) y += 54;
+            if (_o.sigils > 0) y += 54;
             if (_o.readyToEvolve.Count > 0) y += 52;
             if (_o.forged != null) y += 58;
             if (_o.cores != null && _o.cores.Sum() > 0) y += 54;
