@@ -140,7 +140,8 @@ folded into this one.
 ## Merge checklist (AGENTS.md)
 
 - [x] Local gate: CoreTests / GameCheck / UgsCheck build, 0 errors.
-- [ ] CI edit-mode job — Silas heights and grounding flipped in-engine.
+- [x] CI edit-mode job — Silas heights and grounding flipped in-engine
+      (both tests pass outright; see Outcome §CI).
 - [ ] In-engine screenshots of Silas (idle + attack) attached to the PR
       from the capture run — **no screenshots, no merge**.
 - [ ] Owner's device verdict is the final visual gate.
@@ -257,7 +258,28 @@ PR #147 measured, and no re-tuning is folded into this PR.
 CoreTests / GameCheck / UgsCheck build, **0 errors** (1 pre-existing
 warning each in GameCheck/UgsCheck, as in prior runs).
 
-### CI
+### CI (PR #155, unity run 49697566257 — the verdict)
 
-_(Updated when this PR's edit-mode run reports: Silas's flipped readings
-and who the two tests fail on next, if anyone.)_
+**`HunterHeightsSitWithTheRoster` and `HuntersStandOnTheGround` both
+PASS.** Silas no longer fails either test, and — the knock-on question —
+**nobody fails next**: Suki, the only model behind Silas in roster order
+(42nd of 42), is inside both bands in-engine, so both tests go fully
+green and the stored-pose queue for them is empty. The Blender point
+estimates for Silas's new readings (fraction 0.9780, residual +0.0017)
+stand as the prediction; the gate prints values only on failure, and
+there is no failure to print. `AttacksDipLikeTheSharedClip`,
+`FeetReachTheGroundInIdle`, `HunterClipsCompleteAndSlotted` and the
+monster test also pass.
+
+The edit-mode job as a whole is still red on exactly the two failures
+that predate this work, with readings **identical** to PR #153's run
+(and to all three probe runs before it):
+
+- `ModeledWeaponsReachTheirRegisteredTips` — anselm weapon reaches
+  0.014, registered 0.007.
+- `WeaponPropsMeasureAtTheirRegisteredReach` — toma-gauntlets tip at
+  0.400, registered 1.55.
+
+Those are separate defects (a modeled-weapon tip registration and a
+weapon-prop scale), untouched by this change and by PR #153; they are
+the remaining edit-mode queue.
