@@ -16,6 +16,15 @@ task, this file wins unless the owner personally says otherwise.
   with 0 errors. The local gate does **not** run Unity edit-mode tests — CI
   does. When a PR exists to fix a CI test, wait for that CI job to report
   before merging.
+- **Descriptions sync with design (owner rule, 2026-12-16).** Any change to a
+  character's design — model, weapon, outfit, proportions — must update that
+  character's descriptions in the SAME PR: the design spec
+  (`plans/hunters/<id>.md` or `plans/hunters/new-hunters.md`, plus the weapon
+  entries in `plans/2026-12-15-weapon-props.md`) and the in-game `HunterData`
+  weapon/lore/look fields in `unity/Assets/Ranksurge/Scripts/Core/GameData.cs`.
+  Historical creation records are verbatim — append a dated sync addendum
+  rather than rewriting them. A fix that brings the model back in line with
+  the existing text needs no text edit; say so in the PR instead.
 - **Standing approval:** the owner has pre-approved git clone and all
   processing of this repository. Never ask for clone permission.
 - **Never call a model done or perfected** on the strength of Blender renders,
