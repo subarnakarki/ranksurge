@@ -65,8 +65,13 @@ namespace Ranksurge.Tests
         // Modeled-weapon tips were measured on the imported FBX when registered; a dissolved
         // weapon (Kofi's spear class) falls far short of its registered reach.
         const float TipBand = 0.10f;
-        // Kai's blades are registered with the tip at +1.55 from the grip (Hunter3D.BuildKaiWeapon).
-        const float BladeReach = 1.55f, BladeBand = 0.10f;
+        // The band every prop's measured tip must land in, around its registered reach.
+        const float BladeBand = 0.10f;
+        // Kai's rank blades were re-authored to the reference proportions on 2026-12-15
+        // (plans/2026-12-15-kai-battle-weapon.md): registered tip +0.92 from the grip
+        // (Hunter3D.BuildKaiWeapon), down from the original +1.55 authoring. The other
+        // hunters' props carry their own registered tips in the PropTips table below.
+        const float KaiBladeReach = 0.92f;
         // Monsters: a pose must not throw the mesh far off its bind ground or inflate its span —
         // the breach wolf's idle sinks 0.93 units (46% of its height) below its bind ground and
         // blows its span out to 1.73x. Sane monsters stay far inside both bands.
@@ -476,12 +481,14 @@ namespace Ranksurge.Tests
                     }
                     else if (name.StartsWith("kai-blade-"))
                     {
-                        // 1.55 is Kai's blades' registered tip (Hunter3D.BuildKaiWeapon) — it
-                        // applies to his blades only. A previous version asserted it against
-                        // every prop and failed Toma's fist cap for measuring exactly its
-                        // registered +0.40 (CI read 0.400007784).
-                        if (bounds.max.y < BladeReach * (1f - BladeBand) || bounds.max.y > BladeReach * (1f + BladeBand))
-                            failures.Add(name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + BladeReach);
+                        // KaiBladeReach is Kai's blades' registered tip (Hunter3D.BuildKaiWeapon)
+                        // — it applies to his blades only. A previous version asserted the old
+                        // 1.55 against every prop and failed Toma's fist cap for measuring exactly
+                        // its registered +0.40 (CI read 0.400007784). The blades were re-authored
+                        // to the reference proportions on 2026-12-15
+                        // (plans/2026-12-15-kai-battle-weapon.md): registered tip +0.92.
+                        if (bounds.max.y < KaiBladeReach * (1f - BladeBand) || bounds.max.y > KaiBladeReach * (1f + BladeBand))
+                            failures.Add(name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + KaiBladeReach);
                         if (bounds.min.y < -0.65f)
                             failures.Add(name + " pommel hangs at " + bounds.min.y.ToString("0.000"));
                     }

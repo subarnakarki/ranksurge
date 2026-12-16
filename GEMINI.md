@@ -70,6 +70,15 @@ Every rule below exists because it shipped broken once (2026-12-15):
     ~66–76% of idle height; that dip alone is *not* a defect (Calla, Coralie,
     and Eira are correct). Judge by whether the anatomy is modeled and
     visible, not by the dip.
+12. **One weapon per hunter, and captures must equip what the build equips.**
+    A prop layered over an in-mesh weapon ships two weapons (Kai carried his
+    generated dagger plus the rank prop at every rank; the S remnant was even
+    weighted to a leg bone, so it wandered off the hand in poses). Remove or
+    account for the in-mesh remnant when a prop replaces it. And the capture
+    setup must generate every asset the build generates — when CaptureSetup
+    skipped WeaponPropSetup, every capture rendered Kai's procedural fallback
+    blade and sphere chain, so review screenshots showed a weapon the game
+    never shipped (2026-12-15).
 
 ## Art & generation
 

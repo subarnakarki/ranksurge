@@ -246,13 +246,16 @@ namespace Ranksurge.Game
             var ls = socket.lossyScale;
             root.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
             float u = height / 3.3f; // 1 at standard hunter height
-            _tip = 1.5f;
+            _tip = 0.92f;
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
             var grip = Arena.Solid(Palette.Hex("#2B2118"));
             _runeMat = new Material(Arena.Emissive(Palette.SurgeGold, Palette.SurgeGold, 0.55f));
             // The Meshy chain blade for Kai's current rank (plans/2026-12-15-weapon-props.md):
-            // the prop is authored at u=1 with the grip at the origin and the tip at +1.55
-            // along the hand bone's +Y, and swaps when his rank changes, like his model.
+            // the prop is authored at u=1 with the grip at the origin and the tip at +0.92
+            // along the hand bone's +Y (re-authored to the reference proportions in
+            // plans/2026-12-15-kai-battle-weapon.md; the original +1.55 authoring hung a
+            // near-floor-length blade down his leg in the idle), and swaps when his rank
+            // changes, like his model.
             // A build whose prop prefabs were not generated falls back to the procedural blade.
             if (WeaponProp(HunterModels.KaiBladeProp, root, u) == null)
                 BuildProceduralKaiBlade(root, u);
@@ -282,7 +285,10 @@ namespace Ranksurge.Game
                 _chainLinks.Add(link);
                 _chainHome.Add(pos);
             }
-            // Surge wrist wraps: glowing bands on both forearms.
+            // Surge wrist wraps: glowing bands on both forearms. Slim and tightly
+            // stacked on purpose: the original 0.20-wide, 0.13-spaced stack read at
+            // battle distance as a single glowing yellow block held in the fist —
+            // the owner's "yellow block" report (plans/2026-12-15-kai-battle-weapon.md).
             foreach (var name in new[] { "wristR", "wristL" })
             {
                 var w = Sockets[name];
@@ -291,8 +297,8 @@ namespace Ranksurge.Game
                 var ws = w.lossyScale;
                 wrap.localScale = new Vector3(1f / Mathf.Max(0.0001f, ws.x), 1f / Mathf.Max(0.0001f, ws.y), 1f / Mathf.Max(0.0001f, ws.z));
                 for (int i = 0; i < 3; i++)
-                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.62f + i * 0.13f) * u, 0),
-                        new Vector3(0.20f, 0.045f, 0.20f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
+                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.60f + i * 0.085f) * u, 0),
+                        new Vector3(0.185f, 0.032f, 0.185f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
             }
         }
 

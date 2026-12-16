@@ -83,6 +83,23 @@ namespace Ranksurge.EditorTools
             // smoothness keep the steel reading as steel under the arena light.
             mat.SetFloat("_Metallic", 0.25f);
             mat.SetFloat("_Smoothness", 0.4f);
+            // Kai's rank blades and chain link carry their gold in the base map (runes,
+            // guard, chain wrap). URP Lit alone washed that gold out under the flat arena
+            // light — on device the S dagger read as a plain dark blade with no gold at
+            // all (plans/2026-12-15-kai-battle-weapon.md). Feed the same map to emission
+            // under a warm tint: the gold texels glow gold, the near-black blade texels
+            // stay dark.
+            if (name.StartsWith("kai-blade-") || name == "kai-chain-link")
+            {
+                mat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(BaseMapPath(name)));
+                mat.SetColor("_EmissionColor", new Color(1.0f, 0.78f, 0.34f) * 1.15f);
+                mat.EnableKeyword("_EMISSION");
+            }
+            else
+            {
+                mat.SetTexture("_EmissionMap", null);
+                mat.DisableKeyword("_EMISSION");
+            }
             EditorUtility.SetDirty(mat);
             return mat;
         }
