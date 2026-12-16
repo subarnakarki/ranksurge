@@ -80,7 +80,7 @@ namespace Ranksurge.Game
                 _animator.applyRootMotion = false;
                 _animator.gameObject.AddComponent<HunterRootLock>();
                 if (_animator.runtimeAnimatorController != null)
-                    go.AddComponent<HunterIdle>().Init(_animator, MonsterModels.Idles);
+                    go.AddComponent<HunterIdle>().Init(_animator, MonsterModels.IdlesFor(key));
             }
         }
 

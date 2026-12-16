@@ -270,7 +270,7 @@ namespace Ranksurge.Tests
                 foreach (var name in required)
                     Assert.IsTrue(clips.Contains(name), key + " pack is missing clip " + name);
                 var states = States(ControllerOf(Resources.Load<GameObject>(MonsterModels.ResourcePath(key))));
-                foreach (var name in new[] { "Idle" }.Concat(OneShotStates).Concat(MonsterModels.Idles))
+                foreach (var name in new[] { "Idle" }.Concat(OneShotStates).Concat(MonsterModels.IdlesFor(key)))
                     Assert.IsTrue(states.ContainsKey(name), key + " controller has no " + name + " state");
                 Assert.AreEqual("Attack", MotionName(states["Basic"]), key + " Basic");
                 Assert.AreEqual("DoubleCombo", MotionName(states["Skill"]), key + " Skill");

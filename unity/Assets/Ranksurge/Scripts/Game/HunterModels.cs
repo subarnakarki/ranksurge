@@ -309,12 +309,12 @@ namespace Ranksurge.Game
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
             ["doha"] = new ModeledWeapon("mixamorig:LeftForeArm", -0.2494f, 0.9047f, 0.1331f), // in-mesh round shield top rim (QA fix-all props, plans/2026-12-15-qa-fix-all-props.md: registered 2026-12-15 so the doha-shield prop is no longer layered over it; farthest point the forearm bone carries from the ground origin, the gate's convention)
-            ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1615f, 0.4998f, -0.0491f), // in-mesh sledgehammer (QA fix-all props: registered 2026-12-15 so the hollis-sledgehammer prop is no longer layered over it, and the hammer island's foot weights were moved to the hand; farthest point the hand bone carries from the ground origin, the gate's convention)
+            ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1551f, 0.6312f, -0.0647f), // in-mesh sledgehammer (QA fix-all props: registered 2026-12-15 so the hollis-sledgehammer prop is no longer layered over it, and the hammer island's foot weights were moved to the hand; re-measured 2026-12-16 on the PR #161 rigidified FBX — the whole island is hand-carried now, so the farthest carried point is the hammer head's true top; farthest point the hand bone carries from the ground origin, the gate's convention)
             ["mina"] = new ModeledWeapon("mixamorig:LeftHand", -0.1930f, 0.8959f, 0.1390f), // staff top (crystal and vines are code-built; the legs-visible regen holds the staff in her left hand)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
             ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.0681f, 0.9453f, 0.1644f), // raised fan tip (re-measured on the 2026-12-15 legs-visible regen FBX)
             ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.1175f, 0.7758f, 0.1878f),  // ice knife point (re-measured on the 2026-12-15 regen FBX)
-            ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0603f, 0.7513f, 0.1932f), // lightning greatsword point
+            ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.2440f, 0.9731f, 0.1781f), // lightning greatsword point (re-measured 2026-12-16 on the PR #161 rigidified FBX: with the blade fully hand-carried, the farthest carried point is the blade's true point beside her head; the old entry measured only the verts the hand happened to carry at >= 0.5 before the headfront split was removed)
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
             // Tavita (QA fix-all CLOTH class, 2026-12-15): his spiked club is in the mesh —
@@ -351,6 +351,14 @@ namespace Ranksurge.Game
             // entry compensated her old all-body pack; her PR #135 pack measures a standard
             // body fraction (0.9795 vs roster median 0.9809), so the stale entry left her
             // rendering 13.1% short and it was removed. The table stays for the next outlier.
+            // Silas is that outlier (2026-12-16, PR #161): rigidifying his scythe onto
+            // LeftHand changed his in-engine stored-pose bake, and the gate reads his body
+            // fraction 0.867 against the roster median 0.976. 0.976 / 0.867 = 1.126; this
+            // entry restores roster parity for his body size. Blender-side bakes of the
+            // original and repaired packs are identical — the shift is in-engine only
+            // (the Odette grounding-divergence family), so the factor comes from the
+            // gate's own numbers, not from a Blender measurement.
+            ["silas"] = 1.13f,
         };
 
         // Values in this table are in the prefab's NATIVE units - the units of the bounds
@@ -368,6 +376,15 @@ namespace Ranksurge.Game
             // in-engine residual is +0.0196 of his height (+3.40 native of 173.1); with
             // -2.0 it reads +0.008, inside the gate's +/-0.030-of-height band.
             ["anselm"] = -2.0f,
+            // Ines (2026-12-16, PR #161): dead centre (+0.0004) on the original pack, but
+            // the staff-rigidify re-export shifted her in-engine idle bake to a -0.0347
+            // residual — just outside the +/-0.030 band — while every Blender-side bake
+            // (bind, stored pose, all three idle takes) is bit-identical between the two
+            // files: the Odette-family engine divergence again. +5.0 native is ~+0.029 of
+            // her ~170 native height, landing the gate residual near -0.005; Hunter3D
+            // applies the same offset at runtime, so her idle's lowest point rests on
+            // the floor instead of sinking through it.
+            ["ines"] = 5.0f,
             // Ines (-0.043) and Calla (+0.02) entries removed 2026-12-15: they were added
             // from the Blender rest-pose sweep, but in-engine (stored pose - the quantity
             // the game and the gate ground by) both sit dead centre with no offset at all

@@ -55,6 +55,17 @@ namespace Ranksurge.Game
         /// monster models in Blender — plans/2026-12-15-qa-fix-all-idle2.md.</summary>
         public static readonly string[] Idles = { "Idle1", "CombatIdle" };
 
+        /// <summary>The idle variants one model actually rotates in battle. boss-orc is
+        /// the exception: the shared Idle1 take crushes THIS model to 2.13–2.25 against
+        /// his CombatIdle's 2.76–2.80 (−24%), a hunched head-down pose the owner read as
+        /// deformed on device (Red Spire 5-4, 2026-12-16), while the same take stays
+        /// within ±7% on orc/boss-golem/demon/boss-drake. He rotates Idle + CombatIdle
+        /// only (2.66 vs 2.76–2.80). The Idle1 clip stays in his pack; it is simply not
+        /// slotted. Measured in plans/2026-12-16-device-fix-bossorc-kai.md.</summary>
+        public static string[] IdlesFor(string key) => key == "boss-orc" ? BossOrcIdles : Idles;
+
+        static readonly string[] BossOrcIdles = { "CombatIdle" };
+
         /// <summary>The clip in each skill slot; every monster uses the standard set.</summary>
         public static string SlotClip(SkillSlot slot) =>
             slot == SkillSlot.Basic ? "Attack" : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";

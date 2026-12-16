@@ -248,7 +248,6 @@ namespace Ranksurge.Game
             float u = height / 3.3f; // 1 at standard hunter height
             _tip = 0.92f;
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
-            var grip = Arena.Solid(Palette.Hex("#2B2118"));
             _runeMat = new Material(Arena.Emissive(Palette.SurgeGold, Palette.SurgeGold, 0.55f));
             // The Meshy chain blade for Kai's current rank (plans/2026-12-15-weapon-props.md):
             // the prop is authored at u=1 with the grip at the origin and the tip at +0.92
@@ -285,21 +284,17 @@ namespace Ranksurge.Game
                 _chainLinks.Add(link);
                 _chainHome.Add(pos);
             }
-            // Surge wrist wraps: glowing bands on both forearms. Slim and tightly
-            // stacked on purpose: the original 0.20-wide, 0.13-spaced stack read at
-            // battle distance as a single glowing yellow block held in the fist —
-            // the owner's "yellow block" report (plans/2026-12-15-kai-battle-weapon.md).
-            foreach (var name in new[] { "wristR", "wristL" })
-            {
-                var w = Sockets[name];
-                var wrap = new GameObject("surge-wrap").transform;
-                wrap.SetParent(w, false);
-                var ws = w.lossyScale;
-                wrap.localScale = new Vector3(1f / Mathf.Max(0.0001f, ws.x), 1f / Mathf.Max(0.0001f, ws.y), 1f / Mathf.Max(0.0001f, ws.z));
-                for (int i = 0; i < 3; i++)
-                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.60f + i * 0.085f) * u, 0),
-                        new Vector3(0.185f, 0.032f, 0.185f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
-            }
+            // No surge wrist wraps: the code-built bands (three stacked cylinders per
+            // forearm, the middle one emissive _runeMat) were removed by owner decision
+            // (2026-12-16, "Can we just remove the block?"). They were pure decoration
+            // left over from the all-procedural weapon build, and their fixed offsets
+            // (0.60 + i*0.085) * u overshot kai-s's forearm (which spans only 0.44 u),
+            // so the emissive band floated past his fist as a glowing yellow brick —
+            // the owner's device reports of 2026-12-15 and 2026-12-16. Kai's portrait
+            // shows no glowing forearm bands; his model's own bracer detailing carries
+            // the look. _runeMat stays: the chain-link fallback and the procedural
+            // blade still use it, and Tick still pulses it.
+            // plans/2026-12-16-device-fix-bossorc-kai.md.
         }
 
         /// <summary>The original code-built cleaver, kept as the fallback when a build has no
