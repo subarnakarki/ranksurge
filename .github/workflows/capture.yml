@@ -6,6 +6,22 @@ name: capture
 # plans/2026-12-13-meshy-batch-1-import.md, plans/2026-12-14-animation-polish.md and
 # plans/2026-12-14-maps-backdrops.md. Also records the first-10-minutes guide played start to finish
 # (tutorial.mp4 and tutorial-events.txt, plans/2026-12-14-first-10-minutes-tutorial.md).
+#
+# MAX-PARALLEL VARIANT (round 2, plans/2026-12-15-ci-speedup.md): the Capture tests run as
+# parallel jobs, one test each, selected by -testFilter. Per-test durations measured from run
+# 49625398004's NUnit results (test execution 54m01s of the 66m23s single-job wall):
+# Screens 21m44s, BattleVideo 9m41s, BattleLayout 9m28s, NewHunters 8m08s,
+# TutorialPlaythrough 4m28s, RosterSheet 0m33s. Each job also pays ~11-12 min of fixed overhead
+# (checkout, free-disk-space ~3m, Library restore, Unity launch/import ~5m, publish/upload).
+# The old Screens test is split in three (ScreensUi + ScreensStagesA/B, districts halved), so
+# there are eight parts and the expected wall is the ScreensStagesA job at ~22-23 min, for
+# ~140 runner-minutes total. The 3-way split in
+# capture.yml (same folder as this file) lands at ~42 min for ~90 runner-minutes; because this repo
+# is public, standard GitHub-hosted runners are free, so the extra runner-minutes cost nothing and
+# wall-clock is the thing worth buying. Pick one file or the other, not both.
+#
+# The model QA gate's ModelQaShots test (PR #142) runs as its own matrix part (model-qa): the
+# explicit -testFilter lists in every part would otherwise silently exclude it from the capture run.
 on:
   pull_request:
     paths:
@@ -64,10 +80,42 @@ jobs:
           else echo "ok=no" >> "$GITHUB_OUTPUT"; echo "::notice::Unity secrets not set yet, so the capture is skipped."; fi
 
   capture:
-    name: Battle video and roster sheet
+    name: Capture (${{ matrix.part }})
     needs: license
     if: needs.license.outputs.ok == 'yes'
     runs-on: ubuntu-latest
+    strategy:
+      # A failing part must not cancel the others: each publishes its own captures.
+      fail-fast: false
+      matrix:
+        include:
+          - part: battle-video
+            filter: 'Ranksurge.Tests.CaptureTests.BattleVideo'
+            check: Capture results (battle-video)
+          - part: battle-layout
+            filter: 'Ranksurge.Tests.CaptureTests.BattleLayout'
+            check: Capture results (battle-layout)
+          - part: roster
+            filter: 'Ranksurge.Tests.CaptureTests.RosterSheet'
+            check: Capture results (roster)
+          - part: screens-ui
+            filter: 'Ranksurge.Tests.CaptureTests.ScreensUi'
+            check: Capture results (screens-ui)
+          - part: screens-stages-a
+            filter: 'Ranksurge.Tests.CaptureTests.ScreensStagesA'
+            check: Capture results (screens-stages-a)
+          - part: screens-stages-b
+            filter: 'Ranksurge.Tests.CaptureTests.ScreensStagesB'
+            check: Capture results (screens-stages-b)
+          - part: new-hunters
+            filter: 'Ranksurge.Tests.CaptureTests.NewHunters'
+            check: Capture results (new-hunters)
+          - part: tutorial
+            filter: 'Ranksurge.Tests.CaptureTests.TutorialPlaythrough'
+            check: Capture results (tutorial)
+          - part: model-qa
+            filter: 'Ranksurge.Tests.CaptureTests.ModelQaShots'
+            check: Capture results (model-qa)
     steps:
       - uses: actions/checkout@v4
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -89,9 +137,10 @@ jobs:
           projectPath: unity
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-linux-il2cpp-4
           testMode: playmode
-          customParameters: -testCategory Capture -force-glcore
+          # The filter names this job's test exactly; all of them carry the Capture category.
+          customParameters: -testFilter "${{ matrix.filter }}" -force-glcore
           artifactsPath: capture-logs
-          checkName: Capture results
+          checkName: ${{ matrix.check }}
           githubToken: ${{ secrets.GITHUB_TOKEN }}
       - name: Join the frames into a video
         if: always()
@@ -116,9 +165,9 @@ jobs:
         if: always() && (github.event.pull_request.head.repo.full_name == github.repository || github.event_name == 'workflow_dispatch')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}
+          DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}-${{ matrix.part }}
         run: |
-          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -e capture/tutorial-events.txt ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || { echo "Nothing to publish"; exit 0; }
+          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -e capture/tutorial-events.txt ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || [ -d capture/layout ] || [ -d capture/model-qa ] || { echo "Nothing to publish"; exit 0; }
           src="$GITHUB_WORKSPACE/capture"
           cd "$RUNNER_TEMP" && git init -q pub && cd pub
           git config user.name "github-actions[bot]"
@@ -129,13 +178,22 @@ jobs:
           for f in battle.mp4 battle-mid.jpg roster.png roster.txt cards.txt tutorial.mp4 tutorial-events.txt; do [ -f "$src/$f" ] && cp "$src/$f" "$DEST/"; done
           if [ -d "$src/screens" ]; then mkdir -p "$DEST/screens" && cp "$src"/screens/*.jpg "$DEST/screens/" 2>/dev/null || true; fi
           if [ -d "$src/new-hunters" ]; then mkdir -p "$DEST/new-hunters" && cp "$src"/new-hunters/*.jpg "$DEST/new-hunters/" 2>/dev/null || true; fi
+          if [ -d "$src/layout" ]; then mkdir -p "$DEST/layout" && cp "$src"/layout/*.jpg "$DEST/layout/" 2>/dev/null || true; fi
+          if [ -d "$src/model-qa" ]; then mkdir -p "$DEST/model-qa" && cp "$src"/model-qa/*.jpg "$DEST/model-qa/" 2>/dev/null || true; fi
           if [ -d "$src/tutorial-steps" ]; then mkdir -p "$DEST/tutorial-steps" && cp "$src"/tutorial-steps/*.jpg "$DEST/tutorial-steps/" 2>/dev/null || true; fi
-          git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})" && git push -q origin captures
+          git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})"
+          # The capture jobs publish in parallel to this branch. If another job pushed
+          # first, rebase onto it (each job writes only its own $DEST folder, so this cannot
+          # conflict) and retry.
+          for attempt in 1 2 3 4; do
+            if git push -q origin captures; then break; fi
+            git fetch -q origin captures && git rebase -q FETCH_HEAD
+          done
           echo "Published to the captures branch: $DEST"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: capture
+          name: capture-${{ matrix.part }}
           path: |
             capture
             capture-logs

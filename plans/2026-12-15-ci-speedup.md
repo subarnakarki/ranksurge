@@ -1,12 +1,9 @@
 # CI speedup — measured baseline and changes (2026-12-15)
 
-> **Status: workflow changes are prepared but NOT applied.** The OAuth token
-> used for this repo lacks the `workflow` scope, so GitHub rejected pushing
-> the patched workflow files. They live outside the repo in
-> `~/workspace/your_files/ci-speedup/` (with a README explaining each change);
-> the owner applies them manually with a workflow-scoped token or the GitHub
-> web UI. This PR carries the analysis only — nothing in `.github/workflows/`
-> changes until the owner applies those files.
+> **Status: APPLIED by PR (branch `zara/ci-speedup-apply`, 2026-12-15).** The
+> owner approved a `gh auth refresh` adding the `workflow` scope to the repo
+> token, so the prepared files are applied in `.github/workflows/` by that PR
+> instead of by hand. See the "Application" section at the end of this plan.
 
 Subarna's complaint: builds and tests take too long. This plan first measures where the
 wall-clock actually goes (GitHub API timings, 2026-12-15), then changes only what the
@@ -255,3 +252,37 @@ capture run (still the in-repo single-job workflow, which selects by
 `-testCategory Capture`) exercises all three new tests back to back and is
 part of the verification; the matrix wall-clock above is only measurable once
 the owner applies the 6-way file.
+
+## Application (2026-12-15, branch `zara/ci-speedup-apply`)
+
+The owner approved a `gh auth refresh` that added the `workflow` scope to the
+token used for this repo (scopes now: gist, read:org, repo, workflow), which
+removed the blocker described in the original status note. The prepared files
+in `~/workspace/your_files/ci-speedup/` are applied by PR:
+
+- `unity.yml` → `.github/workflows/unity.yml`, unchanged from the prepared
+  version (edit-mode no longer waits on the C# job; android keeps its `needs`
+  on purpose).
+- `client.yml` → `.github/workflows/client.yml`, unchanged (android/ios no
+  longer wait on web; concurrency group added).
+- `capture-6way.yml` → `.github/workflows/capture.yml` (the 6-way variant,
+  per the recommendation above — not the 3-way file), with two changes from
+  the prepared file:
+  - The `model-qa` matrix part is uncommented and live: `CaptureTests.ModelQaShots`
+    has landed (PR #142), so the part is no longer optional/future. The header
+    comment says so.
+  - The publish step now handles the `model-qa` output folder. The test writes
+    `capture/model-qa/*.jpg`, and the publish step enumerates folders, so the
+    step gained a `model-qa` copy block in the same pattern as `layout/` and a
+    matching `[ -d capture/model-qa ]` in the "nothing to publish" guard —
+    otherwise the QA sheets would have existed only inside the artifact zip.
+
+Verification before pushing: all three files parse as YAML
+(`yaml.safe_load`); the capture matrix lists 9 parts — battle-video,
+battle-layout, roster, screens-ui, screens-stages-a, screens-stages-b,
+new-hunters, tutorial, model-qa — and every part's `-testFilter` names a test
+that exists in `CaptureTests.cs` on main (ScreensUi/ScreensStagesA/
+ScreensStagesB from PR #139, ModelQaShots from PR #142, the rest pre-existing).
+
+Expected effect once merged: unity PR wall ~7m10s (from 8m36s), client runs
+~2m10s, capture wall ~22–23 min (from the measured 66m23s single job).
