@@ -8,6 +8,11 @@ on:
     paths: ['apps/client/**', 'packages/**', 'package*.json', '.github/workflows/client.yml']
   workflow_dispatch:
 
+# A newer push to the same branch or PR cancels the older run instead of building twice.
+concurrency:
+  group: client-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     name: Unit tests, typecheck, build and smoke test
@@ -25,7 +30,9 @@ jobs:
 
   android:
     name: Android debug APK
-    needs: web
+    # No `needs: web`: this job downloads nothing from the web job and rebuilds the client
+    # itself, so the dependency only serialized the run (~1 min).
+    # See plans/2026-12-15-ci-speedup.md.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -46,7 +53,7 @@ jobs:
 
   ios:
     name: iOS build (unsigned)
-    needs: web
+    # No `needs: web`, same reasoning as the Android job above.
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

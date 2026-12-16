@@ -27,10 +27,12 @@ Usage:
   blender -b --factory-startup -noaudio --python author_quadruped_clips.py -- \
       <rigged.fbx> <tag> <out_dir> <MODE> [PROFILE]
 
-PROFILE is wolf (default), drake, wyrm (boss-drake) or ant (boss-ant):
-the drake and the serpent wyrm have different bone roles from the wolves
-(measured per rig — plans/2026-12-15-drake-quadruped-audit.md), so each
-profile carries its own driver table and clip designs. The ant
+PROFILE is wolf (default), drake, wyrm (boss-drake), ant (boss-ant) or
+wraith: the drake, the serpent wyrm and the floating-robe wraith have
+different bone roles from the wolves (measured per rig —
+plans/2026-12-15-drake-quadruped-audit.md,
+plans/2026-12-15-wraith-clips.md), so each profile carries its own
+driver table and clip designs. The ant
 (plans/2026-12-15-boss-ant-clips.md) is an upright bipedal brute on the
 same humanoid template, whose segmented abdomen blends across
 Hips/Spine02/Spine01 — the library clips' pelvic rotations and crouches
@@ -165,11 +167,37 @@ DRIVERS_WYRM = {
     "wing_r":      (["RightShoulder", "RightArm"], "RightHand", UP, None),
 }
 
+# ------------------------------------------------------------- wraith --
+# Profile for plans/2026-12-15-wraith-clips.md. The wraith is a floating,
+# limbless robe on the same generic template: the leg chains carry the
+# robe's lower mass (LeftLeg is the single heaviest group — the back-left
+# hem; the two sides are skinned asymmetrically), and the arm chains carry
+# real sleeves ending in claws (LeftHand/RightHand groups). Drivers are
+# robe semantics, measured like the others: spine/hood pitch and sway for
+# the upper robe, hem sway + hem swing on the leg chains for the robe's
+# lower mass, sleeve reach + sleeve raise on the arm chains for the claws.
+DRIVERS_WRAITH = {
+    "body_pitch":  (["Hips"], "headfront", DOWN, None),          # + = torso leans in
+    "front_pitch": (["Spine", "Spine01", "neck"], "headfront", DOWN, None),
+    "head_pitch":  (["Head", "neck"], "headfront", DOWN, None),  # + = hood dips
+    "snout":       (["headfront"], "headfront", UP, None),       # + = hood front lifts
+    "sway":        (["Spine", "Hips"], "headfront", SIDE, None),  # lateral bend; sine swings both ways
+    "hem_l":       (["LeftLeg", "LeftUpLeg"], "LeftFoot", SIDE, None),      # low-left robe mass, sideways
+    "hem_r":       (["RightLeg", "RightUpLeg"], "RightToeBase", SIDE, None),
+    "hem_fwd_l":   (["LeftLeg", "LeftUpLeg"], "LeftFoot", FWD, None),      # low-left robe mass, fore/aft
+    "hem_fwd_r":   (["RightLeg", "RightUpLeg"], "RightToeBase", FWD, None),
+    "sleeve_l":    (["LeftArm"], "LeftHand", FWD, None),         # + = left claw reaches forward
+    "sleeve_r":    (["RightArm"], "RightHand", FWD, None),
+    "sleeve_up_l": (["LeftArm", "LeftShoulder"], "LeftHand", UP, None),  # + = left sleeve raises
+    "sleeve_up_r": (["RightArm", "RightShoulder"], "RightHand", UP, None),
+}
+
 PROFILES = {
     "wolf": (DRIVERS, SANITY),
     "drake": (DRIVERS_DRAKE, SANITY_DRAKE),
     "wyrm": (DRIVERS_WYRM, SANITY),
     "ant": (ANT_DRIVERS, ANT_SANITY),
+    "wraith": (DRIVERS_WRAITH, SANITY),
 }
 
 
@@ -1004,8 +1032,190 @@ def build_ant_clips(arm, table, hips_basis=None):
                           (36, 0.02), (44, -0.03), (57, 0)]))))
     return A
 
+
+def build_clips_wraith(arm, table, hips_basis=None):
+    rig = Rig(arm, table, hips_basis)
+    A = {}
+    P = P_
+
+    def lunge(frames, strikes, depth=0.30, amp=0.20):
+        """Hood-lunge strikes on the given impact frames: the robe rears
+        back, snaps forward with the hips driving toward the target, and
+        the hem billows after it. The mass moves by spine/hood pitch and
+        hips translation only — no leg-chain folds — so the silhouette
+        stays a coherent robe (the shipped library Attack smeared it)."""
+        def fn(f):
+            head = Track([(1, 0)])
+            front = Track([(1, 0)])
+            y = Track([(1, 0)])
+            snout = Track([(1, 0)])
+            for imp in strikes:
+                head = combine(head, bump_track(frames, imp - 16, imp + 9, amp),
+                               bump_track(frames, imp - 23, imp - 11, -0.11))
+                front = combine(front, bump_track(frames, imp - 16, imp + 9, amp * 0.7))
+                y = combine(y, bump_track(frames, imp - 14, imp + 13, -depth))
+                snout = combine(snout, bump_track(frames, imp - 3, imp + 7, 0.22))
+            h = head.at(f) / amp
+            return ({"head_pitch": head.at(f), "front_pitch": front.at(f),
+                     "snout": snout.at(f), "body_pitch": 0.05 * h,
+                     "hem_fwd_l": 0.10 * h, "hem_fwd_r": 0.10 * h},
+                    (0, y.at(f), -0.02 * h))
+        return fn
+
+    # --- idles: a slow hover — bob, sway, the hem breathing ------------------
+    A["Idle"] = (121, P({
+        "front_pitch": sine_track(121, 0.014),
+        "head_pitch": sine_track(121, -0.010, phase=0.8),
+        "sway": sine_track(121, 0.028, phase=0.4),
+        "hem_l": sine_track(121, 0.045, phase=1.1),
+        "hem_r": sine_track(121, 0.045, phase=2.3),
+        "hem_fwd_l": sine_track(121, 0.035, phase=0.2),
+        "hem_fwd_r": sine_track(121, 0.035, phase=1.7),
+    }, hips=(0, 0, sine_track(121, 0.012))))
+    A["Idle_02"] = (57, P({  # the hood dips and turns, listening
+        "head_pitch": combine(sine_track(57, 0.02), bump_track(57, 18, 40, 0.07)),
+        "sway": sine_track(57, 0.05),
+        "hem_l": sine_track(57, 0.05, phase=0.9),
+        "hem_r": sine_track(57, 0.05, phase=2.1),
+    }, hips=(0, 0, sine_track(57, 0.010))))
+    A["Idle_03"] = (129, P({  # a slow bow; the robe twists as it sinks
+        "front_pitch": combine(sine_track(129, 0.012, cycles=2), bump_track(129, 52, 88, 0.09)),
+        "head_pitch": combine(sine_track(129, -0.010, cycles=2), bump_track(129, 52, 88, 0.08)),
+        "snout": bump_track(129, 58, 82, -0.06),
+        "hem_l": bump_track(129, 52, 92, 0.10),
+        "hem_r": bump_track(129, 52, 92, -0.10),
+        "hem_fwd_l": sine_track(129, 0.03, cycles=2, phase=0.5),
+        "hem_fwd_r": sine_track(129, 0.03, cycles=2, phase=1.9),
+    }, hips=(0, 0, combine(sine_track(129, 0.010, cycles=2), bump_track(129, 52, 88, -0.012)))))
+    A["Combat_Stance"] = (51, P({  # leaned in, hood up, claws half-raised
+        "body_pitch": const(0.05),
+        "head_pitch": combine(const(0.07), sine_track(51, 0.012, cycles=2)),
+        "snout": const(0.10),
+        "sleeve_up_l": const(0.10),
+        "sleeve_up_r": const(0.10),
+        "sway": sine_track(51, 0.016, cycles=2),
+        "hem_l": sine_track(51, 0.04, cycles=2, phase=1.0),
+        "hem_r": sine_track(51, 0.04, cycles=2, phase=2.2),
+    }, hips=(0, 0, const(-0.010))))
+
+    # --- glide: no gait — lean, bob, the hem streaming and rippling ---------
+    def glide(frames, lean, bob, trail, ripple, sway_amp):
+        ph = lambda f, off: 2 * math.pi * (f - 1) / max(1, frames - 1) + off
+
+        def fn(f):
+            vals = {
+                "body_pitch": lean + 0.012 * math.sin(ph(f, 0.4)),
+                "head_pitch": -0.4 * lean - 0.008 * math.sin(ph(f, 0.4)),
+                "sway": sway_amp * math.sin(ph(f, 0)),
+                "hem_l": sway_amp * 1.4 * math.sin(ph(f, 0.9)),
+                "hem_r": sway_amp * 1.4 * math.sin(ph(f, 0.9 + math.pi)),
+                "hem_fwd_l": trail + ripple * math.sin(ph(f, 1.6)),
+                "hem_fwd_r": trail + ripple * math.sin(ph(f, 1.6 + 0.7)),
+                "sleeve_l": -0.06 + 0.03 * math.sin(ph(f, 0.3)),
+                "sleeve_r": -0.06 + 0.03 * math.sin(ph(f, 0.3 + math.pi)),
+            }
+            return vals, (0, 0, bob * math.sin(ph(f, 0) * 2))
+        return fn
+    A["Walking"] = (32, glide(32, 0.045, 0.010, -0.10, 0.05, 0.030))
+    A["Running"] = (20, glide(20, 0.095, 0.017, -0.19, 0.07, 0.045))
+
+    # --- attacks --------------------------------------------------------------
+    atk = lunge(85, [32], depth=0.30, amp=0.20)
+
+    def attack(f):  # hood lunge + right claw rake on the impact frame
+        vals, loc = atk(f)
+        rake = Track([(1, 0), (24, -0.26), (32, 0.58), (48, 0.05), (85, 0)])
+        r = rake.at(f) / 0.58
+        vals["sleeve_r"] = rake.at(f)
+        vals["sleeve_up_r"] = 0.20 * max(0.0, r)
+        vals["sway"] = 0.08 * r
+        return vals, loc
+    A["Attack"] = (85, attack)
+    dbl = lunge(86, [58], depth=0.27, amp=0.19)
+
+    def double(f):  # left claw rake at f19, hood lunge at f58
+        vals, loc = dbl(f)
+        rake = Track([(1, 0), (11, -0.26), (19, 0.58), (34, 0.04), (86, 0)])
+        r = rake.at(f) / 0.58
+        vals["sleeve_l"] = rake.at(f)
+        vals["sleeve_up_l"] = 0.20 * max(0.0, r)
+        vals["sway"] = -0.08 * r
+        return vals, loc
+    A["Double_Combo_Attack"] = (86, double)
+    tri = lunge(131, [23, 52], depth=0.26, amp=0.19)
+
+    def triple(f):  # two lunges, then a rising, spreading plunge
+        vals, loc = tri(f)
+        fin = bump_track(131, 74, 106, 1.0)
+        plunge = bump_track(131, 88, 108, 1.0)
+        vals["sleeve_up_l"] = 0.34 * fin.at(f)
+        vals["sleeve_up_r"] = 0.34 * fin.at(f)
+        vals["head_pitch"] += 0.22 * fin.at(f)
+        vals["hem_l"] = 0.16 * fin.at(f)
+        vals["hem_r"] = -0.16 * fin.at(f)
+        return vals, (loc[0], loc[1] - 0.18 * plunge.at(f),
+                      loc[2] + 0.10 * fin.at(f) - 0.05 * plunge.at(f))
+    A["Triple_Combo_Attack"] = (131, triple)
+
+    # --- reactions ------------------------------------------------------------
+    A["Hit_Reaction"] = (50, P({
+        "head_pitch": combine(bump_track(50, 2, 20, -0.22), sine_track(50, 0.018, cycles=5)),
+        "body_pitch": bump_track(50, 2, 22, -0.06),
+        "sway": bump_track(50, 2, 22, 0.09),
+        "sleeve_up_l": bump_track(50, 2, 18, 0.12),
+        "sleeve_up_r": bump_track(50, 2, 18, 0.12),
+    }, hips=(0, bump_track(50, 2, 24, 0.14), bump_track(50, 2, 24, 0.015))))
+    A["Dead"] = (90, P({  # the robe sinks and pools, hood bowed, claws slack
+        "body_pitch": Track([(1, 0), (32, 0.16), (90, 0.16)]),
+        "front_pitch": Track([(1, 0), (34, 0.12), (90, 0.12)]),
+        "head_pitch": Track([(1, 0), (36, 0.30), (90, 0.30)]),
+        "sleeve_up_l": Track([(1, 0), (38, -0.14), (90, -0.14)]),
+        "sleeve_up_r": Track([(1, 0), (38, -0.14), (90, -0.14)]),
+        "hem_l": Track([(1, 0), (40, 0.20), (90, 0.20)]),
+        "hem_r": Track([(1, 0), (40, -0.20), (90, -0.20)]),
+        "hem_fwd_l": Track([(1, 0), (40, 0.10), (90, 0.10)]),
+        "hem_fwd_r": Track([(1, 0), (40, 0.10), (90, 0.10)]),
+    }, hips=(0, Track([(1, 0), (34, 0.03), (90, 0.03)]),
+             Track([(1, 0), (36, -0.17), (50, -0.16), (90, -0.16)]))))
+    A["victory"] = (257, P({  # rises tall, sleeves spread, slow sway
+        "head_pitch": combine(bump_track(257, 12, 244, -0.22), sine_track(257, 0.012, cycles=3)),
+        "snout": bump_track(257, 12, 244, 0.13),
+        "sleeve_up_l": combine(bump_track(257, 16, 246, 0.30), sine_track(257, 0.03, cycles=4)),
+        "sleeve_up_r": combine(bump_track(257, 16, 246, 0.30), sine_track(257, 0.03, cycles=4, phase=0.5)),
+        "sleeve_l": bump_track(257, 16, 246, 0.12),
+        "sleeve_r": bump_track(257, 16, 246, 0.12),
+        "sway": sine_track(257, 0.03, cycles=3),
+        "hem_l": sine_track(257, 0.05, cycles=3, phase=1.0),
+        "hem_r": sine_track(257, 0.05, cycles=3, phase=2.2),
+    }, hips=(0, 0, bump_track(257, 12, 244, 0.055))))
+    A["Skill_01"] = (33, P({  # double claw rake
+        "sleeve_l": Track([(1, 0), (7, -0.28), (14, 0.62), (33, 0)]),
+        "sleeve_r": Track([(1, 0), (12, -0.28), (20, 0.62), (33, 0)]),
+        "head_pitch": bump_track(33, 8, 24, 0.15),
+        "sway": bump_track(33, 8, 24, 0.06),
+    }, hips=(0, bump_track(33, 10, 24, -0.10), 0)))
+    A["Skill_02"] = (40, P({  # soul scream: rear back, blast forward
+        "head_pitch": Track([(1, 0), (10, -0.24), (20, 0.27), (32, 0.11), (40, 0)]),
+        "snout": Track([(1, 0), (12, 0.05), (22, 0.36), (34, 0.14), (40, 0)]),
+        "body_pitch": Track([(1, 0), (10, -0.05), (20, 0.08), (40, 0)]),
+        "sleeve_l": Track([(1, 0), (12, -0.15), (22, 0.42), (34, 0.10), (40, 0)]),
+        "sleeve_r": Track([(1, 0), (12, -0.15), (22, 0.42), (34, 0.10), (40, 0)]),
+        "hem_fwd_l": bump_track(40, 16, 30, 0.14),
+        "hem_fwd_r": bump_track(40, 16, 30, 0.14),
+    }, hips=(0, Track([(1, 0), (20, -0.09), (40, 0)]), 0)))
+    A["Regular_Jump"] = (57, P({  # a surge upward, hem flaring, then settle
+        "sleeve_up_l": bump_track(57, 10, 40, 0.22),
+        "sleeve_up_r": bump_track(57, 10, 40, 0.22),
+        "hem_l": bump_track(57, 10, 40, 0.15),
+        "hem_r": bump_track(57, 10, 40, -0.15),
+        "body_pitch": bump_track(57, 12, 38, -0.05),
+        "head_pitch": bump_track(57, 12, 38, -0.06),
+    }, hips=(0, 0, Track([(1, 0), (12, -0.05), (24, 0.16), (38, 0.0), (46, -0.03), (57, 0)]))))
+    return A
+
+
 BUILDERS = {"wolf": build_clips, "drake": build_clips_drake, "wyrm": build_clips_wyrm,
-            "ant": build_ant_clips}
+            "ant": build_ant_clips, "wraith": build_clips_wraith}
 
 
 SETS = {
