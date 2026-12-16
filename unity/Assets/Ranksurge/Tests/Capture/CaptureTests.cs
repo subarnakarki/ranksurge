@@ -1553,6 +1553,9 @@ namespace Ranksurge.Tests
     /// silently substitutes the magenta error shader — while the hunters and monsters, on the
     /// pipeline-agnostic Ranksurge/Hunter shader, look fine (plans/2026-12-15-prop-shader-fix.md).
     /// ProjectSetup.Apply itself runs HunterModelSetup, MonsterModelSetup and WeaponPropSetup.
+    /// After Apply, the reduced-cost capture pipeline replaces the production one (still URP):
+    /// the production asset's shadows/HDR/bloom cost &gt;= 5 s/frame on the headless llvmpipe
+    /// rasterizer, so no capture battery could finish under it (PR #159's measurements).
     /// </summary>
     public sealed class CaptureSetup : IPrebuildSetup
     {
@@ -1562,6 +1565,11 @@ namespace Ranksurge.Tests
             var t = System.Type.GetType("Ranksurge.EditorTools.ProjectSetup, Ranksurge.Editor");
             Assert.IsNotNull(t, "ProjectSetup not found");
             t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            // Swap to the reduced-cost capture pipeline (still URP, so URP Lit props render truly;
+            // the production pipeline's shadows/HDR/bloom cost >= 5 s/frame on the headless
+            // llvmpipe rasterizer and no capture battery could finish — ProjectSetup.UseCapturePipeline,
+            // plans/2026-12-15-qa-fix-all.md).
+            t.GetMethod("UseCapturePipeline", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
             UnityEditor.AssetDatabase.SaveAssets();
             UnityEditor.AssetDatabase.Refresh();
 #endif
