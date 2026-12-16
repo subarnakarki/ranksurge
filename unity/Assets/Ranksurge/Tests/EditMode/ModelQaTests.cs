@@ -65,8 +65,13 @@ namespace Ranksurge.Tests
         // Modeled-weapon tips were measured on the imported FBX when registered; a dissolved
         // weapon (Kofi's spear class) falls far short of its registered reach.
         const float TipBand = 0.10f;
-        // Kai's blades are registered with the tip at +1.55 from the grip (Hunter3D.BuildKaiWeapon).
-        const float BladeReach = 1.55f, BladeBand = 0.10f;
+        // The band every prop's measured tip must land in, around its registered reach.
+        const float BladeBand = 0.10f;
+        // Kai's rank blades were re-authored to the reference proportions on 2026-12-15
+        // (plans/2026-12-15-kai-battle-weapon.md): registered tip +0.92 from the grip
+        // (Hunter3D.BuildKaiWeapon), down from the original +1.55 authoring. The other
+        // hunters' props carry their own registered tips in the PropTips table below.
+        const float KaiBladeReach = 0.92f;
         // Monsters: a pose must not throw the mesh far off its bind ground or inflate its span —
         // the breach wolf's idle sinks 0.93 units (46% of its height) below its bind ground and
         // blows its span out to 1.73x. Sane monsters stay far inside both bands.
@@ -425,14 +430,13 @@ namespace Ranksurge.Tests
             ["kofi-spear"] = 1.60f,          // split -0.50 / +1.60
             ["toma-gauntlets"] = 0.40f,      // fist cap, split -0.02 / +0.40
             ["teo-gauntlets"] = 0.46f,       // fist cap, split -0.02 / +0.46
-            ["lio-bow"] = 0.035f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.035
+            ["lio-bow"] = 0.031f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.0314 on the 2026-12-15 Meshy regeneration (plans/2026-12-15-qa-fix-all-props.md)
             ["doha-shield"] = 0.725f,        // slab height 1.05 as split -0.325 / +0.725 on stored Z: the + side, not the total
             ["aya-lance"] = 2.30f,           // split -0.85 / +2.30
             ["yuna-katana"] = 1.37f,         // split -0.14 / +1.37
             ["rin-daggers"] = 0.71f,         // split -0.14 / +0.71
             ["eira-glaive"] = 2.03f,         // split -0.87 / +2.03
             ["diego-hookswords"] = 1.10f,    // split -0.20 / +1.10
-            ["tavita-club"] = 1.40f,         // split -0.10 / +1.40
             ["lucien-revolvers"] = 0.43f,    // split -0.02 / +0.43
             ["hollis-sledgehammer"] = 1.42f, // split -0.12 / +1.42
             ["ezra-boomerang"] = 0.57f,      // split -0.05 / +0.57
@@ -476,12 +480,14 @@ namespace Ranksurge.Tests
                     }
                     else if (name.StartsWith("kai-blade-"))
                     {
-                        // 1.55 is Kai's blades' registered tip (Hunter3D.BuildKaiWeapon) — it
-                        // applies to his blades only. A previous version asserted it against
-                        // every prop and failed Toma's fist cap for measuring exactly its
-                        // registered +0.40 (CI read 0.400007784).
-                        if (bounds.max.y < BladeReach * (1f - BladeBand) || bounds.max.y > BladeReach * (1f + BladeBand))
-                            failures.Add(name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + BladeReach);
+                        // KaiBladeReach is Kai's blades' registered tip (Hunter3D.BuildKaiWeapon)
+                        // — it applies to his blades only. A previous version asserted the old
+                        // 1.55 against every prop and failed Toma's fist cap for measuring exactly
+                        // its registered +0.40 (CI read 0.400007784). The blades were re-authored
+                        // to the reference proportions on 2026-12-15
+                        // (plans/2026-12-15-kai-battle-weapon.md): registered tip +0.92.
+                        if (bounds.max.y < KaiBladeReach * (1f - BladeBand) || bounds.max.y > KaiBladeReach * (1f + BladeBand))
+                            failures.Add(name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + KaiBladeReach);
                         if (bounds.min.y < -0.65f)
                             failures.Add(name + " pommel hangs at " + bounds.min.y.ToString("0.000"));
                     }

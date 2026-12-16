@@ -118,8 +118,8 @@ namespace Ranksurge.Core
             },
             ["doha"] = new HunterData
             {
-                id = "doha", name = "Gunho Pyo", rank = HunterRank.B, weapon = "Tower shield", role = "Tank, shields", glow = "#FBBF24", spd = 92, hpMul = 1.4, defMul = 1.4,
-                title = "Hexwall Guardian", lore = "A former riot officer whose shield projects a wall of honeycomb light.", look = "Steady eyes behind a tower shield, in heavy guard armor.",
+                id = "doha", name = "Gunho Pyo", rank = HunterRank.B, weapon = "Dome shield", role = "Tank, shields", glow = "#FBBF24", spd = 92, hpMul = 1.4, defMul = 1.4,
+                title = "Hexwall Guardian", lore = "A former riot officer whose dome shield projects a wall of honeycomb light.", look = "Steady eyes behind a rounded dome shield, in heavy guard armor.",
                 skills = new[]
                 {
                     S(B, "Shield Bash", SkillKind.Single, "punch", mult: 0.9, desc: "Slams one enemy with the shield."),

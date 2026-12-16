@@ -16,6 +16,15 @@ task, this file wins unless the owner personally says otherwise.
   with 0 errors. The local gate does **not** run Unity edit-mode tests — CI
   does. When a PR exists to fix a CI test, wait for that CI job to report
   before merging.
+- **Descriptions sync with design (owner rule, 2026-12-16).** Any change to a
+  character's design — model, weapon, outfit, proportions — must update that
+  character's descriptions in the SAME PR: the design spec
+  (`plans/hunters/<id>.md` or `plans/hunters/new-hunters.md`, plus the weapon
+  entries in `plans/2026-12-15-weapon-props.md`) and the in-game `HunterData`
+  weapon/lore/look fields in `unity/Assets/Ranksurge/Scripts/Core/GameData.cs`.
+  Historical creation records are verbatim — append a dated sync addendum
+  rather than rewriting them. A fix that brings the model back in line with
+  the existing text needs no text edit; say so in the PR instead.
 - **Standing approval:** the owner has pre-approved git clone and all
   processing of this repository. Never ask for clone permission.
 - **Never call a model done or perfected** on the strength of Blender renders,
@@ -70,6 +79,15 @@ Every rule below exists because it shipped broken once (2026-12-15):
     ~66–76% of idle height; that dip alone is *not* a defect (Calla, Coralie,
     and Eira are correct). Judge by whether the anatomy is modeled and
     visible, not by the dip.
+12. **One weapon per hunter, and captures must equip what the build equips.**
+    A prop layered over an in-mesh weapon ships two weapons (Kai carried his
+    generated dagger plus the rank prop at every rank; the S remnant was even
+    weighted to a leg bone, so it wandered off the hand in poses). Remove or
+    account for the in-mesh remnant when a prop replaces it. And the capture
+    setup must generate every asset the build generates — when CaptureSetup
+    skipped WeaponPropSetup, every capture rendered Kai's procedural fallback
+    blade and sphere chain, so review screenshots showed a weapon the game
+    never shipped (2026-12-15).
 
 ## Art & generation
 

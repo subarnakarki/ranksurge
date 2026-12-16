@@ -343,7 +343,12 @@ namespace Ranksurge.Tests
             Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
             var dex = HunterModels.RigOf("dex");
             Assert.IsFalse(dex.Idles.Contains("Idle1"), "dex idles into the leg-fold clip");
-            Assert.IsTrue(dex.Idles.Contains("Idle2"), "dex keeps his standing idle");
+            // Updated 2026-12-15 (qa-fix-all): the original assertion pinned Idle2 as
+            // dex's standing idle from still renders, but take-level measurement in the
+            // qa-fix-all pass shows dex's Idle2 is the shared stretch/sway take (spine
+            // pitch swings -0.40/+0.50 rad mid-take) — the same defect removed from
+            // every other rig's rotation. Dex idles on his base Idle only.
+            Assert.IsFalse(dex.Idles.Contains("Idle2"), "dex idles into the stretch/sway take");
             Assert.AreEqual("Attack", HunterModels.SlotClip("dex", SkillSlot.Basic), "dex slots unchanged");
             Assert.AreEqual("TripleCombo", HunterModels.SlotClip("dex", SkillSlot.Ultimate), "dex slots unchanged");
         }

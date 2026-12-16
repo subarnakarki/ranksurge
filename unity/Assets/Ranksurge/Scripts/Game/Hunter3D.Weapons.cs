@@ -211,7 +211,16 @@ namespace Ranksurge.Game
                     var board = WeaponProp("mags-skateboard", b, u);
                     if (board != null)
                     {
-                        board.transform.localRotation = Quaternion.Euler(0, 0, 12);
+                        // Compose the 12-degree tilt with the prefab's authored root
+                        // rotation, never replace it: the authored rotation is the FBX
+                        // importer's axis conversion that stands the deck upright on the
+                        // back. Replacing it (the rotational twin of the root-scale
+                        // overwrite WeaponProp guards against) laid the deck along the
+                        // holder's forward axis, so it speared through her torso and
+                        // its front end poked out of her chest — the QA strips' missing
+                        // skateboard and magenta chest patch
+                        // (plans/2026-12-15-qa-fix-all-props.md).
+                        board.transform.localRotation = board.transform.localRotation * Quaternion.Euler(0, 0, 12);
                         break;
                     }
                     Part(PrimitiveType.Cube, b, new Vector3(0, 0.05f, 0) * u, new Vector3(0.32f, 1.1f, 0.035f) * u, new Vector3(0, 0, 12), Arena.Solid(Palette.Hex("#EAB308")));
@@ -395,7 +404,9 @@ namespace Ranksurge.Game
                     if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
                     {
                         var spare = WeaponProp("kofi-spear", BackHolder(0.18f * u), u);
-                        if (spare != null) spare.transform.localRotation = Quaternion.Euler(0, 0, 12);
+                        // Compose, never replace — same authored-rotation bug as the mags
+                        // skateboard case above (plans/2026-12-15-qa-fix-all-props.md).
+                        if (spare != null) spare.transform.localRotation = spare.transform.localRotation * Quaternion.Euler(0, 0, 12);
                         break;
                     }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);

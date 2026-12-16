@@ -26,7 +26,7 @@ credits on hand.
 | kai | Chain blade | DELUXE, see below |
 | toma | Gauntlets | pair, one gen mirrored |
 | lio | Bow | |
-| doha | Tower shield | arm socket, not hand |
+| doha | Dome shield | in-mesh (ModeledWeapons); owner decision 2026-12-16 — the dome is the shipped design |
 | aya | Lance | |
 | yuna | Katana | |
 | rin | Twin daggers | pair, one gen mirrored |
@@ -268,3 +268,41 @@ Joined from GameData (id -> weapon), Hunter3D.WeaponShape (lowercase + overrides
 | wren | Wren Halloway | Climbing picks | climbing picks | PROP | R+L |
 
 Cross-checks that bit: mags' skateboard is built on the BACK holder today (not under her feet) - the prop goes on the back. corvin's GameData text says 'Flask launcher' but WeaponShape overrides him to a rifle, matching his model's moves - the prop is the rifle. bao's override (bow) is moot: his rope dart is modeled. Kai's chain blade has its own builder, not the switch.
+
+## Description sync (2026-12-16, zara/qa-fix-all) — supersessions
+
+Per the owner's description-sync rule (AGENTS.md, 2026-12-16), the following
+entries in this document no longer describe what ships; this section supersedes
+them. The historical tables are left as the build record.
+
+- **Kai blades (Outcome: Kai deluxe, "tip sits at +1.55"):** superseded. The
+  blades were re-authored to the approved reference proportions (PR #158,
+  integrated in qa-fix-all): tip +0.926, registered reach 0.92, blade ≈ 2–2.5×
+  the grip; gold is emissive on kai-blade-* and kai-chain-link.
+- **tavita-club (build table, processing table, generation table, mapping row
+  "PROP"):** superseded. Owner decision 2026-12-16: the prop is dropped,
+  Tavita's in-mesh modeled club is his only weapon (registered in
+  ModeledWeapons). The prop asset was deleted from Models/Weapons in
+  qa-fix-all (recoverable from git history).
+- **doha-shield / hollis-sledgehammer (mapping rows "PROP"):** weapon SOURCE
+  changed in qa-fix-all — both hunters are registered in ModeledWeapons
+  (2026-12-15, qa-fix-all props), so the props no longer equip; they remain as
+  assets and code fallbacks. Weapon identity is unchanged (shield /
+  sledgehammer). NOTE on doha — RESOLVED 2026-12-16 by owner decision:
+  Subarna kept the dome. The in-mesh domed shield Meshy generated is the
+  shipped design; the full-height TOWER shield existed only in text and is
+  retired as text-only history. Descriptions were synced to the dome the
+  same day in this PR (plans/hunters/doha.md incl. its prompts,
+  plans/hunters/README.md, plans/2026-12-12-hunter-designs.md, and the
+  GameData doha weapon/lore/look fields). The honeycomb gold-light
+  projection and Titan Wall fiction are unchanged — the projected dome is
+  the shield's own shape extended. The doha-shield prop remains an
+  unequipped asset/fallback only.
+- **lio-bow (generation table):** superseded asset. Regenerated via Meshy in
+  qa-fix-all from the approved reference (~/workspace/weapon-refs/lio-bow.png);
+  same registered span 1.30, PropTips entry now 0.031. The old prop was a
+  dead-flat bow that read as a blob end-on.
+- **eira-glaive:** pommel reattached (geometry repair, +0.13z) — no design
+  change. **mags skateboard:** equip rotation fixed so the deck sits as
+  designed — no design change. **kai-blade-s:** grip gap welded — no design
+  change.

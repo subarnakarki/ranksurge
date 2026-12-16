@@ -113,3 +113,20 @@ All concepts, text prompts, image outputs, and asset files cataloged within this
 ## 5. 3D model record (added 2026-12-12)
 - In game: unity/Assets/Resources/Models/Kai/ (kai.fbx, kai-base.jpg, kai-normal.png, kai-metallic-smoothness.png), set up by KaiModelSetup.cs and loaded by Hunter3D.cs. Made with Meshy from 03_kai_character_sheet_approved.jpg; see the [hunter 3D models plan](../2026-12-11-hunter-3d-models.md).
 - Planned: Basic (Chain Lash) and Skill (Surge Hook) clips to match the skill-matched animations decision.
+
+---
+
+## Design sync addendum (2026-12-16, zara/qa-fix-all) — shipped weapon supersedes the 1.0 wording
+
+The 1.0 record above is verbatim and unchanged. Its "heavy single-edged tactical
+cleaver" wording no longer describes the shipped weapon. As shipped (deluxe
+props, PR #129; resized to the approved reference in PR #158 / qa-fix-all):
+
+- **One short, broad chain-dagger per rank** (E plain worn steel; ornament, gold
+  inlay and glowing gold rune etchings escalate to the S rank's black-and-gold
+  rune blade). Blade ≈ 2–2.5× the grip; registered reach 0.92 (tip +0.926) —
+  a compact dagger, not a cleaver or sword (see AGENTS.md).
+- Gold guard, runes and chain are emissive, so the "gold-lit chain blade" of
+  GameData reads true in game.
+- The chain is the sculpted gold link mesh instanced along the existing
+  _chainLinks curve, anchored at the pommel ring, as in the 1.0 record.

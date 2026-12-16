@@ -81,10 +81,19 @@ namespace Ranksurge.Game
         // texture under Assets/Ranksurge/Models/Weapons, prefabs generated at
         // Resources/Models/Weapons by WeaponPropSetup. Kai's six rank blades swap with his
         // rank like his models do; the chain link is instanced along his chain.
-        /// <summary>Every weapon prop name: Kai's six blades, the chain link, and the 23 hunter props.</summary>
+        /// <summary>Every weapon prop name: Kai's six blades, the chain link, and the 22 hunter props.
+        /// "tavita-club" was removed 2026-12-15 (QA fix-all CLOTH class,
+        /// plans/2026-12-15-qa-fix-all-cloth.md): Tavita's model carries a complete
+        /// in-mesh spiked club (weights repaired in PR #151), so the PR #140 prop
+        /// club layered a SECOND club on him — together they read as a huge black
+        /// slab across his body plus a thin rod. He now carries exactly one club:
+        /// the in-mesh one. CONFIRMED by the owner 2026-12-16: drop the PR #140 prop,
+        /// keep the in-mesh club. The prop asset (Models/Weapons/tavita-club.fbx +
+        /// tavita-club-base.jpg) and its ModelQaTests PropTips entry were removed the
+        /// same day; the asset is recoverable from git history before zara/qa-fix-all.</summary>
         public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link",
             "kofi-spear", "toma-gauntlets", "teo-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
-            "eira-glaive", "diego-hookswords", "tavita-club", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
+            "eira-glaive", "diego-hookswords", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
             "corvin-rifle", "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles", "brigid-foamcannon",
             "juno-drone", "mags-skateboard", "wren-picks" };
 
@@ -100,15 +109,15 @@ namespace Ranksurge.Game
         // enemy). Eira, Pip, Teo and Toma use the Ultimates Subarna named.
         static readonly Dictionary<string, Rig> Rigs = new Dictionary<string, Rig>
         {
-            ["amara"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["calla"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
-            ["eira"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)),
+            ["amara"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["calla"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["eira"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Batch 2 (plans/2026-12-14-meshy-batch-2-import.md). Aya's Reaping Swing turns the body round
             // (336 degrees), so it is not used for a slot. Bao's, Ezra's and Anselm's Drive packs held Lio's,
             // Teo's and Hollis's models; Bao and Anselm landed via the API batch below, and Ezra's own
             // verified export lands in the missing-hunters import
             // (plans/2026-12-14-missing-hunters-import.md).
-            ["aya"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            ["aya"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Full-length regeneration batch 1 (plans/2026-12-15-fullbody-batch-1.md): brigid, corvin,
             // dex, ezra, kofi, lucien and teo were regenerated through the API from new full-length
             // portraits (their old portraits were cropped at the waist or mid-thigh, and the old web
@@ -116,10 +125,10 @@ namespace Ranksurge.Game
             // clip names (ChargedAxeChop, RifleCharge, FastLightning, CowboyQuickDrawShooting,
             // WeaponCombo, Idle3) no longer exist for them. Teo's ultimate slot takes TripleCombo:
             // his named ChargedGroundSlam is a web-library clip the API library cannot produce.
-            ["brigid"] = Api(),
-            ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["corvin"] = Api(),
-            ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
+            ["brigid"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["coralie"] = new Rig(30, new[] { "Idle1", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["corvin"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["diego"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
             // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs held Bram's, Odette's,
             // Amara's and Mags's models; Nadia landed via the API batch below, Ines kept her older model
@@ -132,23 +141,29 @@ namespace Ranksurge.Game
             // at the full 15,000 target after the first generation came out at half density
             // (Subarna's call, 2026-12-15).
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
-            ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["kofi"] = Api(),
+            // Juno's rotation drops Idle2 (QA fix-all idle class, plans/2026-12-15-qa-fix-all-idle.md):
+            // the shared library's Idle2 is a back-arch stretch (arms flung, head thrown back at
+            // frames ~32-90) that reads as a falling/death pose in any still. The clip stays in
+            // the pack; it just never idles into it.
+            ["juno"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
+            ["kofi"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Batch 2, part C. Narae's, Sera's, Suki's and Silas's Drive packs hold Eira's, Yuna's, Aya's and
             // S-rank Kai's models, so those four wait for new exports; Narae, Sera and Suki keep their older
             // models meanwhile.
-            ["rin"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
-            ["tavita"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
+            // Rin and Tavita drop Idle2 for the same reason as Juno above: the shared Idle2
+            // back-arch stretch is not an idle pose in a still (QA fix-all idle class).
+            ["rin"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
+            ["tavita"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
             ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-d"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-c"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-b"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["kai-a"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["kai-s"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ChargedGroundSlam", 1.63f, 3.00f)),
-            ["lio"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
-            ["lucien"] = Api(),
+            ["lio"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["lucien"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
-            ["teo"] = Api(),
+            ["teo"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["toma"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("HeavyHammerSwing", 1.53f, 1.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["wren"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["yuna"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
@@ -159,31 +174,52 @@ namespace Ranksurge.Game
             // the batch and Dex's model is regenerated in the leg-fix regeneration
             // (plans/2026-12-14-leg-fix-regeneration.md): hers replaces her batch 2 web model, his
             // replaces the batch's first Dex, whose portrait was waist-up.
-            ["anselm"] = ApiStanding(),
-            ["bao"] = Api(),
+            ["anselm"] = ApiIdle1Only(),
+            // Bao (QA fix-all idle class extension, plans/2026-12-15-qa-fix-all-cloth.md):
+            // like Tavita/Rin on the idle branch, his rotation drops Idle2 — the shared
+            // library's Idle2 is a back-arch stretch (his take spans 1.766-2.377 against a
+            // 1.900 rest span, arms flung/head back mid-take), and HunterIdle's random
+            // 0-0.6 start lands squarely in the arch. Idle1 is his verified standing idle
+            // (span 1.859-1.871, minz -0.005..-0.002 over 13 samples); CombatIdle stays
+            // as the combat stance. The clip stays in the pack.
+            ["bao"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             // Missing-hunters import (plans/2026-12-14-missing-hunters-import.md): the two verified
             // web exports that never landed. Ezra takes the standard library slots; Mirelle's
             // ultimate is her Charm Whip spin, timed from the clip map kept above. Both models'
             // sway masks came out of the standard capsule pass (Mirelle's chest channel is small:
             // 59 verts clear of the torso capsule, the Odette pattern).
-            ["ezra"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
-            ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
-            ["dex"] = ApiNoIdle1(),
-            ["haru"] = ApiStanding(),
-            ["hollis"] = Api(),
-            ["ines"] = Api(),
-            ["jax"] = Api(),
-            ["mina"] = ApiStanding(),
-            ["nadia"] = ApiStanding(),
-            ["odette"] = Api(),
-            ["pip"] = Api(),
-            ["sera"] = ApiStanding(),
-            ["silas"] = ApiStanding(),
-            ["suki"] = Api(),
+            ["ezra"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["mirelle"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["dex"] = ApiNoVariants(), // base Idle only: Idle1 folds his legs (stance audit) and Idle2 is the shared stretch/sway take (spine pitch swings -0.40/+0.50 rad mid-take, measured 2026-12-15) — plans/2026-12-15-qa-fix-all.md
+            ["haru"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["hollis"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            // Ines idles on the base Idle only (QA fix-all idle class,
+            // plans/2026-12-15-qa-fix-all-idle.md): her Idle1/Idle2 takes are root-lifted
+            // (+0.043..+0.052 m at every frame, so she floats), Idle2 is the shared back-arch
+            // stretch, and her CombatIdle is a kneel with the legs tucked under (reads as
+            // sitting on air). The base Idle is grounded (-0.011 m) and standing throughout.
+            // The clips stay in the pack; they just never idle into them.
+            ["ines"] = ApiNoVariants(),
+            ["jax"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["mina"] = ApiIdle1Only(),
+            ["nadia"] = ApiIdle1Only(),
+            ["odette"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["pip"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["sera"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["silas"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["suki"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
         };
 
         /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>
         static Rig Api() => new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Idle2 closure, roster-wide (plans/2026-12-15-qa-fix-all-idle2.md): the shared
+        // library's Idle2 is a back-arch stretch (frames ~32-90), not an idle, so it leaves
+        // every rotation it was still in. Idle1 and CombatIdle were verified standing and
+        // grounded per model in Blender before this helper was applied; Api() itself is
+        // unchanged because bao (cloth section) and ines (idle section) still resolve
+        // through it on their own sections' terms.
+        static Rig ApiNoIdle2() => new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         // Sera and Silas (Subarna's device verdict, 2026-12-15): the Combat_Stance crouch plus
         // their long coats hides their legs at battle scale - they read as legless. Their idle
@@ -191,11 +227,29 @@ namespace Ranksurge.Game
         // plans/2026-12-15-battle-idle-fix.md
         static Rig ApiStanding() => new Rig(30, new[] { "Idle1", "Idle2" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
+        // Anselm, Mina and Nadia (QA fix-all idle class, plans/2026-12-15-qa-fix-all-idle.md):
+        // like ApiStanding, but the rotation also drops Idle2 — the shared library's Idle2 is
+        // a back-arch stretch (arms flung wide, head thrown back through frames ~32-90 of 129)
+        // that reads as a falling/death pose in any still, which is exactly what the manual/110
+        // QA strips caught for all three. Idle1 is a grounded standing idle for each of them
+        // (measured min -0.008..+0.014 m over the take). The clip stays in the pack.
+        static Rig ApiIdle1Only() => new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Ines (same plan): no idle variants at all — see her entry above for the per-clip
+        // measurements. She idles on the base Idle take alone, like Doha and the Kai ranks.
+        static Rig ApiNoVariants() => new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
         // Dex (stance audit, 2026-12-15): his Idle1 stands on one leg with the other folded up
         // at knee height, held by his hand - a leg-grab stretch, not an idle. His rotation drops
-        // Idle1; Idle2 and the combat stance stay (his legs read clearly in both). The clip stays
-        // in the model, just never idles into it. plans/2026-12-15-model-fixes-batch-b.md
-        static Rig ApiNoIdle1() => new Rig(30, new[] { "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+        // Idle1; the clip stays in the model, just never idles into it.
+        // plans/2026-12-15-model-fixes-batch-b.md
+        // QA fix-all idle class extension (plans/2026-12-15-qa-fix-all-cloth.md): the
+        // rotation ALSO drops Idle2 (the shared back-arch stretch; Dex's take spans
+        // 1.722-2.306 against a 1.900 rest span) and CombatIdle (a crouch at span
+        // 1.702-1.771 with minz -0.041..-0.038 — as his only remaining variant it would
+        // leave him permanently crouched). That leaves no variant standing/grounded, so
+        // like Ines on the idle branch he idles on the base Idle take alone (measured
+        // standing at span 1.822-1.861, minz -0.009..+0.002 over 13 samples).
 
         // Empty since Ines moved to the API rig in the 2026-12-15 review import: every hunter is a
         // rig model now. The table stays so Folder/ResourcePath keep their older-model fallback shape.
@@ -254,6 +308,8 @@ namespace Ranksurge.Game
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", 0.1321f, 0.8359f, 0.1610f), // greatsword point (re-measured on the legs-visible regen, roster audit 2026-12-15)
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
+            ["doha"] = new ModeledWeapon("mixamorig:LeftForeArm", -0.2494f, 0.9047f, 0.1331f), // in-mesh round shield top rim (QA fix-all props, plans/2026-12-15-qa-fix-all-props.md: registered 2026-12-15 so the doha-shield prop is no longer layered over it; farthest point the forearm bone carries from the ground origin, the gate's convention)
+            ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1615f, 0.4998f, -0.0491f), // in-mesh sledgehammer (QA fix-all props: registered 2026-12-15 so the hollis-sledgehammer prop is no longer layered over it, and the hammer island's foot weights were moved to the hand; farthest point the hand bone carries from the ground origin, the gate's convention)
             ["mina"] = new ModeledWeapon("mixamorig:LeftHand", -0.1930f, 0.8959f, 0.1390f), // staff top (crystal and vines are code-built; the legs-visible regen holds the staff in her left hand)
             ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
             ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.0681f, 0.9453f, 0.1644f), // raised fan tip (re-measured on the 2026-12-15 legs-visible regen FBX)
@@ -261,6 +317,16 @@ namespace Ranksurge.Game
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0603f, 0.7513f, 0.1932f), // lightning greatsword point
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
+            // Tavita (QA fix-all CLOTH class, 2026-12-15): his spiked club is in the mesh —
+            // a separate 1,768-vert component skinned entirely to the Head bone (it rests
+            // over his shoulder at bind, the Haru pattern). Registering it here is what
+            // stops Hunter3D building the code/prop club on top of it (one weapon per
+            // hunter, AGENTS.md rule 12); "tavita-club" also came out of WeaponProps
+            // above. Tip measured on the shipped FBX with the measure_tip2 convention
+            // (farthest point the bone carries from the ground origin): the club's top
+            // spike at stored (-0.197, 0.315, 1.562) on a 1.600 height; the gate's
+            // Head-bone reach reads 0.9848 of height against this entry's 1.0037.
+            ["tavita"] = new ModeledWeapon("mixamorig:Head", 0.1229f, 0.9766f, -0.1966f), // in-mesh spiked club top (over his shoulder at bind)
         };
 
         /// <summary>The weapon in the hunter's mesh, if its model carries one.</summary>

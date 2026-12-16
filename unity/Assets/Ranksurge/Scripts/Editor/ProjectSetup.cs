@@ -21,6 +21,8 @@ namespace Ranksurge.EditorTools
         const string SettingsDir = "Assets/Ranksurge/Settings";
         const string PipelinePath = SettingsDir + "/Ranksurge-URP.asset";
         const string RendererPath = SettingsDir + "/Ranksurge-Renderer.asset";
+        const string CapturePipelinePath = SettingsDir + "/Ranksurge-Capture-URP.asset";
+        const string CaptureRendererPath = SettingsDir + "/Ranksurge-Capture-Renderer.asset";
         const string PostFxPath = "Assets/Resources/PostFx.asset";
         public const string ScenePath = "Assets/Ranksurge/Scenes/Main.unity";
         public const string AppId = "com.ranksurge.game";
@@ -76,6 +78,64 @@ namespace Ranksurge.EditorTools
             asset.msaaSampleCount = 1;
             asset.renderScale = 1f;
             AssetDatabase.CreateAsset(asset, PipelinePath);
+            return asset;
+        }
+
+        /// <summary>
+        /// Capture sessions (the CI playmode tests) render on the headless llvmpipe rasterizer, where the
+        /// production URP asset — shadow maps, HDR, camera depth/opaque textures, the bloom post chain —
+        /// costs &gt;= 5 s/frame (measured on PR #159's runs: Boot()'s 600-frame wait alone exceeded
+        /// 54 min), so a full capture battery cannot finish. The capture pipeline is the same pipeline
+        /// family — URP, so the props' URP Lit materials render with their real materials instead of the
+        /// magenta error shader (plans/2026-12-15-prop-shader-fix.md) — with the expensive passes
+        /// stripped: no shadow maps, no HDR, no camera textures, and no post-processing data on the
+        /// renderer (no bloom). Fidelity trade-off, recorded in plans/2026-12-15-qa-fix-all.md: captures
+        /// prove identity, geometry, placement, scale and material/base colour; they do not prove
+        /// production lighting, shadows or bloom. Builds and the editor keep the production pipeline —
+        /// only CaptureSetup calls this.
+        /// </summary>
+        public static void UseCapturePipeline()
+        {
+            var pipeline = CapturePipeline();
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = pipeline;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+            Debug.Log("Ranksurge: capture pipeline assigned (URP, reduced cost: no shadows/HDR/post).");
+        }
+
+        static void SetBool(SerializedObject so, string property, bool value)
+        {
+            var p = so.FindProperty(property);
+            if (p != null) p.boolValue = value;
+        }
+
+        static UniversalRenderPipelineAsset CapturePipeline()
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(CapturePipelinePath);
+            if (existing != null) return existing;
+            var renderer = ScriptableObject.CreateInstance<UniversalRendererData>();
+            // Deliberately no postProcessData on the capture renderer: no post chain runs.
+            AssetDatabase.CreateAsset(renderer, CaptureRendererPath);
+            var asset = UniversalRenderPipelineAsset.Create(renderer);
+            asset.supportsHDR = false;
+            asset.msaaSampleCount = 1;
+            asset.renderScale = 1f;
+            asset.shadowDistance = 0f;
+            asset.supportsCameraDepthTexture = false;
+            asset.supportsCameraOpaqueTexture = false;
+            // The shadow toggles are read-only properties in this URP version; their
+            // serialized backing fields are the writable path.
+            var so = new SerializedObject(asset);
+            SetBool(so, "m_MainLightShadowsSupported", false);
+            SetBool(so, "m_AdditionalLightShadowsSupported", false);
+            SetBool(so, "m_SoftShadowsSupported", false);
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.CreateAsset(asset, CapturePipelinePath);
             return asset;
         }
 
