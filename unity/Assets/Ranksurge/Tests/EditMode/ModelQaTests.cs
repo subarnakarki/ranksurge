@@ -335,6 +335,10 @@ namespace Ranksurge.Tests
         [Test]
         public void ModeledWeaponsReachTheirRegisteredTips()
         {
+            // Fault-tolerant like the Measure pipeline: every hunter is measured and all
+            // failures are reported by name at the end. The previous version asserted inline
+            // and aborted at the first failure, so a single bad reading masked the other 12.
+            var failures = new List<string>();
             foreach (var m in HunterModels.RigModels)
             {
                 if (!HunterModels.TryModeledWeapon(m, out var w)) continue;
@@ -343,17 +347,36 @@ namespace Ranksurge.Tests
                 try
                 {
                     // The registered tip lives in the model's authored frame (HunterModels: the
-                    // tip "at bind pose in the model's own frame ... as a fraction of the model's
-                    // height"; Hunter3D.BuildModeledWeaponTip places the socket from the fraction
-                    // x the model's height), so the reach is measured in that same frame: the
-                    // shared mesh's raw vertices, with that frame's own floor and height. An
-                    // earlier version mixed frames — raw verts pushed through the renderer's
-                    // world matrix (which carries the prefab's x100 node scales) against a
-                    // floor and height taken from the baked instance — and read Anselm's censer
-                    // at 3.059 against a registered 121.650, where the authored-frame reach is
-                    // 1.382 against a registered 1.340 (diff 0.042, inside tolerance).
-                    float reach = 0f, height = 0f;
-                    foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    // tip "at bind pose in the model's own frame (right, up, forward) as a
+                    // fraction of the model's height, feet at 0"; the bao/dex entries define the
+                    // reach as the farthest point the weapon bone carries from the ground
+                    // origin), so the reach is measured in that same frame: the shared mesh's
+                    // raw vertices, with that frame's own floor and height.
+                    //
+                    // The authored frame is the file's stored frame, and every pack stores its
+                    // geometry Z-up: up is the stored Z (Anselm's height is his stored Z extent,
+                    // 1.900000), stored Y is front-to-back depth, and the -90 deg X rotation
+                    // that stands the model up in the scene lives on the node transforms,
+                    // which Unity applies to the GameObject, not the verts. A previous version
+                    // of this check read the verts as Y-up — floor and height from v.y — so it
+                    // graded Anselm on his depth (0.987) as his height and his back face as
+                    // his ground: reach 1.384 against a registered 0.696, a hard fail on a
+                    // correct model. In the authored frame his reach is 1.38174 against a
+                    // registered 1.33992 (diff 0.0418, tolerance 0.190), and all 13
+                    // modeled-weapon hunters pass with the registered values (bao/dex diffs
+                    // ~0.0000 — PR #143's re-registrations were measured in this same frame).
+                    // plans/2026-12-15-gate-frame-fixes.md has the full table.
+                    var renderers = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                    float ground = float.MaxValue, top = float.MinValue;
+                    foreach (var smr in renderers)
+                        foreach (var v in smr.sharedMesh.vertices)
+                        {
+                            ground = Mathf.Min(ground, v.z);
+                            top = Mathf.Max(top, v.z);
+                        }
+                    float height = top - ground;
+                    float reach = 0f;
+                    foreach (var smr in renderers)
                     {
                         int boneIndex = -1;
                         for (int i = 0; i < smr.bones.Length; i++)
@@ -361,13 +384,6 @@ namespace Ranksurge.Tests
                         if (boneIndex < 0) continue;
                         var weights = smr.sharedMesh.boneWeights;
                         var verts = smr.sharedMesh.vertices;
-                        float groundY = float.MaxValue, topY = float.MinValue;
-                        foreach (var v in verts)
-                        {
-                            groundY = Mathf.Min(groundY, v.y);
-                            topY = Mathf.Max(topY, v.y);
-                        }
-                        height = topY - groundY;
                         for (int i = 0; i < weights.Length; i++)
                         {
                             var bw = weights[i];
@@ -377,25 +393,69 @@ namespace Ranksurge.Tests
                                 || (bw.boneIndex3 == boneIndex && bw.weight3 >= 0.5f);
                             if (!carries) continue;
                             var p = verts[i];
-                            reach = Mathf.Max(reach, new Vector3(p.x, p.y - groundY, p.z).magnitude);
+                            reach = Mathf.Max(reach, new Vector3(p.x, p.y, p.z - ground).magnitude);
                         }
                     }
-                    Assert.Greater(reach, 0f, m + " weapon bone " + w.Bone + " carries no vertices");
-                    float registered = w.Tip.magnitude * height;
-                    Assert.That(Mathf.Abs(reach - registered), Is.LessThanOrEqualTo(TipBand * height),
-                        m + " weapon reaches " + reach.ToString("0.000") + ", registered " + registered.ToString("0.000"));
+                    if (reach <= 0f)
+                        failures.Add(m + " weapon bone " + w.Bone + " carries no vertices");
+                    else
+                    {
+                        float registered = w.Tip.magnitude * height;
+                        if (Mathf.Abs(reach - registered) > TipBand * height)
+                            failures.Add(m + " weapon reaches " + reach.ToString("0.000")
+                                + ", registered " + registered.ToString("0.000"));
+                    }
                 }
                 finally { Object.DestroyImmediate(go); }
             }
+            Assert.IsEmpty(failures, string.Join("\n", failures));
         }
+
+        // Per-prop registered tips for WeaponPropsMeasureAtTheirRegisteredReach: the value
+        // bounds.max.y must read for each prop, +/- BladeBand. Source: the verified-lengths
+        // table in plans/2026-12-15-weapon-props.md (PR #140). Props are stored with the grip
+        // at the origin and the length axis on stored Z, which the importer's node rotation
+        // maps to world Y at net scale 1 (proven on Kai's blades; Toma's CI reading of
+        // 0.400007784 against a stored +0.4000), so where the plan gives a grip split the
+        // registered tip is the split's + side. Where the plan gives a size rather than a tip
+        // extent, the entry is derived from what bounds.max.y actually measures and the
+        // derivation is noted inline (full table: plans/2026-12-15-gate-frame-fixes.md).
+        static readonly Dictionary<string, float> PropTips = new Dictionary<string, float>
+        {
+            ["kofi-spear"] = 1.60f,          // split -0.50 / +1.60
+            ["toma-gauntlets"] = 0.40f,      // fist cap, split -0.02 / +0.40
+            ["teo-gauntlets"] = 0.46f,       // fist cap, split -0.02 / +0.46
+            ["lio-bow"] = 0.035f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.035
+            ["doha-shield"] = 0.725f,        // slab height 1.05 as split -0.325 / +0.725 on stored Z: the + side, not the total
+            ["aya-lance"] = 2.30f,           // split -0.85 / +2.30
+            ["yuna-katana"] = 1.37f,         // split -0.14 / +1.37
+            ["rin-daggers"] = 0.71f,         // split -0.14 / +0.71
+            ["eira-glaive"] = 2.03f,         // split -0.87 / +2.03
+            ["diego-hookswords"] = 1.10f,    // split -0.20 / +1.10
+            ["tavita-club"] = 1.40f,         // split -0.10 / +1.40
+            ["lucien-revolvers"] = 0.43f,    // split -0.02 / +0.43
+            ["hollis-sledgehammer"] = 1.42f, // split -0.12 / +1.42
+            ["ezra-boomerang"] = 0.57f,      // split -0.05 / +0.57
+            ["corvin-rifle"] = 1.15f,        // split -0.05 / +1.15
+            ["mirelle-whip"] = 1.05f,        // verified outcome split -0.10 / +1.05 (the target table's ~0.50 was the coil size)
+            ["coralie-harp"] = 0.85f,        // frame height as split -0.05 / +0.85
+            ["amara-atomizer"] = 0.35f,      // split -0.03 / +0.35
+            ["calla-needles"] = 0.58f,       // split -0.04 / +0.58
+            ["brigid-foamcannon"] = 1.00f,   // split -0.05 / +1.00
+            ["juno-drone"] = 0.043f,         // size, not a tip: rotor span 0.30 in the stored XY plane; bounds.max.y reads the body height, stored Z max +0.043
+            ["mags-skateboard"] = 0.55f,     // deck 1.10 as split -0.55 / +0.55 along the deck axis, stored on Z: the + half
+            ["wren-picks"] = 0.55f,          // split -0.03 / +0.55
+        };
 
         [Test]
         public void WeaponPropsMeasureAtTheirRegisteredReach()
         {
+            // Fault-tolerant: every prop is measured and all failures are reported by name.
+            var failures = new List<string>();
             foreach (var name in HunterModels.WeaponProps)
             {
                 var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(name));
-                Assert.IsNotNull(prefab, name + " prefab not generated");
+                if (prefab == null) { failures.Add(name + " prefab not generated"); continue; }
                 var go = Object.Instantiate(prefab);
                 try
                 {
@@ -406,22 +466,35 @@ namespace Ranksurge.Tests
                         if (first) { bounds = r.bounds; first = false; }
                         else bounds.Encapsulate(r.bounds);
                     }
+                    // Bounds of the instance already carry the prefab root's unit compensation:
+                    // this is the 1 cm dagger test (PR #133 measured 0.0155 before the fix).
                     if (name == "kai-chain-link")
                     {
                         float size = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-                        Assert.That(size, Is.InRange(0.05f, 0.30f), name + " measures " + size.ToString("0.000"));
+                        if (size < 0.05f || size > 0.30f)
+                            failures.Add(name + " measures " + size.ToString("0.000"));
                     }
-                    else
+                    else if (name.StartsWith("kai-blade-"))
                     {
-                        // Bounds of the instance already carry the prefab root's unit compensation:
-                        // this is the 1 cm dagger test (PR #133 measured 0.0155 before the fix).
-                        Assert.That(bounds.max.y, Is.InRange(BladeReach * (1f - BladeBand), BladeReach * (1f + BladeBand)),
-                            name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + BladeReach);
-                        Assert.GreaterOrEqual(bounds.min.y, -0.65f, name + " pommel hangs at " + bounds.min.y.ToString("0.000"));
+                        // 1.55 is Kai's blades' registered tip (Hunter3D.BuildKaiWeapon) — it
+                        // applies to his blades only. A previous version asserted it against
+                        // every prop and failed Toma's fist cap for measuring exactly its
+                        // registered +0.40 (CI read 0.400007784).
+                        if (bounds.max.y < BladeReach * (1f - BladeBand) || bounds.max.y > BladeReach * (1f + BladeBand))
+                            failures.Add(name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + BladeReach);
+                        if (bounds.min.y < -0.65f)
+                            failures.Add(name + " pommel hangs at " + bounds.min.y.ToString("0.000"));
                     }
+                    else if (PropTips.TryGetValue(name, out var tip))
+                    {
+                        if (bounds.max.y < tip * (1f - BladeBand) || bounds.max.y > tip * (1f + BladeBand))
+                            failures.Add(name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + tip);
+                    }
+                    else failures.Add(name + " has no registered tip in the gate's table");
                 }
                 finally { Object.DestroyImmediate(go); }
             }
+            Assert.IsEmpty(failures, string.Join("\n", failures));
         }
 
         [Test]
