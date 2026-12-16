@@ -189,7 +189,7 @@ namespace Ranksurge.Game
             // 59 verts clear of the torso capsule, the Odette pattern).
             ["ezra"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["mirelle"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
-            ["dex"] = ApiNoIdle1(),
+            ["dex"] = ApiNoVariants(), // base Idle only: Idle1 folds his legs (stance audit) and Idle2 is the shared stretch/sway take (spine pitch swings -0.40/+0.50 rad mid-take, measured 2026-12-15) — plans/2026-12-15-qa-fix-all.md
             ["haru"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["hollis"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Ines idles on the base Idle only (QA fix-all idle class,
@@ -249,7 +249,6 @@ namespace Ranksurge.Game
         // leave him permanently crouched). That leaves no variant standing/grounded, so
         // like Ines on the idle branch he idles on the base Idle take alone (measured
         // standing at span 1.822-1.861, minz -0.009..+0.002 over 13 samples).
-        static Rig ApiNoIdle1() => ApiNoVariants();
 
         // Empty since Ines moved to the API rig in the 2026-12-15 review import: every hunter is a
         // rig model now. The table stays so Folder/ResourcePath keep their older-model fallback shape.
