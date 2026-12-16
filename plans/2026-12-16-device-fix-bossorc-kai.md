@@ -93,27 +93,100 @@ the block shrank slightly and stayed in the fist. The chain-link prop is
 not the block: the links hang from the pommel on their home curve and read
 correctly in the same screenshot.
 
-### Fix
+### Fix — REMOVED entirely (owner decision, 2026-12-16)
 
-Place the bands on the forearm, measured from the model at runtime: the
-wrap group already cancels bone scale, so the wrist-to-hand socket
-distance is the true forearm length `L` in world units. Bands go at
-`0.50 L / 0.68 L / 0.86 L` (distal half of the forearm, ending just shy of
-the wrist), diameter `0.21 u` (between the forearm's measured p50 0.176 u
-and p90 0.231 u diameters on kai-s, so the bands hug the sleeve instead of
-floating loose or swallowing), middle band still emissive `_runeMat` —
-glowing wrist wraps are Kai's spec (`plans/hunters/kai.md`: Surge glow
-"illuminating wrist wraps"); the defect was placement, not the wraps
-existing. Works at every rank and on home/wardrobe, since `L` is measured
-per model at build time.
+An earlier revision of this PR repositioned the bands onto the forearm by
+measured length. The owner overruled it the same day ("Can we just remove
+the block?"): the surge wrist wraps are **deleted** from
+`BuildKaiWeapon`, both forearms, all three cylinders each. They were pure
+decoration left over from the original all-procedural weapon build;
+nothing functional depends on them, and Kai's portrait shows no glowing
+forearm bands — his model's own wrist chain detailing carries the look
+(visible in the after render). `_runeMat` stays: the chain-link fallback
+and the procedural fallback blade still use it, and the rune pulse in
+`Tick` is untouched. The gold dagger + gold chain read is unchanged
+(PR #158). A dated addendum in `plans/hunters/kai.md` records the design
+change per the descriptions-sync rule.
+
+### Root cause C (added 2026-12-16) — the "curved polearm" is the banner pole
+
+Owner, same device session: "Warlords weapon is also curved." The object
+reading as a bent, ungripped polearm behind his shoulder is his **banner
+pole**, not a weapon: the pole island (398 verts) is 100% weighted to
+`UpperChest` (fully rigid) and its geometry is straight — measured by
+principal axis on the shipped FBX, the shaft's per-segment centroid drift
+is ≤ 0.007 over its 1.58 length. It read as a curved weapon because
+(a) the crushed `Idle1` leaned it with his hunched chest, and (b) with
+the banner cloth hanging as an unreadable slab against his back (root
+cause B), the pole + spear finial + crossbar stood alone in silhouette
+like a polearm head. Fixes A and B resolve the read: the pole stays
+upright in `CombatIdle`, and the cloth now hangs from the crossbar as a
+sheet, so the assembly reads as a banner standard. His actual weapon,
+the cleaver, is **clean**: in-mesh, carried by `RightHand` (the blade's
+far verts average 0.99 weight on the hand; best-fit-rigid residual 2.0%
+in CombatIdle and Attack), gripped in his fist in every render and in
+the device screenshot itself. No change to the cleaver.
+
+## 3. Bent in-hand weapons — the same skinning fault across the roster
+
+Owner, same session: "Even Sera Vance's sword is curved and deformed."
+Correct instinct — it is one fault class, not bad meshes. Meshy's
+auto-skinning weights rigid weapon geometry by proximity at bind, so
+blades and shafts pick up weight on whatever bones pass near them:
+a face bone, a leg, the spine. In any pose where those bones move
+against the hand, the weapon flexes. Measured with a best-fit-rigid
+(Kabsch) test — fit one rigid transform from bind to posed island
+vertices; the RMS residual is the weapon's internal deformation:
+
+| model | weapon | foreign / split weights (before) | Kabsch CI / Attack before | after |
+|---|---|---|---|---|
+| sera | lightning greatsword | `headfront` avg 0.19, 67 verts head-dominant | 9.0% / 5.4% | **0.0% / 0.0%** — island → `RightHand` 1.0 |
+| silas | scythe | `Head` avg 0.24 on the blade subset | 8.3% / 10.1% | **0.0%** — blade subset → `LeftHand` 1.0 |
+| hollis | sledgehammer | forearm blend + `RightUpLeg` avg 0.04 | 4.9% / 11.0% | **0.0% / 0.0%** — island → `RightHand` 1.0 |
+| jax | torch-mace | `Spine`/`Spine1` dominant on 36 verts | 3.8% / 5.5% | **0.0%** — island → `LeftHand` 1.0 |
+| pip | ice knife | `headfront` avg 0.05 | 7.9% / 4.7% | **0.0% / 0.0%** — island → `RightHand` 1.0 |
+| ines | twisted staff | `RightLeg`+`RightUpLeg`+`RightFoot` = 217.3 total weight on the staff island | 10.2% / 16.6% | **0.8% / 5.4%** — leg weights folded into `RightHand` (residual is her fused forearm articulating inside the same island) |
+| suki | ring staff | `RightLeg` dominant on 97 verts | 14.1% / 20.1% | **0.0% / 0.0%** — leg/foot weights folded into `RightHand` |
+
+Tool: `tools/models/rigidify_weapon.py` (weights-only; bind pose,
+topology, UVs, textures and all 15 clips untouched — round-trip verified
+per model: identical vert/bone/group counts and bind coordinates, only
+the target verts' weights changed).
+
+**Checked and clean (no fix):** boss-orc's cleaver (above); dex's rifle
+(100% `LeftHand`-dominant, Kabsch ≤ 3.0%); wraith's claw island (0.1–0.2%
+despite arm-chain blends); boss-golem / golem / boss-ant hand islands
+(100% single-bone, 0.0%); goblin's dagger (absolute residual 0.003 —
+negligible at its size); demon, boss-demon, wolf, boss-wolf, drake,
+boss-drake (no in-hand rigid weapon — claws/fists/body).
+
+**Checked, deliberately not changed:** anselm's censer and bao's rope
+dart are flexible weapons by design (chain / rope) — their blends are
+arm-chain only. Doha's dome is forearm-strapped and blends along its
+mounting arm (owner kept the dome as-is, PR #160). Tavita's club is
+`Head`-registered by design and not in-hand. Haru's greatsword is
+`RightArm`-registered by design (roster audit: "stayed put in swings");
+its grip subset is blended (avg 0.63) — watch item, not changed here.
+Boss-goblin's club blends along the arm chain only (5.8–6.3%), regular
+orc's cleaver assembly likewise (Attack 9.8% on a subset that includes
+arm geometry) — no foreign bone in either; flagged for the owner's
+device pass rather than changed blind. **Mina's staff** was measured
+(staff subset Kabsch 1.6% / 6.2%) but NOT fixed: her staff is fused into
+a garment island whose verts are majority leg/hips-weighted, so folding
+leg weights to the hand would drag her skirt with the staff. She needs
+the staff split out of the garment geometry first — a separate change.
 
 ## Descriptions sync (AGENTS.md rule)
 
-No design change results from either fix: Kai keeps his designed glowing
-wrist wraps (now on his forearms), boss-orc keeps his back banner and his
-upright warlord stance per his portrait. Both fixes bring the shipped read
-back in line with the existing spec/portrait text, so no description edits
-are needed.
+One design change: Kai's code-built surge wrist wraps are removed (owner
+decision, above). Recorded as a dated addendum in `plans/hunters/kai.md`;
+the historical model-sheet prompt in that file is a verbatim creation
+record and is not rewritten, and `GameData.cs` never mentioned the wraps,
+so no in-game text changes. Everything else brings the shipped read back
+in line with existing spec/portrait text — boss-orc keeps his back banner
+and upright warlord stance, and every rigidified weapon is the same
+weapon in the same hand, now holding its bind-pose shape — so no other
+description edits are needed.
 
 ## Rider — the Doha dome sync from PR #160 was incomplete (found via this PR's CI)
 
@@ -135,8 +208,14 @@ the assertion still pins doha's shape to his GameData text exactly.
   Idle, Attack mid, HitReaction mid) + the removed Idle1 as the "before"
   evidence; banner island bounds per stance re-measured.
 - Blender replication of Kai's forearm assembly at the exact code
-  parameters, before (bands at 0.60–0.77 u) and after (0.50–0.86 L), in
-  CombatIdle at battle framing.
+  parameters before removal (bands at 0.60–0.77 u, floating past the
+  fist), and the shipped model after removal (bare forearm, in-mesh
+  wrist chain only), CombatIdle.
+- Weapon sweep: island/subset weight analysis + Kabsch rigid-fit on all
+  16 ModeledWeapon hunters and all 14 monsters; per-fix round-trip
+  verification (counts, bind coords, changed-vert counts) and re-probes;
+  island-only renders of Sera's sword at bind / CombatIdle before /
+  CombatIdle after (straight → banana-curved → straight).
 - Local gate: CoreTests / GameCheck / UgsCheck, 0 errors.
 - PR with labeled before/after screenshots in the description. In-engine
   capture CI is expected to time out as on 2026-12-16 (URP on llvmpipe);

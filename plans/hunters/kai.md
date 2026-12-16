@@ -130,3 +130,16 @@ props, PR #129; resized to the approved reference in PR #158 / qa-fix-all):
   GameData reads true in game.
 - The chain is the sculpted gold link mesh instanced along the existing
   _chainLinks curve, anchored at the pommel ring, as in the 1.0 record.
+
+## Design sync addendum (2026-12-16, PR #161) — surge wrist wraps removed
+
+The code-built surge wrist wraps (three stacked cylinders per forearm in
+`Hunter3D.BuildKaiWeapon`, the middle one emissive) are removed by owner
+decision. On device they read as a glowing yellow block floating past
+Kai's fist — their fixed offsets overshot his forearm at every rank —
+and the portrait shows no glowing forearm bands. Surge glow now reads
+through the weapon links and blade runes only; the model's own wrist
+chain detailing carries the wrist. The 1.0 record's "wrist wraps"
+mentions (Energy Discipline lore and the model-sheet prompt) are
+verbatim history and are not rewritten; this addendum supersedes them
+for the shipped build.
