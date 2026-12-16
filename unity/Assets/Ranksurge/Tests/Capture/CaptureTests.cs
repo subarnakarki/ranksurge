@@ -915,24 +915,34 @@ namespace Ranksurge.Tests
     }
 
     /// <summary>
-    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the whole project
-    /// setup runs here (ProjectSetup.Apply, called by name to keep this assembly runtime-only).
-    /// It must be the FULL setup, not a cherry-picked subset: ProjectSetup is the only thing that
-    /// creates the URP pipeline asset and assigns it as the default render pipeline, and the repo
-    /// carries no ProjectSettings beyond ProjectVersion.txt. Without it the captures render with the
-    /// Built-in pipeline, where the weapon props' URP Lit materials have no usable pass and Unity
-    /// silently substitutes the magenta error shader — while the hunters and monsters, on the
+    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the generated
+    /// assets and the render pipeline are set up here (called by name to keep this assembly
+    /// runtime-only). The pipeline assignment is not optional: ProjectSetup.AssignPipeline is the
+    /// only thing that creates the URP pipeline asset and assigns it, and the repo carries no
+    /// ProjectSettings beyond ProjectVersion.txt. Without it the captures render with the Built-in
+    /// pipeline, where the weapon props' URP Lit materials have no usable pass and Unity silently
+    /// substitutes the magenta error shader — while the hunters and monsters, on the
     /// pipeline-agnostic Ranksurge/Hunter shader, look fine (plans/2026-12-15-prop-shader-fix.md).
-    /// ProjectSetup.Apply itself runs HunterModelSetup, MonsterModelSetup and WeaponPropSetup.
+    /// Only the pipeline is taken from ProjectSetup, not the full Apply: a test session does not
+    /// need its scene/player-settings/PostFx work.
     /// </summary>
     public sealed class CaptureSetup : IPrebuildSetup
     {
         public void Setup()
         {
 #if UNITY_EDITOR
-            var t = System.Type.GetType("Ranksurge.EditorTools.ProjectSetup, Ranksurge.Editor");
-            Assert.IsNotNull(t, "ProjectSetup not found");
-            t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            foreach (var (type, method) in new[]
+            {
+                ("ProjectSetup", "AssignPipeline"),
+                ("HunterModelSetup", "Apply"),
+                ("MonsterModelSetup", "Apply"),
+                ("WeaponPropSetup", "Apply"),
+            })
+            {
+                var t = System.Type.GetType("Ranksurge.EditorTools." + type + ", Ranksurge.Editor");
+                Assert.IsNotNull(t, type + " not found");
+                t.GetMethod(method, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            }
             UnityEditor.AssetDatabase.SaveAssets();
             UnityEditor.AssetDatabase.Refresh();
 #endif

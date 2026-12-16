@@ -69,21 +69,55 @@ From that run's editor log (`capture-logs/playmode.log` in the artifact):
   this PR the capture prebuild runs the full setup itself, so captures
   self-heal either way.)
 
+## Arbitration: is it the pipeline, or the headless renderer?
+
+PR #158 (Kai battle weapon) raised the alternative: the same materials render
+correctly textured on a real device, so the magenta might be a llvmpipe
+artifact rather than the missing pipeline. This PR's first capture run
+(run 49712720143) arbitrated it — its prebuild ran the full
+`ProjectSetup.Apply`, and the cancelled job's editor log shows:
+
+- Setup completed normally (hunter/monster/weapon setups, then "project set
+  up" at 03:54:25Z, ~10 min into the job) and the URP asset **was** created
+  (`Ranksurge-URP` occurs once in the log, vs **zero** in manual/110).
+- The game booted and ran under URP with **zero shader errors**, and the
+  prologue flow progressed (TutorialFlow/CutsceneScreen events) — the
+  pipeline mechanism works headless; nothing about llvmpipe breaks URP Lit.
+- **But** frames cost ≥100× the Built-in session: `Boot()`'s 600-frame wait
+  for `App.I` never completed in 54 minutes of play mode (≥5 s/frame, vs
+  ~35 ms/frame in manual/110, where the whole ModelQaShots test took 138 s),
+  no strip was written, and no capture part finished within 90 minutes. The
+  run was cancelled.
+
+Verdict: **the magenta is the missing pipeline assignment, full stop** — a
+capture-environment defect, not a material bug and not a llvmpipe shader
+failure. The device evidence (PR #158) and the build path agree: wherever URP
+is assigned, the props render textured. What llvmpipe *does* break is the
+capture workflow's practicality under the production pipeline: full-quality
+URP (HDR + bloom) at full resolution on a software rasterizer is orders of
+magnitude slower per frame, and the capture tests tick thousands of frames.
+Making the capture battery fast again — GPU runners, or a deliberate
+capture-quality pipeline configuration — is a workflow decision above this
+PR; this PR makes the captures *correct* and records the cost honestly.
+
 ## The fix
 
-`CaptureSetup.Setup()` now calls `ProjectSetup.Apply()` — by reflection, the
-same pattern it already uses, keeping the test assembly runtime-only — instead
-of the cherry-picked `HunterModelSetup`/`MonsterModelSetup` list.
-`ProjectSetup.Apply` already runs those two plus `WeaponPropSetup` itself, so
-nothing is lost; what is gained is the pipeline asset + assignment, the PostFx
-profile, and the player/scene setup — exactly the state an editor open or a
-build runs in. The doc comment on `CaptureSetup` is rewritten to say why: a
-partial setup silently renders the wrong pipeline, and every URP material
-turns magenta while the custom-shader bodies look fine.
+`CaptureSetup.Setup()` now runs, by reflection (the same pattern it already
+uses, keeping the test assembly runtime-only):
 
-Side effect, intended: **all** capture parts (battle video, roster, screens,
-layout, tutorial) now render under the production pipeline, bloom included, so
-captures finally match the shipped game instead of a Built-in approximation.
+1. `ProjectSetup.AssignPipeline()` — a new public method extracted from
+   `ProjectSetup.Apply` (which now calls it; editor/build behaviour
+   unchanged). This is the actual fix: the pipeline asset exists and is
+   assigned before play mode starts.
+2. `HunterModelSetup.Apply()`, `MonsterModelSetup.Apply()`,
+   `WeaponPropSetup.Apply()` — the generated assets, as before (the weapon
+   props join the list, matching PR #158's CaptureSetup change so the two
+   integrate cleanly).
+
+The first iteration of this PR called the full `ProjectSetup.Apply` in the
+prebuild; the arbitration run above showed its scene/player/PostFx work is
+unnecessary in a test session, so the prebuild takes only the pipeline piece.
+The doc comment on `CaptureSetup` says why the assignment is not optional.
 
 ## Out of scope (confirmed geometry, stays on the list)
 
@@ -102,8 +136,11 @@ weapon equip logic, sockets, and Kai's chain assembly rendering.
 
 ## Proof
 
-The PR's capture run, model-qa part: prop strips (tavita-club, coralie-harp,
-teo-gauntlets, kai-blade-s among them) and the kai-s / tavita / coralie / teo
-hunter strips, before (manual/110) and after, in the PR body. Props must show
-their real Meshy textures; the three geometry cases above are expected to
-remain visibly wrong-shaped — in colour.
+A workflow-dispatch capture run on this branch, model-qa part: prop strips
+(tavita-club, coralie-harp, teo-gauntlets, kai-blade-s among them) and the
+kai-s / tavita / coralie / teo hunter strips, before (manual/110) and after,
+inline in the PR body. Props must show their real Meshy textures; the three
+geometry cases above are expected to remain visibly wrong-shaped — in colour.
+Per the arbitration above, the model-qa part is expected to take far longer
+than its ~11-minute Built-in baseline; it is run on its own and allowed to
+finish rather than gating on the full nine-part battery.

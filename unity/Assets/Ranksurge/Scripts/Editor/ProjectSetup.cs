@@ -41,15 +41,7 @@ namespace Ranksurge.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             Directory.CreateDirectory("Assets/Resources");
 
-            var pipeline = Pipeline();
-            GraphicsSettings.defaultRenderPipeline = pipeline;
-            int current = QualitySettings.GetQualityLevel();
-            for (int i = 0; i < QualitySettings.names.Length; i++)
-            {
-                QualitySettings.SetQualityLevel(i, false);
-                QualitySettings.renderPipeline = pipeline;
-            }
-            QualitySettings.SetQualityLevel(current, false);
+            AssignPipeline();
 
             PostFxProfile();
             HunterModelSetup.Apply();
@@ -59,6 +51,28 @@ namespace Ranksurge.EditorTools
             Scene();
             AssetDatabase.SaveAssets();
             Debug.Log("Ranksurge: project set up (URP, bloom profile, portrait Android settings, Main scene).");
+        }
+
+        /// <summary>
+        /// Creates the URP pipeline asset if needed and assigns it as the default render pipeline
+        /// (and for every quality level). Split out of Apply so the capture prebuild can switch the
+        /// pipeline on without Apply's scene/player-settings work: a session with no pipeline
+        /// assigned renders Built-in, where every URP material — the weapon props' Lit above all —
+        /// falls back to the magenta error shader while the pipeline-agnostic Ranksurge shaders
+        /// render fine (plans/2026-12-15-prop-shader-fix.md).
+        /// </summary>
+        public static void AssignPipeline()
+        {
+            Directory.CreateDirectory(SettingsDir);
+            var pipeline = Pipeline();
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = pipeline;
+            }
+            QualitySettings.SetQualityLevel(current, false);
         }
 
         static UniversalRenderPipelineAsset Pipeline()
