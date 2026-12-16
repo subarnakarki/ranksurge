@@ -406,6 +406,479 @@ namespace Ranksurge.Tests
             Debug.Log($"[capture] model QA sheets written to {dir}: {index.Count} models");
         }
 
+        // ---------- Battle coverage (plans/2026-12-15-battle-coverage.md) ----------
+
+        /// <summary>Canonical sheet row order: idles, locomotion, the combo chain, skills,
+        /// reactions, jumps. Any other clip a pack carries follows alphabetically.</summary>
+        static readonly string[] CoverageClipOrder = { "Idle", "Idle1", "Idle2", "Idle3", "CombatIdle",
+            "Walking", "Running", "Attack", "DoubleCombo", "TripleCombo", "Skill_01", "Skill_02",
+            "HitReaction", "Victory", "Dead", "Regular_Jump", "BasicJump" };
+
+        static int ClipRank(string name)
+        {
+            int i = System.Array.IndexOf(CoverageClipOrder, name);
+            return i >= 0 ? i : CoverageClipOrder.Length;
+        }
+
+        static List<KeyValuePair<string, AnimationClip>> OrderedClips(Dictionary<string, AnimationClip> clips) =>
+            clips.OrderBy(p => ClipRank(p.Key)).ThenBy(p => p.Key).ToList();
+
+        // The FBX paths mirror HunterModelSetup.RigFbx / MonsterModelSetup.Fbx, spelled out
+        // because this assembly stays runtime-only (see CaptureSetup's reflection).
+        static string HunterFbxPath(string model) => "Assets/Ranksurge/Models/Hunters/" + model + "/" + model + ".fbx";
+        static string MonsterFbxPath(string key) => "Assets/Ranksurge/Models/Monsters/" + key + "/" + key + ".fbx";
+
+#if UNITY_EDITOR
+        /// <summary>Every clip in an FBX, by cleaned name — the full pack inventory, not just
+        /// the clips the AnimatorController slots (Skill_01, the jumps and the spare idles exist
+        /// only here). Mirrors HunterModelSetup.LoadClips.</summary>
+        static Dictionary<string, AnimationClip> ClipsOf(string fbx)
+        {
+            var clips = new Dictionary<string, AnimationClip>();
+            foreach (var asset in UnityEditor.AssetDatabase.LoadAllAssetsAtPath(fbx))
+                if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__"))
+                {
+                    string name = clip.name;
+                    int bar = name.LastIndexOf('|');
+                    clips[bar >= 0 ? name.Substring(bar + 1) : name] = clip;
+                }
+            return clips;
+        }
+#endif
+
+        sealed class ClipScan
+        {
+            public string Clip;
+            public int Samples;
+            public float MinSpan = float.MaxValue, MaxSpan = float.MinValue;
+            public float MaxHoriz = float.MinValue;
+            public float MinDrift = float.MaxValue, MaxDrift = float.MinValue;
+        }
+
+        sealed class ModelScan
+        {
+            public string Model, Error;
+            public readonly List<ClipScan> Clips = new List<ClipScan>();
+        }
+
+        /// <summary>Baked skinned-mesh extents of an instance, in world space — the gate's
+        /// measurement (BakeMesh per skinned renderer, verts through localToWorldMatrix).</summary>
+        static void BakeExtents(GameObject go, Mesh mesh, List<Vector3> verts, out Vector3 min, out Vector3 max)
+        {
+            min = new Vector3(float.MaxValue, float.MaxValue, float.MaxValue);
+            max = new Vector3(float.MinValue, float.MinValue, float.MinValue);
+            foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                smr.BakeMesh(mesh);
+                mesh.GetVertices(verts);
+                var m = smr.localToWorldMatrix;
+                for (int i = 0; i < verts.Count; i++)
+                {
+                    var v = m.MultiplyPoint3x4(verts[i]);
+                    if (v.x < min.x) min.x = v.x;
+                    if (v.x > max.x) max.x = v.x;
+                    if (v.y < min.y) min.y = v.y;
+                    if (v.y > max.y) max.y = v.y;
+                    if (v.z < min.z) min.z = v.z;
+                    if (v.z > max.z) max.z = v.z;
+                }
+            }
+        }
+
+        /// <summary>The deformation scan for one model, on a raw prefab instance (stored pose =
+        /// bind, as the gate measures): every clip sampled every 10 frames at the clip's own rate
+        /// (at most 20 samples), worst span / drift / horizontal extent per clip, all as
+        /// fractions of bind height. Never asserts — a broken pack is recorded on the scan and
+        /// the caller reports it, so one bad model cannot hide the rest.</summary>
+        static ModelScan ScanModel(string model, GameObject prefab, Dictionary<string, AnimationClip> clips)
+        {
+            var scan = new ModelScan { Model = model };
+            if (prefab == null) { scan.Error = "prefab not generated"; return scan; }
+            if (clips.Count == 0) { scan.Error = "no clips in the FBX"; return scan; }
+            var go = Object.Instantiate(prefab);
+            try
+            {
+                var anim = go.GetComponentInChildren<Animator>();
+                if (anim != null) anim.enabled = false;
+                var mesh = new Mesh();
+                var verts = new List<Vector3>();
+                BakeExtents(go, mesh, verts, out var bMin, out var bMax);
+                float bindH = bMax.y - bMin.y;
+                if (bindH <= 0.001f) { scan.Error = "bind height ~0"; return scan; }
+                foreach (var pair in OrderedClips(clips))
+                {
+                    var clip = pair.Value;
+                    var cs = new ClipScan { Clip = pair.Key };
+                    float stride = clip.frameRate > 1f ? 10f / clip.frameRate : 0.3f;
+                    int steps = Mathf.Clamp(Mathf.CeilToInt(clip.length / stride), 1, 20);
+                    for (int s = 0; s <= steps; s++)
+                    {
+                        clip.SampleAnimation(go, clip.length * s / steps);
+                        BakeExtents(go, mesh, verts, out var mn, out var mx);
+                        float span = (mx.y - mn.y) / bindH;
+                        float horiz = Mathf.Max(mx.x - mn.x, mx.z - mn.z) / bindH;
+                        float drift = (mn.y - bMin.y) / bindH;
+                        if (span < cs.MinSpan) cs.MinSpan = span;
+                        if (span > cs.MaxSpan) cs.MaxSpan = span;
+                        if (horiz > cs.MaxHoriz) cs.MaxHoriz = horiz;
+                        if (drift < cs.MinDrift) cs.MinDrift = drift;
+                        if (drift > cs.MaxDrift) cs.MaxDrift = drift;
+                        cs.Samples++;
+                    }
+                    scan.Clips.Add(cs);
+                }
+                Object.DestroyImmediate(mesh);
+            }
+            catch (System.Exception e) // fully qualified: a plain "using System" would make Object ambiguous in this file
+            {
+                scan.Error = "scan failed: " + e.GetType().Name + ": " + e.Message;
+            }
+            finally { Object.DestroyImmediate(go); }
+            return scan;
+        }
+
+        /// <summary>The model root to pose inside a built view: its Animator's GameObject, with
+        /// the Animator and the idle rotation disabled so SampleAnimation poses it
+        /// deterministically, frame by frame.</summary>
+        static GameObject PoseRoot(Transform viewRoot)
+        {
+            var anim = viewRoot.GetComponentInChildren<Animator>();
+            if (anim == null) return null;
+            anim.enabled = false;
+            var idle = anim.GetComponent<HunterIdle>();
+            if (idle != null) idle.enabled = false;
+            return anim.gameObject;
+        }
+
+        /// <summary>One character's battle sheet: a row per clip in the pack, six frames per row
+        /// (fractions 0, 0.2, 0.4, impact — or 55% when no skill slot uses the clip — 0.8, 1.0),
+        /// front view at battle height through the ModelQaShots camera. Fills rowIndex with the
+        /// clip and the frame number of every cell, so any cell maps back to clip + frame.</summary>
+        static Texture2D CoverageSheet(GameObject poseRoot, List<KeyValuePair<string, AnimationClip>> ordered,
+            Dictionary<string, float> impacts, Camera cam, RenderTexture rt, float h, List<string> rowIndex)
+        {
+            const int cols = 6, cw = 300, ch = 440;
+            int rows = ordered.Count;
+            var sheet = new Texture2D(cols * cw, rows * ch, TextureFormat.RGB24, false);
+            var bg = new Color32(22, 26, 40, 255);
+            sheet.SetPixels32(Enumerable.Repeat(bg, sheet.width * sheet.height).ToArray());
+            float dist = h * 0.62f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            var eye = new Vector3(dist * 0.22f, h * 0.58f, dist);
+            cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(Vector3.up * h * 0.5f - eye));
+            var tex = new Texture2D(cw, ch, TextureFormat.RGB24, false);
+            for (int r = 0; r < rows; r++)
+            {
+                var clip = ordered[r].Value;
+                bool hasImpact = impacts.TryGetValue(ordered[r].Key, out var imp);
+                float mid = hasImpact ? imp : 0.55f;
+                var fracs = new[] { 0f, 0.2f, 0.4f, mid, 0.8f, 1f };
+                int total = Mathf.Max(1, Mathf.RoundToInt(clip.length * clip.frameRate));
+                var frames = new string[cols];
+                for (int c = 0; c < cols; c++)
+                {
+                    clip.SampleAnimation(poseRoot, fracs[c] * clip.length);
+                    cam.Render();
+                    Read(rt, tex);
+                    sheet.SetPixels(c * cw, (rows - 1 - r) * ch, cw, ch, tex.GetPixels());
+                    frames[c] = Mathf.RoundToInt(fracs[c] * (total - 1)) + (c == 3 && hasImpact ? "*" : "");
+                }
+                rowIndex.Add($"row {r + 1}: {ordered[r].Key} — frames {string.Join(", ", frames)} of {total}" +
+                    (hasImpact ? " (* = impact)" : " (col 4 = 55%)"));
+            }
+            sheet.Apply();
+            Object.Destroy(tex);
+            return sheet;
+        }
+
+        /// <summary>
+        /// Battle coverage (plans/2026-12-15-battle-coverage.md): for every hunter rig model and
+        /// every monster, a sheet of the character in EVERY clip its pack carries — six frames
+        /// per clip including the impact frame, at battle scale through the game's own views —
+        /// plus a per-clip deformation scan written as a report (deformation-scan.txt). The
+        /// roster sheet and ModelQaShots only ever show idles and one attack frame; battle plays
+        /// every clip, and this week's deformations (Tavita's tear, the wraith's smear, the
+        /// wolves' fold) all lived in the frames nobody sampled. Scan flags are findings, not
+        /// assertions — this run is the baseline distribution (see the plan).
+        /// </summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator BattleCoverage()
+        {
+            yield return Boot();
+#if UNITY_EDITOR
+            yield return BattleCoverageImpl();
+#else
+            Assert.Ignore("Battle coverage enumerates FBX clips through the AssetDatabase; it runs in the editor capture only.");
+            yield break;
+#endif
+        }
+
+#if UNITY_EDITOR
+        IEnumerator BattleCoverageImpl()
+        {
+            App.I.Show(new BlankScreen());
+            yield return null;
+
+            var dir = Path.Combine(OutDir, "battle-coverage");
+            if (Directory.Exists(dir)) Directory.Delete(dir, true);
+            Directory.CreateDirectory(dir);
+
+            var stage = new GameObject("coverage-stage").transform;
+            var camGo = new GameObject("coverage-cam");
+            var cam = camGo.AddComponent<Camera>();
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(0.086f, 0.10f, 0.157f);
+            cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+            cam.fieldOfView = 28f;
+            cam.enabled = false;
+            var rt = new RenderTexture(300, 440, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt;
+
+            // The work list: Kai at each of his six ranks, every other hunter rig model,
+            // then every monster.
+            var hunters = new List<(string model, string id, string rank)>();
+            foreach (var r in new[] { "E", "D", "C", "B", "A", "S" }) hunters.Add(("kai-" + r.ToLowerInvariant(), "kai", r));
+            foreach (var m in HunterModels.RigModels.Where(m => !m.StartsWith("kai-")).OrderBy(m => m)) hunters.Add((m, m, null));
+            var monsters = MonsterModels.Keys.OrderBy(k => k).ToList();
+
+            // Phase 1 — the deformation scan for every model, with its report written BEFORE
+            // any sheet renders: the flagged list is the headline output, and this test's first
+            // run (PR #157, run 49704969186) died on its timeout mid-sheets with the scan never
+            // written. Per-model timing is logged so the cost split stays visible in the log.
+            var scans = new List<ModelScan>();
+            var clipSets = new Dictionary<string, Dictionary<string, AnimationClip>>();
+            var missing = new List<string>();
+            var watch = new System.Diagnostics.Stopwatch();
+            foreach (var (model, _, _) in hunters)
+            {
+                var clips = ClipsOf(HunterFbxPath(model));
+                clipSets[model] = clips;
+                if (clips.Count == 0) missing.Add(model);
+                watch.Restart();
+                scans.Add(ScanModel(model, Resources.Load<GameObject>("Models/Hunters/" + model), clips));
+                Debug.Log($"[capture] battle coverage scan {model}: {watch.Elapsed.TotalSeconds:0.0}s");
+                yield return null;
+            }
+            foreach (var key in monsters)
+            {
+                var clips = ClipsOf(MonsterFbxPath(key));
+                clipSets[key] = clips;
+                if (clips.Count == 0) missing.Add(key);
+                watch.Restart();
+                scans.Add(ScanModel(key, Resources.Load<GameObject>(MonsterModels.ResourcePath(key)), clips));
+                Debug.Log($"[capture] battle coverage scan {key}: {watch.Elapsed.TotalSeconds:0.0}s");
+                yield return null;
+            }
+            int flagged = WriteScanReport(dir, scans);
+            Debug.Log($"[capture] battle coverage scan complete: {scans.Count} models, {flagged} flagged (model, clip) pairs — see deformation-scan.txt");
+
+            // Phase 2 — the sheets, through the game's own views at battle scale. The index is
+            // rewritten after every model, so even a timeout leaves an index that matches the
+            // sheets actually on disk.
+            var index = new List<string>
+            {
+                "Battle coverage sheets: one per model, a row per clip in the pack, six frames per row.",
+                "Columns are clip fractions 0, 0.2, 0.4, impact (or 55% when no skill slot uses the clip), 0.8, 1.0;",
+                "frame numbers are at the clip's own frame rate. The matching numbers are in deformation-scan.txt.",
+                "",
+            };
+            var saved = HunterModels.KaiRank;
+            try
+            {
+                foreach (var (model, id, rank) in hunters)
+                {
+                    var clips = clipSets[model];
+                    if (rank != null) { var rr = rank; HunterModels.KaiRank = () => rr; }
+                    var rig = HunterModels.RigOf(model);
+                    var impacts = new Dictionary<string, float>();
+                    for (int i = 0; i < 3; i++)
+                        if (clips.TryGetValue(rig.SlotClips[i], out var c) && c.length > 0.01f)
+                            impacts[rig.SlotClips[i]] = Mathf.Clamp(rig.Slots[i].Impact / c.length, 0.05f, 0.98f);
+                    var slot = new GameObject("cov-" + model).transform;
+                    slot.SetParent(stage, false);
+                    var view = new Hunter3D(slot, id, Chrome.KeyColor(id), BattleScreen.AllyHeight);
+                    var rows = new List<string>();
+                    watch.Restart();
+                    var sheet = CoverageSheet(PoseRoot(view.Root), OrderedClips(clips), impacts, cam, rt, BattleScreen.AllyHeight, rows);
+                    File.WriteAllBytes(Path.Combine(dir, model + ".jpg"), sheet.EncodeToJPG(88));
+                    Object.Destroy(sheet);
+                    Debug.Log($"[capture] battle coverage sheet {model}: {watch.Elapsed.TotalSeconds:0.0}s");
+                    index.Add($"{model}.jpg — hunter {id}" + (rank != null ? $" at rank {rank}" : "") + $", {clips.Count} clips:");
+                    index.AddRange(rows);
+                    index.Add("");
+                    File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
+                    Object.Destroy(slot.gameObject);
+                    yield return null;
+                }
+                HunterModels.KaiRank = saved;
+
+                foreach (var key in monsters)
+                {
+                    var clips = clipSets[key];
+                    bool boss = key.StartsWith("boss-");
+                    string mid = boss ? key.Substring(5) : key;
+                    float h = boss ? 5.3f : BattleScreen.EnemyHeight;
+                    var impacts = new Dictionary<string, float>();
+                    foreach (var (name, s) in new[] { ("Attack", SkillSlot.Basic), ("DoubleCombo", SkillSlot.Skill), ("TripleCombo", SkillSlot.Ultimate) })
+                        if (clips.TryGetValue(name, out var c) && c.length > 0.01f)
+                            impacts[name] = Mathf.Clamp(MonsterModels.ImpactDelay(s) / c.length, 0.05f, 0.98f);
+                    var slot = new GameObject("cov-" + key).transform;
+                    slot.SetParent(stage, false);
+                    var view = new MonsterModel3D(slot, key, Chrome.UnitColor(mid, false), h);
+                    var rows = new List<string>();
+                    watch.Restart();
+                    var sheet = CoverageSheet(PoseRoot(view.Root), OrderedClips(clips), impacts, cam, rt, h, rows);
+                    File.WriteAllBytes(Path.Combine(dir, key + ".jpg"), sheet.EncodeToJPG(88));
+                    Object.Destroy(sheet);
+                    Debug.Log($"[capture] battle coverage sheet {key}: {watch.Elapsed.TotalSeconds:0.0}s");
+                    index.Add($"{key}.jpg — monster, {clips.Count} clips:");
+                    index.AddRange(rows);
+                    index.Add("");
+                    File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
+                    Object.Destroy(slot.gameObject);
+                    yield return null;
+                }
+            }
+            finally
+            {
+                HunterModels.KaiRank = saved;
+                cam.targetTexture = null;
+                rt.Release();
+                Object.Destroy(camGo);
+                Object.Destroy(stage.gameObject);
+            }
+
+            Debug.Log($"[capture] battle coverage written to {dir}: {scans.Count} models scanned, {flagged} flagged (model, clip) pairs — see deformation-scan.txt");
+            Assert.IsEmpty(missing, "These models have no clips to cover: " + string.Join(", ", missing));
+            var errored = scans.Where(s => s.Error != null).Select(s => s.Model + " (" + s.Error + ")").ToList();
+            Assert.IsEmpty(errored, "These models could not be scanned: " + string.Join(", ", errored));
+        }
+#endif
+
+        static float MedianOf(List<float> values)
+        {
+            var v = values.OrderBy(x => x).ToList();
+            if (v.Count == 0) return 0f;
+            return v.Count % 2 == 1 ? v[v.Count / 2] : (v[v.Count / 2 - 1] + v[v.Count / 2]) / 2f;
+        }
+
+        static float IqrOf(List<float> values)
+        {
+            var v = values.OrderBy(x => x).ToList();
+            if (v.Count < 4) return 0f;
+            float q1 = MedianOf(v.Take(v.Count / 2).ToList());
+            float q3 = MedianOf(v.Skip((v.Count + 1) / 2).ToList());
+            return q3 - q1;
+        }
+
+        static float PercentileOf(List<float> values, float p)
+        {
+            var v = values.OrderBy(x => x).ToList();
+            if (v.Count == 0) return 0f;
+            return v[Mathf.Clamp(Mathf.RoundToInt(p * (v.Count - 1)), 0, v.Count - 1)];
+        }
+
+        /// <summary>Writes deformation-scan.txt — the flag bands and their derivation, the
+        /// flagged (model, clip) pairs with their numbers and the clip's roster median for
+        /// context, the distribution summary, the scan errors, and the full per-(model, clip)
+        /// table — and returns the number of flagged pairs. Findings, not assertions (plan).</summary>
+        static int WriteScanReport(string dir, List<ModelScan> scans)
+        {
+            // Absolute backstops, from the gate's calibrated in-engine quantities (plan §Flag rule).
+            const float SpanHigh = 1.25f, SpanLow = 0.50f, DriftLow = -0.10f, HorizHigh = 1.30f;
+
+            var byClip = new Dictionary<string, List<ClipScan>>();
+            foreach (var s in scans)
+            {
+                if (s.Error != null) continue;
+                foreach (var c in s.Clips)
+                {
+                    if (!byClip.TryGetValue(c.Clip, out var l)) byClip[c.Clip] = l = new List<ClipScan>();
+                    l.Add(c);
+                }
+            }
+
+            var flags = new List<string>();
+            foreach (var s in scans)
+            {
+                if (s.Error != null) continue;
+                foreach (var c in s.Clips)
+                {
+                    var why = new List<string>();
+                    if (c.MaxSpan > SpanHigh) why.Add($"span-high {c.MaxSpan:0.000} > {SpanHigh:0.00} (backstop)");
+                    if (c.Clip != "Dead" && c.MinSpan < SpanLow) why.Add($"span-low {c.MinSpan:0.000} < {SpanLow:0.00} (backstop)");
+                    if (c.MinDrift < DriftLow) why.Add($"drift-low {c.MinDrift:0.000} < {DriftLow:0.00} (backstop)");
+                    if (c.MaxHoriz > HorizHigh) why.Add($"horiz-high {c.MaxHoriz:0.000} > {HorizHigh:0.00} (backstop)");
+                    var peers = byClip[c.Clip];
+                    if (peers.Count >= 6)
+                    {
+                        void Rel(string label, float v, List<float> all, float floor, bool high)
+                        {
+                            float med = MedianOf(all), dev = high ? v - med : med - v;
+                            if (dev > Mathf.Max(3f * IqrOf(all), floor))
+                                why.Add($"{label} {v:0.000} vs clip median {med:0.000} (dev {dev:0.000})");
+                        }
+                        Rel("span-high*", c.MaxSpan, peers.Select(p => p.MaxSpan).ToList(), 0.10f, true);
+                        if (c.Clip != "Dead") Rel("span-low*", c.MinSpan, peers.Select(p => p.MinSpan).ToList(), 0.10f, false);
+                        Rel("drift-low*", c.MinDrift, peers.Select(p => p.MinDrift).ToList(), 0.05f, false);
+                        Rel("drift-high*", c.MaxDrift, peers.Select(p => p.MaxDrift).ToList(), 0.05f, true);
+                        Rel("horiz-high*", c.MaxHoriz, peers.Select(p => p.MaxHoriz).ToList(), 0.15f, true);
+                    }
+                    if (why.Count > 0)
+                        flags.Add($"{s.Model} {c.Clip}: " + string.Join("; ", why) +
+                            $"  [span {c.MinSpan:0.000}..{c.MaxSpan:0.000}, drift {c.MinDrift:0.000}..{c.MaxDrift:0.000}, horiz <={c.MaxHoriz:0.000}, {c.Samples} samples]");
+                }
+            }
+
+            var all = scans.Where(s => s.Error == null).SelectMany(s => s.Clips).ToList();
+            var lines = new List<string>
+            {
+                "Battle coverage — per-clip deformation scan",
+                "=============================================",
+                "",
+                "Method: every model on a raw prefab instance (stored pose = bind, the gate's setup).",
+                "Every clip in the pack sampled every 10 frames at the clip's own rate (max 20 samples);",
+                "skinned meshes baked per sample. Span = full height span / bind height; drift = lowest",
+                "point vs the bind's lowest point, in bind heights; horiz = larger of the X/Z extents /",
+                "bind height. The sheets in this folder show the same frames at battle scale.",
+                "",
+                "Flag rule (plans/2026-12-15-battle-coverage.md): absolute backstops from the gate's",
+                $"calibrated in-engine quantities — span > {SpanHigh:0.00} or < {SpanLow:0.00} (Dead exempt from span-low:",
+                "lying down is correct), drift < " + DriftLow.ToString("0.00") + $", horiz > {HorizHigh:0.00} — plus clip-relative outliers",
+                "(*): an extreme more than 3x the clip's roster IQR from the clip's median (floors 0.10",
+                "span / 0.05 drift / 0.15 horiz). Flags are findings for follow-up model work, not a",
+                "gate assertion; this run is the baseline distribution.",
+                "",
+                $"Models scanned: {scans.Count(s => s.Error == null)} of {scans.Count}; (model, clip) rows: {all.Count}; samples: {all.Sum(s => s.Samples)}",
+                "",
+                "Distribution of per-clip extremes (all models):",
+                $"  span max:  median {MedianOf(all.Select(c => c.MaxSpan).ToList()):0.000}, p95 {PercentileOf(all.Select(c => c.MaxSpan).ToList(), 0.95f):0.000}, worst {all.Max(c => c.MaxSpan):0.000}",
+                $"  span min:  median {MedianOf(all.Select(c => c.MinSpan).ToList()):0.000}, worst {all.Min(c => c.MinSpan):0.000}",
+                $"  drift min: median {MedianOf(all.Select(c => c.MinDrift).ToList()):0.000}, worst {all.Min(c => c.MinDrift):0.000}",
+                $"  drift max: median {MedianOf(all.Select(c => c.MaxDrift).ToList()):0.000}, worst {all.Max(c => c.MaxDrift):0.000}",
+                $"  horiz max: median {MedianOf(all.Select(c => c.MaxHoriz).ToList()):0.000}, p95 {PercentileOf(all.Select(c => c.MaxHoriz).ToList(), 0.95f):0.000}, worst {all.Max(c => c.MaxHoriz):0.000}",
+                "",
+                $"FLAGGED ({flags.Count}):",
+            };
+            lines.AddRange(flags.Count > 0 ? flags : new List<string> { "  (none)" });
+            var errored = scans.Where(s => s.Error != null).ToList();
+            if (errored.Count > 0)
+            {
+                lines.Add("");
+                lines.Add("SCAN ERRORS:");
+                lines.AddRange(errored.Select(s => $"  {s.Model}: {s.Error}"));
+            }
+            lines.Add("");
+            lines.Add("FULL TABLE (model clip samples span[min..max] drift[min..max] horiz<=max):");
+            foreach (var s in scans)
+            {
+                if (s.Error != null) { lines.Add($"{s.Model} — ERROR: {s.Error}"); continue; }
+                foreach (var c in s.Clips)
+                    lines.Add($"{s.Model} {c.Clip} n={c.Samples} span {c.MinSpan:0.000}..{c.MaxSpan:0.000} drift {c.MinDrift:0.000}..{c.MaxDrift:0.000} horiz <={c.MaxHoriz:0.000}");
+            }
+            File.WriteAllText(Path.Combine(dir, "deformation-scan.txt"), string.Join("\n", lines));
+            return flags.Count;
+        }
+
         /// <summary>
         /// Screenshots with the UI for the maps and backdrops PR (plans/2026-12-14-maps-backdrops.md),
         /// written to screens/ with the canvas drawn through the camera. What was one Screens test is
