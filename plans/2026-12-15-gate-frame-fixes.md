@@ -129,6 +129,29 @@ at +1.60).
 - Local reproduction above (raw FBX parse) for the reach frame; prop table
   cross-checked against the shipped FBXs' stored extents.
 - Local gate: CoreTests / GameCheck / UgsCheck build with 0 errors.
-- CI on the branch: both fixed tests must pass outright in the edit-mode
-  job. If any prop or model genuinely fails under the corrected checks,
-  that is a finding to report — not a number to adjust.
+
+## Outcome (CI, 2026-12-15)
+
+- Branch run 49698516020 (edit-mode job): **208 tests, 206 passed.** Both
+  fixed tests pass outright — `ModeledWeaponsReachTheirRegisteredTips` and
+  `WeaponPropsMeasureAtTheirRegisteredReach` are not in the failure list.
+  (One framing note: Unity's importer hands `sharedMesh` the verts at
+  0.01× the file's stored values — Anselm's height reads 0.019 in-engine —
+  but both checks are ratios against quantities from the same verts, so
+  the frame fix is unaffected. Main's failing Anselm reading under the old
+  formula, reach 0.014 vs registered 0.007, is the local reproduction
+  × 0.01, digit for digit.)
+- The run's only 2 failures are **pre-existing on main and untouched by
+  this PR**: main at this branch's base commit (run 49696521437) fails 4 —
+  the same two Silas readings, bit-identical, plus the two tests fixed
+  here. The Silas findings, for a separate model-side look (his pack
+  changed in the hem/stored-pose work; nothing in this PR touches his
+  model or those two tests):
+  - `HunterHeightsSitWithTheRoster`: silas body fraction 0.867 vs roster
+    median 0.968 (−0.104, band ±0.08).
+  - `HuntersStandOnTheGround`: silas idle feet sit +0.073 of his height
+    off the ground (band ±0.030).
+  At the previous main head the heights/grounding failures were Haru and
+  Ezra; PR #153's stored-pose normalization cleared those two, and the
+  gate now surfaces Silas instead — the fault-tolerant-by-name pattern
+  working as intended in the Measure-based tests.
