@@ -63,7 +63,11 @@ jobs:
 
   editmode:
     name: Unity edit-mode tests
-    needs: [code, license]
+    # Only the license check gates this job: the edit-mode tests consume none of the C# job's
+    # outputs, and making them wait for it added that job's whole runtime (~1.5 min) to every
+    # run's critical path. The C# job still runs on every PR and gates merging as its own
+    # check. See plans/2026-12-15-ci-speedup.md.
+    needs: license
     if: needs.license.outputs.ok == 'yes'
     runs-on: ubuntu-latest
     steps:
@@ -103,6 +107,9 @@ jobs:
 
   android:
     name: Android APK
+    # Unlike the edit-mode tests, this job keeps its `needs` on the C# job on purpose: it
+    # publishes the "latest" APK, and a red C# check should not ship one.
+    # See plans/2026-12-15-ci-speedup.md.
     needs: [code, license]
     # No APK on PRs: the full IL2CPP build is the slowest job and PRs already get the
     # C# checks plus edit-mode tests. APKs build on merge to main and manual dispatch.
