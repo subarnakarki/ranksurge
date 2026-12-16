@@ -74,7 +74,7 @@ Painted portrait exists; this follows it.
 - **Hair:** short black hair, a little spiky on top.
 - **Outfit:** ex-riot armor: dark slate chest plate and back plate over a black padded suit; bronze-orange shoulder and knee plates; armored forearms; heavy black boots.
 - **Accessories:** utility belt with pouches; guild tag riveted to the chest plate.
-- **Weapon:** full-height steel tower shield with bronze corner caps and a central rib, scratched and dented; when raised it projects a honeycomb wall of gold light.
+- **Weapon:** rounded steel dome shield carried on the left forearm, scratched and dented; when raised it projects a honeycomb wall of gold light. (Owner decision 2026-12-16: the dome is the shipped design; the originally specced flat tower shield never existed on the model.)
 - **Colors:** slate blue-grey, black, bronze orange, gold #FBBF24 glow.
 - **Reads as:** a wall with a man behind it.
 - **Moves:** Shield Bash = shoulder-led shove; Bulwark = plants the shield; Titan Wall = slams the shield down to send a shockwave.

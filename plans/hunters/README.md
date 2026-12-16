@@ -13,7 +13,7 @@ The 20 hunters added on 2026-12-13 (Diego to Wren, with the Charm and Venom type
 | Lio Hart | lio | C | Storm | Bow | [lio.md](lio.md) |
 | Jax Rivera | jax | C | Ember | Staff | [jax.md](jax.md) |
 | Narae Seol | mina | B | Frost | Staff | [mina.md](mina.md) |
-| Gunho Pyo | doha | B | Frost | Tower Shield | [doha.md](doha.md) |
+| Gunho Pyo | doha | B | Frost | Dome Shield | [doha.md](doha.md) |
 | Aya Fuyuno | aya | A | Frost | Lance | [aya.md](aya.md) |
 | Yuna Mori | yuna | A | Ember | Katana | [yuna.md](yuna.md) |
 | Sera Vance | sera | S | Storm | Sword | [sera.md](sera.md) |

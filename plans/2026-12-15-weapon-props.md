@@ -26,7 +26,7 @@ credits on hand.
 | kai | Chain blade | DELUXE, see below |
 | toma | Gauntlets | pair, one gen mirrored |
 | lio | Bow | |
-| doha | Tower shield | arm socket, not hand |
+| doha | Dome shield | in-mesh (ModeledWeapons); owner decision 2026-12-16 — the dome is the shipped design |
 | aya | Lance | |
 | yuna | Katana | |
 | rin | Twin daggers | pair, one gen mirrored |
@@ -288,12 +288,16 @@ them. The historical tables are left as the build record.
   changed in qa-fix-all — both hunters are registered in ModeledWeapons
   (2026-12-15, qa-fix-all props), so the props no longer equip; they remain as
   assets and code fallbacks. Weapon identity is unchanged (shield /
-  sledgehammer). NOTE on doha: his spec, portrait and GameData describe a
-  full-height TOWER shield; the in-mesh shield is the domed shield Meshy
-  generated (a known pre-existing generation defect, already a device-verdict
-  item). The text stays as the design intent; the mismatch is flagged in the
-  qa-fix-all closure report for the owner's decision — the text was NOT edited
-  to match the dome.
+  sledgehammer). NOTE on doha — RESOLVED 2026-12-16 by owner decision:
+  Subarna kept the dome. The in-mesh domed shield Meshy generated is the
+  shipped design; the full-height TOWER shield existed only in text and is
+  retired as text-only history. Descriptions were synced to the dome the
+  same day in this PR (plans/hunters/doha.md incl. its prompts,
+  plans/hunters/README.md, plans/2026-12-12-hunter-designs.md, and the
+  GameData doha weapon/lore/look fields). The honeycomb gold-light
+  projection and Titan Wall fiction are unchanged — the projected dome is
+  the shield's own shape extended. The doha-shield prop remains an
+  unequipped asset/fallback only.
 - **lio-bow (generation table):** superseded asset. Regenerated via Meshy in
   qa-fix-all from the approved reference (~/workspace/weapon-refs/lio-bow.png);
   same registered span 1.30, PropTips entry now 0.031. The old prop was a
