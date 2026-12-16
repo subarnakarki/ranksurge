@@ -132,13 +132,19 @@ namespace Ranksurge.Game
             // at the full 15,000 target after the first generation came out at half density
             // (Subarna's call, 2026-12-15).
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
-            ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
+            // Juno's rotation drops Idle2 (QA fix-all idle class, plans/2026-12-15-qa-fix-all-idle.md):
+            // the shared library's Idle2 is a back-arch stretch (arms flung, head thrown back at
+            // frames ~32-90) that reads as a falling/death pose in any still. The clip stays in
+            // the pack; it just never idles into it.
+            ["juno"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
             ["kofi"] = Api(),
             // Batch 2, part C. Narae's, Sera's, Suki's and Silas's Drive packs hold Eira's, Yuna's, Aya's and
             // S-rank Kai's models, so those four wait for new exports; Narae, Sera and Suki keep their older
             // models meanwhile.
-            ["rin"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
-            ["tavita"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
+            // Rin and Tavita drop Idle2 for the same reason as Juno above: the shared Idle2
+            // back-arch stretch is not an idle pose in a still (QA fix-all idle class).
+            ["rin"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
+            ["tavita"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
             ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-d"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["kai-c"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
@@ -159,7 +165,7 @@ namespace Ranksurge.Game
             // the batch and Dex's model is regenerated in the leg-fix regeneration
             // (plans/2026-12-14-leg-fix-regeneration.md): hers replaces her batch 2 web model, his
             // replaces the batch's first Dex, whose portrait was waist-up.
-            ["anselm"] = ApiStanding(),
+            ["anselm"] = ApiIdle1Only(),
             ["bao"] = Api(),
             // Missing-hunters import (plans/2026-12-14-missing-hunters-import.md): the two verified
             // web exports that never landed. Ezra takes the standard library slots; Mirelle's
@@ -171,10 +177,16 @@ namespace Ranksurge.Game
             ["dex"] = ApiNoIdle1(),
             ["haru"] = ApiStanding(),
             ["hollis"] = Api(),
-            ["ines"] = Api(),
+            // Ines idles on the base Idle only (QA fix-all idle class,
+            // plans/2026-12-15-qa-fix-all-idle.md): her Idle1/Idle2 takes are root-lifted
+            // (+0.043..+0.052 m at every frame, so she floats), Idle2 is the shared back-arch
+            // stretch, and her CombatIdle is a kneel with the legs tucked under (reads as
+            // sitting on air). The base Idle is grounded (-0.011 m) and standing throughout.
+            // The clips stay in the pack; they just never idle into them.
+            ["ines"] = ApiNoVariants(),
             ["jax"] = Api(),
-            ["mina"] = ApiStanding(),
-            ["nadia"] = ApiStanding(),
+            ["mina"] = ApiIdle1Only(),
+            ["nadia"] = ApiIdle1Only(),
             ["odette"] = Api(),
             ["pip"] = Api(),
             ["sera"] = ApiStanding(),
@@ -190,6 +202,18 @@ namespace Ranksurge.Game
         // rotation skips CombatIdle; the clip stays in the model, just never idles into it.
         // plans/2026-12-15-battle-idle-fix.md
         static Rig ApiStanding() => new Rig(30, new[] { "Idle1", "Idle2" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Anselm, Mina and Nadia (QA fix-all idle class, plans/2026-12-15-qa-fix-all-idle.md):
+        // like ApiStanding, but the rotation also drops Idle2 — the shared library's Idle2 is
+        // a back-arch stretch (arms flung wide, head thrown back through frames ~32-90 of 129)
+        // that reads as a falling/death pose in any still, which is exactly what the manual/110
+        // QA strips caught for all three. Idle1 is a grounded standing idle for each of them
+        // (measured min -0.008..+0.014 m over the take). The clip stays in the pack.
+        static Rig ApiIdle1Only() => new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Ines (same plan): no idle variants at all — see her entry above for the per-clip
+        // measurements. She idles on the base Idle take alone, like Doha and the Kai ranks.
+        static Rig ApiNoVariants() => new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         // Dex (stance audit, 2026-12-15): his Idle1 stands on one leg with the other folded up
         // at knee height, held by his hand - a leg-grab stretch, not an idle. His rotation drops
