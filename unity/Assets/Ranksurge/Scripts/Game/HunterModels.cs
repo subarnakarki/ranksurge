@@ -287,26 +287,32 @@ namespace Ranksurge.Game
             // rendering 13.1% short and it was removed. The table stays for the next outlier.
         };
 
+        // Values in this table are in the prefab's NATIVE units - the units of the bounds
+        // Hunter3D measures in-engine (metre geometry under x100 node scales, so ~cm:
+        // a 1.73 m hunter is ~173 native units tall). NOT metres. The first entries were
+        // metre-denominated and so ~100x too small to register in game; see
+        // plans/2026-12-15-ground-offsets-units.md.
         static readonly Dictionary<string, float> GroundOffsets = new Dictionary<string, float>
         {
-            // Anselm's standing-idle hem rests +0.035 of his own units above the bind-pose
-            // grounding; -0.02 (his units) puts it at ground level. Measured in the plan -
-            // the audit's -0.212 is against the FBX origin, which sits 0.247 above his soles.
-            ["anselm"] = -0.02f,
-            // Ines floats: her PR #125 pack's lowest idle vertex sits +0.043 above the bind
-            // ground (QA sweep, plans/2026-12-15-hunter-qa-fixes.md). Her feet are sane
-            // (7.9%/7.2% of span), so the whole float is a pure offset.
-            ["ines"] = -0.043f,
-            // Calla's hem (weighted to her right leg) grazes -0.033 at the worst idle sample
-            // while her soles sit at -0.001 (QA sweep fix, same plan). +0.02 centres the
-            // grounding residual at -0.013 at the price of <=0.02 sole clearance.
-            ["calla"] = 0.02f,
+            // Anselm's standing-idle hem floats above the bind-pose grounding: batch B
+            // measured +0.035 m and chose a -0.02 m nudge (frame-1 hem +0.015, lowest hem
+            // over the standing idles ~0.00..-0.016 - cloth resting on the floor, not a
+            // full cancellation, which would sink the robe's sway points). In native
+            // units that intent is -0.02 x 100 = -2.0. Verified 2026-12-15: the gate's
+            // in-engine residual is +0.0196 of his height (+3.40 native of 173.1); with
+            // -2.0 it reads +0.008, inside the gate's +/-0.030-of-height band.
+            ["anselm"] = -2.0f,
+            // Ines (-0.043) and Calla (+0.02) entries removed 2026-12-15: they were added
+            // from the Blender rest-pose sweep, but in-engine (stored pose - the quantity
+            // the game and the gate ground by) both sit dead centre with no offset at all
+            // (Ines +0.0004, Calla -0.0023 of height vs the +/-0.030 band). The entries
+            // were metre-scale no-ops fixing non-defects; see the units plan above.
         };
 
         /// <summary>Per-model multiplier on Hunter3D's normalized scale (1 when unlisted).</summary>
         public static float BodyScaleOf(string id) => id != null && BodyScales.TryGetValue(ModelId(id), out var s) ? s : 1f;
 
-        /// <summary>Per-model ground nudge in the model's own units (0 when unlisted).</summary>
+        /// <summary>Per-model ground nudge in the prefab's native units (~cm in-engine, NOT metres; 0 when unlisted).</summary>
         public static float GroundOffsetOf(string id) => id != null && GroundOffsets.TryGetValue(ModelId(id), out var y) ? y : 0f;
 
         /// <summary>Rig settings for a model id (or a hunter id), or null for older models.</summary>

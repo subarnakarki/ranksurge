@@ -332,10 +332,14 @@ namespace Ranksurge.Tests
             // standard-proportioned (gate-measured body fraction 0.9795 vs roster median
             // 0.9809), so she has no BodyScales entry and renders at the default scale. Her
             // proportions are now guarded numerically by the QA gate's body-fraction check
-            // (ModelQaTests) instead of by the compensation entry.
+            // (ModelQaTests) instead of by the compensation entry. Anselm's nudge is
+            // -2.0 since plans/2026-12-15-ground-offsets-units.md: batch B's -0.02 was
+            // metre-denominated, but Hunter3D adds the offset to the prefab's native
+            // (~cm) bounds, so it never registered in game; -2.0 native is the same
+            // measured intent in the units the consumer actually uses.
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("mina"), 1e-4f);
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("sera"), 1e-4f);
-            Assert.AreEqual(-0.02f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
+            Assert.AreEqual(-2.0f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
             Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
             var dex = HunterModels.RigOf("dex");
             Assert.IsFalse(dex.Idles.Contains("Idle1"), "dex idles into the leg-fold clip");
