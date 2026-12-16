@@ -915,21 +915,24 @@ namespace Ranksurge.Tests
     }
 
     /// <summary>
-    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the hunter and monster prefabs
-    /// and controllers are generated here (HunterModelSetup.Apply and MonsterModelSetup.Apply, called by name to keep
-    /// this assembly runtime-only).
+    /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the whole project
+    /// setup runs here (ProjectSetup.Apply, called by name to keep this assembly runtime-only).
+    /// It must be the FULL setup, not a cherry-picked subset: ProjectSetup is the only thing that
+    /// creates the URP pipeline asset and assigns it as the default render pipeline, and the repo
+    /// carries no ProjectSettings beyond ProjectVersion.txt. Without it the captures render with the
+    /// Built-in pipeline, where the weapon props' URP Lit materials have no usable pass and Unity
+    /// silently substitutes the magenta error shader — while the hunters and monsters, on the
+    /// pipeline-agnostic Ranksurge/Hunter shader, look fine (plans/2026-12-15-prop-shader-fix.md).
+    /// ProjectSetup.Apply itself runs HunterModelSetup, MonsterModelSetup and WeaponPropSetup.
     /// </summary>
     public sealed class CaptureSetup : IPrebuildSetup
     {
         public void Setup()
         {
 #if UNITY_EDITOR
-            foreach (var name in new[] { "HunterModelSetup", "MonsterModelSetup" })
-            {
-                var t = System.Type.GetType("Ranksurge.EditorTools." + name + ", Ranksurge.Editor");
-                Assert.IsNotNull(t, name + " not found");
-                t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
-            }
+            var t = System.Type.GetType("Ranksurge.EditorTools.ProjectSetup, Ranksurge.Editor");
+            Assert.IsNotNull(t, "ProjectSetup not found");
+            t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
             UnityEditor.AssetDatabase.SaveAssets();
             UnityEditor.AssetDatabase.Refresh();
 #endif
