@@ -404,7 +404,9 @@ namespace Ranksurge.Game
                     if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
                     {
                         var spare = WeaponProp("kofi-spear", BackHolder(0.18f * u), u);
-                        if (spare != null) spare.transform.localRotation = Quaternion.Euler(0, 0, 12);
+                        // Compose, never replace — same authored-rotation bug as the mags
+                        // skateboard case above (plans/2026-12-15-qa-fix-all-props.md).
+                        if (spare != null) spare.transform.localRotation = spare.transform.localRotation * Quaternion.Euler(0, 0, 12);
                         break;
                     }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);
