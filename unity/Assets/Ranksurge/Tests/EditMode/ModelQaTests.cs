@@ -96,9 +96,6 @@ namespace Ranksurge.Tests
         }
 
         static readonly Dictionary<string, Measure> HunterMeasures = new Dictionary<string, Measure>();
-        // TEMP PROBE (qa-fix-all, odette grounding): per-frac idle mins of the last measured model.
-        public static readonly System.Collections.Generic.List<string> ProbeFracMins = new System.Collections.Generic.List<string>();
-        public static string OdetteProbeData = "not measured";
         static readonly Dictionary<string, Measure> MonsterMeasures = new Dictionary<string, Measure>();
 
         [OneTimeSetUp]
@@ -112,20 +109,10 @@ namespace Ranksurge.Tests
             {
                 var rig = HunterModels.RigOf(m);
                 string idle = rig.Idles.Length > 0 ? rig.Idles[0] : "Idle";
-                ProbeFracMins.Clear(); // TEMP PROBE (odette grounding)
                 HunterMeasures[m] = MeasureModel(
                     Resources.Load<GameObject>("Models/Hunters/" + m),
                     ClipAt(HunterModelSetup.RigFbx(m), idle),
                     ClipAt(HunterModelSetup.RigFbx(m), HunterModels.SlotClip(m, SkillSlot.Basic)));
-                if (m == "odette") // TEMP PROBE (odette grounding): removed once read.
-                    OdetteProbeData = "clip=" + idle
-                        + " bindMin=" + HunterMeasures[m].BindMinY.ToString("0.0000")
-                        + " bindH=" + HunterMeasures[m].BindHeight.ToString("0.0000")
-                        + " idleMin=" + HunterMeasures[m].IdleMinY.ToString("0.0000")
-                        + " idleMidMin=" + HunterMeasures[m].IdleMidMinY.ToString("0.0000")
-                        + " footL=" + (HunterMeasures[m].HasFootL ? HunterMeasures[m].FootL.ToString("0.0000") : "-")
-                        + " footR=" + (HunterMeasures[m].HasFootR ? HunterMeasures[m].FootR.ToString("0.0000") : "-")
-                        + " fracs=" + string.Join(",", ProbeFracMins);
             }
             foreach (var key in MonsterModels.Keys)
             {
@@ -201,8 +188,6 @@ namespace Ranksurge.Tests
                     idleClip.SampleAnimation(go, frac * idleClip.length);
                     var ys = BakedHeights(go);
                     m.IdleMinY = Mathf.Min(m.IdleMinY, ys.Min());
-                    // TEMP PROBE (qa-fix-all, odette grounding): per-frac mins, removed once read.
-                    ProbeFracMins.Add(frac + "=" + ys.Min().ToString("0.0000"));
                     if (frac == 0.5f)
                     {
                         ys.Sort();
@@ -312,14 +297,6 @@ namespace Ranksurge.Tests
                 Assert.That(v / median - 1f, Is.InRange(-HeightBand, HeightBand),
                     m + " body fraction " + v.ToString("0.000") + " vs roster median " + median.ToString("0.000"));
             }
-        }
-
-        // TEMP PROBE (qa-fix-all, odette grounding): fails on purpose to surface the
-        // measured values in CI output; removed once read.
-        [Test]
-        public void OdetteProbe()
-        {
-            Assert.Fail("ODETTEPROBE " + OdetteProbeData);
         }
 
         [Test]
