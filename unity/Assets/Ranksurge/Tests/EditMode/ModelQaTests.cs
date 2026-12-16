@@ -430,7 +430,7 @@ namespace Ranksurge.Tests
             ["kofi-spear"] = 1.60f,          // split -0.50 / +1.60
             ["toma-gauntlets"] = 0.40f,      // fist cap, split -0.02 / +0.40
             ["teo-gauntlets"] = 0.46f,       // fist cap, split -0.02 / +0.46
-            ["lio-bow"] = 0.035f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.035
+            ["lio-bow"] = 0.031f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.0314 on the 2026-12-15 Meshy regeneration (plans/2026-12-15-qa-fix-all-props.md)
             ["doha-shield"] = 0.725f,        // slab height 1.05 as split -0.325 / +0.725 on stored Z: the + side, not the total
             ["aya-lance"] = 2.30f,           // split -0.85 / +2.30
             ["yuna-katana"] = 1.37f,         // split -0.14 / +1.37
