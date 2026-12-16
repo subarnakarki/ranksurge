@@ -81,10 +81,18 @@ namespace Ranksurge.Game
         // texture under Assets/Ranksurge/Models/Weapons, prefabs generated at
         // Resources/Models/Weapons by WeaponPropSetup. Kai's six rank blades swap with his
         // rank like his models do; the chain link is instanced along his chain.
-        /// <summary>Every weapon prop name: Kai's six blades, the chain link, and the 23 hunter props.</summary>
+        /// <summary>Every weapon prop name: Kai's six blades, the chain link, and the 22 hunter props.
+        /// "tavita-club" was removed 2026-12-15 (QA fix-all CLOTH class,
+        /// plans/2026-12-15-qa-fix-all-cloth.md): Tavita's model carries a complete
+        /// in-mesh spiked club (weights repaired in PR #151), so the PR #140 prop
+        /// club layered a SECOND club on him — together they read as a huge black
+        /// slab across his body plus a thin rod. He now carries exactly one club:
+        /// the in-mesh one. REVERSIBLE: re-adding "tavita-club" to this array (and
+        /// the PropTips entry in ModelQaTests) restores the prop exactly as before;
+        /// the source FBX under Models/Weapons is untouched.</summary>
         public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link",
             "kofi-spear", "toma-gauntlets", "teo-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
-            "eira-glaive", "diego-hookswords", "tavita-club", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
+            "eira-glaive", "diego-hookswords", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
             "corvin-rifle", "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles", "brigid-foamcannon",
             "juno-drone", "mags-skateboard", "wren-picks" };
 
@@ -166,7 +174,14 @@ namespace Ranksurge.Game
             // (plans/2026-12-14-leg-fix-regeneration.md): hers replaces her batch 2 web model, his
             // replaces the batch's first Dex, whose portrait was waist-up.
             ["anselm"] = ApiIdle1Only(),
-            ["bao"] = Api(),
+            // Bao (QA fix-all idle class extension, plans/2026-12-15-qa-fix-all-cloth.md):
+            // like Tavita/Rin on the idle branch, his rotation drops Idle2 — the shared
+            // library's Idle2 is a back-arch stretch (his take spans 1.766-2.377 against a
+            // 1.900 rest span, arms flung/head back mid-take), and HunterIdle's random
+            // 0-0.6 start lands squarely in the arch. Idle1 is his verified standing idle
+            // (span 1.859-1.871, minz -0.005..-0.002 over 13 samples); CombatIdle stays
+            // as the combat stance. The clip stays in the pack.
+            ["bao"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             // Missing-hunters import (plans/2026-12-14-missing-hunters-import.md): the two verified
             // web exports that never landed. Ezra takes the standard library slots; Mirelle's
             // ultimate is her Charm Whip spin, timed from the clip map kept above. Both models'
@@ -217,9 +232,16 @@ namespace Ranksurge.Game
 
         // Dex (stance audit, 2026-12-15): his Idle1 stands on one leg with the other folded up
         // at knee height, held by his hand - a leg-grab stretch, not an idle. His rotation drops
-        // Idle1; Idle2 and the combat stance stay (his legs read clearly in both). The clip stays
-        // in the model, just never idles into it. plans/2026-12-15-model-fixes-batch-b.md
-        static Rig ApiNoIdle1() => new Rig(30, new[] { "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+        // Idle1; the clip stays in the model, just never idles into it.
+        // plans/2026-12-15-model-fixes-batch-b.md
+        // QA fix-all idle class extension (plans/2026-12-15-qa-fix-all-cloth.md): the
+        // rotation ALSO drops Idle2 (the shared back-arch stretch; Dex's take spans
+        // 1.722-2.306 against a 1.900 rest span) and CombatIdle (a crouch at span
+        // 1.702-1.771 with minz -0.041..-0.038 — as his only remaining variant it would
+        // leave him permanently crouched). That leaves no variant standing/grounded, so
+        // like Ines on the idle branch he idles on the base Idle take alone (measured
+        // standing at span 1.822-1.861, minz -0.009..+0.002 over 13 samples).
+        static Rig ApiNoIdle1() => ApiNoVariants();
 
         // Empty since Ines moved to the API rig in the 2026-12-15 review import: every hunter is a
         // rig model now. The table stays so Folder/ResourcePath keep their older-model fallback shape.
@@ -287,6 +309,16 @@ namespace Ranksurge.Game
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.0603f, 0.7513f, 0.1932f), // lightning greatsword point
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
+            // Tavita (QA fix-all CLOTH class, 2026-12-15): his spiked club is in the mesh —
+            // a separate 1,768-vert component skinned entirely to the Head bone (it rests
+            // over his shoulder at bind, the Haru pattern). Registering it here is what
+            // stops Hunter3D building the code/prop club on top of it (one weapon per
+            // hunter, AGENTS.md rule 12); "tavita-club" also came out of WeaponProps
+            // above. Tip measured on the shipped FBX with the measure_tip2 convention
+            // (farthest point the bone carries from the ground origin): the club's top
+            // spike at stored (-0.197, 0.315, 1.562) on a 1.600 height; the gate's
+            // Head-bone reach reads 0.9848 of height against this entry's 1.0037.
+            ["tavita"] = new ModeledWeapon("mixamorig:Head", 0.1229f, 0.9766f, -0.1966f), // in-mesh spiked club top (over his shoulder at bind)
         };
 
         /// <summary>The weapon in the hunter's mesh, if its model carries one.</summary>
