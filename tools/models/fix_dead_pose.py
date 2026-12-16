@@ -40,6 +40,22 @@ actions renamed to bare clip names before export (a naive round trip gains
 position at export (REST would bake the rest pose into every clip),
 merge_hunter FBX settings, fps 30.
 
+Keyframe-phase pitfall (found 2026-12-16, odette idle takes): the compose
+step must read each bone's un-edited rotation from the action's FCURVES,
+captured for ALL frames BEFORE any key is inserted. Two failure modes
+stacked: (1) after the solve phase's direct pose-bone assignments, a pose
+bone's evaluated rotation can lag its fcurve value; (2) some bones'
+curves are SPARSE (odette's RightToeBase has no keys near the middle of
+CombatIdle), so once keys are inserted at earlier frames, evaluating a
+later frame interpolates through the inserted keys and the "original"
+read is already contaminated (measured: toe read (0.717, ...) mid-loop vs
+the pristine (0.989, ...); the exported take carried a ~90-degree toe
+rotation while the densely-keyed foot keyed correctly). The keyframe
+loop therefore precomputes orig from the curves up front and warns
+(KEYWARN) if a keyed value differs from orig @ delta. The earlier
+Dead/ShieldPushLeft exports were verified on the exported files
+themselves, so they stand; any new use should re-verify the same way.
+
 Packs whose shipped file carries the stored-pose normalization
 (odette, doha: empty `Armature|BindPose` stack first) lose that stack in a
 Blender round trip — re-run normalize_stored_pose.py on the output
@@ -81,6 +97,39 @@ CONFIGS = {
         targets=["mixamorig:LeftForeArm", "mixamorig:LeftHand"],
         window=(18, 35), feather_in=(18, 22), feather_out=(31, 35),
         goal=-0.02, guard=None, warm=True, smooth_passes=0,
+    ),
+    # qa-fix-all CI round (2026-12-16): odette's idle takes spear the same
+    # RightToeBase-weighted feather-skirt mass through the floor constantly
+    # (Idle -0.041, Idle1 -0.027, CombatIdle -0.092 measured on the shipped
+    # file; her feet are grounded, the gate residual was -0.046 of height).
+    # Looping takes: no feather (envelope 1.0) so the loop seam keeps the
+    # correction; warm start keeps the deltas on one axis family.
+    "odetteidle": dict(
+        take="Idle",
+        bones=["mixamorig:RightFoot", "mixamorig:RightToeBase",
+               "mixamorig:LeftFoot", "mixamorig:LeftToeBase"],
+        targets=["mixamorig:RightFoot", "mixamorig:RightToeBase",
+                 "mixamorig:LeftFoot", "mixamorig:LeftToeBase"],
+        window=(1, 121), feather_in=None, feather_out=None,
+        goal=-0.005, guard=None, warm=True, smooth_passes=0,
+    ),
+    "odetteidle1": dict(
+        take="Idle1",
+        bones=["mixamorig:RightFoot", "mixamorig:RightToeBase",
+               "mixamorig:LeftFoot", "mixamorig:LeftToeBase"],
+        targets=["mixamorig:RightFoot", "mixamorig:RightToeBase",
+                 "mixamorig:LeftFoot", "mixamorig:LeftToeBase"],
+        window=(1, 57), feather_in=None, feather_out=None,
+        goal=-0.005, guard=None, warm=True, smooth_passes=0,
+    ),
+    "odettecombatidle": dict(
+        take="CombatIdle",
+        bones=["mixamorig:RightFoot", "mixamorig:RightToeBase",
+               "mixamorig:LeftFoot", "mixamorig:LeftToeBase"],
+        targets=["mixamorig:RightFoot", "mixamorig:RightToeBase",
+                 "mixamorig:LeftFoot", "mixamorig:LeftToeBase"],
+        window=(1, 51), feather_in=None, feather_out=None,
+        goal=-0.005, guard=None, warm=True, smooth_passes=0,
     ),
 }
 
@@ -260,16 +309,50 @@ def main():
             w *= 1.0 - smoothstep(cfg["feather_out"][0], cfg["feather_out"][1], f)
         return w
 
+    # The un-edited rotation MUST be read from the action's fcurves, not from
+    # the pose bone: after the solve phase's direct pose assignments, a pose
+    # bone's evaluated rotation can lag its fcurve value (measured on
+    # odette's CombatIdle: RightToeBase read (0.717, ...) in the pose while
+    # its fcurve at the same frame held (0.989, ...) — keying pose-read
+    # orig @ delta wrote a ~90-degree toe rotation into the take while the
+    # foot, read correctly, keyed fine). The curves are the artifact being
+    # edited; read and verify against them.
+    fc_of = {}
+    for fc in act.fcurves:
+        for b in bones:
+            if fc.data_path == 'pose.bones["%s"].rotation_quaternion' % b:
+                fc_of[(b, fc.array_index)] = fc
+
+    def curve_quat(b, f):
+        if (b, 0) not in fc_of:
+            return None
+        return Quaternion((fc_of[(b, 0)].evaluate(f), fc_of[(b, 1)].evaluate(f),
+                           fc_of[(b, 2)].evaluate(f), fc_of[(b, 3)].evaluate(f)))
+
+    # Precompute every frame's original curve rotation BEFORE inserting any
+    # key: some bones' curves are sparse (odette's toe has no keys near the
+    # middle of CombatIdle), and once keys are inserted at earlier frames,
+    # evaluating a later frame interpolates through the inserted keys — the
+    # "original" read at that frame is already contaminated (measured: toe
+    # read (0.717, ...) mid-loop vs the pristine (0.989, ...)).
+    orig_curve = {f: {b: curve_quat(b, f) for b in bones}
+                  for f in frames}
+
     for i, f in enumerate(frames):
         scene.frame_set(f)
         bpy.context.view_layer.update()
         w = envelope(f)
         for b in bones:
             pb = arm.pose.bones[b]
-            orig_q = pb.rotation_quaternion.copy()
+            orig_q = orig_curve[f][b] or pb.rotation_quaternion.copy()
             delta = to_quat(rvs[b][i] * w)
-            pb.rotation_quaternion = orig_q @ delta
+            want = orig_q @ delta
+            pb.rotation_quaternion = want
             pb.keyframe_insert(data_path="rotation_quaternion", frame=f)
+            got = curve_quat(b, f)
+            if got is not None and max(abs(got[j] - want[j]) for j in range(4)) > 1e-3:
+                print("KEYWARN f%d %s keyed %s want %s" % (
+                    f, b, [round(x, 4) for x in got], [round(x, 4) for x in want]))
         print("KEYED f%d envelope %.3f" % (f, w))
 
     # In-session check of the KEYED result (what the bake will sample).
