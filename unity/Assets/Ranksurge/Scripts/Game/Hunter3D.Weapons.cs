@@ -334,9 +334,12 @@ namespace Ranksurge.Game
                     Part(PrimitiveType.Cube, r, new Vector3(0.2f, 0.56f, 0.02f) * u, new Vector3(0.015f, 0.48f, 0.03f) * u, new Vector3(0, 0, -70), edge);
                     break;
                 }
-                case "tower shield":
+                case "dome shield":
                 {
-                    // A tall slab of a shield on the left forearm, banded in steel with a glowing boss.
+                    // Fallback for the shield on the left forearm (the shipped design is the
+                    // in-mesh dome, kept by owner decision 2026-12-16; GameData's text and
+                    // this case were renamed from "tower shield" to match — PR #160 renamed
+                    // the text only and left this case and the brief test stale).
                     // The right hand stays empty (plans/hunters/doha.md: empty outside the Ultimate,
                     // and his Ultimate clip is shield-only), so the swing trail stays at the hand.
                     var l = Holder("weaponL");

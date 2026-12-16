@@ -115,6 +115,20 @@ upright warlord stance per his portrait. Both fixes bring the shipped read
 back in line with the existing spec/portrait text, so no description edits
 are needed.
 
+## Rider — the Doha dome sync from PR #160 was incomplete (found via this PR's CI)
+
+The PR's first CI run showed 206/208, one below main's expected 207/208:
+`HunterModelTests.BatchTwoWeaponsFollowTheBrief` expected
+`WeaponShape("doha", …)` = "tower shield" but GameData now says "Dome
+shield" (commit `248ed12`). The #160 sync renamed the GameData text but
+left two stale pieces: this test's expectation, and the
+`case "tower shield"` fallback in `Hunter3D.Weapons.BuildWeapon` — with
+the text renamed, doha's shape resolved to an unmatched string and his
+procedural shield fallback (the `doha-shield` prop attempt + slab) was
+unreachable. Both are renamed to "dome shield" here, completing the
+owner's 2026-12-16 decision; this is a sync fix, not a test weakening —
+the assertion still pins doha's shape to his GameData text exactly.
+
 ## Verification
 
 - Blender renders of the shipped boss-orc FBX before/after (CombatIdle,

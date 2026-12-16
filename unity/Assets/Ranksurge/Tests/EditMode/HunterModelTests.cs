@@ -113,7 +113,7 @@ namespace Ranksurge.Tests
             Assert.AreEqual("rifle", Hunter3D.WeaponShape("corvin", GameData.Hunters["corvin"].weapon));
             Assert.AreEqual("Rope dart", GameData.Hunters["bao"].weapon);
             Assert.AreEqual("censer", Hunter3D.WeaponShape("anselm", GameData.Hunters["anselm"].weapon));
-            Assert.AreEqual("tower shield", Hunter3D.WeaponShape("doha", GameData.Hunters["doha"].weapon));
+            Assert.AreEqual("dome shield", Hunter3D.WeaponShape("doha", GameData.Hunters["doha"].weapon));
             Assert.AreEqual("war club", Hunter3D.WeaponShape("tavita", GameData.Hunters["tavita"].weapon));
             Assert.AreEqual("twin daggers", Hunter3D.WeaponShape("rin", GameData.Hunters["rin"].weapon));
         }
