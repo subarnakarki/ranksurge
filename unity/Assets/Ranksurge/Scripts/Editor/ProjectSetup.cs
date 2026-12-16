@@ -108,6 +108,12 @@ namespace Ranksurge.EditorTools
             Debug.Log("Ranksurge: capture pipeline assigned (URP, reduced cost: no shadows/HDR/post).");
         }
 
+        static void SetBool(SerializedObject so, string property, bool value)
+        {
+            var p = so.FindProperty(property);
+            if (p != null) p.boolValue = value;
+        }
+
         static UniversalRenderPipelineAsset CapturePipeline()
         {
             var existing = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(CapturePipelinePath);
@@ -119,12 +125,16 @@ namespace Ranksurge.EditorTools
             asset.supportsHDR = false;
             asset.msaaSampleCount = 1;
             asset.renderScale = 1f;
-            asset.supportsMainLightShadows = false;
-            asset.supportsAdditionalLightShadows = false;
-            asset.supportsSoftShadows = false;
             asset.shadowDistance = 0f;
             asset.supportsCameraDepthTexture = false;
             asset.supportsCameraOpaqueTexture = false;
+            // The shadow toggles are read-only properties in this URP version; their
+            // serialized backing fields are the writable path.
+            var so = new SerializedObject(asset);
+            SetBool(so, "m_MainLightShadowsSupported", false);
+            SetBool(so, "m_AdditionalLightShadowsSupported", false);
+            SetBool(so, "m_SoftShadowsSupported", false);
+            so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.CreateAsset(asset, CapturePipelinePath);
             return asset;
         }
