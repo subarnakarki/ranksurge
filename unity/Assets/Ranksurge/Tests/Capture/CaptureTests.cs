@@ -486,8 +486,8 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>The deformation scan for one model, on a raw prefab instance (stored pose =
-        /// bind, as the gate measures): every clip sampled every 5 frames at the clip's own rate
-        /// (at most 48 samples), worst span / drift / horizontal extent per clip, all as
+        /// bind, as the gate measures): every clip sampled every 10 frames at the clip's own rate
+        /// (at most 20 samples), worst span / drift / horizontal extent per clip, all as
         /// fractions of bind height. Never asserts — a broken pack is recorded on the scan and
         /// the caller reports it, so one bad model cannot hide the rest.</summary>
         static ModelScan ScanModel(string model, GameObject prefab, Dictionary<string, AnimationClip> clips)
@@ -509,8 +509,8 @@ namespace Ranksurge.Tests
                 {
                     var clip = pair.Value;
                     var cs = new ClipScan { Clip = pair.Key };
-                    float stride = clip.frameRate > 1f ? 5f / clip.frameRate : 0.15f;
-                    int steps = Mathf.Clamp(Mathf.CeilToInt(clip.length / stride), 1, 48);
+                    float stride = clip.frameRate > 1f ? 10f / clip.frameRate : 0.3f;
+                    int steps = Mathf.Clamp(Mathf.CeilToInt(clip.length / stride), 1, 20);
                     for (int s = 0; s <= steps; s++)
                     {
                         clip.SampleAnimation(go, clip.length * s / steps);
@@ -600,7 +600,7 @@ namespace Ranksurge.Tests
         /// wolves' fold) all lived in the frames nobody sampled. Scan flags are findings, not
         /// assertions — this run is the baseline distribution (see the plan).
         /// </summary>
-        [UnityTest, Timeout(1800000)]
+        [UnityTest, Timeout(3600000)]
         public IEnumerator BattleCoverage()
         {
             yield return Boot();
@@ -633,7 +633,47 @@ namespace Ranksurge.Tests
             var rt = new RenderTexture(300, 440, 24, RenderTextureFormat.ARGB32);
             cam.targetTexture = rt;
 
+            // The work list: Kai at each of his six ranks, every other hunter rig model,
+            // then every monster.
+            var hunters = new List<(string model, string id, string rank)>();
+            foreach (var r in new[] { "E", "D", "C", "B", "A", "S" }) hunters.Add(("kai-" + r.ToLowerInvariant(), "kai", r));
+            foreach (var m in HunterModels.RigModels.Where(m => !m.StartsWith("kai-")).OrderBy(m => m)) hunters.Add((m, m, null));
+            var monsters = MonsterModels.Keys.OrderBy(k => k).ToList();
+
+            // Phase 1 — the deformation scan for every model, with its report written BEFORE
+            // any sheet renders: the flagged list is the headline output, and this test's first
+            // run (PR #157, run 49704969186) died on its timeout mid-sheets with the scan never
+            // written. Per-model timing is logged so the cost split stays visible in the log.
             var scans = new List<ModelScan>();
+            var clipSets = new Dictionary<string, Dictionary<string, AnimationClip>>();
+            var missing = new List<string>();
+            var watch = new System.Diagnostics.Stopwatch();
+            foreach (var (model, _, _) in hunters)
+            {
+                var clips = ClipsOf(HunterFbxPath(model));
+                clipSets[model] = clips;
+                if (clips.Count == 0) missing.Add(model);
+                watch.Restart();
+                scans.Add(ScanModel(model, Resources.Load<GameObject>("Models/Hunters/" + model), clips));
+                Debug.Log($"[capture] battle coverage scan {model}: {watch.Elapsed.TotalSeconds:0.0}s");
+                yield return null;
+            }
+            foreach (var key in monsters)
+            {
+                var clips = ClipsOf(MonsterFbxPath(key));
+                clipSets[key] = clips;
+                if (clips.Count == 0) missing.Add(key);
+                watch.Restart();
+                scans.Add(ScanModel(key, Resources.Load<GameObject>(MonsterModels.ResourcePath(key)), clips));
+                Debug.Log($"[capture] battle coverage scan {key}: {watch.Elapsed.TotalSeconds:0.0}s");
+                yield return null;
+            }
+            int flagged = WriteScanReport(dir, scans);
+            Debug.Log($"[capture] battle coverage scan complete: {scans.Count} models, {flagged} flagged (model, clip) pairs — see deformation-scan.txt");
+
+            // Phase 2 — the sheets, through the game's own views at battle scale. The index is
+            // rewritten after every model, so even a timeout leaves an index that matches the
+            // sheets actually on disk.
             var index = new List<string>
             {
                 "Battle coverage sheets: one per model, a row per clip in the pack, six frames per row.",
@@ -641,18 +681,12 @@ namespace Ranksurge.Tests
                 "frame numbers are at the clip's own frame rate. The matching numbers are in deformation-scan.txt.",
                 "",
             };
-            var missing = new List<string>();
             var saved = HunterModels.KaiRank;
             try
             {
-                // Hunters: Kai at each rank, then every other rig model.
-                var hunters = new List<(string model, string id, string rank)>();
-                foreach (var r in new[] { "E", "D", "C", "B", "A", "S" }) hunters.Add(("kai-" + r.ToLowerInvariant(), "kai", r));
-                foreach (var m in HunterModels.RigModels.Where(m => !m.StartsWith("kai-")).OrderBy(m => m)) hunters.Add((m, m, null));
                 foreach (var (model, id, rank) in hunters)
                 {
-                    var clips = ClipsOf(HunterFbxPath(model));
-                    scans.Add(ScanModel(model, Resources.Load<GameObject>("Models/Hunters/" + model), clips));
+                    var clips = clipSets[model];
                     if (rank != null) { var rr = rank; HunterModels.KaiRank = () => rr; }
                     var rig = HunterModels.RigOf(model);
                     var impacts = new Dictionary<string, float>();
@@ -663,23 +697,23 @@ namespace Ranksurge.Tests
                     slot.SetParent(stage, false);
                     var view = new Hunter3D(slot, id, Chrome.KeyColor(id), BattleScreen.AllyHeight);
                     var rows = new List<string>();
+                    watch.Restart();
                     var sheet = CoverageSheet(PoseRoot(view.Root), OrderedClips(clips), impacts, cam, rt, BattleScreen.AllyHeight, rows);
                     File.WriteAllBytes(Path.Combine(dir, model + ".jpg"), sheet.EncodeToJPG(88));
                     Object.Destroy(sheet);
+                    Debug.Log($"[capture] battle coverage sheet {model}: {watch.Elapsed.TotalSeconds:0.0}s");
                     index.Add($"{model}.jpg — hunter {id}" + (rank != null ? $" at rank {rank}" : "") + $", {clips.Count} clips:");
                     index.AddRange(rows);
                     index.Add("");
-                    if (clips.Count == 0) missing.Add(model);
+                    File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
                     Object.Destroy(slot.gameObject);
                     yield return null;
                 }
                 HunterModels.KaiRank = saved;
 
-                // Monsters at battle height (bosses at boss height).
-                foreach (var key in MonsterModels.Keys.OrderBy(k => k))
+                foreach (var key in monsters)
                 {
-                    var clips = ClipsOf(MonsterFbxPath(key));
-                    scans.Add(ScanModel(key, Resources.Load<GameObject>(MonsterModels.ResourcePath(key)), clips));
+                    var clips = clipSets[key];
                     bool boss = key.StartsWith("boss-");
                     string mid = boss ? key.Substring(5) : key;
                     float h = boss ? 5.3f : BattleScreen.EnemyHeight;
@@ -691,13 +725,15 @@ namespace Ranksurge.Tests
                     slot.SetParent(stage, false);
                     var view = new MonsterModel3D(slot, key, Chrome.UnitColor(mid, false), h);
                     var rows = new List<string>();
+                    watch.Restart();
                     var sheet = CoverageSheet(PoseRoot(view.Root), OrderedClips(clips), impacts, cam, rt, h, rows);
                     File.WriteAllBytes(Path.Combine(dir, key + ".jpg"), sheet.EncodeToJPG(88));
                     Object.Destroy(sheet);
+                    Debug.Log($"[capture] battle coverage sheet {key}: {watch.Elapsed.TotalSeconds:0.0}s");
                     index.Add($"{key}.jpg — monster, {clips.Count} clips:");
                     index.AddRange(rows);
                     index.Add("");
-                    if (clips.Count == 0) missing.Add(key);
+                    File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
                     Object.Destroy(slot.gameObject);
                     yield return null;
                 }
@@ -711,8 +747,6 @@ namespace Ranksurge.Tests
                 Object.Destroy(stage.gameObject);
             }
 
-            File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
-            int flagged = WriteScanReport(dir, scans);
             Debug.Log($"[capture] battle coverage written to {dir}: {scans.Count} models scanned, {flagged} flagged (model, clip) pairs — see deformation-scan.txt");
             Assert.IsEmpty(missing, "These models have no clips to cover: " + string.Join(", ", missing));
             var errored = scans.Where(s => s.Error != null).Select(s => s.Model + " (" + s.Error + ")").ToList();
@@ -802,7 +836,7 @@ namespace Ranksurge.Tests
                 "=============================================",
                 "",
                 "Method: every model on a raw prefab instance (stored pose = bind, the gate's setup).",
-                "Every clip in the pack sampled every 5 frames at the clip's own rate (max 48 samples);",
+                "Every clip in the pack sampled every 10 frames at the clip's own rate (max 20 samples);",
                 "skinned meshes baked per sample. Span = full height span / bind height; drift = lowest",
                 "point vs the bind's lowest point, in bind heights; horiz = larger of the X/Z extents /",
                 "bind height. The sheets in this folder show the same frames at battle scale.",
@@ -1356,14 +1390,16 @@ namespace Ranksurge.Tests
     /// <summary>
     /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the hunter and monster prefabs
     /// and controllers are generated here (HunterModelSetup.Apply and MonsterModelSetup.Apply, called by name to keep
-    /// this assembly runtime-only).
+    /// this assembly runtime-only). WeaponPropSetup.Apply joins them: the repo carries no generated prefabs at all,
+    /// so without it every CI capture — and ModelQaShots' weapon-prop section, which asserts the prefabs exist —
+    /// silently runs with Hunter3D's procedural fallback weapons instead of the sculpted props.
     /// </summary>
     public sealed class CaptureSetup : IPrebuildSetup
     {
         public void Setup()
         {
 #if UNITY_EDITOR
-            foreach (var name in new[] { "HunterModelSetup", "MonsterModelSetup" })
+            foreach (var name in new[] { "HunterModelSetup", "MonsterModelSetup", "WeaponPropSetup" })
             {
                 var t = System.Type.GetType("Ranksurge.EditorTools." + name + ", Ranksurge.Editor");
                 Assert.IsNotNull(t, name + " not found");

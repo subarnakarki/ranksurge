@@ -61,8 +61,8 @@ without guessing.
 ### 2. A per-clip deformation scan (`deformation-scan.txt`)
 
 The wraith technique, generalized. On a raw prefab instance (the gate's
-measurement setup: stored pose = bind), every clip is sampled every 5 frames
-(at the clip's own frame rate; at most 48 samples per clip) and the skinned
+measurement setup: stored pose = bind), every clip is sampled every 10 frames
+(at the clip's own frame rate; at most 20 samples per clip) and the skinned
 meshes are baked per sample. Per (model, clip) the report records, all
 normalized by bind height:
 
@@ -129,9 +129,40 @@ screenshot rule still stands.
 ## Cost
 
 56 models × ~13–16 clips × 6 sheet renders ≈ 4,700 cell renders at 300×460,
-plus ~18k scan bakes. Expected to land in the same envelope as the other
+plus ~9k scan bakes. Expected to land in the same envelope as the other
 parts (~20–35 min wall including the ~11–12 min fixed overhead); the PR
 reports the part's actual runtime and frame counts from its own run.
+
+## Run 1 findings and the revision they forced (PR #157, run 49704969186)
+
+The first version of this test **hit its own 30-minute timeout**: 20 of 56
+sheets written (amara … kai-s), ~91 s per model for scan + sheet, and the
+scan report — written last in that version — never existed. `BakeMesh`
+dominates the scan and software-GL renders dominate the sheets; the original
+sampling (~18k bakes) was sized for a faster runner than CI's. Revisions:
+
+- The scan now runs **first, for every model, and its report is written
+  before any sheet renders** — the flagged list can no longer be held hostage
+  by the sheet phase. The sheet index is likewise rewritten after every
+  model, so a timeout leaves an index matching the sheets on disk.
+- Scan sampling halved (every 10 frames, max 20 samples/clip): the
+  deformations on record persist across wide frame ranges (the wraith's
+  smear held for most of its Attack), and the sheets carry the fine visual
+  check at six frames per clip.
+- Per-model timing is logged for both phases, and the test timeout is
+  60 minutes (the job timeout is 90).
+
+Run 1 also surfaced a **pre-existing failure in the model-qa part**, root
+cause unrelated to this PR: the repo carries *no* generated prefabs at all
+(`git ls-files | grep -c prefab` = 0) — hunter/monster prefabs are generated
+in CI by `CaptureSetup`, but `WeaponPropSetup` was never in its list, so
+ModelQaShots' weapon-prop section asserts on prefabs that don't exist in CI
+("weapon prop prefab not generated: kai-blade-e") and **every CI capture has
+been showing Hunter3D's procedural fallback weapons instead of the sculpted
+props** (AGENTS.md rule 6: the weapon must be visible in the captures).
+`CaptureSetup` now runs `WeaponPropSetup.Apply` alongside the other two,
+which fixes the model-qa section and puts the real props in every capture,
+this part's sheets included.
 
 ## Outcome
 
