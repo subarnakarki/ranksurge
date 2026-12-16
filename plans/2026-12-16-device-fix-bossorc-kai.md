@@ -176,6 +176,39 @@ a garment island whose verts are majority leg/hips-weighted, so folding
 leg weights to the hand would drag her skirt with the staff. She needs
 the staff split out of the garment geometry first — a separate change.
 
+### CI gate follow-ups (head `4afbd45`)
+
+CI on the rigidify head (`37bcc3d`) read **205/208** — Odette's known
+failure plus three the re-exports caused, each fixed with the project's
+own mechanism (no test touched):
+
+- **Registered tips (sera, hollis):** with the whole weapon hand-carried,
+  the gate's reach (bind pose, verts the bone carries at ≥ 0.5, farthest
+  from the ground origin) grew past the registered tips — sera 1.27×,
+  hollis 1.20×. Re-measured with the gate's exact algorithm (the same
+  computation reproduces the old entries on the original packs):
+  sera → (−0.2440, 0.9731, 0.1781), hollis → (0.1551, 0.6312, −0.0647).
+  The other five edited packs still pass the tips gate unchanged.
+- **Ines grounding:** her in-engine idle residual moved from +0.0004
+  (original pack, dead centre) to −0.0347, while every Blender bake —
+  bind, stored pose, all three idle takes, rest pose, object scales —
+  is identical between the files. The Odette-family engine divergence
+  again: Unity's bake of the re-export differs where Blender's cannot
+  see it. Remedy is the designed one: `GroundOffsets["ines"] = +5.0`
+  native (~+0.029 of height → residual ≈ −0.005); Hunter3D applies the
+  same offset at runtime, so her idle's lowest point rests on the floor.
+- **Silas body fraction:** the gate reads 0.867 vs the 0.976 roster
+  median after his scythe rigidify changed his in-engine stored-pose
+  bake (Blender-side span/height identical). `BodyScales["silas"] =
+  1.13` (0.976 / 0.867 = 1.126) restores roster parity from the gate's
+  own numbers. His model-qa capture at the new size is part of this
+  PR's evidence round; the owner's device verdict covers the resize.
+
+Masking note: the heights and grounding asserts throw at the first
+failing model, so pip/jax/suki/sera grounding and the heights of the
+models behind silas were unverifiable until this head — the `4afbd45`
+CI run is the unmasking pass.
+
 ## Descriptions sync (AGENTS.md rule)
 
 One design change: Kai's code-built surge wrist wraps are removed (owner
