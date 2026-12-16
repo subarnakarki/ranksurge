@@ -285,7 +285,10 @@ namespace Ranksurge.Game
                 _chainLinks.Add(link);
                 _chainHome.Add(pos);
             }
-            // Surge wrist wraps: glowing bands on both forearms.
+            // Surge wrist wraps: glowing bands on both forearms. Slim and tightly
+            // stacked on purpose: the original 0.20-wide, 0.13-spaced stack read at
+            // battle distance as a single glowing yellow block held in the fist —
+            // the owner's "yellow block" report (plans/2026-12-15-kai-battle-weapon.md).
             foreach (var name in new[] { "wristR", "wristL" })
             {
                 var w = Sockets[name];
@@ -294,8 +297,8 @@ namespace Ranksurge.Game
                 var ws = w.lossyScale;
                 wrap.localScale = new Vector3(1f / Mathf.Max(0.0001f, ws.x), 1f / Mathf.Max(0.0001f, ws.y), 1f / Mathf.Max(0.0001f, ws.z));
                 for (int i = 0; i < 3; i++)
-                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.62f + i * 0.13f) * u, 0),
-                        new Vector3(0.20f, 0.045f, 0.20f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
+                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.60f + i * 0.085f) * u, 0),
+                        new Vector3(0.185f, 0.032f, 0.185f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
             }
         }
 

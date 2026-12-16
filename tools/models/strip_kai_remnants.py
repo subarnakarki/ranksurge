@@ -7,10 +7,13 @@ top of those in-mesh weapons instead of replacing them, so Kai carried two
 daggers. Where the remnant is a detached island and the body island keeps its
 own complete hand, this tool deletes the remnant islands:
 
-  kai-s: the "gold grip fragment" is a 618-vert dagger island (plus a 132-vert
-         fragment) that Meshy's rigger weighted to RightUpLeg — it does not
-         even follow the hand; in poses it smears across the thigh. Both
-         islands are 100% RightUpLeg-weighted, detached, in the fist zone.
+  kai-s: a 618-vert in-mesh dagger island (plus a 132-vert fragment) that
+         Meshy's rigger weighted to RightUpLeg — it does not even follow the
+         hand; in poses it smears across the thigh. Both islands are 100%
+         RightUpLeg-weighted, detached, in the fist zone. (The "glowing
+         yellow block" in the owner's screenshot turned out to be a separate
+         thing — the code-built surge wrist wraps in Hunter3D, slimmed in the
+         same PR; this island was a real second defect, not that block.)
   kai-a: the curved in-mesh dagger assembly (740 + 285 + 267 + 152 + 102
          verts, RightHand-dominated detached islands on the weapon side).
   kai-b: the in-mesh machete (621 verts, RightHand-dominated, detached).

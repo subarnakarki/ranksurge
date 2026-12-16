@@ -131,3 +131,20 @@ grip — and nothing else dagger-like hangs off him.
   levels and would break Unity's clip lookup), 28 bones, bounds unchanged
   except where the remnant itself stuck out, jiggle mask counts changed only
   by the deleted verts' own share.
+- Finding 3 corrected again, from the after-captures: the visible "glowing
+  yellow block" in the owner's screenshot is NOT the in-mesh remnant — it is
+  the code-built surge wrist wrap (Hunter3D.BuildKaiWeapon: three cylinder
+  bands stacked on each forearm bone, the middle one in the emissive gold
+  _runeMat). At battle distance the 0.20-wide, 0.13-spaced stack read as one
+  held block. The wraps are slimmed in this PR (0.185 wide, 0.032 thick,
+  0.085 spacing) so they read as forearm bands. The leg-weighted dagger
+  island was a real but separate defect (it smears across the thigh in
+  poses); the strip stands.
+- Capture-environment caveat: in the headless capture renderer (llvmpipe
+  OpenGL), ALL 30 weapon props render with the magenta error colour — every
+  prop, every render path, no shader errors in the log — while the same
+  generated materials render textured on device (the owner's own screenshot
+  shows the dark textured blade). The prop materials have never rendered in
+  captures before this PR (finding 5), so the limitation was latent. The
+  captures therefore prove identity, size, placement and chain instancing;
+  colour fidelity gates on the owner's device verdict, per AGENTS.md.
