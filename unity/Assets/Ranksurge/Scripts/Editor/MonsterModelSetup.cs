@@ -95,7 +95,7 @@ namespace Ranksurge.EditorTools
             idle.speedParameterActive = true;
             sm.defaultState = idle;
 
-            foreach (var name in MonsterModels.Idles)
+            foreach (var name in MonsterModels.IdlesFor(key))
             {
                 if (!clips.TryGetValue(name, out var clip)) continue;
                 var v = sm.AddState(name);

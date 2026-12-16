@@ -285,20 +285,29 @@ namespace Ranksurge.Game
                 _chainLinks.Add(link);
                 _chainHome.Add(pos);
             }
-            // Surge wrist wraps: glowing bands on both forearms. Slim and tightly
-            // stacked on purpose: the original 0.20-wide, 0.13-spaced stack read at
-            // battle distance as a single glowing yellow block held in the fist —
-            // the owner's "yellow block" report (plans/2026-12-15-kai-battle-weapon.md).
-            foreach (var name in new[] { "wristR", "wristL" })
+            // Surge wrist wraps: glowing bands on both forearms, placed by MEASURED
+            // forearm length (wrist socket -> hand socket, world units at build time),
+            // at 0.50 / 0.68 / 0.86 of it — the distal half of the forearm, ending
+            // just shy of the wrist. The original fixed offsets (0.60 + i*0.085) * u
+            // assumed a longer forearm than Kai has: on kai-s the forearm spans only
+            // 0.44 u, so all three bands floated past the wrist and the emissive
+            // middle one read at battle distance as a glowing yellow brick floating
+            // at the fist (owner device reports 2026-12-15 and 2026-12-16; PR #158
+            // slimmed the brick without moving it onto the arm).
+            // plans/2026-12-16-device-fix-bossorc-kai.md.
+            foreach (var (wrist, hand) in new[] { ("wristR", "weaponR"), ("wristL", "weaponL") })
             {
-                var w = Sockets[name];
+                var w = Sockets[wrist];
                 var wrap = new GameObject("surge-wrap").transform;
                 wrap.SetParent(w, false);
                 var ws = w.lossyScale;
                 wrap.localScale = new Vector3(1f / Mathf.Max(0.0001f, ws.x), 1f / Mathf.Max(0.0001f, ws.y), 1f / Mathf.Max(0.0001f, ws.z));
+                float forearm = Sockets.TryGetValue(hand, out var handT) ? Vector3.Distance(w.position, handT.position) : 0f;
+                if (forearm < 0.1f * u) forearm = 0.44f * u; // socket fell back to the root: kai's measured proportion
+                float[] at = { 0.50f, 0.68f, 0.86f };
                 for (int i = 0; i < 3; i++)
-                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, (0.60f + i * 0.085f) * u, 0),
-                        new Vector3(0.185f, 0.032f, 0.185f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
+                    Part(PrimitiveType.Cylinder, wrap, new Vector3(0, at[i] * forearm, 0),
+                        new Vector3(0.21f, 0.032f, 0.21f) * u, Vector3.zero, i == 1 ? _runeMat : grip);
             }
         }
 
