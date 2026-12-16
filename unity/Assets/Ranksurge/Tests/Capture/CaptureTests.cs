@@ -420,6 +420,26 @@ namespace Ranksurge.Tests
             return i >= 0 ? i : CoverageClipOrder.Length;
         }
 
+        /// <summary>The battle stances every pack is expected to carry — the owner's list:
+        /// idles, locomotion, Attack, DoubleCombo, TripleCombo, the two skills (the packs'
+        /// takes are Skill1/Skill2; the rig slots call them Skill_01/Skill_02), HitReaction,
+        /// Victory, Dead, and a jump. A stance absent from a pack has no frames to sample, so
+        /// the scan report names it rather than silently covering a smaller set. Spare idles
+        /// (Idle1–Idle3) and signature extras (Skill3, SpellCast, named ultimates) are covered
+        /// whenever present but are not required.</summary>
+        static readonly string[] CanonicalStances = { "Idle", "CombatIdle", "Walking", "Running",
+            "Attack", "DoubleCombo", "TripleCombo", "Skill1", "Skill2", "HitReaction", "Victory", "Dead" };
+
+        /// <summary>Canonical battle stances absent from a pack's clip names; the jump stance
+        /// is satisfied by either jump clip (packs carry BasicJump or RegularJump).</summary>
+        static List<string> AbsentStances(IEnumerable<string> present)
+        {
+            var have = new HashSet<string>(present);
+            var absent = CanonicalStances.Where(s => !have.Contains(s)).ToList();
+            if (!have.Contains("BasicJump") && !have.Contains("RegularJump")) absent.Add("jump (BasicJump/RegularJump)");
+            return absent;
+        }
+
         static List<KeyValuePair<string, AnimationClip>> OrderedClips(Dictionary<string, AnimationClip> clips) =>
             clips.OrderBy(p => ClipRank(p.Key)).ThenBy(p => p.Key).ToList();
 
@@ -430,8 +450,10 @@ namespace Ranksurge.Tests
 
 #if UNITY_EDITOR
         /// <summary>Every clip in an FBX, by cleaned name — the full pack inventory, not just
-        /// the clips the AnimatorController slots (Skill_01, the jumps and the spare idles exist
-        /// only here). Mirrors HunterModelSetup.LoadClips.</summary>
+        /// the clips the AnimatorController slots (the skills, the jumps and the spare idles exist
+        /// only here). Mirrors HunterModelSetup.LoadClips. The stored-pose normalization's
+        /// empty BindPose stack (plans/2026-12-15-stored-pose-normalization.md) is not a stance
+        /// and is skipped if an importer ever surfaces it as a clip.</summary>
         static Dictionary<string, AnimationClip> ClipsOf(string fbx)
         {
             var clips = new Dictionary<string, AnimationClip>();
@@ -440,7 +462,8 @@ namespace Ranksurge.Tests
                 {
                     string name = clip.name;
                     int bar = name.LastIndexOf('|');
-                    clips[bar >= 0 ? name.Substring(bar + 1) : name] = clip;
+                    name = bar >= 0 ? name.Substring(bar + 1) : name;
+                    if (name != "BindPose") clips[name] = clip;
                 }
             return clips;
         }
@@ -703,6 +726,8 @@ namespace Ranksurge.Tests
                     Object.Destroy(sheet);
                     Debug.Log($"[capture] battle coverage sheet {model}: {watch.Elapsed.TotalSeconds:0.0}s");
                     index.Add($"{model}.jpg — hunter {id}" + (rank != null ? $" at rank {rank}" : "") + $", {clips.Count} clips:");
+                    var absentH = AbsentStances(clips.Keys);
+                    if (absentH.Count > 0) index.Add("  absent stances (not in pack): " + string.Join(", ", absentH));
                     index.AddRange(rows);
                     index.Add("");
                     File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
@@ -731,6 +756,8 @@ namespace Ranksurge.Tests
                     Object.Destroy(sheet);
                     Debug.Log($"[capture] battle coverage sheet {key}: {watch.Elapsed.TotalSeconds:0.0}s");
                     index.Add($"{key}.jpg — monster, {clips.Count} clips:");
+                    var absentM = AbsentStances(clips.Keys);
+                    if (absentM.Count > 0) index.Add("  absent stances (not in pack): " + string.Join(", ", absentM));
                     index.AddRange(rows);
                     index.Add("");
                     File.WriteAllText(Path.Combine(dir, "battle-coverage.txt"), string.Join("\n", index));
@@ -839,7 +866,9 @@ namespace Ranksurge.Tests
                 "Every clip in the pack sampled every 10 frames at the clip's own rate (max 20 samples);",
                 "skinned meshes baked per sample. Span = full height span / bind height; drift = lowest",
                 "point vs the bind's lowest point, in bind heights; horiz = larger of the X/Z extents /",
-                "bind height. The sheets in this folder show the same frames at battle scale.",
+                "bind height. The sheets in this folder show the same frames at battle scale, with the",
+                "character's equipped weapon (the sculpted prop) visible in every stance row; this scan",
+                "measures the model's own skinned geometry, in-mesh weapons included.",
                 "",
                 "Flag rule (plans/2026-12-15-battle-coverage.md): absolute backstops from the gate's",
                 $"calibrated in-engine quantities — span > {SpanHigh:0.00} or < {SpanLow:0.00} (Dead exempt from span-low:",
@@ -860,6 +889,19 @@ namespace Ranksurge.Tests
                 $"FLAGGED ({flags.Count}):",
             };
             lines.AddRange(flags.Count > 0 ? flags : new List<string> { "  (none)" });
+            lines.Add("");
+            var gaps = new List<string>();
+            foreach (var s in scans)
+            {
+                if (s.Error != null) continue;
+                var absent = AbsentStances(s.Clips.Select(c => c.Clip));
+                if (absent.Count > 0) gaps.Add($"  {s.Model}: absent — {string.Join(", ", absent)}");
+            }
+            lines.Add($"STANCE COVERAGE — canonical battle stances absent from the pack ({gaps.Count} of {scans.Count} models):");
+            lines.AddRange(gaps.Count > 0 ? gaps : new List<string> { "  (none — every pack carries every canonical stance)" });
+            lines.Add("  (A stance absent from the pack has no frames to sample; it is named here rather than");
+            lines.Add("   silently uncovered. The jump stance is satisfied by BasicJump or RegularJump; spare");
+            lines.Add("   idles and signature extras are covered when present, not required.)");
             var errored = scans.Where(s => s.Error != null).ToList();
             if (errored.Count > 0)
             {

@@ -1,9 +1,16 @@
 # Battle coverage: every character, every clip, before a build exists
 
-**Status:** in this PR.
+**Status:** in this PR — **not merged**. Per the owner's direction
+(2026-12-15 23:08 ET), nothing merges to main until everything looks
+correct; this tooling is the validation engine for the fix-all pass and is
+carried into branch `zara/qa-fix-all` by the coordinator.
 **Owner ask (2026-12-15, device testing the 5885afc APK):** "Pretty much every
 character is deformed in some way in battles. How can I test them before
 building the sdk?" He should not have to install an APK to find a broken clip.
+**Hard requirement (2026-12-15 23:08 ET):** all models and weapons must be
+validated for **each stance** — every clip: idles, locomotion, Attack,
+DoubleCombo, TripleCombo, Skill_01, Skill_02, HitReaction, Victory, Dead,
+jumps — with weapons equipped across stances.
 
 ## The gap
 
@@ -76,6 +83,40 @@ normalized by bind height:
   moves the height span, so it gets its own number).
 
 The report carries the full per-(model, clip) table plus a flagged section.
+
+### Stance coverage — nothing silently skipped
+
+Sampling "the full inventory" is only honest if the inventory itself is
+complete, so the scan report also carries a **STANCE COVERAGE** section:
+for every model, which of the canonical battle stances are *absent from the
+pack* (Idle, CombatIdle, Walking, Running, Attack, DoubleCombo,
+TripleCombo, Skill1, Skill2 — the packs' take names for the rig's
+Skill_01/Skill_02 slots — HitReaction, Victory, Dead, and a jump, satisfied
+by BasicJump or RegularJump). An absent stance has no frames to sample; it
+is named in the report and in the sheet index instead of passing silently.
+Spare idles (Idle1–Idle3) and signature extras (Skill3, SpellCast, named
+ultimates) are sampled whenever present but are not required. The empty
+BindPose stack left by the stored-pose normalization is not a stance and is
+excluded from the inventory.
+
+A local audit of the shipped FBXs (take names read straight from the
+files, cross-checked against run 1's sheet row counts) shows why this
+section exists — most packs carry the standard 15, but:
+
+- **mags (11 clips)** has no CombatIdle, DoubleCombo, TripleCombo or
+  Skill2 at all;
+- **wren (12 clips)** has no CombatIdle;
+- **amara, calla, coralie and lio (18 clips each)** carry Skill3 /
+  SpellCast / WeaponCombo extras but **no jump clip** in either name.
+
+Weapons across stances: every sheet is built through `Hunter3D` /
+`MonsterModel3D` with the character's weapon equipped — since the
+`WeaponPropSetup` prebuild fix (below), the sculpted prop — and the prop is
+parented to the hand, so it is present and posed in **every stance row** of
+every sheet. The numeric scan measures the model's own skinned geometry,
+which includes in-mesh weapons (Tavita's club class); standalone props are
+covered per-stance visually in the sheets and numerically by the gate's
+prop-size / reach checks.
 
 ### Flag rule — derived, not invented
 
@@ -164,7 +205,76 @@ props** (AGENTS.md rule 6: the weapon must be visible in the captures).
 which fixes the model-qa section and puts the real props in every capture,
 this part's sheets included.
 
-## Outcome
+## Outcome — run 2 (PR #157, run 49712038585, job 51m16s, test PASSED)
 
-_Filled in from this PR's capture run: the flagged list, the distribution
-summary, and the part's measured runtime._
+The battle-coverage part completed green: **test 40m39s** (scan phase ~25 s
+for all 56 models; sheets ~40 min — the renders are the entire cost, ~43 s
+per sheet on the software-GL runner), job 51m16s wall including ~10.5 min
+of checkout/prebuild/publish overhead. All **56 sheets** published plus
+`battle-coverage.txt` and `deformation-scan.txt` (captures branch,
+`pr-157/111-battle-coverage/battle-coverage/`). The model-qa part went
+green on the same run — the WeaponPropSetup prebuild fix works.
+
+**Scan totals:** 56/56 models, 870 (model, clip) rows, 8,103 samples,
+**300 flagged pairs**. Distribution of per-clip extremes: span-max median
+1.144 / p95 1.424 / worst 1.664; span-min worst 0.203 (a Dead pose);
+drift-min worst −0.333; drift-max worst +1.098; horiz-max median 0.914 /
+p95 1.468 / worst 2.251.
+
+**Calibration finding (the honest headline):** the layer-1 backstops,
+carried from the gate's narrower sampling, sit *inside* this roster's
+healthy full-clip distribution — span-max p95 (1.424) exceeds the 1.25
+backstop and horiz p95 (1.468) exceeds 1.30, so 203 span-high and 80
+horiz-high hits are mostly weapon arcs, raised arms, jumps and Kai's chain,
+not deformations. The backstops must be recalibrated from this measured
+distribution before they can gate anything (span-max healthy tail ≈1.45;
+the >1.55 tail — golem DoubleCombo 1.664, goblin DoubleCombo 1.634, Kai
+DoubleCombo ~1.60 at three ranks — is the eyeball list). The horiz ratio
+also needs a quadruped frame: wolf and boss-wolf flag all 15 clips on
+horiz ≈2.17–2.25, which is simply a quadruped's length÷height *at bind*
+(2.17 in Idle) — their span (≤1.08) and drift (≥−0.14) are clean, i.e. the
+authored wolf clips hold; the metric's denominator is wrong for
+four-legged models, not the wolves.
+
+**High-signal findings for the fix-all pass** (numbers in
+`deformation-scan.txt`):
+
+- **Dead clips sink below the floor**: drake −0.333, odette −0.328,
+  boss-drake −0.264, kai-a −0.223, goblin −0.205, silas −0.204 of height.
+  The drake's Dead sheet row shows the companion defect: it never falls —
+  it stands through all six frames.
+- **kai-c ChargedGroundSlam** sinks −0.196; **doha ShieldPushLeft** −0.154.
+- **mags BasicJump** rises +1.098 of height — 2.3× the roster's jump
+  cluster (+0.38…+0.47).
+- **boss-orc** compresses far beyond peers in the same clips (Idle2
+  span-min 0.697, Skill2 0.683, TripleCombo 0.726, HitReaction 0.930 —
+  clip-relative deviations 0.16–0.37).
+- **doha** reads span ≥1.17 at *minimum* in Idle2/Victory/WeaponCombo —
+  his bind (stored pose) sits ~15% below his animated poses, the
+  stored-pose class of PR #153; his pack was never normalized.
+- **odette** drift-low outliers in 5+ clips fit her known feather-fringe
+  floor-reference artifact (PR #143) — sheets are the judge.
+- **wraith** Attack/Idle2/DoubleCombo no longer flag (PR #150's fix
+  holds); its authored glide floats in Running (drift +0.130, span-min
+  0.862 vs peer median 1.091).
+- **tavita** has exactly one flag — DoubleCombo span 1.253 against the
+  1.25 line, horiz 0.908, no tear signature: PR #151's fix holds under
+  full-clip sampling.
+
+**Stance gaps** (confirmed in-engine by the sheet index): mags 11 clips —
+no CombatIdle, DoubleCombo, TripleCombo, Skill2; wren 12 clips — no
+CombatIdle; amara, calla, coralie, lio — no jump clip under either name.
+The STANCE COVERAGE report section that names these automatically was
+added after run 2 (same commit as this outcome); run 3 validates it.
+
+**Prop material defect (new, found by these captures):** with the props
+finally generated in CI, every sculpted prop renders **flat magenta** in
+the in-engine captures — Kai's kai-blade-s and chain links, Kofi's spear
+in both this part's sheets and ModelQaShots' portrait-framed shots —
+while the portrait art shows the intended textured weapons. Leading
+hypothesis for the fix-all pass: `WeaponPropSetup.BuildMaterial`'s
+`Shader.Find("Universal Render Pipeline/Lit")` returns null in the
+batch-mode prebuild on a cold Library, so props keep null materials
+(the engine's error magenta); it works on a warm dev machine, which is
+why it shipped unseen. This is plausibly the same pipeline behind the
+owner's "Kai's battle dagger is not gold" device report.
