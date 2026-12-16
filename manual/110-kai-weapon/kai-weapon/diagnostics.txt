@@ -1,0 +1,13 @@
+rank E: kai-blade-e prefab found
+rank D: kai-blade-d prefab found
+rank C: kai-blade-c prefab found
+rank B: kai-blade-b prefab found
+rank A: kai-blade-a prefab found
+rank S: kai-blade-s prefab found
+kai-chain-link prefab found
+rank E: blade=kai-blade-e, tip-from-grip=1.36 world units at battle height, chain links=14 (sculpted prop)
+rank D: blade=kai-blade-d, tip-from-grip=1.38 world units at battle height, chain links=14 (sculpted prop)
+rank C: blade=kai-blade-c, tip-from-grip=1.41 world units at battle height, chain links=14 (sculpted prop)
+rank B: blade=kai-blade-b, tip-from-grip=1.33 world units at battle height, chain links=14 (sculpted prop)
+rank A: blade=kai-blade-a, tip-from-grip=1.34 world units at battle height, chain links=14 (sculpted prop)
+rank S: blade=kai-blade-s, tip-from-grip=1.39 world units at battle height, chain links=14 (sculpted prop)
