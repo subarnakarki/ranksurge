@@ -437,7 +437,6 @@ namespace Ranksurge.Tests
             ["rin-daggers"] = 0.71f,         // split -0.14 / +0.71
             ["eira-glaive"] = 2.03f,         // split -0.87 / +2.03
             ["diego-hookswords"] = 1.10f,    // split -0.20 / +1.10
-            ["tavita-club"] = 1.40f,         // split -0.10 / +1.40
             ["lucien-revolvers"] = 0.43f,    // split -0.02 / +0.43
             ["hollis-sledgehammer"] = 1.42f, // split -0.12 / +1.42
             ["ezra-boomerang"] = 0.57f,      // split -0.05 / +0.57

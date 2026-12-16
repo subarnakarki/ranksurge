@@ -87,9 +87,10 @@ namespace Ranksurge.Game
         /// in-mesh spiked club (weights repaired in PR #151), so the PR #140 prop
         /// club layered a SECOND club on him — together they read as a huge black
         /// slab across his body plus a thin rod. He now carries exactly one club:
-        /// the in-mesh one. REVERSIBLE: re-adding "tavita-club" to this array (and
-        /// the PropTips entry in ModelQaTests) restores the prop exactly as before;
-        /// the source FBX under Models/Weapons is untouched.</summary>
+        /// the in-mesh one. CONFIRMED by the owner 2026-12-16: drop the PR #140 prop,
+        /// keep the in-mesh club. The prop asset (Models/Weapons/tavita-club.fbx +
+        /// tavita-club-base.jpg) and its ModelQaTests PropTips entry were removed the
+        /// same day; the asset is recoverable from git history before zara/qa-fix-all.</summary>
         public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link",
             "kofi-spear", "toma-gauntlets", "teo-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
             "eira-glaive", "diego-hookswords", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
