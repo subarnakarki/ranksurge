@@ -100,15 +100,15 @@ namespace Ranksurge.Game
         // enemy). Eira, Pip, Teo and Toma use the Ultimates Subarna named.
         static readonly Dictionary<string, Rig> Rigs = new Dictionary<string, Rig>
         {
-            ["amara"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["calla"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
-            ["eira"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)),
+            ["amara"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["calla"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["eira"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("EiraFrostGlaiveBlizzard", 1.93f, 3.97f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Batch 2 (plans/2026-12-14-meshy-batch-2-import.md). Aya's Reaping Swing turns the body round
             // (336 degrees), so it is not used for a slot. Bao's, Ezra's and Anselm's Drive packs held Lio's,
             // Teo's and Hollis's models; Bao and Anselm landed via the API batch below, and Ezra's own
             // verified export lands in the missing-hunters import
             // (plans/2026-12-14-missing-hunters-import.md).
-            ["aya"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
+            ["aya"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Full-length regeneration batch 1 (plans/2026-12-15-fullbody-batch-1.md): brigid, corvin,
             // dex, ezra, kofi, lucien and teo were regenerated through the API from new full-length
             // portraits (their old portraits were cropped at the waist or mid-thigh, and the old web
@@ -116,10 +116,10 @@ namespace Ranksurge.Game
             // clip names (ChargedAxeChop, RifleCharge, FastLightning, CowboyQuickDrawShooting,
             // WeaponCombo, Idle3) no longer exist for them. Teo's ultimate slot takes TripleCombo:
             // his named ChargedGroundSlam is a web-library clip the API library cannot produce.
-            ["brigid"] = Api(),
-            ["coralie"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["corvin"] = Api(),
-            ["diego"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)),
+            ["brigid"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["coralie"] = new Rig(30, new[] { "Idle1", "Idle3" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["corvin"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["diego"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("RightHandSwordSlash", 0.53f, 1.50f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Batch 2, part B. Gunho plays as "doha". Kofi's Sword Judgment turns him round (286 degrees),
             // so it fills no slot. Hollis's, Ines's, Mirelle's and Nadia's Drive packs held Bram's, Odette's,
             // Amara's and Mags's models; Nadia landed via the API batch below, Ines kept her older model
@@ -133,7 +133,7 @@ namespace Ranksurge.Game
             // (Subarna's call, 2026-12-15).
             ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["juno"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("SpellCast", 0.60f, 2.27f), C("TripleCombo", 0.77f, 4.33f)),
-            ["kofi"] = Api(),
+            ["kofi"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             // Batch 2, part C. Narae's, Sera's, Suki's and Silas's Drive packs hold Eira's, Yuna's, Aya's and
             // S-rank Kai's models, so those four wait for new exports; Narae, Sera and Suki keep their older
             // models meanwhile.
@@ -145,10 +145,10 @@ namespace Ranksurge.Game
             ["kai-b"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
             ["kai-a"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
             ["kai-s"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ChargedGroundSlam", 1.63f, 3.00f)),
-            ["lio"] = new Rig(30, new[] { "Idle1", "Idle2", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)),
-            ["lucien"] = Api(),
+            ["lio"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["lucien"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
-            ["teo"] = Api(),
+            ["teo"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["toma"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("HeavyHammerSwing", 1.53f, 1.83f), C("ChargedGroundSlam", 1.63f, 3.00f)),
             ["wren"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
             ["yuna"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
@@ -166,24 +166,32 @@ namespace Ranksurge.Game
             // ultimate is her Charm Whip spin, timed from the clip map kept above. Both models'
             // sway masks came out of the standard capsule pass (Mirelle's chest channel is small:
             // 59 verts clear of the torso capsule, the Odette pattern).
-            ["ezra"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
-            ["mirelle"] = new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)),
+            ["ezra"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["mirelle"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("CharmWhipHeartUltimate", 2.40f, 2.97f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["dex"] = ApiNoIdle1(),
-            ["haru"] = ApiStanding(),
-            ["hollis"] = Api(),
+            ["haru"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["hollis"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["ines"] = Api(),
-            ["jax"] = Api(),
+            ["jax"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["mina"] = ApiStanding(),
             ["nadia"] = ApiStanding(),
-            ["odette"] = Api(),
-            ["pip"] = Api(),
-            ["sera"] = ApiStanding(),
-            ["silas"] = ApiStanding(),
-            ["suki"] = Api(),
+            ["odette"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["pip"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["sera"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["silas"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["suki"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
         };
 
         /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>
         static Rig Api() => new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
+        // Idle2 closure, roster-wide (plans/2026-12-15-qa-fix-all-idle2.md): the shared
+        // library's Idle2 is a back-arch stretch (frames ~32-90), not an idle, so it leaves
+        // every rotation it was still in. Idle1 and CombatIdle were verified standing and
+        // grounded per model in Blender before this helper was applied; Api() itself is
+        // unchanged because bao (cloth section) and ines (idle section) still resolve
+        // through it on their own sections' terms.
+        static Rig ApiNoIdle2() => new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         // Sera and Silas (Subarna's device verdict, 2026-12-15): the Combat_Stance crouch plus
         // their long coats hides their legs at battle scale - they read as legless. Their idle
