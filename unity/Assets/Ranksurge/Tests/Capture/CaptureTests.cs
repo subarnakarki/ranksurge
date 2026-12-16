@@ -230,6 +230,162 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>
+        /// Kai's weapon as battle actually equips it (plans/2026-12-15-kai-battle-weapon.md): per
+        /// rank, a stage close-up at battle height in idle and at the Basic impact frame, one real
+        /// BattleScreen frame set at S rank, and a diagnostics file recording which blade each rank
+        /// equipped (the rank prop vs the procedural fallback), the equipped blade's measured tip
+        /// distance from the grip, and the chain link count and kind. This capture exists because
+        /// every earlier capture silently rendered the fallback: CaptureSetup never generated the
+        /// weapon prefabs, so review evidence and the shipped build disagreed about Kai's weapon.
+        /// </summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator KaiBattleWeapon()
+        {
+            yield return Boot();
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var priorAuto = BattleScreen.Auto;
+            var savedRank = HunterModels.KaiRank;
+            try
+            {
+                var dir = Path.Combine(OutDir, "kai-weapon");
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(dir);
+                var diag = new List<string>();
+                foreach (var r in new[] { "E", "D", "C", "B", "A", "S" })
+                {
+                    var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath("kai-blade-" + r.ToLowerInvariant()));
+                    diag.Add("rank " + r + ": kai-blade-" + r.ToLowerInvariant() + " prefab " + (prefab != null ? "found" : "MISSING (procedural fallback would spawn)"));
+                }
+                var linkPrefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath("kai-chain-link"));
+                diag.Add("kai-chain-link prefab " + (linkPrefab != null ? "found" : "MISSING (sphere links would spawn)"));
+
+                App.I.Show(new BlankScreen());
+                yield return null;
+                var stage = new GameObject("kai-weapon-stage").transform;
+                var camGo = new GameObject("kai-weapon-cam");
+                var cam = camGo.AddComponent<Camera>();
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = new Color(0.086f, 0.10f, 0.157f);
+                cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+                cam.fieldOfView = 28f;
+                cam.enabled = false;
+                const int cw = 540, chh = 960;
+                var rt = new RenderTexture(cw, chh, 24, RenderTextureFormat.ARGB32);
+                cam.targetTexture = rt;
+                var tex = new Texture2D(cw, chh, TextureFormat.RGB24, false);
+                float h = BattleScreen.AllyHeight;
+                try
+                {
+                    int cell = 0;
+                    foreach (var r in new[] { "E", "D", "C", "B", "A", "S" })
+                    {
+                        var rr = r; HunterModels.KaiRank = () => rr;
+                        var slot = new GameObject("kai-cell-" + r).transform;
+                        slot.SetParent(stage, false);
+                        var p = new Vector3(cell++ * 20f, 0, 0);
+                        slot.position = p;
+                        var hunter = new Hunter3D(slot, "kai", Chrome.KeyColor("kai"), h);
+                        diag.Add(DescribeKaiWeapon(hunter, r));
+                        float dist = h * 0.62f / Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                        var eye = p + new Vector3(dist * 0.22f, h * 0.58f, dist);
+                        cam.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(p + Vector3.up * h * 0.5f - eye));
+                        for (int i = 0; i < 45; i++) { hunter.Tick(Time.time, 0); yield return null; }
+                        cam.Render(); Read(rt, tex);
+                        File.WriteAllBytes(Path.Combine(dir, "kai-" + r.ToLowerInvariant() + "-idle.jpg"), tex.EncodeToJPG(90));
+                        hunter.PlayAttack();
+                        for (int i = 0; i < 15; i++) { hunter.Tick(Time.time, 0); yield return null; }
+                        cam.Render(); Read(rt, tex);
+                        File.WriteAllBytes(Path.Combine(dir, "kai-" + r.ToLowerInvariant() + "-attack.jpg"), tex.EncodeToJPG(90));
+                        Object.Destroy(slot.gameObject);
+                    }
+                }
+                finally
+                {
+                    cam.targetTexture = null;
+                    rt.Release();
+                    Object.Destroy(camGo);
+                    Object.Destroy(stage.gameObject);
+                }
+
+                // One real battle at S rank with Kai at his shipped level cap.
+                var save = Progression.NewSave();
+                foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
+                save.team = new List<string> { "kai", "eira", "pip", "teo" };
+                save.kai.level = 85;
+                save.tutorialDone = true;
+                save.tutorialStep = (int)TutorialStep.Done;
+                save.cleared = 2;
+                save.guideSeen = -1;
+                save.tipsSeen = Tips.All.Select(t => t.id).ToList();
+                App.I.ReplaceSave(save);
+                yield return null;
+                BattleScreen.Auto = true;
+                App.I.Show(new BattleScreen(0, 2));
+                var brt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+                var btex = new Texture2D(W, H, TextureFormat.RGB24, false);
+                for (int f = 0; f < Fps * 8; f++)
+                {
+                    yield return null;
+                    if (f == Fps * 2 || f == Fps * 5 || f == Fps * 7)
+                    {
+                        App.I.Cam.targetTexture = brt;
+                        App.I.Cam.Render();
+                        App.I.Cam.targetTexture = null;
+                        Read(brt, btex);
+                        File.WriteAllBytes(Path.Combine(dir, "kai-s-battle-" + (f / Fps) + ".jpg"), btex.EncodeToJPG(90));
+                    }
+                }
+                brt.Release();
+                Object.Destroy(btex);
+                File.WriteAllText(Path.Combine(dir, "diagnostics.txt"), string.Join("\n", diag));
+                Debug.Log("[capture] kai-weapon diagnostics:\n" + string.Join("\n", diag));
+            }
+            finally
+            {
+                HunterModels.KaiRank = savedRank;
+                BattleScreen.Auto = priorAuto;
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+        }
+
+        static string DescribeKaiWeapon(Hunter3D hunter, string rank)
+        {
+            Transform holder = null;
+            foreach (var t in hunter.Root.GetComponentsInChildren<Transform>(true))
+                if (t.name == "kai-chain-blade") { holder = t; break; }
+            if (holder == null) return "rank " + rank + ": no kai-chain-blade holder found";
+            string blade = null;
+            int parts = 0, links = 0;
+            float tip = 0f;
+            var socketPos = holder.parent.position;
+            foreach (var t in holder.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.name.StartsWith("kai-blade-"))
+                {
+                    blade = t.name;
+                    foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                    {
+                        var b = r.bounds;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            var corner = new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z);
+                            tip = Mathf.Max(tip, Vector3.Distance(socketPos, corner));
+                        }
+                    }
+                }
+                else if (t.name == "kai-chain-link") links++;
+                else if (t.name == "part") parts++;
+            }
+            return "rank " + rank + ": blade=" + (blade ?? "NONE (procedural fallback, " + parts + " parts)")
+                + ", tip-from-grip=" + tip.ToString("0.00") + " world units at battle height"
+                + ", chain links=" + links + (links > 0 ? " (sculpted prop)" : " (fallback spheres)");
+        }
+
+        /// <summary>
         /// The model QA gate (plans/2026-12-15-model-qa-gate.md): for every hunter rig model (Kai at
         /// all six ranks), every monster and every weapon prop, an in-engine sheet in model-qa/ —
         /// portrait art, idle and the Basic attack at its impact frame, front view at battle scale,
@@ -917,14 +1073,17 @@ namespace Ranksurge.Tests
     /// <summary>
     /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the hunter and monster prefabs
     /// and controllers are generated here (HunterModelSetup.Apply and MonsterModelSetup.Apply, called by name to keep
-    /// this assembly runtime-only).
+    /// this assembly runtime-only). WeaponPropSetup belongs on the list too: without it every capture silently
+    /// rendered Kai's procedural fallback blade and sphere chain instead of the real props — the shipped build
+    /// generates them through BuildScript/ProjectSetup, so captures and device disagreed about his weapon for a
+    /// day without anyone noticing (plans/2026-12-15-kai-battle-weapon.md).
     /// </summary>
     public sealed class CaptureSetup : IPrebuildSetup
     {
         public void Setup()
         {
 #if UNITY_EDITOR
-            foreach (var name in new[] { "HunterModelSetup", "MonsterModelSetup" })
+            foreach (var name in new[] { "HunterModelSetup", "MonsterModelSetup", "WeaponPropSetup" })
             {
                 var t = System.Type.GetType("Ranksurge.EditorTools." + name + ", Ranksurge.Editor");
                 Assert.IsNotNull(t, name + " not found");

@@ -246,13 +246,16 @@ namespace Ranksurge.Game
             var ls = socket.lossyScale;
             root.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
             float u = height / 3.3f; // 1 at standard hunter height
-            _tip = 1.5f;
+            _tip = 0.92f;
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
             var grip = Arena.Solid(Palette.Hex("#2B2118"));
             _runeMat = new Material(Arena.Emissive(Palette.SurgeGold, Palette.SurgeGold, 0.55f));
             // The Meshy chain blade for Kai's current rank (plans/2026-12-15-weapon-props.md):
-            // the prop is authored at u=1 with the grip at the origin and the tip at +1.55
-            // along the hand bone's +Y, and swaps when his rank changes, like his model.
+            // the prop is authored at u=1 with the grip at the origin and the tip at +0.92
+            // along the hand bone's +Y (re-authored to the reference proportions in
+            // plans/2026-12-15-kai-battle-weapon.md; the original +1.55 authoring hung a
+            // near-floor-length blade down his leg in the idle), and swaps when his rank
+            // changes, like his model.
             // A build whose prop prefabs were not generated falls back to the procedural blade.
             if (WeaponProp(HunterModels.KaiBladeProp, root, u) == null)
                 BuildProceduralKaiBlade(root, u);

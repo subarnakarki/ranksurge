@@ -67,6 +67,10 @@ namespace Ranksurge.Tests
         const float TipBand = 0.10f;
         // Kai's blades are registered with the tip at +1.55 from the grip (Hunter3D.BuildKaiWeapon).
         const float BladeReach = 1.55f, BladeBand = 0.10f;
+        // Kai's own rank blades were re-authored to the reference proportions on 2026-12-15
+        // (plans/2026-12-15-kai-battle-weapon.md): registered tip +0.92 from the grip. The
+        // roster-wide BladeReach above still covers the other hunters' props.
+        const float KaiBladeReach = 0.92f;
         // Monsters: a pose must not throw the mesh far off its bind ground or inflate its span —
         // the breach wolf's idle sinks 0.93 units (46% of its height) below its bind ground and
         // blows its span out to 1.73x. Sane monsters stay far inside both bands.
@@ -410,6 +414,12 @@ namespace Ranksurge.Tests
                     {
                         float size = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
                         Assert.That(size, Is.InRange(0.05f, 0.30f), name + " measures " + size.ToString("0.000"));
+                    }
+                    else if (name.StartsWith("kai-blade-"))
+                    {
+                        Assert.That(bounds.max.y, Is.InRange(KaiBladeReach * (1f - BladeBand), KaiBladeReach * (1f + BladeBand)),
+                            name + " tip at " + bounds.max.y.ToString("0.000") + ", registered " + KaiBladeReach);
+                        Assert.GreaterOrEqual(bounds.min.y, -0.65f, name + " pommel hangs at " + bounds.min.y.ToString("0.000"));
                     }
                     else
                     {

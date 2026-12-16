@@ -116,6 +116,9 @@ jobs:
           - part: model-qa
             filter: 'Ranksurge.Tests.CaptureTests.ModelQaShots'
             check: Capture results (model-qa)
+          - part: kai-weapon
+            filter: 'Ranksurge.Tests.CaptureTests.KaiBattleWeapon'
+            check: Capture results (kai-weapon)
     steps:
       - uses: actions/checkout@v4
       - uses: jlumbroso/free-disk-space@v1.3.1
@@ -167,7 +170,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           DEST: ${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || 'manual' }}/${{ github.run_number }}-${{ matrix.part }}
         run: |
-          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -e capture/tutorial-events.txt ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || [ -d capture/layout ] || [ -d capture/model-qa ] || { echo "Nothing to publish"; exit 0; }
+          [ -e capture/roster.png ] || [ -e capture/battle.mp4 ] || [ -e capture/tutorial-events.txt ] || [ -d capture/screens ] || [ -d capture/new-hunters ] || [ -d capture/layout ] || [ -d capture/model-qa ] || [ -d capture/kai-weapon ] || { echo "Nothing to publish"; exit 0; }
           src="$GITHUB_WORKSPACE/capture"
           cd "$RUNNER_TEMP" && git init -q pub && cd pub
           git config user.name "github-actions[bot]"
@@ -180,6 +183,7 @@ jobs:
           if [ -d "$src/new-hunters" ]; then mkdir -p "$DEST/new-hunters" && cp "$src"/new-hunters/*.jpg "$DEST/new-hunters/" 2>/dev/null || true; fi
           if [ -d "$src/layout" ]; then mkdir -p "$DEST/layout" && cp "$src"/layout/*.jpg "$DEST/layout/" 2>/dev/null || true; fi
           if [ -d "$src/model-qa" ]; then mkdir -p "$DEST/model-qa" && cp "$src"/model-qa/*.jpg "$DEST/model-qa/" 2>/dev/null || true; fi
+          if [ -d "$src/kai-weapon" ]; then mkdir -p "$DEST/kai-weapon" && cp "$src"/kai-weapon/*.jpg "$DEST/kai-weapon/" 2>/dev/null || true; cp "$src"/kai-weapon/*.txt "$DEST/kai-weapon/" 2>/dev/null || true; fi
           if [ -d "$src/tutorial-steps" ]; then mkdir -p "$DEST/tutorial-steps" && cp "$src"/tutorial-steps/*.jpg "$DEST/tutorial-steps/" 2>/dev/null || true; fi
           git add -A && git commit -q -m "Capture $DEST (${GITHUB_SHA::7})"
           # The capture jobs publish in parallel to this branch. If another job pushed
