@@ -47,8 +47,13 @@ namespace Ranksurge.Game
         public static string ResourcePath(string key) => "Models/Monsters/" + key;
 
         /// <summary>Idle variants every monster model ships (Idle_02 / Idle_03 / Combat_Stance
-        /// in the library), rotated by HunterIdle like the hunters'.</summary>
-        public static readonly string[] Idles = { "Idle1", "Idle2", "CombatIdle" };
+        /// in the library), rotated by HunterIdle like the hunters'. Idle2 is NOT in the
+        /// rotation: it is the same shared library take the hunters use, and on the biped
+        /// monsters it shows the same back-arch stretch signature (measured height
+        /// excursions, e.g. golem 2.34-&gt;2.99, boss-orc dipping 2.73-&gt;2.18);
+        /// Idle1 and CombatIdle were verified stable-height and grounded for all 14
+        /// monster models in Blender — plans/2026-12-15-qa-fix-all-idle2.md.</summary>
+        public static readonly string[] Idles = { "Idle1", "CombatIdle" };
 
         /// <summary>The clip in each skill slot; every monster uses the standard set.</summary>
         public static string SlotClip(SkillSlot slot) =>
