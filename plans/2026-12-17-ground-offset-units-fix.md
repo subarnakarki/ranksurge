@@ -93,3 +93,73 @@ Ines's truncated take names seen in Blender ("CombatIdl", "DoubleCom") are a
 Blender import display artifact: the FBX binary's take names are complete
 ("...|CombatIdle", "...|DoubleCombo"), Unity's `CleanName` resolves them,
 and `HunterClipsCompleteAndSlotted` passes for her — not a defect.
+
+## Roster-wide audit of the same defect class (owner extension, 2026-12-17)
+
+The owner directed an audit of every runtime-consumed placement value that
+was derived in the gate's native frame, across all 14 regenerated hunters
+(PR #166) and the rest of the roster. Findings:
+
+1. **GroundOffsets** — exactly three entries exist (anselm 0.065, ines 0.05,
+   odette 0.091, all converted by this PR). No other entries; Silas's was
+   removed by PR #166 and none has been re-added. Monsters have no offset
+   table at all: `MonsterModel3D` grounds purely by
+   `-bounds.min.y * s` in world metres.
+2. **BodyScales** — the dictionary is empty (comments only). Every hunter
+   runs at scale factor 1; there is nothing to convert.
+3. **ModeledWeapons tips** — all 21 entries are fractions of height, as
+   documented: every component lies in [-0.25, +1.00] and magnitudes run
+   0.55-1.06 (a diagonal farthest point can marginally exceed 1.0 in
+   magnitude while each component stays <= 1.0 of height). The runtime
+   consumer (`BuildModeledWeaponTip`) multiplies the fraction by the
+   normalized world height; the gate's reach check multiplies by the
+   authored-frame height and compares against the authored-frame reach.
+   Same fraction, both frames — no absolute-frame values hide here.
+   `NaraeShaftBase`/`NaraeShaftTop` follow the same fraction convention.
+4. **PropTips and prop scale handling** — frame agreement verified.
+   `WeaponPropSetup` applies no scale of its own: the generated prefab
+   keeps the FBX instance exactly as Unity's importer produced it, unit
+   compensation included. The gate instantiates that prefab and reads
+   world `Renderer.bounds` (authored metres at u=1); the runtime
+   (`WeaponProp`) sets `localScale = prefab.transform.localScale * u` —
+   it multiplies the authored root scale, never overwrites it (the PR #133
+   fix) — under a holder that cancels the bone's lossy scale, so the
+   runtime size is the gate's size times u (u = height/3.3, the same
+   convention as every code-built weapon part). Kai's blade reach (0.92)
+   is likewise authored in u=1 world units in `BuildKaiWeapon` and checked
+   by the gate in the same units. Kofi's custom lightning javelin
+   (PR #166): independently re-measured from the shipped FBX — 168 verts,
+   length axis -0.56...+1.600, UnitScaleFactor 1.0 — the tip is exactly
+   the registered PropTips reach of 1.60 (the -0.56 butt is the pommel
+   spike 0.06 past the old -0.50 split, as PR #166 disclosed), and the
+   gate's prop test passes on it in this PR's CI run.
+5. **Runtime-frame grounding proof, per hunter** — the shipped FBX of
+   every rig model (all 14 regenerated hunters plus the other 28 rig
+   models, Kai's six ranks included) was CPU-skinned in Blender 4.2.3
+   (evaluated LBS mesh from live bone transforms and weights — the
+   `OdetteGroundingProbe.CpuSkin` evaluation, in true metres) at bind and
+   across the gate's idle take (fracs 0/.25/.5/.75/1), and Hunter3D's own
+   grounding math applied: residual = (idleMin - bindMin) +
+   GroundOffsetOf(id), expressed as a fraction of bind height against the
+   gate's +-0.030 band. Full table in the PR description. Result: **all 14
+   regenerated hunters stand on the floor in the player's frame** — 13 of
+   14 inside the band under both anchor conventions (Blender rest-pose
+   minimum and the stored-pose origin the shipped files were normalized
+   to); anselm reads +0.034 against the rest-pose anchor but -0.001
+   against the stored-pose anchor, and the in-engine gate passes him on
+   this PR (CI run 50053573397: 209/210, sole failure the pre-existing
+   ines `AttacksDipLikeTheSharedClip`; `HuntersStandOnTheGround`,
+   `OdetteGroundingProbeReport` — odette gate residual +0.0060 — and
+   `SilasGroundingContext` all pass). The anselm rest-anchor delta is the
+   documented rest-vs-stored-pose divergence (his censer/hem evaluates
+   ~6 cm lower at Blender rest than in the file's stored pose, the pose
+   Hunter3D actually anchors on), not a units error: reducing his offset
+   to fit the rest anchor would push the in-engine gate residual out of
+   band and sink him in the player's frame. **No offset changes from this
+   audit.** Anselm stays on the owner's device-check list, where he
+   already was. The other 28 rig models are likewise all in band under
+   the rest-pose anchor. Caveat, stated plainly: Blender CPU skinning is
+   the player's skinning math, but the editor's `BakeMesh` has diverged
+   from it before on individual vertex subsets (odette's old pack), and
+   Blender's rest pose is not Unity's stored pose on every pack — the
+   device check remains the final verdict, as AGENTS.md requires.
