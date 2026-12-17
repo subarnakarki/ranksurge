@@ -92,10 +92,16 @@ namespace Ranksurge.Game
         /// tavita-club-base.jpg) and its ModelQaTests PropTips entry were removed the
         /// same day; the asset is recoverable from git history before zara/qa-fix-all.</summary>
         public static readonly string[] WeaponProps = { "kai-blade-e", "kai-blade-d", "kai-blade-c", "kai-blade-b", "kai-blade-a", "kai-blade-s", "kai-chain-link",
-            "kofi-spear", "toma-gauntlets", "teo-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
-            "eira-glaive", "diego-hookswords", "lucien-revolvers", "hollis-sledgehammer", "ezra-boomerang",
-            "corvin-rifle", "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles", "brigid-foamcannon",
+            "kofi-spear", "toma-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
+            "eira-glaive", "diego-hookswords", "hollis-sledgehammer",
+            "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles",
             "juno-drone", "mags-skateboard", "wren-picks" };
+        // teo-gauntlets, lucien-revolvers, ezra-boomerang, corvin-rifle and brigid-foamcannon
+        // came out 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): their hunters'
+        // regenerated models carry the weapon in the mesh and are registered in ModeledWeapons
+        // below, so the props would layer a second weapon (AGENTS.md rule 12). The prop assets
+        // and their ModelQaTests PropTips entries were removed in the same change; the assets
+        // are recoverable from git history before this PR.
 
         /// <summary>Resources path of a weapon prop prefab: Models/Weapons/kai-blade-s.</summary>
         public static string WeaponPropPath(string name) => "Models/Weapons/" + name;
@@ -302,20 +308,20 @@ namespace Ranksurge.Game
         // right upper arm by the import (it was skinned to his head and shoulder and stayed put in swings).
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
-            ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3520f, 0.5638f, 0.2357f), // golden censer (re-measured on the legs-visible regen, roster audit 2026-12-15)
+            ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3036f, 0.6444f, 0.2108f), // golden censer (re-measured on the 2026-12-17 regen FBX, plans/2026-12-17-model-regen-14.md; the censer and chain islands were rigidified to RightHand at intake)
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.5078f, 0.0853f),   // rope dart coil (QA sweep fix, plans/2026-12-15-hunter-qa-fixes.md: the farthest point the hand bone carries from the ground origin is the coil at his fist — the dart hangs below it, nearer the origin; the old entry was the farthest-from-hand point and failed the gate's reach check by +0.270)
-            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.0799f, 0.6273f, 0.1185f), // rifle body at the support hand (QA sweep fix, plans/2026-12-15-hunter-qa-fixes.md: the farthest point the hand bone carries from the ground origin — the old entry was the farthest-from-hand point, the down-pointing muzzle, and failed the gate's reach check by +0.231)
+            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.0899f, 0.6346f, 0.1451f), // rifle body at the support hand (re-measured on the 2026-12-17 regen FBX, plans/2026-12-17-model-regen-14.md; LeftHand-dominant verts beyond 0.15 of height from the hand were rigidified at intake)
             ["haru"] = new ModeledWeapon("mixamorig:RightArm", 0.1321f, 0.8359f, 0.1610f), // greatsword point (re-measured on the legs-visible regen, roster audit 2026-12-15)
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
             ["doha"] = new ModeledWeapon("mixamorig:LeftForeArm", -0.2494f, 0.9047f, 0.1331f), // in-mesh round shield top rim (QA fix-all props, plans/2026-12-15-qa-fix-all-props.md: registered 2026-12-15 so the doha-shield prop is no longer layered over it; farthest point the forearm bone carries from the ground origin, the gate's convention)
             ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1551f, 0.6312f, -0.0647f), // in-mesh sledgehammer (QA fix-all props: registered 2026-12-15 so the hollis-sledgehammer prop is no longer layered over it, and the hammer island's foot weights were moved to the hand; re-measured 2026-12-16 on the PR #161 rigidified FBX — the whole island is hand-carried now, so the farthest carried point is the hammer head's true top; farthest point the hand bone carries from the ground origin, the gate's convention)
-            ["mina"] = new ModeledWeapon("mixamorig:LeftHand", -0.1930f, 0.8959f, 0.1390f), // staff top (crystal and vines are code-built; the legs-visible regen holds the staff in her left hand)
-            ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1380f, 0.9766f, 0.1507f), // lantern (re-measured on the 2026-12-15 regen FBX)
-            ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.0681f, 0.9453f, 0.1644f), // raised fan tip (re-measured on the 2026-12-15 legs-visible regen FBX)
-            ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.1175f, 0.7758f, 0.1878f),  // ice knife point (re-measured on the 2026-12-15 regen FBX)
+            ["mina"] = new ModeledWeapon("mixamorig:LeftHand", -0.0852f, 0.8368f, -0.0750f), // staff top (crystal and vines are code-built; re-measured on the 2026-12-17 regen FBX — the new staff is shorter and leans back, and its shaft was tube-rigidified to LeftHand at intake, plans/2026-12-17-model-regen-14.md)
+            ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1395f, 1.0000f, 0.1043f), // lantern hook top (re-measured on the 2026-12-17 regen FBX; LeftHand-dominant verts beyond 0.15 of height from the hand were rigidified at intake)
+            ["odette"] = new ModeledWeapon("mixamorig:RightHand", 0.1419f, 0.6390f, 0.0857f), // right fan tip in bind (re-measured on the 2026-12-17 regen FBX — the purple redesign's fans sit lower in bind than the old model's raised fan; RightHand-dominant verts beyond 0.15 of height from the hand were rigidified at intake)
+            ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.0090f, 0.6815f, 0.2680f),  // ice knife point (re-measured on the 2026-12-17 regen FBX; RightHand-dominant verts beyond 0.15 of height from the hand were rigidified at intake)
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.2440f, 0.9731f, 0.1781f), // lightning greatsword point (re-measured 2026-12-16 on the PR #161 rigidified FBX: with the blade fully hand-carried, the farthest carried point is the blade's true point beside her head; the old entry measured only the verts the hand happened to carry at >= 0.5 before the headfront split was removed)
-            ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.2460f, 0.9590f, 0.1273f), // scythe blade
+            ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.0892f, 0.9971f, 0.0393f), // scythe blade (re-measured on the 2026-12-17 regen FBX; the scythe island was rigidified to LeftHand at intake)
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
             // Tavita (QA fix-all CLOTH class, 2026-12-15): his spiked club is in the mesh —
             // a separate 1,768-vert component skinned entirely to the Head bone (it rests
@@ -326,7 +332,16 @@ namespace Ranksurge.Game
             // (farthest point the bone carries from the ground origin): the club's top
             // spike at stored (-0.197, 0.315, 1.562) on a 1.600 height; the gate's
             // Head-bone reach reads 0.9848 of height against this entry's 1.0037.
-            ["tavita"] = new ModeledWeapon("mixamorig:Head", 0.1229f, 0.9766f, -0.1966f), // in-mesh spiked club top (over his shoulder at bind)
+            ["tavita"] = new ModeledWeapon("mixamorig:Head", 0.0046f, 0.9849f, -0.0100f), // in-mesh spiked club top (over his shoulder at bind; re-measured on the 2026-12-17 regen FBX, still Head-carried like the shipped pack)
+            // Registered 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): these five
+            // hunters' regenerated models carry their weapons in the mesh, so their props were
+            // retired above (one weapon per hunter, AGENTS.md rule 12). Tips are the farthest
+            // point the carrying bone carries from the ground origin on the shipped FBX.
+            ["brigid"] = new ModeledWeapon("mixamorig:LeftHand", -0.0613f, 0.5975f, 0.0809f), // in-mesh foam cannon (its separate islands already measure 100% / 99.7% LeftHand — no rigidify needed)
+            ["corvin"] = new ModeledWeapon("mixamorig:RightHand", 0.1072f, 0.6429f, 0.0867f), // in-mesh chem-rifle (rifle island rigidified to RightHand at intake: was 81.5% RightHand / 8.6% RightForeArm / 8.6% LeftHand)
+            ["ezra"] = new ModeledWeapon("mixamorig:LeftHand", 0.1464f, 0.8622f, 0.1884f),   // in-mesh cross boomerang (boomerang island rigidified to LeftHand at intake: 20.4% of its weight sat on the headfront helper bone)
+            ["lucien"] = new ModeledWeapon("mixamorig:RightHand", 0.0349f, 0.6615f, 0.0823f), // in-mesh revolvers (right registered; the pair measure 97.1% RightHand / 94.0% LeftHand — near-rigid as generated, no rigidify)
+            ["teo"] = new ModeledWeapon("mixamorig:LeftHand", -0.0703f, 0.6510f, 0.0728f),    // in-mesh forge gauntlets (worn, so the forearm blend is natural and stays; a 592-vert floating disc artifact from the generation was deleted from his mesh at intake)
         };
 
         /// <summary>The weapon in the hunter's mesh, if its model carries one.</summary>
@@ -351,14 +366,14 @@ namespace Ranksurge.Game
             // entry compensated her old all-body pack; her PR #135 pack measures a standard
             // body fraction (0.9795 vs roster median 0.9809), so the stale entry left her
             // rendering 13.1% short and it was removed. The table stays for the next outlier.
-            // Silas is that outlier (2026-12-16, PR #161): rigidifying his scythe onto
-            // LeftHand changed his in-engine stored-pose bake, and the gate reads his body
-            // fraction 0.867 against the roster median 0.976. 0.976 / 0.867 = 1.126; this
-            // entry restores roster parity for his body size. Blender-side bakes of the
-            // original and repaired packs are identical — the shift is in-engine only
-            // (the Odette grounding-divergence family), so the factor comes from the
-            // gate's own numbers, not from a Blender measurement.
-            ["silas"] = 1.13f,
+            // Silas was that outlier (2026-12-16, PR #161): rigidifying his scythe onto
+            // LeftHand changed his in-engine stored-pose bake, and the gate read his body
+            // fraction 0.867 against the roster median 0.976, so a 1.13 entry restored
+            // roster parity for his body size. Removed 2026-12-17 (model regen,
+            // plans/2026-12-17-model-regen-14.md): his regenerated FBX measures a standard
+            // body fraction in Blender (0.9595 vs roster median ~0.976), so the entry would
+            // oversize him; if the in-engine bake of the new pack diverges again, the fix
+            // is re-derived from the gate's own numbers, not carried over blind.
         };
 
         // Values in this table are in the prefab's NATIVE units - the units of the bounds
@@ -368,14 +383,14 @@ namespace Ranksurge.Game
         // plans/2026-12-15-ground-offsets-units.md.
         static readonly Dictionary<string, float> GroundOffsets = new Dictionary<string, float>
         {
-            // Anselm's standing-idle hem floats above the bind-pose grounding: batch B
-            // measured +0.035 m and chose a -0.02 m nudge (frame-1 hem +0.015, lowest hem
-            // over the standing idles ~0.00..-0.016 - cloth resting on the floor, not a
-            // full cancellation, which would sink the robe's sway points). In native
-            // units that intent is -0.02 x 100 = -2.0. Verified 2026-12-15: the gate's
-            // in-engine residual is +0.0196 of his height (+3.40 native of 173.1); with
-            // -2.0 it reads +0.008, inside the gate's +/-0.030-of-height band.
-            ["anselm"] = -2.0f,
+            // Anselm's -2.0 entry (batch B, verified 2026-12-15 against his old pack's
+            // +0.0196 in-engine residual) is replaced 2026-12-17 by the regenerated
+            // model's own measurement (plans/2026-12-17-model-regen-14.md): the new
+            // FBX's Idle1 minimum sits -0.0342 of height below its bind minimum in
+            // Blender (the robe hem dips mid-take), so +6.5 native (~+0.034 of his 190
+            // native height) centres it. Blender-derived; the CI gate's in-engine
+            // reading is the arbiter, as with every entry in this table.
+            ["anselm"] = 6.5f,
             // Ines (2026-12-16, PR #161): dead centre (+0.0004) on the original pack, but
             // the staff-rigidify re-export shifted her in-engine idle bake to a -0.0347
             // residual — just outside the +/-0.030 band — while every Blender-side bake
@@ -399,19 +414,19 @@ namespace Ranksurge.Game
             // (-0.0496 -> ~0.000, band untouched); Hunter3D applies the same offset at
             // runtime, so her idle's lowest point rests on the floor instead of
             // sinking through it.
-            ["odette"] = 9.42f,
-            // Silas (2026-12-16, PR #164): a pre-existing red the odette fix unmasked —
-            // the gate asserts in rig-table order and aborted at odette before ever
-            // evaluating him. His context probe (same PR) shows the mirror-image
-            // defect: his stored-pose bake drops a vert at the authored origin
-            // (mesh (0, 0.005, 0), LeftUpLeg 0.516 / RightUpLeg 0.484) to -13.0905,
-            // so Hunter3D grounds him by that phantom depth and his idle feet —
-            // genuinely grounded in the pose (CPU min +0.008) — hover at a +0.0732
-            // residual. The measured compensation is the full phantom gap:
-            // -13.88 native (measured -13.8763) zeroes the residual with the band
-            // untouched. His BodyScales entry above already compensates the same
-            // unstable stored-pose bake on the height axis.
-            ["silas"] = -13.88f,
+            // Replaced 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md):
+            // the +9.42 above compensated the OLD pack's bake-dropped hem subset. Her
+            // regenerated FBX (the royal-purple redesign) measures -0.0478 of height
+            // in Blender (her feather train dips in Idle1), so +9.1 native (~+0.048 of
+            // her 190 native height) centres it. The new pack's in-engine bake is a
+            // different mesh; CI's gate reading arbitrates, as with every entry here.
+            ["odette"] = 9.1f,
+            // Silas's -13.88 entry (2026-12-16, PR #164) is removed 2026-12-17 (model
+            // regen, plans/2026-12-17-model-regen-14.md): it compensated his OLD FBX's
+            // stored-pose bake dropping an origin vert to -13.0905. His regenerated
+            // FBX measures -0.0007 of height in Blender — no phantom vert, nothing to
+            // compensate. If the new pack's in-engine bake diverges, the replacement
+            // entry is derived from the gate's own residual, not this history.
             // Ines (-0.043) and Calla (+0.02) entries removed 2026-12-15: they were added
             // from the Blender rest-pose sweep, but in-engine (stored pose - the quantity
             // the game and the gate ground by) both sit dead centre with no offset at all

@@ -306,3 +306,32 @@ them. The historical tables are left as the build record.
   change. **mags skateboard:** equip rotation fixed so the deck sits as
   designed — no design change. **kai-blade-s:** grip gap welded — no design
   change.
+
+## Sync addendum (2026-12-17, model regen) — five props retired, weapons unchanged
+
+The 2026-12-17 model regeneration (plans/2026-12-17-model-regen-14.md)
+regenerated Brigid, Corvin, Ezra, Lucien and Teo from their approved final
+portraits with the weapon generated in the mesh (owner's TOGETHER decision).
+The in-mesh weapons match the designs in this doc, so the runtime props are
+retired to keep exactly one weapon per hunter (AGENTS.md rule 12):
+
+- **brigid-foamcannon** — retired. The in-mesh cannon's islands measure
+  100% / 99.7% LeftHand; Brigid is registered in ModeledWeapons (LeftHand).
+- **corvin-rifle** — retired. The rifle island was rigidified to RightHand
+  at intake (was 81.5% RightHand); Corvin is registered in ModeledWeapons.
+- **ezra-boomerang** — retired. The boomerang island was rigidified to
+  LeftHand at intake (20.4% of its weight sat on the headfront helper bone);
+  Ezra is registered in ModeledWeapons.
+- **lucien-revolvers** — retired. The in-mesh pair measures 97.1% RightHand
+  / 94.0% LeftHand as generated; Lucien is registered in ModeledWeapons
+  (RightHand).
+- **teo-gauntlets** — retired. The gauntlets are worn, so their forearm
+  blend stays; Teo is registered in ModeledWeapons (LeftHand). A 592-vert
+  floating disc artifact in his generated mesh was deleted at intake.
+
+The prop assets and their ModelQaTests PropTips entries were removed in the
+same PR; the assets are recoverable from git history. Weapon identity,
+design, and the GameData weapon text are unchanged for all five — only the
+delivery (in-mesh instead of a runtime prop) changed. Kofi's spear did not
+survive his generation in the mesh (quiver only), so **kofi-spear** stays
+equipped as his prop, unchanged.
