@@ -25,6 +25,7 @@ The 20 hunters added on 2026-12-13 (Diego to Wren, with the Charm and Venom type
 | Eira Solberg | eira | S | Frost | Glaive | [eira.md](eira.md) |
 | Teo Marlow | teo | A | Ember | Gauntlets | [teo.md](teo.md) |
 | Suki Amano | suki | B | Storm | Staff | [suki.md](suki.md) |
+| Noelle Vintermark (draft) | noelle | A | Frost | Twin sickles | [noelle.md](noelle.md) |
 
 ## Art style for new records
 
