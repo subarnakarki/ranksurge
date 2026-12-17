@@ -328,10 +328,13 @@ namespace Ranksurge.Game
             // over his shoulder at bind, the Haru pattern). Registering it here is what
             // stops Hunter3D building the code/prop club on top of it (one weapon per
             // hunter, AGENTS.md rule 12); "tavita-club" also came out of WeaponProps
-            // above. Tip measured on the shipped FBX with the measure_tip2 convention
-            // (farthest point the bone carries from the ground origin): the club's top
-            // spike at stored (-0.197, 0.315, 1.562) on a 1.600 height; the gate's
-            // Head-bone reach reads 0.9848 of height against this entry's 1.0037.
+            // above. On the OLD pack the tip measured (farthest point the bone carries
+            // from the ground origin) was the club's top spike at stored
+            // (-0.197, 0.315, 1.562) on a 1.600 height — an entry of magnitude 1.0037
+            // against the gate's 0.9848 Head-bone reach reading. Re-measured
+            // 2026-12-17 on the regenerated FBX (plans/2026-12-17-model-regen-14.md):
+            // the club is still Head-carried (island 53.9% Head) and the entry below
+            // is its new farthest carried point, magnitude ~0.9850.
             ["tavita"] = new ModeledWeapon("mixamorig:Head", 0.0046f, 0.9849f, -0.0100f), // in-mesh spiked club top (over his shoulder at bind; re-measured on the 2026-12-17 regen FBX, still Head-carried like the shipped pack)
             // Registered 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): these five
             // hunters' regenerated models carry their weapons in the mesh, so their props were
