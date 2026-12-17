@@ -55,6 +55,7 @@ BRIDGE_CAP = 600
 CRUMB = 60
 GLOVE_HUG = 1.6
 WHOLE_ISLAND = 1500
+TORSO_MAX = 0.05
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 src, out = argv[0], argv[1]
@@ -209,9 +210,13 @@ for vs in islands.values():
         for g, w in W[i].items():
             tot[g] += w
     s = sum(tot.values()) or 1.0
+    torso = sum(x for g, x in tot.items()
+                if short(g).startswith(("Spine", "Neck", "Head")) or is_hips(g)) / s
     for side in "LR":
         share = sum(tot[g] for g in ARMCH[side]) / s
-        if share >= 0.6:
+        # A jacket whose sleeves dominate its weights still hangs from the
+        # torso (Bao): only islands with almost no torso weight are limbs.
+        if share >= 0.6 and torso < TORSO_MAX:
             for i in vs:
                 w = dict(W[i])
                 drop = {g: x for g, x in w.items() if is_leg(g) or is_hips(g)}
@@ -234,7 +239,9 @@ for vs in islands.values():
         for g, w in W[i].items():
             tot[g] += w
     s_ = sum(tot.values()) or 1.0
-    if any(sum(tot[g] for g in ARMCH[sd]) / s_ >= 0.6 for sd in "LR"):
+    torso_ = sum(x for g, x in tot.items()
+                 if short(g).startswith(("Spine", "Neck", "Head")) or is_hips(g)) / s_
+    if torso_ < TORSO_MAX and any(sum(tot[g] for g in ARMCH[sd]) / s_ >= 0.6 for sd in "LR"):
         in_arm_island.update(vs)
 
 LEGB = [b for b in bones if is_leg(b) and short(b).endswith(("UpLeg", "Leg"))]
@@ -301,7 +308,9 @@ for vs in islands.values():
         continue
     a_w = sum(x for i in vs for g, x in W[i].items() if is_lower_arm(g))
     l_w = sum(x for i in vs for g, x in W[i].items() if is_leg(g) or is_hips(g))
-    if a_w > 0 and l_w > 0:
+    t_w = sum(x for i in vs for g, x in W[i].items() if short(g).startswith(("Spine", "Neck", "Head")))
+    all_w = sum(x for i in vs for x in W[i].values()) or 1.0
+    if a_w > 0 and l_w > 0 and t_w / all_w < TORSO_MAX:
         sides = Counter(side_of(g) for i in vs for g in W[i] if is_lower_arm(g))
         sd = sides.most_common(1)[0][0]
         for i in vs:
