@@ -425,11 +425,14 @@ namespace Ranksurge.Tests
         // registered tip is the split's + side. Where the plan gives a size rather than a tip
         // extent, the entry is derived from what bounds.max.y actually measures and the
         // derivation is noted inline (full table: plans/2026-12-15-gate-frame-fixes.md).
+        // teo-gauntlets, lucien-revolvers, ezra-boomerang, corvin-rifle and brigid-foamcannon
+        // entries removed 2026-12-17 with their props (model regen,
+        // plans/2026-12-17-model-regen-14.md): those hunters' weapons are in-mesh now and
+        // measured by the ModeledWeapons reach test instead.
         static readonly Dictionary<string, float> PropTips = new Dictionary<string, float>
         {
             ["kofi-spear"] = 1.60f,          // split -0.50 / +1.60
             ["toma-gauntlets"] = 0.40f,      // fist cap, split -0.02 / +0.40
-            ["teo-gauntlets"] = 0.46f,       // fist cap, split -0.02 / +0.46
             ["lio-bow"] = 0.031f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.0314 on the 2026-12-15 Meshy regeneration (plans/2026-12-15-qa-fix-all-props.md)
             ["doha-shield"] = 0.725f,        // slab height 1.05 as split -0.325 / +0.725 on stored Z: the + side, not the total
             ["aya-lance"] = 2.30f,           // split -0.85 / +2.30
@@ -437,15 +440,11 @@ namespace Ranksurge.Tests
             ["rin-daggers"] = 0.71f,         // split -0.14 / +0.71
             ["eira-glaive"] = 2.03f,         // split -0.87 / +2.03
             ["diego-hookswords"] = 1.10f,    // split -0.20 / +1.10
-            ["lucien-revolvers"] = 0.43f,    // split -0.02 / +0.43
             ["hollis-sledgehammer"] = 1.42f, // split -0.12 / +1.42
-            ["ezra-boomerang"] = 0.57f,      // split -0.05 / +0.57
-            ["corvin-rifle"] = 1.15f,        // split -0.05 / +1.15
             ["mirelle-whip"] = 1.05f,        // verified outcome split -0.10 / +1.05 (the target table's ~0.50 was the coil size)
             ["coralie-harp"] = 0.85f,        // frame height as split -0.05 / +0.85
             ["amara-atomizer"] = 0.35f,      // split -0.03 / +0.35
             ["calla-needles"] = 0.58f,       // split -0.04 / +0.58
-            ["brigid-foamcannon"] = 1.00f,   // split -0.05 / +1.00
             ["juno-drone"] = 0.043f,         // size, not a tip: rotor span 0.30 in the stored XY plane; bounds.max.y reads the body height, stored Z max +0.043
             ["mags-skateboard"] = 0.55f,     // deck 1.10 as split -0.55 / +0.55 along the deck axis, stored on Z: the + half
             ["wren-picks"] = 0.55f,          // split -0.03 / +0.55

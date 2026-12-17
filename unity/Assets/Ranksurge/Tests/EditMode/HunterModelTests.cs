@@ -339,7 +339,13 @@ namespace Ranksurge.Tests
             // measured intent in the units the consumer actually uses.
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("mina"), 1e-4f);
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("sera"), 1e-4f);
-            Assert.AreEqual(-2.0f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
+            // Updated 2026-12-17 (PR #166 model regen): anselm's pin moves from
+            // -2.0 to +6.5. The -2.0 above compensated his OLD pack; the
+            // regenerated model's Idle1 hem dip was re-measured at intake
+            // (-0.0342 of height, Blender-side) and +6.5 native centres it —
+            // the in-engine ground gate (ModelQaTests.HuntersStandOnTheGround,
+            // band unchanged) passes with the new value on the PR's CI run.
+            Assert.AreEqual(6.5f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
             Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
             var dex = HunterModels.RigOf("dex");
             Assert.IsFalse(dex.Idles.Contains("Idle1"), "dex idles into the leg-fold clip");

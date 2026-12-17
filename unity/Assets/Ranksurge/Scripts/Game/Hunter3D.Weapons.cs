@@ -43,8 +43,16 @@ namespace Ranksurge.Game
             model.position + model.right * (frac.x * tall) + model.up * (frac.y * tall) + model.forward * (frac.z * tall);
 
         // Narae's staff shaft at bind pose, as fractions of her height: the end in her hand and the top.
-        static readonly Vector3 NaraeShaftBase = new Vector3(-0.1704f, 0.6985f, 0.0918f);
-        static readonly Vector3 NaraeShaftTop = new Vector3(-0.1930f, 0.8959f, 0.1390f);
+        // Re-measured 2026-12-17 after the owner-directed staff lengthening on the regenerated FBX
+        // (plans/2026-12-17-model-regen-14.md): the intake staff read short and leant back, so its
+        // tight-tube staff-surface verts were scaled 2.2x along the staff axis about the grip — the
+        // top now reaches 0.9967 of her height, with the code-built crystal above it (the mesh
+        // carries no below-grip shaft segment, so the staff's lower end is the grip itself).
+        // Base is her LeftHand bone head (unchanged); top is the shaft's topmost vert.
+        // (Intake regen: top (-0.0931, 0.8256, -0.0745). Old pack: base (-0.1704, 0.6985, 0.0918),
+        // top (-0.1930, 0.8959, 0.1390).)
+        static readonly Vector3 NaraeShaftBase = new Vector3(-0.1400f, 0.7047f, -0.0737f);
+        static readonly Vector3 NaraeShaftTop = new Vector3(-0.0233f, 0.9967f, -0.0758f);
 
         /// <summary>Narae's pale green crystal at the top of her staff and a green vine wrapped down the shaft (plans/hunters/mina.md).</summary>
         void BuildNaraeStaffTop(Transform model, Transform hand, float tall)

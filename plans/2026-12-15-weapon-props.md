@@ -306,3 +306,53 @@ them. The historical tables are left as the build record.
   change. **mags skateboard:** equip rotation fixed so the deck sits as
   designed — no design change. **kai-blade-s:** grip gap welded — no design
   change.
+
+## Sync addendum (2026-12-17, model regen) — five props retired, weapons unchanged
+
+The 2026-12-17 model regeneration (plans/2026-12-17-model-regen-14.md)
+regenerated Brigid, Corvin, Ezra, Lucien and Teo from their approved final
+portraits with the weapon generated in the mesh (owner's TOGETHER decision).
+The in-mesh weapons match the designs in this doc, so the runtime props are
+retired to keep exactly one weapon per hunter (AGENTS.md rule 12):
+
+- **brigid-foamcannon** — retired. The in-mesh cannon's islands measure
+  100% / 99.7% LeftHand; Brigid is registered in ModeledWeapons (LeftHand).
+- **corvin-rifle** — retired. The rifle island was rigidified to RightHand
+  at intake (was 81.5% RightHand); Corvin is registered in ModeledWeapons.
+- **ezra-boomerang** — retired. The boomerang island was rigidified to
+  LeftHand at intake (20.4% of its weight sat on the headfront helper bone);
+  Ezra is registered in ModeledWeapons.
+- **lucien-revolvers** — retired. The in-mesh pair measures 97.1% RightHand
+  / 94.0% LeftHand as generated; Lucien is registered in ModeledWeapons
+  (RightHand).
+- **teo-gauntlets** — retired. The gauntlets are worn, so their forearm
+  blend stays; Teo is registered in ModeledWeapons (LeftHand). A 592-vert
+  floating disc artifact in his generated mesh was deleted at intake.
+
+The prop assets and their ModelQaTests PropTips entries were removed in the
+same PR; the assets are recoverable from git history. Weapon identity,
+design, and the GameData weapon text are unchanged for all five — only the
+delivery (in-mesh instead of a runtime prop) changed. Kofi's spear did not
+survive his generation in the mesh (quiver only), so **kofi-spear** stays
+equipped as his prop, unchanged.
+
+## Addendum (2026-12-17, PR #166 owner-directed fix) — kofi-spear is now a custom-built prop
+
+The owner directed a custom weapon for Kofi after PR #166's intake disclosed
+that his regenerated model carries only the back quiver (the in-mesh javelin
+did not survive generation). The pre-existing `kofi-spear` prop — a
+Meshy-generated generic spear (67,033 verts / 25,558 polys, 2048×2048 base
+texture, stored bounds x ±0.208 / y ±0.065 / z −0.50…+1.60) — has been
+**replaced in place** (same prop name, same `WeaponProps` entry, same hand +
+back-spare wiring in Hunter3D.Weapons.cs) with a custom Blender-built
+lightning javelin matching his portrait (`kofi-v3.png`: crackling
+violet-white lightning javelin in hand): 168 verts / 103 polys, long dark
+shaft with violet grip wrap and collar (z −0.50…+1.02), zigzag
+lightning-bolt spearhead with two side forks (z +1.03…+1.60), and a new
+1024×512 `kofi-spear-base.jpg` (dark shaft half / violet-white bolt half,
+UV-mapped by part). Verified numerically (AGENTS.md rule 7): re-imported
+bounds tip **+1.600** / butt −0.560 (pommel spike extends 0.06 past the old
+−0.50 split), UnitScaleFactor 1.0 identical to the old prop — the registered
+reach in `ModelQaTests` PropTips stays **1.60f**, unchanged. The in-mesh
+quiver on his model is unchanged. Full record:
+plans/2026-12-17-model-regen-14.md, "Owner-directed fixes (2026-12-17)".
