@@ -1,7 +1,8 @@
 # Rank Surge art style
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-17): Subarna dropped the Google Drive save line from every image prompt for good. A prompt is now the subject, then the style block, nothing after it.
 - 1.2 (2026-12-13): all 42 round cards (37 hunters and Kai's six rank cards) reframed to the card framing rule from the new paintings, with eye and chin points in tools/art/framing.json checked on a roster sheet.
 - 1.1 (2026-12-13): Subarna added the card framing rule for every hunter's round card portrait (marked critical). All 17 round portraits reframed to it with tools/art/frame_rounds.py.
 - 1.0 (2026-12-13): Subarna made this the standing style for all Rank Surge art and every new hunter spec, so every image looks consistent. Subarna plans to remake some of the current paintings in this style.
@@ -30,10 +31,9 @@ All Rank Surge art: hunters, monsters, bosses, boss cut-ins, portraits and backd
 Every Gemini image prompt =
 
 1. the character or subject description,
-2. the style block above, word for word,
-3. "Then save the finished image to my Google Drive, in the folder named ranksurge, as [filename]."
+2. the style block above, word for word.
 
-File names: `hunter-<id>.png`, `monster-<id>.png`, `boss-<id>.png`, `bosscutin-<id>.png`, `portrait-veyra.png`, `backdrop-<district id>.png`.
+Nothing comes after the style block (no save line). File names to use when saving the image: `hunter-<id>.png`, `monster-<id>.png`, `boss-<id>.png`, `bosscutin-<id>.png`, `portrait-veyra.png`, `backdrop-<district id>.png`.
 
 ## Card framing (critical)
 

@@ -375,7 +375,7 @@ namespace Ranksurge.Core
             ["odette"] = new HunterData
             {
                 id = "odette", name = "Odette Lavigne", rank = HunterRank.S, weapon = "Fans", role = "DPS, charm", glow = "#F9A8D4", spd = 118, crit = 0.28,
-                title = "Winter Burlesque", lore = "The headliner of a rooftop cabaret that froze over in a breach, and kept dancing.", look = "Light skin with rosy cheeks, pale blue eyes, a beauty mark under one eye, a playful wink, platinum-blonde victory-roll curls with a pink feather clip.",
+                title = "Winter Burlesque", lore = "The headliner of a rooftop cabaret that froze over in a breach, and kept dancing.", look = "Light skin with rosy cheeks, pale blue eyes, very long wavy blonde hair with a purple feather fascinator, in a royal-purple corset and garter shorts with a violet feather train.",
                 skills = new[]
                 {
                     S(B, "Fan Flick", SkillKind.Single, "slash", mult: 1.1, desc: "A razor fan flick at one enemy."),
