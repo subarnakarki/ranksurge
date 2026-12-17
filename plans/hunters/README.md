@@ -28,6 +28,6 @@ The 20 hunters added on 2026-12-13 (Diego to Wren, with the Charm and Venom type
 
 ## Art style for new records
 
-Every image prompt in a new hunter record (concept sheet, splash illustration, card portrait) is the character description, then the Rank Surge art style block from [../art/style.md](../art/style.md) word for word, then "Then save the finished image to my Google Drive, in the folder named ranksurge, as [filename]." The block is art style only; the character description stays the record's own.
+Every image prompt in a new hunter record (concept sheet, splash illustration, card portrait) is the character description, then the Rank Surge art style block from [../art/style.md](../art/style.md) word for word, with nothing after it (no save line). The block is art style only; the character description stays the record's own.
 
 The approved character sheets the 3D models were made from are in [sheets/](sheets/) (one per hunter, named by game id). The models themselves are in unity/Assets/Resources/Models/<first name>/.
