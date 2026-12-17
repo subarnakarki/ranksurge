@@ -282,6 +282,75 @@ namespace Ranksurge.Tests
             Assert.That(residual, Is.InRange(-GroundBand, GroundBand),
                 "odette idle feet sit " + residual.ToString("0.000") + " of her height off the ground\n" + report);
         }
+
+        /// <summary>
+        /// Context probe for the failure the odette fix unmasked: with odette's assert no
+        /// longer aborting HuntersStandOnTheGround's loop, the gate reached silas and read
+        /// +0.073 (run 49965230245) — a pre-existing condition on main that odette's
+        /// earlier-in-the-table failure had hidden (run 49963552607 aborted at odette).
+        /// Nothing in this branch touches silas. Log-only (never asserts): it prints his
+        /// bind/idle lowest verts with weights and CPU cross-checks, so the measured
+        /// offset — if the evidence supports one — is on record in the PR.
+        /// </summary>
+        [Test]
+        public void SilasGroundingContext()
+        {
+            const string id = "silas";
+            var prefab = Resources.Load<GameObject>("Models/Hunters/" + id);
+            Assert.IsNotNull(prefab, id + " prefab not generated");
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            try
+            {
+                var smrs = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                var r = new StringBuilder();
+                r.AppendLine("=== SILAS GROUNDING CONTEXT (in-engine, prefab instance space, native units) ===");
+                var bindBakes = smrs.Select(BakeWorld).ToArray();
+                float bindMin = bindBakes.SelectMany(b => b).Min(v => v.y);
+                float bindMax = bindBakes.SelectMany(b => b).Max(v => v.y);
+                float bindHeight = bindMax - bindMin;
+                var bindLow = Lowest(bindBakes, 1)[0];
+                var bindMesh = smrs[bindLow.Renderer].sharedMesh;
+                var bindBones = smrs[bindLow.Renderer].bones;
+                var bindPos = bindMesh.vertices[bindLow.Vert];
+                r.AppendLine("bind: minY=" + bindMin.ToString("0.0000") + " height=" + bindHeight.ToString("0.0000")
+                    + " lowest vert = renderer " + bindLow.Renderer + " vert " + bindLow.Vert
+                    + " meshPos=(" + bindPos.x.ToString("0.000") + ", " + bindPos.y.ToString("0.000") + ", " + bindPos.z.ToString("0.000") + ")"
+                    + " weights:" + WeightsOf(bindMesh, bindBones, bindLow.Vert));
+
+                string fbx = HunterModelSetup.RigFbx(id);
+                AnimationClip idleClip = null;
+                foreach (var asset in AssetDatabase.LoadAllAssetsAtPath(fbx))
+                    if (asset is AnimationClip clip && !clip.name.StartsWith("__preview__")
+                        && HunterModelSetup.CleanName(clip.name) == HunterModels.RigOf(id).Idles[0])
+                        idleClip = clip;
+                Assert.IsNotNull(idleClip, id + " idle clip missing");
+                float idleMin = float.MaxValue;
+                foreach (var frac in new[] { 0f, 0.5f, 1f })
+                {
+                    idleClip.SampleAnimation(go, frac * idleClip.length);
+                    var bakes = smrs.Select(BakeWorld).ToArray();
+                    var low = Lowest(bakes, 1)[0];
+                    idleMin = Mathf.Min(idleMin, low.Y);
+                    var mesh = smrs[low.Renderer].sharedMesh;
+                    var bones = smrs[low.Renderer].bones;
+                    var cpu = CpuSkin(mesh, bones, low.Vert, out bool missing);
+                    r.AppendLine(" idle frac " + frac.ToString("0.00") + ": minY=" + low.Y.ToString("0.0000")
+                        + " vert " + low.Vert + " cpuY=" + cpu.y.ToString("0.0000")
+                        + " baked-cpu=" + (low.Y - cpu.y).ToString("0.0000") + (missing ? " MISSING-BONE" : "")
+                        + " weights:" + WeightsOf(mesh, bones, low.Vert));
+                }
+                float offset = HunterModels.GroundOffsetOf(id);
+                float residual = ((idleMin - bindMin) + offset) / bindHeight;
+                r.AppendLine("gate math: idleMinY=" + idleMin.ToString("0.0000") + " bindMinY=" + bindMin.ToString("0.0000")
+                    + " bindHeight=" + bindHeight.ToString("0.0000") + " groundOffset=" + offset.ToString("0.00")
+                    + " residual=" + residual.ToString("0.0000")
+                    + " measuredOffsetToZero=" + (-(idleMin - bindMin)).ToString("0.0000"));
+                string report = r.ToString();
+                TestContext.Out.WriteLine(report);
+                Debug.Log(report);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
     }
 }
 #endif

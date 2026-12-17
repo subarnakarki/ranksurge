@@ -116,3 +116,22 @@ repair. Applied the measured compensation instead:
 the offset: (−9.4228 + 0.0002 + 9.42) / 190.0004 ≈ −0.00001 — the
 residual zeroes with the ±0.030 band untouched, and Hunter3D lifts her
 by the same 9.42 native at runtime.
+
+## Verification run + the silas failure it unmasked (run 49965230245)
+
+With the offset in, the probe passes with residual **0.0000** and the
+suite reads 208/209 — but `HuntersStandOnTheGround` still fails, now
+naming **silas: +0.073**. The gate asserts per model in rig-table
+order and aborts at the first failure; odette (line 206) precedes
+silas (line 209), and run 49963552607's message confirms the gate
+aborted at odette (−0.050) without ever evaluating him. Silas's red
+is therefore a **pre-existing condition on main, masked by odette's
+failure** — nothing in this branch touches his assets or measures,
+and PR #161 already recorded his in-engine stored-pose bake shifting
+when his scythe was rigidified (the shift the BodyScales 1.13 entry
+compensates on the height axis; the ground axis was never reached by
+the gate until now). A log-only context probe for silas
+(`SilasGroundingContext`, same file) prints his bind/idle lowest
+verts, weights, and CPU cross-checks so his measured offset — the
+same instrument, if the evidence supports it — is on record before
+any entry is added for him.
