@@ -130,8 +130,22 @@ failure** — nothing in this branch touches his assets or measures,
 and PR #161 already recorded his in-engine stored-pose bake shifting
 when his scythe was rigidified (the shift the BodyScales 1.13 entry
 compensates on the height axis; the ground axis was never reached by
-the gate until now). A log-only context probe for silas
-(`SilasGroundingContext`, same file) prints his bind/idle lowest
-verts, weights, and CPU cross-checks so his measured offset — the
-same instrument, if the evidence supports it — is on record before
-any entry is added for him.
+the gate until now). A context probe for silas
+(`SilasGroundingContext`, same file) printed his bind/idle lowest
+verts, weights, and CPU cross-checks (run 49983425793), and the
+evidence supports the same instrument:
+
+- His stored-pose bake drops one vert — authored at the mesh origin
+  (0, 0.005, 0), weighted LeftUpLeg 0.516 / RightUpLeg 0.484 — to
+  **−13.0905**, while his Idle1 lowest verts are genuine foot verts
+  (LeftFoot 0.935 / LeftLeg 0.065) whose CPU positions sit at
+  +0.008..+0.012: his feet are on the ground in the pose, but
+  Hunter3D grounds him by the phantom bind depth, so in game his feet
+  hover at the +0.0732 residual. The mirror image of odette's defect:
+  hers is a posed bake that sinks; his is a bind bake that invents
+  depth.
+- Applied: `GroundOffsets["silas"] = -13.88` (measured gap −13.8763),
+  zeroing his residual with the band untouched; the context test now
+  asserts his residual on the same terms as the odette probe.
+  Run 49983425793's suite state with both probes in and only odette's
+  offset applied: 209/210, the gate on silas the sole failure.

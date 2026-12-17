@@ -400,6 +400,18 @@ namespace Ranksurge.Game
             // runtime, so her idle's lowest point rests on the floor instead of
             // sinking through it.
             ["odette"] = 9.42f,
+            // Silas (2026-12-16, PR #164): a pre-existing red the odette fix unmasked —
+            // the gate asserts in rig-table order and aborted at odette before ever
+            // evaluating him. His context probe (same PR) shows the mirror-image
+            // defect: his stored-pose bake drops a vert at the authored origin
+            // (mesh (0, 0.005, 0), LeftUpLeg 0.516 / RightUpLeg 0.484) to -13.0905,
+            // so Hunter3D grounds him by that phantom depth and his idle feet —
+            // genuinely grounded in the pose (CPU min +0.008) — hover at a +0.0732
+            // residual. The measured compensation is the full phantom gap:
+            // -13.88 native (measured -13.8763) zeroes the residual with the band
+            // untouched. His BodyScales entry above already compensates the same
+            // unstable stored-pose bake on the height axis.
+            ["silas"] = -13.88f,
             // Ines (-0.043) and Calla (+0.02) entries removed 2026-12-15: they were added
             // from the Blender rest-pose sweep, but in-engine (stored pose - the quantity
             // the game and the gate ground by) both sit dead centre with no offset at all

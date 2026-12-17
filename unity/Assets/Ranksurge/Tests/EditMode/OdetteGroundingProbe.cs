@@ -288,9 +288,11 @@ namespace Ranksurge.Tests
         /// longer aborting HuntersStandOnTheGround's loop, the gate reached silas and read
         /// +0.073 (run 49965230245) — a pre-existing condition on main that odette's
         /// earlier-in-the-table failure had hidden (run 49963552607 aborted at odette).
-        /// Nothing in this branch touches silas. Log-only (never asserts): it prints his
-        /// bind/idle lowest verts with weights and CPU cross-checks, so the measured
-        /// offset — if the evidence supports one — is on record in the PR.
+        /// Nothing in this branch's odette fix touches his assets. It prints his
+        /// bind/idle lowest verts with weights and CPU cross-checks (the record the
+        /// measured GroundOffsets entry for him stands on, plans/2026-12-16-odette-
+        /// grounding-probe.md) and asserts his residual on the same terms as the
+        /// odette probe above.
         /// </summary>
         [Test]
         public void SilasGroundingContext()
@@ -348,6 +350,8 @@ namespace Ranksurge.Tests
                 string report = r.ToString();
                 TestContext.Out.WriteLine(report);
                 Debug.Log(report);
+                Assert.That(residual, Is.InRange(-GroundBand, GroundBand),
+                    "silas idle feet sit " + residual.ToString("0.000") + " of his height off the ground\n" + report);
             }
             finally { Object.DestroyImmediate(go); }
         }
