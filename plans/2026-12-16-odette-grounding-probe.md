@@ -75,3 +75,44 @@ no character-description sync is needed (a GroundOffset is a grounding
 correction of the Ines/Anselm kind, not a design change). The PR stays
 UNMERGED for the owner's device verdict — per AGENTS.md, green CI alone
 never calls a model done.
+
+## Findings (probe run 49963552607, PR #164, 2026-12-16)
+
+The probe ran in CI on the branch's first push. Suite: 209 tests,
+207 passed, exactly 2 failed — `HuntersStandOnTheGround` (the known
+odette red) and the probe itself, failing with its table attached, as
+designed. What the table establishes, all in prefab instance space,
+native units:
+
+- **Structure is clean in-engine too.** One renderer (`model`),
+  21,146 verts, 28 bindposes == 28 bones, 0 null bones, no duplicate
+  bone names, 0 blendshapes, max weight bone index 26, 0 zero-weight
+  verts. Nothing for an FBX repair to aim at.
+- **Bind agrees.** minY −0.0002, height 190.0004 — the #162 numbers.
+- **The culprit subset is named.** At every Idle1 gate frac the lowest
+  verts are one family — verts 386–446 (worst: 433) with identical
+  weights `mixamorig:RightLeg 0.645 / mixamorig:RightFoot 0.355`,
+  bind height 1.4867 (low hem/train verts by the right leg, not the
+  bind-lowest verts). At Idle1 frac 0.5 the offset subset (baked more
+  than 2 native below the bind minimum) is **166 verts, all
+  RightLeg-dominant**.
+- **The bake disagrees with its own inputs.** For the culprit family,
+  CPU LBS from the prefab's live bone transforms + bindposes gives
+  −0.094 native (the true pose, consistent with the file-side
+  evaluation), while `BakeMesh` gives −9.4228: baked−CPU ≈ **−9.33**,
+  constant across fracs. So the pose data, the transforms, and the
+  bindposes Unity imported are all correct — Unity's skinned bake
+  alone drops this subset. Every other take's minimum is likewise a
+  RightLeg- or RightUpLeg-dominant vert; the subset is a property of
+  the bake, not of any one clip, which is why the offset shows up in
+  both her battle and home presentations (the home shot's pooled
+  feather train masks it; the battle street plane exposes it).
+
+**Fix route: (b).** Route (a) required the probe to isolate a defective
+cluster/bind element; it isolated the opposite — the bind elements
+reproduce the truth on CPU, so there is nothing in the FBX left to
+repair. Applied the measured compensation instead:
+`GroundOffsets["odette"] = 9.42` in HunterModels.cs. Gate math with
+the offset: (−9.4228 + 0.0002 + 9.42) / 190.0004 ≈ −0.00001 — the
+residual zeroes with the ±0.030 band untouched, and Hunter3D lifts her
+by the same 9.42 native at runtime.
