@@ -1,10 +1,11 @@
 # Lantern Plaza in 3D (the home screen's open world)
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-17): blockout built in Blender (procedural houses, props, lantern strings and skyline, the four starter hunter models in their idle pose) and rendered from all five reference angles. Renders in `plans/art/lantern-plaza/blockout/`. Asked Subarna for the Meshy credit cap.
 - 1.0 (2026-12-17): first version. Subarna sent five final Gemini views of the Lantern House plaza in Old Market, Kaelport (eye-level face-on with the team, right view, top-down aerial, left view, back view down to the sea) and asked to build the plan, create the 3D view, and show a rendered version once done. Nothing in the game changes until the render is approved.
 
-**Status:** plan written; blockout and preview render next. Meshy credits wait on Subarna's cap.
+**Status:** blockout rendered (five views in `plans/art/lantern-plaza/blockout/`). Meshy hero models wait on Subarna's credit cap; no credits spent. The Blender build scripts live in the project files under `ranksurge-plaza/scripts/` and move into the repo with the Unity PR.
 
 ## What we are building
 

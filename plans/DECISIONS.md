@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-17: Lantern Plaza blockout rendered from all five reference angles (plan 1.1, `plans/art/lantern-plaza/blockout/`). Hero buildings stay hand-built until Subarna sets a Meshy credit cap.
 - 2026-12-17: UI polish review written after Subarna said the UI still isn't polished: eight fixes ranked by impact (home HUD, bottom nav, type and contrast first; then battle, loot, team; button system and motion ride along), with before/after mockups. Home work touches only the HUD so it fits the Lantern Plaza scene. Nothing is built until Subarna picks. See the [UI polish plan](2026-12-17-ui-polish.md).
 - 2026-12-17: The home screen's open world becomes the Lantern Plaza, built in 3D from Subarna's five final Gemini views (references in plans/art/lantern-plaza/). The layout follows the top-down view; buildings keep their home spots (Lantern House = Expeditions, Gatehouse = Breach map, standing stones = Recruit, Barracks = Hunters, notice board = Missions, arena = tickets). A Blender preview render comes first and nothing goes into the game before Subarna sees it; Meshy is used only for hero buildings, after a credit cap. See plans/2026-12-17-lantern-plaza-3d.md v1.0.
 - 2026-12-17: Subarna dropped the Google Drive save line from every image prompt for good ("drop it for good"). A prompt is the subject, then the Rank Surge art style block word for word, nothing after it; the line is removed from every prompt in plans/. Art style 1.3.
