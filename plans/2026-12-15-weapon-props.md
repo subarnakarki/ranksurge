@@ -335,3 +335,24 @@ design, and the GameData weapon text are unchanged for all five — only the
 delivery (in-mesh instead of a runtime prop) changed. Kofi's spear did not
 survive his generation in the mesh (quiver only), so **kofi-spear** stays
 equipped as his prop, unchanged.
+
+## Addendum (2026-12-17, PR #166 owner-directed fix) — kofi-spear is now a custom-built prop
+
+The owner directed a custom weapon for Kofi after PR #166's intake disclosed
+that his regenerated model carries only the back quiver (the in-mesh javelin
+did not survive generation). The pre-existing `kofi-spear` prop — a
+Meshy-generated generic spear (67,033 verts / 25,558 polys, 2048×2048 base
+texture, stored bounds x ±0.208 / y ±0.065 / z −0.50…+1.60) — has been
+**replaced in place** (same prop name, same `WeaponProps` entry, same hand +
+back-spare wiring in Hunter3D.Weapons.cs) with a custom Blender-built
+lightning javelin matching his portrait (`kofi-v3.png`: crackling
+violet-white lightning javelin in hand): 168 verts / 103 polys, long dark
+shaft with violet grip wrap and collar (z −0.50…+1.02), zigzag
+lightning-bolt spearhead with two side forks (z +1.03…+1.60), and a new
+1024×512 `kofi-spear-base.jpg` (dark shaft half / violet-white bolt half,
+UV-mapped by part). Verified numerically (AGENTS.md rule 7): re-imported
+bounds tip **+1.600** / butt −0.560 (pommel spike extends 0.06 past the old
+−0.50 split), UnitScaleFactor 1.0 identical to the old prop — the registered
+reach in `ModelQaTests` PropTips stays **1.60f**, unchanged. The in-mesh
+quiver on his model is unchanged. Full record:
+plans/2026-12-17-model-regen-14.md, "Owner-directed fixes (2026-12-17)".
