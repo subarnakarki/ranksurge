@@ -20,10 +20,15 @@ surface, removal of the few faces that bridge them:
      Arm/ForeArm/Hand/finger chain is a sleeve, hand or held prop. Its leg and
      Hips weights are dropped and the rest renormalised; a vertex left with
      no arm weight goes to the nearest bone of that arm chain.
-  2. Every other vertex: if its dominant bone is a leg bone (UpLeg, Leg,
-     Foot, ToeBase) or Hips, its ForeArm/Hand/finger weight moves to the
-     nearest leg/Hips bone. If its dominant bone is a ForeArm/Hand/finger
-     bone, its leg weight moves to the nearest bone of that arm chain.
+  2. Small islands (under WHOLE_ISLAND verts, not torso-weighted) that carry
+     both lower-arm and leg weight, such as a chain loop or strap, go whole to
+     the side with more weight, so they never split.
+  2b. Every other vertex with both lower-arm and leg/Hips weight is sorted by
+     shape: its distance to the nearest arm bone over the arm's radius versus
+     its distance to the nearest leg bone over the leg's radius, with an
+     optional texture cue (skin counts as hand; dark cloth counts as leg once
+     the vertex is away from the hand). Hand-side vertices drop leg weight;
+     leg-side vertices move their arm weight to the nearest leg/Hips bone.
      Upper-arm, shoulder, spine and head weights are never touched.
   3. Bridges: after 1-2, a face with one vertex on the lower-arm side and
      another on the leg side cannot follow both, so it is deleted (it is the
@@ -44,6 +49,7 @@ Usage:
 Without "export" it only reports (diagnosis mode).
 """
 
+import re
 import bpy  # noqa: I001 (bpy must load before bmesh)
 import bmesh
 import sys
@@ -66,9 +72,25 @@ cap_arg = next((int(x.split("=", 1)[1]) for x in argv[2:] if x.startswith("cap="
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=src)
+# Take names. Meshy nests them ("Armature|Armature|...|CombatIdle") and Blender
+# cuts any name at 63 characters on import, so a deep nest arrives as
+# "...|CombatIdl". Read the full names from the source file itself and map each
+# action back to its own; stop rather than export a cut name, because the game
+# finds clips by name and a missing clip fails silently.
+with open(src, "rb") as fh:
+    full_takes = [m.decode("utf-8", "replace").rsplit("|", 1)[-1] for m in
+                  re.findall(rb"([^\x00-\x1f]+?)\x00\x01AnimStack", fh.read())]
 for a in bpy.data.actions:
-    if "|" in a.name:
-        a.name = a.name.rsplit("|", 1)[-1]
+    bare = a.name.rsplit("|", 1)[-1]
+    if not full_takes and len(a.name) >= 63:
+        raise SystemExit("ABORT take name %r may be cut on import" % a.name)
+    if full_takes and bare not in full_takes:
+        hits = [t for t in full_takes if t.startswith(bare)]
+        if len(hits) != 1:
+            raise SystemExit("ABORT take name %r cut on import and not matched (%s)"
+                             % (a.name, hits))
+        bare = hits[0]
+    a.name = bare
 mesh = [o for o in bpy.context.scene.objects if o.type == "MESH"][0]
 arm = [o for o in bpy.context.scene.objects if o.type == "ARMATURE"][0]
 me = mesh.data
@@ -177,6 +199,16 @@ ARMCH = {s: [n for n in bones if is_arm_chain(n) and side_of(n) == s] for s in "
 LOWER = {s: [n for n in ARMCH[s] if is_lower_arm(n)] for s in "LR"}
 
 
+def norm(w, p, fallback):
+    """Renormalise to 1. If nothing is left (all weights zero), give the
+    vertex wholly to the nearest fallback bone instead of dividing by zero."""
+    w = {g: x for g, x in w.items() if x > 0.0}
+    t = sum(w.values())
+    if t <= 0.0:
+        return {nearest(p, fallback): 1.0}
+    return {g: x / t for g, x in w.items()}
+
+
 def weights_of(v):
     return {gname[g.group]: g.weight for g in v.groups if g.group in gname}
 
@@ -227,8 +259,7 @@ for vs in islands.values():
                 if sum(x for g, x in w.items() if g in ARMCH[side]) <= 0.0:
                     tgt = nearest(P[i], ARMCH[side])
                     w[tgt] = w.get(tgt, 0.0) + sum(drop.values())
-                t = sum(w.values())
-                new_w[i] = {g: x / t for g, x in w.items()}
+                new_w[i] = norm(w, P[i], ARMCH[side])
                 arm_island_verts += 1
             break
 
@@ -333,8 +364,7 @@ for i in range(n):
             if bleed > 0 or not w:
                 tgt = nearest(P[i], LEGHIP)
                 w[tgt] = w.get(tgt, 0.0) + max(bleed, 1e-3)
-        t = sum(w.values())
-        new_w[i] = {g: x / t for g, x in w.items()}
+        new_w[i] = norm(w, P[i], LEGHIP)
         klass[i] = "whole"
         continue
     w = dict(W[i])
@@ -381,8 +411,7 @@ for i in range(n):
         tgt = nearest(P[i], LEGHIP)
         w[tgt] = w.get(tgt, 0.0) + bleed
         moved_to_leg += 1
-    t = sum(w.values())
-    new_w[i] = {g: x / t for g, x in w.items()}
+    new_w[i] = norm(w, P[i], LEGHIP)
 
 print("WEIGHTS arm-island verts %d, leg-side verts cleaned %d, hand-side verts cleaned %d"
       % (arm_island_verts, moved_to_leg, moved_to_arm))
