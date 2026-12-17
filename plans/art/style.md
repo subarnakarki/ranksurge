@@ -1,7 +1,8 @@
 # Rank Surge art style
 
-**Version 1.3** · history:
+**Version 1.4** · history:
 
+- 1.4 (2026-12-17): Subarna: "Dark painterly style remember this for all prommpts". Every prompt leans into the dark painterly look in its subject too, not only through the block, including 3D model sheets (dark gradient backdrop with strong rim light instead of plain gray).
 - 1.3 (2026-12-17): Subarna dropped the Google Drive save line from every image prompt for good. A prompt is now the subject, then the style block, nothing after it.
 - 1.2 (2026-12-13): all 42 round cards (37 hunters and Kai's six rank cards) reframed to the card framing rule from the new paintings, with eye and chin points in tools/art/framing.json checked on a roster sheet.
 - 1.1 (2026-12-13): Subarna added the card framing rule for every hunter's round card portrait (marked critical). All 17 round portraits reframed to it with tools/art/frame_rounds.py.
@@ -14,6 +15,10 @@ This is art style only, not character description. Every image prompt uses it wo
 ```text
 Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
 ```
+
+## Dark painterly for every prompt (Subarna, 2026-12-17)
+
+Every prompt, of any kind, carries the dark painterly look: the subject itself asks for dark moody lighting, deep shadows and painterly rendering, on top of the style block. 3D model sheets keep what the model build needs (A-pose, hands clear, full body, clean silhouette) but sit on a plain dark charcoal-to-indigo gradient backdrop with strong rim light outlining the figure, so it still separates cleanly from the background. Monsters and bosses that go through `tools/art/import_art.py` keep their light-gray cut-out background until that tool can cut out from a dark one.
 
 ## Never use
 
