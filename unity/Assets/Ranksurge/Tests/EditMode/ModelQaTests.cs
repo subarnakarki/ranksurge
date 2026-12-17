@@ -54,6 +54,13 @@ namespace Ranksurge.Tests
         // reconciliation note) — the rest-pose sweep's grounding failures (Calla, Ines) do not
         // reproduce on this quantity: their stored-pose residuals are -0.0023 and +0.0004.
         const float GroundBand = 0.030f; // of bind height
+        // This fixture measures in the prefab's native frame (BakeMesh x localToWorld),
+        // which is 100x the runtime metres HunterModels.GroundOffsetOf returns - the
+        // packs store geometry at 0.01x under a x100 node scale, and Hunter3D's
+        // Renderer.bounds reads true world metres. Convert the offset into this frame
+        // before adding it; the residual is then the runtime's own residual. See
+        // plans/2026-12-17-ground-offset-units-fix.md.
+        const float NativePerMetre = 100f;
         // AGENTS rule 11: the shared Attack clip dips the roster in motion. Sampled at 55% of the
         // clip (the stance audit's sample), the current roster reads 0.61-0.87 of idle height;
         // the band adds headroom both ways and still fails a pose that cannot articulate
@@ -305,10 +312,12 @@ namespace Ranksurge.Tests
             foreach (var m in HunterModels.RigModels)
             {
                 var q = NeedMeasure(HunterMeasures, m);
-                // Unit-free (see GroundBand): the offset is added first, in native units,
-                // exactly as Hunter3D adds it, then the whole residual is divided by the
-                // bind height so the band means the same thing at any import scale.
-                float residual = ((q.IdleMinY - q.BindMinY) + HunterModels.GroundOffsetOf(m)) / q.BindHeight;
+                // Unit-free (see GroundBand): the offset is added first, converted into
+                // this fixture's native frame (NativePerMetre) - Hunter3D adds the metre
+                // value to its world-space bounds, which is the same nudge - then the
+                // whole residual is divided by the bind height so the band means the
+                // same thing at any import scale.
+                float residual = ((q.IdleMinY - q.BindMinY) + HunterModels.GroundOffsetOf(m) * NativePerMetre) / q.BindHeight;
                 Assert.That(residual, Is.InRange(-GroundBand, GroundBand),
                     m + " idle feet sit " + residual.ToString("0.000") + " of its height off the ground");
             }

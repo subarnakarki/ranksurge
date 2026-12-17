@@ -379,30 +379,44 @@ namespace Ranksurge.Game
             // is re-derived from the gate's own numbers, not carried over blind.
         };
 
-        // Values in this table are in the prefab's NATIVE units - the units of the bounds
-        // Hunter3D measures in-engine (metre geometry under x100 node scales, so ~cm:
-        // a 1.73 m hunter is ~173 native units tall). NOT metres. The first entries were
-        // metre-denominated and so ~100x too small to register in game; see
-        // plans/2026-12-15-ground-offsets-units.md.
+        // Values in this table are in RUNTIME metres - the frame of the bounds Hunter3D
+        // actually measures (Renderer.bounds is world-space: a 1.73 m hunter spans ~1.73
+        // there). The edit-mode gate and the grounding probe measure in a different frame
+        // (BakeMesh x localToWorldMatrix, the "prefab native" frame, ~100x larger because
+        // the packs store geometry at 0.01x under a x100 node scale), and they convert
+        // this value x100 at their point of use. The 2026-12-15 units plan
+        // (plans/2026-12-15-ground-offsets-units.md) concluded the table should be
+        // denominated in the native frame because that is "the units the consumer uses";
+        // that premise was wrong - the consumer is Hunter3D's Renderer.bounds, in metres.
+        // Native-denominated entries (anselm +6.5, ines +5.0, odette +9.1) therefore
+        // lifted those models ~10-18 m above their slots in the built player while every
+        // gate check passed (owner device report 2026-12-17: ines and odette invisible
+        // in battle, nameplates showing). The values below are the same measured intent
+        // divided by 100; see plans/2026-12-17-ground-offset-units-fix.md.
         static readonly Dictionary<string, float> GroundOffsets = new Dictionary<string, float>
         {
             // Anselm's -2.0 entry (batch B, verified 2026-12-15 against his old pack's
             // +0.0196 in-engine residual) is replaced 2026-12-17 by the regenerated
             // model's own measurement (plans/2026-12-17-model-regen-14.md): the new
             // FBX's Idle1 minimum sits -0.0342 of height below its bind minimum in
-            // Blender (the robe hem dips mid-take), so +6.5 native (~+0.034 of his 190
-            // native height) centres it. Blender-derived; the CI gate's in-engine
-            // reading is the arbiter, as with every entry in this table.
-            ["anselm"] = 6.5f,
+            // Blender (the robe hem dips mid-take), so +0.065 m runtime (+6.5 in the
+            // gate's native frame, ~+0.034 of his 190 native height) centres it.
+            // Blender-derived; the CI gate's in-engine reading is the arbiter, as
+            // with every entry in this table. Converted from +6.5 native to metres
+            // 2026-12-17 (plans/2026-12-17-ground-offset-units-fix.md).
+            ["anselm"] = 0.065f,
             // Ines (2026-12-16, PR #161): dead centre (+0.0004) on the original pack, but
             // the staff-rigidify re-export shifted her in-engine idle bake to a -0.0347
             // residual — just outside the +/-0.030 band — while every Blender-side bake
             // (bind, stored pose, all three idle takes) is bit-identical between the two
-            // files: the Odette-family engine divergence again. +5.0 native is ~+0.029 of
-            // her ~170 native height, landing the gate residual near -0.005; Hunter3D
-            // applies the same offset at runtime, so her idle's lowest point rests on
-            // the floor instead of sinking through it.
-            ["ines"] = 5.0f,
+            // files: the Odette-family engine divergence again. +0.05 m runtime is
+            // ~+0.029 of her height (+5.0 in the gate's native frame against her ~170
+            // native height), landing the gate residual near -0.005; Hunter3D applies
+            // the same offset at runtime, so her idle's lowest point rests on the
+            // floor instead of sinking through it. Converted from +5.0 native to
+            // metres 2026-12-17 (plans/2026-12-17-ground-offset-units-fix.md) - at
+            // +5.0 the runtime added five metres and she never appeared in battle.
+            ["ines"] = 0.05f,
             // Odette (2026-12-16, PR #164): the Odette-family engine divergence in its
             // purest form. Her FBX is file-side clean (PR #162: clusters == BindPose,
             // weights clean, Blender-side LBS min -0.0045 m), and the in-engine probe
@@ -420,10 +434,13 @@ namespace Ranksurge.Game
             // Replaced 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md):
             // the +9.42 above compensated the OLD pack's bake-dropped hem subset. Her
             // regenerated FBX (the royal-purple redesign) measures -0.0478 of height
-            // in Blender (her feather train dips in Idle1), so +9.1 native (~+0.048 of
-            // her 190 native height) centres it. The new pack's in-engine bake is a
-            // different mesh; CI's gate reading arbitrates, as with every entry here.
-            ["odette"] = 9.1f,
+            // in Blender (her feather train dips in Idle1), so +0.091 m runtime
+            // (+9.1 in the gate's native frame, ~+0.048 of her 190 native height)
+            // centres it. The new pack's in-engine bake is a different mesh; CI's
+            // gate reading arbitrates, as with every entry here. Converted from +9.1
+            // native to metres the same day (plans/2026-12-17-ground-offset-units-fix.md)
+            // - at +9.1 the runtime added nine metres and she never appeared in battle.
+            ["odette"] = 0.091f,
             // Silas's -13.88 entry (2026-12-16, PR #164) is removed 2026-12-17 (model
             // regen, plans/2026-12-17-model-regen-14.md): it compensated his OLD FBX's
             // stored-pose bake dropping an origin vert to -13.0905. His regenerated
@@ -440,7 +457,7 @@ namespace Ranksurge.Game
         /// <summary>Per-model multiplier on Hunter3D's normalized scale (1 when unlisted).</summary>
         public static float BodyScaleOf(string id) => id != null && BodyScales.TryGetValue(ModelId(id), out var s) ? s : 1f;
 
-        /// <summary>Per-model ground nudge in the prefab's native units (~cm in-engine, NOT metres; 0 when unlisted).</summary>
+        /// <summary>Per-model ground nudge in runtime metres (the frame of Hunter3D's Renderer.bounds; 0 when unlisted). The gate/probe native frame is 100x this - they convert at their point of use.</summary>
         public static float GroundOffsetOf(string id) => id != null && GroundOffsets.TryGetValue(ModelId(id), out var y) ? y : 0f;
 
         /// <summary>Rig settings for a model id (or a hunter id), or null for older models.</summary>
