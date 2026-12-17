@@ -385,6 +385,33 @@ namespace Ranksurge.Game
             // applies the same offset at runtime, so her idle's lowest point rests on
             // the floor instead of sinking through it.
             ["ines"] = 5.0f,
+            // Odette (2026-12-16, PR #164): the Odette-family engine divergence in its
+            // purest form. Her FBX is file-side clean (PR #162: clusters == BindPose,
+            // weights clean, Blender-side LBS min -0.0045 m), and the in-engine probe
+            // (OdetteGroundingProbe, plans/2026-12-16-odette-grounding-probe.md) shows
+            // the prefab's own bone transforms + bindposes reproducing the true pose
+            // on CPU (culprit verts at -0.094 native) while Unity's skinned bake drops
+            // a 166-vert mixamorig:RightLeg-dominant subset (worst family verts
+            // 386-446, weights RightLeg 0.645 / RightFoot 0.355) up to 9.33 native
+            // below its CPU positions, pinning her Idle1 minimum at -9.4228 at every
+            // frac. No FBX edit repairs a bake that disagrees with its own inputs, so
+            // the measured offset compensates: +9.42 native zeroes the gate residual
+            // (-0.0496 -> ~0.000, band untouched); Hunter3D applies the same offset at
+            // runtime, so her idle's lowest point rests on the floor instead of
+            // sinking through it.
+            ["odette"] = 9.42f,
+            // Silas (2026-12-16, PR #164): a pre-existing red the odette fix unmasked —
+            // the gate asserts in rig-table order and aborted at odette before ever
+            // evaluating him. His context probe (same PR) shows the mirror-image
+            // defect: his stored-pose bake drops a vert at the authored origin
+            // (mesh (0, 0.005, 0), LeftUpLeg 0.516 / RightUpLeg 0.484) to -13.0905,
+            // so Hunter3D grounds him by that phantom depth and his idle feet —
+            // genuinely grounded in the pose (CPU min +0.008) — hover at a +0.0732
+            // residual. The measured compensation is the full phantom gap:
+            // -13.88 native (measured -13.8763) zeroes the residual with the band
+            // untouched. His BodyScales entry above already compensates the same
+            // unstable stored-pose bake on the height axis.
+            ["silas"] = -13.88f,
             // Ines (-0.043) and Calla (+0.02) entries removed 2026-12-15: they were added
             // from the Blender rest-pose sweep, but in-engine (stored pose - the quantity
             // the game and the gate ground by) both sit dead centre with no offset at all
