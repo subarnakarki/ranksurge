@@ -83,7 +83,11 @@ the island, leg-chain total 0.000000, split verts 0, min RightHand weight
 file: 0.000000 across all 14,825 verts — geometry, bind, topology and
 clips untouched (same 15 takes; the shipped file has no
 `Armature|BindPose` stack, so `normalize_stored_pose.py` did not apply).
-Local gate: CoreTests 89/89 passed, GameCheck and UgsCheck 0 errors.
+Local gate (builds): CoreTests, GameCheck and UgsCheck all build with
+0 errors. The CoreTests test execution did not complete locally — the
+vstest testhost failed to connect on this VM at both the 90s default and
+a 600s extended timeout, so the run aborted without executing tests;
+test execution is left to CI.
 
 ## Descriptions
 
