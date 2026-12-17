@@ -51,5 +51,5 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 - **New plans:** a new file named `YYYY-MM-DD-topic.md`, added to the table above in the same commit.
 
 - **Card framing:** every hunter's round portrait follows the framing rule in [art/style.md](art/style.md) (eyes 35% from the top, same head size for all), cut with `tools/art/frame_rounds.py`.
-- **Art style:** every image prompt (hunters, monsters, bosses, cut-ins, portraits, backdrops, and every new hunter spec) is the subject, then the Rank Surge art style block word for word, then the Drive save line. See [art/style.md](art/style.md).
+- **Art style:** every image prompt (hunters, monsters, bosses, cut-ins, portraits, backdrops, and every new hunter spec) is the subject, then the Rank Surge art style block word for word, with nothing after it (no Drive save line, dropped 2026-12-17). See [art/style.md](art/style.md).
 - **Icons:** anything new that shows in UI (ability, gear, currency, status, set, system, district, nav) ships with its own custom icon in the same PR, generated via `tools/icons/make_icons.py` and wired through `Icons.cs`. No shared shapes or letter badges. See the [custom icons plan](2026-12-12-custom-icons.md).
