@@ -200,3 +200,14 @@ PR.**
    before/after screenshots of every changed model (idle + attack, front,
    battle scale, next to portrait), labeled, in the PR description.
 4. PR left UNMERGED for the owner's device verdict.
+
+## Status (2026-12-16 evening)
+
+PR #162 opened unmerged. Local gate green (0 errors ×3). On the PR, the
+C# rules tests + game compile check job passed; both workflow runs
+(unity 49917300468, capture 49917294168) were then canceled by the owner,
+so the edit-mode suite and this branch's in-engine captures are still
+pending a re-run. The PR description carries the BEFORE in-engine Bao
+cells (pr-157/115, the batch merged as #160) and marks the AFTER cells
+PENDING — the sleeve fix is not in-engine-proven until that capture run
+lands, and the owner's device verdict remains the final gate.
