@@ -1,0 +1,54 @@
+name: model-stretch
+
+# Stretch gate (plans/2026-12-17-rigging-quality.md): every hunter FBX a PR changes is measured in
+# Blender (pip bpy, no Unity licence, so it reports in minutes) and compared with its version on
+# the base branch. Fails when a model deforms more than before, a new model deforms past the
+# limit, or a take goes missing or gets renamed (a cut name like "CombatIdl" fails silently in
+# the game). Scores are written to the job summary.
+on:
+  pull_request:
+    paths:
+      - 'unity/Assets/Ranksurge/Models/Hunters/**/*.fbx'
+      - 'tools/models/stretch_check.py'
+      - '.github/workflows/model-stretch.yml'
+  workflow_dispatch:
+
+jobs:
+  stretch:
+    name: Hunter model stretch gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Blender as a Python module
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null
+          pip install --quiet bpy==4.2.0 numpy
+      - name: Find changed hunter models
+        id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || 'HEAD~1' }}
+        run: |
+          git diff --name-only --diff-filter=AMR "$BASE" HEAD -- 'unity/Assets/Ranksurge/Models/Hunters/*.fbx' 'unity/Assets/Ranksurge/Models/Hunters/**/*.fbx' | sort -u > changed.txt
+          if [ ! -s changed.txt ]; then
+            # Tool-only change: smoke-test on Kai rank E against itself.
+            echo unity/Assets/Ranksurge/Models/Hunters/kai-e/kai-e.fbx > changed.txt
+          fi
+          cat changed.txt
+          mkdir -p "$RUNNER_TEMP/base"
+          while read -r f; do
+            if git cat-file -e "$BASE:$f" 2>/dev/null; then
+              mkdir -p "$RUNNER_TEMP/base/$(dirname "$f")"
+              git show "$BASE:$f" > "$RUNNER_TEMP/base/$f"
+            fi
+          done < changed.txt
+      - name: Measure base and head
+        run: |
+          T="$GITHUB_WORKSPACE/tools/models/stretch_check.py"
+          (cd "$RUNNER_TEMP/base" && python -I "$T" measure "$RUNNER_TEMP/base.json" $(cat "$GITHUB_WORKSPACE/changed.txt"))
+          python -I "$T" measure "$RUNNER_TEMP/head.json" $(cat changed.txt)
+      - name: Compare
+        run: python -I tools/models/stretch_check.py compare "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" "$GITHUB_STEP_SUMMARY"
