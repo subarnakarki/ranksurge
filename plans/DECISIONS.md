@@ -118,3 +118,4 @@ One line per decision, newest first. Each decision is committed straight to main
 - 2026-12-11: The backend is Unity Gaming Services, starting with cloud save. Creating the Unity Cloud project is Subarna's step.
 - 2026-12-11: Unity is the only client; the Phaser web client was the first proof of concept and is archived.
 - 2026-12-12: Battle size fix, per Subarna ("the heroes are too big and covering the enemies"). 3D hunters stand at the monsters' unit height (no x1.85 boost now that every hunter is a full-body model), ally row spacing stays 2.4 (2.6 pushed the outer labels off screen), unit names stay on one line. PR #57. See plans/2026-12-11-hunter-3d-models.md v2.0.
+- 2026-12-17: Kai's deformed look is a rigging fault (hand and thigh share skin weights), fixed by repairing the shipped models, no Meshy credits. Kai's six ranks first, then every other hunter checked the same way. See plans/2026-12-17-hunter-deformity-sweep.md.
