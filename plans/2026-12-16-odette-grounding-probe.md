@@ -149,3 +149,20 @@ evidence supports the same instrument:
   asserts his residual on the same terms as the odette probe.
   Run 49983425793's suite state with both probes in and only odette's
   offset applied: 209/210, the gate on silas the sole failure.
+
+## Final verification (run 49984840355, PR #164)
+
+**Suite: 210/210 passed, run conclusion success** — the 208 pre-existing
+tests plus the two new probe tests. Both probe gate-math lines read
+residual **0.0000** (odette with +9.42, silas with −13.88), and
+`HuntersStandOnTheGround` is green for the whole roster with the
+±0.030 band untouched. Local gate builds (GameCheck / UgsCheck) at
+0 errors; the dotnet CoreTests leg cannot start its testhost in this
+sandbox (identical abort on unmodified main — environment, not code)
+and ran green in CI's C# job on every run of this branch. The PR's
+capture-workflow runs were canceled by the author to keep the
+account's 20-job runner pool free for the edit-mode job (the pool had
+saturated behind a sibling branch's capture matrix); this PR changes
+no model, weapon, animation, or texture, so no in-engine screenshot
+requirement applies — its proof is the probe tables and the suite.
+PR #164 stays UNMERGED for the owner's device verdict.
