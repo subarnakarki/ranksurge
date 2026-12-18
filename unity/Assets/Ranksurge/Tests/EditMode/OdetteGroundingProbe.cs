@@ -269,7 +269,10 @@ namespace Ranksurge.Tests
             }
 
             // ---- Gate math ------------------------------------------------------------
-            float offset = HunterModels.GroundOffsetOf(Id);
+            // This probe measures in the native frame; GroundOffsetOf is runtime metres
+            // since 2026-12-17, so convert x100 (the packs' node scale) before adding.
+            // See plans/2026-12-17-ground-offset-units-fix.md.
+            float offset = HunterModels.GroundOffsetOf(Id) * 100f;
             float residual = ((idleMinGate - bindMin) + offset) / bindHeight;
             r.AppendLine("gate math: idleMinY(gate fracs)=" + idleMinGate.ToString("0.0000")
                 + " bindMinY=" + bindMin.ToString("0.0000") + " bindHeight=" + bindHeight.ToString("0.0000")
@@ -341,7 +344,7 @@ namespace Ranksurge.Tests
                         + " baked-cpu=" + (low.Y - cpu.y).ToString("0.0000") + (missing ? " MISSING-BONE" : "")
                         + " weights:" + WeightsOf(mesh, bones, low.Vert));
                 }
-                float offset = HunterModels.GroundOffsetOf(id);
+                float offset = HunterModels.GroundOffsetOf(id) * 100f; // native frame; see the odette gate math above
                 float residual = ((idleMin - bindMin) + offset) / bindHeight;
                 r.AppendLine("gate math: idleMinY=" + idleMin.ToString("0.0000") + " bindMinY=" + bindMin.ToString("0.0000")
                     + " bindHeight=" + bindHeight.ToString("0.0000") + " groundOffset=" + offset.ToString("0.00")

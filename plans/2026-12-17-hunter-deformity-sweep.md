@@ -6,6 +6,11 @@ also like that in the game, so that is a bug." and "Can it also look at all
 the other hunter and make sure they all look good and have not deformities".
 No Meshy credits are spent on this: it is a repair of the shipped FBX files.
 
+**Version 1.1** (2026-12-17): phase 2 results. The tool now leaves
+torso-weighted islands (jacket panels) alone; Kai's six ranks score the same
+with it. Three more hunters are fixed (Bao, Hollis, Toma) and every other
+model is listed below with the reason it is left as is.
+
 ## What is wrong
 
 Meshy's auto-rigger binds every hunter in the pose of the generated model,
@@ -84,14 +89,33 @@ the contact patch was cut; they read as torn cloth at battle scale. Kai's
 design text is unchanged: this restores the model to the existing spec, so
 `plans/hunters/kai.md` and GameData need no edit.
 
-## Phase 2: the rest of the roster (next PR)
+## Phase 2: the rest of the roster (second PR)
 
-Run the same tool per hunter, keep only models whose renders improve with no
-detached hands, holes or flying pieces, and list every model left as is with
-the reason (skirt stretch, design, or the tool making it worse). First pass
-results: clear wins on hollis, toma, teo, tavita, sera, lucien; mixed or
-worse on anselm, calla, coralie, haru, kofi, mags, mirelle, suki; 23 models
-cut more than 600 faces and need settings checked one by one.
+Every hunter was run through the same tool (texture cue on, cap 3000) and
+rendered before and after in Idle, Skill1 and Attack. A model is fixed only
+when the renders get clearly better with no detached hands, holes or loose
+pieces. Stretch score before -> after:
+
+| Hunter | Before | After | Result |
+|---|---|---|---|
+| Bao | 7537 | 171 | fixed: trouser sheet off the hand gone |
+| Hollis | 6381 | 1470 | fixed: overalls leg no longer pulled by the free hand |
+| Toma | 9755 | 509 | fixed: trouser sheet off the gauntlet gone |
+
+Left as is, with the reason:
+
+- Ines, Odette, Anselm: another open PR is changing these models; they wait
+  for it and get the same check afterwards.
+- Doha: the trouser strand goes, but the forearm plate breaks into loose bits
+  at the knee; needs a hand-made weight fix.
+- Pip, Tavita: the tool tears holes in the coat or jacket.
+- Amara, Aya, Juno, Lio, Lucien, Sera, Silas, Yuna, Jax, Teo, Rin: little or
+  no visible change; their stretch is mostly elsewhere.
+- Calla, Coralie, Kofi, Mina, Dex, Eira, Corvin, Brigid, Mirelle, Haru,
+  Nadia, Ezra, Mags, Diego, Suki, Wren: the stretch comes from a skirt, coat
+  or jacket hem pulled by the arm or leg, a different fault from the hand
+  bleed. That needs its own fix (hem weights moved to the hips) and is the
+  next step of this sweep.
 
 ## Evidence and merge
 
