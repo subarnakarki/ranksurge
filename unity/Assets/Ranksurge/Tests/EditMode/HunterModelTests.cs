@@ -345,7 +345,14 @@ namespace Ranksurge.Tests
             // (-0.0342 of height, Blender-side) and +6.5 native centres it —
             // the in-engine ground gate (ModelQaTests.HuntersStandOnTheGround,
             // band unchanged) passes with the new value on the PR's CI run.
-            Assert.AreEqual(6.5f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
+            // Corrected 2026-12-17 (plans/2026-12-17-ground-offset-units-fix.md): the
+            // pin moves from +6.5 to +0.065. The +6.5 was denominated in the gate's
+            // native frame, but GroundOffsetOf's runtime consumer (Hunter3D) reads
+            // Renderer.bounds in world metres, so the entry lifted anselm ~12 m
+            // above his slot in the built player (same defect that hid ines and
+            // odette in battle). The table is runtime metres now; the gate converts
+            // x100 at its point of use and its residual is unchanged.
+            Assert.AreEqual(0.065f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
             Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
             var dex = HunterModels.RigOf("dex");
             Assert.IsFalse(dex.Idles.Contains("Idle1"), "dex idles into the leg-fold clip");
