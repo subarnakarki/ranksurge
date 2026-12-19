@@ -1,12 +1,13 @@
 # Lantern Plaza in 3D (the home screen's open world)
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-19): all five views rendered again with Kai's fixed model from main (PR 170). His left thigh no longer stretches. The fix left holes along his jacket hem, at both hips, visible even in his rest pose and not in the model before the fix; pictures in `plans/art/lantern-plaza/blockout-v3/`. That repair belongs with the hunter model fixes, and the eye-level view gets rendered again once it lands.
 - 1.2 (2026-12-17): lighting and painterly pass after Subarna's notes ("needs better lighting and more of the dark painterly theme", and the sky landmarks should look like the actual visuals). Warmer window and lantern light with glowing paper lanterns, wetter cobbles, moon backlight and a stronger key on the team, blue depth mist, bloom, Kuwahara brush strokes, teal shadows and warm highlights, a vignette. The eye-level sky is now a card cut from his own reference 1 (cranes, towers, rift, eclipse, observatory, Red Spire), the way the Unity skyline cards will work; the Red Spire was moved and raised so it shows over the roofs in the right view, with searchlight beams there and over the harbor and sea. Renders in `plans/art/lantern-plaza/blockout-v2/`. Kai still uses the current model; his fix is in its own task.
 - 1.1 (2026-12-17): blockout built in Blender (procedural houses, props, lantern strings and skyline, the four starter hunter models in their idle pose) and rendered from all five reference angles. Renders in `plans/art/lantern-plaza/blockout/`. Asked Subarna for the Meshy credit cap.
 - 1.0 (2026-12-17): first version. Subarna sent five final Gemini views of the Lantern House plaza in Old Market, Kaelport (eye-level face-on with the team, right view, top-down aerial, left view, back view down to the sea) and asked to build the plan, create the 3D view, and show a rendered version once done. Nothing in the game changes until the render is approved.
 
-**Status:** lighting pass rendered (five views in `plans/art/lantern-plaza/blockout-v2/`). Meshy hero models wait on Subarna's credit cap; no credits spent. The Blender build scripts live in the project files under `ranksurge-plaza/scripts/` and move into the repo with the Unity PR.
+**Status:** lighting pass rendered with Kai's fixed model (five views in `plans/art/lantern-plaza/blockout-v3/`). Meshy hero models wait on Subarna's credit cap; no credits spent. The Blender build scripts live in the project files under `ranksurge-plaza/scripts/` and move into the repo with the Unity PR.
 
 ## What we are building
 
