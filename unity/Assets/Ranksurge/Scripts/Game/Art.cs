@@ -73,7 +73,7 @@ namespace Ranksurge.Game
             var name = ArtName(hunterId, look);
             if (!HasPaintedArt(name)) return Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
             return IsAwakened(hunterId, look)
-                ? Cached("body-" + hunterId + "-awakened", () => GradeAwakened(Tex(name + "-cutin")), 0f)
+                ? Cached("body-" + name + "-awakened", () => GradeAwakened(Tex(name + "-cutin")), 0f)
                 : Painted(name + "-cutin", 0f);
         }
 
@@ -81,15 +81,16 @@ namespace Ranksurge.Game
         /// Round card portrait, cropped from the one source portrait at runtime (the framing of
         /// tools/art/frame_rounds.py: eyes 35% from the top of the circle, eye-to-chin 18% of its width, the
         /// same for everyone). The awakened look adds the gold grade and ring. Hunters without painted art
-        /// keep the drawn round.
+        /// keep the drawn round. The round is cut from the resolved portrait (Kai's rank S card from
+        /// kai-s-cutin, a skin from its own art), cached per portrait.
         /// </summary>
         public static Sprite HeroRound(string hunterId, string look = null)
         {
             var name = ArtName(hunterId, look);
             if (!HasPaintedArt(name)) return Cached("round-" + hunterId, () => MakeRound(hunterId));
             return IsAwakened(hunterId, look)
-                ? Cached("pround-" + hunterId + "-awakened", () => AwakenedRound(hunterId))
-                : Cached("pround-" + hunterId, () => MakePaintedRound(hunterId));
+                ? Cached("pround-" + name + "-awakened", () => AwakenedRound(name))
+                : Cached("pround-" + name, () => MakePaintedRound(name));
         }
 
         /// <summary>
@@ -453,6 +454,7 @@ namespace Ranksurge.Game
                 px[y * S + x] = c;
             }
             t.SetPixels32(px);
+            ReleaseCopy(src, body.texture);
             return Finish(t);
         }
 
@@ -518,28 +520,40 @@ namespace Ranksurge.Game
             { "yuna", new Framing(0.4979f, 0.1778f, 0.2228f) },
         };
 
-        static readonly Dictionary<int, Texture2D> _readable = new Dictionary<int, Texture2D>();
-
         /// <summary>
         /// A readable copy of an imported texture. Imports are not readable, so sampling one directly would
-        /// throw; blit it through a RenderTexture once and cache the copy.
+        /// throw; blit it through a RenderTexture. The copy is temporary: the caller builds its sprite from
+        /// it and hands it to <see cref="ReleaseCopy"/>, so full-size portrait copies (about 2.7 MB each) are
+        /// not kept in memory for every hunter the player has looked at. Returns the source itself when it is
+        /// already readable.
         /// </summary>
         static Texture2D ReadableCopy(Texture2D src)
         {
             if (src == null || src.isReadable) return src;
-            int key = src.GetInstanceID();
-            if (_readable.TryGetValue(key, out var copy) && copy != null) return copy;
+            var prev = RenderTexture.active; // before the blit, which makes rt the active target
             var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32);
-            Graphics.Blit(src, rt);
-            var prev = RenderTexture.active;
-            RenderTexture.active = rt;
-            copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false);
-            copy.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
-            copy.Apply();
-            RenderTexture.active = prev;
-            RenderTexture.ReleaseTemporary(rt);
-            _readable[key] = copy;
-            return copy;
+            try
+            {
+                Graphics.Blit(src, rt);
+                RenderTexture.active = rt;
+                var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false) { name = src.name, wrapMode = TextureWrapMode.Clamp };
+                copy.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+                copy.Apply();
+                return copy;
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+            }
+        }
+
+        /// <summary>Frees a copy made by <see cref="ReadableCopy"/> (does nothing when it was the source itself).</summary>
+        static void ReleaseCopy(Texture2D copy, Texture2D src)
+        {
+            if (copy == null || copy == src) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(copy);
+            else UnityEngine.Object.DestroyImmediate(copy);
         }
 
         /// <summary>
@@ -550,7 +564,15 @@ namespace Ranksurge.Game
 
         static Texture2D BuildRound(string hunterId)
         {
-            var src = ReadableCopy(Tex(hunterId + "-cutin"));
+            var tex = Tex(hunterId + "-cutin");
+            var src = ReadableCopy(tex);
+            try { return BuildRound(src, hunterId); }
+            finally { ReleaseCopy(src, tex); }
+        }
+
+        /// <summary>Crops the round from a readable portrait, using <paramref name="hunterId"/>'s eye/chin entry.</summary>
+        static Texture2D BuildRound(Texture2D src, string hunterId)
+        {
             int w = src.width, h = src.height;
             float eyeX = w * 0.5f, eyeY = h * 0.24f, chinY = eyeY + h * 0.085f;
             if (_framing.TryGetValue(hunterId, out var f)) { eyeX = f.EyeX * w; eyeY = f.EyeY * h; chinY = f.ChinY * h; }
@@ -563,8 +585,10 @@ namespace Ranksurge.Game
             {
                 float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1;
                 float a = Mathf.Clamp01((1 - Len(u, v)) * S * 0.5f);
+                // The crop is measured top-down, but texture rows (output and source) run bottom-up:
+                // output row y is (S - 1 - y) rows below the top of the circle.
                 float su = Mathf.Clamp01((left + (x + 0.5f) / S * side) / w);
-                float sv = Mathf.Clamp01(1 - (top + (y + 0.5f) / S * side) / h); // texture v is bottom-up
+                float sv = Mathf.Clamp01(1 - (top + (S - 1 - y + 0.5f) / S * side) / h);
                 var c = src.GetPixelBilinear(su, sv);
                 c.a *= a;
                 px[y * S + x] = c;
@@ -610,6 +634,7 @@ namespace Ranksurge.Game
             var src = ReadableCopy(src0);
             int w = src.width, h = src.height;
             var px = src.GetPixels32();
+            ReleaseCopy(src, src0);
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
             {
                 int i = y * w + x;
@@ -628,7 +653,7 @@ namespace Ranksurge.Game
                 b0 = Mathf.Clamp01(b0 + 0.10f * ray * 0.55f);
                 px[i] = new Color32((byte)(r0 * 255), (byte)(g0 * 255), (byte)(b0 * 255), c.a);
             }
-            StampSparkles(px, w, h, src.name, 90, 255, 240, 200);
+            StampSparkles(px, w, h, src0.name, 90, 255, 240, 200);
             int fw = Mathf.Max(4, Mathf.RoundToInt(w * 10f / 765f)), lw = Mathf.Max(2, Mathf.RoundToInt(w * 3f / 765f));
             for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
             {
