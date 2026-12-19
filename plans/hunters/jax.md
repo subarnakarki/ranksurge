@@ -95,3 +95,9 @@ The sheet must lock down the coat's length and red lining, the single right-hand
 
 # 5. IP & Ownership Record Note
 All concepts, text prompts, image outputs, and asset files in this record are proprietary intellectual property developed for the prototype and playtest phases of *Ranksurge*. Prompts, revision notes and outputs are dated in this file's version history and the repository's commit history as a chain of custody. Assets labeled Draft or Planned are for internal pipeline reference only; only assets marked Approved go into engine builds, playtests or marketing.
+
+## Design sync addendum (2026-12-19, PR #174) — full-length portrait
+
+The shipped full-length portrait (`jax-cutin.png`, PR #174) differs from this
+record: no welding goggles at the neck; a heavy leather forge coat with a leather apron. GameData's `look` line now describes the portrait. The record
+above is kept as written; this addendum supersedes it for the shipped art.

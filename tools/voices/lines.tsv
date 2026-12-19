@@ -14,50 +14,57 @@ open-old-market-01	sera	The Old Market breach is wide open. Goblins have taken t
 open-old-market-02	narrator	Somewhere at the end of the breach, it waits.
 end-old-market-00	boss	Little hunter. Your bones will make a fine crown.
 end-old-market-01	narrator	The Warlord fell, and Kai's chain blade drank in its Echo. No hunter had ever bound one.
-end-old-market-02	sera	You just did the impossible, rookie. Welcome to the Lantern House.
-end-old-market-03	doha	Gunho Pyo. Tank. Welcome.
-end-old-market-04	mina	Narae Seol. I patch people up. Try not to need me too often.
+end-old-market-02	narrator	Goblin iron crept onto his shoulder as a spiked pauldron, and his chain learned the Warlord's sweep.
+end-old-market-03	sera	You just did the impossible, rookie. Welcome to the Lantern House.
+end-old-market-04	doha	Gunho Pyo. Tank. Welcome.
+end-old-market-05	mina	Narae Seol. I patch people up. Try not to need me too often.
 open-harbor-7-00	narrator	Harbor 7.
 open-harbor-7-01	mina	Smugglers are selling breach cores at Harbor 7. Someone is buying all of them, and paying with gold that doesn't exist.
 open-harbor-7-02	narrator	Somewhere at the end of the breach, it waits.
 end-harbor-7-00	boss	*a howl that shakes the cranes*
-end-harbor-7-01	narrator	The shipment was full of breach cores, every one marked with the same black sun.
-end-harbor-7-02	mina	Someone powerful wanted these. Someone who knew we'd come.
-end-harbor-7-03	kai	Then we keep following the cores.
+end-harbor-7-01	narrator	The Alpha's Echo settled on Kai's shoulders as a black pelt laced with embers. His blade curved like a fang.
+end-harbor-7-02	narrator	The shipment was full of breach cores, every one marked with the same black sun.
+end-harbor-7-03	mina	Someone powerful wanted these. Someone who knew we'd come.
+end-harbor-7-04	kai	Then we keep following the cores.
 open-subway-9-00	narrator	Subway Line 9.
 open-subway-9-01	doha	Subway Line 9. The tunnels hum. Every tunnel points to the city centre.
 open-subway-9-02	narrator	Somewhere at the end of the breach, it waits.
 end-subway-9-00	boss	The hive guards the path. The path belongs to her.
-end-subway-9-01	narrator	Deep in the tunnels, the hive's walls were carved with a map of Kaelport. Every breach was drawn on it, joined by one line.
-end-subway-9-02	doha	They're connected. All of them.
-end-subway-9-03	sera	Then someone is joining them on purpose.
+end-subway-9-01	narrator	The Hive Knight's Echo grew over Kai's left arm as living chitin, breathing green light.
+end-subway-9-02	narrator	Deep in the tunnels, the hive's walls were carved with a map of Kaelport. Every breach was drawn on it, joined by one line.
+end-subway-9-03	doha	They're connected. All of them.
+end-subway-9-04	sera	Then someone is joining them on purpose.
 open-skyline-00	narrator	Skyline Towers.
 open-skyline-01	sera	The Skyline Towers are bending. The steel is moving on its own, and the Association has sealed off the streets.
 open-skyline-02	narrator	Somewhere at the end of the breach, it waits.
 end-skyline-00	boss	*steel screams as the towers rise to their feet*
-end-skyline-01	narrator	The Colossus came apart in the wind. The Association arrived an hour later and asked how an E rank had done it.
-end-skyline-02	kai	I'm not an E rank any more.
-end-skyline-03	sera	Careful. They don't like hunters they can't measure.
+end-skyline-01	narrator	Kai bound the Colossus. Its blue core burned into his chest, and his right gauntlet came back riveted steel.
+end-skyline-02	narrator	The Colossus came apart in the wind. The Association arrived an hour later and asked how last season's E rank had done it.
+end-skyline-03	kai	I'm not an E rank any more.
+end-skyline-04	sera	Careful. They don't like hunters they can't measure.
 open-red-spire-00	narrator	Red Spire.
 open-red-spire-01	kai	Every guild in Kaelport is fighting over the Red Spire. Nobody's watching what's climbing out of it.
 open-red-spire-02	narrator	Somewhere at the end of the breach, it waits.
 end-red-spire-00	boss	Guilds, Association, hunters. All of you bleed the same colour.
-end-red-spire-01	narrator	At the top of the Spire, someone was waiting.
-end-red-spire-02	veyra	Sera. You kept the lantern lit. How sweet.
-end-red-spire-03	sera	Veyra. You died in the first breach.
-end-red-spire-04	veyra	I found something better on the other side. Bring the boy to the Rift Core, and you'll see it too.
+end-red-spire-01	narrator	The Crimson Warlord's banner tore free and knotted itself at Kai's waist, a skull for a clasp.
+end-red-spire-02	narrator	At the top of the Spire, someone was waiting.
+end-red-spire-03	veyra	Sera. You kept the lantern lit. How sweet.
+end-red-spire-04	sera	Veyra. You died in the first breach.
+end-red-spire-05	veyra	I found something better on the other side. Bring the boy to the Rift Core, and you'll see it too.
 open-rift-core-00	narrator	Rift Core.
 open-rift-core-01	mina	The Rift Core. This is where the first breach opened ten years ago. I can feel it breathing.
 open-rift-core-02	narrator	Somewhere at the end of the breach, it waits.
 end-rift-core-00	boss	I remember the first door. I remember who opened it.
-end-rift-core-01	narrator	As Kai bound the Sovereign, its memories poured in: Veyra, ten years ago, opening the first door on purpose.
-end-rift-core-02	kai	Veyra didn't vanish in the first breach. Veyra made it.
-end-rift-core-03	mina	And every breach since has been feeding something. The Hollow Sun.
+end-rift-core-01	narrator	Kai bound the Sovereign. Rift light threaded violet through his coat, and his chain learned to strike through rifts.
+end-rift-core-02	narrator	Its memories poured in: Veyra, ten years ago, opening the first door on purpose.
+end-rift-core-03	kai	Veyra didn't vanish in the first breach. Veyra made it.
+end-rift-core-04	mina	And every breach since has been feeding something. The Hollow Sun.
 open-hollow-sun-00	narrator	Hollow Sun.
 open-hollow-sun-01	sera	The Hollow Sun is rising over the city. If it opens all the way, there won't be a Kaelport to save.
 open-hollow-sun-02	narrator	Somewhere at the end of the breach, it waits.
 end-hollow-sun-00	boss	*the sun goes dark*
-end-hollow-sun-01	narrator	Kai turned every bound Echo against the Hollow Sun and closed it, one chain at a time.
-end-hollow-sun-02	veyra	You've only closed a door, little hunter. There are other cities, and other doors.
-end-hollow-sun-03	narrator	Veyra slipped through the last crack before it sealed. Kaelport slept under a quiet sky for the first time in ten years.
-end-hollow-sun-04	sera	Rest tonight. Tomorrow we find out where that crack leads.
+end-hollow-sun-01	narrator	The Wyrm was the last Echo. Black-gold scale closed over Kai's shoulders, a dark sun rose behind him, and every chain turned gold.
+end-hollow-sun-02	narrator	Kai turned every bound Echo against the Hollow Sun and closed it, one chain at a time.
+end-hollow-sun-03	veyra	You've only closed a door, little hunter. There are other cities, and other doors.
+end-hollow-sun-04	narrator	Veyra slipped through the last crack before it sealed. Kaelport slept under a quiet sky for the first time in ten years.
+end-hollow-sun-05	sera	Rest tonight. Tomorrow we find out where that crack leads.

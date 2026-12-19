@@ -36,8 +36,13 @@ namespace Ranksurge.Game
             return s;
         }
 
-        /// <summary>True when the hunter has a portrait in Resources/Art (painted, or drawn by tools/portraits).</summary>
-        static bool HasPaintedArt(string name) => Tex(name + "-cutin") != null && Tex(name + "-round") != null;
+        /// <summary>
+        /// True when the hunter has a source portrait in Resources/Art. One-image convention
+        /// (plans/2026-12-18-fullbody-portraits-one-image.md): the cut-in is the ONLY portrait file; the round
+        /// card portrait and the awakened look are derived from it in code below, so no -round or -awakened
+        /// files exist any more.
+        /// </summary>
+        static bool HasPaintedArt(string name) => Tex(name + "-cutin") != null;
 
         /// <summary>
         /// The look the player picked for a hunter they own ("" for the base look, "awakened" at 6 stars; skins
@@ -45,24 +50,47 @@ namespace Ranksurge.Game
         /// </summary>
         public static Func<string, string> LookOf = _ => "";
 
-        /// <summary>Art name for a hunter in a look: "haru-awakened" when that art exists, otherwise "haru".</summary>
+        /// <summary>
+        /// Art name for a hunter in a look. The awakened look is the base portrait plus a code-drawn gold
+        /// treatment, so it resolves to the base name; any other look resolves to its own painted art when
+        /// that exists ("haru-&lt;look&gt;"), otherwise the base name.
+        /// </summary>
         static string ArtName(string hunterId, string look)
         {
             look = look ?? LookOf(hunterId) ?? "";
-            return look != "" && HasPaintedArt(hunterId + "-" + look) ? hunterId + "-" + look : hunterId;
+            if (look == "" || look == Ascension.AwakenedLook) return hunterId;
+            return HasPaintedArt(hunterId + "-" + look) ? hunterId + "-" + look : hunterId;
         }
 
-        /// <summary>Half-body art used on the battlefield and in cut-ins. Pivot at the bottom.</summary>
+        static bool IsAwakened(string hunterId, string look) => (look ?? LookOf(hunterId) ?? "") == Ascension.AwakenedLook;
+
+        /// <summary>
+        /// The hunter's one source portrait (full length), used on the battlefield and in cut-ins. Pivot at
+        /// the bottom. The awakened look is this same portrait with the gold grade applied in code.
+        /// </summary>
         public static Sprite HeroBody(string hunterId, string look = null)
         {
             var name = ArtName(hunterId, look);
-            return HasPaintedArt(name) ? Painted(name + "-cutin", 0f) : Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
+            if (!HasPaintedArt(name)) return Cached("bust-" + hunterId, () => MakeBust(hunterId), 0f);
+            return IsAwakened(hunterId, look)
+                ? Cached("body-" + name + "-awakened", () => GradeAwakened(Tex(name + "-cutin")), 0f)
+                : Painted(name + "-cutin", 0f);
         }
 
+        /// <summary>
+        /// Round card portrait, cropped from the one source portrait at runtime (the framing of
+        /// tools/art/frame_rounds.py: eyes 35% from the top of the circle, eye-to-chin 18% of its width, the
+        /// same for everyone). The awakened look adds the gold grade and ring. Hunters without painted art
+        /// keep the drawn round. The round is cut from the resolved portrait (Kai's rank S card from
+        /// kai-s-cutin, a skin from its own art), cached per portrait.
+        /// </summary>
         public static Sprite HeroRound(string hunterId, string look = null)
         {
             var name = ArtName(hunterId, look);
-            return HasPaintedArt(name) ? Painted(name + "-round") : Cached("round-" + hunterId, () => MakeRound(hunterId));
+            if (!HasPaintedArt(name)) return Cached("round-" + hunterId, () => MakeRound(hunterId));
+            return IsAwakened(hunterId, look)
+                ? Cached("pround-" + name + "-awakened", () => AwakenedRound(name))
+                : Cached("pround-" + name, () => MakePaintedRound(name));
         }
 
         /// <summary>
@@ -77,12 +105,9 @@ namespace Ranksurge.Game
             return painted ?? Cached("crystal-" + monsterId, () => MakeCrystalMonster(monsterId), 0f);
         }
 
-        /// <summary>A creature's round badge: its imported round art when there is some, otherwise drawn from its body.</summary>
+        /// <summary>A creature's round badge, drawn from its body art (there are no painted round files any more).</summary>
         public static Sprite MonsterRound(string monsterId, bool boss) =>
-            (boss
-                ? Painted(monsterId + "-boss-round") ?? Painted("monster-" + monsterId + "-round")
-                : Painted("monster-" + monsterId + "-round") ?? Painted(monsterId + "-boss-round"))
-            ?? Cached("mround-" + monsterId + boss, () => MakeMonsterRound(monsterId, boss));
+            Cached("mround-" + monsterId + boss, () => MakeMonsterRound(monsterId, boss));
 
         /// <summary>A boss's cut-in: "&lt;id&gt;-boss-cutin" when painted, otherwise the boss body.</summary>
         public static Sprite BossCutin(string monsterId) =>
@@ -408,12 +433,12 @@ namespace Ranksurge.Game
         static Texture2D MakeMonsterRound(string monsterId, bool boss)
         {
             var body = MonsterBody(monsterId, boss);
-            var src = body.texture;
+            var src = ReadableCopy(body.texture);
             var glow = Palette.Hex(GameData.Monsters[monsterId].glow);
             const int S = 256;
             var t = new Texture2D(S, S, TextureFormat.RGBA32, false);
             var px = new Color32[S * S];
-            bool readable = src.isReadable;
+            bool readable = src != null;
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
             {
                 float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1, r = Len(u, v);
@@ -429,7 +454,247 @@ namespace Ranksurge.Game
                 px[y * S + x] = c;
             }
             t.SetPixels32(px);
+            ReleaseCopy(src, body.texture);
             return Finish(t);
+        }
+
+        // ---------- one-image derivations ----------
+        // Every character ships ONE source portrait (the full-length <id>-cutin.png). The round card portrait
+        // and the awakened look are derived from it here — ports of tools/art/frame_rounds.py and
+        // tools/portraits/awaken.py, which used to bake them into files. See
+        // plans/2026-12-18-fullbody-portraits-one-image.md. Adding a hunter takes the one image plus a
+        // framing entry below (eyes + chin, measured on the portrait).
+
+        struct Framing
+        {
+            public float EyeX, EyeY, ChinY; // fractions of the portrait's width / height, top-down
+            public Framing(float x, float y, float chin) { EyeX = x; EyeY = y; ChinY = chin; }
+        }
+
+        // Ported from tools/art/framing.json; the portraits replaced on 2026-12-18 were re-measured on the
+        // new full-length files (proof renders in the PR). Portraits with no entry use the default face box.
+        static readonly Dictionary<string, Framing> _framing = new Dictionary<string, Framing>
+        {
+            { "amara", new Framing(0.4993f, 0.1538f, 0.2238f) },
+            { "anselm", new Framing(0.5098f, 0.1851f, 0.2678f) },
+            { "aya", new Framing(0.4967f, 0.2218f, 0.2751f) },
+            { "bao", new Framing(0.5621f, 0.2500f, 0.3389f) },
+            { "brigid", new Framing(0.4941f, 0.1820f, 0.2385f) },
+            { "calla", new Framing(0.5255f, 0.2322f, 0.3075f) },
+            { "coralie", new Framing(0.4980f, 0.2207f, 0.2971f) },
+            { "corvin", new Framing(0.4863f, 0.1475f, 0.2165f) },
+            { "dex", new Framing(0.4235f, 0.1925f, 0.2678f) },
+            { "diego", new Framing(0.4979f, 0.2385f, 0.2950f) },
+            { "doha", new Framing(0.5359f, 0.1715f, 0.2385f) },
+            { "eira", new Framing(0.4863f, 0.2155f, 0.2887f) },
+            { "ezra", new Framing(0.4941f, 0.1684f, 0.2186f) },
+            { "haru", new Framing(0.4732f, 0.2406f, 0.3075f) },
+            { "hollis", new Framing(0.4941f, 0.2291f, 0.3222f) },
+            { "ines", new Framing(0.5059f, 0.2385f, 0.3013f) },
+            { "jax", new Framing(0.5035f, 0.1370f, 0.2082f) },
+            { "juno", new Framing(0.5203f, 0.2113f, 0.2688f) },
+            { "kai", new Framing(0.5687f, 0.1402f, 0.1998f) },
+            { "kai-a", new Framing(0.4355f, 0.1423f, 0.1946f) },
+            { "kai-b", new Framing(0.4161f, 0.1506f, 0.2061f) },
+            { "kai-c", new Framing(0.4313f, 0.1527f, 0.2050f) },
+            { "kai-d", new Framing(0.4244f, 0.1402f, 0.1904f) },
+            { "kai-s", new Framing(0.4258f, 0.1454f, 0.1998f) },
+            { "kofi", new Framing(0.4915f, 0.2343f, 0.2981f) },
+            { "lio", new Framing(0.4875f, 0.1956f, 0.2803f) },
+            { "lucien", new Framing(0.5137f, 0.1464f, 0.2082f) },
+            { "mags", new Framing(0.5229f, 0.2218f, 0.2856f) },
+            { "mina", new Framing(0.4810f, 0.1433f, 0.2071f) },
+            { "mirelle", new Framing(0.5124f, 0.1883f, 0.2469f) },
+            { "nadia", new Framing(0.4876f, 0.2019f, 0.2699f) },
+            { "odette", new Framing(0.4719f, 0.2155f, 0.2950f) },
+            { "pip", new Framing(0.5150f, 0.2197f, 0.2897f) },
+            { "rin", new Framing(0.5090f, 0.1579f, 0.2123f) },
+            { "sera", new Framing(0.5146f, 0.1579f, 0.1977f) },
+            { "silas", new Framing(0.4837f, 0.2751f, 0.3389f) },
+            { "suki", new Framing(0.4549f, 0.2322f, 0.2793f) },
+            { "tavita", new Framing(0.4967f, 0.1538f, 0.2322f) },
+            { "teo", new Framing(0.4784f, 0.2406f, 0.3211f) },
+            { "toma", new Framing(0.4730f, 0.1339f, 0.2082f) },
+            { "veyra", new Framing(0.5151f, 0.2019f, 0.2584f) },
+            { "wren", new Framing(0.4235f, 0.2678f, 0.3211f) },
+            { "yuna", new Framing(0.4979f, 0.1778f, 0.2228f) },
+        };
+
+        /// <summary>
+        /// A readable copy of an imported texture. Imports are not readable, so sampling one directly would
+        /// throw; blit it through a RenderTexture. The copy is temporary: the caller builds its sprite from
+        /// it and hands it to <see cref="ReleaseCopy"/>, so full-size portrait copies (about 2.7 MB each) are
+        /// not kept in memory for every hunter the player has looked at. Returns the source itself when it is
+        /// already readable.
+        /// </summary>
+        static Texture2D ReadableCopy(Texture2D src)
+        {
+            if (src == null || src.isReadable) return src;
+            var prev = RenderTexture.active; // before the blit, which makes rt the active target
+            var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32);
+            try
+            {
+                Graphics.Blit(src, rt);
+                RenderTexture.active = rt;
+                var copy = new Texture2D(src.width, src.height, TextureFormat.RGBA32, false) { name = src.name, wrapMode = TextureWrapMode.Clamp };
+                copy.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+                copy.Apply();
+                return copy;
+            }
+            finally
+            {
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+            }
+        }
+
+        /// <summary>Frees a copy made by <see cref="ReadableCopy"/> (does nothing when it was the source itself).</summary>
+        static void ReleaseCopy(Texture2D copy, Texture2D src)
+        {
+            if (copy == null || copy == src) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(copy);
+            else UnityEngine.Object.DestroyImmediate(copy);
+        }
+
+        /// <summary>
+        /// The round portrait cropped from the hunter's one source portrait: circle side = eye-to-chin / 0.18,
+        /// eyes 35% from the top, circular mask, samples clamped to the portrait's edges (frame_rounds.py).
+        /// </summary>
+        static Texture2D MakePaintedRound(string hunterId) => Finish(BuildRound(hunterId));
+
+        static Texture2D BuildRound(string hunterId)
+        {
+            var tex = Tex(hunterId + "-cutin");
+            var src = ReadableCopy(tex);
+            try { return BuildRound(src, hunterId); }
+            finally { ReleaseCopy(src, tex); }
+        }
+
+        /// <summary>Crops the round from a readable portrait, using <paramref name="hunterId"/>'s eye/chin entry.</summary>
+        static Texture2D BuildRound(Texture2D src, string hunterId)
+        {
+            int w = src.width, h = src.height;
+            float eyeX = w * 0.5f, eyeY = h * 0.24f, chinY = eyeY + h * 0.085f;
+            if (_framing.TryGetValue(hunterId, out var f)) { eyeX = f.EyeX * w; eyeY = f.EyeY * h; chinY = f.ChinY * h; }
+            float side = (chinY - eyeY) / 0.18f;
+            float left = eyeX - side * 0.5f, top = eyeY - 0.35f * side; // top-down, like the framing table
+            const int S = 512;
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, false);
+            var px = new Color32[S * S];
+            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
+            {
+                float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1;
+                float a = Mathf.Clamp01((1 - Len(u, v)) * S * 0.5f);
+                // The crop is measured top-down, but texture rows (output and source) run bottom-up:
+                // output row y is (S - 1 - y) rows below the top of the circle.
+                float su = Mathf.Clamp01((left + (x + 0.5f) / S * side) / w);
+                float sv = Mathf.Clamp01(1 - (top + (S - 1 - y + 0.5f) / S * side) / h);
+                var c = src.GetPixelBilinear(su, sv);
+                c.a *= a;
+                px[y * S + x] = c;
+            }
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        }
+
+        /// <summary>The awakened round: the normal round plus awaken.py's gold grade, ring and sparkles.</summary>
+        static Texture2D AwakenedRound(string hunterId)
+        {
+            var t = BuildRound(hunterId);
+            int S = t.width;
+            var px = t.GetPixels32();
+            float R = S * 0.5f;
+            for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
+            {
+                int i = y * S + x;
+                var c = px[i];
+                if (c.a == 0) continue;
+                float dx = (x + 0.5f - R) / R, dy = (y + 0.5f - R) / R;
+                float r = Mathf.Sqrt(dx * dx + dy * dy);
+                // Warm grade, blended like frame_rounds.py's awakened ring pass.
+                float nr = Mathf.Clamp01(c.r / 255f * 1.06f), nb = Mathf.Clamp01(c.b / 255f * 0.92f);
+                c.r = (byte)(Mathf.Lerp(c.r / 255f, nr, 0.35f) * 255);
+                c.b = (byte)(Mathf.Lerp(c.b / 255f, nb, 0.35f) * 255);
+                if (r > 0.965f) { c.r = 120; c.g = 84; c.b = 16; }
+                else if (r > 0.94f) { c.r = 216; c.g = 164; c.b = 32; }
+                px[i] = c;
+            }
+            StampSparkles(px, S, S, hunterId, 26, 255, 240, 200);
+            t.SetPixels32(px);
+            return Finish(t);
+        }
+
+        /// <summary>
+        /// The awakened body treatment (tools/portraits/awaken.py): warm gold grade, light rays and sparkles
+        /// from the top, and a gold frame — applied to the one source portrait.
+        /// </summary>
+        static Texture2D GradeAwakened(Texture2D src0)
+        {
+            var src = ReadableCopy(src0);
+            int w = src.width, h = src.height;
+            var px = src.GetPixels32();
+            ReleaseCopy(src, src0);
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            {
+                int i = y * w + x;
+                var c = px[i];
+                float r0 = c.r / 255f, g0 = c.g / 255f, b0 = c.b / 255f;
+                float wr = Mathf.Min(1f, r0 * 1.10f + 14 / 255f), wg = Mathf.Min(1f, g0 * 1.03f + 6 / 255f), wb = b0 * 0.88f;
+                r0 = Mathf.Lerp(r0, wr, 0.16f); g0 = Mathf.Lerp(g0, wg, 0.16f); b0 = Mathf.Lerp(b0, wb, 0.16f);
+                // Rays from a point just above the top edge (awaken.py works top-down; texture rows are bottom-up).
+                float cx = (x + 0.5f) / w - 0.5f, cy = (h - 1 - y + 0.5f) / h - 0.06f;
+                float rr = Mathf.Sqrt(cx * cx + cy * cy);
+                float ang = Mathf.Atan2(cx, -cy);
+                float ray = Mathf.Clamp01(1 - Mathf.Abs(Frac(ang * 7 + rr * 0.8f) - 0.5f) * 4)
+                    * Mathf.Exp(-rr * 1.1f) * Mathf.Clamp01(1 - (h - 1 - y) / (h * 0.75f));
+                r0 = Mathf.Clamp01(r0 + 0.10f * ray);
+                g0 = Mathf.Clamp01(g0 + 0.10f * ray * 0.85f);
+                b0 = Mathf.Clamp01(b0 + 0.10f * ray * 0.55f);
+                px[i] = new Color32((byte)(r0 * 255), (byte)(g0 * 255), (byte)(b0 * 255), c.a);
+            }
+            StampSparkles(px, w, h, src0.name, 90, 255, 240, 200);
+            int fw = Mathf.Max(4, Mathf.RoundToInt(w * 10f / 765f)), lw = Mathf.Max(2, Mathf.RoundToInt(w * 3f / 765f));
+            for (int y = 0; y < h; y++) for (int x = 0; x < w; x++)
+            {
+                int edge = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y));
+                if (edge < fw) px[y * w + x] = new Color32(201, 150, 44, px[y * w + x].a);
+                else if (edge < fw + lw) px[y * w + x] = new Color32(255, 214, 110, px[y * w + x].a);
+            }
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            t.SetPixels32(px);
+            return Finish(t);
+        }
+
+        /// <summary>Deterministic gold sparkles over the opaque pixels (seeded by name, like awaken.py's seed).</summary>
+        static void StampSparkles(Color32[] px, int w, int h, string seed, int count, byte r, byte g, byte b)
+        {
+            var rng = new System.Random(StableHash(seed));
+            int rad = Mathf.Max(1, Mathf.RoundToInt(w * 2f / 765f));
+            for (int n = 0; n < count; n++)
+            {
+                int sx = rng.Next(w), sy = rng.Next(h);
+                for (int dy = -rad; dy <= rad; dy++) for (int dx = -rad; dx <= rad; dx++)
+                {
+                    if (dx * dx + dy * dy > rad * rad) continue;
+                    int x = sx + dx, y = sy + dy;
+                    if (x < 0 || y < 0 || x >= w || y >= h) continue;
+                    int i = y * w + x;
+                    if (px[i].a > 0) px[i] = new Color32(r, g, b, px[i].a);
+                }
+            }
+        }
+
+        static float Frac(float v) => v - Mathf.Floor(v);
+
+        static int StableHash(string s)
+        {
+            unchecked
+            {
+                int hash = (int)2166136261;
+                foreach (char ch in s ?? "") { hash ^= ch; hash *= 16777619; }
+                return hash;
+            }
         }
 
         /// <summary>

@@ -67,8 +67,9 @@ namespace Ranksurge.Game
             Art.LookOf = id =>
             {
                 var look = Skins.LookOf(Save, id);
-                // Kai's card changes with his rank: kai-d ... kai-s art (plans/art/style.md); E is the base look
-                if (id == "kai" && look == "" && Save?.kai != null) look = GameData.RankOf(Save.kai.level).ToLowerInvariant();
+                // Kai's card changes with his rank: kai-d ... kai-s art (plans/art/style.md); E is the base look. Each rank's
+                // look carries a trophy from a boss, so it waits for that boss to fall (plans/2026-12-19-kai-boss-inherited-ranks.md).
+                if (id == "kai" && look == "" && Save?.kai != null) look = GameData.KaiPortraitRank(Save.kai.level, Save.cleared).ToLowerInvariant();
                 return look == "e" ? "" : look;
             };
             // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).

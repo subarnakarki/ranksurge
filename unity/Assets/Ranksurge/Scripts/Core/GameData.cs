@@ -57,10 +57,13 @@ namespace Ranksurge.Core
         public static readonly Dictionary<string, HunterData> Hunters = new Dictionary<string, HunterData>
         {
             // Kai, approved redesign 2026-12-10: chain blade, gold surge, ultimate Tether Storm.
+            // Boss-inherited rank looks, approved 2026-12-18 (plans/2026-12-19-kai-boss-inherited-ranks.md): each boss's
+            // Echo leaves a visible trait on Kai's gear. The extra inherited abilities in that plan are not in the kit yet.
             ["kai"] = new HunterData
             {
                 id = "kai", name = "Kai", isPlayer = true, weapon = "Chain blade", role = "Damage dealer", glow = "#F5B83D",
-                title = "Ascendant Vanguard", lore = "A B-Rank Kaelport hunter who turns surge-lit chain into cages of light.", look = "Dark hair, a gold-lit chain blade and a guild jacket worn open.",
+                title = "Ascendant Vanguard", lore = "A Kaelport rookie whose chain blade binds the Echo of every boss he beats. Each one leaves its mark on him.",
+                look = "Black hair with a copper streak and amber eyes. Rank by rank, boss trophies cover his rookie jacket, up to a black-gold wyrm mantle under an eclipse.",
                 spd = 108, crit = 0.25, baseStats = new StatBlock(1000, 125, 50, 0, 0),
                 skills = new[]
                 {
@@ -96,7 +99,7 @@ namespace Ranksurge.Core
             ["jax"] = new HunterData
             {
                 id = "jax", name = "Jax Rivera", rank = HunterRank.C, weapon = "Staff", role = "Fire damage", glow = "#F97316", spd = 98,
-                title = "Furnace Adept", lore = "Learned to channel heat in the foundries of the industrial ward.", look = "Slicked-back hair, a soot smudge on one cheek and welding goggles around the neck, in a forge coat.",
+                title = "Furnace Adept", lore = "Learned to channel heat in the foundries of the industrial ward.", look = "Slicked-back black hair and a soot smudge on one cheek, in a heavy leather forge coat and apron.",
                 skills = new[]
                 {
                     S(B, "Ember Shot", SkillKind.Single, "fire", mult: 1, ranged: true, desc: "A bolt of flame."),
@@ -141,7 +144,7 @@ namespace Ranksurge.Core
             ["yuna"] = new HunterData
             {
                 id = "yuna", name = "Yuna Mori", rank = HunterRank.A, weapon = "Katana", role = "Single-target burst", glow = "#F43F5E", spd = 115, crit = 0.25,
-                title = "Crimson Edge", lore = "Draws and sheathes before the echo knows it has been cut.", look = "Black high ponytail tied with a red ribbon, sharp crimson eyes and a dark coat lined in red.",
+                title = "Crimson Edge", lore = "Draws and sheathes before the echo knows it has been cut.", look = "Black high ponytail tied with a red ribbon, sharp crimson eyes and black leather armour with a red sash.",
                 skills = new[]
                 {
                     S(B, "Draw Cut", SkillKind.Single, "slash", mult: 1.1, desc: "A lightning-fast draw cut."),
@@ -175,7 +178,7 @@ namespace Ranksurge.Core
             ["rin"] = new HunterData
             {
                 id = "rin", name = "Rin Asagiri", rank = HunterRank.A, weapon = "Twin daggers", role = "Assassin", glow = "#A78BFA", spd = 122, crit = 0.3,
-                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.", look = "Violet bob swept over one eye and a dark mask over the lower face, twin daggers ready.",
+                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.", look = "Violet bob swept over one eye and a black hooded leather coat over a corset, twin daggers ready.",
                 skills = new[]
                 {
                     S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy."),
@@ -186,7 +189,7 @@ namespace Ranksurge.Core
             ["ines"] = new HunterData
             {
                 id = "ines", name = "Ines Calder", rank = HunterRank.B, weapon = "Staff", role = "Support, shields", glow = "#93C5FD", spd = 106, hpMul = 1.1,
-                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.", look = "Hair pinned up in a bun, round glasses, a cream sweater and a long blue scarf.",
+                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.", look = "Hair pinned up in a bun, round glasses, a cream sweater and a long cream scarf.",
                 skills = new[]
                 {
                     S(B, "Frost Sigil", SkillKind.Single, "spirit", mult: 0.9, ranged: true, desc: "A sigil of cold light."),
@@ -538,6 +541,25 @@ namespace Ranksurge.Core
 
         /// <summary>Player rank from level: E 1-9, D 10-19, C 20-29, B 30-39, A 40-49, S 50+.</summary>
         public static string RankOf(int level) => level >= 50 ? "S" : level >= 40 ? "A" : level >= 30 ? "B" : level >= 20 ? "C" : level >= 10 ? "D" : "E";
+
+        /// <summary>
+        /// Kai's portrait rank: his level rank, held back until he has beaten the boss that rank's look inherits
+        /// from (plans/2026-12-19-kai-boss-inherited-ranks.md). D needs the Goblin Warlord (Old Market), C the
+        /// Moonfang Alpha (Harbor 7), B the Hive Knight (Subway Line 9), A the Iron Colossus (Skyline Towers) and
+        /// S the Eclipse Wyrm (Hollow Sun). The tutorial's rank-up to D comes before the Goblin Warlord, so his
+        /// card stays on the E look until that boss falls. <paramref name="cleared"/> is <c>PlayerSave.cleared</c>.
+        /// </summary>
+        public static string KaiPortraitRank(int level, int cleared)
+        {
+            string[] order = { "E", "D", "C", "B", "A", "S" };
+            // District whose boss must be beaten for each rank (index into order), Hollow Sun is district 7 (index 6).
+            int[] bossDistrict = { -1, 0, 1, 2, 3, 6 };
+            int byLevel = Array.IndexOf(order, RankOf(level));
+            int allowed = 0;
+            for (int r = 1; r < order.Length; r++)
+                if (cleared >= (bossDistrict[r] + 1) * BreachesPerDistrict) allowed = r;
+            return order[Math.Min(byLevel, allowed)];
+        }
 
         public static int XpToNext(int level) => 70 + level * 65;
         public const int StatPointsPerLevel = 5;

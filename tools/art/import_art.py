@@ -1,5 +1,9 @@
 """Brings a finished painting into the game at the sizes and names the game looks for.
 
+NOTE (2026-12-18, one-image convention — plans/2026-12-18-fullbody-portraits-one-image.md): a hunter needs
+exactly ONE imported image, the full-length <id>-cutin.png. Round portraits and the awakened look are
+derived at runtime in Art.cs; do not import or commit -round or -awakened files.
+
     python3 tools/art/import_art.py hunter toma art/toma.png [--face 0.5,0.24,0.42]
     python3 tools/art/import_art.py monster ant art/ant.png         # flat background is cut away
     python3 tools/art/import_art.py boss ant art/hive-knight.png    # flat background is cut away

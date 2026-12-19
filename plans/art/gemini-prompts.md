@@ -168,6 +168,8 @@ Creature for a mobile RPG. A lean horse-sized drake with charcoal scales cracked
 
 ## Bosses (6)
 
+> Superseded on 2026-12-19: see "Bosses as shipped" at the end of this file.
+
 Shape: tall, 3:4. Keep the plain light-gray background.
 
 ### Moonfang Alpha
@@ -219,6 +221,8 @@ Boss creature for a mobile RPG. An enormous serpentine wyrm with black scales an
 ```
 
 ## Boss cut-ins (6)
+
+> Superseded on 2026-12-19: see "Bosses as shipped" at the end of this file.
 
 Shape: tall, 3:4. These keep their scene.
 
@@ -332,4 +336,110 @@ Save as: `backdrop-hollow-sun.png`
 
 ```
 Vertical 9:16 mobile game background painting, no characters, no creatures, the lower third darker and quieter for menus, in the same dark saturated painterly style. The old observatory courtyard at night under a cracked sky, a huge black sun with a gold corona hanging above the cracked dome, pale wraith mist drifting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+## Bosses as shipped (2026-12-19, PR #174)
+
+These are the prompts that made the seven boss images now in `unity/Assets/Resources/Art/`. They replace the Bosses and Boss cut-ins sections above for every boss. Changes from the old specs: every cut-in is now a full-length standing scene, not a roaring close-up; the Moonfang Alpha's fur is black, not black-orange; the Goblin Warlord has prompts for the first time; and the Eclipse Wyrm is now a terrifying SS-rank final boss, with no black sun in the cut-in's sky (the only one is in its chest).
+
+Order of work: make the cut-in first, with the old battle art attached as the design reference. Then, in the same Gemini chat, make the battle art from it. The battle-art prompts refer to "the last image you generated in this chat", so nothing needs to be attached. The battle art is the Meshy image-to-3D source, so it keeps the plain light-gray background.
+
+Goblin Warlord: the battle art shipped is a later variant the owner chose, with bare clawed feet. The prompt below made the first version.
+
+### Goblin Warlord
+
+Cut-in, save as `bosscutin-goblin.png` (ships as `goblin-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG. Keep the attached boss's design exactly. The Goblin Warlord: a squat, heavily muscled green-skinned goblin chieftain with long pointed ears, a gold hoop earring, glowing yellow eyes, a tusked snarl and a crude spiked iron crown, in dented rust-stained goblin-forged dark iron plate with big spiked pauldrons and spiked vambraces, a tattered blood-red sash and loincloth, leather belts and a hanging chain, a huge rusty notched cleaver-blade resting on his right shoulder. Full length, head to clawed feet in frame with space around him, standing his ground in a grounded three-quarter stance facing the viewer, no foreshortening. Background: the looted night bazaar of the Old Market, torn awnings, smashed stalls and a crackling green breach overhead, embers and smoke. Dark moody lighting, deep shadows and rich painterly rendering, a green-gold rim light outlining him against the dark. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-goblin.png` (ships as `goblin-boss.png`):
+
+```
+Boss creature for a mobile RPG. The same Goblin Warlord as the attached image: keep his design and his painterly rendering exactly, but remove the whole street scene. The Goblin Warlord, boss of the Old Market breach: a squat, heavily muscled green-skinned goblin chieftain with long pointed ears, gold hoop earrings, burning yellow-orange eyes, a snarling underbite with two jutting tusks, and a crude spiked iron crown. Crude goblin-forged iron plate armour, dented, scratched and rust-stained: a riveted breastplate, big spiked round pauldrons, spiked iron vambraces, plated greaves and knee guards, bare clawed green feet. A tattered blood-red cloth sash across the chest and a torn red loincloth, layered worn leather belts and buckled straps, a hanging chain and a pouch at the hip. He rests a huge, crude, rusty notched cleaver-blade on his shoulder, its grip wrapped in leather. Rich painterly rendering with visible brushwork, glossy highlights on green skin and worn iron, deep shadows in every armour seam and fold, dramatic green-gold rim light outlining the silhouette, moody and menacing, not flat cel shading, not cartoon, not simple line art. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+### Moonfang Alpha
+
+Cut-in, save as `bosscutin-wolf.png` (ships as `wolf-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG. Keep the attached boss's design exactly. A massive alpha breach wolf the size of a car, shaggy black fur with ember-orange glowing veins, a jagged pale crescent-moon mark on its brow, scarred muzzle, breath steaming, a broken chain collar. Full body, all four legs and the tail in frame with space around it, standing square and grounded in three-quarter view, mouth closed, glaring at the viewer, no foreshortening. Background: the Harbor 7 docks at night under a huge moon, stacked containers and crane silhouettes, wet concrete. Dark moody lighting, deep shadows and rich painterly rendering, a cold moonlight rim light against the ember glow of its veins. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-wolf.png` (ships as `wolf-boss.png`):
+
+```
+Boss creature for a mobile RPG. The same Moonfang Alpha as the last image you generated in this chat for this character: keep its design and its painterly rendering exactly, but remove the whole harbor scene. A massive alpha breach wolf the size of a car, shaggy black fur with ember-orange glowing veins, a jagged pale crescent-moon mark on its brow, a scar across its muzzle, amber eyes, breath steaming, a heavy broken chain collar hanging from its neck. Rich painterly rendering with visible brushwork, glossy highlights on the fur, deep shadows, dramatic cold rim light against the ember glow, mouth closed, standing square on all four legs with the tail fully visible, not flat cel shading, not cartoon, not simple line art. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+### Hive Knight
+
+Cut-in, save as `bosscutin-ant.png` (ships as `ant-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG. Keep the attached boss's design exactly. A knight-sized armored ant queen's guard standing upright on four legs, black-green carapace shaped like plate armor with a crested helm, two forelimbs ending in long blade-like claws, acid-green glow in its joints and eyes. Full body, all six limbs and the abdomen in frame with space around it, standing grounded in three-quarter view facing the viewer, no foreshortening. Background: a collapsed subway tunnel of Line 9, cracked tiles, a derailed train car and hive resin on the walls. Dark moody lighting, deep shadows and rich painterly rendering, acid-green rim light along the carapace edges. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-ant.png` (ships as `ant-boss.png`):
+
+```
+Boss creature for a mobile RPG. The same Hive Knight as the last image you generated in this chat for this character: keep its design and its painterly rendering exactly, but remove the whole subway scene. A knight-sized armored ant queen's guard, glossy black-green carapace shaped like spiked plate armor with a crested horned helm, segmented antennae, two forelimbs ending in long curved blade-like claws, acid-green glow and dripping ichor in its joints and compound eyes, a heavy segmented abdomen. Rich painterly rendering with visible brushwork, glossy highlights on the carapace, deep shadows, acid-green rim light, every leg, both blade-claws and the whole abdomen clearly visible and separated, not flat cel shading, not cartoon, not simple line art. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+### Iron Colossus
+
+Cut-in, save as `bosscutin-golem.png` (ships as `golem-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG. Keep the attached boss's design exactly. A colossal golem fused from steel girders, concrete and a skyscraper's broken glass, a cold blue core glowing in its chest, rebar sticking out of its shoulders, floating debris orbiting its head like a crown. Full body, head to feet in frame with space around it, standing grounded in three-quarter view facing the viewer, no foreshortening. Background: the top of the Skyline Towers at night, broken glass floors and a storm of city lights far below. Dark moody lighting, deep shadows and rich painterly rendering, cold blue core light spilling across the steel and a hard rim light outlining it. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-golem.png` (ships as `golem-boss.png`):
+
+```
+Boss creature for a mobile RPG. The same Iron Colossus as the last image you generated in this chat for this character: keep its design and its painterly rendering exactly, but remove the whole rooftop scene. A colossal golem fused from blue-black steel girders, pale cracked concrete slabs and a skyscraper's broken glass, a cold blue core blazing in its chest, rusted rebar sticking out of its shoulders and arms, blocky stone fists, glowing blue eyes, chunks of floating debris orbiting its head like a crown. Rich painterly rendering with visible brushwork, glossy highlights on steel and glass, deep shadows, cold blue core light and a hard rim light outlining it, not flat cel shading, not cartoon, not simple line art. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+### Crimson Warlord
+
+Cut-in, save as `bosscutin-orc.png` (ships as `orc-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG. Keep the attached boss's design exactly. An orc warlord in crimson-lacquered scavenged plate armor and a horned iron helm, a tattered red banner on his back, a huge two-handed spiked cleaver, burning ember-orange eyes and war paint. Full body, head to boots in frame with space around him, standing grounded in three-quarter view facing the viewer, no foreshortening. Background: the base of the Red Spire at night, a burning barricade and rival guild banners. Dark moody lighting, deep shadows and rich painterly rendering, firelight rim light on the crimson plate. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-orc.png` (ships as `orc-boss.png`):
+
+```
+Boss creature for a mobile RPG. The same Crimson Warlord as the last image you generated in this chat for this character: keep its design and its painterly rendering exactly, but remove the whole burning-tower scene. A huge green-skinned orc warlord in spiked crimson-lacquered scavenged plate armor wrapped in heavy chains, a horned iron helm, tusks, burning ember-orange eyes and war paint, scarred arms, a tattered red war banner on a pole strapped to his back, a huge spiked two-handed cleaver in his right hand. Rich painterly rendering with visible brushwork, glossy highlights on the lacquered plate, deep shadows, warm firelight rim light, not flat cel shading, not cartoon, not simple line art. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+### Rift Sovereign
+
+Cut-in, save as `bosscutin-demon.png` (ships as `demon-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG. Keep the attached boss's design exactly. A tall regal demon lord with four curved horns forming a crown, long violet robes edged in magenta flame, six-fingered clawed hands, cracked obsidian skin with glowing magenta fissures, a ring of small rifts behind its head, no wings. Full body, head to the hem of the robes in frame with space around it, standing tall and still in three-quarter view facing the viewer, no foreshortening. Background: the Rift Core, a cavern of floating rock and violet rifts, a ruined city upside down above. Dark moody lighting, deep shadows and rich painterly rendering, magenta rim light along the robes and horns. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-demon.png` (ships as `demon-boss.png`):
+
+```
+Boss creature for a mobile RPG. The same Rift Sovereign as the last image you generated in this chat for this character: keep its design and its painterly rendering exactly, but remove the whole cavern scene. A tall regal demon lord with four curved black horns forming a crown, a high-collared violet robe with gold filigree, long sleeves and a hem edged in magenta flame, six-fingered clawed hands, cracked obsidian skin with glowing magenta fissures, glowing eyes, a ring of small violet rifts floating behind its head, no wings. Rich painterly rendering with visible brushwork, glossy highlights, deep shadows, magenta rim light, the whole robe hem and clawed feet visible, not flat cel shading, not cartoon, not simple line art. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+### Eclipse Wyrm
+
+Cut-in, save as `bosscutin-drake.png` (ships as `drake-boss-cutin.png`):
+
+```
+Dramatic boss scene for a mobile RPG, the final SS-rank boss and the deadliest creature in the game. The same Eclipse Wyrm as the image you just generated in this chat: an apocalyptic serpentine wyrm with battle-scarred obsidian scales cracked with burning gold seams, a long angular predator's skull with a sharp snout, a crown of swept-back black horns and bone spikes, eyes like total eclipses with blazing gold coronas, a cruel snarl baring long separated dagger-like fangs with molten gold light in its throat, a black sun with a roaring gold corona blazing in its chest, star-ember spines down its back and barbed tail, huge tattered wings spread wide like torn night sky full of dying stars. Full length, wings, legs and tail in frame, towering over the viewer from a low angle, head lowered with a predatory glare, no foreshortening of the body. Background: the Hollow Sun district of Kaelport in ruins at the end of the world, shattered towers and the old observatory burning, the sky split open and dark with no sun in it, gold lightning, embers and ash raining down. Dark moody lighting, deep shadows and rich painterly rendering, the chest corona as the main light source and a hard gold rim light outlining the horns and wings, overwhelming dread. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
+```
+
+Battle art, save as `boss-drake.png` (ships as `drake-boss.png`):
+
+```
+Boss creature for a mobile RPG, the final SS-rank boss and the deadliest creature in the game. The same Eclipse Wyrm as the last image you generated in this chat for this character, keeping its black scales, bronze belly, star-filled torn wings and the black sun in its chest, but far larger, more ancient and more terrifying: an apocalyptic serpentine wyrm, massive and heavily armoured, with a long angular predator's skull, a sharp narrow snout, a crown of long swept-back black horns and jagged bone spikes framing the head, deep-set eyes like total eclipses (a black pupil ringed by a blazing gold corona), a cruel snarl baring long, clearly separated, dagger-like fangs with molten gold light glowing in its throat. Battle-scarred obsidian scales cracked with seams of burning gold, a black sun with a roaring gold corona blazing in its chest like a wound in the world, star-ember spines down its neck, back and long barbed tail, huge tattered wings spread wide like torn night sky full of dying stars, scythe-like talons gripping the ground. Head lowered toward the viewer with a predatory, menacing glare, crouched and coiled as if about to strike. Rich painterly rendering with visible brushwork, sharp clean detail on the face, eyes and teeth, glossy highlights on the scales, deep shadows, gold corona light and a hard gold rim light outlining the horns and wings, overwhelming dread, not flat cel shading, not cartoon, not cute, not simple line art. Both wings, all four legs and the whole tail in frame. Full body, whole creature in frame with space around it, standing three-quarter view facing left, on a plain flat solid light-gray background with no shadow, no floor and no scenery, with the same painterly rendering, glossy highlights and dramatic lighting. Dark rich painterly anime glamour splash art, highly detailed, glossy skin with soft highlights, dramatic rim light and backlight, deep shadows, saturated jewel tones, intricate lace and fabric detail, ornate detailing, cinematic lighting, character fills the frame, vertical 3:4, knees-up, premium mobile RPG gacha card illustration, no text, no logo, no frame, no border, no watermark.
 ```

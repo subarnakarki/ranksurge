@@ -1,5 +1,10 @@
 """Awakened looks: a gold version of every hunter's portrait, worn at 6 stars.
 
+NOTE (2026-12-18, one-image convention — plans/2026-12-18-fullbody-portraits-one-image.md): the game no
+longer ships baked -awakened-cutin.png / -awakened-round.png files; Art.cs applies this same finish (warm
+grade, rays, sparkles, gold frame and ring) to the one source portrait at runtime. This tool stays as the
+reference implementation.
+
 Hunters drawn by render.py are drawn again with a gold aura, then every portrait (drawn or painted) gets the same
 finish: gold rays, a gold frame, sparkles and a warm grade. Writes <id>-awakened-cutin.png and -round.png.
 
