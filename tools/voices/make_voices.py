@@ -79,10 +79,19 @@ def model(name):
     path = os.path.join(MODELS, name + ".onnx")
     lang, who, quality = name.split("-")
     for ext in (".onnx", ".onnx.json"):
-        if not os.path.exists(path[:-5] + ext):
+        dst = path[:-5] + ext
+        if not os.path.exists(dst):
             url = f"{HF}{lang.split('_')[0]}/{lang}/{who}/{quality}/{name}{ext}"
             print("downloading", url)
-            urllib.request.urlretrieve(url, path[:-5] + ext)
+            # Download beside the cache and move it in only once complete, so a broken download is never
+            # mistaken for a cached model on the next run (urlretrieve raises on a short read).
+            tmp = dst + ".part"
+            try:
+                urllib.request.urlretrieve(url, tmp)
+                os.replace(tmp, dst)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
     return path
 
 
