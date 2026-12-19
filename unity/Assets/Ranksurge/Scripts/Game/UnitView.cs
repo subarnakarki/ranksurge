@@ -399,6 +399,8 @@ namespace Ranksurge.Game
                 SetFx(_mpb);
                 if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
                 if (_rig != null) foreach (var r in _rig.Renderers) if (r) r.SetPropertyBlock(_mpb);
+                // Boss props can't dissolve (URP Lit), so they appear once the body is half formed.
+                if (_rig != null) foreach (var r in _rig.PropRenderers) if (r) r.enabled = _dissolve < 0.5f;
                 if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); foreach (var r in _hunter.GearRenderers) if (r) r.SetPropertyBlock(_mpb); }
                 if (_gearFade > 0 && _model != null && _model.GearRenderers.Count > 0)
                 {

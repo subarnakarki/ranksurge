@@ -5,3 +5,7 @@ dist/
 .env*
 *.keystore
 *.jks
+
+# Python bytecode
+__pycache__/
+*.pyc
