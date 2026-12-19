@@ -31,12 +31,13 @@ namespace Ranksurge.Tests
             foreach (var kv in MonsterModels.Props)
             {
                 var model = Resources.Load<GameObject>(MonsterModels.ResourcePath(kv.Key));
+                if (model == null) { failures.Add(kv.Key + " model prefab missing, its props' bones cannot be checked"); continue; }
                 foreach (var p in kv.Value)
                 {
                     if (!System.IO.File.Exists(WeaponPropSetup.SourceFbx(p.Name))) { failures.Add(p.Name + " source FBX missing"); continue; }
                     var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(p.Name));
                     if (prefab == null) { failures.Add(p.Name + " prefab not generated"); continue; }
-                    if (model != null && !model.GetComponentsInChildren<Transform>(true).Any(t => t.name == p.Bone))
+                    if (!model.GetComponentsInChildren<Transform>(true).Any(t => t.name == p.Bone))
                         failures.Add(kv.Key + " has no bone " + p.Bone + " for " + p.Name);
                     var go = Object.Instantiate(prefab);
                     try

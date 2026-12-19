@@ -113,6 +113,11 @@ def main():
         for a in cacts:
             take = take_name(a.name)
             game = CLIP_MAP.get(take) or re.sub(r"[^A-Za-z0-9]", "", take)
+            if any(x.name == game for x in actions):
+                # The same take from a second file (clips-a/-b plus anim-*.fbx): keep the first, or the
+                # repeat would export as "Walking.001".
+                bpy.data.actions.remove(a)
+                continue
             bones = {fc.data_path.split('"')[1] for fc in a.fcurves if 'pose.bones["' in fc.data_path}
             absent = sorted(bones - rig_bones)
             if absent:

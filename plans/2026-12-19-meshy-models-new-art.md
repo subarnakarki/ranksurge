@@ -1,5 +1,19 @@
 # Meshy models for the new art: Kai's six ranks and the seven bosses — 2026-12-19
 
+**Version 1.3** (2026-12-19): CI's stretch gate failed kai-b 6231 (was 153), kai-c 2697, kai-s 957 and
+kai-a 834. The fur cloak and the coat skirts were weighted to the thighs and arms, so the swinging limbs
+dragged them. The new `tools/models/repair_cloak_weights.py` moves the thighs' weight on cloth well clear of
+the leg onto the spine, then smooths every deform group (kai-a, kai-b, kai-s: 70 passes; kai-c: 100). New
+scores: kai-b 109, kai-c 181, kai-a 137, kai-s 77, all inside the gate's allowance; kai-d and kai-e already
+passed. Also from the independent review:
+- The creature clips' hits now land on the game's damage frames (`MonsterModels.ImpactDelay`).
+- Combo strikes return every bone they move to rest.
+- The ant walks on a tripod gait, and the quadrupeds on a diagonal trot.
+- The capture prop strip includes the boss props.
+- The prop test fails when a boss prefab is missing.
+- `merge_monster.py` drops repeated takes.
+Still failing the gate: the removed Kai takes (ChargedGroundSlam, WeaponCombo, ShieldPushLeft), which
+need an owner decision.
 **Version 1.2** (2026-12-19): the goblin's cleaver and the orc's club are now Meshy generations, made by
 Subarna through Claude in Chrome with Meshy agent credits (the API can only spend general credits). They
 were made from crops of the bosses' battle art, then fitted with `tools/models/fit_prop.py`: 6k triangles,

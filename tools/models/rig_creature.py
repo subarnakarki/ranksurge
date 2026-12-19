@@ -24,7 +24,7 @@ ant outright (CLAUDE.md rule 8). This tool rigs a textured, decimated creature G
 Run on Blender 4.2 (the FBX exporter in 4.4+ bakes the active action into every clip):
 
   blender -b --factory-startup -noaudio --python rig_creature.py -- \
-      <in.glb> <out.fbx> <profile: wolf|ant|drake> [--renders <dir>]
+      <in.glb> <out.fbx> <profile: wolf|ant|drake>
 
 Prints a JSON summary on stdout (bones, clips, foot contacts, unweighted vertex count).
 """
@@ -107,6 +107,8 @@ def build(profile, mesh_obj):
     feet = foot_contacts(verts, ground, H)
     n_legs = {"wolf": 4, "drake": 4, "ant": 6}[profile]
     contacts = [c for c, n in feet if n > 25][:n_legs]
+    if len(contacts) < 2:
+        raise SystemExit("rig_creature: found %d foot contacts (need at least 2); is the mesh standing on z-min?" % len(contacts))
     # Body axis: the principal direction of a point set. The wolf's four feet stand in two clear rows,
     # so its contacts give the axis. The ant's six feet and the drake's three-quarter stance form a
     # near-square or a diamond, so those two use the body itself: the ant all of it (its abdomen makes
@@ -393,7 +395,6 @@ def author(arm, info, profile):
         c.rot("Neck", t_hit, Z, side * power)
         c.loc("Hips", wind, (0, 0.02 * H, -0.01 * H))
         c.loc("Hips", t_hit, (0, -0.04 * H * power, -0.02 * H))
-        c.loc("Chest", t_hit, (0, -0.03 * H * power, -0.02 * H))
         for l in front_legs:
             c.rot(l + "_Up", wind, X, 10 * power)
             c.rot(l + "_Up", t_hit, X, -14 * power)
@@ -406,16 +407,22 @@ def author(arm, info, profile):
         for i in range(1, 5):
             c.rot("Tail%d" % i, wind, X, 6)
             c.rot("Tail%d" % i, t_hit, Z, 10 * (1 if side >= 0 else -1))
-        # back to rest at t1 (handled by the implicit rest key at the clip end, and an explicit one)
-        for b in ("Chest", "Neck", "Head", "Spine"):
-            c.rot(b, t1, X, 0)
+        # Everything this strike moved is back at rest by t1, so a combo's next strike starts clean.
+        moved = ["Chest", "Neck", "Head", "Spine"] + [l + s for l in front_legs for s in ("_Up", "_Low")]
+        moved += ["Wing%s%d" % (w, j) for w in wings for j in (1, 2)] + ["Tail%d" % i for i in range(1, 5)]
+        for b in moved:
+            c.keys[b][t1] = Quaternion()
+        c.locs["Hips"][t1] = Vector()
 
     def walk(c, n, stride=16.0):
         order = {}
+        tripod = any(l[3] == "M" for l in legs)
         for l in legs:
             row, left = l[3], l[4] == "L"  # names are Leg<row><side><n>
-            # Diagonal gait: front-left moves with back-right (and the ant's middle-right).
-            order[l] = 0.5 if (row == "F" and left) or (row in "BM" and not left) else 0.0
+            if tripod:  # six legs: front-left, middle-right and back-left move together
+                order[l] = 0.5 if (row in "FB" and left) or (row == "M" and not left) else 0.0
+            else:  # four legs, diagonal trot: front-left with back-right
+                order[l] = 0.5 if (row == "F" and left) or (row == "B" and not left) else 0.0
         for f in range(0, n + 1, 3):
             t = f / n
             for l, ph in order.items():
@@ -455,17 +462,20 @@ def author(arm, info, profile):
     acts.append(c.bake())
 
     # --- attacks ---------------------------------------------------------------------------------
+    # Impact frames match MonsterModels.ImpactDelay (the shared library's measured hits, used by the game
+    # for damage timing): Attack 1.07 s = frame 32, DoubleCombo 0.63 s = frame 19, TripleCombo 0.77 s =
+    # frame 23 (its first hit) at 30 fps.
     c = Clip(arm, "Attack", 60)
-    strike(c, 0, 24, 54)
+    strike(c, 0, 32, 54)
     acts.append(c.bake())
     c = Clip(arm, "DoubleCombo", 75)
-    strike(c, 0, 18, 32, 0.9, side=-12)
+    strike(c, 0, 19, 32, 0.9, side=-12)
     strike(c, 32, 46, 68, 1.0, side=12)
     acts.append(c.bake())
     c = Clip(arm, "TripleCombo", 105)
-    strike(c, 0, 16, 28, 0.8, side=-10)
-    strike(c, 28, 42, 54, 0.8, side=10)
-    strike(c, 54, 76, 98, 1.3)
+    strike(c, 0, 23, 34, 0.8, side=-10)
+    strike(c, 34, 48, 60, 0.8, side=10)
+    strike(c, 60, 80, 100, 1.3)
     acts.append(c.bake())
     c = Clip(arm, "Skill1", 60)
     strike(c, 0, 28, 54, 1.2)
@@ -546,7 +556,6 @@ def author(arm, info, profile):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     src, out_fbx, profile = argv[0], argv[1], argv[2]
-    renders = argv[argv.index("--renders") + 1] if "--renders" in argv else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = bpy.context.scene
     sc.render.fps, sc.render.fps_base = FPS, 1.0
