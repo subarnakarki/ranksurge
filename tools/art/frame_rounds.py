@@ -1,5 +1,11 @@
 """Frames every hunter's round card portrait the same way (plans/art/style.md, Card framing).
 
+NOTE (2026-12-18, one-image convention — plans/2026-12-18-fullbody-portraits-one-image.md): the game no
+longer ships baked -round.png / -awakened-round.png files; Art.cs derives the rounds at runtime from the
+one source portrait using this same framing math and the table ported from framing.json. This tool stays
+as the framing reference and check-sheet generator; framing.json remains the measurement record — keep
+Art.cs's _framing table in sync when measurements change.
+
     python3 tools/art/frame_rounds.py                # rewrite every hunter in framing.json
     python3 tools/art/frame_rounds.py teo kai        # just these
     python3 tools/art/frame_rounds.py --sheet out.png [--k 0.18]   # contact sheet only, writes nothing else

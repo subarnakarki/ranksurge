@@ -51,7 +51,7 @@ Subarna's rule for every hunter portrait in the round card crop, in their words:
 - Same head size and zoom for every hunter. Test each in the actual circular crop in-game, adjusting per-character focal point, scale and offset until all match, and check the roster grid.
 - Kai's rank cards E to S: same framing, only gear, glow and presence change.
 
-How the game does it: `tools/art/framing.json` records each hunter's eye midpoint and chin in their painting, and `tools/art/frame_rounds.py` cuts every round so the eyes sit 35% from the top and the eye-to-chin distance is 18% of the circle's width, then rebuilds the gold awakened round. A new hunter gets a line in framing.json and a run of the tool (`--sheet out.png` draws a roster-style check sheet). Kai has one round portrait at every rank, so the rank cards match by design.
+How the game does it (one-image convention, 2026-12-18 — plans/2026-12-18-fullbody-portraits-one-image.md): each hunter ships ONE source portrait, the full-length `<id>-cutin.png`, and the game derives the round at runtime in `Art.cs` (`MakePaintedRound`), cutting the circle so the eyes sit 35% from the top and the eye-to-chin distance is 18% of the circle's width; the awakened look is the same portrait with a code-drawn gold grade, ring and frame. The eye/chin table lives in `Art.cs` (`_framing`, ported from `tools/art/framing.json`, which stays the measurement record; `tools/art/frame_rounds.py --sheet out.png` still draws a roster-style check sheet from it). A new hunter gets one image plus a framing entry. Kai has one source portrait at every rank, so the rank cards match by design.
 
 When a painting has too little image around the head to frame this way, the tool says so and the painting goes on the remake list.
 
