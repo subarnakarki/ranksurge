@@ -1,5 +1,10 @@
 # Meshy models for the new art: Kai's six ranks and the seven bosses — 2026-12-19
 
+**Version 1.2** (2026-12-19): the goblin's cleaver and the orc's club are now Meshy generations, made by
+Subarna through Claude in Chrome with Meshy agent credits (the API can only spend general credits). They
+were made from crops of the bosses' battle art, then fitted with `tools/models/fit_prop.py`: 6k triangles,
+grip at the origin, and tips on the same registered reach, so neither the code nor the test changed. The
+banner and the wolf retexture were not in the account yet; the banner stays the low-poly build.
 **Version 1.1** (2026-12-19): built. What changed against 1.0, and why, is in "As built" at the end.
 **Version 1.0** (2026-12-19): first version. Subarna asked: "lets build the meshy models for these
 now. Use the meshy connector or API. for non humanoid bosses use custom rigging and bones and

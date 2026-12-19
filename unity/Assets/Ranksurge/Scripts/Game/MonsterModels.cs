@@ -61,7 +61,9 @@ namespace Ranksurge.Game
         /// <summary>Boss weapon props (plans/2026-12-19-meshy-models-new-art.md). Meshy's A-pose
         /// generation dropped the Goblin Warlord's cleaver and the Crimson Warlord's mace and banner,
         /// so they ride on bones as props: a prop on one bone cannot bend or stretch, unlike a weapon
-        /// skinned into the mesh (CLAUDE.md rules 6 and 12). Bones are the boss rigs' own names
+        /// skinned into the mesh (CLAUDE.md rules 6 and 12). The cleaver and the mace are Meshy generations from
+        /// the bosses' art, fitted by tools/models/fit_prop.py; the banner is still the low-poly
+        /// tools/models/make_boss_props.py build. Bones are the boss rigs' own names
         /// (merge_monster.py keeps Meshy's names; on the 24-bone rig "Spine" is the chest).</summary>
         public static readonly Dictionary<string, Prop[]> Props = new Dictionary<string, Prop[]>
         {
