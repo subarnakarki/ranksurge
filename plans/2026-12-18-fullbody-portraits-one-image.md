@@ -7,7 +7,8 @@ now match their written descriptions; the Goblin Warlord gets his first
 cut-in, so `BossCutin` no longer falls back to his battle art). Resized to
 717×956, height 956 with aspect kept. The boss rows below record the 1.0
 extension state. Battle art (`-boss.png`, also the source of the boss rounds)
-is unchanged.
+is unchanged, except the Goblin Warlord's: `goblin-boss.png` is replaced by a dark
+painterly version made from his new cut-in.
 **Version 1.2** (2026-12-19): Kai's six cut-ins are replaced again, by the
 boss-inherited evolved portraits (Subarna: "Update the PR 174 to also include
 those"), with Kai's framing re-measured. See
