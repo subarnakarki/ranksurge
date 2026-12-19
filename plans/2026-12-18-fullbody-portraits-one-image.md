@@ -1,5 +1,16 @@
 # Full-length portraits + one-image art convention — 2026-12-18
 
+**Version 1.1** (2026-12-19): review fixes on PR #174 (Subarna: "address all
+PR comments"). The runtime round was written upside down (texture rows run
+bottom-up) and is fixed, with an edit-mode test; Kai's rank cards and skins cut
+their round from their own portrait (it was cut from base Kai); the readable
+copy no longer loses the active render target and is freed after use instead of
+kept for every hunter; awakened sparkles are seeded per hunter again;
+`tools/art/framing.json` now holds the re-measured entries for the 16 changed
+portraits (and Veyra), so it matches `Art.cs` and the check sheet shows the
+game's crop.
+**Version 1.0** (2026-12-18): first version.
+
 Owner's instruction (2026-12-18, voice): the full-body portraits generated
 2026-12-15 were never added to GitHub; replace the half / missing-leg portrait
 images in the repo with them, in a PR. Same conversation, the owner approved
@@ -18,7 +29,8 @@ code.**
   from the top — the `tools/art/frame_rounds.py` math, K = 0.18, EYE_Y = 0.35)
   plus a circular mask. The per-hunter eye/chin measurements live in a table in
   `Art.cs` (ported from `tools/art/framing.json`, re-measured for every
-  replaced/regenerated portrait in that portrait's own pixel space).
+  replaced/regenerated portrait in that portrait's own pixel space; the same
+  measurements are written back to `framing.json` in pixels, so the two match).
 - The awakened look is the **same source portrait plus a code-drawn gold
   treatment** (port of `tools/portraits/awaken.py`): warm gold grade + rays +
   frame on the body portrait, warm grade + gold ring on the round. It is driven
@@ -31,8 +43,9 @@ code.**
   framing applies until it is measured). No round file, no awakened files.
 - Superseded tools: `tools/portraits/awaken.py` and the round-writing half of
   `tools/art/frame_rounds.py` / `tools/art/import_art.py` describe the old
-  multi-file layout; their docstrings say so now. `framing.json` remains the
-  historical measurement record for the portraits that did not change.
+  multi-file layout; their docstrings say so now. `framing.json` stays the
+  measurement record for every portrait (re-measured entries included, v1.1),
+  and `frame_rounds.py --sheet` draws the same crop the game cuts.
 
 ## Portrait audit — every `*-cutin.png` in Resources/Art (85)
 

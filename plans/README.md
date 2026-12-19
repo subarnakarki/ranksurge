@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Full-length portraits, one image](2026-12-18-fullbody-portraits-one-image.md) | Full-length cut-ins replace the cropped portraits, and each hunter ships one image: the round card and the awakened look are cut and drawn from it in code, so the 128 round and awakened files are deleted | 1.1: in PR #174, review fixes in; waiting on Subarna's review |
 | [Rigging quality](2026-12-17-rigging-quality.md) | How to stop rigs deforming: new models in an A-pose with hands clear of the body, a Blender stretch gate on every model PR (score may not rise, takes may not vanish), and a hem-weight fix for coats and skirts | 1.0: gate and hem fix in progress |
 | [UI polish](2026-12-17-ui-polish.md) | Review of every main screen against top hero-collector games and eight fixes ranked by impact: home HUD (player card, Battle button, name plates), bottom nav, type and contrast, battle controls in thumb reach, Victory and loot, team screen, one button system, motion; before/after mockups of the top four | 1.0: waiting on Subarna's pick |
 | [Lantern Plaza in 3D](2026-12-17-lantern-plaza-3d.md) | The home screen's open world rebuilt from Subarna's five Gemini views: the Lantern House square in Old Market with the team in the middle, buildings that open each system, the street down to the sea, and the Kaelport skyline; blockout and preview render first, Meshy hero pieces after a credit cap, then a Unity PR | 1.0: plan written, preview render next |
@@ -53,6 +54,6 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 - **Builds:** docs-only commits don't start an APK build. The Unity build runs only when game code or assets under `unity/` change.
 - **New plans:** a new file named `YYYY-MM-DD-topic.md`, added to the table above in the same commit.
 
-- **Card framing:** every hunter's round portrait follows the framing rule in [art/style.md](art/style.md) (eyes 35% from the top, same head size for all), cut with `tools/art/frame_rounds.py`.
+- **Card framing:** every hunter's round portrait follows the framing rule in [art/style.md](art/style.md) (eyes 35% from the top, same head size for all). The game cuts it at runtime from the one source portrait (`Art.cs`, `_framing`); `tools/art/framing.json` holds the same measurements and `tools/art/frame_rounds.py --sheet` draws a check sheet of that crop.
 - **Art style:** every image prompt (hunters, monsters, bosses, cut-ins, portraits, backdrops, and every new hunter spec) is the subject, then the Rank Surge art style block word for word, with nothing after it (no Drive save line, dropped 2026-12-17). See [art/style.md](art/style.md).
 - **Icons:** anything new that shows in UI (ability, gear, currency, status, set, system, district, nav) ships with its own custom icon in the same PR, generated via `tools/icons/make_icons.py` and wired through `Icons.cs`. No shared shapes or letter badges. See the [custom icons plan](2026-12-12-custom-icons.md).
