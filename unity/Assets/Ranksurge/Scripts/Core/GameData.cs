@@ -99,7 +99,7 @@ namespace Ranksurge.Core
             ["jax"] = new HunterData
             {
                 id = "jax", name = "Jax Rivera", rank = HunterRank.C, weapon = "Staff", role = "Fire damage", glow = "#F97316", spd = 98,
-                title = "Furnace Adept", lore = "Learned to channel heat in the foundries of the industrial ward.", look = "Slicked-back hair, a soot smudge on one cheek and welding goggles around the neck, in a forge coat.",
+                title = "Furnace Adept", lore = "Learned to channel heat in the foundries of the industrial ward.", look = "Slicked-back black hair and a soot smudge on one cheek, in a heavy leather forge coat and apron.",
                 skills = new[]
                 {
                     S(B, "Ember Shot", SkillKind.Single, "fire", mult: 1, ranged: true, desc: "A bolt of flame."),
@@ -144,7 +144,7 @@ namespace Ranksurge.Core
             ["yuna"] = new HunterData
             {
                 id = "yuna", name = "Yuna Mori", rank = HunterRank.A, weapon = "Katana", role = "Single-target burst", glow = "#F43F5E", spd = 115, crit = 0.25,
-                title = "Crimson Edge", lore = "Draws and sheathes before the echo knows it has been cut.", look = "Black high ponytail tied with a red ribbon, sharp crimson eyes and a dark coat lined in red.",
+                title = "Crimson Edge", lore = "Draws and sheathes before the echo knows it has been cut.", look = "Black high ponytail tied with a red ribbon, sharp crimson eyes and black leather armour with a red sash.",
                 skills = new[]
                 {
                     S(B, "Draw Cut", SkillKind.Single, "slash", mult: 1.1, desc: "A lightning-fast draw cut."),
@@ -178,7 +178,7 @@ namespace Ranksurge.Core
             ["rin"] = new HunterData
             {
                 id = "rin", name = "Rin Asagiri", rank = HunterRank.A, weapon = "Twin daggers", role = "Assassin", glow = "#A78BFA", spd = 122, crit = 0.3,
-                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.", look = "Violet bob swept over one eye and a dark mask over the lower face, twin daggers ready.",
+                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.", look = "Violet bob swept over one eye and a black hooded leather coat over a corset, twin daggers ready.",
                 skills = new[]
                 {
                     S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy."),
@@ -189,7 +189,7 @@ namespace Ranksurge.Core
             ["ines"] = new HunterData
             {
                 id = "ines", name = "Ines Calder", rank = HunterRank.B, weapon = "Staff", role = "Support, shields", glow = "#93C5FD", spd = 106, hpMul = 1.1,
-                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.", look = "Hair pinned up in a bun, round glasses, a cream sweater and a long blue scarf.",
+                title = "Rime Warden", lore = "A guild archivist who writes frost sigils in the air faster than most people talk.", look = "Hair pinned up in a bun, round glasses, a cream sweater and a long cream scarf.",
                 skills = new[]
                 {
                     S(B, "Frost Sigil", SkillKind.Single, "spirit", mult: 0.9, ranged: true, desc: "A sigil of cold light."),

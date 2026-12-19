@@ -95,3 +95,9 @@ The sheet must lock the ponytail and ribbon silhouette, the coat and trouser out
 
 # 5. IP & Ownership Record Note
 All concepts, text prompts, image outputs, and asset files in this record are proprietary intellectual property developed for the prototype and playtest phases of *Ranksurge*. Prompts, revision notes and outputs are dated in this file's version history and the repository's commit history as a chain of custody. Assets labeled Draft or Planned are for internal pipeline reference only; only assets marked Approved go into engine builds, playtests or marketing.
+
+## Design sync addendum (2026-12-19, PR #174) — full-length portrait
+
+The shipped full-length portrait (`yuna-cutin.png`, PR #174) differs from this
+record: black leather armour and corset with a red sash and red skirt panels instead of the knee-length coat. GameData's `look` line now describes the portrait. The record
+above is kept as written; this addendum supersedes it for the shipped art.
