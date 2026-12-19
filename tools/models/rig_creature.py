@@ -308,6 +308,11 @@ class Clip:
         # about +X turns a -Y-pointing bone downward, so flip it here (legs and tail need no flip).
         if tuple(axis) == X and bone in TORSO:
             deg = -deg
+        # Wing values are written as "positive = up" (sg = +1 on the right wing, -1 on the left), but a
+        # rotation about +Y swings the right wing down; flip it too (measured on the drake: the unflipped
+        # strike raised the wings at impact, attack/idle span 1.126 against ModelQaTests' 1.1 limit).
+        if tuple(axis) == Y and bone.startswith("Wing"):
+            deg = -deg
         b = self.arm.data.bones[bone]
         m = b.matrix_local.to_3x3()
         local_axis = (m.inverted() @ Vector(axis)).normalized()

@@ -12,6 +12,11 @@ passed. Also from the independent review:
 - The capture prop strip includes the boss props.
 - The prop test fails when a boss prefab is missing.
 - `merge_monster.py` drops repeated takes.
+CI's edit-mode run on the first head failed `ModelQaTests.MonstersStayGroundedAndArticulated`: boss-drake's
+attack/idle span was 1.113 against the 1.1 limit. The wing rotations in `rig_creature.py` were authored with
+the wrong sign, so the strike raised the wings at impact. With the sign fixed, the ratio is 0.918, and the wings
+beat down at impact and lift in Victory. The same run's `AttacksDipLikeTheSharedClip` failure (ines, 0.938) is
+red on main too (run 50433710593), and ines is not touched here.
 Still failing the gate: the removed Kai takes (ChargedGroundSlam, WeaponCombo, ShieldPushLeft), which
 need an owner decision.
 **Version 1.2** (2026-12-19): the goblin's cleaver and the orc's club are now Meshy generations, made by
