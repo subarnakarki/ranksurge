@@ -39,7 +39,26 @@ CLIP_MAP = {
     "Triple_Combo_Attack": "TripleCombo",
     "victory": "Victory",
     "Walking": "Walking",
+    "walking_man": "Walking",  # the rig task's bundled takes (24-bone rig, 2026-12-19)
+    "running": "Running",
 }
+
+
+def take_name(action_name):
+    """The clip's take from an imported action name. Packs from one multi-clip
+    animate request name actions "...|<Take>"; the CLI's one-file-per-action
+    downloads (anim-<Take>.fbx, plans/2026-12-19-meshy-models-new-art.md) name
+    them "...|<Take>|baselayer", so a trailing layer name is skipped."""
+    parts = action_name.split("|")
+    while len(parts) > 1 and parts[-1].lower() in ("baselayer", "base layer"):
+        parts.pop()
+    return parts[-1]
+
+
+def clip_files(pack_dir):
+    """CLIP_FILES plus any per-action anim-*.fbx files in the pack."""
+    extra = sorted(f for f in os.listdir(pack_dir) if f.startswith("anim-") and f.endswith(".fbx"))
+    return ["walking.fbx", "running.fbx", "clips-a.fbx", "clips-b.fbx"] + extra
 
 
 def import_fbx(path):
@@ -64,6 +83,8 @@ def apply_object_rotation(arm):
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     pack_dir, out_fbx = argv[0], argv[1]
+    # --weld <m>: merge vertices closer than <m> metres (see merge_hunter.py's --weld).
+    weld = float(argv[argv.index("--weld") + 1]) if "--weld" in argv else 0.0
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -82,7 +103,7 @@ def main():
     # --- 2. gather the clips: walking/running from the rig, the rest bought --
     actions = []
     missing = {}
-    for fn in ("walking.fbx", "running.fbx", "clips-a.fbx", "clips-b.fbx"):
+    for fn in clip_files(pack_dir):
         path = os.path.join(pack_dir, fn)
         if not os.path.exists(path):
             continue
@@ -90,8 +111,13 @@ def main():
         for o in cobjs:
             bpy.data.objects.remove(o, do_unlink=True)
         for a in cacts:
-            take = a.name.split("|")[-1]
+            take = take_name(a.name)
             game = CLIP_MAP.get(take) or re.sub(r"[^A-Za-z0-9]", "", take)
+            if any(x.name == game for x in actions):
+                # The same take from a second file (clips-a/-b plus anim-*.fbx): keep the first, or the
+                # repeat would export as "Walking.001".
+                bpy.data.actions.remove(a)
+                continue
             bones = {fc.data_path.split('"')[1] for fc in a.fcurves if 'pose.bones["' in fc.data_path}
             absent = sorted(bones - rig_bones)
             if absent:
@@ -116,6 +142,19 @@ def main():
         bpy.data.materials.remove(m)
     for img in list(bpy.data.images):
         bpy.data.images.remove(img)
+
+    # --- 3b. weld decimation seams (merge_hunter.py's --weld) ----------------
+    welded = 0
+    if weld > 0:
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(mesh.data)
+        before = len(bm.verts)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=weld / max(mesh.matrix_world.to_scale()[0], 1e-9))
+        welded = before - len(bm.verts)
+        bm.to_mesh(mesh.data)
+        bm.free()
+        mesh.data.update()
 
     # --- 4. export (same settings as the hunter pipeline) --------------------
     if arm.animation_data is None:
@@ -147,6 +186,7 @@ def main():
         "actions": {a.name: [round(a.frame_range[0], 1), round(a.frame_range[1], 1)] for a in actions},
         "tris": sum(p.loop_total - 2 for p in me.polygons),
         "missing_bones": missing,
+        "welded": welded,
     }
     print("SUMMARY " + json.dumps(summary))
 

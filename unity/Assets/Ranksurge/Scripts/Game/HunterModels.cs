@@ -160,12 +160,17 @@ namespace Ranksurge.Game
             // back-arch stretch is not an idle pose in a still (QA fix-all idle class).
             ["rin"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("FastLightning", 4.20f, 10.83f)),
             ["tavita"] = new Rig(30, new[] { "Idle1", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 1.50f, 4.33f)),
-            ["kai-e"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
-            ["kai-d"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
-            ["kai-c"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("ChargedGroundSlam", 1.62f, 3.00f)),
-            ["kai-b"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
-            ["kai-a"] = new Rig(60, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)),
-            ["kai-s"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ChargedGroundSlam", 1.63f, 3.00f)),
+            // Kai's six rank models were regenerated from the boss-inherited portraits on 2026-12-19
+            // (plans/2026-12-19-meshy-models-new-art.md) and carry the standard 13-action library at 30 fps,
+            // so every rank uses its Attack / DoubleCombo / TripleCombo. The older per-rank takes
+            // (ChargedGroundSlam, WeaponCombo, ShieldPushLeft) are not in the new packs. Kai still idles on
+            // the base Idle take alone.
+            ["kai-e"] = KaiRankRig(),
+            ["kai-d"] = KaiRankRig(),
+            ["kai-c"] = KaiRankRig(),
+            ["kai-b"] = KaiRankRig(),
+            ["kai-a"] = KaiRankRig(),
+            ["kai-s"] = KaiRankRig(),
             ["lio"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["lucien"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
@@ -217,6 +222,8 @@ namespace Ranksurge.Game
         };
 
         /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>
+        static Rig KaiRankRig() => new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
+
         static Rig Api() => new Rig(30, new[] { "Idle1", "Idle2", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f));
 
         // Idle2 closure, roster-wide (plans/2026-12-15-qa-fix-all-idle2.md): the shared

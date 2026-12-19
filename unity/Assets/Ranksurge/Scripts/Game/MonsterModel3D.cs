@@ -6,7 +6,8 @@ namespace Ranksurge.Game
 {
     /// <summary>
     /// A real Meshy monster/boss model in the arena: the model-side counterpart of
-    /// <see cref="Hunter3D"/>, minus weapons, skins and sway (creatures have none).
+    /// <see cref="Hunter3D"/>, minus skins and sway (creatures have none); weapons only as the
+    /// boss props in MonsterModels.Props.
     /// Loads the prefab <see cref="MonsterModelSetup"/> generated, plays the model's
     /// own clip library through its Animator, and normalizes the model to the unit's
     /// height like the hunters. UnitView drives it exactly where it used to drive
@@ -22,6 +23,10 @@ namespace Ranksurge.Game
         /// <summary>Always empty: real boss models wear no code-built gear (Monster3D's
         /// DressBoss crowns belong to the primitive bodies). Kept for UnitView parity.</summary>
         public readonly List<Renderer> GearRenderers = new List<Renderer>();
+        /// <summary>The boss props' renderers (AttachProps). Their URP Lit material has no dissolve, so
+        /// UnitView shows them only while the body is more than half formed: they do not float in the air
+        /// before the boss forms in, or stay solid through its death dissolve.</summary>
+        public readonly List<Renderer> PropRenderers = new List<Renderer>();
         readonly Animator _animator;
         readonly Material _bodyMat;
         bool _down;
@@ -73,6 +78,9 @@ namespace Ranksurge.Game
             go.transform.localScale = Vector3.one * s;
             go.transform.localPosition = new Vector3(0, -bounds.min.y * s, 0);
 
+            // Boss weapon props (MonsterModels.Props), attached while the model is still in its bind pose.
+            AttachProps(go.transform, key, height);
+
             _animator = go.GetComponentInChildren<Animator>();
             if (_animator != null)
             {
@@ -82,6 +90,54 @@ namespace Ranksurge.Game
                 if (_animator.runtimeAnimatorController != null)
                     go.AddComponent<HunterIdle>().Init(_animator, MonsterModels.IdlesFor(key));
             }
+        }
+
+        /// <summary>
+        /// Puts each of this boss's weapon props on its bone, the hunters' way (Hunter3D.WeaponProp):
+        /// a holder cancels the bone/model scale so the prop is in world units, and the prefab is scaled
+        /// by u = height / 3.3 relative to its authored root scale (which carries the FBX importer's unit
+        /// compensation). Held props keep the hand bone's axes (grip at the origin, length along +Y);
+        /// back props stand upright behind the bone, aligned to the model. A prop whose prefab was not
+        /// generated into the build is skipped. Props are not gear: an Echo of the boss keeps its weapon.
+        /// </summary>
+        void AttachProps(Transform model, string key, float height)
+        {
+            float u = height / 3.3f;
+            foreach (var p in MonsterModels.PropsOf(key))
+            {
+                var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(p.Name));
+                var bone = FindDeep(model, p.Bone);
+                if (prefab == null || bone == null) continue;
+                var holder = new GameObject("prop-" + p.Name).transform;
+                holder.SetParent(bone, false);
+                var ls = bone.lossyScale;
+                holder.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
+                if (p.Back)
+                {
+                    holder.rotation = Quaternion.LookRotation(Root.forward, Root.up);
+                    holder.position = bone.position - Root.forward * 0.28f * u + Vector3.down * 0.9f * u;
+                }
+                var inst = Object.Instantiate(prefab, holder, false);
+                inst.name = p.Name;
+                inst.transform.localScale = prefab.transform.localScale * u;
+                foreach (var r in inst.GetComponentsInChildren<Renderer>(true))
+                {
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    r.receiveShadows = false;
+                    PropRenderers.Add(r);
+                }
+            }
+        }
+
+        static Transform FindDeep(Transform root, string name)
+        {
+            if (root.name == name) return root;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var found = FindDeep(root.GetChild(i), name);
+                if (found != null) return found;
+            }
+            return null;
         }
 
         /// <summary>Idle plays on its own; energy speeds the Animator up while the unit acts.</summary>

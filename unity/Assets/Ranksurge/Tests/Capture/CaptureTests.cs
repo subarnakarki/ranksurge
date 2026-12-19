@@ -526,8 +526,10 @@ namespace Ranksurge.Tests
                     yield return null;
                 }
 
-                // Weapon props on their own, framed on their bounds: the sculpt is the point.
-                foreach (var name in HunterModels.WeaponProps)
+                // Weapon props on their own, framed on their bounds: the sculpt is the point. The bosses'
+                // props (MonsterModels.Props) are included, so every prop the build generates is captured
+                // (CLAUDE.md rule 12).
+                foreach (var name in HunterModels.WeaponProps.Concat(MonsterModels.PropNames).Distinct())
                 {
                     var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(name));
                     Assert.IsNotNull(prefab, "weapon prop prefab not generated: " + name);
