@@ -1,5 +1,6 @@
 # Meshy models for the new art: Kai's six ranks and the seven bosses — 2026-12-19
 
+**Version 1.1** (2026-12-19): built. What changed against 1.0, and why, is in "As built" at the end.
 **Version 1.0** (2026-12-19): first version. Subarna asked: "lets build the meshy models for these
 now. Use the meshy connector or API. for non humanoid bosses use custom rigging and bones and
 animations". This follows PR #174, which replaced Kai's six portraits and all seven boss images, so
@@ -83,3 +84,49 @@ reported, not filled. The API pool and the web pool are separate, and this job u
   weight cleanup after the first pose renders.
 - Kai's per-rank blade props were sized to the old models' hands; tip sockets are re-measured on the
   new FBXs.
+
+## As built (v1.1)
+
+Subarna approved the deformation-safety plan ("okay do that"). In short: weapons as props, reduce
+before rigging, cloth repair, small fixes, custom creature rigs, and the usual gate.
+
+- **References:** Kai C and S were redone once each, because their arms were buried in the cloak
+  (rule 2), at 9 cr each. Six references cost 72 cr in total.
+- **Generation:** 30 cr per model, not the planned 20. 13 models cost 390 cr. The goblin's cleaver and
+  the orc's mace and banner did not survive the A-pose generation.
+- **Reduced before rigging:** the generations were 1.5–3.6 million triangles, and Meshy's rigger takes
+  at most 300k. Each was decimated to 35k (40k for the creatures) in Blender, keeping its UVs and
+  textures. The first pass decimated without welding the glTF's UV-seam splits, which opened gaps of
+  up to 2 mm along every seam. Seven models (Kai's six ranks and the goblin) had been rigged on those
+  meshes before this was caught. Their merges seal the gaps with `merge_hunter.py` /
+  `merge_monster.py --weld 0.002`, and the rest were re-decimated with welded seams. Every shipped mesh
+  is checked as one solid body plus its designed loose parts.
+- **Rig and clips (humanoids):** Meshy's rigging now returns a 24-bone skeleton whose spine runs
+  Hips > Spine02 > Spine01 > Spine. `merge_hunter.py` maps it to the mixamorig names (`BONE_MAP_24`).
+  The CLI's animate takes one action per task, so the packs hold `anim-<Take>.fbx` files, and both
+  merge tools now read those. All 10 humanoids carry the standard 15 clips. Kai's rig table now uses
+  Attack / DoubleCombo / TripleCombo at every rank, since the older per-rank takes are not in the new
+  packs. Cost: 5 cr per rig plus 39 cr per 13 clips.
+- **Blender version:** the merge tools must run on Blender 4.2. On 4.4 and later, the FBX exporter bakes
+  the active action into every clip (slotted actions), which froze every clip in the first test merge.
+- **Custom creature rigs:** `tools/models/rig_creature.py`. It squares up the three-quarter-pose
+  generations and builds a skeleton from measurements of each mesh. Legs hang from a ground-level root,
+  so the feet stay planted. It uses heat weights with nearest-bone fill and authors 15 clips under the
+  game's names. Wolf: 22 bones; ant: 25; drake: 28 (with wings). The wolf's breath puff was cut off
+  before rigging. No credits.
+- **Textures:** each model's own Meshy maps. Kai's old normal and metallic maps were baked for the old
+  models' UVs, so they are replaced. The bosses gain normal and metallic-smoothness maps, which
+  MonsterModelSetup already reads.
+- **Boss props:** `tools/models/make_boss_props.py` builds `goblin-cleaver`, `orc-mace` and `orc-banner`
+  (low-poly, painted atlas). They are registered in `MonsterModels.Props` and set up by WeaponPropSetup.
+  MonsterModel3D attaches them (cleaver and mace on RightHand; banner upright behind the chest), and
+  `MonsterModelTests.BossPropsExistAndMeasureTheirRegisteredTips` checks their size numerically.
+- **Measured in Blender:** every model's idles keep the lowest point within ±0.07 of the ground (Meshy's
+  combat stance crouch is the deepest), and heights run 1.80–1.92. Pose renders of idle, attack,
+  combos, hit and walk show no tearing.
+- **Credits:** 908 spent of the 918 at the start. Of that, 161 cr went on rigs and clips for the
+  seam-gapped meshes; those were kept and sealed, not redone. 10 cr are left.
+
+Not verified: the in-engine look. That covers prop grip alignment, banner placement, facing, scale in
+the boss slot, and cloak and coat deformation at battle scale. In-engine captures and Subarna's device
+verdict are the gate (CLAUDE.md: no screenshots, no merge).

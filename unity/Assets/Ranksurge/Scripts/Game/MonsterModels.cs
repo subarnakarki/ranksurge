@@ -46,6 +46,37 @@ namespace Ranksurge.Game
 
         public static string ResourcePath(string key) => "Models/Monsters/" + key;
 
+        /// <summary>A weapon prop a boss model carries: the prop's name (a Models/Weapons source, set
+        /// up by WeaponPropSetup like the hunters' props), the bone it rides on, whether it is worn on
+        /// the back (upright, behind that bone, aligned to the model) instead of held, and its registered
+        /// tip (the prop's farthest point along +Y at u = 1, measured by tools/models/make_boss_props.py).</summary>
+        public readonly struct Prop
+        {
+            public readonly string Name, Bone;
+            public readonly bool Back;
+            public readonly float Tip;
+            public Prop(string name, string bone, bool back, float tip) { Name = name; Bone = bone; Back = back; Tip = tip; }
+        }
+
+        /// <summary>Boss weapon props (plans/2026-12-19-meshy-models-new-art.md). Meshy's A-pose
+        /// generation dropped the Goblin Warlord's cleaver and the Crimson Warlord's mace and banner,
+        /// so they ride on bones as props: a prop on one bone cannot bend or stretch, unlike a weapon
+        /// skinned into the mesh (CLAUDE.md rules 6 and 12). Bones are the boss rigs' own names
+        /// (merge_monster.py keeps Meshy's names; on the 24-bone rig "Spine" is the chest).</summary>
+        public static readonly Dictionary<string, Prop[]> Props = new Dictionary<string, Prop[]>
+        {
+            ["boss-goblin"] = new[] { new Prop("goblin-cleaver", "RightHand", false, 1.74f) },
+            ["boss-orc"] = new[] { new Prop("orc-mace", "RightHand", false, 1.88f), new Prop("orc-banner", "Spine", true, 2.92f) },
+        };
+
+        /// <summary>Every boss prop name, for WeaponPropSetup.</summary>
+        public static IEnumerable<string> PropNames
+        {
+            get { foreach (var list in Props.Values) foreach (var p in list) yield return p.Name; }
+        }
+
+        public static Prop[] PropsOf(string key) => key != null && Props.TryGetValue(key, out var p) ? p : new Prop[0];
+
         /// <summary>Idle variants every monster model ships (Idle_02 / Idle_03 / Combat_Stance
         /// in the library), rotated by HunterIdle like the hunters'. Idle2 is NOT in the
         /// rotation: it is the same shared library take the hunters use, and on the biped

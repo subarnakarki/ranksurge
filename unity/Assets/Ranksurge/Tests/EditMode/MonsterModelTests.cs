@@ -15,6 +15,43 @@ namespace Ranksurge.Tests
         {
             // The repo carries the FBX files and textures; controllers and prefabs are generated.
             MonsterModelSetup.Apply();
+            WeaponPropSetup.Apply();
+        }
+
+        /// <summary>
+        /// Boss weapon props (plans/2026-12-19-meshy-models-new-art.md): every registered prop has its
+        /// source files and a generated prefab, and measures its registered tip numerically, with the
+        /// prefab root's unit compensation included (CLAUDE.md rule 7: FBX unit declarations lie, and
+        /// Kai's dagger once shipped at about 1 cm). The prop's bone must exist in the boss rig.
+        /// </summary>
+        [Test]
+        public void BossPropsExistAndMeasureTheirRegisteredTips()
+        {
+            var failures = new System.Collections.Generic.List<string>();
+            foreach (var kv in MonsterModels.Props)
+            {
+                var model = Resources.Load<GameObject>(MonsterModels.ResourcePath(kv.Key));
+                foreach (var p in kv.Value)
+                {
+                    if (!System.IO.File.Exists(WeaponPropSetup.SourceFbx(p.Name))) { failures.Add(p.Name + " source FBX missing"); continue; }
+                    var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(p.Name));
+                    if (prefab == null) { failures.Add(p.Name + " prefab not generated"); continue; }
+                    if (model != null && !model.GetComponentsInChildren<Transform>(true).Any(t => t.name == p.Bone))
+                        failures.Add(kv.Key + " has no bone " + p.Bone + " for " + p.Name);
+                    var go = Object.Instantiate(prefab);
+                    try
+                    {
+                        var rs = go.GetComponentsInChildren<Renderer>(true);
+                        if (rs.Length == 0) { failures.Add(p.Name + " has no renderer"); continue; }
+                        var b = rs[0].bounds;
+                        foreach (var r in rs) b.Encapsulate(r.bounds);
+                        if (b.max.y < p.Tip * 0.85f || b.max.y > p.Tip * 1.15f)
+                            failures.Add(p.Name + " tip at " + b.max.y.ToString("0.000") + ", registered " + p.Tip);
+                    }
+                    finally { Object.DestroyImmediate(go); }
+                }
+            }
+            Assert.IsEmpty(failures, string.Join("; ", failures));
         }
 
         [Test]

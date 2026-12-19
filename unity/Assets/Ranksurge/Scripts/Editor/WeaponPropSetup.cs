@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Ranksurge.Game;
@@ -20,6 +21,9 @@ namespace Ranksurge.EditorTools
         public const string SourceDir = "Assets/Ranksurge/Models/Weapons";
         public const string PrefabDir = "Assets/Resources/Models/Weapons";
 
+        /// <summary>Every prop to set up: the hunters' and the bosses' (MonsterModels.Props).</summary>
+        public static IEnumerable<string> AllProps => HunterModels.WeaponProps.Concat(MonsterModels.PropNames).Distinct();
+
         public static string SourceFbx(string name) => SourceDir + "/" + name + ".fbx";
         public static string PrefabPath(string name) => PrefabDir + "/" + name + ".prefab";
         static string MaterialPath(string name) => PrefabDir + "/" + name + "-material.mat";
@@ -29,19 +33,19 @@ namespace Ranksurge.EditorTools
         public static string PropAt(string assetPath)
         {
             if (!assetPath.StartsWith(SourceDir + "/")) return null;
-            foreach (var n in HunterModels.WeaponProps)
+            foreach (var n in AllProps)
                 if (assetPath.StartsWith(SourceDir + "/" + n)) return n;
             return null;
         }
 
         public static bool NeedsSetup =>
-            HunterModels.WeaponProps.Any(n => File.Exists(SourceFbx(n)) && !File.Exists(PrefabPath(n)));
+            AllProps.Any(n => File.Exists(SourceFbx(n)) && !File.Exists(PrefabPath(n)));
 
         [MenuItem("Ranksurge/Set Up Weapon Props")]
         public static void Apply()
         {
             int done = 0;
-            foreach (var name in HunterModels.WeaponProps)
+            foreach (var name in AllProps)
                 if (ApplyOne(name)) done++;
             if (done > 0) Debug.Log("Ranksurge: " + done + " weapon props set up (prefabs + materials generated).");
         }
