@@ -46,9 +46,9 @@ else:  # the game's opening pose: pivot (0,3.2,9.5) Unity, pitch ~10 deg, 9:16, 
     t = 1e9
     if dx > 1e-3: t = min(t, 4.5 / dx)
     elif dx < -1e-3: t = min(t, 8.0 / -dx)
-    if dz > 1e-3: t = min(t, 6.5 / dz)
+    if dz > 1e-3: t = min(t, 5.9 / dz)
     elif dz < -1e-3:
-        t = min(t, 10.5 / -dz)
+        t = min(t, 9.0 / -dz)
         st = 22 / -dz
         if abs(dx) > 1e-3: st = min(st, 1.8 / abs(dx))
         t = max(t, st)

@@ -37,7 +37,7 @@ namespace Ranksurge.Game
         /// <summary>Free room around the pivot before the camera would enter a building, in the Lantern
         /// Plaza: the Lantern House steps to the north, the notice board and the east houses, the standing
         /// stones and the stall houses to the west, and the south row at the mouth of the street.</summary>
-        public const float NorthReach = 6.5f, EastReach = 4.5f, WestReach = 8f, SouthReach = 10.5f;
+        public const float NorthReach = 5.9f, EastReach = 4.5f, WestReach = 8f, SouthReach = 9f;
         /// <summary>The market street runs south from the square between two rows of houses: the camera
         /// may back down it while it stays within this half width of the street's middle.</summary>
         public const float StreetHalfWidth = 1.8f, StreetReach = 22f;

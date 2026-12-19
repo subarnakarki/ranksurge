@@ -29,10 +29,10 @@ namespace Ranksurge.Game
         {
             if (_plazaTried) return _plaza;
             _plazaTried = true;
-            var data = Resources.Load<TextAsset>(PlazaFolder + "plaza");
-            if (data == null) return null;
             foreach (var a in PlazaAtlases)
                 if (Resources.Load<Texture2D>(PlazaFolder + a) == null) { Debug.LogWarning("Lantern Plaza: atlas missing: " + a); return null; }
+            var data = Resources.Load<TextAsset>(PlazaFolder + "plaza");
+            if (data == null) return null;
             PlazaMesh baked;
             try { baked = PlazaMesh.Read(data.bytes); }
             catch (System.Exception e) { Debug.LogWarning("Lantern Plaza: " + e.Message); return null; }
@@ -72,6 +72,12 @@ namespace Ranksurge.Game
                 pieces.Add(new PlazaPiece { mesh = mesh, atlas = p.atlas, ground = p.ground });
             }
             _plaza = pieces;
+            // The meshes are kept for the whole run; free them when it ends (each editor Play session too).
+            Application.quitting += () =>
+            {
+                if (_plaza != null) foreach (var piece in _plaza) if (piece.mesh) Object.Destroy(piece.mesh);
+                _plaza = null; _plazaTried = false;
+            };
             return _plaza;
         }
 
@@ -200,7 +206,9 @@ namespace Ranksurge.Game
             var r = go.AddComponent<MeshRenderer>();
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             r.receiveShadows = false;
-            r.sharedMaterial = PlazaMat("plaza-sky", tex, 0, 0);
+            var skyMat = PlazaMat("plaza-sky", tex, 0, 0);
+            skyMat.renderQueue = 2450;   // after the town, so the screen-filling ring only fills what's left
+            r.sharedMaterial = skyMat;
             go.AddComponent<FollowCamera>();
             var owner = _root.gameObject.GetComponent<MeshOwner>();
             if (owner == null) owner = _root.gameObject.AddComponent<MeshOwner>();

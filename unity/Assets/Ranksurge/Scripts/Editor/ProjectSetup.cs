@@ -238,11 +238,13 @@ namespace Ranksurge.EditorTools
                 p.wrapModeU = assetPath.EndsWith("plaza-sky.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
                 p.wrapModeV = TextureWrapMode.Clamp;
                 p.filterMode = FilterMode.Trilinear;
-                p.maxTextureSize = 2048;
+                // The sky ring is a 4096 px panorama round the whole horizon: halved, the skyline goes soft.
+                int max = assetPath.EndsWith("plaza-sky.png") ? 4096 : 2048;
+                p.maxTextureSize = max;
                 p.textureCompression = TextureImporterCompression.CompressedHQ;
                 var droid = p.GetPlatformTextureSettings("Android");
                 droid.overridden = true;
-                droid.maxTextureSize = 2048;
+                droid.maxTextureSize = max;
                 droid.format = TextureImporterFormat.ASTC_6x6;
                 droid.textureCompression = TextureImporterCompression.Compressed;
                 p.SetPlatformTextureSettings(droid);

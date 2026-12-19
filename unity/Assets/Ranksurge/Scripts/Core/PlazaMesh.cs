@@ -51,6 +51,9 @@ namespace Ranksurge.Core
                 int nv = checked((int)r.ReadUInt32()), ni = checked((int)r.ReadUInt32());
                 if (nv > 65535) throw new InvalidDataException($"plaza mesh: part {p.name} has {nv} corners (max 65535)");
                 if (ni % 3 != 0) throw new InvalidDataException($"plaza mesh: part {p.name} index count {ni} is not whole triangles");
+                long left = bytes.Length - r.BaseStream.Position;
+                long need = (long)nv * ((p.ground ? 8 : 5) * 4) + (long)ni * 2;
+                if (need > left) throw new EndOfStreamException($"plaza mesh: part {p.name} needs {need} bytes, {left} left");
                 p.positions = Floats(r, nv * 3);
                 p.uvs = Floats(r, nv * 2);
                 p.normals = p.ground ? Floats(r, nv * 3) : null;
