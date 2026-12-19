@@ -1,5 +1,10 @@
 # Kai: boss-inherited rank evolution — 2026-12-19
 
+**Version 1.1** (2026-12-19): Kai's card shows a rank's look only once he has
+beaten that rank's boss as well as reached its level
+(`GameData.KaiPortraitRank`, used by `Art.LookOf` in `App.cs`), so the
+tutorial's rank-up to D keeps the E look until the Goblin Warlord falls. Review
+fix on PR #174. The 3D rank models still follow level alone.
 **Version 1.0** (2026-12-19): first version. Brings the approved design
 proposal into the repo and puts its portraits in the game (PR #174).
 
