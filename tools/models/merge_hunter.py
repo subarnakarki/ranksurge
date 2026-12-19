@@ -70,6 +70,36 @@ BONE_MAP = {
     "RightToe_end": "mixamorig:RightToe_End",
 }
 
+# The 24-bone rig Meshy's rigging returns as of 2026-12-19 (plans/2026-12-19-meshy-models-new-art.md):
+# the spine runs Hips > Spine02 > Spine01 > Spine, so its "Spine" is the chest (mixamorig:Spine2) and
+# cannot share BONE_MAP's "Spine" entry. Used instead of BONE_MAP when the rig has a Spine02 bone.
+BONE_MAP_24 = {
+    "Hips": "mixamorig:Hips",
+    "Spine02": "mixamorig:Spine",
+    "Spine01": "mixamorig:Spine1",
+    "Spine": "mixamorig:Spine2",
+    "neck": "mixamorig:Neck",
+    "Head": "mixamorig:Head",
+    "head_end": "mixamorig:HeadTop_End",
+    "headfront": "headfront",
+    "LeftShoulder": "mixamorig:LeftShoulder",
+    "LeftArm": "mixamorig:LeftArm",
+    "LeftForeArm": "mixamorig:LeftForeArm",
+    "LeftHand": "mixamorig:LeftHand",
+    "RightShoulder": "mixamorig:RightShoulder",
+    "RightArm": "mixamorig:RightArm",
+    "RightForeArm": "mixamorig:RightForeArm",
+    "RightHand": "mixamorig:RightHand",
+    "LeftUpLeg": "mixamorig:LeftUpLeg",
+    "LeftLeg": "mixamorig:LeftLeg",
+    "LeftFoot": "mixamorig:LeftFoot",
+    "LeftToeBase": "mixamorig:LeftToeBase",
+    "RightUpLeg": "mixamorig:RightUpLeg",
+    "RightLeg": "mixamorig:RightLeg",
+    "RightFoot": "mixamorig:RightFoot",
+    "RightToeBase": "mixamorig:RightToeBase",
+}
+
 # Meshy clip take name -> game clip name (the API batch's shared library).
 CLIP_MAP = {
     "Attack": "Attack",
@@ -87,6 +117,8 @@ CLIP_MAP = {
     "Triple_Combo_Attack": "TripleCombo",
     "victory": "Victory",
     "Walking": "Walking",
+    "walking_man": "Walking",  # the rig task's bundled takes (24-bone rig)
+    "running": "Running",
 }
 
 CLIP_FILES = ["clips-a.fbx", "clips-b.fbx", "walking.fbx", "running.fbx"]
@@ -106,6 +138,23 @@ def seg_dist(p, a, b):
     denom = ab.length_squared
     t = 0.0 if denom == 0 else max(0.0, min(1.0, (p - a).dot(ab) / denom))
     return (p - (a + ab * t)).length
+
+
+def take_name(action_name):
+    """The clip's take from an imported action name. Packs from one multi-clip
+    animate request name actions "...|<Take>"; the CLI's one-file-per-action
+    downloads (anim-<Take>.fbx, plans/2026-12-19-meshy-models-new-art.md) name
+    them "...|<Take>|baselayer", so a trailing layer name is skipped."""
+    parts = action_name.split("|")
+    while len(parts) > 1 and parts[-1].lower() in ("baselayer", "base layer"):
+        parts.pop()
+    return parts[-1]
+
+
+def clip_files(pack_dir):
+    """CLIP_FILES plus any per-action anim-*.fbx files in the pack."""
+    extra = sorted(f for f in os.listdir(pack_dir) if f.startswith("anim-") and f.endswith(".fbx"))
+    return list(CLIP_FILES) + extra
 
 
 def import_fbx(path):
@@ -135,6 +184,11 @@ def main():
     argv = sys.argv[sys.argv.index("--") + 1:]
     pack_dir, out_fbx = argv[0], argv[1]
     chest_sway = "--chest-sway" in argv
+    # --weld <m>: merge vertices closer than <m> metres before the sway mask is painted. For meshes
+    # decimated without welding their UV seams first, which opens hairline gaps along every seam
+    # (plans/2026-12-19-meshy-models-new-art.md). The merged vertex keeps one side's weights; both
+    # sides sat within a few millimetres of each other, so their weights already agree.
+    weld = float(argv[argv.index("--weld") + 1]) if "--weld" in argv else 0.0
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -153,7 +207,7 @@ def main():
     # --- 2. pull the clips off every clip file ------------------------------
     kept = {}  # take name -> action
     rest_check = {}
-    for fname in CLIP_FILES:
+    for fname in clip_files(pack_dir):
         path = os.path.join(pack_dir, fname)
         if not os.path.exists(path):
             continue
@@ -172,7 +226,7 @@ def main():
                     diffs.append("%s:%.4f" % (name, d))
             rest_check[fname] = diffs
         for a in acts:
-            take = a.name.split("|")[-1]
+            take = take_name(a.name)
             a.use_fake_user = True
             if take in kept:
                 bpy.data.actions.remove(a)
@@ -182,6 +236,9 @@ def main():
             bpy.data.objects.remove(o, do_unlink=True)
 
     # --- 3. rename bones (armature, vertex groups, action paths) ------------
+    global BONE_MAP
+    if arm.data.bones.get("Spine02") is not None:
+        BONE_MAP = BONE_MAP_24
     for old, new in BONE_MAP.items():
         bone = arm.data.bones.get(old)
         if bone is not None:
@@ -235,6 +292,20 @@ def main():
         bpy.data.materials.remove(m)
     for img in list(bpy.data.images):
         bpy.data.images.remove(img)
+
+    # --- 5b. weld decimation seams --------------------------------------------
+    welded = 0
+    if weld > 0:
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(mesh.data)
+        before = len(bm.verts)
+        # The rigged FBX imports in centimetres under a 0.01 object scale: convert metres to mesh units.
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=weld / max(mesh.matrix_world.to_scale()[0], 1e-9))
+        welded = before - len(bm.verts)
+        bm.to_mesh(mesh.data)
+        bm.free()
+        mesh.data.update()
 
     # --- 6. sway mask into the "jiggle" vertex colours ----------------------
     # Each vertex is measured against the capsule chain of the body part it is
@@ -372,6 +443,7 @@ def main():
         "actions": {a.name: [round(a.frame_range[0], 1), round(a.frame_range[1], 1)] for a in actions},
         "verts": len(me.vertices),
         "tris": sum(p.loop_total - 2 for p in me.polygons),
+        "welded": welded,
         "rest_check": rest_check,
         "missing_bones": missing,
         "mask_nonzero": {
