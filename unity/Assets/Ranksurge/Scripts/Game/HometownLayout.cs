@@ -37,7 +37,10 @@ namespace Ranksurge.Game
         /// <summary>Free room around the pivot before the camera would enter a building, in the Lantern
         /// Plaza: the Lantern House steps to the north, the notice board and the east houses, the standing
         /// stones and the stall houses to the west, and the south row at the mouth of the street.</summary>
-        public const float NorthReach = 5.9f, EastReach = 4.5f, WestReach = 8f, SouthReach = 9f;
+        public const float NorthReach = 5.9f, EastReach = 4.5f, WestReach = 5.4f, SouthReach = 9f;
+        /// <summary>The north corners are cut on the diagonal (x plus the distance north stays under these),
+        /// for the Barracks' roof to the north east and the lantern strings to the Gatehouse in the north west.</summary>
+        public const float NorthEastReach = 8f, NorthWestReach = 9.5f;
         /// <summary>The market street runs south from the square between two rows of houses: the camera
         /// may back down it while it stays within this half width of the street's middle.</summary>
         public const float StreetHalfWidth = 1.8f, StreetReach = 22f;
@@ -76,6 +79,8 @@ namespace Ranksurge.Game
             float t = float.MaxValue;
             if (dx > 0.001f) t = Mathf.Min(t, EastReach / dx); else if (dx < -0.001f) t = Mathf.Min(t, WestReach / -dx);
             if (dz > 0.001f) t = Mathf.Min(t, NorthReach / dz); else if (dz < -0.001f) t = Mathf.Min(t, SouthReach / -dz);
+            if (dz > 0.001f && dx > 0.001f) t = Mathf.Min(t, NorthEastReach / (dx + dz));
+            if (dz > 0.001f && dx < -0.001f) t = Mathf.Min(t, NorthWestReach / (dz - dx));
             if (dz < -0.001f)
             {
                 float street = StreetReach / -dz;

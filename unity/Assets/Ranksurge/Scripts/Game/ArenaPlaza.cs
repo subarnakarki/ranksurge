@@ -140,7 +140,7 @@ namespace Ranksurge.Game
             AddLamp(new Vector3(0, 4.2f, 14.7f), 14, warm * 1.5f, 0.06f, null, default);          // Lantern House door
             AddLamp(new Vector3(-2.5f, 5.5f, 2.7f), 11, new Color(1f, 0.7f, 0.45f) * 1.1f, 0, null, default); // key on the team
             AddLamp(new Vector3(2f, 5f, 12.2f), 10, new Color(0.5f, 0.55f, 1f) * 1.1f, 0, null, default);   // cold rim from behind
-            AddLamp(new Vector3(-5f, 3.4f, 11.2f), 9, warm * 1.3f, 0.1f, null, default);          // lamp posts round the square
+            AddLamp(new Vector3(-6f, 3.4f, 11.2f), 9, warm * 1.3f, 0.1f, null, default);          // lamp posts round the square
             AddLamp(new Vector3(5f, 3.4f, 1.7f), 9, warm * 1.3f, 0.1f, null, default);
             AddLamp(new Vector3(8.3f, 3.4f, 12.6f), 9, warm * 1.3f, 0.1f, null, default);
             AddLamp(new Vector3(-4.6f, 3.4f, -0.8f), 9, warm * 1.3f, 0.1f, null, default);

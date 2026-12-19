@@ -383,7 +383,8 @@ def gatehouse():
         for s in (-1, 1): box('jamb', (s*R0*1.12, -1.65, 1.5), (0.55,0.3,3.0), M['rough_stone'])
         # the portal: a glowing oval in the opening
         mesh('portal_back', box_verts(3.2, 0.1, 4.6), BOXF, M['iron'], (0,-1.0,2.3))
-        p = cyl('portal', (0,-1.55,2.6), 1.45, 0.08, M['portal'], n=32, rot=(90,0,0))
+        # in front of the block's face (y -1.6), so the stone doesn't hide it
+        p = cyl('portal', (0,-1.68,2.6), 1.45, 0.08, M['portal'], n=32, rot=(90,0,0))
         p.scale = (1.0, 1.45, 1.0)
         for s in (-1, 1):
             box('torch_arm', (s*2.3,-1.7,3.6), (0.1,0.4,0.1), M['iron'])
@@ -472,32 +473,33 @@ def arena():
             a3 = math.radians(200 + i*25)
             beam('flagpole', ((Rr+0.1)*math.cos(a3), (Rr+0.1)*math.sin(a3), H), ((Rr+0.1)*math.cos(a3), (Rr+0.1)*math.sin(a3), H+3), 0.06, M['iron'])
             box('flag', ((Rr+0.1)*math.cos(a3)+0.45, (Rr+0.1)*math.sin(a3), H+2.5), (0.9,0.03,0.6), M['cloth_r'])
-        stall((-7.5, -3.5, 0), 180+45, 'awn_red', w=2.4)
+        stall((-7.5, -3.5, 0), -25, 'awn_red', w=2.4)
 arena()
 
 # ---- houses around the square ----
-# West stall houses facing east (front local -y -> rotate 90 so front faces +x? rotz=90 makes -y -> +x)
-house('W1', (-14.0, 2.5, 0), -90, w=7.5, d=7.0, floors=3, fh=2.9, roof='red', lit=0.6)
-house('W2', (-14.0, -5.5, 0), -90, w=7.0, d=7.0, floors=2, fh=3.1, roof='red', lit=0.7)
-stall((-10.0, 3.5, 0), -90, 'awn_red', w=3.2)
-stall((-10.0, -4.0, 0), -90, 'awn_solidg', w=2.8)
+# Fronts face local -y; rotz turns -y to (sin rotz, -cos rotz): +90 faces east, -90 faces west.
+# West stall houses facing east, toward the square
+house('W1', (-14.0, 2.5, 0), 90, w=7.5, d=7.0, floors=3, fh=2.9, roof='red', lit=0.6)
+house('W2', (-14.0, -5.5, 0), 90, w=7.0, d=7.0, floors=2, fh=3.1, roof='red', lit=0.7)
+stall((-10.0, 3.5, 0), 90, 'awn_red', w=3.2)
+stall((-10.0, -4.0, 0), 90, 'awn_solidg', w=2.8)
 # East long house facing west
-house('E1', (13.8, -0.5, 0), 90, w=11.0, d=7.0, floors=2, fh=3.2, roof='red', lit=0.7)
-stall((9.6, -3.4, 0), 90, 'awn_green', w=2.6)
-house('E2', (20.0, 14.0, 0), 90, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.6)
-house('NE1', (6.0, 31.0, 0), 180, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.5)
-house('NW0', (-20.5, 20.0, 0), 120, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.5)
-house('NW1', (-26.0, 1.0, 0), -90, w=7.0, d=6.0, floors=3, fh=2.9, lit=0.5)
+house('E1', (13.8, -0.5, 0), -90, w=11.0, d=7.0, floors=2, fh=3.2, roof='red', lit=0.7)
+stall((9.6, -3.4, 0), -90, 'awn_green', w=2.6)
+house('E2', (20.0, 14.0, 0), -90, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.6)
+house('NE1', (6.0, 31.0, 0), 0, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.5)
+house('NW0', (-20.5, 20.0, 0), 50, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.5)
+house('NW1', (-26.0, 1.0, 0), 90, w=7.0, d=6.0, floors=3, fh=2.9, lit=0.5)
 # South: the market street runs south from z -9 to the quay at -27, between rows of stall houses
 for i, y in enumerate((-12.5, -19.0, -24.5)):
-    house('SW%d' % i, (-6.8 - (i % 2) * 0.5, y, 0), -90, w=6.0, d=7.0 + (i == 0), floors=2 + (i == 1), fh=3.0, lit=0.75)
-    house('SE%d' % i, (6.8 + (i % 2) * 0.4, y + 1.0, 0), 90, w=6.0, d=7.0, floors=2 + (i != 1), fh=3.0, lit=0.75)
-    stall((-3.4, y + 0.5, 0), -90, ['awn_red', 'awn_green', 'awn_red'][i], w=2.6)
-    stall((3.4, y - 0.5, 0), 90, ['awn_green', 'awn_red', 'awn_green'][i], w=2.6)
-house('S_W_corner', (-13.5, -13.5, 0), -60, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.6)
-house('S_E_corner', (14.0, -12.5, 0), 70, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.6)
-house('S_E2', (14.5, -21.0, 0), 90, w=6.0, d=6.0, floors=2, fh=3.0, lit=0.6)
-house('S_W2', (-14.5, -22.0, 0), -90, w=6.0, d=6.0, floors=2, fh=3.0, lit=0.6)
+    house('SW%d' % i, (-6.8 - (i % 2) * 0.5, y, 0), 90, w=6.0, d=7.0 + (i == 0), floors=2 + (i == 1), fh=3.0, lit=0.75)
+    house('SE%d' % i, (6.8 + (i % 2) * 0.4, y + 1.0, 0), -90, w=6.0, d=7.0, floors=2 + (i != 1), fh=3.0, lit=0.75)
+    stall((-3.4, y + 0.5, 0), 90, ['awn_red', 'awn_green', 'awn_red'][i], w=2.6)
+    stall((3.4, y - 0.5, 0), -90, ['awn_green', 'awn_red', 'awn_green'][i], w=2.6)
+house('S_W_corner', (-13.5, -13.5, 0), 120, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.6)
+house('S_E_corner', (14.0, -12.5, 0), -110, w=7.0, d=6.0, floors=2, fh=3.0, lit=0.6)
+house('S_E2', (14.5, -21.0, 0), -90, w=6.0, d=6.0, floors=2, fh=3.0, lit=0.6)
+house('S_W2', (-14.5, -22.0, 0), 90, w=6.0, d=6.0, floors=2, fh=3.0, lit=0.6)
 
 # filler roofs beyond the ring (mid distance), so every angle shows a town
 for i in range(46):
@@ -512,7 +514,7 @@ for c in [(-8.6,-1.0),(-8.4,6.3),(8.4,-6.5),(4.6,11.5),(-4.4,9.5),(10.4,5.6),(-9
     crate((c[0], c[1], 0), rr(0.6,0.9), rr(0,40))
     if R.random() < 0.7: barrel((c[0]+rr(0.8,1.1), c[1]+rr(-0.5,0.5), 0))
     if R.random() < 0.5: sack((c[0]-0.6, c[1]+0.6))
-for c in [(-5.0,4.0),(5.0,-5.5),(-4.6,-8.0),(4.8,-15),(-4.8,-21),(4.8,-25.0),(-9.0,12.5)]:
+for c in [(-6.0,4.0),(5.0,-5.5),(-4.6,-8.0),(4.8,-15),(-4.8,-21),(4.8,-25.0),(-9.0,12.5)]:
     lamp_post((c[0], c[1], 0))
 
 # lantern strings: hall to the side houses, across the square, and down the street
