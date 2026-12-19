@@ -2257,3 +2257,37 @@ namespace Ranksurge.Tests
         }
     }
 }
+
+namespace Ranksurge.Tests
+{
+    /// <summary>Kai's rank portraits wait for the boss each look inherits from (plans/2026-12-19-kai-boss-inherited-ranks.md).</summary>
+    public class KaiPortraitRankTests
+    {
+        const int B = GameData.BreachesPerDistrict;
+
+        [Test]
+        public void TutorialRankUpKeepsTheRookieLookUntilTheGoblinWarlordFalls()
+        {
+            Assert.AreEqual("D", GameData.RankOf(10));
+            Assert.AreEqual("E", GameData.KaiPortraitRank(10, 1), "level 10 after Old Market 1, Warlord not beaten");
+            Assert.AreEqual("D", GameData.KaiPortraitRank(10, B), "Warlord beaten");
+        }
+
+        [Test]
+        public void EachRankWaitsForItsBoss()
+        {
+            Assert.AreEqual("C", GameData.KaiPortraitRank(25, 2 * B));
+            Assert.AreEqual("D", GameData.KaiPortraitRank(25, 2 * B - 1), "Moonfang Alpha not beaten");
+            Assert.AreEqual("A", GameData.KaiPortraitRank(45, 4 * B));
+            Assert.AreEqual("A", GameData.KaiPortraitRank(55, 6 * B), "S waits for the Eclipse Wyrm in Hollow Sun");
+            Assert.AreEqual("S", GameData.KaiPortraitRank(55, 7 * B));
+        }
+
+        [Test]
+        public void BeatingBossesNeverRaisesItAboveHisLevel()
+        {
+            Assert.AreEqual("E", GameData.KaiPortraitRank(5, 7 * B));
+            Assert.AreEqual("B", GameData.KaiPortraitRank(35, 7 * B));
+        }
+    }
+}

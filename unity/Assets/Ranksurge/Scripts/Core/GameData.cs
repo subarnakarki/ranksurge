@@ -542,6 +542,25 @@ namespace Ranksurge.Core
         /// <summary>Player rank from level: E 1-9, D 10-19, C 20-29, B 30-39, A 40-49, S 50+.</summary>
         public static string RankOf(int level) => level >= 50 ? "S" : level >= 40 ? "A" : level >= 30 ? "B" : level >= 20 ? "C" : level >= 10 ? "D" : "E";
 
+        /// <summary>
+        /// Kai's portrait rank: his level rank, held back until he has beaten the boss that rank's look inherits
+        /// from (plans/2026-12-19-kai-boss-inherited-ranks.md). D needs the Goblin Warlord (Old Market), C the
+        /// Moonfang Alpha (Harbor 7), B the Hive Knight (Subway Line 9), A the Iron Colossus (Skyline Towers) and
+        /// S the Eclipse Wyrm (Hollow Sun). The tutorial's rank-up to D comes before the Goblin Warlord, so his
+        /// card stays on the E look until that boss falls. <paramref name="cleared"/> is <c>PlayerSave.cleared</c>.
+        /// </summary>
+        public static string KaiPortraitRank(int level, int cleared)
+        {
+            string[] order = { "E", "D", "C", "B", "A", "S" };
+            // District whose boss must be beaten for each rank (index into order), Hollow Sun is district 7 (index 6).
+            int[] bossDistrict = { -1, 0, 1, 2, 3, 6 };
+            int byLevel = Array.IndexOf(order, RankOf(level));
+            int allowed = 0;
+            for (int r = 1; r < order.Length; r++)
+                if (cleared >= (bossDistrict[r] + 1) * BreachesPerDistrict) allowed = r;
+            return order[Math.Min(byLevel, allowed)];
+        }
+
         public static int XpToNext(int level) => 70 + level * 65;
         public const int StatPointsPerLevel = 5;
 
