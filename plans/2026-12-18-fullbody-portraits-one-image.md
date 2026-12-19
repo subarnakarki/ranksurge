@@ -1,5 +1,10 @@
 # Full-length portraits + one-image art convention — 2026-12-18
 
+**Version 1.2** (2026-12-19): Kai's six cut-ins are replaced again, by the
+boss-inherited evolved portraits (Subarna: "Update the PR 174 to also include
+those"), with Kai's framing re-measured. See
+`plans/2026-12-19-kai-boss-inherited-ranks.md`; the Kai rows below record the
+1.0/1.1 state.
 **Version 1.1** (2026-12-19): review fixes on PR #174 (Subarna: "address all
 PR comments"). The runtime round was written upside down (texture rows run
 bottom-up) and is fixed, with an edit-mode test; Kai's rank cards and skins cut

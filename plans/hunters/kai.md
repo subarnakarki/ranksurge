@@ -143,3 +143,16 @@ chain detailing carries the wrist. The 1.0 record's "wrist wraps"
 mentions (Energy Discipline lore and the model-sheet prompt) are
 verbatim history and are not rewritten; this addendum supersedes them
 for the shipped build.
+
+## Design sync addendum (2026-12-19, PR #174) — boss-inherited rank looks
+
+Kai's rank portraits now follow the boss-inheritance design
+([plan](../2026-12-19-kai-boss-inherited-ranks.md)): each boss's Echo leaves a
+visible trait on his gear (D goblin-iron pauldron, C ember-cracked wolf pelt,
+B hive chitin arm, A Colossus core with crimson sash and rift light, S
+black-gold wyrm mantle under an eclipse with full gold dagger and chains).
+Face, black hair with the copper-amber streak, and amber eyes never change.
+He starts at E, not B: the 1.0 record's "Rank B Hunter" and "B-Rank emblem"
+lines are verbatim history, and this addendum supersedes them. The
+inherited abilities are design only for now; the shipped kit is still Chain
+Lash, Surge Hook and Tether Storm.

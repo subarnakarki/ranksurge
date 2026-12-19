@@ -21,7 +21,7 @@ STORY = os.path.join(ROOT, "unity/Assets/Ranksurge/Scripts/Core/Story.cs")
 GAMEDATA = os.path.join(ROOT, "unity/Assets/Ranksurge/Scripts/Core/GameData.cs")
 OUT = os.path.join(ROOT, "unity/Assets/Resources/Voice")
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".models")
-HF = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/"
+HF = "https://huggingface.co/rhasspy/piper-voices/resolve/main/"
 SR = 22050
 
 # Who speaks with which voice. length: >1 is slower. pitch: semitones. fx: extra ffmpeg filters.

@@ -57,10 +57,13 @@ namespace Ranksurge.Core
         public static readonly Dictionary<string, HunterData> Hunters = new Dictionary<string, HunterData>
         {
             // Kai, approved redesign 2026-12-10: chain blade, gold surge, ultimate Tether Storm.
+            // Boss-inherited rank looks, approved 2026-12-18 (plans/2026-12-19-kai-boss-inherited-ranks.md): each boss's
+            // Echo leaves a visible trait on Kai's gear. The extra inherited abilities in that plan are not in the kit yet.
             ["kai"] = new HunterData
             {
                 id = "kai", name = "Kai", isPlayer = true, weapon = "Chain blade", role = "Damage dealer", glow = "#F5B83D",
-                title = "Ascendant Vanguard", lore = "A B-Rank Kaelport hunter who turns surge-lit chain into cages of light.", look = "Dark hair, a gold-lit chain blade and a guild jacket worn open.",
+                title = "Ascendant Vanguard", lore = "A Kaelport rookie whose chain blade binds the Echo of every boss he beats. Each one leaves its mark on him.",
+                look = "Black hair with a copper streak and amber eyes. Rank by rank, boss trophies cover his rookie jacket, up to a black-gold wyrm mantle under an eclipse.",
                 spd = 108, crit = 0.25, baseStats = new StatBlock(1000, 125, 50, 0, 0),
                 skills = new[]
                 {
