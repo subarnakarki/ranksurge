@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-19: Lantern Plaza: no Meshy (Subarna: "Skip Meshy"). The Unity build bakes the Blender lighting into atlases and ships the square as a binary mesh with a painted sky ring (plan 1.4).
 - 2026-12-19: Lantern Plaza renders use Kai's fixed model (plan 1.3). The fix left holes in his jacket hem, flagged for the hunter model fixes.
 - 2026-12-17: Lantern Plaza lighting and painterly pass (plan 1.2). The far skyline in the eye-level view uses Subarna's own reference painting as a card, the approach the Unity skyline cards will take.
 - 2026-12-17: Lantern Plaza blockout rendered from all five reference angles (plan 1.1, `plans/art/lantern-plaza/blockout/`). Hero buildings stay hand-built until Subarna sets a Meshy credit cap.

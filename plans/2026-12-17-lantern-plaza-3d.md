@@ -1,13 +1,14 @@
 # Lantern Plaza in 3D (the home screen's open world)
 
-**Version 1.3** · history:
+**Version 1.4** · history:
 
+- 1.4 (2026-12-19): Subarna chose to skip Meshy ("Skip Meshy"), so no credits are spent and the square goes into the game as built in Blender. The Unity build bakes the Blender lighting instead of rebuilding it: the lantern light, glow and painterly grade are baked into three atlases (the cobbles round the team, the rest of the square, the outer town), the geometry ships as one small binary mesh file read at runtime (no FBX importer, so no unit or axis surprises), and a painted sky ring from reference 1's skyline replaces the skyline cards. The game adds the sea, eight lamps for the hunters and the wet cobbles, the building pins and a pennant per district cleared. Details in Build steps, step 4.
 - 1.3 (2026-12-19): all five views rendered again with Kai's fixed model from main (PR 170). His left thigh no longer stretches. The fix left holes along his jacket hem, at both hips, visible even in his rest pose and not in the model before the fix; pictures in `plans/art/lantern-plaza/blockout-v3/`. That repair belongs with the hunter model fixes, and the eye-level view gets rendered again once it lands.
 - 1.2 (2026-12-17): lighting and painterly pass after Subarna's notes ("needs better lighting and more of the dark painterly theme", and the sky landmarks should look like the actual visuals). Warmer window and lantern light with glowing paper lanterns, wetter cobbles, moon backlight and a stronger key on the team, blue depth mist, bloom, Kuwahara brush strokes, teal shadows and warm highlights, a vignette. The eye-level sky is now a card cut from his own reference 1 (cranes, towers, rift, eclipse, observatory, Red Spire), the way the Unity skyline cards will work; the Red Spire was moved and raised so it shows over the roofs in the right view, with searchlight beams there and over the harbor and sea. Renders in `plans/art/lantern-plaza/blockout-v2/`. Kai still uses the current model; his fix is in its own task.
 - 1.1 (2026-12-17): blockout built in Blender (procedural houses, props, lantern strings and skyline, the four starter hunter models in their idle pose) and rendered from all five reference angles. Renders in `plans/art/lantern-plaza/blockout/`. Asked Subarna for the Meshy credit cap.
 - 1.0 (2026-12-17): first version. Subarna sent five final Gemini views of the Lantern House plaza in Old Market, Kaelport (eye-level face-on with the team, right view, top-down aerial, left view, back view down to the sea) and asked to build the plan, create the 3D view, and show a rendered version once done. Nothing in the game changes until the render is approved.
 
-**Status:** lighting pass rendered with Kai's fixed model (five views in `plans/art/lantern-plaza/blockout-v3/`). Meshy hero models wait on Subarna's credit cap; no credits spent. The Blender build scripts live in the project files under `ranksurge-plaza/scripts/` and move into the repo with the Unity PR.
+**Status:** lighting pass rendered with Kai's fixed model (five views in `plans/art/lantern-plaza/blockout-v3/`). No Meshy: Subarna chose to build with the modular buildings (2026-12-19). The Blender build scripts live in the project files under `ranksurge-plaza/scripts/` and move into the repo with the Unity PR.
 
 ## What we are building
 
@@ -98,8 +99,15 @@ Meshy work follows the usual pipeline (API pool, image-to-3D, remesh to a phone 
 1. **Plan and references** (this doc, the five references in `plans/art/lantern-plaza/`).
 2. **Blockout and preview render** (Blender, outside the game): the full layout from modular geometry, the four starter hunters in the middle, lights and skyline. Renders from the eye-level and top-down angles of references 1 and 3, plus the right, left and back views. Shown to Subarna before anything goes into the game.
 3. **Hero pieces** (after the cap): Meshy image-to-3D for the pieces Subarna wants upgraded, swapped into the blockout and rendered again.
-4. **Unity build (PR):** the plaza exported as FBX parts plus textures under `Resources/Models/Hometown/`, placed by a new `HometownPlaza` builder in place of `Arena.Hometown`'s boxes, `HometownLayout` numbers refitted, spot colliders, skyline cards. In-engine screenshots from the eye-level and top-down angles in the PR, as the repo's screenshot rule asks. Merged as checks pass, with a test checklist, and an APK link after the main build.
+4. **Unity build (PR):** `tools/plaza/export_unity.py` bakes the square from `plaza.blend` into `Resources/Models/Hometown/`:
+   - `plaza.bytes`: the square's triangles (about 170k) in game space, team centre at (0, 0, 7.2), split into parts of under 65,000 corners with 16-bit indices; read by `Core/PlazaMesh.cs`, which the plain dotnet tests check.
+   - `plaza-ground.png`, `plaza-core.png`, `plaza-ring.png`: 2048 px atlases with the Cycles light and colour, tone mapped, brushed (Kuwahara) and graded like the preview renders. The cobbles round the team get their own atlas so they stay sharp at the close-up.
+   - `plaza-sky.png`: the sky ring, made by `make_sky.py`: storm clouds, reference 1's skyline in the north, far hills over the sea in the south.
+   - In the game, `Arena.BuildPlaza` (`ArenaPlaza.cs`) puts the meshes in with the `Ranksurge/PlazaBaked` shader (baked colour, distance mist, wet highlights from the lamps on the cobbles), the sea, the sky ring that follows the camera, eight lamps for the hunters, the building pins and the district pennants. Without the assets the old street is built, as before.
+   - `HometownLayout` is refitted: the opening shot sits at the mouth of the market street, 9 m south of the team (distance 11.5), the free box has its own east and west room, and the camera may back down the street while it stays in it.
+   - In-engine screenshots come from a new `HomePlaza` capture (front, wide down the street, east, back, west, top), as the repo's screenshot rule asks. Merged as checks pass, with a test checklist, and an APK link after the main build.
+   - The phone budget above said 120k triangles for the square; the baked square is about 170k, all unlit, in nine draw calls. Building colliders for tap-a-building are left for later; the pins work as today.
 
 ## Open questions
 
-- The Meshy credit cap (estimate above: 350 API credits), or no Meshy at all if the modular render looks good enough.
+- None open. (Meshy: skipped, 2026-12-19.)
