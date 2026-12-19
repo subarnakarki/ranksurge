@@ -1,5 +1,13 @@
 # Full-length portraits + one-image art convention — 2026-12-18
 
+**Version 1.3** (2026-12-19): all seven boss cut-ins replaced by Subarna's
+dark painterly Gemini scenes from the boss portrait audit (Moonfang Alpha,
+Hive Knight, Iron Colossus, Crimson Warlord, Rift Sovereign and Eclipse Wyrm
+now match their written descriptions; the Goblin Warlord gets his first
+cut-in, so `BossCutin` no longer falls back to his battle art). Resized to
+717×956, height 956 with aspect kept. The boss rows below record the 1.0
+extension state. Battle art (`-boss.png`, also the source of the boss rounds)
+is unchanged.
 **Version 1.2** (2026-12-19): Kai's six cut-ins are replaced again, by the
 boss-inherited evolved portraits (Subarna: "Update the PR 174 to also include
 those"), with Kai's framing re-measured. See
