@@ -226,6 +226,28 @@ namespace Ranksurge.EditorTools
     {
         void OnPreprocessTexture()
         {
+            if (assetPath.StartsWith("Assets/Resources/Models/Hometown/"))
+            {
+                // The Lantern Plaza's baked atlases and its painted sky ring (plans/2026-12-17-lantern-plaza-3d.md):
+                // seen at every distance, so mipmapped; atlases clamp at their edges, the sky wraps round.
+                var p = (TextureImporter)assetImporter;
+                p.textureType = TextureImporterType.Default;
+                p.mipmapEnabled = true;
+                p.alphaIsTransparency = false;
+                p.npotScale = TextureImporterNPOTScale.None;
+                p.wrapModeU = assetPath.EndsWith("plaza-sky.png") ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+                p.wrapModeV = TextureWrapMode.Clamp;
+                p.filterMode = FilterMode.Trilinear;
+                p.maxTextureSize = 2048;
+                p.textureCompression = TextureImporterCompression.CompressedHQ;
+                var droid = p.GetPlatformTextureSettings("Android");
+                droid.overridden = true;
+                droid.maxTextureSize = 2048;
+                droid.format = TextureImporterFormat.ASTC_6x6;
+                droid.textureCompression = TextureImporterCompression.Compressed;
+                p.SetPlatformTextureSettings(droid);
+                return;
+            }
             if (!assetPath.StartsWith("Assets/Resources/Art/")) return;
             var t = (TextureImporter)assetImporter;
             t.textureType = TextureImporterType.Default;
@@ -252,6 +274,6 @@ namespace Ranksurge.EditorTools
             }
         }
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
     }
 }

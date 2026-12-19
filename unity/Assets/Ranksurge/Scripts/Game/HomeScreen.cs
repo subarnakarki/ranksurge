@@ -448,9 +448,14 @@ namespace Ranksurge.Game
             if (LoginCalendar.Ready) LoginCalendar.Open();
         }
 
+        /// <summary>Capture tests only: holds the orbit (yaw, pitch, distance) so each angle of the square
+        /// can be photographed; null in the game, where the camera glides back to the team.</summary>
+        public static (float yaw, float pitch, float dist)? HeldPose;
+
         public override void Tick(float dt)
         {
             _t += dt;
+            if (HeldPose is { } held) { _yaw = held.yaw; _pitch = held.pitch; _dist = held.dist; _idle = 0; }
             bool focusing = _focus != null;
             if (!_touching)
             {

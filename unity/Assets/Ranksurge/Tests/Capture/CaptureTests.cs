@@ -1202,6 +1202,89 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>
+        /// The Lantern Plaza home (plans/2026-12-17-lantern-plaza-3d.md), written to home/: the opening shot
+        /// that matches Subarna's eye-level view, the wide shot down the market street, and four turns of
+        /// the 360° orbit plus the highest tilt, so every side of the square is seen in the engine.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator HomePlaza()
+        {
+            yield return Boot();
+            var priorJson = PlayerPrefs.GetString(SaveStore.Key, "");
+            var priorSave = App.I.Save;
+            var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
+            var cam = App.I.Cam;
+            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
+            var dir = Path.Combine(OutDir, "home");
+            Directory.CreateDirectory(dir);
+            Texture2D tex = null;
+            var flat = new List<string>();
+            bool plaza = false;
+            try
+            {
+                var save = Progression.NewSave();
+                foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
+                save.team = new List<string> { "kai", "eira", "pip", "teo" };
+                save.tutorialDone = true;
+                save.tutorialStep = (int)TutorialStep.Done;
+                save.cleared = 3 * GameData.BreachesPerDistrict;   // three districts cleared: three pennants
+                save.guideSeen = -1;
+                save.tipsSeen = Tips.All.Select(t => t.id).ToList();
+                save.login = new LoginState { lastDay = LoginCalendar.Today };
+                App.I.ReplaceSave(save);
+                yield return null;
+
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 1f;
+                cam.targetTexture = rt;
+                Time.captureFramerate = Fps;
+                App.I.Show(new HomeScreen());
+                for (int f = 0; f < 10; f++) yield return null;
+                foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
+                    if (mf.sharedMesh != null && mf.sharedMesh.name.StartsWith("plaza-core")) plaza = true;
+
+                var poses = new (string name, (float, float, float)? pose)[]
+                {
+                    ("home-front", null),
+                    ("home-street-wide", (0f, HometownLayout.WidePitch, HometownLayout.WideDistance)),
+                    ("home-east", (90f, 8f, 9f)),
+                    ("home-back", (180f, 8f, 9f)),
+                    ("home-west", (-90f, 8f, 9f)),
+                    ("home-top", (30f, HometownLayout.MaxPitch, HometownLayout.WideDistance)),
+                };
+                foreach (var (name, pose) in poses)
+                {
+                    HomeScreen.HeldPose = pose;
+                    for (int f = 0; f < 45; f++)
+                    {
+                        Fov(cam, HometownLayout.HFov, (float)W / H);
+                        yield return null;
+                    }
+                    tex = Read(rt, tex);
+                    File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(90));
+                    if (Brightness(tex) < 0.03f) flat.Add(name);
+                }
+            }
+            finally
+            {
+                HomeScreen.HeldPose = null;
+                Time.captureFramerate = 0;
+                cam.targetTexture = null;
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.worldCamera = null;
+                rt.Release();
+                if (priorSave != null) App.I.ReplaceSave(priorSave);
+                if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
+                else PlayerPrefs.SetString(SaveStore.Key, priorJson);
+                PlayerPrefs.Save();
+            }
+            Debug.Log($"[capture] home written to {dir}");
+            Assert.IsTrue(plaza, "The home screen built the old street, not the baked Lantern Plaza");
+            Assert.IsEmpty(flat, "These home shots came out black: " + string.Join(", ", flat));
+        }
+
+        /// <summary>
         /// The 3/4 battle layout (plans/2026-12-14-battle-layout-three-quarter.md), written to
         /// layout/: stage 1 and the stage-4 boss fight in Old Market, Subway Line 9 and Hollow Sun,
         /// so the front-view diagonal can be judged in real stages.
