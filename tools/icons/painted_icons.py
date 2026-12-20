@@ -231,18 +231,26 @@ def prompts_md():
 
 
 def _grid_lines(lum, axis, n=4):
-    """Positions of the n-1 dark gutters along an axis, falling back to even spacing."""
+    """Tile edges along an axis: where the art starts and ends (Gemini often leaves a black margin) and the n-1
+    dark gutters between, falling back to even spacing when a gutter can't be found."""
     import numpy as np
     prof = lum.mean(axis=axis)
     size = len(prof)
-    cuts = []
+    lit = np.where(prof > 30)[0]
+    a, b = (int(lit[0]), int(lit[-1]) + 1) if len(lit) else (0, size)
+    span = b - a
+    starts, ends = [a], []
     for k in range(1, n):
-        c = int(size * k / n)
-        lo, hi = max(0, c - size // 12), min(size, c + size // 12)
+        c = a + int(span * k / n)
+        lo, hi = max(a, c - span // 12), min(b, c + span // 12)
         seg = prof[lo:hi]
-        dark = np.where(seg < min(40, seg.min() + 12))[0]
-        cuts.append((lo + int(dark.mean())) if len(dark) else c)
-    return [0] + cuts + [size]
+        dark = np.where(seg < min(30, seg.min() + 10))[0]
+        if len(dark):
+            ends.append(lo + int(dark.min())); starts.append(lo + int(dark.max()) + 1)
+        else:
+            ends.append(c); starts.append(c)
+    ends.append(b)
+    return list(zip(starts, ends))
 
 
 def frame_icon(tile, hex_color, size=256):
@@ -279,8 +287,8 @@ def slice_sheet(path, n, preview=None):
     made = []
     for i, (key, t, _) in enumerate(icons):
         r, c = divmod(i, 4)
-        x0, x1, y0, y1 = xs[c], xs[c + 1], ys[r], ys[r + 1]
-        inset = int(min(x1 - x0, y1 - y0) * 0.04)
+        (x0, x1), (y0, y1) = xs[c], ys[r]
+        inset = int(min(x1 - x0, y1 - y0) * 0.02)
         tile = img.crop((x0 + inset, y0 + inset, x1 - inset, y1 - inset))
         side = min(tile.size)
         tile = tile.crop(((tile.width - side) // 2, (tile.height - side) // 2, (tile.width + side) // 2, (tile.height + side) // 2))
