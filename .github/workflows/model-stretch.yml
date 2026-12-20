@@ -10,7 +10,11 @@ on:
     paths:
       - 'unity/Assets/Ranksurge/Models/Hunters/**/*.fbx'
       - 'tools/models/stretch_check.py'
+      - 'tools/models/stretch_known.json'
+      - 'unity/Assets/Ranksurge/Scripts/Game/HunterModels.cs'
       - '.github/workflows/model-stretch.yml'
+  schedule:
+    - cron: '0 9 * * 1'   # weekly roster check, Monday 09:00 UTC
   workflow_dispatch:
 
 jobs:
@@ -52,3 +56,39 @@ jobs:
           python -I "$T" measure "$RUNNER_TEMP/head.json" $(cat changed.txt)
       - name: Compare
         run: python -I tools/models/stretch_check.py compare "$RUNNER_TEMP/base.json" "$RUNNER_TEMP/head.json" "$GITHUB_STEP_SUMMARY"
+
+  # Roster check (plans/2026-12-20-eira-odette-rerig.md): the gate above only compares the models a
+  # PR changes with their own old score, so a model that shipped deformed passed it forever (Eira,
+  # Odette). This measures every hunter as the game shows them (its in-game clips, 4 bones per
+  # vertex) and fails on any hunter over the limit that tools/models/stretch_known.json does not
+  # list with a reason, or on a listed hunter that got worse.
+  roster:
+    name: Hunter roster stretch check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Blender as a Python module
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6 libgl1 >/dev/null
+          pip install --quiet bpy==4.2.0 numpy
+      - name: Measure every hunter
+        run: |
+          ls unity/Assets/Ranksurge/Models/Hunters/*/*.fbx > all.txt
+          split -n l/4 all.txt part-
+          for f in part-*; do
+            python -I tools/models/stretch_check.py roster-measure "$RUNNER_TEMP/$f.json" $(cat "$f") > "$f.log" 2>&1 &
+          done
+          wait
+          cat part-*.log | grep -E '^ROSTER|Failures|^- ' || true
+          python -I - "$RUNNER_TEMP" <<'PY'
+          import glob, json, sys
+          res = {}
+          for f in glob.glob(sys.argv[1] + "/part-*.json"):
+              res.update(json.load(open(f)))
+          json.dump(res, open(sys.argv[1] + "/roster.json", "w"), indent=1, sort_keys=True)
+          PY
+      - name: Check against the known list
+        run: python -I tools/models/stretch_check.py roster-check "$RUNNER_TEMP/roster.json" tools/models/stretch_known.json "$GITHUB_STEP_SUMMARY"
