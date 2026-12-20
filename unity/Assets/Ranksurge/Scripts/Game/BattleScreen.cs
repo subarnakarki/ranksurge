@@ -559,7 +559,7 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Effect keys that strike up close: a 3D hunter steps in for these (unless its clip shoots or casts).</summary>
-        public static readonly HashSet<string> MeleeFx = new HashSet<string> { "slash", "crimson-arc", "claw", "punch", "meteor-fist", "slam", "chain", "surge-hook" };
+        public static readonly HashSet<string> MeleeFx = new HashSet<string> { "slash", "crimson-arc", "claw", "punch", "meteor-fist", "slam", "chain", "surge-hook", "star-thrust", "coal-iron", "nine-lives" };
         /// <summary>Hit-stop on a normal contact, in seconds; crits and ultimates use Fx.HitStopMax.</summary>
         public const float HitStop = 0.075f;
         /// <summary>Melee lunge: at most this far, stopping this far short of the target's feet.</summary>
@@ -657,7 +657,10 @@ namespace Ranksurge.Game
             }
             else if (windup > 0.05f) yield return new WaitForSeconds(Mathf.Min(windup, 0.8f));
             if (targetViews.Count > 0)
+            {
+                SkillFx.Field = () => _views.Values.Where(v => !v.Dead).Cast<IFxUnit>();
                 yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);
+            }
             if (staged)
             {
                 // Back to the exact home spot, facing the enemy line, before anything else moves.

@@ -361,6 +361,8 @@ namespace Ranksurge.Game
 
         // ---------- per-frame look ----------
 
+        float _auraTimer;
+
         public void Tick(float dt, bool active, bool targetable)
         {
             if (Dead) return;
@@ -375,6 +377,8 @@ namespace Ranksurge.Game
                 _rig?.Tick(t, _energy);
                 _hunter?.Tick(t, _energy);
             }
+            // S-rank signature auras: sparse motes only, never a glow over the body (SkillFx.Signature.cs).
+            if (IsHunter) SkillFx.Aura(DefId, this, dt, ref _auraTimer);
             PlaceHud();
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
