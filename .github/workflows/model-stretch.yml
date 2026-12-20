@@ -78,16 +78,24 @@ jobs:
         run: |
           ls unity/Assets/Ranksurge/Models/Hunters/*/*.fbx > all.txt
           split -n l/4 all.txt part-
+          pids=()
           for f in part-*; do
             python -I tools/models/stretch_check.py roster-measure "$RUNNER_TEMP/$f.json" $(cat "$f") > "$f.log" 2>&1 &
+            pids+=($!)
           done
-          wait
+          bad=0
+          for p in "${pids[@]}"; do wait "$p" || bad=1; done
           cat part-*.log | grep -E '^ROSTER|Failures|^- ' || true
+          if [ "$bad" != 0 ]; then echo "::error::a roster measurement worker failed"; tail -50 part-*.log; exit 1; fi
           python -I - "$RUNNER_TEMP" <<'PY'
-          import glob, json, sys
+          import glob, json, os, sys
           res = {}
           for f in glob.glob(sys.argv[1] + "/part-*.json"):
               res.update(json.load(open(f)))
+          want = {os.path.basename(os.path.dirname(l.strip())) for l in open("all.txt") if l.strip()}
+          missing = sorted(want - set(res))
+          if missing:
+              sys.exit("roster measurement is missing hunters: " + ", ".join(missing))
           json.dump(res, open(sys.argv[1] + "/roster.json", "w"), indent=1, sort_keys=True)
           PY
       - name: Check against the known list

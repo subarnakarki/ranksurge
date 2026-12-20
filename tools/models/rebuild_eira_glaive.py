@@ -215,7 +215,7 @@ out.pixels[:] = new.ravel()
 out.filepath_raw = out_tex
 out.file_format = "JPEG"
 bpy.context.scene.render.image_settings.quality = 92
-out.save_render(out_tex)
+out.save(filepath=out_tex, quality=92)
 print("TEXTURE", out_tex)
 
 bpy.ops.object.select_all(action="DESELECT")

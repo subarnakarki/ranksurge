@@ -592,11 +592,13 @@ def stretched_verts(Wcur):
 
 
 def normed(Wx):
+    """Drop weights under 1e-4, keep exactly the MAX_INF strongest per vertex
+    (by index, so ties cannot keep a fifth), renormalise."""
     Wx = Wx.copy()
     Wx[Wx < 1e-4] = 0.0
     if Wx.shape[1] > MAX_INF:
-        kth = np.sort(Wx, axis=1)[:, -MAX_INF][:, None]
-        Wx[Wx < kth] = 0.0
+        drop = np.argsort(-Wx, axis=1, kind="stable")[:, MAX_INF:]
+        np.put_along_axis(Wx, drop, 0.0, axis=1)
     s_ = Wx.sum(1)
     Wx[s_ > 0] /= s_[s_ > 0, None]
     return Wx
@@ -668,12 +670,7 @@ if "relax" in flags:
     write.cur = W0.copy()
 
 # ---- limit influences, normalise, write back ----------------------------
-W[W < 1e-4] = 0.0
-if W.shape[1] > MAX_INF:
-    kth = np.sort(W, axis=1)[:, -MAX_INF][:, None]
-    W[W < kth] = 0.0
-s_ = W.sum(1)
-W[s_ > 0] /= s_[s_ > 0, None]
+W = normed(W)
 # ---- keep every bone that had weight ------------------------------------
 # Unity's importer strips a bone no vertex is weighted to, and a Humanoid
 # avatar then fails (Odette's RightForeArm after phantom-arm). A bone that had
@@ -696,7 +693,9 @@ for n in names:
             W[i] *= 0.99 / max(W[i].sum(), 1e-9)
             W[i, j] = 0.01
         print("KEEP bone %s: 0.01 on %d verts" % (n, len(pick)))
-changed = np.where(np.abs(W - W0).max(1) > 1e-4)[0]
+# a row is rewritten when a weight moved or a bone joined or left it (a tiny
+# weight dropped by the limit must leave the mesh too)
+changed = np.where((np.abs(W - W0).max(1) > 1e-4) | ((W > 0) != (W0 > 0)).any(1))[0]
 for n in names:
     if mesh.vertex_groups.get(bones[n]) is None:
         mesh.vertex_groups.new(name=bones[n])
@@ -712,6 +711,29 @@ for i in changed:
             vg[n].add([i], x, "REPLACE")
 print("CHANGED verts %d of %d" % (len(changed), NV))
 
+
+def cut_faces(faces):
+    """Delete faces; Blender also drops vertices no surviving face uses and
+    renumbers the rest, so BIND is re-indexed through the old index of each
+    surviving vertex. Returns the new edge list and bind lengths."""
+    global BIND
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    old = bm.verts.layers.int.new("orig_index")
+    for v in bm.verts:
+        v[old] = v.index
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in faces], context="FACES")
+    keep = np.array([v[old] for v in bm.verts])
+    bm.verts.layers.int.remove(old)
+    bm.to_mesh(me)
+    bm.free()
+    BIND = BIND[keep]
+    e_ = np.array([e.vertices[:] for e in me.edges])
+    return e_, np.linalg.norm(BIND[e_[:, 0]] - BIND[e_[:, 1]], axis=1)
+
+
 # ---- 5. optional: cut the faces that join a held prop to the skirt -------
 # "cut-prop": after the weights are clean, a face with one vertex mostly on a
 # lower-arm chain (the prop) and another with almost none of it (the skirt)
@@ -719,18 +741,9 @@ print("CHANGED verts %d of %d" % (len(changed), NV))
 # (Odette's lower fan), those faces are deleted. Capped at CUT_CAP faces so a
 # model where this would carve real geometry aborts.
 if hair_cut and "cut-prop" not in flags:
-    import bmesh
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.faces.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in hair_cut], context="FACES")
-    bm.to_mesh(me)
-    bm.free()
-    E = np.array([e.vertices[:] for e in me.edges])
-    L0 = np.linalg.norm(BIND[E[:, 0]] - BIND[E[:, 1]], axis=1)
+    E, L0 = cut_faces(hair_cut)
     print("CUT hair-prop faces %d" % len(hair_cut))
 if "cut-prop" in flags:
-    import bmesh
     CUT_CAP = int(opts.get("cut-cap", 400))
     lowc = {s_: cols(LOWER[s_]) for s_ in LOWER}
     side_w = {s_: W[:, lowc[s_]].sum(1) for s_ in lowc}
@@ -748,14 +761,7 @@ if "cut-prop" in flags:
     if hair_cut:
         print("CUT hair-prop faces %d" % len(hair_cut))
         bad_f = sorted(set(bad_f) | set(hair_cut))
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.faces.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in bad_f], context="FACES")
-    bm.to_mesh(me)
-    bm.free()
-    E = np.array([e.vertices[:] for e in me.edges])
-    L0 = np.linalg.norm(BIND[E[:, 0]] - BIND[E[:, 1]], axis=1)
+    E, L0 = cut_faces(bad_f)
 
 after = stretch("after")
 print("RESULT %s before %d after %d" % (src, before, after))

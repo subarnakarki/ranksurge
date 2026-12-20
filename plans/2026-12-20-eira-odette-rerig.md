@@ -160,6 +160,18 @@ Settings now:
 In-game clips at 4 bones: Eira 3,894 (shipped) to 2,990; Odette 4,307 (shipped)
 to 1,212 (v1.0) to 494.
 
+**Review fixes (CodeRabbit on PR #177).** The roster check now also measures
+Dead (the death state battles play), fails when a clip the game plays is
+missing, and maps action names Blender cuts at 63 characters back to their
+takes (Jax's CombatIdle, DoubleCombo, HitReaction and TripleCombo were being
+skipped; he scores 1,357). Every known score was re-measured with Dead
+(Eira 3,388, Odette 564 with it). The workflow fails when a measurement worker
+dies or a hunter is missing from the merged results. The repair tool keeps
+exactly 4 influences per vertex, writes rows whose bone membership changed,
+and re-indexes its bind snapshot when a cut drops vertices. Eira's glaive
+texture is saved as a real JPEG without the render view transform (the old
+file was a PNG under a .jpg name and about 18% too dark).
+
 ## The tighter check
 
 `stretch_check.py roster-measure` / `roster-check`, as a new job in

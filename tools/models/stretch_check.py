@@ -19,7 +19,8 @@ looks at models a PR changes, against their own old score, so a model that
 shipped deformed passed it forever (Eira and Odette did). The roster check
 measures every hunter the way the game shows them: only the clips the game
 plays (HunterModels.cs rig table: its idles, Basic/Skill/Ultimate, HitReaction,
-Victory) and with at most 4 bones per vertex, as Unity skins. A hunter over
+Victory, plus Dead for the death state) and with at most 4 bones per vertex; a
+clip the game plays that the model lacks fails the check, as Unity skins. A hunter over
 ROSTER_LIMIT fails unless tools/models/stretch_known.json lists it with the
 reason and the score it is held to; a listed hunter fails if it rises past
 that score (5% plus 25 edges of noise allowed).
@@ -64,7 +65,8 @@ def game_clips():
         idles = re.findall(r'"(\w+)"', mi.group(1)) if mi else []
         skills = re.findall(r'C\("(\w+)"', body)
         if skills:
-            out[m.group(1)] = sorted(set(["Idle"] + idles + skills + ["HitReaction", "Victory"]))
+            # Dead: HunterModelSetup wires it to the Death state that battle deaths play
+            out[m.group(1)] = sorted(set(["Idle"] + idles + skills + ["HitReaction", "Victory", "Dead"]))
     return out
 
 
@@ -119,10 +121,22 @@ def measure_one(path, game=None):
     arm.data.pose_position = "POSE"
     if arm.animation_data is None:
         arm.animation_data_create()
+    full = take_names(path)
+
+    def bare(act):
+        # Blender cuts action names at 63 characters (Jax's "Armature|...|CombatIdl"):
+        # map a cut name back to the one take in the file that it starts
+        nm = act.name.rsplit("|", 1)[-1]
+        if full and nm not in full:
+            hits = [t for t in full if t.startswith(nm)]
+            if len(hits) == 1:
+                nm = hits[0]
+        return nm
+
     def run(names=None):
         out = {}
         for act in bpy.data.actions:
-            nm = act.name.rsplit("|", 1)[-1]
+            nm = bare(act)
             if names is not None and nm not in names:
                 continue
             out[nm] = clip_worst(act)
@@ -145,12 +159,15 @@ def measure_one(path, game=None):
         return worst
 
     clips = run()
-    res = {"score": sum(clips.values()), "clips": clips, "takes": take_names(path)}
+    res = {"score": sum(clips.values()), "clips": clips, "takes": full}
     if game:
         limit_influences(meshes)
         g = run(set(game))
         res["game"] = sum(g.values())
         res["game_clips"] = g
+        missing = sorted(set(game) - set(g))
+        if missing:
+            res["missing_clips"] = missing
     return res
 
 
@@ -196,6 +213,11 @@ def roster_check(res, known_json, summary=None):
         if "error" in r or "game" not in r:
             fails.append("%s: could not be measured (%s)" % (hid, r.get("error", "no rig entry")))
             rows.append((hid, "-", "-", "FAIL"))
+            continue
+        if r.get("missing_clips"):
+            fails.append("%s: clips the game plays are missing from the model: %s"
+                         % (hid, ", ".join(r["missing_clips"])))
+            rows.append((hid, r["game"], "-", "FAIL"))
             continue
         k = known.get(hid)
         if k is None:

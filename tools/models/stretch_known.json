@@ -1,67 +1,67 @@
 {
- "_note": "Hunters over the roster limit (tools/models/stretch_check.py ROSTER_LIMIT, in-game clips at 4 bones per vertex) with the reason and the score each is held to. Lower a score when a fix lands; never raise one to pass a PR. plans/2026-12-20-eira-odette-rerig.md",
+ "_note": "Hunters over the roster limit (tools/models/stretch_check.py ROSTER_LIMIT, in-game clips at 4 bones per vertex) with the reason and the score each is held to. Lower a score when a fix lands; never raise one to pass a PR. plans/2026-12-20-eira-odette-rerig.md Scores re-measured 2026-12-20 when the death clip (Dead) joined the measured clips; no model got worse.",
  "amara": {
-  "score": 3764,
+  "score": 4221,
   "reason": "legs and skirt repaired 2026-12-20; what is left is her wide sleeves"
  },
  "aya": {
-  "score": 5138,
+  "score": 5966,
   "reason": "coat sleeves and coat tails are pulled by the arms"
  },
  "brigid": {
-  "score": 3464,
+  "score": 4058,
   "reason": "stretch the weight repair does not reduce; not yet inspected by eye"
  },
  "coralie": {
-  "score": 2573,
+  "score": 3005,
   "reason": "skirt repaired 2026-12-20; what is left is in the sleeves and hair"
  },
  "corvin": {
-  "score": 4671,
+  "score": 5361,
   "reason": "coat stretch the weight repair does not reduce; not yet inspected by eye"
  },
  "dex": {
-  "score": 4920,
+  "score": 5715,
   "reason": "jacket side panel is tied to the rifle hand"
  },
  "doha": {
-  "score": 1675,
+  "score": 2035,
   "reason": "cloth on the shield arm"
  },
  "eira": {
-  "score": 2990,
+  "score": 3388,
   "reason": "repaired 2026-12-20 (skirt panel, boot heels); what is left is the front panel in wide lunges and the wide sleeves"
  },
  "haru": {
-  "score": 2237,
+  "score": 2530,
   "reason": "long coat is swung by the sword arm"
  },
  "kofi": {
-  "score": 8368,
+  "score": 9776,
   "reason": "jacket and hood panels bound to the arms tear in every clip, idle included; arm-bound cloth, needs its own fix"
  },
  "lio": {
-  "score": 1528,
+  "score": 1904,
   "reason": "coat tails at the bow arm"
  },
  "mina": {
-  "score": 5288,
+  "score": 6105,
   "reason": "robe and sash sheet between the staff hand and the body tears in every clip; prop-bound cloth"
  },
  "nadia": {
-  "score": 1763,
+  "score": 2040,
   "reason": "coat is pulled by the lantern arm"
  },
  "pip": {
-  "score": 3570,
+  "score": 4092,
   "reason": "puffer jacket hem is pulled by the arms"
  },
  "tavita": {
-  "score": 1777,
+  "score": 2107,
   "reason": "jacket is pulled by the club arm"
  },
  "teo": {
-  "score": 3961,
+  "score": 4658,
   "reason": "gauntlets and apron straps pull with the arms"
  }
 }
