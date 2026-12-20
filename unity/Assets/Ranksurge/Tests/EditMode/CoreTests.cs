@@ -1133,6 +1133,16 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void AllyMeterSkillsFillTheWholeTeamCasterIncluded()
+        {
+            var relic = TestRelic(SkillKind.Shield, null, mult: 0);
+            relic.allyMeter = 15;
+            var b = KaiWithRelic(relic, 3, out var me);
+            var ev = b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+            Assert.IsTrue(ev.Any(e => e.type == EventType.TurnMeterPush && e.targetId == me && Math.Abs(e.amountF + 0.15) < 1e-9));
+        }
+
+        [Test]
         public void IfMarkedStatusesSkipUnmarkedTargets()
         {
             for (int seed = 0; seed < 5; seed++)

@@ -864,7 +864,8 @@ namespace Ranksurge.Game
                 if (target.side != Side.Enemy) { Chrome.Toast("Pick an enemy"); return; }
                 _chosen = new BattleAction(_active, _selected, id);
             }
-            else _chosen = new BattleAction(_active, _selected);
+            // Other skills still carry a tapped enemy: a team shield can put its status on it (Oren's Harbor Beacon).
+            else _chosen = target.side == Side.Enemy ? new BattleAction(_active, _selected, id) : new BattleAction(_active, _selected);
         }
 
         /// <summary>Marks an enemy for the team to focus, or clears the mark when it is tapped again.</summary>
