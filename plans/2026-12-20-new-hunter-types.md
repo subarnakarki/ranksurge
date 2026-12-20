@@ -1,8 +1,23 @@
 # Ranksurge: new hunter types and the 50-hunter launch roster
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-20): Subarna picked **option B, the Radiant and Umbral pair** ("Radiant and Umbral"), so Iron is out. Added the 12 named hunters ([specs](hunters/radiant-umbral-hunters.md)), 7 of them Christmas themed per Subarna ("create more Christmas themed hunters"), each with a full-length portrait prompt and an A-pose model sheet prompt ("a prompt to generate full length portraits in a frame so that we can render the best model possible"). Types, Blind and Mark are built now; the hunters join once their art and models exist.
 - 1.0 (2026-12-20): written from Subarna's ask ("I want to get to 50 for have launch. But would also like to add new types", then "Plan new types"). Three options, a recommendation, the 13-hunter spread for each, and every code and UI touch point. Nothing is built until Subarna picks.
+
+## Decision (1.1)
+
+**Radiant and Umbral** join the game as a pair: each deals 130% to the other and is neutral to every other type. Charm, Venom and Surge stay neutral. Gunho stays Frost. Infusion stays Ember, Frost and Storm.
+
+- **Radiant:** status Blind (the target's hits have a 50% chance to miss for its turns). Radiant heals also remove one bad status from each ally healed. Colour `#FEF3C7`.
+- **Umbral:** status Mark (the target takes 25% more damage from every source for its turns). Colour `#6366F1`.
+- **The 13 new hunters:** Radiant 5 (Liv S, Estelle A, Nikolai B, Oren C, Tamsin D), Umbral 5 (Isolde S, Anton A, Jola B, Malik C, Rowan D), Storm 2 (Brix A, Kiri B) and Noelle (Frost A). Eight of the 13 are Christmas themed: Liv, Estelle, Nikolai, Isolde, Anton, Jola, Brix and Noelle. Full specs and both prompts per hunter: [radiant-umbral-hunters.md](hunters/radiant-umbral-hunters.md).
+- **Final roster:** Ember 9, Frost 10, Storm 9, Radiant 5, Umbral 5, Charm 5, Venom 4, Surge 3 = 50.
+- **Built now (code PR):** the two types, Blind and Mark, the Radiant cleanse, their icons and tests. No hunter has these yet, so battles play the same until the new hunters join.
+- **Open:** making the Hollow Sun wraiths Umbral. It waits until Radiant hunters are in the game; before then it would only take away Ember's edge there.
+- **Expeditions:** hunters whose type has no core bring back Charm and Radiant: Frost, Venom and Umbral: Storm, Surge: Ember (today all of them bring Ember).
+
+The options below are kept as the record of what was considered.
 
 ## Where the game is today
 
