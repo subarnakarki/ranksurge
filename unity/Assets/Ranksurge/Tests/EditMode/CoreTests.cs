@@ -1163,6 +1163,59 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ReflectAlsoReturnsDamageOnTheHitThatBreaksTheShield()
+        {
+            // A tiny Reflect shield that the golem's next hit breaks.
+            var setup = new BattleSetup { seed = 3 };
+            var kai = UnitDef.Hunter("kai", 20);
+            kai.relic = TestRelic(SkillKind.Shield, null);
+            kai.relic.mult = 0; kai.relic.value = 0.0005;
+            kai.setEffects = new List<SetEffect> { SetEffect.Reflect };
+            kai.bonus = new StatBlock(20000, 0, 0, 0, 0);
+            setup.allies.Add(kai);
+            setup.enemies.Add(UnitDef.Monster("golem", 20));
+            var b = new Battle(setup);
+            var all = Drive(b, (bb, id) => new BattleAction(id, SkillSlot.Relic, null),
+                ev => ev.Any(e => e.type == EventType.Damage && e.sourceId == "e0" && e.absorbed > 0), 40);
+            var hit = all.Last(e => e.type == EventType.Damage && e.sourceId == "e0" && e.absorbed > 0);
+            Assert.AreEqual(0, hit.shield, 1e-6, "The golem's hit broke the shield");
+            Assert.IsTrue(all.Any(e => e.type == EventType.Damage && e.fx == "shield" && e.targetId == "e0"), "The breaking hit is reflected");
+        }
+
+        [Test]
+        public void AnAttackerKilledByReflectStopsHittingTheRest()
+        {
+            UnitDef Jax(double hpBonus) { var j = UnitDef.Hunter("jax", 20); j.bonus = new StatBlock(hpBonus, 0, 0, 500, 0); return j; }
+            Battle Make(double hpBonus)
+            {
+                var setup = new BattleSetup { seed = 9 };
+                var kai = UnitDef.Hunter("kai", 20);
+                kai.relic = TestRelic(SkillKind.Shield, null);
+                kai.relic.mult = 0; kai.relic.value = 0.4;
+                kai.setEffects = new List<SetEffect> { SetEffect.Reflect };
+                kai.bonus = new StatBlock(20000, 0, 0, 1000, 0);
+                setup.allies.Add(kai);
+                var toma = UnitDef.Hunter("toma", 20); toma.bonus = new StatBlock(20000, 0, 0, 0, 0);
+                setup.allies.Add(toma);
+                setup.enemies.Add(Jax(hpBonus));
+                return new Battle(setup);
+            }
+            double jaxHp = Make(0).GetUnit("e0").maxHp;
+            var b = Make(-(jaxHp - 5));
+            List<BattleEvent> fireball = null;
+            for (int i = 0; i < 40 && fireball == null; i++)
+            {
+                var id = b.NextActor();
+                if (id == null) break;
+                if (id == "e0") fireball = b.Act(new BattleAction(id, SkillSlot.Skill, null));
+                else b.Act(id == "a0" ? new BattleAction(id, SkillSlot.Relic, null) : new BattleAction(id, SkillSlot.Basic, null));
+            }
+            Assert.IsNotNull(fireball, "Jax cast Fireball");
+            Assert.IsTrue(fireball.Any(e => e.type == EventType.Damage && e.fx == "shield" && e.targetId == "e0" && e.hp <= 0), "Reflect killed Jax");
+            Assert.AreEqual(1, fireball.Count(e => e.type == EventType.Damage && e.sourceId == "e0"), "Jax stopped after the first target");
+        }
+
+        [Test]
         public void RadiantHealsCleanseABadStatus()
         {
             var was = GameData.AffinityOf["kai"];
