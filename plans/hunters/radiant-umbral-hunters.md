@@ -1,7 +1,8 @@
 # Ranksurge: 12 new Radiant, Umbral and Storm hunters
 
-**Version 1.4** · history:
+**Version 1.5** · history:
 
+- 1.5 (2026-12-20): Subarna added a Google Drive folder per new hunter under ranksurge/hunters, per his message ("Each new hunter has a subfolder"). The plan now names that location and the Drive file names, so later art work picks the images up there.
 - 1.4 (2026-12-20): Liv made stronger and more detailed for an S rank, in the same St. Lucia style, per Subarna ("She's in S rank, so she should have more detail compared to some of the other hunters"): silver breastplate, pauldrons, greaves and gold filigree over her white gown, a halo behind the candle crown, a more powerful pose and a more ornate candelabra staff with a blade-like foot. All three of her prompts use it.
 - 1.3 (2026-12-20): the A-pose sheets ask for a true 90-degree side profile instead of a three-quarter view, so front, side and back can go into Meshy's multi-image upload, per Subarna's pick of that upload ("I'll do 1").
 - 1.2 (2026-12-20): Subarna tried Liv's A-pose sheet and the candelabra staff on her back ran past her hand and down beside her legs, which Meshy could fuse into her arm or skirt. Per Subarna ("Update prompts to say that. Have a prompt for weapon also"): every A-pose sheet now has the hunter carry no weapon at all, not even a strap for one, and every hunter, Noelle included, gets a weapon prop prompt of its own.
@@ -40,6 +41,10 @@ Seven of the twelve are Christmas themed (marked 🎄 here only), so with Noelle
 1. **Full-length portrait** (`<id>-cutin.png`): the one image the game ships per hunter. The whole body, head to toe, sits inside the frame with space around it, so the game can cut the round card from it and Meshy gets a clean full-body reference. Hands and feet are fully drawn and apart from the body.
 2. **A-pose model sheet** (`<id>-sheet.png`): front, side (90-degree profile) and back views in an A-pose, ready to upload to Meshy as three separate images, with hands clear of the body, on the dark gradient backdrop, per the [rigging quality plan](../2026-12-17-rigging-quality.md). This is the input for the 3D model. The hunter carries no weapon in it, not even on the back or the belt, so Meshy can't fuse a weapon into an arm, a leg or the clothes.
 3. **Weapon prop sheet** (`<id>-weapon.png`): the weapon alone, front and side views, whole and upright on the same dark backdrop. This is the input for the weapon's own 3D prop, which the game puts in the hunter's hand.
+
+### Where the images are
+
+Subarna keeps the finished images in his Google Drive, in `ranksurge/hunters/<id>/`, one subfolder per hunter, for all 12 hunters here and [Noelle](noelle.md). The files there are named `<id>-portrait.jpg` (the full-length portrait), `<id>-apose.jpg` (the A-pose model sheet) and `<id>-weapon.jpg` (the weapon prop sheet). Later art and model work picks the images up from those folders. On 2026-12-20 all 13 folders held all three images.
 
 ## 1. Liv Sandell 🎄
 
