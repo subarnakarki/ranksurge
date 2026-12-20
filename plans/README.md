@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Reflect fixes](2026-12-20-reflect-fixes.md) | The hit that breaks a Reflect shield now reflects too, and an attacker killed by reflected damage stops its all-enemy attack | 1.0: in PR |
 | [Painted icons](2026-12-20-painted-icons.md) | All 160 ability, status and type icons repainted in the hunters' dark painterly style: 10 Gemini sheets of 16 ([prompts](art/icon-sheets.md)), cut into round icons with one shared rim by `tools/icons/painted_icons.py` | 1.0: waiting on Subarna's Gemini sheets; part of PR #178 |
 | [New hunter types and the 50-hunter roster](2026-12-20-new-hunter-types.md) | Radiant and Umbral, a pair that each hit the other for 130%, with Blind and Mark statuses and Radiant heals that cleanse; the 13 new hunters to reach 50 ([specs](hunters/radiant-umbral-hunters.md), 8 Christmas themed, full-length portrait and A-pose prompts each) | 1.1: Subarna picked Radiant and Umbral; types building in a PR, hunters wait on art |
 | [Eira and Odette rerig, roster check, Eira's glaive](2026-12-20-eira-odette-rerig.md) | Eira's torn skirt panel and boot heels, Odette's right arm fitted inside her skirt, and the same skirt and leg tearing on 8 more hunters, fixed by a weight-only repair at 4 bones per vertex (now forced in the game); a roster-wide stretch check with a known-faults list; Eira's glaive rebuilt to her portrait | 1.0: in PR |
