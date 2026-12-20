@@ -209,6 +209,8 @@ namespace Ranksurge.Core
         public string name;
         public string description;
         public SkillKind kind;
+        /// <summary>The player taps an enemy for it: single-target skills, and team skills that put a status on one enemy (Oren's Harbor Beacon).</summary>
+        public bool picksEnemy;
         public string fx;
         public int level;
         public int cooldown;
