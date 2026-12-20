@@ -661,7 +661,7 @@ namespace Ranksurge.Core
                 var b = Blocked(u, i);
                 v.skills.Add(new SkillInfo
                 {
-                    id = s.slot, name = s.name, description = s.description, kind = s.kind, fx = s.fx, level = u.skillLevels[i], cooldown = s.cooldown,
+                    id = s.slot, name = s.name, description = s.description, kind = s.kind, picksEnemy = s.kind == SkillKind.Single || s.statuses.Any(st => st.oneFoe), fx = s.fx, level = u.skillLevels[i], cooldown = s.cooldown,
                     cooldownLeft = u.cd[i], ready = b == BlockedBy.None, blockedBy = b, ranged = s.ranged,
                 });
             }

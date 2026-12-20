@@ -1143,6 +1143,35 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void HarborBeaconAsksForAnEnemyTapAndBlindsTheTappedOne()
+        {
+            var setup = new BattleSetup { seed = 7 };
+            setup.allies.Add(UnitDef.Hunter("oren", 20));
+            setup.allies.Add(UnitDef.Hunter("liv", 20));
+            setup.enemies.Add(UnitDef.Monster("golem", 20));
+            setup.enemies.Add(UnitDef.Monster("golem", 20));
+            var b = new Battle(setup);
+            var oren = b.Units.First(u => u.defId == "oren");
+            Assert.IsTrue(oren.skills.First(k => k.id == SkillSlot.Skill).picksEnemy, "Harbor Beacon asks for an enemy tap");
+            Assert.IsTrue(oren.skills.First(k => k.id == SkillSlot.Basic).picksEnemy);
+            Assert.IsFalse(b.Units.First(u => u.defId == "liv").skills.First(k => k.id == SkillSlot.Skill).picksEnemy, "Saint's Procession needs no tap");
+            // Oren's turn: the Blind lands on the enemy the player tapped.
+            for (int i = 0; i < 20; i++)
+            {
+                var id = b.NextActor();
+                if (id == oren.id)
+                {
+                    var ev = b.Act(new BattleAction(id, SkillSlot.Skill, "e1"));
+                    Assert.IsTrue(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Blind && e.unitId == "e1"));
+                    Assert.IsFalse(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Blind && e.unitId == "e0"));
+                    return;
+                }
+                b.Act(b.AutoAction(id));
+            }
+            Assert.Fail("Oren never got a turn");
+        }
+
+        [Test]
         public void IfMarkedStatusesSkipUnmarkedTargets()
         {
             for (int seed = 0; seed < 5; seed++)

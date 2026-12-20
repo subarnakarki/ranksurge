@@ -821,7 +821,7 @@ namespace Ranksurge.Game
             for (int i = 0; i < 4; i++) _skillButtons[i].SetSelected(i == (int)_selected);
             _skillDesc.text = $"<b>{info.name}</b>\n{info.description}";
             _hint.text = !_awaiting ? AutoHint()
-                : info.kind == SkillKind.Single ? (_battle.Focus != null ? "Tap an enemy, or the skill again for your focus" : "Tap an enemy")
+                : info.picksEnemy ? (_battle.Focus != null ? "Tap an enemy, or the skill again for your focus" : "Tap an enemy")
                 : "Tap the skill again or any enemy";
         }
 
@@ -838,7 +838,7 @@ namespace Ranksurge.Game
                 Chrome.Toast(why);
                 return;
             }
-            if (_selected == slot && info.kind != SkillKind.Single) { _chosen = new BattleAction(_active, slot); return; }
+            if (_selected == slot && !info.picksEnemy) { _chosen = new BattleAction(_active, slot); return; }
             if (_selected == slot && _battle.Focus != null) { _chosen = new BattleAction(_active, slot, _battle.Focus); return; }
             _selected = slot;
             UpdateSelection(u);
@@ -856,13 +856,12 @@ namespace Ranksurge.Game
             }
             var u = _battle.GetUnit(_active);
             var info = u.skills.FirstOrDefault(s => s.id == _selected);
-            if (info.kind == SkillKind.Single)
+            if (info.picksEnemy)
             {
                 if (target.side != Side.Enemy) { Chrome.Toast("Pick an enemy"); return; }
                 _chosen = new BattleAction(_active, _selected, id);
             }
-            // Other skills still carry a tapped enemy: a team shield can put its status on it (Oren's Harbor Beacon).
-            else _chosen = target.side == Side.Enemy ? new BattleAction(_active, _selected, id) : new BattleAction(_active, _selected);
+            else _chosen = new BattleAction(_active, _selected);
         }
 
         /// <summary>Marks an enemy for the team to focus, or clears the mark when it is tapped again.</summary>
@@ -900,14 +899,17 @@ namespace Ranksurge.Game
         {
             bool targeting = _awaiting && _active != null;
             SkillKind kind = SkillKind.Single;
+            bool picks = true;
             if (targeting)
             {
                 var u = _battle.GetUnit(_active);
-                kind = u.skills.FirstOrDefault(s => s.id == _selected).kind;
+                var sel = u.skills.FirstOrDefault(s => s.id == _selected);
+                kind = sel.kind;
+                picks = sel.picksEnemy;
             }
             UpdateCamera(dt);
             foreach (var v in _views.Values)
-                v.Tick(dt, v.Id == _active, targeting && v.IsEnemy && (kind == SkillKind.Single || kind == SkillKind.All));
+                v.Tick(dt, v.Id == _active, targeting && v.IsEnemy && (picks || kind == SkillKind.All));
             _arena?.Tick(dt, _views.Values);
 
             _emberTimer -= dt;
