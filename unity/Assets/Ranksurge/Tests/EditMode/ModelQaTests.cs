@@ -457,6 +457,20 @@ namespace Ranksurge.Tests
             ["juno-drone"] = 0.043f,         // size, not a tip: rotor span 0.30 in the stored XY plane; bounds.max.y reads the body height, stored Z max +0.043
             ["mags-skateboard"] = 0.55f,     // deck 1.10 as split -0.55 / +0.55 along the deck axis, stored on Z: the + half
             ["wren-picks"] = 0.55f,          // split -0.03 / +0.55
+            // The Dec 20 hunters, fitted by tools/models/fit_prop.py to these tips (plans/2026-12-20-new-hunters-join.md).
+            ["liv-candelabra"] = 2.0f,
+            ["estelle-starspear"] = 2.2f,
+            ["nikolai-crook"] = 2.0f,
+            ["oren-shield"] = 0.6f,
+            ["tamsin-camera"] = 0.45f,
+            ["isolde-spindle"] = 2.0f,
+            ["anton-flail"] = 1.4f,
+            ["jola-claws"] = 0.4f,
+            ["malik-kusarigama"] = 0.75f,
+            ["rowan-spade"] = 1.7f,
+            ["brix-blades"] = 1.0f,
+            ["kiri-kite"] = 1.2f,
+            ["noelle-sickles"] = 0.7f,
         };
 
         [Test]
