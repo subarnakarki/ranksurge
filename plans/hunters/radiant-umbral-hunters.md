@@ -1,7 +1,8 @@
 # Ranksurge: 12 new Radiant, Umbral and Storm hunters
 
-**Version 1.5** · history:
+**Version 1.6** · history:
 
+- 1.6 (2026-12-20): two renames as the hunters join the game ([new-hunters-join](../2026-12-20-new-hunters-join.md)): Anton's Skill Naughty List becomes Naughty Mark, because Noelle's Skill has that name and abilities share icons by name; Malik's title Shadow Collector becomes Dusk Collector, because "shadow" is a banned borrowed term in names.
 - 1.5 (2026-12-20): Subarna added a Google Drive folder per new hunter under ranksurge/hunters, per his message ("Each new hunter has a subfolder"). The plan now names that location and the Drive file names, so later art work picks the images up there.
 - 1.4 (2026-12-20): Liv made stronger and more detailed for an S rank, in the same St. Lucia style, per Subarna ("She's in S rank, so she should have more detail compared to some of the other hunters"): silver breastplate, pauldrons, greaves and gold filigree over her white gown, a halo behind the candle crown, a more powerful pose and a more ornate candelabra staff with a blade-like foot. All three of her prompts use it.
 - 1.3 (2026-12-20): the A-pose sheets ask for a true 90-degree side profile instead of a three-quarter view, so front, side and back can go into Meshy's multi-image upload, per Subarna's pick of that upload ("I'll do 1").
@@ -25,7 +26,7 @@ Seven of the twelve are Christmas themed (marked 🎄 here only), so with Noelle
 | `isolde` | Isolde Perchtwald, Yule Witch | Umbral | S | Debuffer, marks | 🎄 yes |
 | `anton` | Anton Belzer, Belsnickel | Umbral | A | Bruiser, marks | 🎄 yes |
 | `jola` | Jola Kettering, Yule Cat | Umbral | B | Assassin, marks | 🎄 yes |
-| `malik` | Malik Osei, Shadow Collector | Umbral | C | DPS, marks | no |
+| `malik` | Malik Osei, Dusk Collector | Umbral | C | DPS, marks | no |
 | `rowan` | Rowan Ashdown, Night Shift | Umbral | D | Debuffer, marks | no |
 | `brix` | Brix Halvorsen, Blitzen Courier | Storm | A | DPS, chains | 🎄 yes |
 | `kiri` | Kiri Tanaka-Wells, Stormkite | Storm | B | Crowd control, stuns | no |
@@ -256,7 +257,7 @@ Dark moody painterly 3D model reference sheet of a single weapon prop for a game
 - **Personality:** Gruff, honest and unexpectedly gentle with children. Bullies get the switch.
 - **Lore:** He plays the Belsnickel at Red Spire's winter fair, the furred visitor who asks if you've been good. When Echoes crashed the fair, the switches turned out to be real iron.
 - **Basic, Switch Lash:** One enemy, x1.1 ATK. Enemies aim at him more often (front-liner).
-- **Skill, Naughty List (cooldown 3):** One enemy, x1.6 ATK, Mark for 2 turns.
+- **Skill, Naughty Mark (cooldown 3):** One enemy, x1.6 ATK, Mark for 2 turns.
 - **Ultimate, Coal and Iron:** One enemy, x3.4 ATK. If the target is Marked, also stuns it for 1 turn.
 
 **Full-length portrait prompt** (save as `anton-cutin.png`):
@@ -312,7 +313,7 @@ Dark moody painterly 3D model reference sheet of a single weapon prop for a game
 
 ## 9. Malik Osei
 
-- **Id, title:** `malik`, Shadow Collector
+- **Id, title:** `malik`, Dusk Collector
 - **Age, gender:** 31, male
 - **Type, rank, role:** Umbral, C, DPS, marks
 - **Glow:** `#7C83F7` · **District:** Subway Line 9
