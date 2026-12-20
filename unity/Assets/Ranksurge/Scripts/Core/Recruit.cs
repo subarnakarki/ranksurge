@@ -34,11 +34,11 @@ namespace Ranksurge.Core
 
         public static readonly Dictionary<HunterRank, string[]> Pool = new Dictionary<HunterRank, string[]>
         {
-            { HunterRank.S, new[] { "sera", "haru", "eira", "ezra", "mirelle", "odette" } },
-            { HunterRank.A, new[] { "aya", "yuna", "rin", "teo", "diego", "silas", "hollis", "coralie", "calla" } },
-            { HunterRank.B, new[] { "mina", "doha", "ines", "suki", "lucien", "anselm", "amara", "nadia", "juno", "wren" } },
-            { HunterRank.C, new[] { "lio", "jax", "dex", "tavita", "kofi", "corvin", "brigid" } },
-            { HunterRank.D, new[] { "toma", "pip", "bao", "mags" } },
+            { HunterRank.S, new[] { "sera", "haru", "eira", "ezra", "mirelle", "odette", "liv", "isolde" } },
+            { HunterRank.A, new[] { "aya", "yuna", "rin", "teo", "diego", "silas", "hollis", "coralie", "calla", "estelle", "anton", "brix", "noelle" } },
+            { HunterRank.B, new[] { "mina", "doha", "ines", "suki", "lucien", "anselm", "amara", "nadia", "juno", "wren", "nikolai", "jola", "kiri" } },
+            { HunterRank.C, new[] { "lio", "jax", "dex", "tavita", "kofi", "corvin", "brigid", "oren", "malik" } },
+            { HunterRank.D, new[] { "toma", "pip", "bao", "mags", "tamsin", "rowan" } },
         };
 
         static readonly HunterRank[] Order = { HunterRank.S, HunterRank.A, HunterRank.B, HunterRank.C, HunterRank.D };

@@ -94,9 +94,15 @@ namespace Ranksurge.Core
         public bool onAllies;
         /// <summary>Poison stacks added per hit (0 counts as 1).</summary>
         public int stacks;
+        /// <summary>Only lands on a target that is already Marked (Anton's Coal and Iron).</summary>
+        public bool ifMarked;
+        /// <summary>Above 0: the chance used on bosses instead of <see cref="chance"/> (Kiri's Kite Cyclone).</summary>
+        public double bossChance;
+        /// <summary>On a skill that hits nobody (a pure team shield or buff): goes on the chosen enemy (Oren's Harbor Beacon).</summary>
+        public bool oneFoe;
 
         public StatusApply(StatusId id, int turns, double chance = 1, bool onAllies = false, int stacks = 1)
-        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; this.stacks = stacks; }
+        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; this.stacks = stacks; ifMarked = false; bossChance = 0; oneFoe = false; }
     }
 
     public sealed class SkillDef
@@ -118,6 +124,17 @@ namespace Ranksurge.Core
         public StatusApply[] statuses = Array.Empty<StatusApply>();
         /// <summary>One line for the skill tooltip.</summary>
         public string description = "";
+        // Unity-side kit extras for the Radiant, Umbral and winter hunters (plans/2026-12-20-new-hunters-join.md).
+        /// <summary>Single-target strikes per use (Tamsin's Burst Mode). 0 counts as 1.</summary>
+        public int hits;
+        /// <summary>Turn meter, in percent, filled on every ally after the skill (Nikolai's Open the Sack).</summary>
+        public double allyMeter;
+        /// <summary>Turn meter, in percent, filled on the caster after the skill (Brix's Christmas Eve Express).</summary>
+        public double selfMeter;
+        /// <summary>Extra damage share against a Marked target (Jola's Nine Lives Rend: 0.5 is 50% more).</summary>
+        public double markedBonus;
+        /// <summary>Chance that a single-target hit jumps to a second enemy for <see cref="chainShare"/> of its power (Brix's Runner Slash).</summary>
+        public double chainChance, chainShare;
 
         public SkillDef Clone()
         {

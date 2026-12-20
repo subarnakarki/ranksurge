@@ -54,6 +54,13 @@ namespace Ranksurge.Core
 
         const SkillSlot B = SkillSlot.Basic, K = SkillSlot.Skill, U = SkillSlot.Ultimate;
 
+        /// <summary>Sets a skill's kit extras (hits, meters, Marked bonus, chain) in place, for the 2026-12-20 hunters.</summary>
+        static SkillDef X(SkillDef s, int hits = 0, double allyMeter = 0, double selfMeter = 0, double markedBonus = 0, double chainChance = 0, double chainShare = 0)
+        {
+            s.hits = hits; s.allyMeter = allyMeter; s.selfMeter = selfMeter; s.markedBonus = markedBonus; s.chainChance = chainChance; s.chainShare = chainShare;
+            return s;
+        }
+
         public static readonly Dictionary<string, HunterData> Hunters = new Dictionary<string, HunterData>
         {
             // Kai, approved redesign 2026-12-10: chain blade, gold surge, ultimate Tether Storm.
@@ -474,6 +481,173 @@ namespace Ranksurge.Core
                     S(U, "Widow's Descent", SkillKind.Single, "rampage", mult: 3.9, desc: "Two stacks of Poison on one enemy, and lowers its defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
                 },
             },
+
+            // ---- The 2026-12-20 hunters: Radiant, Umbral and the winter set (plans/hunters/radiant-umbral-hunters.md,
+            // plans/hunters/noelle.md). Kits follow the specs; see plans/2026-12-20-new-hunters-join.md for the two renames.
+            ["liv"] = new HunterData
+            {
+                id = "liv", name = "Liv Sandell", rank = HunterRank.S, weapon = "Candelabra staff", role = "Healer, cleanses", glow = "#FEF3C7", spd = 108, crit = 0.12, hpMul = 1.1,
+                title = "Lucia Lightbearer", lore = "Old Market's choir leader. On the longest night a Breach tried to swallow the Lucia procession, and her candles kept burning in the dark.",
+                look = "Fair skin, grey-blue eyes and long white-blonde hair under a crown of candles and lingonberry leaves, in a silver breastplate, a white gown with a crimson sash and a fur-lined crimson cape.",
+                skills = new[]
+                {
+                    S(B, "Candle Hymn", SkillKind.Single, "candle-hymn", mult: 1, ranged: true, desc: "A ray of candlelight at one enemy that can blind it.", st: new StatusApply(StatusId.Blind, 1, 0.3)),
+                    S(K, "Saint's Procession", SkillKind.Heal, "saints-procession", value: 0.22, cd: 4, desc: "Heals every ally and removes one bad status from each."),
+                    S(U, "Longest Night's Dawn", SkillKind.Heal, "longest-dawn", value: 0.3, shieldValue: 0.15, desc: "Heals and shields every ally, then blinds every enemy for 2 turns.", st: new StatusApply(StatusId.Blind, 2)),
+                },
+            },
+            ["estelle"] = new HunterData
+            {
+                id = "estelle", name = "Estelle Marchetti", rank = HunterRank.A, weapon = "Star spear", role = "DPS, blinds", glow = "#FDE68A", spd = 118, crit = 0.24,
+                title = "Treetop Star", lore = "She ran rooftop holiday light shows above Skyline Towers until a Breach dimmed the whole skyline. Her star spear lit it back up.",
+                look = "Warm olive skin, amber eyes and long wavy dark brown hair with a gold star pin, in an emerald-green fur-trimmed capelet coat over a gold corset, with white-and-gold boots.",
+                skills = new[]
+                {
+                    S(B, "Star Thrust", SkillKind.Single, "star-thrust", mult: 1.1, desc: "A star-tipped thrust at one enemy."),
+                    S(K, "Tinsel Flash", SkillKind.All, "tinsel-flash", mult: 0.9, cd: 3, desc: "A burst of tinsel light over every enemy that blinds them.", st: new StatusApply(StatusId.Blind, 2)),
+                    S(U, "Topper Nova", SkillKind.Single, "topper-nova", mult: 3.8, desc: "Her star spear goes nova on one enemy and blinds it.", st: new StatusApply(StatusId.Blind, 2)),
+                },
+            },
+            ["nikolai"] = new HunterData
+            {
+                id = "nikolai", name = "Nikolai Volkov", rank = HunterRank.B, weapon = "Gilded crook", role = "Support, attack up", glow = "#FCD34D", spd = 106, crit = 0.10, hpMul = 1.15,
+                title = "Midnight Gift-Runner", lore = "A Harbor 7 dock courier who delivers presents to families the Breaches left homeless. Every winter, the presents always arrive.",
+                look = "Fair skin, blue eyes, tousled brown hair and stubble, in a long crimson coat with white fur collar and cuffs, a brown leather belt with pouches and fur-topped boots.",
+                skills = new[]
+                {
+                    S(B, "Crook Swing", SkillKind.Single, "slash", mult: 1, desc: "A swing of the gilded crook at one enemy."),
+                    X(S(K, "Open the Sack", SkillKind.Shield, "gift-sack", value: 0, cd: 4, desc: "Gives every ally Attack up for 2 turns and fills 15% of their turn meters.",
+                        st: new StatusApply(StatusId.AtkUp, 2, 1) { onAllies = true }), allyMeter: 15),
+                    S(U, "Every Door, One Night", SkillKind.Heal, "sanctuary", value: 0.18, desc: "Heals every ally, removes one bad status from each and gives Attack up for 2 turns.",
+                        st: new StatusApply(StatusId.AtkUp, 2, 1) { onAllies = true }),
+                },
+            },
+            ["oren"] = new HunterData
+            {
+                id = "oren", name = "Oren Adeyemi", rank = HunterRank.C, weapon = "Lens shield", role = "Tank, blinds", glow = "#FEF9C3", spd = 92, crit = 0.08, hpMul = 1.4, defMul = 1.35,
+                title = "Lighthouse Keeper", lore = "He kept Kaelport's last lighthouse burning through the night of the first Breaches and guided forty boats home.",
+                look = "Deep brown skin, dark eyes, close-cropped hair and a grey-flecked beard, in a navy oilskin coat with a mustard scarf, a brass pauldron and a round brass lens shield.",
+                skills = new[]
+                {
+                    S(B, "Lens Bash", SkillKind.Single, "punch", mult: 0.9, desc: "A shield bash at one enemy."),
+                    S(K, "Harbor Beacon", SkillKind.Shield, "titan-wall", value: 0.15, cd: 4, desc: "Shields every ally and blinds one enemy for 2 turns.",
+                        st: new StatusApply(StatusId.Blind, 2) { oneFoe = true }),
+                    S(U, "Full Beam", SkillKind.Shield, "full-beam", value: 0.2, mult: 1.2, desc: "Shields every ally, then sweeps the lens beam over every enemy: it can blind them.",
+                        st: new StatusApply(StatusId.Blind, 2, 0.5)),
+                },
+            },
+            ["tamsin"] = new HunterData
+            {
+                id = "tamsin", name = "Tamsin Reyes", rank = HunterRank.D, weapon = "Flash camera", role = "DPS, blinds", glow = "#FFFBEB", spd = 120, crit = 0.20,
+                title = "Flashbulb", lore = "She snuck into Subway Line 9 to photograph a Breach and found out her flash made the Echoes flinch.",
+                look = "Light brown skin, amber eyes and a short messy dark bob with a gold clip, in a khaki field jacket, olive cargo trousers and laced brown boots, with a vintage flash camera.",
+                skills = new[]
+                {
+                    S(B, "Snapshot", SkillKind.Single, "flash", mult: 1.1, ranged: true, desc: "A flash shot at one enemy that can blind it.", st: new StatusApply(StatusId.Blind, 1, 0.25)),
+                    X(S(K, "Burst Mode", SkillKind.Single, "flash", mult: 0.6, cd: 3, ranged: true, desc: "Three quick flashes at one enemy, then it is blinded for 2 turns.", st: new StatusApply(StatusId.Blind, 2)), hits: 3),
+                    S(U, "Front Page", SkillKind.All, "flash", mult: 2.2, ranged: true, desc: "A blinding flash over every enemy: likely blinds them.", st: new StatusApply(StatusId.Blind, 2, 0.6)),
+                },
+            },
+            ["isolde"] = new HunterData
+            {
+                id = "isolde", name = "Isolde Perchtwald", rank = HunterRank.S, weapon = "Spindle staff", role = "Debuffer, marks", glow = "#6366F1", spd = 114, crit = 0.20,
+                title = "Yule Witch", lore = "In old Kaelport tales, Frau Perchta visits in the twelve nights after Christmas. Isolde took the name when she started hunting the Echoes that walk those nights.",
+                look = "Pale skin, violet eyes and very long raven-black hair with a silver streak under a crown of winter twigs and berries, in a deep-indigo velvet gown, lace gloves and a fur-collared black cape.",
+                skills = new[]
+                {
+                    S(B, "Spindle Prick", SkillKind.Single, "spindle-prick", mult: 1.1, ranged: true, desc: "A prick of indigo thread at one enemy that can mark it.", st: new StatusApply(StatusId.Mark, 2, 0.3)),
+                    S(K, "Twelve Nights' Ledger", SkillKind.All, "twelve-nights", mult: 0.9, cd: 3, desc: "Writes every enemy into her ledger: hits them and marks them for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
+                    S(U, "Spinning the Year Shut", SkillKind.All, "year-shut", mult: 2.6, desc: "Spins the year shut over every enemy: marks them and lowers their defense for 2 turns.",
+                        st: new[] { new StatusApply(StatusId.Mark, 2), new StatusApply(StatusId.DefDown, 2) }),
+                },
+            },
+            ["anton"] = new HunterData
+            {
+                id = "anton", name = "Anton Belzer", rank = HunterRank.A, weapon = "Birch-chain flail", role = "Bruiser, marks", glow = "#818CF8", spd = 100, crit = 0.15, hpMul = 1.25, defMul = 1.15,
+                title = "Belsnickel", lore = "He plays the Belsnickel at Red Spire's winter fair, the furred visitor who asks if you've been good. When Echoes crashed the fair, the switches turned out to be real iron.",
+                look = "Weathered pale skin, grey eyes, a dark beard and a scowl under a fur trapper hat, in a long fur-trimmed black leather coat with iron pauldrons, belts and small bells.",
+                skills = new[]
+                {
+                    S(B, "Switch Lash", SkillKind.Single, "slash", mult: 1.1, desc: "A lash of the birch-chain flail at one enemy."),
+                    S(K, "Naughty Mark", SkillKind.Single, "umbral-mark", mult: 1.6, cd: 3, desc: "Marks one bad child of the Breach for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
+                    S(U, "Coal and Iron", SkillKind.Single, "coal-iron", mult: 3.4, desc: "A crushing iron lash at one enemy. A Marked target is also stunned for 1 turn.",
+                        st: new StatusApply(StatusId.Stun, 1) { ifMarked = true }),
+                },
+            },
+            ["jola"] = new HunterData
+            {
+                id = "jola", name = "Jola Kettering", rank = HunterRank.B, weapon = "Claw gauntlets", role = "Assassin, marks", glow = "#A5B4FC", spd = 124, crit = 0.28,
+                title = "Yule Cat", lore = "Named for the Yule Cat that hunts anyone without new clothes at Christmas. Jola knits scarves for the homeless of Kaelport, and stalks whatever preys on them.",
+                look = "Fair skin, violet eyes and a black shaggy bob with black cat ears, in a black leather coat with a plum lining and fur collar, black boots and clawed black gauntlets.",
+                skills = new[]
+                {
+                    S(B, "Pounce", SkillKind.Single, "claw", mult: 1.2, desc: "A pouncing claw strike at one enemy."),
+                    S(K, "Stalk the Cold", SkillKind.Single, "claw", mult: 1.5, cd: 3, desc: "Claws one enemy and marks it for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
+                    X(S(U, "Nine Lives Rend", SkillKind.Single, "nine-lives", mult: 4, desc: "Rends one enemy. Deals 50% more to a Marked target."), markedBonus: 0.5),
+                },
+            },
+            ["malik"] = new HunterData
+            {
+                id = "malik", name = "Malik Osei", rank = HunterRank.C, weapon = "Kusarigama", role = "DPS, marks", glow = "#7C83F7", spd = 112, crit = 0.20,
+                title = "Dusk Collector", lore = "A Subway Line 9 debt collector who signed a contract with a dusk Echo and now hunts the others to pay it off.",
+                look = "Dark brown skin, dark eyes and a short high-top fade, in a long black hooded coat with an indigo shoulder cape, black trousers and laced boots, with an indigo-lit kusarigama.",
+                skills = new[]
+                {
+                    S(B, "Chain Hook", SkillKind.Single, "chain", mult: 1.1, desc: "Hooks one enemy with the sickle chain. It can mark it.", st: new StatusApply(StatusId.Mark, 2, 0.25)),
+                    S(K, "Overdue", SkillKind.All, "umbral-mark", mult: 0.8, cd: 3, desc: "Calls in every enemy's debt: hits and marks them for 1 turn.", st: new StatusApply(StatusId.Mark, 1)),
+                    S(U, "Final Notice", SkillKind.Single, "chain", mult: 3.6, desc: "A final sickle strike at one enemy that marks it for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
+                },
+            },
+            ["rowan"] = new HunterData
+            {
+                id = "rowan", name = "Rowan Ashdown", rank = HunterRank.D, weapon = "Grave spade", role = "Debuffer, marks", glow = "#94A3F8", spd = 104, crit = 0.12,
+                title = "Night Shift", lore = "The night groundskeeper of Old Market's cemetery. When the dead started walking out of a Breach, he dug them back in.",
+                look = "Pale skin, tired grey eyes, messy dark hair and stubble, in a worn brown leather coat over a grey turtleneck, a tool apron and dark jeans, with a rune-scratched spade.",
+                skills = new[]
+                {
+                    S(B, "Spade Swing", SkillKind.Single, "slam", mult: 1, desc: "A swing of the grave spade at one enemy."),
+                    S(K, "Grave Mark", SkillKind.Single, "umbral-mark", mult: 1.2, cd: 3, desc: "Marks one enemy for the grave and lowers its defense for 2 turns.",
+                        st: new[] { new StatusApply(StatusId.Mark, 2), new StatusApply(StatusId.DefDown, 2) }),
+                    S(U, "Six Feet Under", SkillKind.All, "slam", mult: 2, desc: "Splits the ground under every enemy and marks them for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
+                },
+            },
+            ["brix"] = new HunterData
+            {
+                id = "brix", name = "Brix Halvorsen", rank = HunterRank.A, weapon = "Sleigh-runner blades", role = "DPS, chains", glow = "#A78BFA", spd = 122, crit = 0.22,
+                title = "Blitzen Courier", lore = "Kaelport's fastest storm-sled courier. He rode a lightning sleigh straight through a Breach on Christmas Eve to deliver medicine across the city.",
+                look = "Fair skin, electric blue eyes and spiky silver hair, in a blue-and-black fur-hooded courier jacket with a red knit scarf, belts and pouches, with twin lightning blades.",
+                skills = new[]
+                {
+                    X(S(B, "Runner Slash", SkillKind.Single, "volt", mult: 1.1, desc: "A runner-blade slash at one enemy. It can arc to a second enemy."), chainChance: 0.25, chainShare: 0.4),
+                    S(K, "Sleigh Drift", SkillKind.All, "arc-storm", mult: 1, cd: 3, desc: "Drifts through every enemy in a lightning arc that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.3)),
+                    X(S(U, "Christmas Eve Express", SkillKind.All, "eve-express", mult: 2.4, desc: "Rides a lightning sleigh through every enemy and fills 30% of his own turn meter."), selfMeter: 30),
+                },
+            },
+            ["kiri"] = new HunterData
+            {
+                id = "kiri", name = "Kiri Tanaka-Wells", rank = HunterRank.B, weapon = "Storm kite", role = "Crowd control, stuns", glow = "#C4B5FD", spd = 116, crit = 0.15,
+                title = "Stormkite", lore = "A Harbor 7 kite-surf champion whose kite caught a lightning bolt during a Breach storm and kept it.",
+                look = "Tan skin, blue eyes and a long black ponytail tied with a teal ribbon, in a black-and-teal armored bodysuit with a harness and belt pouches, with a storm-painted fighting kite.",
+                skills = new[]
+                {
+                    S(B, "Line Cut", SkillKind.Single, "volt", mult: 1, ranged: true, desc: "A cut of the charged kite line at one enemy."),
+                    S(K, "Downdraft", SkillKind.All, "thunder-rain", mult: 0.8, cd: 3, desc: "A downdraft of lightning over every enemy that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.4)),
+                    S(U, "Kite Cyclone", SkillKind.All, "arc-storm", mult: 2, desc: "A lightning cyclone over every enemy that stuns them for 1 turn (bosses: 50% chance).",
+                        st: new StatusApply(StatusId.Stun, 1, 1) { bossChance = 0.5 }),
+                },
+            },
+            ["noelle"] = new HunterData
+            {
+                id = "noelle", name = "Noelle Vintermark", rank = HunterRank.A, weapon = "Birchbane sickles", role = "DPS", glow = "#9AD8F5", spd = 114, crit = 0.22,
+                title = "Krampus Hunter", lore = "Raised over her family's Old Market toy shop, she watched a winter Breach take the block one December night. Now the Krampus Echoes fear the sound of her bells.",
+                look = "Fair skin, ice-blue eyes and long platinum-white waves with crimson tips and a holly sprig, in a fur-trimmed crimson corset coat with sleigh bells, black tights and crimson laced boots.",
+                skills = new[]
+                {
+                    S(B, "Bellchime Cut", SkillKind.Single, "ice", mult: 1.1, desc: "A bell-chiming sickle cut at one enemy that can stun it.", st: new StatusApply(StatusId.Stun, 1, 0.25)),
+                    S(K, "Naughty List", SkillKind.All, "blizzard", mult: 0.9, cd: 3, desc: "Cuts across every enemy on her list and lowers their defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Silent Night", SkillKind.All, "silent-night", mult: 2.8, desc: "She vanishes in snow and reappears behind the enemy line, cutting every enemy: it can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.5)),
+                },
+            },
         };
 
         public static readonly Dictionary<string, MonsterData> Monsters = new Dictionary<string, MonsterData>
@@ -523,6 +697,10 @@ namespace Ranksurge.Core
             ["ezra"] = Affinity.Surge, ["corvin"] = Affinity.Venom, ["mirelle"] = Affinity.Charm, ["odette"] = Affinity.Charm,
             ["coralie"] = Affinity.Charm, ["amara"] = Affinity.Charm, ["calla"] = Affinity.Venom, ["brigid"] = Affinity.Frost,
             ["nadia"] = Affinity.Storm, ["juno"] = Affinity.Storm, ["mags"] = Affinity.Surge, ["wren"] = Affinity.Venom,
+            // The 2026-12-20 hunters
+            ["liv"] = Affinity.Radiant, ["estelle"] = Affinity.Radiant, ["nikolai"] = Affinity.Radiant, ["oren"] = Affinity.Radiant, ["tamsin"] = Affinity.Radiant,
+            ["isolde"] = Affinity.Umbral, ["anton"] = Affinity.Umbral, ["jola"] = Affinity.Umbral, ["malik"] = Affinity.Umbral, ["rowan"] = Affinity.Umbral,
+            ["brix"] = Affinity.Storm, ["kiri"] = Affinity.Storm, ["noelle"] = Affinity.Frost,
             ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
             ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
             ["wraith"] = Affinity.Frost, ["drake"] = Affinity.Ember,

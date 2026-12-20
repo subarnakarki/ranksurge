@@ -393,6 +393,7 @@ namespace Ranksurge.Core
                 targetIds = targets.Select(t => t.id).ToList(),
             });
 
+            _resolving = s;
             double atk = a.atk * (Opts.StatusEffects && a.Has(StatusId.AtkUp) ? 1 + Rules.AtkUp : 1);
             var hitUnits = new List<Unit>();
             bool surged = false;
@@ -423,7 +424,7 @@ namespace Ranksurge.Core
                 int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
                 double exec = a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1;
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * MarkMult(t) * (100 / (100 + tdef * Rules.DefFactor)));
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * MarkMult(t) * MarkedBonus(t) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(Floor(t), t.hp - (d - absorbed));
@@ -493,7 +494,18 @@ namespace Ranksurge.Core
 
             if (s.kind == SkillKind.Single)
             {
-                Hit(tgt, s.mult != 0 ? s.mult : 1);
+                // Multi-strike skills (Tamsin's Burst Mode) hit the same target again while it stands.
+                for (int h = 0; h < Math.Max(1, s.hits); h++)
+                {
+                    if (h > 0 && (tgt.hp <= 0 || a.hp <= 0)) break;
+                    Hit(tgt, s.mult != 0 ? s.mult : 1);
+                }
+                // A kit chain (Brix's Runner Slash) jumps to a second enemy now and then.
+                if (s.chainChance > 0 && a.hp > 0 && _rng.Next() < s.chainChance)
+                {
+                    var hop = foes.Where(f => f != tgt && f.hp > 0).OrderByDescending(f => f.hp / f.maxHp).FirstOrDefault();
+                    if (hop != null) Hit(hop, (s.mult != 0 ? s.mult : 1) * s.chainShare);
+                }
                 // Chain is for basics and skills: ultimates and Relic shots don't chain.
                 if (a.Has(SetEffect.Chain) && a.hp > 0 && (s.slot == SkillSlot.Basic || s.slot == SkillSlot.Skill))
                 {
@@ -543,11 +555,15 @@ namespace Ranksurge.Core
                 foreach (var st in s.statuses)
                 {
                     // A heal that hits nobody puts its enemy statuses on every enemy (Amara's Heartstring Philter).
-                    var receivers = st.onAllies ? friends : s.kind == SkillKind.Heal && hitUnits.Count == 0 ? foes : hitUnits.Distinct().ToList();
+                    var receivers = st.onAllies ? friends : s.kind == SkillKind.Heal && hitUnits.Count == 0 ? foes
+                        : st.oneFoe && hitUnits.Count == 0 ? (tgt.side != a.side ? new List<Unit> { tgt } : foes.Take(1).ToList())
+                        : hitUnits.Distinct().ToList();
                     foreach (var t in receivers)
                     {
                         if (t.hp <= 0) continue;
-                        if (st.chance < 1 && _rng.Next() >= st.chance) continue;
+                        if (st.ifMarked && !t.Has(StatusId.Mark)) continue;
+                        double chance = t.boss && st.bossChance > 0 ? st.bossChance : st.chance;
+                        if (chance < 1 && _rng.Next() >= chance) continue;
                         if (st.id == StatusId.Charm && t.boss && _rng.Next() < Rules.CharmBossResist) continue;
                         var existing = t.statuses.FirstOrDefault(x => x.id == st.id);
                         // A unit's own turn ticks its statuses, so a self-buff needs one extra turn to last.
@@ -580,6 +596,10 @@ namespace Ranksurge.Core
             }
 
             if (isUlt && a.hp > 0 && a.Partner(DuoEffect.RallyCall) is Unit rp) GainMeter(rp, Resonance.RallyCallMeter);
+            // Kit turn-meter extras: Nikolai fills the team's meters, Brix his own.
+            if (s.allyMeter > 0 && a.hp > 0) foreach (var f in friends) if (f.hp > 0 && f != a) GainMeter(f, s.allyMeter);
+            if (s.selfMeter > 0 && a.hp > 0) GainMeter(a, s.selfMeter);
+            _resolving = null;
 
             if (Opts.StatusEffects) TickStatuses(a, ev);
             _active = null;
@@ -658,6 +678,9 @@ namespace Ranksurge.Core
 
         /// <summary>Mark: a Marked unit takes more damage from every source (hits, Burn and Poison ticks, reflected damage).</summary>
         double MarkMult(Unit u) => Opts.StatusEffects && u.Has(StatusId.Mark) ? 1 + Rules.MarkTaken : 1;
+        // The skill being resolved, for kit extras read inside Hit (Jola's bonus against Marked targets).
+        SkillDef _resolving;
+        double MarkedBonus(Unit u) => _resolving != null && _resolving.markedBonus > 0 && Opts.StatusEffects && u.Has(StatusId.Mark) ? 1 + _resolving.markedBonus : 1;
 
         /// <summary>Statuses a cleanse can remove (it takes the oldest one the unit has).</summary>
         public static bool IsDebuff(StatusId id) =>

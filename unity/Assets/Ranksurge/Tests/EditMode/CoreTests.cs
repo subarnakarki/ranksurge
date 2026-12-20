@@ -1028,7 +1028,7 @@ namespace Ranksurge.Tests
                 }
             Assert.AreEqual(Affinity.Charm, GameData.TypeOf("suki"));
             Assert.AreEqual(Affinity.Venom, GameData.TypeOf("rin"));
-            Assert.AreEqual(37, GameData.Hunters.Count, "17 hunters plus the 20 painted-card hunters");
+            Assert.AreEqual(50, GameData.Hunters.Count, "17 hunters, the 20 painted-card hunters and the 13 hunters of 2026-12-20");
         }
 
         [Test]
@@ -1087,6 +1087,72 @@ namespace Ranksurge.Tests
             me = b.NextActor();
             while (b.GetUnit(me).side != Side.Ally) { b.Act(b.AutoAction(me)); me = b.NextActor(); }
             return b;
+        }
+
+        static readonly string[] Dec20Hunters = { "liv", "estelle", "nikolai", "oren", "tamsin", "isolde", "anton", "jola", "malik", "rowan", "brix", "kiri", "noelle" };
+
+        [Test]
+        public void TheDec20HuntersJoinWithFullKits()
+        {
+            foreach (var id in Dec20Hunters)
+            {
+                Assert.IsTrue(GameData.Hunters.TryGetValue(id, out var h), id);
+                Assert.AreEqual(3, h.skills.Length, id);
+                CollectionAssert.AreEqual(new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate }, h.skills.Select(k => k.slot).ToArray(), id);
+                Assert.IsTrue(Recruit.Pool[h.rank.Value].Contains(id), id + " is recruitable at its rank");
+                Assert.IsTrue(GameData.AffinityOf.ContainsKey(id), id + " needs a type");
+            }
+            Assert.AreEqual(5, Dec20Hunters.Count(id => GameData.TypeOf(id) == Affinity.Radiant));
+            Assert.AreEqual(5, Dec20Hunters.Count(id => GameData.TypeOf(id) == Affinity.Umbral));
+            Assert.AreEqual(HunterRank.S, GameData.Hunters["liv"].rank);
+            Assert.AreEqual(HunterRank.S, GameData.Hunters["isolde"].rank);
+            Assert.IsTrue(GameData.IsGuard("oren") && GameData.IsGuard("anton"), "Oren and Anton are front-liners");
+            // Every skill name across the roster is unique, so each gets its own icon.
+            var names = GameData.Hunters.Values.SelectMany(h => h.skills).Select(k => k.name).ToList();
+            Assert.AreEqual(names.Count, names.Distinct().Count(), "Duplicate skill name: " + string.Join(", ", names.GroupBy(n => n).Where(g => g.Count() > 1).Select(g => g.Key)));
+        }
+
+        [Test]
+        public void MultiHitSkillsStrikeEachTime()
+        {
+            var relic = TestRelic(SkillKind.Single, null, mult: 0.01);
+            relic.hits = 3;
+            var b = KaiWithRelic(relic, 3, out var me);
+            var ev = b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+            Assert.AreEqual(3, ev.Count(e => e.type == EventType.Damage && e.sourceId == me && e.targetId == "e0"));
+        }
+
+        [Test]
+        public void SelfMeterSkillsRefillTheCaster()
+        {
+            var relic = TestRelic(SkillKind.Single, null, mult: 0.01);
+            relic.selfMeter = 30;
+            var b = KaiWithRelic(relic, 3, out var me);
+            var ev = b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+            Assert.IsTrue(ev.Any(e => e.type == EventType.TurnMeterPush && e.targetId == me && Math.Abs(e.amountF + 0.3) < 1e-9));
+        }
+
+        [Test]
+        public void IfMarkedStatusesSkipUnmarkedTargets()
+        {
+            for (int seed = 0; seed < 5; seed++)
+            {
+                var b = KaiWithRelic(TestRelic(SkillKind.Single, new StatusApply(StatusId.Stun, 1) { ifMarked = true }, mult: 0.01), seed, out var me);
+                var ev = b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+                Assert.IsFalse(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Stun), "No stun on an unmarked target");
+            }
+        }
+
+        [Test]
+        public void OneFoeStatusesLandOnTheChosenEnemyOfATeamShield()
+        {
+            var relic = TestRelic(SkillKind.Shield, new StatusApply(StatusId.Blind, 2) { oneFoe = true }, mult: 0);
+            relic.value = 0.1;
+            var b = KaiWithRelic(relic, 5, out var me, golems: 2);
+            var ev = b.Act(new BattleAction(me, SkillSlot.Relic, "e1"));
+            Assert.IsTrue(ev.Any(e => e.type == EventType.Shield && e.targetId == me));
+            Assert.IsTrue(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Blind && e.unitId == "e1"));
+            Assert.IsFalse(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Blind && e.unitId == "e0"));
         }
 
         [Test]

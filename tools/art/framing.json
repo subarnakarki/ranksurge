@@ -42,5 +42,18 @@
   "juno": {"eyes": [398, 202], "chin": 257},
   "mags": {"eyes": [400, 212], "chin": 273},
   "wren": {"eyes": [324, 256], "chin": 307},
-  "veyra": {"eyes": [392, 193], "chin": 247}
+  "veyra": {"eyes": [392, 193], "chin": 247},
+  "liv": {"eyes": [358, 228], "chin": 268},
+  "estelle": {"eyes": [396, 178], "chin": 223},
+  "nikolai": {"eyes": [363, 152], "chin": 207},
+  "oren": {"eyes": [361, 129], "chin": 172},
+  "tamsin": {"eyes": [353, 163], "chin": 219},
+  "isolde": {"eyes": [374, 183], "chin": 229},
+  "anton": {"eyes": [349, 140], "chin": 193},
+  "jola": {"eyes": [402, 178], "chin": 220},
+  "malik": {"eyes": [350, 166], "chin": 217},
+  "rowan": {"eyes": [352, 127], "chin": 178},
+  "brix": {"eyes": [358, 156], "chin": 204},
+  "kiri": {"eyes": [388, 170], "chin": 217},
+  "noelle": {"eyes": [363, 166], "chin": 215}
 }
