@@ -45,8 +45,12 @@ or the hand step (3). Per-model settings are in plans/2026-12-20-eira-odette-rer
      held fixed.
   5. cut-prop: delete the faces that join a held prop to the skirt (Odette's
      lower fan was generated fused to her feather skirt), capped at cut-cap.
+  6. boots: other-leg weight inside each boot piece moves to this leg.
+  7. hair=<texture>: hair (found by texture colour) loses its limb weights
+     to the nearest head or spine bone.
   Weights always end limited to 4 bones per vertex and normalised, as Unity
-  skins.
+  skins, and a bone that had weight keeps a token 0.01 so Unity does not strip
+  it (a stripped Humanoid bone fails the avatar).
 
 The posed stretch is printed before and after, per clip.
 
@@ -56,6 +60,7 @@ Usage:
       [shin=<0..1>] [hips=<0..1>] [phantom-arm=<Left|Right>]
       [prop-reach=<x>] [prop-hug=<x>] [relax] [ring=<n>] [smooth=<n>]
       [rounds=<n>] [clips=<A,B,...>] [cut-prop] [cut-cap=<n>] [pct=<p>]
+      [boots] [boot-top=<0..1>] [boots-cloth] [hair=<base texture>] [hair-h=<lo,hi>] [hair-s=<lo,hi>] [hair-v=<lo>]
 Run with Blender's Python (pip bpy 4.2, as model-stretch.yml installs).
 Without "export" it only reports. A Blender round trip drops the empty
 "BindPose" stack that normalize_stored_pose.py puts first in some packs (Unity
@@ -64,6 +69,7 @@ re-run normalize_stored_pose.py on the output. The stretch gate fails on the
 missing take otherwise.
 """
 
+import os
 import re
 import sys
 
@@ -188,7 +194,7 @@ LOWER = {s: [n for n in ARMS[s] if n.endswith("ForeArm") or "Hand" in n] for s i
 
 # ---- weights as a dense matrix ------------------------------------------
 gidx = {g.index: short(g.name) for g in mesh.vertex_groups}
-names = sorted(set(gidx.values()) | {"Hips"} | set(LEGS["Left"]) | set(LEGS["Right"]))
+names = sorted(set(gidx.values()) | {"Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"} | set(LEGS["Left"]) | set(LEGS["Right"]))
 names = [n for n in names if n in bones]
 col = {n: i for i, n in enumerate(names)}
 W = np.zeros((NV, len(names)))
@@ -287,6 +293,135 @@ if "no-hand" not in flags:
         arm_dom |= arm_share[s] >= 0.5
 print("HAND verts edited %d (phantom arm %s)" % (n_hand, phantom or "none"))
 
+# ---- 1a. hair ------------------------------------------------------------
+# "hair=<base texture>": Meshy weights long hair to whatever bone it hangs
+# past, so Odette's hair rode both arms, both shoulders and her right thigh
+# (in her attacks the hair spread out like wings and swept across her face).
+# Hair is found by its texture colour (hue/saturation/value range, defaults
+# fit blonde: hair-h, hair-s, hair-v), above the hips, cleaned by a majority
+# vote over mesh neighbours; every weight it has on a limb (arm, shoulder,
+# leg) moves to the nearest of Head, Neck, Spine2, Spine1, Spine, Hips, and
+# the hair weights are smoothed among hair vertices so strands do not split.
+n_hair = 0
+hair_cut = []
+if opts.get("hair"):
+    import colorsys
+    img = bpy.data.images.load(opts["hair"])
+    tw, th = img.size
+    tpx = np.array(img.pixels[:]).reshape(th, tw, img.channels)[:, :, :3]
+    uvl = me.uv_layers.active.data
+    vt = np.zeros((NV, 2))
+    for lp in me.loops:
+        vt[lp.vertex_index] = uvl[lp.index].uv
+    tx = (np.mod(vt[:, 0], 1.0) * (tw - 1)).astype(int)
+    ty = (np.mod(vt[:, 1], 1.0) * (th - 1)).astype(int)
+    rgb = tpx[ty, tx]
+    hsv = np.array([colorsys.rgb_to_hsv(*c) for c in rgb])
+    hlo, hhi = map(float, opts.get("hair-h", "0.072,0.13").split(","))
+    slo, shi = map(float, opts.get("hair-s", "0.2,0.65").split(","))
+    vlo = float(opts.get("hair-v", 0.45))
+    hair = ((hsv[:, 0] >= hlo) & (hsv[:, 0] <= hhi) & (hsv[:, 1] >= slo) & (hsv[:, 1] <= shi)
+            & (hsv[:, 2] >= vlo) & ~below_hip)
+    a_, b_ = E[:, 0], E[:, 1]
+    deg_all = np.bincount(a_, minlength=NV) + np.bincount(b_, minlength=NV) + 1
+    for _ in range(2):
+        votes = hair.astype(float).copy()
+        np.add.at(votes, a_, hair[b_])
+        np.add.at(votes, b_, hair[a_])
+        hair = (votes / deg_all >= 0.5) & ~below_hip
+    # shaded strands and curl tips: grow a few rings into a looser colour range
+    loose = ((hsv[:, 0] >= 0.055) & (hsv[:, 0] <= 0.14) & (hsv[:, 1] >= 0.15) & (hsv[:, 1] <= 0.55)
+             & (hsv[:, 2] >= 0.15) & (hsv[:, 2] <= 0.85) & ~below_hip)
+    for _ in range(int(opts.get("hair-grow", 3))):
+        g = hair.copy()
+        g[a_[hair[b_] & loose[a_]]] = True
+        g[b_[hair[a_] & loose[b_]]] = True
+        hair = g
+    # hair is what of that colour hangs from the scalp: flood from vertices
+    # the head or neck already carries, through the mask only (fan sticks and
+    # gold trim of the same colour are reached only through other material);
+    # loose pieces (curls) that are mostly that colour count as hair too
+    nbr = [[] for _ in range(NV)]
+    for x_, y_ in E:
+        nbr[x_].append(y_)
+        nbr[y_].append(x_)
+    hc = [col[n] for n in ("Head", "Neck") if n in col]
+    seed = hair & (W[:, hc].sum(1) >= 0.3)
+    reach = seed.copy()
+    stack = list(np.where(seed)[0])
+    while stack:
+        i = stack.pop()
+        for j in nbr[i]:
+            if (hair[j] or loose[j]) and not reach[j]:
+                reach[j] = True
+                stack.append(j)
+    lab = -np.ones(NV, int)
+    k_ = 0
+    for s0 in range(NV):
+        if lab[s0] >= 0:
+            continue
+        lab[s0] = k_
+        stack = [s0]
+        while stack:
+            i = stack.pop()
+            for j in nbr[i]:
+                if lab[j] < 0:
+                    lab[j] = k_
+                    stack.append(j)
+        k_ += 1
+    frac = np.bincount(lab, weights=hair.astype(float)) / np.bincount(lab)
+    size = np.bincount(lab)
+    curl = (frac[lab] >= 0.7) & (size[lab] < 0.02 * NV) & ~below_hip
+    hair = reach | curl
+    if os.environ.get("HAIR_DUMP"):
+        np.save(os.environ["HAIR_DUMP"], hair)
+    keep = [n for n in ("Head", "HeadTop_End", "HeadEnd", "headfront", "Neck", "Spine2", "Spine1", "Spine", "Hips") if n in col]
+    tgt_names = [n for n in ("Head", "Neck", "Spine2", "Spine1", "Spine", "Hips") if n in col]
+    dist = np.stack([chain_dist(BIND, [n]) for n in tgt_names], 1)
+    nearest = np.array([col[n] for n in tgt_names])[dist.argmin(1)]
+    limb = [j for n, j in col.items() if n not in keep]
+    idx = np.where(hair)[0]
+    moved = W[np.ix_(idx, limb)].sum(1)
+    W[np.ix_(idx, limb)] = 0.0
+    W[idx, nearest[idx]] += moved
+    ok = hair[a_] & hair[b_]
+    ha, hb = a_[ok], b_[ok]
+    hdeg = np.bincount(ha, minlength=NV) + np.bincount(hb, minlength=NV)
+    for _ in range(6):
+        acc = np.zeros_like(W)
+        np.add.at(acc, ha, W[hb])
+        np.add.at(acc, hb, W[ha])
+        m = hair & (hdeg > 0)
+        W[m] = 0.5 * W[m] + 0.5 * acc[m] / hdeg[m, None]
+    n_hair = int(hair.sum())
+    # hair fused to a held prop or glove (Odette's raised fan): the faces that
+    # join them would tear now that one side follows the head and the other
+    # the arm, so they are deleted after the weights are written (cut list).
+    ash = np.zeros(NV)
+    for s_ in armc:
+        ash = np.maximum(ash, W[:, armc[s_]].sum(1))
+    hair_cut = [poly.index for poly in me.polygons
+                if hair[list(poly.vertices)].any() and (ash[list(poly.vertices)] >= 0.5).any()]
+    print("HAIR prop faces to cut %d" % len(hair_cut))
+    arm_share = {s_: W[:, armc[s_]].sum(1) for s_ in armc}
+    arm_dom = np.zeros(NV, bool)
+    for s_ in armc:
+        arm_dom |= arm_share[s_] >= 0.5
+print("HAIR verts %d" % n_hair)
+if hair_cut:
+    # measure as if cut already (the faces go at the end, with cut-prop):
+    # only edges of the faces that stay count
+    if len(hair_cut) > int(opts.get("hair-cut-cap", 300)):
+        raise SystemExit("hair cut above cap - inspect before cutting")
+    gone = set(hair_cut)
+    es = set()
+    for poly in me.polygons:
+        if poly.index not in gone:
+            for ek in poly.edge_keys:
+                es.add(ek)
+    E = np.array(sorted(es))
+    L0 = np.linalg.norm(BIND[E[:, 0]] - BIND[E[:, 1]], axis=1)
+
 # ---- 1. cross-leg bleed -------------------------------------------------
 n_cross = 0
 if "no-cross" not in flags:
@@ -302,6 +437,75 @@ if "no-cross" not in flags:
                 W[bad, col[b]] += moved[:, legc[o].index(col[a])] if col[a] in legc[o] else 0.0
         n_cross += int(bad.sum())
 print("CROSS verts cleaned %d" % n_cross)
+
+# ---- 1b. boots ----------------------------------------------------------
+# "boots": each boot is its own mesh piece. Below mid-shin (boot-top, as a
+# share of ankle to knee), any weight on the
+# OTHER leg's bones in that piece moves to the same bone on this side (Eira's
+# left heel carried about 0.2 of RightFoot and RightToeBase, so in her idle,
+# where the feet move apart, the heel was dragged off the boot and showed as
+# a loose block on the ground). Found by connectivity from the lowest vertex
+# under each toe, so nothing outside the boot is touched. Below the ankle the
+# boot's shin weight fades to the foot, so the heel turns with the foot.
+n_boot = 0
+BOOT_TOP = ankle_z + float(opts.get("boot-top", 0.25)) * (knee_z - ankle_z)
+in_boot = np.zeros(NV, bool)
+if "boots" in flags:
+    nbr = [[] for _ in range(NV)]
+    for a_, b_ in E:
+        nbr[a_].append(b_)
+        nbr[b_].append(a_)
+    for s, o in (("Left", "Right"), ("Right", "Left")):
+        toe = seg(s + "ToeBase")[1]
+        d = np.linalg.norm(BIND[:, :2] - toe[:2], axis=1) + 4.0 * (BIND[:, 2] - zmin)
+        start = int(np.argmin(d))
+        ds, do = (dL, dR) if s == "Left" else (dR, dL)
+        mine = (BIND[:, 2] < BOOT_TOP) & (ds < do) & (ds < 2.0 * R_LEG)
+        boot = np.zeros(NV, bool)
+        boot[start] = True
+        stack = [start]
+        while stack:
+            i = stack.pop()
+            for j in nbr[i]:
+                if not boot[j] and mine[j]:
+                    boot[j] = True
+                    stack.append(j)
+        if boot.sum() > 0.10 * NV:
+            print("BOOT %s piece too large (%d verts), skipped" % (s, int(boot.sum())))
+            continue
+        bad = boot & (W[:, legc[o]].sum(1) > 0)
+        for a, b in zip(LEGS[o], LEGS[s]):
+            if a in col and b in col:
+                W[bad, col[b]] += W[bad, col[a]]
+                W[bad, col[a]] = 0.0
+        n_boot += int(bad.sum())
+        in_boot |= boot
+        # below the ankle the boot (heel, sole) moves with the foot: shin
+        # weight there fades out over a few centimetres under the ankle joint
+        az = float(seg(s + "Foot")[0][2])
+        u = HEIGHT / 1.9
+        f = np.clip(((az - 0.02 * u) - BIND[:, 2]) / (0.05 * u), 0.0, 1.0) * boot
+        if s + "Leg" in col and s + "Foot" in col:
+            mv = W[:, col[s + "Leg"]] * f
+            W[:, col[s + "Leg"]] -= mv
+            W[:, col[s + "Foot"]] += mv
+        print("BOOT %s piece %d verts, %d cleaned" % (s, int(boot.sum()), int(bad.sum())))
+    # boots-cloth (off by default: on Eira it left a sliver of trim behind):
+    # cloth that is not part of either boot and hangs well clear of the feet
+    # (Eira's cape tips reach her ankles) loses any foot or toe weight to the shin on the same side, so a
+    # cape corner does not flick with the toes
+    if in_boot.any() and "boots-cloth" in flags:
+        dfoot = np.minimum(chain_dist(BIND, ["LeftFoot", "LeftToeBase"]),
+                           chain_dist(BIND, ["RightFoot", "RightToeBase"]))
+        cloth_ft = ~in_boot & (dfoot > 2.0 * R_LEG)
+        for s in ("Left", "Right"):
+            for n in (s + "Foot", s + "ToeBase"):
+                if n in col and s + "Leg" in col:
+                    m = cloth_ft & (W[:, col[n]] > 0)
+                    W[m, col[s + "Leg"]] += W[m, col[n]]
+                    W[m, col[n]] = 0.0
+                    n_boot += int(m.sum())
+        print("BOOT cloth verts off the feet %d" % int((cloth_ft & (W0[:, cols([s_ + k for s_ in ("Left", "Right") for k in ("Foot", "ToeBase")])].sum(1) > 0)).sum()))  # noqa: E501
 
 # ---- 2. hems ------------------------------------------------------------
 n_hem = 0
@@ -470,6 +674,28 @@ if W.shape[1] > MAX_INF:
     W[W < kth] = 0.0
 s_ = W.sum(1)
 W[s_ > 0] /= s_[s_ > 0, None]
+# ---- keep every bone that had weight ------------------------------------
+# Unity's importer strips a bone no vertex is weighted to, and a Humanoid
+# avatar then fails (Odette's RightForeArm after phantom-arm). A bone that had
+# weight and lost all of it keeps 0.01 on the 4 vertices nearest its head
+# among those its parent dominates (a few millimetres of pull at most).
+parent = {short(b.name): short(b.parent.name) for b in arm.data.bones if b.parent}
+for n in names:
+    j = col[n]
+    if W0[:, j].max() > 0 and W[:, j].max() <= 0:
+        pj = col.get(parent.get(n, ""), None)
+        cand = np.where(W.argmax(1) == pj)[0] if pj is not None else np.arange(NV)
+        if len(cand) == 0:
+            cand = np.arange(NV)
+        h = seg(n)[0]
+        pick = cand[np.argsort(np.linalg.norm(BIND[cand] - h, axis=1))[:4]]
+        for i in pick:
+            nz = np.where(W[i] > 0)[0]
+            if len(nz) >= MAX_INF:
+                W[i, nz[np.argmin(W[i, nz])]] = 0.0
+            W[i] *= 0.99 / max(W[i].sum(), 1e-9)
+            W[i, j] = 0.01
+        print("KEEP bone %s: 0.01 on %d verts" % (n, len(pick)))
 changed = np.where(np.abs(W - W0).max(1) > 1e-4)[0]
 for n in names:
     if mesh.vertex_groups.get(bones[n]) is None:
@@ -492,6 +718,17 @@ print("CHANGED verts %d of %d" % (len(changed), NV))
 # cannot follow both; when a model's prop was generated fused to its skirt
 # (Odette's lower fan), those faces are deleted. Capped at CUT_CAP faces so a
 # model where this would carve real geometry aborts.
+if hair_cut and "cut-prop" not in flags:
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bmesh.ops.delete(bm, geom=[bm.faces[i] for i in hair_cut], context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+    E = np.array([e.vertices[:] for e in me.edges])
+    L0 = np.linalg.norm(BIND[E[:, 0]] - BIND[E[:, 1]], axis=1)
+    print("CUT hair-prop faces %d" % len(hair_cut))
 if "cut-prop" in flags:
     import bmesh
     CUT_CAP = int(opts.get("cut-cap", 400))
@@ -508,6 +745,9 @@ if "cut-prop" in flags:
     print("CUT prop-skirt faces %d" % len(bad_f))
     if len(bad_f) > CUT_CAP:
         raise SystemExit("cut above cap %d - inspect before cutting" % CUT_CAP)
+    if hair_cut:
+        print("CUT hair-prop faces %d" % len(hair_cut))
+        bad_f = sorted(set(bad_f) | set(hair_cut))
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.faces.ensure_lookup_table()
