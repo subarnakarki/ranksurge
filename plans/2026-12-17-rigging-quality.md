@@ -6,6 +6,10 @@ check and the coat/skirt hem fix; A-pose for new models goes with them. No
 Meshy credits are spent on any of this; re-rigging an existing hunter in Meshy
 needs his yes first.
 
+**Version 1.1** (2026-12-20): step 3 (hems) is carried out, more generally, in
+`2026-12-20-eira-odette-rerig.md`, which also adds a roster-wide stretch check
+beside the per-PR gate and forces 4 bones per vertex in the game.
+
 Follows `plans/2026-12-17-hunter-deformity-sweep.md`, which found the cause of
 Kai's deformed look: Meshy's auto-rigger leaks skin weights wherever a hand
 rests on or near the body in the generated pose.

@@ -1,0 +1,138 @@
+# Eira and Odette rerig, roster check, Eira's glaive (2026-12-20)
+
+**Version 1.0** (2026-12-20): first version, from Subarna's messages of
+2026-12-20: "Eira and Odette also look like they need to be rerigged.",
+"Check if any other hunters could have the same issue" and "Also her weapon
+doesn't match her portrait Eira". No Meshy credits are spent: every fix is a
+repair of the shipped files.
+
+Follows `2026-12-17-hunter-deformity-sweep.md` (Kai, Bao, Hollis, Toma: hand
+to thigh weight bleed) and step 3 of `2026-12-17-rigging-quality.md` (coat
+and skirt hems), which this plan carries out.
+
+## What was wrong
+
+**Eira.** Her bind is a clean A-pose, so it is not the hand bleed. Two other
+faults:
+
+- The front skirt panel hangs between her boots and carries a patchwork of
+  LeftLeg and RightLeg weight, so each step pulls neighbouring vertices to
+  different legs: the panel folds onto her left boot in her idles and splits
+  into blades in the lunges.
+- Cross-leg bleed: her boots are a few centimetres apart in bind, and 44
+  right-boot vertices are dominant on LeftFoot (more carry LeftLeg), so a
+  heel stays behind when she steps.
+
+**Odette.** Meshy's rigger fitted her right arm bones hanging at her side while
+the modelled arm is raised holding the upper fan: the RightHand bone sits at
+hip height inside the feather skirt. So the skirt feathers and the right
+thigh are weighted to a hand that is not there and fly up with it in every
+clip, while the raised glove and fan ride the upper arm. Her left (lower fan)
+hand also bled into the left thigh and skirt, and the lower fan was generated
+fused to the skirt.
+
+**4 bones per vertex.** Unity skins with at most 4 bones per vertex, and the
+repo carries no QualitySettings asset, so the build takes Unity's defaults,
+where the lower levels skin with 2. A vertex blended across more bones snaps
+to its strongest ones and tears. The game now sets 4 bones at every level
+(App.Awake, ProjectSetup), and every measurement below is taken at 4 bones.
+
+**Why the 2026-12-17 sweep and its gate missed them.** Odette was skipped in
+phase 2 because PR #168 was changing her model, and nothing brought her back
+after it merged. Eira was put in the "hem fault, next step" list, and that
+step was never done. The stretch gate added in PR #173 only compares a model a
+PR changes against its own old score, so a model that shipped deformed passes
+it forever; it also scores every take in the file, used or not, with all
+bone influences, not the clips the game plays at 4 bones.
+
+## The repair
+
+`tools/models/repair_rig_weights.py`, weight-only (nothing cut except where
+noted), run with Blender's Python (pip bpy 4.2):
+
+1. **Hand to thigh** (off with `no-hand`): below the hips, a vertex that is not
+   mostly one arm chain loses its lower-arm weight to the thigh on its side
+   (Hips between the legs); a vertex mostly on one arm chain loses leg and
+   Hips weight. `phantom-arm=Right` handles Odette's mis-fitted arm: every
+   right lower-arm weight moves, below the hips to the legs, above them to the
+   upper arm, so the raised forearm, glove and fan stay one rigid piece.
+2. **Between-legs cloth** (`between-only`): cloth about as far from one leg as
+   the other, and not inside either leg, is blended toward Hips plus both
+   thighs by lateral position, so the panel moves as one piece.
+3. **Relax**: the stretched edges of the game's clips mark where neighbouring
+   vertices disagree; their weights (one ring around them) are smoothed toward
+   their neighbours, re-measured each round, and a round that does not lower
+   the total is undone. Leg skin never averages in the other leg's skin (no
+   webbing) and hand, fan and sleeve vertices are held fixed.
+4. **cut-prop** (Odette only): 56 faces that join the lower fan to the skirt
+   are deleted, so lifting the fan no longer drags a slab of skirt with it.
+5. Weights are limited to 4 bones and normalised, as Unity skins.
+
+Settings used:
+
+| Hunter | Settings |
+|---|---|
+| Eira | `no-cross no-hand between-only shin=0 between=1.4 relax ring=1 smooth=8` |
+| Odette | `no-cross no-hem phantom-arm=Right relax ring=1 smooth=8 cut-prop`, then her modeled weapon is re-registered on LeftHand (the old RightHand tip measured her skirt) |
+
+## Every other hunter
+
+Each hunter was run through three variants (relax only; hand step and relax;
+between-legs and relax), scored on its in-game clips at 4 bones, and the best
+was rendered before and after in its idle, Attack and ultimate. A model is
+kept only when the renders get clearly better and nothing gets worse.
+
+Fixed in this PR (in-game clips, 4 bones, before -> after):
+
+| Hunter | Before | After | What changed |
+|---|---|---|---|
+| Eira | 3,894 | 2,991 | skirt panel and boot heels |
+| Odette | 4,307 | 1,212 | skirt and thighs off the phantom hand, train |
+| Calla | 4,301 | 892 | gown no longer torn between the legs |
+| Coralie | 3,461 | 2,573 | front skirt panel |
+| Amara | 4,237 | 3,764 | skirt and legs (sleeves left) |
+| Mirelle | 1,533 | 767 | skirt and legs |
+| Anselm | 893 | 524 | robe hem |
+| Ines | 493 | 262 | legs in the attack |
+| Ezra | 1,637 | 1,058 | trousers (coat sleeves left) |
+| Sera | 368 | 55 | legs and coat hem |
+
+Left as is: a different fault the weight repair does not fix (cloth bound to
+an arm or a held prop), listed in `tools/models/stretch_known.json` with the
+reason: Kofi, Mina, Aya, Dex, Corvin, Teo, Pip, Brigid, Haru, Tavita, Nadia,
+Doha, Lio (the variants made Aya, Dex, Teo, Tavita and Doha worse by eye). The
+rest score under the limit and show no visible change: Yuna, Rin, Juno,
+Hollis, Jax, Silas, Lucien, Mags, Diego, Toma, Suki, Bao, Wren and Kai's six
+ranks (rebuilt 2026-12-19, left alone).
+
+Renders: `plans/art/rerig-2026-12-20/` (front views; the `-torn` sheets paint
+stretched edges red).
+
+## The tighter check
+
+`stretch_check.py roster-measure` / `roster-check`, as a new job in
+`model-stretch.yml` that runs on any PR touching a hunter model, the rig table
+or the check, and weekly: every hunter is measured in the clips the game plays
+(from the HunterModels.cs rig table) at 4 bones. A hunter over 1,500 fails
+unless `stretch_known.json` lists it with its reason and the score it is held
+to; a listed hunter fails when it rises past that score. Eira at 3,894 and
+Odette at 4,307 would have failed it.
+
+## Eira's glaive
+
+The shipped Meshy prop had a short wrapped grip and a wide blue scimitar blade
+about half the weapon's length. Her portrait and spec (`plans/hunters/eira.md`)
+show a long polearm slightly taller than she is: white lacquered pole, two
+leather grip wraps, a fluted gold collar with curls clamping a thin pale
+faceted crystal blade about forearm and hand long, and a gold butt cap with a
+blunt spike. `tools/models/rebuild_eira_glaive.py` keeps the Meshy gold collar
+(slimmed, shortened), drops the old blade and grip, and builds the pole,
+wraps, butt cap and a slim faceted crystal blade, with a swatch strip added to
+the base texture. The tip stays at the registered +2.03; the butt moves from
+-0.74 to -1.40 (about 1.9 m in game).
+
+## Evidence and merge
+
+The capture workflow publishes in-engine screenshots (model QA, battle
+coverage) as AGENTS.md requires; the PR merges when those and CI are green.
+Subarna's device verdict is final.
