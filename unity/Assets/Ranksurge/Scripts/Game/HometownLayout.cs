@@ -13,34 +13,44 @@ namespace Ranksurge.Game
         /// <summary>Middle of the team arc on the ground, in front of the hall.</summary>
         public static readonly Vector3 TeamCenter = new Vector3(0, 0, 7.2f);
         /// <summary>How far the ends of the arc curve back toward the hall.</summary>
-        public const float TeamArcDepth = 1.6f;
+        public const float TeamArcDepth = 1.0f;
         /// <summary>Space between two hunters, on top of their own widths.</summary>
-        public const float TeamGap = 0.7f;
-        /// <summary>Height of a hunter model or card standing in the square.</summary>
-        public const float TeamHeight = 3.0f;
+        public const float TeamGap = 0.45f;
+        /// <summary>Height of a hunter model or card standing in the square. The Lantern Plaza is built in real
+        /// metres (doors about 2.4 m), so the team stands at about a person's height, as in the renders.</summary>
+        public const float TeamHeight = 1.9f;
         /// <summary>Width used for a hunter whose size can't be read.</summary>
-        public const float FallbackWidth = 1.6f;
+        public const float FallbackWidth = 1.0f;
 
         // ---------- Camera ----------
         /// <summary>The point the camera orbits and looks at.</summary>
-        public static readonly Vector3 Pivot = new Vector3(0, 3.2f, 9.5f);
-        /// <summary>Distance to the pivot: close team shot, the opening shot, a wide street shot.</summary>
-        public const float CloseDistance = 6.5f, StartDistance = 20f, WideDistance = 28f;
+        public static readonly Vector3 Pivot = new Vector3(0, 2.0f, 9.5f);
+        /// <summary>Distance to the pivot: close team shot, the opening shot, a wide shot. The opening shot
+        /// matches Subarna's eye-level view of the Lantern Plaza: about 9 m south of the team, at the
+        /// mouth of the market street, looking north at the Lantern House (plan 1.4, 2026-12-19).</summary>
+        public const float CloseDistance = 5.5f, StartDistance = 11.5f, WideDistance = 22f;
         /// <summary>Downward tilt at the close and the wide distance; the opening tilt comes from here.</summary>
         public const float ClosePitch = 3f, WidePitch = 14f;
         /// <summary>How far the player can tilt the camera by dragging up or down (2026-12-15: the full
         /// 360° orbit — yaw is unbounded, and the pose distance is fitted to the square instead).</summary>
         public const float MinPitch = 2f, MaxPitch = 34f;
-        /// <summary>Free room around the pivot before the camera would enter a building: the hall to the
-        /// north, the house faces to the sides, and the south row that closes the square.</summary>
-        public const float NorthReach = 8.5f, SideReach = 11f, SouthReach = 26.5f;
+        /// <summary>Free room around the pivot before the camera would enter a building, in the Lantern
+        /// Plaza: the Lantern House steps to the north, the notice board and the east houses, the standing
+        /// stones and the stall houses to the west, and the south row at the mouth of the street.</summary>
+        public const float NorthReach = 5.9f, EastReach = 4.5f, WestReach = 5.4f, SouthReach = 9f;
+        /// <summary>The north corners are cut on the diagonal (x plus the distance north stays under these),
+        /// for the Barracks' roof to the north east and the lantern strings to the Gatehouse in the north west.</summary>
+        public const float NorthEastReach = 8f, NorthWestReach = 9.5f;
+        /// <summary>The market street runs south from the square between two rows of houses: the camera
+        /// may back down it while it stays within this half width of the street's middle.</summary>
+        public const float StreetHalfWidth = 1.8f, StreetReach = 22f;
         public const float HFov = 58f;
         /// <summary>Seconds after the player lets go before the camera glides back to the team.</summary>
         public const float GlideDelay = 2.5f;
         /// <summary>Tap-a-hunter close-up: how far the camera sits from the hunter, the pinch range
         /// while focused, the gentle downward tilt, and the height on the hunter it frames (chest
         /// height of a TeamHeight hunter).</summary>
-        public const float FocusDistance = 5.4f, FocusMin = 3.4f, FocusMax = 8.5f, FocusPitch = 8f, FocusHeight = 1.65f;
+        public const float FocusDistance = 3.6f, FocusMin = 2.4f, FocusMax = 5.8f, FocusPitch = 8f, FocusHeight = 1.05f;
 
         /// <summary>The icon on each building's pin, by the scene's spot key.</summary>
         public static string PinIcon(string spot) => spot switch
@@ -60,15 +70,23 @@ namespace Ranksurge.Game
         /// <summary>
         /// The farthest the camera can sit from the pivot facing a given way without entering a
         /// building: a horizontal ray from the pivot along the camera's offset direction, measured
-        /// against the square's free box (hall north, house faces at the sides, open street south).
+        /// against the square's free box, or down the market street while it stays in the street.
         /// </summary>
         public static float MaxDistanceAt(float yaw, float pitch)
         {
             float r = yaw * Mathf.Deg2Rad;
             float dx = -Mathf.Sin(r), dz = -Mathf.Cos(r); // pivot -> camera, horizontal
             float t = float.MaxValue;
-            if (dx > 0.001f) t = Mathf.Min(t, SideReach / dx); else if (dx < -0.001f) t = Mathf.Min(t, SideReach / -dx);
+            if (dx > 0.001f) t = Mathf.Min(t, EastReach / dx); else if (dx < -0.001f) t = Mathf.Min(t, WestReach / -dx);
             if (dz > 0.001f) t = Mathf.Min(t, NorthReach / dz); else if (dz < -0.001f) t = Mathf.Min(t, SouthReach / -dz);
+            if (dz > 0.001f && dx > 0.001f) t = Mathf.Min(t, NorthEastReach / (dx + dz));
+            if (dz > 0.001f && dx < -0.001f) t = Mathf.Min(t, NorthWestReach / (dz - dx));
+            if (dz < -0.001f)
+            {
+                float street = StreetReach / -dz;
+                if (Mathf.Abs(dx) > 0.001f) street = Mathf.Min(street, StreetHalfWidth / Mathf.Abs(dx));
+                t = Mathf.Max(t, street);
+            }
             return Mathf.Min(WideDistance, t / Mathf.Max(0.5f, Mathf.Cos(pitch * Mathf.Deg2Rad)));
         }
 

@@ -11,7 +11,7 @@ namespace Ranksurge.Game
     /// Unity's primitive meshes and generated textures, and drawn with the Ranksurge/Arena shader.
     /// The characters stay painted anime art, standing in the arena as camera-facing cut-outs.
     /// </summary>
-    public sealed class Arena
+    public sealed partial class Arena
     {
         // Layout. Allies stand near the camera, enemies across the arena.
         public const float AllyZ = 0f, EnemyZ = 10f;
@@ -130,8 +130,17 @@ namespace Ranksurge.Game
             _theme.key = "home";
             _theme.fogStart = 18; _theme.fogEnd = 90;
             _theme.riftX = 22;
+            // The Lantern Plaza (plans/2026-12-17-lantern-plaza-3d.md) when its baked assets are in the build.
+            var plaza = LoadPlaza();
+            if (plaza != null) _theme = PlazaTheme();
             _root = new GameObject("hometown").transform;
             _root.SetParent(parent, false);
+            if (plaza != null)
+            {
+                BuildPlaza(plaza, Mathf.Clamp(districtsCleared, 0, GameData.Districts.Length));
+                ApplyGlobals(0);
+                return;
+            }
             BuildSky();
             BuildGround(80f);
             Hometown(Mathf.Clamp(districtsCleared, 0, GameData.Districts.Length));
