@@ -1,7 +1,8 @@
 # Ranksurge: 12 new Radiant, Umbral and Storm hunters
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-20): Kiri's Ultimate renamed from Eye of the Storm to Kite Cyclone, since Suki's Skill already has that name and abilities share icons by name.
 - 1.0 (2026-12-20): written after Subarna picked the Radiant and Umbral pair ("Radiant and Umbral") and asked that "new hunter types have a prompt to generate full length portraits in a frame so that we can render the best model possible" and to "create more Christmas themed hunters". Twelve hunters that, with Noelle, take the roster from 37 to 50. Specs for Subarna's review; nothing is in the game yet.
 
 See the [new types plan](../2026-12-20-new-hunter-types.md) for how the types work. Every prompt here is the subject, then the Rank Surge art style block word for word, with nothing after it ([art/style.md](../art/style.md)), dark painterly in the subject too.
@@ -346,7 +347,7 @@ Dark moody painterly character model sheet for a 3D model, three views side by s
 - **Lore:** A Harbor 7 kite-surf champion whose kite caught a lightning bolt during a Breach storm and kept it.
 - **Basic, Line Cut:** One enemy, x1.0 ATK.
 - **Skill, Downdraft (cooldown 3):** Every enemy, x0.8 ATK, 40% chance of Stun for 1 turn.
-- **Ultimate, Eye of the Storm:** Every enemy, x2.0 ATK, Stun for 1 turn (bosses: 50% chance).
+- **Ultimate, Kite Cyclone:** Every enemy, x2.0 ATK, Stun for 1 turn (bosses: 50% chance).
 
 **Full-length portrait prompt** (save as `kiri-cutin.png`):
 
