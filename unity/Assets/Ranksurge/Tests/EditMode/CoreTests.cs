@@ -1031,6 +1031,138 @@ namespace Ranksurge.Tests
             Assert.AreEqual(37, GameData.Hunters.Count, "17 hunters plus the 20 painted-card hunters");
         }
 
+        [Test]
+        public void RadiantAndUmbralAreAPairStrongAgainstEachOther()
+        {
+            Assert.AreEqual(1, Affinities.Matchup(Affinity.Radiant, Affinity.Umbral));
+            Assert.AreEqual(1, Affinities.Matchup(Affinity.Umbral, Affinity.Radiant));
+            Assert.AreEqual(0, Affinities.Matchup(Affinity.Radiant, Affinity.Radiant));
+            Assert.AreEqual(0, Affinities.Matchup(Affinity.Umbral, Affinity.Umbral));
+            foreach (var t in new[] { Affinity.Radiant, Affinity.Umbral })
+                foreach (var o in new[] { Affinity.Surge, Affinity.Ember, Affinity.Frost, Affinity.Storm, Affinity.Charm, Affinity.Venom })
+                {
+                    Assert.AreEqual(0, Affinities.Matchup(t, o), $"{t} vs {o}");
+                    Assert.AreEqual(0, Affinities.Matchup(o, t), $"{o} vs {t}");
+                }
+            Assert.AreEqual(Affinity.Umbral, Affinities.Beats(Affinity.Radiant));
+            Assert.AreEqual(Affinity.Umbral, Affinities.WeakTo(Affinity.Radiant));
+            Assert.AreEqual(Affinity.Radiant, Affinities.Beats(Affinity.Umbral));
+            Assert.IsFalse(Affinities.IsNeutral(Affinity.Radiant));
+            Assert.That(Affinities.SheetLine(Affinity.Umbral), Does.Contain("takes 130% from Radiant"));
+            Assert.That(Affinities.SheetLine(Affinity.Ember), Does.Contain("80% to Storm"));
+            Assert.IsNull(Affinities.SheetLine(Affinity.Charm));
+            // Saves index cores by type and keep weapon infusions as 0 to 3, so the old values may never move.
+            Assert.AreEqual(0, (int)Affinity.Surge); Assert.AreEqual(1, (int)Affinity.Ember);
+            Assert.AreEqual(2, (int)Affinity.Frost); Assert.AreEqual(3, (int)Affinity.Storm);
+            Assert.AreEqual(6, (int)StatusId.Poison);
+            Assert.AreEqual("Pick Ember, Frost or Storm", Infusion.Block(new PlayerSave(), new GearItem { slot = GearSlot.Weapon }, Affinity.Radiant));
+        }
+
+        [Test]
+        public void ExpeditionCoresAreSpreadForTypesWithoutACore()
+        {
+            Assert.AreEqual(Affinity.Frost, Expeditions.CoreType("suki"), "Charm brings Frost");
+            Assert.AreEqual(Affinity.Storm, Expeditions.CoreType("rin"), "Venom brings Storm");
+            Assert.AreEqual(Affinity.Ember, Expeditions.CoreType("kai"), "Surge brings Ember");
+            Assert.AreEqual(Affinity.Storm, Expeditions.CoreType("lio"));
+            Assert.AreEqual(Affinity.Ember, Expeditions.CoreType("no-such-hunter"));
+        }
+
+        static SkillDef TestRelic(SkillKind kind, StatusApply? st, double mult = 1, int cooldown = 0) => new SkillDef
+        {
+            slot = SkillSlot.Relic, name = "Test", kind = kind, mult = mult, value = kind == SkillKind.Heal ? 0.05 : 0, cooldown = cooldown, fx = "arrow",
+            statuses = st != null ? new[] { st.Value } : Array.Empty<StatusApply>(),
+        };
+
+        /// <summary>Kai with a test relic against golems, with Kai about to act.</summary>
+        static Battle KaiWithRelic(SkillDef relic, int seed, out string me, int golems = 1)
+        {
+            var setup = new BattleSetup { seed = seed };
+            var kai = UnitDef.Hunter("kai", 20);
+            kai.relic = relic;
+            kai.bonus = new StatBlock(20000, 0, 0, 0, 0);
+            setup.allies.Add(kai);
+            for (int i = 0; i < golems; i++) setup.enemies.Add(UnitDef.Monster("golem", 20));
+            var b = new Battle(setup);
+            me = b.NextActor();
+            while (b.GetUnit(me).side != Side.Ally) { b.Act(b.AutoAction(me)); me = b.NextActor(); }
+            return b;
+        }
+
+        [Test]
+        public void BlindMakesHitsMissSometimes()
+        {
+            int misses = 0, hits = 0;
+            for (int seed = 0; seed < 30; seed++)
+            {
+                var b = KaiWithRelic(TestRelic(SkillKind.Single, new StatusApply(StatusId.Blind, 3)), seed, out var me);
+                var ev = b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+                Assert.IsTrue(ev.Any(e => e.type == EventType.StatusAdded && e.status == StatusId.Blind && e.unitId == "e0"));
+                // The golem's next action is Blinded.
+                for (int i = 0; i < 6; i++)
+                {
+                    var id = b.NextActor();
+                    if (id == null) break;
+                    if (id != "e0") { b.Act(new BattleAction(id, SkillSlot.Basic, "e0")); continue; }
+                    double before = b.GetUnit(me).hp;
+                    var dmg = b.Act(b.AutoAction(id)).Where(e => e.type == EventType.Damage && e.sourceId == "e0").ToList();
+                    foreach (var d in dmg)
+                    {
+                        if (d.miss) { misses++; Assert.AreEqual(0, d.amount); } else hits++;
+                    }
+                    if (dmg.Count > 0 && dmg.All(d => d.miss)) Assert.AreEqual(before, b.GetUnit(me).hp, 1e-6, "A miss deals nothing");
+                    break;
+                }
+            }
+            Assert.Greater(misses, 0, "Blinded hits miss sometimes");
+            Assert.Greater(hits, 0, "Blinded hits still land sometimes");
+        }
+
+        [Test]
+        public void MarkedFoesTakeAQuarterMoreDamage()
+        {
+            double NextBasic(StatusApply? st)
+            {
+                var b = KaiWithRelic(TestRelic(SkillKind.Single, st, mult: 0.01), 11, out var me);
+                b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+                for (int i = 0; i < 10; i++)
+                {
+                    var id = b.NextActor();
+                    if (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); continue; }
+                    return b.Act(new BattleAction(id, SkillSlot.Basic, "e0")).First(e => e.type == EventType.Damage && e.targetId == "e0").amount;
+                }
+                throw new Exception("Kai never acted again");
+            }
+            double plain = NextBasic(null), marked = NextBasic(new StatusApply(StatusId.Mark, 3));
+            Assert.AreEqual(plain * (1 + Battle.Rules.MarkTaken), marked, 1.5);
+        }
+
+        [Test]
+        public void RadiantHealsCleanseABadStatus()
+        {
+            var was = GameData.AffinityOf["kai"];
+            try
+            {
+                // A heal relic that also Blinds Kai's own team: the next heal must remove the Blind first.
+                GameData.AffinityOf["kai"] = Affinity.Radiant;
+                var b = KaiWithRelic(TestRelic(SkillKind.Heal, new StatusApply(StatusId.Blind, 5, onAllies: true), mult: 0, cooldown: 1), 4, out var me);
+                b.Act(new BattleAction(me, SkillSlot.Relic, null));
+                Assert.IsTrue(b.GetUnit(me).statuses.Any(st => st.id == StatusId.Blind), "Kai is Blinded by the test relic");
+                for (int i = 0; i < 20; i++)
+                {
+                    var id = b.NextActor();
+                    if (b.GetUnit(id).side != Side.Ally) { b.Act(b.AutoAction(id)); continue; }
+                    var u = b.GetUnit(id);
+                    if (!u.skills.Any(x => x.id == SkillSlot.Relic && x.ready)) { b.Act(new BattleAction(id, SkillSlot.Basic, "e0")); continue; }
+                    var ev = b.Act(new BattleAction(id, SkillSlot.Relic, null));
+                    Assert.IsTrue(ev.Any(e => e.type == EventType.StatusExpired && e.status == StatusId.Blind && e.unitId == me), "The Radiant heal removed the Blind");
+                    return;
+                }
+                Assert.Fail("The relic never came back");
+            }
+            finally { GameData.AffinityOf["kai"] = was; }
+        }
+
         static Battle Duel(SetEffect? effect, string hunter = "kai", int enemies = 2, int seed = 7)
         {
             var setup = new BattleSetup { seed = seed };

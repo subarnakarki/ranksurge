@@ -12,49 +12,74 @@ namespace Ranksurge.Core
     /// <summary>single: one enemy. all: every enemy. heal: every ally (optional shield). shield: every ally (optionally also hits every enemy).</summary>
     public enum SkillKind { Single, All, Heal, Shield }
 
-    /// <summary>Charm: the unit loses its turn (bosses resist half the time). Poison: stacks up to 3, each stack hurts at turn start.</summary>
-    public enum StatusId { None, AtkUp, DefDown, Burn, Stun, Charm, Poison }
+    /// <summary>
+    /// Charm: the unit loses its turn (bosses resist half the time). Poison: stacks up to 3, each stack hurts at turn start.
+    /// Blind: the unit's hits have a chance to miss (Battle.Rules.BlindMiss). Mark: the unit takes more damage from every
+    /// source (Battle.Rules.MarkTaken). New statuses go at the end so saved and logged values keep their meaning.
+    /// </summary>
+    public enum StatusId { None, AtkUp, DefDown, Burn, Stun, Charm, Poison, Blind, Mark }
 
     /// <summary>
     /// Hunter and monster types. Ember beats Frost, Frost beats Storm, Storm beats Ember.
-    /// Surge, Charm and Venom have no strength or weakness in the type triangle: Charm and Venom
-    /// get their edge from statuses instead (Charm skips turns, Venom stacks Poison).
+    /// Radiant and Umbral are a pair: each is strong against the other and neutral to every other type.
+    /// Surge, Charm and Venom have no strength or weakness: Charm and Venom get their edge from statuses instead
+    /// (Charm skips turns, Venom stacks Poison). Radiant heals cleanse, Radiant skills Blind; Umbral skills Mark.
+    /// New types go at the end: saves index infusion cores by type (see Infusion).
     /// Unity-side addition (see Battle.Options.Affinities).
     /// </summary>
-    public enum Affinity { Surge, Ember, Frost, Storm, Charm, Venom }
+    public enum Affinity { Surge, Ember, Frost, Storm, Charm, Venom, Radiant, Umbral }
 
     public static class Affinities
     {
         public const double StrongMult = 1.3, WeakMult = 0.8;
 
-        /// <summary>+1 when the attacker is strong against the defender, -1 when weak, 0 otherwise.</summary>
+        /// <summary>No strength or weakness at all.</summary>
         public static bool IsNeutral(Affinity a) => a == Affinity.Surge || a == Affinity.Charm || a == Affinity.Venom;
 
+        /// <summary>Radiant and Umbral: each is strong against the other, and neither is weak to anything.</summary>
+        public static bool IsPair(Affinity a) => a == Affinity.Radiant || a == Affinity.Umbral;
+
+        /// <summary>+1 when the attacker is strong against the defender, -1 when weak, 0 otherwise.</summary>
         public static int Matchup(Affinity attacker, Affinity defender)
         {
             if (IsNeutral(attacker) || IsNeutral(defender) || attacker == defender) return 0;
+            if (IsPair(attacker) || IsPair(defender)) return IsPair(attacker) && IsPair(defender) ? 1 : 0;
             return Beats(attacker) == defender ? 1 : -1;
         }
 
-        /// <summary>The type this one is strong against (Surge: none, returns Surge).</summary>
+        /// <summary>The type this one is strong against (Surge, Charm and Venom: none, returns Surge).</summary>
         public static Affinity Beats(Affinity a) =>
-            a == Affinity.Ember ? Affinity.Frost : a == Affinity.Frost ? Affinity.Storm : a == Affinity.Storm ? Affinity.Ember : Affinity.Surge;
+            a == Affinity.Ember ? Affinity.Frost : a == Affinity.Frost ? Affinity.Storm : a == Affinity.Storm ? Affinity.Ember
+            : a == Affinity.Radiant ? Affinity.Umbral : a == Affinity.Umbral ? Affinity.Radiant : Affinity.Surge;
 
-        /// <summary>The type this one is weak against (Surge: none, returns Surge).</summary>
+        /// <summary>
+        /// The type that is strong against this one (Surge, Charm and Venom: none, returns Surge). For Radiant and Umbral
+        /// it is the other half of the pair, which they are also strong against.
+        /// </summary>
         public static Affinity WeakTo(Affinity a) =>
-            a == Affinity.Ember ? Affinity.Storm : a == Affinity.Frost ? Affinity.Ember : a == Affinity.Storm ? Affinity.Frost : Affinity.Surge;
+            a == Affinity.Ember ? Affinity.Storm : a == Affinity.Frost ? Affinity.Ember : a == Affinity.Storm ? Affinity.Frost
+            : a == Affinity.Radiant ? Affinity.Umbral : a == Affinity.Umbral ? Affinity.Radiant : Affinity.Surge;
 
         public static string Name(Affinity a) => a.ToString();
 
         public static string Hex(Affinity a) =>
             a == Affinity.Ember ? "#FB7A3C" : a == Affinity.Frost ? "#7DD3FC" : a == Affinity.Storm ? "#C4B5FD"
-            : a == Affinity.Charm ? "#F472B6" : a == Affinity.Venom ? "#84CC16" : "#F5B83D";
+            : a == Affinity.Charm ? "#F472B6" : a == Affinity.Venom ? "#84CC16"
+            : a == Affinity.Radiant ? "#FEF3C7" : a == Affinity.Umbral ? "#6366F1" : "#F5B83D";
 
         public static string Describe(Affinity a) =>
             a == Affinity.Surge ? "Surge: no strength or weakness."
             : a == Affinity.Charm ? "Charm: no strength or weakness. Charm skills make foes lose turns."
             : a == Affinity.Venom ? "Venom: no strength or weakness. Venom skills stack Poison."
+            : a == Affinity.Radiant ? "Radiant: strong against Umbral, and Umbral is strong against it. Radiant heals cleanse and its skills Blind."
+            : a == Affinity.Umbral ? "Umbral: strong against Radiant, and Radiant is strong against it. Umbral skills Mark foes to take more damage."
             : $"{a}: strong against {Beats(a)}, weak against {WeakTo(a)}.";
+
+        /// <summary>One line for a unit sheet: what this type deals to which types. Null for neutral types.</summary>
+        public static string SheetLine(Affinity a) =>
+            IsNeutral(a) ? null
+            : IsPair(a) ? $"deals {StrongMult * 100:0}% to {Beats(a)} and takes {StrongMult * 100:0}% from {WeakTo(a)}"
+            : $"deals {StrongMult * 100:0}% to {Beats(a)}, {WeakMult * 100:0}% to {WeakTo(a)}";
     }
 
     /// <summary>A status a skill applies. Unity-side addition to the shared rules (see Battle.Options.StatusEffects).</summary>
@@ -235,6 +260,8 @@ namespace Ranksurge.Core
         public int amount;
         public double amountF;
         public bool crit;
+        /// <summary>Damage only: the hit missed (the attacker was Blinded). amount is 0.</summary>
+        public bool miss;
         /// <summary>Damage only: +1 strong against the target's type, -1 weak, 0 neutral.</summary>
         public int matchup;
         /// <summary>Health and shields can be fractional (shield caps are a share of max health), as in the TypeScript rules. Round for display.</summary>
@@ -256,7 +283,7 @@ namespace Ranksurge.Core
                 case EventType.Turn: return $"turn {turn} {unitId}";
                 case EventType.Skill: return $"skill {unitId} {Slot(skill)} {skillName} {targetIds?.Count}:{string.Join(",", targetIds ?? new List<string>())}";
                 case EventType.Ultimate: return $"ultimate {unitId} {skillName}";
-                case EventType.Damage: return $"damage {sourceId}>{targetId} {amount} {(crit ? "crit" : "-")} abs{Js(absorbed)} hp{Js(hp)} sh{Js(shield)}";
+                case EventType.Damage: return $"damage {sourceId}>{targetId} {amount} {(crit ? "crit" : "-")} abs{Js(absorbed)} hp{Js(hp)} sh{Js(shield)}{(miss ? " miss" : "")}";
                 case EventType.Heal: return $"heal {sourceId}>{targetId} {amount} hp{Js(hp)}";
                 case EventType.Shield: return $"shield {sourceId}>{targetId} {amount} sh{Js(shield)}";
                 case EventType.TurnMeterPush: return $"push {sourceId}>{targetId} {amountF.ToString("0.000000", CultureInfo.InvariantCulture)} tm{turnMeter.ToString("0.000000", CultureInfo.InvariantCulture)}";
