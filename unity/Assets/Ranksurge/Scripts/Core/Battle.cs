@@ -281,7 +281,7 @@ namespace Ranksurge.Core
                 var burn = a.statuses.FirstOrDefault(s => s.id == StatusId.Burn);
                 if (burn != null)
                 {
-                    double d = JsMath.Round(a.maxHp * Rules.BurnShare);
+                    double d = JsMath.Round(a.maxHp * Rules.BurnShare * MarkMult(a));
                     a.hp = Math.Max(Floor(a), a.hp - d);
                     ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Burn, amount = (int)d, hp = a.hp, shield = a.shield });
                     if (a.hp <= 0)
@@ -296,7 +296,7 @@ namespace Ranksurge.Core
                 var poison = a.statuses.FirstOrDefault(s => s.id == StatusId.Poison);
                 if (poison != null)
                 {
-                    double d = JsMath.Round(a.maxHp * Rules.PoisonShare * Math.Max(1, poison.stacks));
+                    double d = JsMath.Round(a.maxHp * Rules.PoisonShare * Math.Max(1, poison.stacks) * MarkMult(a));
                     a.hp = Math.Max(Floor(a), a.hp - d);
                     ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Poison, stacks = poison.stacks, amount = (int)d, hp = a.hp, shield = a.shield });
                     if (a.hp <= 0)
@@ -423,7 +423,7 @@ namespace Ranksurge.Core
                 int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
                 double exec = a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1;
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * (Opts.StatusEffects && t.Has(StatusId.Mark) ? 1 + Rules.MarkTaken : 1) * (100 / (100 + tdef * Rules.DefFactor)));
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * MarkMult(t) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(Floor(t), t.hp - (d - absorbed));
@@ -433,7 +433,7 @@ namespace Ranksurge.Core
                 if (t.shield <= 0) t.reflect = 0;
                 if (absorbed > 0 && t.reflect > 0 && a.hp > 0)
                 {
-                    double back = JsMath.Round(absorbed * t.reflect);
+                    double back = JsMath.Round(absorbed * t.reflect * MarkMult(a));
                     a.hp = Math.Max(Floor(a), a.hp - back);
                     ev.Add(new BattleEvent { type = EventType.Damage, sourceId = t.id, targetId = a.id, amount = (int)back, hp = a.hp, shield = a.shield, fx = "shield" });
                 }
@@ -653,6 +653,9 @@ namespace Ranksurge.Core
             foreach (var x in list) if (tm(x) >= 100 && (best == null || tm(x) > tm(best))) best = x;
             return best;
         }
+
+        /// <summary>Mark: a Marked unit takes more damage from every source (hits, Burn and Poison ticks, reflected damage).</summary>
+        double MarkMult(Unit u) => Opts.StatusEffects && u.Has(StatusId.Mark) ? 1 + Rules.MarkTaken : 1;
 
         /// <summary>Statuses a cleanse can remove (it takes the oldest one the unit has).</summary>
         public static bool IsDebuff(StatusId id) =>
