@@ -13,4 +13,4 @@ The Reflect gear set gives the wearer's team shields that send 30% of what they 
 
 Battles that use the Reflect set change slightly: the shield's last hit hurts the attacker, and an all-enemy attack can end early. Battles without Reflect are unchanged.
 
-Tests: one for each bug, both failing before the fix and passing after.
+Tests: one for each bug, both failing before the fix and passing after. Merged in PR #180.
