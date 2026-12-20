@@ -156,3 +156,33 @@ He starts at E, not B: the 1.0 record's "Rank B Hunter" and "B-Rank emblem"
 lines are verbatim history, and this addendum supersedes them. The
 inherited abilities are design only for now; the shipped kit is still Chain
 Lash, Surge Hook and Tether Storm.
+
+## Design sync addendum (2026-12-20) — the full boss-inherited kit (design)
+
+The latest statement of how Kai works, from the boss-inherited rank
+evolution design ([plan](../2026-12-19-kai-boss-inherited-ranks.md)). Every
+rank-up comes from defeating a stage boss; his chain blade drinks in the
+boss's Echo, and he inherits a visible trait and a signature ability. Traits
+and abilities accumulate — nothing is replaced as he climbs.
+
+| Rank | Boss beaten | Trait gained | Ability gained |
+|---|---|---|---|
+| E | — (base) | Patched olive jacket, rust-red scarf; battered rusty short dagger, plain iron chain | Base kit: **Chain Lash** (basic) · **Surge Hook** (skill) · **Tether Storm** (ultimate) |
+| D | Goblin Warlord (Ch.1 Old Market) | Spiked goblin-iron pauldron on the right shoulder, crown sliver in the belt buckle; dagger reforged in dark serrated goblin iron, heavier chain | **Warlord's Sweep** (skill) — cleaver arc hitting the whole front rank, shredding shields |
+| C | Moonfang Alpha (Ch.2 Harbor 7) | Black wolf-pelt mantle with ember cracks; silver crescent mark on the chain hand; blade curved like a fang, ember cracks in the chain | **Moonfang Rush** (skill) — lunar dash raking one enemy three times, gaining turn meter |
+| B | Hive Knight (Ch.3 Subway Line 9) | Purple-bronze chitin over the left forearm and shoulder, green ichor in the seams; chitin dagger guard | **Hiveguard Swarm** (skill) — chitin plates lift off as a team shield that bursts for damage + Venom when broken |
+| A | Iron Colossus (Ch.4 Skyline) + Crimson Warlord (Ch.5 Red Spire) + Rift Sovereign (Ch.6 Rift Core) — stays A through Ch.5–6 | Sky-blue Colossus core in the chest plate, colossus steel gauntlet; crimson war-banner sash with skull clasp; violet rift seams and a small rift shard in the pauldron; chain fully gold | **Colossus Slam** (skill) — heavy single-target damage + stun; passives **Warlord's Hunger** (bonus damage vs enemies under 30% HP) and **Riftwalk** (chain ignores guard position) |
+| S | Eclipse Wyrm (Ch.7 Hollow Sun, ending only) | Black-gold wyrm-scale mantle; the chain halo resolves into an eclipse — black sun disc ringed by gold chains; eclipse core in the chest; **full gold dagger and gold chains**; every earlier trait returns in black and gold | **Hollow Sunfall** (ultimate) — Tether Storm ascended: every enemy bound in gold chain under the black sun, heavy Surge damage + Bind |
+
+At S the kit totals **9 abilities** — more than any other hunter (everyone
+else ships exactly 3: basic / skill / ultimate).
+
+**Implemented vs design-only:** the shipped game kit is still the base three
+(Chain Lash / Surge Hook / Tether Storm) — `GameData.cs` says so in Kai's
+entry, and its lore and look text already describe the inheritance. The six
+inherited abilities above are **design only** until the combat-engine work
+lands (extra skill slots, passives, rank-gated kits, FX, one icon per
+ability). The story already names the inheritance in every boss ending in
+`Story.cs`, including two abilities as flavour ("learned the Warlord's
+sweep", "learned to strike through rifts"). The key art, title banner and
+app icon now show the evolved S look (2026-12-20 plan above).
