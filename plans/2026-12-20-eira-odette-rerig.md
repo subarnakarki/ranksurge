@@ -67,6 +67,10 @@ noted), run with Blender's Python (pip bpy 4.2):
 4. **cut-prop** (Odette only): 56 faces that join the lower fan to the skirt
    are deleted, so lifting the fan no longer drags a slab of skirt with it.
 5. Weights are limited to 4 bones and normalised, as Unity skins.
+6. Packs that carry the empty `BindPose` stack first (Eira, Odette, Amara,
+   Coralie, Mirelle, Anselm, Ezra) get it back with
+   `normalize_stored_pose.py`: a Blender round trip drops it, and Unity binds
+   those packs at rest through it. The stretch gate caught the missing take.
 
 Settings used:
 

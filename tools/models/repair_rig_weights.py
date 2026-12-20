@@ -57,7 +57,11 @@ Usage:
       [prop-reach=<x>] [prop-hug=<x>] [relax] [ring=<n>] [smooth=<n>]
       [rounds=<n>] [clips=<A,B,...>] [cut-prop] [cut-cap=<n>] [pct=<p>]
 Run with Blender's Python (pip bpy 4.2, as model-stretch.yml installs).
-Without "export" it only reports.
+Without "export" it only reports. A Blender round trip drops the empty
+"BindPose" stack that normalize_stored_pose.py puts first in some packs (Unity
+binds those at rest through it): when the source's first take is BindPose,
+re-run normalize_stored_pose.py on the output. The stretch gate fails on the
+missing take otherwise.
 """
 
 import re
