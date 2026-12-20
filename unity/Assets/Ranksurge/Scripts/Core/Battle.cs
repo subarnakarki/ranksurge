@@ -430,13 +430,14 @@ namespace Ranksurge.Core
                 if (t.usesCharge) t.ug = Math.Min(100, t.ug + Rules.UltPerHit);
                 ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = (int)d, crit = crit, matchup = matchup, absorbed = absorbed, hp = t.hp, shield = t.shield, fx = s.fx });
                 hitUnits.Add(t);
-                if (t.shield <= 0) t.reflect = 0;
+                // Reflect: the shield sends back a share of what it absorbed, also on the hit that breaks it.
                 if (absorbed > 0 && t.reflect > 0 && a.hp > 0)
                 {
                     double back = JsMath.Round(absorbed * t.reflect * MarkMult(a));
                     a.hp = Math.Max(Floor(a), a.hp - back);
                     ev.Add(new BattleEvent { type = EventType.Damage, sourceId = t.id, targetId = a.id, amount = (int)back, hp = a.hp, shield = a.shield, fx = "shield" });
                 }
+                if (t.shield <= 0) t.reflect = 0;
                 // Duo resonance: crits surge both partners' turn meters (once per action); kills heal both.
                 if (crit && !surged && a.hp > 0 && a.Partner(DuoEffect.CritSurge) is Unit cp)
                 {
@@ -507,7 +508,8 @@ namespace Ranksurge.Core
                     if (others.Count > 0) Hit(others[_rng.Int(others.Count)], (s.mult != 0 ? s.mult : 1) * Infusion.StormShare);
                 }
             }
-            else if (s.kind == SkillKind.All) foreach (var t in foes) Hit(t, s.mult != 0 ? s.mult : 1);
+            // An attacker that falls to reflected damage stops hitting the rest of the targets.
+            else if (s.kind == SkillKind.All) { foreach (var t in foes) { if (a.hp <= 0) break; Hit(t, s.mult != 0 ? s.mult : 1); } }
             else if (s.kind == SkillKind.Heal)
             {
                 foreach (var t in friends)
@@ -532,7 +534,7 @@ namespace Ranksurge.Core
             {
                 // The prototype sizes team shields from the caster's max health. A zero-value one is a pure team buff.
                 if (s.value > 0) ShieldAll(s.value, Rules.ShieldCap, _ => a.maxHp);
-                if (s.mult != 0) foreach (var t in foes) Hit(t, s.mult);
+                if (s.mult != 0) foreach (var t in foes) { if (a.hp <= 0) break; Hit(t, s.mult); }
             }
 
             // Status effects (Unity-side). Rolled after all hits so damage rolls match the shared rules.
