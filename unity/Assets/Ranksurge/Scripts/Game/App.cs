@@ -54,6 +54,12 @@ namespace Ranksurge.Game
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             UnityEngine.Screen.orientation = ScreenOrientation.Portrait;
             QualitySettings.vSyncCount = 0;
+            // Skin with up to 4 bones per vertex at every quality level. The repo carries no
+            // QualitySettings asset, so the build takes Unity's defaults, and the lower default
+            // levels skin with 2 bones: a vertex blended across 3 or 4 bones (skirt hems, hips,
+            // shoulders) then snaps to its 2 strongest and tears. The models are repaired and
+            // measured at 4 bones (plans/2026-12-20-eira-odette-rerig.md).
+            QualitySettings.skinWeights = SkinWeights.FourBones;
 
             SetupCamera();
             World = new GameObject("World").transform;

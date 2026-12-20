@@ -50,6 +50,10 @@ namespace Ranksurge.EditorTools
             {
                 QualitySettings.SetQualityLevel(i, false);
                 QualitySettings.renderPipeline = pipeline;
+                // Every level skins with 4 bones per vertex, like the player (App.Awake), so
+                // editor tests and captures see the same deformation the device does
+                // (plans/2026-12-20-eira-odette-rerig.md).
+                QualitySettings.skinWeights = SkinWeights.FourBones;
             }
             QualitySettings.SetQualityLevel(current, false);
 

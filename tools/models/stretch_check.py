@@ -13,6 +13,19 @@ Measure one or more files (needs Blender's Python, e.g. pip bpy 4.2):
 Compare head against base measurements (plain Python, no Blender):
     python stretch_check.py compare <base.json> <head.json> [<summary.md>]
     exits 1 when a model got worse, is new and over NEW_LIMIT, or lost a take.
+
+Roster check (plans/2026-12-20-eira-odette-rerig.md): the compare gate only
+looks at models a PR changes, against their own old score, so a model that
+shipped deformed passed it forever (Eira and Odette did). The roster check
+measures every hunter the way the game shows them: only the clips the game
+plays (HunterModels.cs rig table: its idles, Basic/Skill/Ultimate, HitReaction,
+Victory, plus Dead for the death state) and with at most 4 bones per vertex; a
+clip the game plays that the model lacks fails the check, as Unity skins. A hunter over
+ROSTER_LIMIT fails unless tools/models/stretch_known.json lists it with the
+reason and the score it is held to; a listed hunter fails if it rises past
+that score (5% plus 25 edges of noise allowed).
+    python stretch_check.py roster-measure <out.json> <a.fbx> [<b.fbx> ...]   (Blender)
+    python stretch_check.py roster-check <roster.json> <known.json> [<summary.md>]
 """
 
 import json
@@ -25,6 +38,8 @@ FRACS = (0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0)
 NEW_LIMIT = 1500     # a brand-new model may score at most this
 GROW_PCT = 0.05      # a changed model may rise by 5% ...
 GROW_ABS = 25        # ... plus 25 edges of sampling noise
+ROSTER_LIMIT = 1500  # in-game clips, 4 bones per vertex
+MAX_INF = 4          # Unity skins with at most 4 bones per vertex
 
 
 def take_names(path):
@@ -34,7 +49,43 @@ def take_names(path):
     return [m.decode("utf-8", "replace").rsplit("|", 1)[-1] for m in raw]
 
 
-def measure_one(path):
+def game_clips():
+    """{hunter id: clips the game plays} from the rig table in HunterModels.cs."""
+    import os
+    src_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "unity",
+                            "Assets", "Ranksurge", "Scripts", "Game", "HunterModels.cs")
+    src = open(src_path).read()
+    helpers = {m.group(1): m.group(2) for m in
+               re.finditer(r'static Rig (\w+)\(\) => new Rig\((.*)\);', src)}
+    out = {}
+    for m in re.finditer(r'\["([\w-]+)"\] = (new Rig\(.*|(\w+)\(\)),', src):
+        body = m.group(2) if m.group(2).startswith("new") else helpers.get(m.group(3), "")
+        body = body.split("//")[0]
+        mi = re.search(r'new\s*\[\]\s*\{([^}]*)\}', body)
+        idles = re.findall(r'"(\w+)"', mi.group(1)) if mi else []
+        skills = re.findall(r'C\("(\w+)"', body)
+        if skills:
+            # Dead: HunterModelSetup wires it to the Death state that battle deaths play
+            out[m.group(1)] = sorted(set(["Idle"] + idles + skills + ["HitReaction", "Victory", "Dead"]))
+    return out
+
+
+def limit_influences(meshes):
+    """Keep each vertex's MAX_INF strongest weights, renormalised, as Unity does."""
+    for m in meshes:
+        for v in m.data.vertices:
+            gs = sorted(((g.weight, g.group) for g in v.groups), reverse=True)
+            if len(gs) <= MAX_INF:
+                continue
+            keep = gs[:MAX_INF]
+            tot = sum(w for w, _ in keep) or 1.0
+            for _, gi in gs[MAX_INF:]:
+                m.vertex_groups[gi].remove([v.index])
+            for w, gi in keep:
+                m.vertex_groups[gi].add([v.index], w / tot, "REPLACE")
+
+
+def measure_one(path, game=None):
     import bpy  # noqa: deferred so 'compare' runs without Blender
     import numpy as np
 
@@ -70,8 +121,28 @@ def measure_one(path):
     arm.data.pose_position = "POSE"
     if arm.animation_data is None:
         arm.animation_data_create()
-    clips = {}
-    for act in bpy.data.actions:
+    full = take_names(path)
+
+    def bare(act):
+        # Blender cuts action names at 63 characters (Jax's "Armature|...|CombatIdl"):
+        # map a cut name back to the one take in the file that it starts
+        nm = act.name.rsplit("|", 1)[-1]
+        if full and nm not in full:
+            hits = [t for t in full if t.startswith(nm)]
+            if len(hits) == 1:
+                nm = hits[0]
+        return nm
+
+    def run(names=None):
+        out = {}
+        for act in bpy.data.actions:
+            nm = bare(act)
+            if names is not None and nm not in names:
+                continue
+            out[nm] = clip_worst(act)
+        return out
+
+    def clip_worst(act):
         arm.animation_data.action = act
         f0, f1 = act.frame_range
         worst = 0
@@ -85,8 +156,19 @@ def measure_one(path):
                 r = np.where(L0 > 1e-4 * H, L / np.maximum(L0, 1e-9), 0)
                 n += int(((r > RATIO) & (L > MIN_LEN * H)).sum())
             worst = max(worst, n)
-        clips[act.name.rsplit("|", 1)[-1]] = worst
-    return {"score": sum(clips.values()), "clips": clips, "takes": take_names(path)}
+        return worst
+
+    clips = run()
+    res = {"score": sum(clips.values()), "clips": clips, "takes": full}
+    if game:
+        limit_influences(meshes)
+        g = run(set(game))
+        res["game"] = sum(g.values())
+        res["game_clips"] = g
+        missing = sorted(set(game) - set(g))
+        if missing:
+            res["missing_clips"] = missing
+    return res
 
 
 def measure(out, paths):
@@ -99,6 +181,72 @@ def measure(out, paths):
         print("STRETCH", p, json.dumps(res[p].get("score", res[p])), flush=True)
     with open(out, "w") as fh:
         json.dump(res, fh, indent=1, sort_keys=True)
+
+
+def hunter_id(path):
+    import os
+    return os.path.basename(os.path.dirname(os.path.abspath(path)))
+
+
+def roster_measure(out, paths):
+    games = game_clips()
+    res = {}
+    for p in paths:
+        hid = hunter_id(p)
+        try:
+            res[hid] = measure_one(p, games.get(hid))
+        except Exception as e:  # report, don't hide: the check fails on it
+            res[hid] = {"error": repr(e)}
+        print("ROSTER", hid, json.dumps(res[hid].get("game", res[hid].get("error"))), flush=True)
+    with open(out, "w") as fh:
+        json.dump(res, fh, indent=1, sort_keys=True)
+    return res
+
+
+def roster_check(res, known_json, summary=None):
+    if isinstance(res, str):
+        res = json.load(open(res))
+    known = {k: v for k, v in json.load(open(known_json)).items() if not k.startswith("_")}
+    rows, fails = [], []
+    for hid in sorted(res):
+        r = res[hid]
+        if "error" in r or "game" not in r:
+            fails.append("%s: could not be measured (%s)" % (hid, r.get("error", "no rig entry")))
+            rows.append((hid, "-", "-", "FAIL"))
+            continue
+        if r.get("missing_clips"):
+            fails.append("%s: clips the game plays are missing from the model: %s"
+                         % (hid, ", ".join(r["missing_clips"])))
+            rows.append((hid, r["game"], "-", "FAIL"))
+            continue
+        k = known.get(hid)
+        if k is None:
+            ok = r["game"] <= ROSTER_LIMIT
+            rows.append((hid, r["game"], "limit %d" % ROSTER_LIMIT, "ok" if ok else "FAIL"))
+            if not ok:
+                fails.append("%s: scores %d in its in-game clips, above the %d limit and not in "
+                             "stretch_known.json" % (hid, r["game"], ROSTER_LIMIT))
+        else:
+            allow = int(k["score"] * (1 + GROW_PCT)) + GROW_ABS
+            ok = r["game"] <= allow
+            rows.append((hid, r["game"], "known %d" % k["score"], "ok" if ok else "FAIL"))
+            if not ok:
+                fails.append("%s: rose from its known %d to %d (allowed %d)"
+                             % (hid, k["score"], r["game"], allow))
+    lines = ["## Hunter roster stretch check", "",
+             "Every hunter, in the clips the game plays, skinned with at most %d bones per "
+             "vertex as Unity does. Known faults are listed in tools/models/stretch_known.json "
+             "with their reason." % MAX_INF, "",
+             "| Hunter | Score | Held to | Result |", "|---|---|---|---|"]
+    lines += ["| %s | %s | %s | %s |" % r for r in rows]
+    if fails:
+        lines += ["", "**Failures**", ""] + ["- " + f for f in fails]
+    text = "\n".join(lines) + "\n"
+    print(text)
+    if summary:
+        with open(summary, "a") as fh:
+            fh.write(text)
+    return 1 if fails else 0
 
 
 def compare(base_json, head_json, summary=None):
@@ -148,6 +296,10 @@ if __name__ == "__main__":
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     if argv[0] == "measure":
         measure(argv[1], argv[2:])
+    elif argv[0] == "roster-measure":
+        roster_measure(argv[1], argv[2:])
+    elif argv[0] == "roster-check":
+        sys.exit(roster_check(argv[1], argv[2], argv[3] if len(argv) > 3 else None))
     elif argv[0] == "compare":
         sys.exit(compare(argv[1], argv[2], argv[3] if len(argv) > 3 else None))
     else:

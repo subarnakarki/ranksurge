@@ -45,8 +45,9 @@ stripped, all actions baked, simplify 1.0, -Z/Y axes.
 
 Usage:
   blender -b --factory-startup -noaudio --python repair_limb_bleed.py -- \
-      <in.fbx> <out.fbx> [export] [tex=<base.jpg>] [cap=<n>] [hug=<x>]
-Without "export" it only reports (diagnosis mode).
+      <in.fbx> <out.fbx> [export] [tex=<base.jpg>] [cap=<n>] [hug=<x>] [nocut]
+Without "export" it only reports (diagnosis mode). "nocut" skips step 3: the
+weights are cleaned and no face is deleted.
 """
 
 import re
@@ -449,6 +450,10 @@ bridges = [p.index for p in me.polygons
 print("BRIDGE faces %d" % len(bridges))
 if cap_arg is not None:
     BRIDGE_CAP = cap_arg
+if "nocut" in argv[2:]:
+    # weight-only: leave the contact faces in place (they stretch a little
+    # instead of leaving a hole; repair_rig_weights.py relax smooths after)
+    bridges = []
 if len(bridges) > BRIDGE_CAP:
     raise SystemExit("bridge count above cap %d - inspect before cutting" % BRIDGE_CAP)
 if bridges:
