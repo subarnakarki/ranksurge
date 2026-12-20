@@ -238,6 +238,9 @@ def _grid_lines(lum, axis, n=4):
     size = len(prof)
     lit = np.where(prof > 30)[0]
     a, b = (int(lit[0]), int(lit[-1]) + 1) if len(lit) else (0, size)
+    # A black outer margin is thin; anything wider is dark artwork in the first or last row, which stays in.
+    if a > size * 0.06: a = 0
+    if size - b > size * 0.06: b = size
     span = b - a
     starts, ends = [a], []
     for k in range(1, n):
@@ -316,6 +319,8 @@ def main():
     path = sys.argv[2]
     n = int(sys.argv[sys.argv.index("--sheet") + 1]) if "--sheet" in sys.argv else int(re.search(r"(\d+)", os.path.basename(path)).group(1))
     preview = sys.argv[sys.argv.index("--preview") + 1] if "--preview" in sys.argv else None
+    if not 1 <= n <= len(SHEETS):
+        sys.exit(f"sheet must be 1 to {len(SHEETS)}, got {n}")
     print("wrote", ", ".join(slice_sheet(path, n, preview)))
 
 

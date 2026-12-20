@@ -1138,6 +1138,31 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void MarkAlsoRaisesBurnTicks()
+        {
+            double Tick(bool mark)
+            {
+                var relic = TestRelic(SkillKind.Single, null, mult: 0.01);
+                relic.statuses = mark
+                    ? new[] { new StatusApply(StatusId.Burn, 3), new StatusApply(StatusId.Mark, 3) }
+                    : new[] { new StatusApply(StatusId.Burn, 3) };
+                var b = KaiWithRelic(relic, 11, out var me);
+                b.Act(new BattleAction(me, SkillSlot.Relic, "e0"));
+                for (int i = 0; i < 10; i++)
+                {
+                    var start = new List<BattleEvent>();
+                    var id = b.NextActor(start);
+                    var tick = start.FirstOrDefault(e => e.type == EventType.StatusTick && e.unitId == "e0" && e.status == StatusId.Burn);
+                    if (tick != null) return tick.amount;
+                    b.Act(b.GetUnit(id).side == Side.Ally ? new BattleAction(id, SkillSlot.Basic, "e0") : b.AutoAction(id));
+                }
+                throw new Exception("No Burn tick");
+            }
+            double plain = Tick(false), marked = Tick(true);
+            Assert.AreEqual(plain * (1 + Battle.Rules.MarkTaken), marked, 1.5);
+        }
+
+        [Test]
         public void RadiantHealsCleanseABadStatus()
         {
             var was = GameData.AffinityOf["kai"];
