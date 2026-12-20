@@ -596,8 +596,8 @@ namespace Ranksurge.Core
             }
 
             if (isUlt && a.hp > 0 && a.Partner(DuoEffect.RallyCall) is Unit rp) GainMeter(rp, Resonance.RallyCallMeter);
-            // Kit turn-meter extras: Nikolai fills the team's meters, Brix his own.
-            if (s.allyMeter > 0 && a.hp > 0) foreach (var f in friends) if (f.hp > 0 && f != a) GainMeter(f, s.allyMeter);
+            // Kit turn-meter extras: Nikolai fills the whole team's meters (his own too), Brix his own.
+            if (s.allyMeter > 0 && a.hp > 0) foreach (var f in friends) if (f.hp > 0) GainMeter(f, s.allyMeter);
             if (s.selfMeter > 0 && a.hp > 0) GainMeter(a, s.selfMeter);
             _resolving = null;
 
