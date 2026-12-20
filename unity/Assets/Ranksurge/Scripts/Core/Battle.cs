@@ -30,6 +30,10 @@ namespace Ranksurge.Core
             public const int PoisonMaxStacks = 3;
             /// <summary>Chance a boss shrugs off Charm when it lands.</summary>
             public const double CharmBossResist = 0.5;
+            /// <summary>Chance that a Blinded unit's hit misses.</summary>
+            public const double BlindMiss = 0.5;
+            /// <summary>Extra damage a Marked unit takes from every hit.</summary>
+            public const double MarkTaken = 0.25;
         }
 
         public sealed class Options
@@ -406,6 +410,12 @@ namespace Ranksurge.Core
             }
             void Hit(Unit t, double mult)
             {
+                // Blind: the hit may miss. Rolled only while Blinded, so every other battle's rolls stay the same.
+                if (Opts.StatusEffects && a.Has(StatusId.Blind) && _rng.Next() < Rules.BlindMiss)
+                {
+                    ev.Add(new BattleEvent { type = EventType.Damage, sourceId = a.id, targetId = t.id, amount = 0, miss = true, hp = t.hp, shield = t.shield, fx = s.fx });
+                    return;
+                }
                 bool crit = _rng.Next() < a.crit;
                 bool wasAlive = t.hp > 0;
                 double variance = Rules.VarianceMin + _rng.Next() * Rules.VarianceSpread;
@@ -413,7 +423,7 @@ namespace Ranksurge.Core
                 int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
                 double exec = a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1;
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * (100 / (100 + tdef * Rules.DefFactor)));
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * (Opts.StatusEffects && t.Has(StatusId.Mark) ? 1 + Rules.MarkTaken : 1) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(Floor(t), t.hp - (d - absorbed));
@@ -505,9 +515,10 @@ namespace Ranksurge.Core
                     double h = JsMath.Round(t.maxHp * s.value + a.atk * Rules.HealAtkShare);
                     t.hp = Math.Min(t.maxHp, t.hp + h);
                     ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = t.id, amount = (int)h, hp = t.hp });
-                    if (a.Has(SetEffect.Cleanse))
+                    // The Cleanse set and every Radiant healer remove one bad status from each ally healed.
+                    if (a.Has(SetEffect.Cleanse) || (Opts.StatusEffects && a.affinity == Affinity.Radiant))
                     {
-                        var bad = t.statuses.FirstOrDefault(x => x.id == StatusId.Stun || x.id == StatusId.Charm || x.id == StatusId.Poison || x.id == StatusId.Burn || x.id == StatusId.DefDown);
+                        var bad = t.statuses.FirstOrDefault(x => IsDebuff(x.id));
                         if (bad != null)
                         {
                             t.statuses.Remove(bad);
@@ -642,6 +653,11 @@ namespace Ranksurge.Core
             foreach (var x in list) if (tm(x) >= 100 && (best == null || tm(x) > tm(best))) best = x;
             return best;
         }
+
+        /// <summary>Statuses a cleanse can remove (it takes the oldest one the unit has).</summary>
+        public static bool IsDebuff(StatusId id) =>
+            id == StatusId.Stun || id == StatusId.Charm || id == StatusId.Poison || id == StatusId.Burn || id == StatusId.DefDown
+            || id == StatusId.Blind || id == StatusId.Mark;
 
         /// <summary>
         /// How much the attacker wants to hit this foe: type advantage, low health (a finishing blow pulls hardest)

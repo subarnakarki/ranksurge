@@ -632,7 +632,7 @@ namespace Ranksurge.Game
                     applied.Add(e);
                     ApplyEvent(e, actor, deaths);
                     // Hit-stop: the whole field freezes for a moment on the first contact of the action.
-                    if (e.type == EventType.Damage && !stopped)
+                    if (e.type == EventType.Damage && !e.miss && !stopped)
                     {
                         stopped = true;
                         App.StartCoroutine(Fx.HitStop(e.crit || ult ? Fx.HitStopMax : HitStop));
@@ -691,6 +691,11 @@ namespace Ranksurge.Game
             {
                 case EventType.Damage:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
+                    if (e.miss)
+                    {
+                        Popup(v, "Miss", Palette.Hex(UnitView.StatusHex(StatusId.Blind)), 52);
+                        break;
+                    }
                     v.Hit(actor.Glow, e.crit);
                     string typeLabel = e.matchup > 0 ? "Strong" : e.matchup < 0 ? "Weak" : null;
                     if (e.crit)
@@ -736,6 +741,8 @@ namespace Ranksurge.Game
                     if (e.status == StatusId.Poison) Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#84CC16"), 16, 2.5f, 0.2f, 0.9f, 90, 40, 0.8f);
                     if (e.status == StatusId.AtkUp) Fx.Burst(Fx.Kind.Ember, v.Feet, Palette.Hex("#FCD34D"), 16, 3f, 0.22f, 0.9f, 90, 40, 0.8f);
                     if (e.status == StatusId.DefDown) Fx.Flash(Art.HexTex, v.Center, Palette.Hex("#C4B5FD"), 2.6f, 1.2f, 0.4f, 0, 2f);
+                    if (e.status == StatusId.Blind) Fx.Flash(Art.RingTex, v.Top, Palette.Hex(UnitView.StatusHex(StatusId.Blind)), 0.8f, 1.8f, 0.4f, 0, 2.5f);
+                    if (e.status == StatusId.Mark) Fx.Flash(Art.HexTex, v.Center, Palette.Hex(UnitView.StatusHex(StatusId.Mark)), 2.4f, 1.2f, 0.4f, 0, 2f);
                     RefreshStatuses(v);
                     break;
                 case EventType.StatusExpired:

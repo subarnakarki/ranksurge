@@ -338,20 +338,26 @@ namespace Ranksurge.Game
         }
 
         public static string StatusHex(StatusId id) => id == StatusId.AtkUp ? "#FCD34D" : id == StatusId.DefDown ? "#C4B5FD" : id == StatusId.Burn ? "#FB923C"
-            : id == StatusId.Charm ? "#F472B6" : id == StatusId.Poison ? "#84CC16" : "#93C5FD";
+            : id == StatusId.Charm ? "#F472B6" : id == StatusId.Poison ? "#84CC16"
+            : id == StatusId.Blind ? "#FEF3C7" : id == StatusId.Mark ? "#818CF8" : "#93C5FD";
         public static string StatusShort(StatusId id) => id == StatusId.AtkUp ? "ATK▲" : id == StatusId.DefDown ? "DEF▼" : id == StatusId.Burn ? "Burn"
-            : id == StatusId.Charm ? "Charm" : id == StatusId.Poison ? "PSN" : "Stun";
+            : id == StatusId.Charm ? "Charm" : id == StatusId.Poison ? "PSN"
+            : id == StatusId.Blind ? "Blind" : id == StatusId.Mark ? "Mark" : "Stun";
         /// <summary>What the status does, for the pop-up when it lands.</summary>
         public static string StatusEffect(StatusId id) => id == StatusId.AtkUp ? $"+{Battle.Rules.AtkUp * 100:0}% attack"
             : id == StatusId.DefDown ? $"-{Battle.Rules.DefDown * 100:0}% defense"
             : id == StatusId.Burn ? $"loses {Battle.Rules.BurnShare * 100:0}% health each turn"
             : id == StatusId.Poison ? $"loses {Battle.Rules.PoisonShare * 100:0}% health per stack each turn"
-            : id == StatusId.Charm ? "charmed, skips a turn" : "skips a turn";
+            : id == StatusId.Charm ? "charmed, skips a turn"
+            : id == StatusId.Blind ? $"{Battle.Rules.BlindMiss * 100:0}% chance each hit misses"
+            : id == StatusId.Mark ? $"takes {Battle.Rules.MarkTaken * 100:0}% more damage" : "skips a turn";
         public static bool IsBuff(StatusId id) => id == StatusId.AtkUp;
         public static string StatusName(StatusId id) => id == StatusId.AtkUp ? "Attack up" : id == StatusId.DefDown ? "Defense down" : id == StatusId.Burn ? "Burn"
-            : id == StatusId.Charm ? "Charm" : id == StatusId.Poison ? "Poison" : "Stun";
+            : id == StatusId.Charm ? "Charm" : id == StatusId.Poison ? "Poison"
+            : id == StatusId.Blind ? "Blind" : id == StatusId.Mark ? "Mark" : "Stun";
         public static string StatusLong(StatusId id) => id == StatusId.AtkUp ? "Attack up" : id == StatusId.DefDown ? "Defense down" : id == StatusId.Burn ? "Burning"
-            : id == StatusId.Charm ? "Charmed" : id == StatusId.Poison ? "Poisoned" : "Stunned";
+            : id == StatusId.Charm ? "Charmed" : id == StatusId.Poison ? "Poisoned"
+            : id == StatusId.Blind ? "Blinded" : id == StatusId.Mark ? "Marked" : "Stunned";
 
         // ---------- per-frame look ----------
 
