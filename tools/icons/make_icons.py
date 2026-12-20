@@ -404,6 +404,7 @@ OTHER = {
  "status-burn":("fire","#F97316","#EF4444",0),"status-stun":("star","#FDE047","#FFFFFF",0),
  "status-defdown":("shield","#F87171","#7F1D1D",1),"status-atkup":("swords","#4ADE80","#FDE68A",0),
  "status-charm":("heart","#F472B6","#FFE4F1",2),"status-poison":("drop","#84CC16","#365314",1),
+ "status-blind":("eye","#FEF3C7","#F5B83D",1),"status-mark":("target","#818CF8","#1E1B4B",0),
  # rarity
  "rarity-common":("gem","#A8A29E","#E7E5E4",0),"rarity-rare":("gem","#38BDF8","#FFFFFF",1),
  "rarity-epic":("gem","#C084FC","#FFFFFF",2),"rarity-legendary":("crown","#F5B83D","#FFF1C2",0),
@@ -433,6 +434,7 @@ OTHER = {
  "aff-surge":("bolt","#F5B83D","#FFF1C2",0),"aff-ember":("fire","#F97316","#FDE68A",1),
  "aff-frost":("ice","#7DD3FC","#FFFFFF",0),"aff-storm":("wave","#A78BFA","#FDE047",2),
  "aff-charm":("heart","#F472B6","#FDE68A",1),"aff-venom":("drop","#84CC16","#ECFCCB",2),
+ "aff-radiant":("sun","#FDE68A","#FFFFFF",1),"aff-umbral":("moon","#6366F1","#C4B5FD",2),
  "oath-nohealing":("heal","#78716C","#F87171",1),"oath-noultimate":("star","#78716C","#F87171",1),
  "oath-halfhealth":("heart","#F87171","#7F1D1D",0),
  "mission-win":("swords","#4ADE80","#7DD3FC",1),"mission-bosswin":("crown","#F87171","#FDE68A",0),

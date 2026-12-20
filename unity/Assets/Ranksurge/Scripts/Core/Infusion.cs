@@ -43,7 +43,7 @@ namespace Ranksurge.Core
         public static string Block(PlayerSave s, GearItem it, Affinity a)
         {
             if (!CanInfuse(it)) return "Only weapons can be infused";
-            if (Affinities.IsNeutral(a)) return "Pick Ember, Frost or Storm";
+            if (Array.IndexOf(Kinds, a) < 0) return "Pick Ember, Frost or Storm";
             if (it.infusion == a) return $"Already infused with {a}";
             if (Cores(s, a) < Cost) return $"Needs a {a} core";
             return null;

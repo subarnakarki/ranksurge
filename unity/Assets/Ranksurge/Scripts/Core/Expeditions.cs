@@ -71,9 +71,17 @@ namespace Ranksurge.Core
             coreType = CoreType(hunterId),
         };
 
-        /// <summary>Ember, Frost and Storm hunters bring back their own cores; anyone else brings Ember.</summary>
-        public static Affinity CoreType(string hunterId) =>
-            GameData.AffinityOf.TryGetValue(hunterId ?? "", out var a) && !Affinities.IsNeutral(a) ? a : Affinity.Ember;
+        /// <summary>
+        /// Ember, Frost and Storm hunters bring back their own cores. Types without a core are spread so one core
+        /// doesn't flood: Charm and Radiant bring Frost, Venom and Umbral bring Storm, Surge (and unknown ids) bring Ember.
+        /// </summary>
+        public static Affinity CoreType(string hunterId)
+        {
+            var a = GameData.AffinityOf.TryGetValue(hunterId ?? "", out var t) ? t : Affinity.Surge;
+            if (Array.IndexOf(Infusion.Kinds, a) >= 0) return a;
+            return a == Affinity.Charm || a == Affinity.Radiant ? Affinity.Frost
+                : a == Affinity.Venom || a == Affinity.Umbral ? Affinity.Storm : Affinity.Ember;
+        }
 
         public static string StartBlock(PlayerSave s, string hunterId, int hours, long now)
         {
