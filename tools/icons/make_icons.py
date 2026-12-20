@@ -479,6 +479,10 @@ def main():
     import json
     with open(os.path.join(os.path.dirname(__file__),"moonlit","key-map.json")) as f: moonlit=json.load(f)
     for k in moonlit: items.pop(k,None)
+    # Painted icons (painted_icons.py slice) own the keys listed in painted.txt; never paint over them either.
+    painted=os.path.join(os.path.dirname(__file__),"painted.txt")
+    if os.path.exists(painted):
+        for k in open(painted).read().split(): items.pop(k,None)
     for key,(motif,main,acc,v) in sorted(items.items()):
         g=G(main,acc); MOTIFS[motif](g,v); g.save(os.path.join(OUT,key+".png"))
     print(len(items),"icons ->",os.path.normpath(OUT))
