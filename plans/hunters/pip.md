@@ -96,3 +96,5 @@ The sheet must lock down a tiny figure in a huge puffer, the backpack and sheath
 
 # 5. IP & Ownership Record Note
 All concepts, text prompts, image outputs, and asset files in this record are proprietary intellectual property developed for the prototype and playtest phases of *Ranksurge*. Prompts, revision notes and outputs are dated in this file's version history and the repository's commit history as a chain of custody. Assets labeled Draft or Planned are for internal pipeline reference only; only assets marked Approved go into engine builds, playtests or marketing.
+
+**Design sync 2026-12-21 (A-pose remake, plans/2026-12-21-apose-model-remakes.md):** the model was regenerated from an A-pose sheet (same design) and re-imported; the weapon delivery recorded in the remake plan applies. No design change.

@@ -281,8 +281,11 @@ namespace Ranksurge.Game
                 case "foam cannon":
                 {
                     // A hose nozzle cannon along the forearm, with a tank on the back.
+                    // Since the 2026-12-21 A-pose remake (plans/2026-12-21-apose-model-remakes.md)
+                    // her model carries its own back tank, so when the fitted prop equips, the
+                    // code-built tank below is skipped — one tank, not two stacked on her back.
                     var r = Holder("weaponR");
-                    if (WeaponProp("brigid-foamcannon", r, u) == null)
+                    if (WeaponProp("brigid-foamcannon", r, u) != null) break;
                     {
                         Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.3f, 0.04f) * u, new Vector3(0.17f, 0.4f, 0.17f) * u, Vector3.zero, Arena.Solid(Palette.Hex("#B91C1C")));
                         Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.82f, 0.04f) * u, new Vector3(0.1f, 0.14f, 0.1f) * u, Vector3.zero, steel);

@@ -471,6 +471,20 @@ namespace Ranksurge.Tests
             ["brix-blades"] = 1.0f,
             ["kiri-kite"] = 1.2f,
             ["noelle-sickles"] = 0.7f,
+            // The 2026-12-21 A-pose remake props (plans/2026-12-21-apose-model-remakes.md):
+            // tavita-club, brigid-foamcannon and corvin-rifle return at their historical
+            // verified tips (plans/2026-12-15-weapon-props.md); the rest are new
+            // fit_prop.py fits of the hunters' generated weapons.
+            ["tavita-club"] = 1.40f,         // split -0.10 / +1.40
+            ["brigid-foamcannon"] = 1.00f,   // split -0.05 / +1.00
+            ["corvin-rifle"] = 1.15f,        // split -0.05 / +1.15
+            ["dex-rifle"] = 1.70f,           // split -0.73 / +1.70
+            ["haru-greatsword"] = 2.50f,     // split -0.44 / +2.50
+            ["jax-staff"] = 2.20f,           // split -0.94 / +2.20
+            ["mina-staff"] = 1.90f,          // split -1.02 / +1.90
+            ["nadia-lantern"] = 2.20f,       // split -0.94 / +2.20
+            ["odette-fan"] = 0.60f,          // split -0.03 / +0.60
+            ["pip-dagger"] = 0.70f,          // split -0.14 / +0.70
         };
 
         [Test]

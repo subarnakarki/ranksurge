@@ -1,71 +1,27 @@
 {
- "_note": "Hunters over the roster limit (tools/models/stretch_check.py ROSTER_LIMIT, in-game clips at 4 bones per vertex) with the reason and the score each is held to. Lower a score when a fix lands; never raise one to pass a PR. plans/2026-12-20-eira-odette-rerig.md Scores re-measured 2026-12-20 when the death clip (Dead) joined the measured clips; no model got worse.",
+ "_note": "Hunters over the roster limit (tools/models/stretch_check.py ROSTER_LIMIT, in-game clips at 4 bones per vertex) with the reason and the score each is held to. Lower a score when a fix lands; never raise one to pass a PR. plans/2026-12-20-eira-odette-rerig.md Scores re-measured 2026-12-20 when the death clip (Dead) joined the measured clips; no model got worse. 2026-12-21 (plans/2026-12-21-apose-model-remakes.md): the A-pose remakes re-measured; entries for hunters now under the limit were removed, and aya/mina were lowered to their new scores.",
  "amara": {
   "score": 4221,
   "reason": "legs and skirt repaired 2026-12-20; what is left is her wide sleeves"
  },
  "aya": {
-  "score": 5966,
-  "reason": "coat sleeves and coat tails are pulled by the arms"
- },
- "brigid": {
-  "score": 4058,
-  "reason": "stretch the weight repair does not reduce; not yet inspected by eye"
+  "score": 1514,
+  "reason": "A-pose remake 2026-12-21 re-measured at 1514 (was 5966); what is left is her coat sleeves and coat tails pulled by the arms"
  },
  "coralie": {
   "score": 3005,
   "reason": "skirt repaired 2026-12-20; what is left is in the sleeves and hair"
  },
- "corvin": {
-  "score": 5361,
-  "reason": "coat stretch the weight repair does not reduce; not yet inspected by eye"
- },
- "dex": {
-  "score": 5715,
-  "reason": "jacket side panel is tied to the rifle hand"
- },
- "doha": {
-  "score": 2035,
-  "reason": "cloth on the shield arm"
- },
  "eira": {
   "score": 3388,
   "reason": "repaired 2026-12-20 (skirt panel, boot heels); what is left is the front panel in wide lunges and the wide sleeves"
- },
- "haru": {
-  "score": 2530,
-  "reason": "long coat is swung by the sword arm"
- },
- "kofi": {
-  "score": 9776,
-  "reason": "jacket and hood panels bound to the arms tear in every clip, idle included; arm-bound cloth, needs its own fix"
- },
- "lio": {
-  "score": 1904,
-  "reason": "coat tails at the bow arm"
  },
  "liv": {
   "score": 1629,
   "reason": "tabard skirt repaired 2026-12-21 (2872 -> 1629); what is left is the tabard in wide lunges"
  },
  "mina": {
-  "score": 6105,
-  "reason": "robe and sash sheet between the staff hand and the body tears in every clip; prop-bound cloth"
- },
- "nadia": {
-  "score": 2040,
-  "reason": "coat is pulled by the lantern arm"
- },
- "pip": {
-  "score": 4092,
-  "reason": "puffer jacket hem is pulled by the arms"
- },
- "tavita": {
-  "score": 2107,
-  "reason": "jacket is pulled by the club arm"
- },
- "teo": {
-  "score": 4658,
-  "reason": "gauntlets and apron straps pull with the arms"
+  "score": 1739,
+  "reason": "A-pose remake 2026-12-21 re-measured at 1739 (was 6105); what is left is her coat in the attack clips"
  }
 }

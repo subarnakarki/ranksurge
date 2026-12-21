@@ -101,3 +101,5 @@ All concepts, text prompts, image outputs, and asset files in this record are pr
 The shipped full-length portrait (`jax-cutin.png`, PR #174) differs from this
 record: no welding goggles at the neck; a heavy leather forge coat with a leather apron. GameData's `look` line now describes the portrait. The record
 above is kept as written; this addendum supersedes it for the shipped art.
+
+**Design sync 2026-12-21 (A-pose remake, plans/2026-12-21-apose-model-remakes.md):** the model was regenerated from an A-pose sheet (same design) and re-imported; the weapon delivery recorded in the remake plan applies. No design change.
