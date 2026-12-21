@@ -273,6 +273,8 @@ namespace Ranksurge.Game
             var pic = Ui.Image(box.transform, Art.MonsterRound(d.bossMonsterId, true), Color.white, "pic");
             pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
             pic.preserveAspect = true;
+            var tb = Icons.TypeBadgeFor(box.transform, d.bossMonsterId);
+            if (tb) tb.rectTransform.AtC(0, 0.5f, 135, -49, 46, 46);
             var t = Ui.Text(box.transform, $"The {d.bossName}'s echo lingers. Bind it to fight at your side.", 28, Palette.TextMain, TextAnchor.MiddleLeft);
             t.rectTransform.Fill(176, 70, 20, 10);
             Button bind = null;

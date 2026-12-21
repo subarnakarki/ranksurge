@@ -38,6 +38,48 @@ namespace Ranksurge.Game
         public static Sprite District(string districtId) => Get("district-" + districtId);
         public static Sprite Rank(string rank) => Get("rank-" + rank.ToLowerInvariant());
         public static Sprite AffinityIcon(Affinity a) => Get("aff-" + a.ToString().ToLowerInvariant());
+
+        /// <summary>The type's colour as a Color (Core speaks hex strings).</summary>
+        public static Color AffinityColor(Affinity a) => Palette.Hex(Affinities.Hex(a));
+
+        /// <summary>
+        /// The standard type badge (owner's mocks, plans/2026-12-21-type-ui.md): the painted type icon
+        /// on a dark disc with a ring in the type's colour. Returns the disc; the caller positions it
+        /// with At/AtC so it overlaps a portrait's bottom-right. Children: "icon" and "ring".
+        /// </summary>
+        public static UnityEngine.UI.Image TypeBadge(Transform parent, Affinity a, string name = "type")
+        {
+            var disc = Ui.Image(parent, Art.Circle, new Color(0.04f, 0.04f, 0.07f, 0.95f), name);
+            var icon = Ui.Image(disc.transform, AffinityIcon(a), Color.white, "icon");
+            icon.rectTransform.Fill(3, 3, 3, 3);
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+            var ring = Ui.Image(disc.transform, Art.CircleRing, AffinityColor(a), "ring");
+            ring.rectTransform.Fill(-1, -1, -1, -1);
+            ring.raycastTarget = false;
+            disc.raycastTarget = false;
+            return disc;
+        }
+
+        /// <summary>Re-points a badge built by <see cref="TypeBadge"/> at another type (the battle skill panel's portrait changes with the acting unit).</summary>
+        public static void SetTypeBadge(UnityEngine.UI.Image badge, Affinity a)
+        {
+            if (!badge) return;
+            var icon = badge.transform.Find("icon")?.GetComponent<UnityEngine.UI.Image>();
+            if (icon) icon.sprite = AffinityIcon(a);
+            var ring = badge.transform.Find("ring")?.GetComponent<UnityEngine.UI.Image>();
+            if (ring) ring.color = AffinityColor(a);
+        }
+
+        /// <summary>
+        /// A type badge for a roster key ("kai", "echo:goblin"). Null when the id has no entry in
+        /// <see cref="GameData.AffinityOf"/>: an undefined type gets no badge rather than a guessed one.
+        /// </summary>
+        public static UnityEngine.UI.Image TypeBadgeFor(Transform parent, string key, string name = "type")
+        {
+            if (key != null && key.StartsWith("echo:")) key = key.Substring(5);
+            return key != null && GameData.AffinityOf.TryGetValue(key, out var a) ? TypeBadge(parent, a, name) : null;
+        }
         public static Sprite Perk(ForgePerk p) => Get("perk-" + p.ToString().ToLowerInvariant());
     }
 }

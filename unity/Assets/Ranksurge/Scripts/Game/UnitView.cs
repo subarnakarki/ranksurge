@@ -61,6 +61,8 @@ namespace Ranksurge.Game
         public RectTransform Hud;
         Bar _hp, _ult, _tm;
         Text _nameText, _hpText;
+        /// <summary>The type badge before the name (owner's battle mock); null for a def with no defined type, which keeps the old coloured dot.</summary>
+        Image _typeBadge;
         /// <summary>An Echo (a bound boss on the player's side) keeps its gold ghost edge.</summary>
         readonly bool _echo;
         RectTransform _statusRow;
@@ -222,6 +224,13 @@ namespace Ranksurge.Game
 
             _nameText = Ui.Text(Hud, "", 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
+            // The type icon sits immediately before the name text (SetName measures the text and
+            // parks the badge at its left edge). A def with no AffinityOf entry gets no badge.
+            if (GameData.AffinityOf.ContainsKey(DefId))
+            {
+                _typeBadge = Icons.TypeBadge(_nameText.rectTransform, Type, "type");
+                _typeBadge.rectTransform.AtC(0.5f, 0.5f, 0, 0, 30, 30);
+            }
             // Long names ("Lv 13 Hive Soldier") wrapped onto the HP bar; keep them on one line.
             _nameText.verticalOverflow = VerticalWrapMode.Truncate;
             _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 16; _nameText.resizeTextMaxSize = 26;
@@ -291,7 +300,20 @@ namespace Ranksurge.Game
         /// <summary>Shows or hides the FOCUS tag over this unit.</summary>
         public void SetFocused(bool on) { if (_focusTag) _focusTag.gameObject.SetActive(on && !Dead); }
 
-        public void SetName(int level) { if (_nameText) _nameText.text = $"<color={Affinities.Hex(Type)}>●</color> <color=#B9B2A6>Lv {level}</color> {Name}"; }
+        public void SetName(int level)
+        {
+            if (!_nameText) return;
+            // With a badge the dot is redundant (the mock's nameplates have the icon instead);
+            // without one it stays as the type signal.
+            _nameText.text = _typeBadge
+                ? $"<color=#B9B2A6>Lv {level}</color> {Name}"
+                : $"<color={Affinities.Hex(Type)}>●</color> <color=#B9B2A6>Lv {level}</color> {Name}";
+            if (_typeBadge)
+            {
+                float half = Mathf.Min(_nameText.preferredWidth, Hud.rect.width) / 2f;
+                _typeBadge.rectTransform.anchoredPosition = new Vector2(-half - 21f, 0);
+            }
+        }
 
         public void SetHp(double hp, double shield, int maxHp, bool instant = false)
         {

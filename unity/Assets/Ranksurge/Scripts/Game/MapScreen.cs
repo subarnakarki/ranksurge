@@ -329,7 +329,9 @@ namespace Ranksurge.Game
                 f.rectTransform.At(0, 0.5f, i * 190, 0, 160, 160);
                 var pic = Ui.Image(f.transform, Art.MonsterRound(e.id, e.boss), Color.white, "pic");
                 pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
-                var lv = Ui.Text(f.transform, $"<color={Affinities.Hex(GameData.TypeOf(e.id))}>●</color> Lv {e.level}", 24, Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
+                var tb = Icons.TypeBadgeFor(f.transform, e.id);
+                if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 57, -57, 48, 48);
+                var lv = Ui.Text(f.transform, $"Lv {e.level}", 24, Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
                 lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
             }
             // Which types hit these enemies hard: helps pick the team.
@@ -366,6 +368,8 @@ namespace Ranksurge.Game
                 if (string.IsNullOrEmpty(key)) { var plus = Ui.Text(f.transform, "+", 70, Palette.TextDim); plus.rectTransform.Fill(); continue; }
                 var pic = Ui.Image(f.transform, Chrome.KeyRound(key), Color.white, "pic");
                 pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
+                var tb = Icons.TypeBadgeFor(f.transform, key);
+                if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 57, -57, 48, 48);
                 var lv = Ui.Text(f.transform, $"Lv {Progression.LevelOf(_s, key)}", 24, Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
                 lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
             }

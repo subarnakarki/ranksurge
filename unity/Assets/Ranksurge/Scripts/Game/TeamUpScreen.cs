@@ -76,6 +76,8 @@ namespace Ranksurge.Game
             var face = Ui.Image(card.transform, Art.HeroRound(key), Color.white, "face");
             face.rectTransform.AtC(0.5f, 1, 0, -120, 200, 200);
             face.preserveAspect = true;
+            var tb = Icons.TypeBadgeFor(card.transform, key);
+            if (tb) tb.rectTransform.AtC(0.5f, 1, 71, -191, 56, 56);
             string rank = key == "kai" ? GameData.RankOf(Save.kai.level) : (GameData.Hunters.TryGetValue(key, out var hd) && hd.rank.HasValue ? hd.rank.Value.ToString() : "");
             var name = Ui.Text(card.transform, GameData.UnitName(key), 28, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             name.rectTransform.AtC(0.5f, 1, 0, -250, w - 10, 44);
@@ -113,6 +115,8 @@ namespace Ranksurge.Game
             _face = Ui.Image(Root, Art.HeroRound("kai"), Color.white, "kai");
             _face.rectTransform.AtC(0.5f, 0.5f, 0, 300, 460, 460);
             _face.preserveAspect = true;
+            var tb = Icons.TypeBadgeFor(_face.transform, "kai");
+            if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 163, -163, 104, 104);
 
             string now = GameData.RankOf(Save.kai.level);
             int nextLevel = Progression.KaiNextRankLevel(Save);

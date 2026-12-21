@@ -104,7 +104,9 @@ namespace Ranksurge.Game
                 row.rectTransform.sizeDelta = new Vector2(0, 170);
                 var pic = Ui.Image(row.transform, Art.HeroRound(id), Color.white, "pic");
                 pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
-                var n = Ui.Text(row.transform, $"<color={Affinities.Hex(GameData.TypeOf(id))}>●</color> {d.name}", 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
+                var tb = Icons.TypeBadgeFor(row.transform, id);
+                if (tb) tb.rectTransform.AtC(0, 0.5f, 135, -49, 46, 46);
+                var n = Ui.Text(row.transform, d.name, 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
                 n.rectTransform.At(0, 1, 180, -18, 560, 60);
                 string state = h == null ? "<color=#4ADE80>Not owned yet</color>"
                     : $"<color=#F2C86B>{Ui.Stars(h.stars)}</color> → <color=#F2C86B>{Ui.Stars(h.stars + 1)}</color>" + (h.stars + 1 == Ascension.AwakenAt ? "  awakens" : "");
@@ -128,6 +130,8 @@ namespace Ranksurge.Game
             row.rectTransform.sizeDelta = new Vector2(0, 170);
             var pic = Ui.Image(row.transform, Art.MonsterRound(id, true), Color.white, "pic");
             pic.rectTransform.At(0, 0.5f, 16, 0, 140, 140);
+            var tb = Icons.TypeBadgeFor(row.transform, id);
+            if (tb) tb.rectTransform.AtC(0, 0.5f, 135, -49, 46, 46);
             var n = Ui.Text(row.transform, name, 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
             n.rectTransform.At(0, 1, 180, -18, 560, 60);
             int need = EchoRank.CostToNext(e.tier);

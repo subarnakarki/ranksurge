@@ -99,6 +99,8 @@ namespace Ranksurge.Game
             ring.rectTransform.AtC(0.5f, 1, 0, -128, 176, 176);
             var pic = Ui.Image(ring.transform, Chrome.KeyRound(key), Color.white, "pic");
             pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
+            var tb = Icons.TypeBadgeFor(card.transform, key);
+            if (tb) tb.rectTransform.AtC(0.5f, 1, 62, -190, 56, 56);
             var num = Ui.Image(card.transform, Art.Circle, Palette.Gold, "num");
             num.rectTransform.At(0, 1, 8, -8, 52, 52);
             var n = Ui.Text(num.transform, (slot + 1).ToString(), 30, Palette.GoldInk, TextAnchor.MiddleCenter, true);
@@ -107,7 +109,7 @@ namespace Ranksurge.Game
             badge.rectTransform.At(1, 1, -8, -8, 56, 56);
             var r = Ui.Text(badge.transform, rank, 28, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             r.rectTransform.Fill();
-            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(GameData.TypeOf(key))}>●</color> " + GameData.UnitName(key), 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            var name = Ui.Text(card.transform, GameData.UnitName(key), 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             name.rectTransform.Strip(false, 104, 36, 6);
             var info = Ui.Text(card.transform, $"Lv {Progression.LevelOf(Save, key)}  <color=#F2C86B>⚡ {Progression.Power(Save, key):N0}</color>", 22, Palette.TextDim, TextAnchor.MiddleCenter, true);
             info.rectTransform.Strip(false, 72, 32, 6);
@@ -191,12 +193,13 @@ namespace Ranksurge.Game
             glow.rectTransform.AtC(0.5f, 1, 0, -150, 420, 360);
             var pic = Ui.Image(card.transform, Chrome.KeyRound(key), Color.white, "pic");
             pic.rectTransform.AtC(0.5f, 1, 0, -150, 240, 240); pic.preserveAspect = true;
+            var tb = Icons.TypeBadgeFor(card.transform, key);
+            if (tb) tb.rectTransform.AtC(0.5f, 1, 85, -235, 64, 64);
             var badge = Ui.Image(card.transform, Art.Diamond, rc, "rank");
             badge.rectTransform.At(0, 1, 12, -12, 70, 70);
             var r = Ui.Text(badge.transform, rank, 34, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             r.rectTransform.Fill();
-            var type = GameData.TypeOf(key);
-            var name = Ui.Text(card.transform, $"<color={Affinities.Hex(type)}>●</color> " + GameData.UnitName(key), 32, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            var name = Ui.Text(card.transform, GameData.UnitName(key), 32, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             name.rectTransform.Strip(false, 92, 44, 10);
             int stars = Progression.StarsOf(Save, key);
             var info = Ui.Text(card.transform, $"Lv {Progression.LevelOf(Save, key)}  <color=#F2C86B>{Ui.Stars(stars)}</color>", 28, Palette.TextDim, TextAnchor.MiddleCenter, true);
@@ -303,6 +306,8 @@ namespace Ranksurge.Game
             ring.rectTransform.At(0, 1, 40, -150, 170, 170);
             var pic = Ui.Image(ring.transform, Chrome.KeyRound(_key), Color.white, "pic");
             pic.preserveAspect = true; pic.rectTransform.Fill(6, 6, 6, 6);
+            var tb = Icons.TypeBadgeFor(Root, _key);
+            if (tb) tb.rectTransform.AtC(0, 1, 185, -295, 54, 54);
             var name = Ui.Text(Root, GameData.UnitName(_key), 60, Palette.GoldLight, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.8f), 3).Shadowed(4, 0.8f);
             name.rectTransform.At(0, 1, 236, -150, 640, 84);
             var lvl = Ui.Text(Root, $"Lv {Progression.LevelOf(Save, _key)}   <color=#F2C86B>{Ui.Stars(Progression.StarsOf(Save, _key))}</color>   ⚡ {Progression.Power(Save, _key):N0}", 34, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
@@ -338,6 +343,8 @@ namespace Ranksurge.Game
             badge.rectTransform.At(1, 1, -40, -160, 130, 130);
             var r = Ui.Text(badge.transform, rank, 64, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             r.rectTransform.Fill();
+            var tbadge = Icons.TypeBadgeFor(Root, _key);
+            if (tbadge) tbadge.rectTransform.AtC(1, 1, -230, -225, 100, 100);
 
             var lvl = Ui.Text(Root, $"Lv {level}   <color=#F2C86B>{Ui.Stars(Progression.StarsOf(Save, _key))}</color>   ⚡ {Progression.Power(Save, _key):N0}", 40, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
             lvl.rectTransform.At(0, 1, 40, -760, 900, 60);

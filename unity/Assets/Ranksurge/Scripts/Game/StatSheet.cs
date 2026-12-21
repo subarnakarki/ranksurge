@@ -23,7 +23,7 @@ namespace Ranksurge.Game
             string intro = GearPicker.Describe(it);
             if (it.Equipped && !mine) intro += $"\n<size=24><color=#F2C86B>Worn by {GameData.UnitName(it.equippedBy)}: equipping moves it.</color></size>";
             Show($"{GameData.UnitName(key)}: {(mine ? "without" : "with")} this item", intro, "Now", colB, now, with,
-                mine ? "Take off" : "Equip", equip);
+                mine ? "Take off" : "Equip", equip, key);
         }
 
         /// <summary>Before and after for the auto-equip button, applied only on confirm.</summary>
@@ -33,10 +33,10 @@ namespace Ranksurge.Game
             var pick = Gear.BestGear(Progression.AutoEquipPool(s, key));
             var best = StatDetail.WithGear(s, key, pick);
             string items = pick.Count == 0 ? "No gear to put on yet." : string.Join("\n", pick.Select(g => $"<color={Gear.RarityColors[g.rarity]}>{g.name}{(g.enhance > 0 ? " +" + g.enhance : "")}</color> <color=#B9B2A6>({g.slot})</color>"));
-            Show($"Auto-equip {GameData.UnitName(key)}", items, "Now", "Best gear", now, best, "Equip all", () => apply(pick));
+            Show($"Auto-equip {GameData.UnitName(key)}", items, "Now", "Best gear", now, best, "Equip all", () => apply(pick), key);
         }
 
-        static void Show(string title, string intro, string colA, string colB, StatBlock a, StatBlock b, string okLabel, Action ok)
+        static void Show(string title, string intro, string colA, string colB, StatBlock a, StatBlock b, string okLabel, Action ok, string key = null)
         {
             var root = App.I.UiRoot;
             var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "stat-sheet");
@@ -52,6 +52,9 @@ namespace Ranksurge.Game
 
             var t = Ui.Text(panel.transform, title, 44, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
             t.rectTransform.Strip(true, -24, 70, 30);
+            // No portrait on this sheet; the hunter's type badge sits beside the title instead.
+            var tb = key != null ? Icons.TypeBadgeFor(panel.transform, key) : null;
+            if (tb) tb.rectTransform.At(0, 1, 30, -24, 64, 64);
             var info = Ui.Text(panel.transform, intro, 30, Palette.TextMain, TextAnchor.UpperCenter, true);
             info.rectTransform.Strip(true, -104, 260, 40);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;

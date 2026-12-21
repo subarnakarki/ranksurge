@@ -278,6 +278,8 @@ namespace Ranksurge.Game
             portrait.rectTransform.AtC(0, 0.5f, 120, 30, 180, 180);
             var ring = Ui.Image(portrait.transform, Art.CircleRing, Palette.Gold.WithA(0.85f), "ring");
             ring.rectTransform.Fill(-6, -6, -6, -6);
+            var tb = Icons.TypeBadgeFor(panel.transform, key);
+            if (tb) tb.rectTransform.AtC(0, 0.5f, 184, -34, 56, 56);
             bool echo = key.StartsWith("echo:");
             int level = Progression.LevelOf(Save, key);
             string type = echo ? "Echo" : GameData.TypeOf(key).ToString();

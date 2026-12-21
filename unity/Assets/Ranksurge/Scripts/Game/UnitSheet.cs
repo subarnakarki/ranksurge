@@ -28,6 +28,11 @@ namespace Ranksurge.Game
             var pic = Ui.Image(panel.transform, Art.UnitRound(new UnitDefView { isHunter = u.kind == UnitKind.Hunter, defId = u.defId, boss = u.boss || u.kind == UnitKind.Echo, look = u.side == Side.Enemy ? "" : null }), Color.white, "pic");
             pic.rectTransform.At(0, 1, 40, -40, 170, 170);
             pic.preserveAspect = true;
+            if (GameData.AffinityOf.ContainsKey(u.defId))
+            {
+                var tb = Icons.TypeBadge(panel.transform, u.affinity, "type");
+                tb.rectTransform.AtC(0, 1, 185, -185, 56, 56);
+            }
 
             string tag = u.boss ? "  <color=#F87171>Boss</color>" : u.kind == UnitKind.Echo ? "  <color=#F2C86B>Echo</color>" : "";
             var title = Ui.Text(panel.transform, $"{u.name}{tag}", 50, Palette.GoldLight, TextAnchor.UpperLeft, true).Shadowed();

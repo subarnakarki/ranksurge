@@ -125,6 +125,8 @@ namespace Ranksurge.Game
                 ring.rectTransform.At(0, 0, 40 + i * 140, 30, 124, 124);
                 var pic = Ui.Image(ring.transform, id.StartsWith("echo:") ? Chrome.KeyRound(id) : Art.HeroRound(id, ""), Color.white, "pic"); // rivals wear the base look
                 pic.rectTransform.Fill(5, 5, 5, 5); pic.preserveAspect = true;
+                var tb = Icons.TypeBadgeFor(card.transform, id);
+                if (tb) tb.rectTransform.AtC(0, 0, 146 + i * 140, 48, 46, 46);
             }
 
             var win = Ui.Text(card.transform, $"Win: <color=#F2C86B>+{r.winPoints} pts</color>  <color=#7DD3FC>◆</color> {r.crystals}  <color=#F2C86B>●</color> {r.gold:N0}\nLose: −{r.lossPoints} pts", 28, Palette.TextMain, TextAnchor.MiddleLeft);

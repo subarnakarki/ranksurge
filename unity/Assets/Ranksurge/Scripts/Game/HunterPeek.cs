@@ -70,6 +70,8 @@ namespace Ranksurge.Game
 
             var badge = Ui.Image(sheet.transform, Art.Diamond, rc, "rank");
             badge.rectTransform.At(0, 1, 30, -30, 140, 140);
+            var tb = Icons.TypeBadgeFor(sheet.transform, key);
+            if (tb) tb.rectTransform.AtC(1, 1, -52, -940, 92, 92);
             var rt = Ui.Text(badge.transform, rank, 70, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             rt.rectTransform.Fill();
             if (!string.IsNullOrEmpty(tag))
