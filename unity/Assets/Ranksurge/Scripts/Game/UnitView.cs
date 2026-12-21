@@ -253,7 +253,7 @@ namespace Ranksurge.Game
         /// </summary>
         public Bounds ModelBounds()
         {
-            var b = new Bounds(Root.position + Vector3.up * Height * 0.5f, new Vector3(Height * 0.4f, Height, Height * 0.4f));
+            var b = new Bounds(Home + Vector3.up * Height * 0.5f, new Vector3(Height * 0.4f, Height, Height * 0.4f));
             bool any = false;
             void Add(IEnumerable<Renderer> rs)
             {
@@ -270,9 +270,12 @@ namespace Ranksurge.Game
             if (_rig != null) { Add(_rig.Renderers); Add(_rig.PropRenderers); }
             if (_model != null) { Add(_model.Renderers); Add(_model.GearRenderers); }
             if (!any && _body && _body.enabled && _body.sprite != null) { b = _body.bounds; any = b.size.sqrMagnitude > 1e-6f; }
-            if (!any) return new Bounds(Root.position + Vector3.up * Height * 0.5f, new Vector3(Height * 0.4f, Height, Height * 0.4f));
+            if (!any) return new Bounds(Home + Vector3.up * Height * 0.5f, new Vector3(Height * 0.4f, Height, Height * 0.4f));
+            // Measured where the unit stands at home, not where it is right now: the intro drops enemies
+            // in from above and walks the team in, and a lunge or knock moves it for a moment.
+            b.center += Home - Root.position;
             // Stand it on the feet, and keep a bloated skinned box from reaching into the sky.
-            float top = Mathf.Min(b.max.y, Root.position.y + Height * 1.5f), bottom = Root.position.y;
+            float top = Mathf.Min(b.max.y, Home.y + Height * 1.5f), bottom = Home.y;
             var min = new Vector3(b.min.x, bottom, b.min.z);
             var max = new Vector3(b.max.x, Mathf.Max(top, bottom + Height * 0.5f), b.max.z);
             b.SetMinMax(min, max);
@@ -430,6 +433,23 @@ namespace Ranksurge.Game
         public Vector2 PlateNudge;
         /// <summary>The plate's drawn size (its rect times its current scale).</summary>
         public Vector2 PlateSize => Hud ? Hud.rect.size * _plateScale : Vector2.zero;
+        /// <summary>
+        /// The plate as drawn, for keeping plates apart: its full height including the bars and the
+        /// status row that hang below the 90 px rect, and how far that box's centre sits below the
+        /// rect's centre. Scaled like the plate.
+        /// </summary>
+        public (float height, float drop) PlateExtent
+        {
+            get
+            {
+                if (!Hud) return (0, 0);
+                float h = Hud.rect.height;
+                bool statuses = _statusRow && _statusRow.childCount > 0;
+                float bottom = statuses ? (_ult ? 136f : 124f) : h;
+                bottom = Mathf.Max(bottom, h);
+                return (bottom * _plateScale, (bottom - h) * 0.5f * _plateScale);
+            }
+        }
         /// <summary>True while the plate is visible and should be kept apart from the others.</summary>
         public bool PlateShown => Hud && Hud.gameObject.activeInHierarchy && !Dead;
         /// <summary>True when the plate takes part in separation: shown, and not reduced to statuses under the boss card.</summary>

@@ -1863,7 +1863,8 @@ namespace Ranksurge.Game
         public static float FarthestFeet(Camera cam)
         {
             float y = 0;
-            foreach (var p in Live ?? (IList<Vector3>)FeetPoints) y = Mathf.Max(y, cam.WorldToViewportPoint(p).y);
+            var feet = Live ?? FeetPoints;
+            for (int i = 0; i < feet.Count; i++) y = Mathf.Max(y, cam.WorldToViewportPoint(feet[i]).y);
             return y;
         }
 

@@ -53,7 +53,7 @@ namespace Ranksurge.Core
         /// <summary>How tall a unit stands in the arena, before any back-row scaling.</summary>
         public static float HeightOf(UnitState u)
         {
-            if (u.side == Side.Ally && u.kind != UnitKind.Echo) return AllyHeight;
+            if (u.side == Side.Ally) return AllyHeight;
             if (u.boss) return BossHeight * (BossScale.TryGetValue(u.defId ?? "", out var k) ? k : 1f);
             return u.kind == UnitKind.Echo ? EchoHeight : EnemyHeight;
         }
@@ -212,8 +212,9 @@ namespace Ranksurge.Core
         public const float LungeStopMin = 3.2f;
         /// <summary>Room left for the swing between the two bodies' edges.</summary>
         public const float LungeReach = 0.6f;
-        /// <summary>The longest lunge.</summary>
-        public const float LungeMax = 3f;
+        /// <summary>The longest lunge. The biggest enemy now stands at the back-right corner, about twice
+        /// as far from the front row as framing v3's boss slot, so the cap doubled with it.</summary>
+        public const float LungeMax = 6f;
 
         /// <summary>
         /// How far a melee attacker steps toward a target <paramref name="dist"/> away: it stops at the

@@ -133,7 +133,7 @@ namespace Ranksurge.Tests
         public void LungesStopAtTheEdgeOfABigBody()
         {
             Assert.AreEqual(0, LungeStep(3f, 0.6f, 0.6f), 1e-4, "already close: no step");
-            Assert.AreEqual(LungeMax, LungeStep(12f, 0.6f, 0.6f), 1e-4, "far: capped");
+            Assert.AreEqual(LungeMax, LungeStep(20f, 0.6f, 0.6f), 1e-4, "far: capped");
             float step = LungeStep(7f, 3.2f, 0.7f);
             Assert.AreEqual(7f - (3.2f + 0.7f + LungeReach), step, 1e-4, "stops at the boss's edge plus its own radius");
             Assert.AreEqual(5.6f - LungeStopMin, LungeStep(5.6f, 0.5f, 0.5f), 1e-4, "small targets keep the old stop");

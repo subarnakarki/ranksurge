@@ -263,7 +263,8 @@ namespace Ranksurge.Game
             int hintSeen = PlayerPrefs.GetInt(StatsHintKey, 0);
             if (hintSeen < StatsHintBattles)
             {
-                PlayerPrefs.SetInt(StatsHintKey, hintSeen + 1);
+                // The guided prologue fight doesn't use up a showing; the player isn't free to try it there.
+                if (_prologue == null && !TutorialFlow.Active) PlayerPrefs.SetInt(StatsHintKey, hintSeen + 1);
                 var hint = Ui.Text(top, "Hold a unit for its full stats", 22, Palette.TextMain.WithA(0.92f), TextAnchor.MiddleCenter);
                 hint.horizontalOverflow = HorizontalWrapMode.Overflow;
                 float hw = hint.preferredWidth + 36f;
@@ -299,7 +300,7 @@ namespace Ranksurge.Game
 
         /// <summary>The stats hint shows for this many battles (counted on this phone).</summary>
         public const int StatsHintBattles = 3;
-        const string StatsHintKey = "rs.battle.stats-hint";
+        public const string StatsHintKey = "rs.battle.stats-hint";
 
         /// <summary>Shrinks a label's font, from max down to min, until it fits on one line in maxWidth.</summary>
         static void OneLine(Text t, float maxWidth, int max, int min)
@@ -1024,6 +1025,13 @@ namespace Ranksurge.Game
             }
         }
 
+        readonly List<UnitView> _plateViews = new List<UnitView>();
+        readonly List<ScreenLayout.Box> _plateBoxes = new List<ScreenLayout.Box>();
+
+        /// <summary>How far down from the top of the screen the header reaches: the turn bar and buttons,
+        /// and the boss card while it shows. Plates and combat text stay below it.</summary>
+        float HeaderReserve => _bossBar != null && _bossBar.gameObject.activeSelf ? 410f : 270f;
+
         /// <summary>
         /// Keeps the overhead plates apart (ScreenLayout.SeparateVertical): plates that would stack are
         /// pushed up and down, and every plate stays between the header (and the boss card) and the
@@ -1032,17 +1040,24 @@ namespace Ranksurge.Game
         void SeparatePlates()
         {
             if (_hudLayer == null) return;
-            var shown = _views.Values.Where(v => v.PlateCollides).ToList();
+            _plateViews.Clear();
+            foreach (var v in _views.Values) if (v.PlateCollides) _plateViews.Add(v);
+            var shown = _plateViews;
             if (shown.Count == 0) return;
             var rect = _hudLayer.rect;
-            float topReserve = _bossBar != null && _bossBar.gameObject.activeSelf ? 410f : 270f, bottomReserve = 380f;
+            float topReserve = HeaderReserve, bottomReserve = 380f;
             float top = rect.height * 0.5f - topReserve, bottom = -rect.height * 0.5f + bottomReserve;
             var bounds = new ScreenLayout.Box(0, (top + bottom) * 0.5f, rect.width, Mathf.Max(100f, top - bottom));
-            var boxes = shown.Select(v => new ScreenLayout.Box(v.PlateTarget.x, v.PlateTarget.y, v.PlateSize.x, v.PlateSize.y)).ToList();
-            var o = ScreenLayout.SeparateVertical(boxes, bounds);
+            _plateBoxes.Clear();
+            foreach (var v in shown)
+            {
+                var e = v.PlateExtent;
+                _plateBoxes.Add(new ScreenLayout.Box(v.PlateTarget.x, v.PlateTarget.y - e.drop, v.PlateSize.x, e.height));
+            }
+            var o = ScreenLayout.SeparateVertical(_plateBoxes, bounds);
             for (int i = 0; i < shown.Count; i++)
             {
-                var at = new Vector2(o[i].x, o[i].y);
+                var at = new Vector2(o[i].x, o[i].y + shown[i].PlateExtent.drop);
                 shown[i].PlateNudge = at - shown[i].PlateTarget;
                 shown[i].Hud.anchoredPosition = at;
             }
@@ -1172,7 +1187,7 @@ namespace Ranksurge.Game
         {
             App.WorldToRect(v.Top + Vector3.up * 0.2f, _popLayer, out var pos);
             pos.y += dy + 20f;
-            pos.y = Mathf.Min(pos.y, _popLayer.rect.height * 0.5f - 320f);
+            pos.y = Mathf.Min(pos.y, _popLayer.rect.height * 0.5f - HeaderReserve - 60f);
             return pos;
         }
 

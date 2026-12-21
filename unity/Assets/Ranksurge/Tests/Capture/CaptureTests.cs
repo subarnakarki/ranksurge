@@ -1427,6 +1427,10 @@ namespace Ranksurge.Tests
                 var team = new[] { "kai", "eira", "pip", "teo" };
                 var longNames = new[] { "estelle", "isolde", "amara", "wren" };
 
+                // The stats hint shows for a phone's first few battles: start from none seen, so the
+                // first three shots (cases 1 to 3) show it.
+                var priorHint = PlayerPrefs.GetInt(BattleScreen.StatsHintKey, 0);
+                PlayerPrefs.DeleteKey(BattleScreen.StatsHintKey);
                 // 1. A standard three-enemy wave.
                 yield return Fight("1-harbor-2-2-9x16", 720, 1280, team, 1, 1);
                 // 2. A solo giant boss, one ally knocked out.
@@ -1446,6 +1450,7 @@ namespace Ranksurge.Tests
                 yield return Still("5-hunters-screen-9x16", 720, 1280, new RosterScreen());
                 yield return Still("5-type-badges-9x16", 720, 1280, new BadgeSheet());
                 App.I.Show(new BlankScreen());
+                PlayerPrefs.SetInt(BattleScreen.StatsHintKey, priorHint);
                 yield return null;
             }
             finally
