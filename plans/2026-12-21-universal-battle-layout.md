@@ -1,5 +1,7 @@
 # Universal battle layout and visibility (2026-12-21)
 
+**Version 1.1** (2026-12-21): how the box applies up and down, measured before building. Fitting whole bodies inside the box's height (Y 0.24–0.62 is 38% of the screen, and one front hunter is 34% tall today) would shrink every unit to about half its size. So side to side the whole bounds (wings included) sit in the box, and up and down the footprints sit in the box while body tops stay under a line at Y 0.72, which leaves the plates room under the turn bar and boss card. The slot table's side-to-side spread is pulled in 20%, so the camera backs off less. Expected size of the front hunter on a 9:16 phone: about 70% of today in a normal wave, about 50% against the bigger Eclipse Wyrm.
+
 **Version 1.0** (2026-12-21): first version. Subarna asked for "a universal, bounds-driven Battle Layout & Visibility system ... so every stage (standard 3+ enemy waves, solo giant bosses, and boss + adds) stays clean, readable, and non-overlapping without per-stage manual tuning", with a Hollow Sun 7-4 screenshot (the Eclipse Wyrm's wings over both Eclipse adds, the boss's HP shown twice, Kai near the left edge, stacked nameplates, the stats hint over the header art) and a safe-box diagram. He then added: "Also the final dragon boss should be bigger."
 
 ## What is wrong today
@@ -18,6 +20,8 @@ All numbers live in `Core/BattleLayout.cs` (engine-free, tested with dotnet); th
 
 - **Safe box** (viewport, 0 = bottom-left): X 0.10–0.90, Y 0.24–0.62, between the turn bar / boss card and the skill tray.
 - **Padding:** 9% of the box, split between the two sides of each axis. The allies' left edge also clears **X 0.15** (the spec's 15–20% left margin), measured on each hunter's real `Renderer.bounds`.
+- **Up and down:** footprints (each bounds' bottom face, on the ground) sit inside the box's height; body tops stay below **Y 0.72** (see version 1.1). Side to side, the whole bounds sit inside the box.
+- **Spread:** the slot table's side-to-side offsets are pulled in to 80%.
 - **Fit:** at wave start the camera starts **13% farther back** along its own line of sight, **2.5° steeper**, then a short solver (up to 10 steps) projects every unit's combined renderer bounds, pulls the camera back until the union fits the padded box, and slides it sideways and up/down to centre the field in the box. It never zooms in past the starting pose and never pulls back past 1.8x. It re-runs when the phone's aspect or the field changes (a death does not move it). The painted backdrop already follows the camera and keys its floor to the actual farthest feet.
 
 ### 2. Placement
