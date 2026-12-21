@@ -11,9 +11,13 @@ namespace Ranksurge.Game
     /// as the hunters (Attack / DoubleCombo / TripleCombo in the skill slots), so
     /// there is no per-model rig table — a model is either in the set or it isn't.
     ///
-    /// Coverage: regulars demon, drake, goblin, golem, orc, wolf, wraith; bosses
+    /// Coverage: regulars demon, drake, goblin, golem, orc, wolf, wraith plus the
+    /// Old Market locals stallskulk, lurker, strongbox; bosses
     /// boss-ant, boss-demon, boss-drake, boss-goblin, boss-golem, boss-orc,
     /// boss-wolf (the minions batch, 2026-12-15; plans/2026-12-15-monster-minions-import.md).
+    /// The per-stage monsters pilot (2026-12-21; plans/2026-12-21-monster-ch1-pilot.md)
+    /// added the three locals — the lurker is the first model rigged through the
+    /// MCP server's quadruped route.
     /// The regular ant has no model of its own — Meshy's rigger refuses the
     /// quadruped (three refusals across two generations) — so KeyFor falls back
     /// to the boss-ant model for regular ants, and every monster unit renders a
@@ -24,6 +28,7 @@ namespace Ranksurge.Game
         static readonly HashSet<string> Models = new HashSet<string>
         {
             "demon", "drake", "goblin", "golem", "orc", "wolf", "wraith",
+            "stallskulk", "lurker", "strongbox",
             "boss-ant", "boss-demon", "boss-drake", "boss-goblin", "boss-golem", "boss-orc", "boss-wolf",
         };
 
