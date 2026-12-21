@@ -299,6 +299,10 @@ MOTIFS={k[2:]:v for k,v in list(globals().items()) if k.startswith("m_")}
 # name -> (motif, main, accent, variant)
 SKILLS = {
  "Chain Lash":("chain","#F5B83D","#FFF1C2",0),"Surge Hook":("chain","#F5B83D","#E39B2E",1),"Tether Storm":("chain","#E39B2E","#F5B83D",2),
+ # Kai's inherited moves (KaiKit): goblin iron, moonfang, hive chitin, colossus steel, crimson banner, rift light, black sun
+ "Warlord's Sweep":("slash","#65A30D","#F5B83D",2),"Moonfang Rush":("fang","#1F2937","#F97316",1),"Hiveguard Swarm":("shield","#7C3AED","#84CC16",3),
+ "Colossus Slam":("fist","#38BDF8","#E2E8F0",2),"Warlord's Hunger":("skull","#DC2626","#F5B83D",0),"Riftwalk":("portal","#A855F7","#F5B83D",0),
+ "Hollow Sunfall":("moon","#111827","#F5B83D",3),
  "Jab":("fist","#FDBA74","#FFF1C2",0),"Iron Body":("shield","#A8A29E","#F5B83D",1),"Meteor Fist":("meteor","#F97316","#FDBA74",1),
  "Arrow":("arrow","#A3E635","#ECFCCB",0),"Volt Arrow":("bolt","#FACC15","#A3E635",1),"Thunder Rain":("arrow","#FACC15","#7DD3FC",2),
  "Ember Shot":("fire","#F97316","#FDE68A",0),"Fireball":("fire","#EF4444","#FDBA74",1),"Meteor":("meteor","#EF4444","#F97316",0),

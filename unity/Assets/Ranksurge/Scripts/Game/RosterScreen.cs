@@ -628,7 +628,8 @@ namespace Ranksurge.Game
                 var ic = Ui.Image(icon.transform, Icons.Skill(s.name) ?? Art.S(Chrome.SkillIcon(s.fx, s.kind)), Color.white, "icon");
                 ic.rectTransform.Fill(22, 22, 22, 22);
                 ic.preserveAspect = true;
-                string kind = slot == SkillSlot.Ultimate ? "Ultimate" : slot == SkillSlot.Skill ? $"Skill · cooldown {s.cooldown}" : "Basic";
+                string kind = slot == SkillSlot.Ultimate ? "Ultimate" : slot == SkillSlot.Skill ? $"Skill · cooldown {s.cooldown}"
+                    : slot == SkillSlot.Relic ? $"Relic · cooldown {s.cooldown}" : slot >= SkillSlot.Inherit1 ? $"Inherited · cooldown {s.cooldown}" : "Basic";
                 var n = Ui.Text(row.transform, $"{s.name}  <size=26><color=#A7ADC4>Lv {s.level} · {kind}</color></size>", 36, Palette.GoldLight, TextAnchor.UpperLeft, true);
                 n.rectTransform.Fill(170, 150, 20, 20);
                 var d = Ui.Text(row.transform, s.description, 27, Palette.TextMain, TextAnchor.UpperLeft);
@@ -636,6 +637,9 @@ namespace Ranksurge.Game
                 // ON the next-level line, so any description past one line printed over it.
                 d.rectTransform.Fill(170, 146, 20, 62);
                 d.resizeTextForBestFit = true; d.resizeTextMinSize = 20; d.resizeTextMaxSize = 27;
+                // A Relic's skill and Kai's inherited skills have no level of their own (inherited ones grow with his
+                // skill level), so they get no upgrade controls.
+                if (slot > SkillSlot.Ultimate) { y += 316; continue; }
                 // What the next level changes, so the player knows what the gold buys.
                 var change = UpgradePreview.Skill(Save, _key, slot);
                 if (change.Count > 0)
@@ -675,11 +679,41 @@ namespace Ranksurge.Game
                 }
                 y += 316;
             }
+            if (_key == "kai") y = KaiInheritances(c, y, color);
             // Bottom padding, and more than the other lists' 20: with four skills the content
             // barely exceeds a tall phone's viewport, which left almost no scroll range and the
             // fourth card stuck below the fold (Subarna, 2026-12-14). The pad gives the scroll
             // real range and lets the last card lift fully into view.
             c.sizeDelta = new Vector2(0, y + 120);
+        }
+
+        /// <summary>Everything Kai inherits from the Season 1 bosses (KaiKit), learned or still locked, under his skills.</summary>
+        float KaiInheritances(RectTransform c, float y, Color color)
+        {
+            int beaten = KaiKit.BossesBeaten(Save);
+            var head = Ui.Text(c, "Inherited from bosses", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true);
+            head.rectTransform.Strip(true, -y, 60);
+            y += 70;
+            foreach (var x in KaiKit.All)
+            {
+                bool learned = x.district < beaten;
+                var row = Ui.Panel(c, new Color(1, 1, 1, learned ? 0.05f : 0.02f), "inherit");
+                row.rectTransform.Strip(true, -y, 170);
+                var icon = Ui.Image(row.transform, Art.Circle, Color.Lerp(Palette.Glass, color, learned ? 0.4f : 0.1f), "iconbg");
+                icon.rectTransform.At(0, 1, 20, -20, 110, 110);
+                var sprite = Icons.Skill(x.Name) ?? Art.S(x.skill != null ? Chrome.SkillIcon(x.skill.fx, x.skill.kind) : Art.ChainTex);
+                var ic = Ui.Image(icon.transform, sprite, learned ? Color.white : new Color(1, 1, 1, 0.35f), "icon");
+                ic.rectTransform.Fill(18, 18, 18, 18);
+                ic.preserveAspect = true;
+                string state = learned ? "<color=#4ADE80>Learned</color>" : $"<color=#A7ADC4>Beat the {x.boss} to learn</color>";
+                var n = Ui.Text(row.transform, $"{x.Name}  <size=24>{state}</size>", 32, learned ? Palette.GoldLight : Palette.TextDim, TextAnchor.UpperLeft, true);
+                n.rectTransform.Fill(150, 110, 20, 14);
+                var d = Ui.Text(row.transform, x.Description, 25, learned ? Palette.TextMain : Palette.TextDim, TextAnchor.UpperLeft);
+                d.rectTransform.Fill(150, 14, 20, 60);
+                d.resizeTextForBestFit = true; d.resizeTextMinSize = 18; d.resizeTextMaxSize = 25;
+                y += 184;
+            }
+            return y;
         }
 
         /// <summary>"ATK 46 → 52" with the new value in green.</summary>

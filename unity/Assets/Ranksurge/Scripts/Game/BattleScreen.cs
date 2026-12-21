@@ -387,7 +387,7 @@ namespace Ranksurge.Game
             _hint = Ui.Text(_skillPanel, "", 28, Palette.Gold, TextAnchor.MiddleLeft, true).Shadowed();
             _hint.rectTransform.At(0, 0, 30, 50, 500, 50);
 
-            _skillButtons = new SkillButton[4];
+            _skillButtons = new SkillButton[8];
             for (int i = 0; i < 3; i++)
             {
                 var slot = (SkillSlot)i;
@@ -396,6 +396,12 @@ namespace Ranksurge.Game
             }
             // The worn Relic's skill sits above the ultimate, smaller, and shows only when a Relic is worn.
             _skillButtons[3] = new SkillButton(_skillPanel, new Vector2(-70, 372), 130, () => OnSkillTapped(SkillSlot.Relic));
+            // Kai's inherited skills (KaiKit), smaller, in a row beside the Relic. Each shows only once he has learned it.
+            for (int i = 4; i < 8; i++)
+            {
+                var slot = (SkillSlot)i;
+                _skillButtons[i] = new SkillButton(_skillPanel, new Vector2(-205 - (i - 4) * 125, 372), 110, () => OnSkillTapped(slot));
+            }
             _skillPanel.gameObject.SetActive(false);
         }
 
@@ -803,7 +809,7 @@ namespace Ranksurge.Game
             Icons.SetTypeBadge(_activeTypeBadge, v.Type);
             _activeName.text = u.name;
             _activeName.color = v.Glow;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < _skillButtons.Length; i++)
             {
                 var info = u.skills.FirstOrDefault(s => (int)s.id == i);
                 bool has = u.skills.Any(s => (int)s.id == i);
@@ -813,13 +819,13 @@ namespace Ranksurge.Game
             if (interactive && _required.HasValue)
             {
                 // A guided cast: only that skill can be pressed, and it starts selected.
-                for (int i = 0; i < 4; i++) _skillButtons[i].SetInteractable(i == (int)_required.Value);
+                for (int i = 0; i < _skillButtons.Length; i++) _skillButtons[i].SetInteractable(i == (int)_required.Value);
                 _selected = _required.Value;
             }
             else if (interactive)
             {
                 // Pre-select the strongest ready skill, like a seasoned player would.
-                foreach (var s in new[] { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Skill })
+                foreach (var s in Battle.AutoOrder)
                 {
                     var info = u.skills.FirstOrDefault(x => x.id == s);
                     if (u.skills.Any(x => x.id == s) && info.blockedBy == BlockedBy.None) { _selected = s; break; }
@@ -833,7 +839,7 @@ namespace Ranksurge.Game
         void UpdateSelection(UnitState u)
         {
             var info = u.skills.FirstOrDefault(s => s.id == _selected);
-            for (int i = 0; i < 4; i++) _skillButtons[i].SetSelected(i == (int)_selected);
+            for (int i = 0; i < _skillButtons.Length; i++) _skillButtons[i].SetSelected(i == (int)_selected);
             _skillDesc.text = $"<b>{info.name}</b>\n{info.description}";
             _hint.text = !_awaiting ? AutoHint()
                 : info.picksEnemy ? (_battle.Focus != null ? "Tap an enemy, or the skill again for your focus" : "Tap an enemy")
@@ -907,7 +913,7 @@ namespace Ranksurge.Game
         void HideTargeting()
         {
             _hint.text = "";
-            for (int i = 0; i < 4; i++) _skillButtons[i].SetSelected(false);
+            for (int i = 0; i < _skillButtons.Length; i++) _skillButtons[i].SetSelected(false);
         }
 
         public override void Tick(float dt)

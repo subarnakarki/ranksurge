@@ -5,7 +5,8 @@ using System.Collections.Generic;
 namespace Ranksurge.Core
 {
     public enum Side { Ally, Enemy }
-    public enum SkillSlot { Basic = 0, Skill = 1, Ultimate = 2, Relic = 3 }
+    /// <summary>Inherit1 to Inherit4: Kai's inherited skills (see KaiKit). New slots go at the end.</summary>
+    public enum SkillSlot { Basic = 0, Skill = 1, Ultimate = 2, Relic = 3, Inherit1 = 4, Inherit2 = 5, Inherit3 = 6, Inherit4 = 7 }
     public enum HunterRank { D, C, B, A, S }
     public enum UnitKind { Hunter, Monster, Echo }
 
@@ -185,6 +186,10 @@ namespace Ranksurge.Core
         public List<string> duos;
         /// <summary>Ultimate charge (0 to 100) at the start of the battle. The tutorial's prologue fight uses 100 for Sera.</summary>
         public double startCharge;
+        /// <summary>Kai's inherited skills (Inherit slots), already chosen by KaiKit.Apply, or null.</summary>
+        public List<SkillDef> extraSkills;
+        /// <summary>Kai's inherited passives (KaiKit.Hunger, Riftwalk, Sunfall), or null.</summary>
+        public List<string> passives;
 
         public static UnitDef Hunter(string id, int level, int stars = 1) => new UnitDef { kind = UnitKind.Hunter, id = id, level = level, stars = stars };
         public static UnitDef Monster(string id, int level, bool boss = false, string name = null) => new UnitDef { kind = UnitKind.Monster, id = id, level = level, boss = boss, nameOverride = name };

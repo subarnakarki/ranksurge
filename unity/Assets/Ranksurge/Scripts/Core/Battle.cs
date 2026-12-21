@@ -87,6 +87,9 @@ namespace Ranksurge.Core
             /// <summary>Duo resonance links to teammates wearing the other half of a pair.</summary>
             public List<(DuoEffect effect, Unit partner)> duo = new List<(DuoEffect, Unit)>();
             public Unit Partner(DuoEffect e) => duo.Where(x => x.effect == e && x.partner.hp > 0).Select(x => x.partner).FirstOrDefault();
+            /// <summary>Kai's inherited passives (see KaiKit).</summary>
+            public List<string> passives = new List<string>();
+            public bool HasPassive(string p) => passives.Contains(p);
         }
 
         public readonly long Seed;
@@ -166,6 +169,14 @@ namespace Ranksurge.Core
             var levels = def.kind != UnitKind.Monster ? def.skillLevels : null;
             var skills = SkillsFor(def);
             if (def.relic != null) { var rs = def.relic.Clone(); rs.slot = SkillSlot.Relic; skills.Add(rs); }
+            var passives = def.passives ?? new List<string>();
+            // Kai's inherited moves: extra skills, and Tether Storm grown into Hollow Sunfall (see KaiKit).
+            if (def.extraSkills != null) foreach (var x in def.extraSkills) if (x != null && !skills.Any(k => k.slot == x.slot)) skills.Add(x.Clone());
+            if (passives.Contains(KaiKit.Sunfall))
+            {
+                int ui = skills.FindIndex(k => k.slot == SkillSlot.Ultimate);
+                if (ui >= 0) skills[ui] = KaiKit.HollowSunfall.Clone();
+            }
             var perks = def.perks ?? new List<ForgePerk>();
             foreach (var sk in skills)
             {
@@ -180,7 +191,9 @@ namespace Ranksurge.Core
             for (int i = 0; i < skills.Count; i++)
             {
                 var sk = skills[i];
-                int lv = levels != null && levels.Length > (int)sk.slot ? levels[(int)sk.slot] : 1;
+                // Inherited skills grow with Kai's skill level.
+                int li = sk.slot >= SkillSlot.Inherit1 ? (int)SkillSlot.Skill : (int)sk.slot;
+                int lv = levels != null && levels.Length > li ? levels[li] : 1;
                 double k = 1 + Rules.SkillLevelBonus * (lv - 1);
                 if (def.kind == UnitKind.Echo && def.stars >= EchoRank.MaxTier && sk.slot == SkillSlot.Ultimate) k *= EchoRank.SwornUltMult;
                 sk.mult = sk.mult != 0 ? sk.mult * k : 0;
@@ -221,6 +234,7 @@ namespace Ranksurge.Core
                 perks = new List<ForgePerk>(perks),
                 effects = def.setEffects != null ? new List<SetEffect>(def.setEffects) : new List<SetEffect>(),
                 infusion = def.infusion,
+                passives = new List<string>(passives),
             };
         }
 
@@ -343,13 +357,16 @@ namespace Ranksurge.Core
             }
         }
 
+        /// <summary>The order the built-in AI tries skills in: ultimate, Relic, Kai's inherited skills (newest first), then the skill.</summary>
+        public static readonly SkillSlot[] AutoOrder = { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Inherit4, SkillSlot.Inherit3, SkillSlot.Inherit2, SkillSlot.Inherit1, SkillSlot.Skill };
+
         /// <summary>The action the built-in AI would take for this unit now (Auto and enemies).</summary>
         public BattleAction AutoAction(string actorId)
         {
             var a = Find(actorId);
             string target = a.side == Side.Ally ? Focus : null;
             bool hurt = _units.Any(u => u.side == a.side && u.hp > 0 && u.hp / u.maxHp < Rules.AiHealThreshold);
-            foreach (var slot in new[] { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Skill })
+            foreach (var slot in AutoOrder)
             {
                 int i = a.skills.FindIndex(s => s.slot == slot);
                 if (i < 0 || !Ready(a, i)) continue;
@@ -420,10 +437,11 @@ namespace Ranksurge.Core
                 bool crit = _rng.Next() < a.crit;
                 bool wasAlive = t.hp > 0;
                 double variance = Rules.VarianceMin + _rng.Next() * Rules.VarianceSpread;
-                double tdef = t.def * (Opts.StatusEffects && t.Has(StatusId.DefDown) ? 1 - Rules.DefDown : 1);
+                double tdef = t.def * (Opts.StatusEffects && t.Has(StatusId.DefDown) ? 1 - Rules.DefDown : 1) * (a.HasPassive(KaiKit.Riftwalk) ? 1 - KaiKit.RiftwalkPierce : 1);
                 int matchup = Opts.Affinities ? Affinities.Matchup(a.affinity, t.affinity) : 0;
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
-                double exec = a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1;
+                double exec = (a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1)
+                    * (a.HasPassive(KaiKit.Hunger) && t.hp / t.maxHp < KaiKit.HungerBelow ? KaiKit.HungerMult : 1);
                 double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * MarkMult(t) * MarkedBonus(t) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
@@ -710,7 +728,8 @@ namespace Ranksurge.Core
         Unit ChooseTarget(Unit a, List<Unit> foes)
         {
             if (foes.Count == 1) return foes[0];
-            var w = foes.Select(t => TargetWeight(a.affinity, t.affinity, Math.Min(1, (t.hp + t.shield) / t.maxHp), t.guard)).ToList();
+            bool riftwalk = a.HasPassive(KaiKit.Riftwalk);
+            var w = foes.Select(t => TargetWeight(a.affinity, t.affinity, Math.Min(1, (t.hp + t.shield) / t.maxHp), t.guard && !riftwalk)).ToList();
             if (a.side == Side.Ally)
             {
                 int best = 0;
