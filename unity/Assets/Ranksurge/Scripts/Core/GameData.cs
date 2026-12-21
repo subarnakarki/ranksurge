@@ -662,6 +662,8 @@ namespace Ranksurge.Core
             ["strongbox"] = new MonsterData { id = "strongbox", name = "Strongbox Brute", glow = "#FBBF24", hp = 620, atk = 78, def = 28, spd = 96, skills = new[] { S(B, "Iron Lid", SkillKind.Single, "slam", mult: 1), S(K, "Vault Slam", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
             // Harbor 7 local (per-stage monsters Ch 2, plans/2026-12-21-monster-ch2-batch.md). Stats copied from the wolf — no new difficulty numbers.
             ["dockfang"] = new MonsterData { id = "dockfang", name = "Dockfang Hound", glow = "#F97316", hp = 560, atk = 88, def = 22, spd = 116, skills = new[] { S(B, "Maul", SkillKind.Single, "claw", mult: 1) } },
+            // Skyline Towers local (per-stage monsters Ch 4, plans/2026-12-21-monster-ch4-batch.md). Stats copied from the ant — no new difficulty numbers.
+            ["rivetling"] = new MonsterData { id = "rivetling", name = "Rivetling", glow = "#38BDF8", hp = 760, atk = 94, def = 46, spd = 104, skills = new[] { S(B, "Rivet Jab", SkillKind.Single, "claw", mult: 1), S(K, "Swarm Sparks", SkillKind.All, "spark", mult: 0.7, cd: 3) } },
             ["ant"] = new MonsterData { id = "ant", name = "Hive Soldier", glow = "#A3E635", hp = 760, atk = 94, def = 46, spd = 104, skills = new[] { S(B, "Mandible", SkillKind.Single, "claw", mult: 1), S(K, "Acid Spit", SkillKind.Single, "acid", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
             ["golem"] = new MonsterData { id = "golem", name = "Tower Golem", glow = "#A8A29E", hp = 1150, atk = 82, def = 80, spd = 82, skills = new[] { S(B, "Slam", SkillKind.Single, "slam", mult: 1), S(K, "Quake", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
             ["orc"] = new MonsterData { id = "orc", name = "Red Orc", glow = "#EF4444", hp = 1000, atk = 110, def = 58, spd = 98, skills = new[] { S(B, "Cleave", SkillKind.Single, "slash", mult: 1), S(K, "War Sweep", SkillKind.All, "slash", mult: 0.8, cd: 3) } },
@@ -680,7 +682,7 @@ namespace Ranksurge.Core
                 blurb = "A breach tore open above the night bazaar. Goblins loot the stalls while breach wolves prowl the canals." },
             new DistrictData { id = "harbor-7", name = "Harbor 7", rank = "D", pool = new[] { "wolf", "goblin", "ant", "dockfang" }, bossMonsterId = "wolf", bossName = "Moonfang Alpha" },
             new DistrictData { id = "subway-9", name = "Subway Line 9", rank = "C", pool = new[] { "ant", "wolf" }, bossMonsterId = "ant", bossName = "Hive Knight" },
-            new DistrictData { id = "skyline", name = "Skyline Towers", rank = "B", pool = new[] { "golem", "ant" }, bossMonsterId = "golem", bossName = "Iron Colossus" },
+            new DistrictData { id = "skyline", name = "Skyline Towers", rank = "B", pool = new[] { "golem", "ant", "rivetling" }, bossMonsterId = "golem", bossName = "Iron Colossus" },
             new DistrictData { id = "red-spire", name = "Red Spire", rank = "A", pool = new[] { "orc", "golem" }, bossMonsterId = "orc", bossName = "Crimson Warlord" },
             new DistrictData { id = "rift-core", name = "Rift Core", rank = "S", pool = new[] { "demon", "orc" }, bossMonsterId = "demon", bossName = "Rift Sovereign" },
             // Unity-side addition: the seventh district, opened by closing the Rift Core.
@@ -714,6 +716,7 @@ namespace Ranksurge.Core
             ["wraith"] = Affinity.Umbral, ["drake"] = Affinity.Ember,
             ["stallskulk"] = Affinity.Venom, ["lurker"] = Affinity.Frost, ["strongbox"] = Affinity.Surge,
             ["dockfang"] = Affinity.Ember,
+            ["rivetling"] = Affinity.Storm,
         };
 
         /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>
