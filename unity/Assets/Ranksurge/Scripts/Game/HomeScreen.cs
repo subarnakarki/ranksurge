@@ -110,7 +110,7 @@ namespace Ranksurge.Game
 
         public override void Back() => App.Show(new TitleScreen());
 
-        static string DistrictsLine(int cleared) => cleared <= 0 ? "Kai's guild"
+        static string DistrictsLine(int cleared) => cleared <= 0 ? "Sera's guild"
             : cleared >= GameData.Districts.Length ? "Kaelport is safe"
             : cleared == 1 ? "1 district safe" : $"{cleared} districts safe";
 

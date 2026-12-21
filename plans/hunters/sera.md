@@ -20,7 +20,7 @@ Status: **Approved spec.** Images and the 3D model are generated from this recor
 # 2. Character Brief & Technical Specifications
 
 ## Game Context & Worldbuilding
-Same as Kai: *Ranksurge*, a free-to-play anime action hunter RPG set in Kaelport, a coastal industrial megacity plagued by Breaches that spawn crystalline Echoes. Hunters hold municipal guild licenses graded E-Rank to S-Rank. Sera is an S-Rank prodigy posted to Kaelport's central guild hall, called out when a catastrophe-tier Breach opens over the city center.
+Same as Kai: *Ranksurge*, a free-to-play anime action hunter RPG set in Kaelport, a coastal industrial megacity plagued by Breaches that spawn crystalline Echoes. Hunters hold municipal guild licenses graded E-Rank to S-Rank. Sera is an S-Rank prodigy who leads the Lantern House, Kaelport's guild hall, called out when a catastrophe-tier Breach opens over the city center.
 
 ## Identity & Physical Profile
 - **Name:** Sera Vance

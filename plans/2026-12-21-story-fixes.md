@@ -1,6 +1,8 @@
 # Story fixes: the 12 agreed changes — 2026-12-21
 
-**Version 1.0** · history:
+**Version 1.1** · history:
+
+- 1.1 (2026-12-21): the golem is renamed "Tower Golem", not "Steel Golem": its painting and 3D model are cracked paving stone and concrete, so "Steel" would have made a new mismatch. "Tower" fits the Skyline story and the art. Opening scenes can now carry one extra narrator line (Red Spire, Hollow Sun), and `make_voices.py` reads it.
 
 - 1.0 (2026-12-21): first version. Subarna asked to fix all 12 mismatches from the [story vs game review](2026-12-21-story-vs-game-review.md) ("Do all 1[2]. Suggest the fix for me first by Asking questions 1 by 1"), then picked a fix for each, one question at a time, between 03:54 and 04:10.
 
@@ -18,7 +20,7 @@
 | 8 | Rin and Suki's types | **Add the status** | Rin's Twin Fang gets a Poison chance, Suki's Static Note a Charm chance, each with a lore line. |
 | 9 | Radiant and Umbral absent from the story | **Wraiths + line** | Eclipse Wraith becomes Umbral. Hollow Sun opening adds "The wraiths fear one thing. Light." |
 | 10 | "Kai's guild" | **Sera's guild** | Home pin says "Sera's guild"; Sera's lore adds "She leads the Lantern House." |
-| 11 | Six small wording fixes | **Make all six** | Stone Golem becomes Steel Golem; prologue "ranked from E up, by how much light we could hold"; Kai: "Veyra didn't die in the first breach. Veyra made it."; "last spring's E rank"; the Hive Knight's "her" stays as a Season 2 hook; Kai's rank badge follows his card. |
+| 11 | Six small wording fixes | **Make all six** | Stone Golem becomes Tower Golem (see 1.1); prologue "ranked from E up, by how much light we could hold"; Kai: "Veyra didn't die in the first breach. Veyra made it."; "last spring's E rank"; the Hive Knight's "her" stays as a Season 2 hook; Kai's rank badge follows his card. |
 | 12 | Christmas hunters and Red Spire nightlife | **Both** | Red Spire opening adds "The Spire never sleeps. Its clubs stayed open even after the breach climbed out of the basement." Plus a plan for a winter event scene: [The Longest Night](2026-12-21-longest-night-event.md) (plan only). |
 
 ## PRs

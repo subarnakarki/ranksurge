@@ -20,7 +20,7 @@ Status: **Approved spec.** Images and the 3D model are generated from this recor
 # 2. Character Brief & Technical Specifications
 
 ## Game Context & Worldbuilding
-Same as Kai: *Ranksurge*, a free-to-play anime action hunter RPG set in Kaelport, a coastal industrial megacity plagued by Breaches that spawn crystalline Echoes. Hunters hold municipal guild licenses graded E-Rank to S-Rank. Eira is one of Kaelport's few S-Ranks, called in when a Breach threatens a whole district; the guild registry knows little of her life before she walked out of the Hollow Sun's first frost, and the cold has stayed with her since.
+Same as Kai: *Ranksurge*, a free-to-play anime action hunter RPG set in Kaelport, a coastal industrial megacity plagued by Breaches that spawn crystalline Echoes. Hunters hold municipal guild licenses graded E-Rank to S-Rank. Eira is one of Kaelport's few S-Ranks, called in when a Breach threatens a whole district; the guild registry knows little of her life before she walked out of the first breach's frost ten years ago, and the cold has stayed with her since.
 
 ## Identity & Physical Profile
 - **Name:** Eira Solberg

@@ -2,13 +2,14 @@ clip	speaker	line
 prologue-00	narrator	Ten years ago, the sky over Kaelport split open.
 prologue-01	narrator	We called it the Surge. Gold light poured through the crack, and the streets began to tear.
 prologue-02	narrator	Breaches opened in the markets, the harbor and the tunnels. Things came out of them.
-prologue-03	narrator	Some of us drank in the Surge and woke up stronger. They called us hunters, ranked E to S by how much light we could hold.
-prologue-04	narrator	Most E ranks quit in their first year.
-prologue-05	kai	Most. Not all.
-prologue-06	sera	You're the E rank who keeps signing up for the Old Market? That breach eats hunters.
-prologue-07	kai	Then it's hungry. So am I.
-prologue-08	narrator	That night the Old Market breach woke up. And Kai's chain blade did something no hunter's weapon had ever done.
-prologue-09	sera	Stay behind me, rookie. And try not to die.
+prologue-03	narrator	We called them Echoes. You could kill one. Nobody could keep one.
+prologue-04	narrator	Some of us drank in the Surge and woke up stronger. They called us hunters, ranked from E up, by how much light we could hold.
+prologue-05	narrator	Most E ranks quit in their first year.
+prologue-06	kai	Most. Not all.
+prologue-07	sera	You're the E rank who keeps signing up for the Old Market? That breach eats hunters.
+prologue-08	kai	Then it's hungry. So am I.
+prologue-09	narrator	That night the Old Market breach woke up. And Kai's chain blade did something no hunter's weapon had ever done.
+prologue-10	sera	Stay behind me, rookie. And try not to die.
 open-old-market-00	narrator	Old Market.
 open-old-market-01	sera	The Old Market breach is wide open. Goblins have taken the stalls, and something big is giving the orders.
 open-old-market-02	narrator	Somewhere at the end of the breach, it waits.
@@ -39,12 +40,13 @@ open-skyline-01	sera	The Skyline Towers are bending. The steel is moving on its 
 open-skyline-02	narrator	Somewhere at the end of the breach, it waits.
 end-skyline-00	boss	*steel screams as the towers rise to their feet*
 end-skyline-01	narrator	Kai bound the Colossus. Its blue core burned into his chest, and his right gauntlet came back riveted steel.
-end-skyline-02	narrator	The Colossus came apart in the wind. The Association arrived an hour later and asked how last season's E rank had done it.
+end-skyline-02	narrator	The Colossus came apart in the wind. The Association arrived an hour later and asked how last spring's E rank had done it.
 end-skyline-03	kai	I'm not an E rank any more.
 end-skyline-04	sera	Careful. They don't like hunters they can't measure.
 open-red-spire-00	narrator	Red Spire.
 open-red-spire-01	kai	Every guild in Kaelport is fighting over the Red Spire. Nobody's watching what's climbing out of it.
-open-red-spire-02	narrator	Somewhere at the end of the breach, it waits.
+open-red-spire-02	narrator	The Spire never sleeps. Its clubs stayed open even after the breach climbed out of the basement.
+open-red-spire-03	narrator	Somewhere at the end of the breach, it waits.
 end-red-spire-00	boss	Guilds, Association, hunters. All of you bleed the same colour.
 end-red-spire-01	narrator	The Crimson Warlord's banner tore free and knotted itself at Kai's waist, a skull for a clasp.
 end-red-spire-02	narrator	At the top of the Spire, someone was waiting.
@@ -57,11 +59,12 @@ open-rift-core-02	narrator	Somewhere at the end of the breach, it waits.
 end-rift-core-00	boss	I remember the first door. I remember who opened it.
 end-rift-core-01	narrator	Kai bound the Sovereign. Rift light threaded violet through his coat, and his chain learned to strike through rifts.
 end-rift-core-02	narrator	Its memories poured in: Veyra, ten years ago, opening the first door on purpose.
-end-rift-core-03	kai	Veyra didn't vanish in the first breach. Veyra made it.
+end-rift-core-03	kai	Veyra didn't die in the first breach. Veyra made it.
 end-rift-core-04	mina	And every breach since has been feeding something. The Hollow Sun.
 open-hollow-sun-00	narrator	Hollow Sun.
 open-hollow-sun-01	sera	The Hollow Sun is rising over the city. If it opens all the way, there won't be a Kaelport to save.
-open-hollow-sun-02	narrator	Somewhere at the end of the breach, it waits.
+open-hollow-sun-02	narrator	The wraiths fear one thing. Light.
+open-hollow-sun-03	narrator	Somewhere at the end of the breach, it waits.
 end-hollow-sun-00	boss	*the sun goes dark*
 end-hollow-sun-01	narrator	The Wyrm was the last Echo. Black-gold scale closed over Kai's shoulders, a dark sun rose behind him, and every chain turned gold.
 end-hollow-sun-02	narrator	Kai turned every bound Echo against the Hollow Sun and closed it, one chain at a time.

@@ -74,7 +74,8 @@ namespace Ranksurge.Core
                     N("Ten years ago, the sky over Kaelport split open.", "sky", "rise", "crack"),
                     N("We called it the Surge. Gold light poured through the crack, and the streets began to tear.", "sky", "push", "crack,shake,flash,embers"),
                     N("Breaches opened in the markets, the harbor and the tunnels. Things came out of them.", "arena", "pan", "smoke,rift", "goblin"),
-                    N("Some of us drank in the Surge and woke up stronger. They called us hunters, ranked E to S by how much light we could hold.", "key", "push", "embers"),
+                    N("We called them Echoes. You could kill one. Nobody could keep one.", "arena", "push", "smoke,rift", "goblin"),
+                    N("Some of us drank in the Surge and woke up stronger. They called us hunters, ranked from E up, by how much light we could hold.", "key", "push", "embers"),
                     N("Most E ranks quit in their first year.", "key", "still"),
                     S("kai", "Most. Not all.", "kai", null, "key", "push"),
                     S("sera", "You're the E rank who keeps signing up for the Old Market? That breach eats hunters.", "kai", "sera", "arena", "pan", "rift"),
@@ -94,6 +95,14 @@ namespace Ranksurge.Core
                 new[] { "kai", "Every guild in Kaelport is fighting over the Red Spire. Nobody's watching what's climbing out of it." },
                 new[] { "mina", "The Rift Core. This is where the first breach opened ten years ago. I can feel it breathing." },
                 new[] { "sera", "The Hollow Sun is rising over the city. If it opens all the way, there won't be a Kaelport to save." },
+            };
+            // An optional narrator line after the opening speaker, per district (null: none).
+            string[] openExtra =
+            {
+                null, null, null, null,
+                "The Spire never sleeps. Its clubs stayed open even after the breach climbed out of the basement.",
+                null,
+                "The wraiths fear one thing. Light.",
             };
             string[][] bossLine =
             {
@@ -121,7 +130,7 @@ namespace Ranksurge.Core
                         new[] { "doha", "They're connected. All of them." },
                         new[] { "sera", "Then someone is joining them on purpose." } },
                 new[] { new[] { "narrator", "Kai bound the Colossus. Its blue core burned into his chest, and his right gauntlet came back riveted steel." },
-                        new[] { "narrator", "The Colossus came apart in the wind. The Association arrived an hour later and asked how last season's E rank had done it." },
+                        new[] { "narrator", "The Colossus came apart in the wind. The Association arrived an hour later and asked how last spring's E rank had done it." },
                         new[] { "kai", "I'm not an E rank any more." },
                         new[] { "sera", "Careful. They don't like hunters they can't measure." } },
                 new[] { new[] { "narrator", "The Crimson Warlord's banner tore free and knotted itself at Kai's waist, a skull for a clasp." },
@@ -131,7 +140,7 @@ namespace Ranksurge.Core
                         new[] { "veyra", "I found something better on the other side. Bring the boy to the Rift Core, and you'll see it too." } },
                 new[] { new[] { "narrator", "Kai bound the Sovereign. Rift light threaded violet through his coat, and his chain learned to strike through rifts." },
                         new[] { "narrator", "Its memories poured in: Veyra, ten years ago, opening the first door on purpose." },
-                        new[] { "kai", "Veyra didn't vanish in the first breach. Veyra made it." },
+                        new[] { "kai", "Veyra didn't die in the first breach. Veyra made it." },
                         new[] { "mina", "And every breach since has been feeding something. The Hollow Sun." } },
                 new[] { new[] { "narrator", "The Wyrm was the last Echo. Black-gold scale closed over Kai's shoulders, a dark sun rose behind him, and every chain turned gold." },
                         new[] { "narrator", "Kai turned every bound Echo against the Hollow Sun and closed it, one chain at a time." },
@@ -147,8 +156,9 @@ namespace Ranksurge.Core
                 {
                     N($"{dName}.", "arena", "rise", d >= 5 ? "rift,embers" : "smoke"),
                     S(open[d][0], open[d][1], "kai", open[d][0] == "kai" ? "sera" : open[d][0], "arena", "pan", "rift"),
-                    N("Somewhere at the end of the breach, it waits.", "arena", "push", "rift,dark", boss),
                 };
+                if (openExtra[d] != null) opening.Add(N(openExtra[d], "arena", "pan", d >= 5 ? "rift,embers" : "smoke"));
+                opening.Add(N("Somewhere at the end of the breach, it waits.", "arena", "push", "rift,dark", boss));
                 list.Add(new StoryScene { id = OpeningId(d), title = $"Chapter {d + 1}: {dName}", kind = StoryKind.Opening, district = d, lines = opening.ToArray() });
 
                 var ending = new List<StoryLine> { B(boss, bossLine[d][1], bossLine[d][2], "kai", d >= 5 ? "shake,flash,rift" : "shake") };

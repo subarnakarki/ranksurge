@@ -162,7 +162,7 @@ namespace Ranksurge.Core
             ["sera"] = new HunterData
             {
                 id = "sera", name = "Sera Vance", rank = HunterRank.S, weapon = "Sword", role = "Lightning damage", glow = "#22D3EE", spd = 118, crit = 0.2,
-                title = "Stormcrown Duelist", lore = "An S-Rank prodigy who calls lightning down the length of her blade.", look = "Short silver hair, pale blue eyes and a white guild coat, sword raised into the storm.",
+                title = "Stormcrown Duelist", lore = "An S-Rank prodigy who calls lightning down the length of her blade. She leads the Lantern House.", look = "Short silver hair, pale blue eyes and a white guild coat, sword raised into the storm.",
                 skills = new[]
                 {
                     S(B, "Flash", SkillKind.Single, "volt", mult: 1.2, desc: "A blink-fast lightning slash."),
@@ -226,11 +226,11 @@ namespace Ranksurge.Core
                     S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.1, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn meters by 20%."),
                 },
             },
-            // Unity-side additions (Dec 11, later): three hunters who arrived with the Hollow Sun.
+            // Unity-side additions (Dec 11, later): three more hunters.
             ["eira"] = new HunterData
             {
                 id = "eira", name = "Eira Solberg", rank = HunterRank.S, weapon = "Glaive", role = "Frost, stuns", glow = "#BAE6FD", spd = 112, crit = 0.18,
-                title = "Winter Corona", lore = "She walked out of the Hollow Sun's first frost and has kept the cold with her ever since.", look = "Long white hair under an ice circlet, pale blue eyes and a white robe with gold trim.",
+                title = "Winter Corona", lore = "She walked out of the first breach's frost ten years ago and has kept the cold with her ever since.", look = "Long white hair under an ice circlet, pale blue eyes and a white robe with gold trim.",
                 skills = new[]
                 {
                     S(B, "Rime Arc", SkillKind.Single, "ice", mult: 1.15, desc: "A sweeping cut that leaves frost behind."),
@@ -440,7 +440,7 @@ namespace Ranksurge.Core
             ["nadia"] = new HunterData
             {
                 id = "nadia", name = "Nadia Haddad", rank = HunterRank.B, weapon = "Lantern", role = "Healer, shields", glow = "#DDD6FE", spd = 100, crit = 0.1, hpMul = 1.1,
-                title = "Stormlight Keeper", lore = "Keeper of the Harbor 7 lighthouse, whose storm-struck lantern now mends the hunters it guides back.", look = "Olive skin, warm dark eyes with crow's feet, calm patient smile, long dark hair with gray streaks in a thick braid, small gold hoop in one ear.",
+                title = "Stormlight Keeper", lore = "Keeper of the Harbor 7 lighthouse, who took the lamp from Oren. Its storm-struck light now mends the hunters it guides back.", look = "Olive skin, warm dark eyes with crow's feet, calm patient smile, long dark hair with gray streaks in a thick braid, small gold hoop in one ear.",
                 skills = new[]
                 {
                     S(B, "Signal Flash", SkillKind.Single, "volt", mult: 0.9, ranged: true, desc: "A signal flash at one enemy."),
@@ -525,7 +525,7 @@ namespace Ranksurge.Core
             ["oren"] = new HunterData
             {
                 id = "oren", name = "Oren Adeyemi", rank = HunterRank.C, weapon = "Lens shield", role = "Tank, blinds", glow = "#FEF9C3", spd = 92, crit = 0.08, hpMul = 1.4, defMul = 1.35,
-                title = "Lighthouse Keeper", lore = "He kept Kaelport's last lighthouse burning through the night of the first Breaches and guided forty boats home.",
+                title = "Lighthouse Keeper", lore = "He kept the Harbor 7 lighthouse burning through the night of the first Breaches and guided forty boats home. He gave the lamp to Nadia and took up a lens shield.",
                 look = "Deep brown skin, dark eyes, close-cropped hair and a grey-flecked beard, in a navy oilskin coat with a mustard scarf, a brass pauldron and a round brass lens shield.",
                 skills = new[]
                 {
@@ -655,7 +655,7 @@ namespace Ranksurge.Core
             ["goblin"] = new MonsterData { id = "goblin", name = "Goblin", glow = "#84CC16", hp = 620, atk = 78, def = 28, spd = 96, skills = new[] { S(B, "Club", SkillKind.Single, "claw", mult: 1) } },
             ["wolf"] = new MonsterData { id = "wolf", name = "Breach Wolf", glow = "#F97316", hp = 560, atk = 88, def = 22, spd = 116, skills = new[] { S(B, "Bite", SkillKind.Single, "claw", mult: 1) } },
             ["ant"] = new MonsterData { id = "ant", name = "Hive Soldier", glow = "#A3E635", hp = 760, atk = 94, def = 46, spd = 104, skills = new[] { S(B, "Mandible", SkillKind.Single, "claw", mult: 1), S(K, "Acid Spit", SkillKind.Single, "acid", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
-            ["golem"] = new MonsterData { id = "golem", name = "Stone Golem", glow = "#A8A29E", hp = 1150, atk = 82, def = 80, spd = 82, skills = new[] { S(B, "Slam", SkillKind.Single, "slam", mult: 1), S(K, "Quake", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
+            ["golem"] = new MonsterData { id = "golem", name = "Tower Golem", glow = "#A8A29E", hp = 1150, atk = 82, def = 80, spd = 82, skills = new[] { S(B, "Slam", SkillKind.Single, "slam", mult: 1), S(K, "Quake", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
             ["orc"] = new MonsterData { id = "orc", name = "Red Orc", glow = "#EF4444", hp = 1000, atk = 110, def = 58, spd = 98, skills = new[] { S(B, "Cleave", SkillKind.Single, "slash", mult: 1), S(K, "War Sweep", SkillKind.All, "slash", mult: 0.8, cd: 3) } },
             ["demon"] = new MonsterData { id = "demon", name = "Rift Imp", glow = "#C026D3", hp = 860, atk = 120, def = 48, spd = 112, skills = new[] { S(B, "Hex", SkillKind.Single, "hell", mult: 1, ranged: true), S(K, "Hellfire", SkillKind.All, "hell", mult: 0.8, cd: 3, st: new StatusApply(StatusId.Burn, 2)) } },
             // Unity-side additions: the Hollow Sun's creatures.
