@@ -53,8 +53,9 @@ namespace Ranksurge.Game
             var placed = Tutorial.TeamUp(Save, TutorialFlow.Now);
             App.Persist();
             Sfx.Play(Sfx.Reveal, 0.6f);
-            if (placed != null && !wasOn) Chrome.Toast($"{GameData.UnitName(placed)} joined the team", Palette.SurgeCore);
             App.Show(new TeamUpScreen());
+            // After Show, which clears the old screen and its toasts.
+            if (placed != null && !wasOn) Chrome.Toast($"{GameData.UnitName(placed)} joined the team", Palette.SurgeCore);
         }
 
         void Slot(RectTransform parent, int i, string key, bool highlight)
