@@ -77,9 +77,10 @@ pipeline did not offer) and reports what actually happens.
 5. **Files** — per monster: `unity/Assets/Ranksurge/Models/Monsters/<key>/<key>.fbx`
    plus `<key>-base.jpg` (the generation's 2048² base colour, extracted
    from the rigged GLB — the monster layout carries no normal/metallic
-   maps, matching the shipped roster), and the approved preview copied to
-   `unity/Assets/Resources/Art/monster-<id>.png` (the plan's §5: the
-   reference art doubles as the game's monster art).
+   maps, matching the shipped roster), and the game's monster art at
+   `unity/Assets/Resources/Art/monster-<id>.png` — a transparent cut-out
+   derived from the approved preview in the shipped roster's format (RGBA,
+   420 px tall; see the review-findings section for why the format matters).
 
 ## Data integration (plan §5 — no new difficulty numbers)
 
@@ -235,3 +236,37 @@ Attack 101f, Dead 39f, Victory 151f, and so on).
 - Two Stallskulk clip downloads failed once with transient server errors and
   were recovered by polling the recorded task IDs — no re-submission, no
   extra charge.
+
+### Independent review findings, addressed (2026-12-21)
+
+Review verdict: approve-with-nits; data, registry, tests, take lists and the
+stretch numbers were independently verified (the reviewer reproduced the
+lurker 206 and stallskulk 513 scores exactly). Findings and resolutions:
+
+- **Card art format (should-fix, FIXED).** The first import copied the
+  previews as opaque RGB paintings; every shipped `monster-*.png` is an RGBA
+  transparent cut-out at 420 px tall. The three files were re-made as
+  cut-outs in that exact format (border-flood background removal from the
+  approved previews, cropped to the figure, 420 px tall, RGBA) and checked
+  composited over dark and saturated backgrounds — silhouettes clean, no
+  gray halo; the paintings' soft ground shadows remain under the feet, as
+  painted.
+- **Lurker side panel cropped (should-fix, FIXED).** The first side render's
+  frame cut the head and tail; re-rendered with the frame fitted to the body
+  length and the sheet rebuilt — the full profile is in frame.
+- **Lurker clip stills (nit, disclosed).** The all-takes sheet shows single
+  mid-clip frames: the Dead and Victory stills read as airborne curled poses
+  rather than a grounded death or howl, and no still evidences grounding.
+  Anatomy is intact in all 15 (legs separate, no collapse — the quadruped
+  risk the sheet exists to check), but death/howl readability and grounding
+  join the device-watch list with the joint flags.
+- **Strongbox coin-slot glow (nit, disclosed).** The preview art's gold Surge
+  glow at the strongbox's coin slot is not visible in the model's renders —
+  the chest reads plain dark iron. Texture-level; the glow colour itself is
+  carried in the data (`#FBBF24`).
+- **Stallskulk identity softening (nit, disclosed).** The model's face is
+  calmer than the preview's feral grin and its feet are bare where the
+  preview wraps them; hood, shawl, lanterns and chains all match.
+- **Coverage comment wording (nit, FIXED).** The `MonsterModels` coverage
+  sentence now lists the three locals among the regulars, matching §"Data
+  integration".
