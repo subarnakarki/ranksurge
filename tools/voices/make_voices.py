@@ -66,10 +66,15 @@ def script():
     ends = []
     for grp in re.findall(r"new\[\]\s*\{((?:\s*new\[\]\s*\{[^{}]*\},?)+)\s*\}", array_block(src, "end")):
         ends.append([strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", grp)])
-    assert len(opens) == len(boss) == len(ends), (len(opens), len(boss), len(ends))
+    extra_src = re.search(r"string\[\]\s+openExtra\s*=\s*\{(.*?)\};", src, re.S).group(1)
+    extra = [m.group(1) for m in re.finditer(r'null|"((?:[^"\\]|\\.)*)"', extra_src)]
+    assert len(opens) == len(boss) == len(ends) == len(extra), (len(opens), len(boss), len(ends), len(extra))
     for d, (did, dname) in enumerate(dists[:len(opens)]):
-        scenes.append(("open-" + did, [("narrator", dname + "."), (opens[d][0], opens[d][1]),
-                                       ("narrator", "Somewhere at the end of the breach, it waits.")]))
+        opening = [("narrator", dname + "."), (opens[d][0], opens[d][1])]
+        if extra[d] is not None:
+            opening.append(("narrator", extra[d]))
+        opening.append(("narrator", "Somewhere at the end of the breach, it waits."))
+        scenes.append(("open-" + did, opening))
         scenes.append(("end-" + did, [("boss", boss[d][2])] + [(w, t) for w, t in ends[d]]))
     return scenes
 

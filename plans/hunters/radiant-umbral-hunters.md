@@ -156,7 +156,7 @@ Dark moody painterly 3D model reference sheet of a single weapon prop for a game
 - **Weapon:** A round brass lighthouse-lens shield with a glass Fresnel lens at its center that throws a blinding beam.
 - **Appearance:** 1.93 m, huge and barrel-chested. Deep brown skin, steady dark eyes, calm serious face, close-cropped grey-flecked hair and a full grey-flecked beard. A heavy navy oilskin coat over a cable-knit cream sweater, brass-buttoned waistcoat, thick canvas trousers, salt-stained work boots, and a Kaelport hunter license card on a lanyard.
 - **Personality:** Few words, endless patience. He has never once let the light go out.
-- **Lore:** He kept Kaelport's last lighthouse burning through the night of the first Breaches and guided forty boats home.
+- **Lore:** He kept the Harbor 7 lighthouse burning through the night of the first Breaches and guided forty boats home. He gave the lamp to Nadia and took up a lens shield.
 - **Basic, Lens Bash:** One enemy, x0.9 ATK. Enemies aim at him more often (front-liner).
 - **Skill, Harbor Beacon (cooldown 4):** Shields every ally for 15% of max HP and Blinds one enemy for 2 turns.
 - **Ultimate, Full Beam:** Shields every ally for 20% of max HP, then hits every enemy for x1.2 ATK with a 50% chance of Blind for 2 turns.

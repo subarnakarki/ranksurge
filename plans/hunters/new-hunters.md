@@ -434,7 +434,7 @@ The hunter facing the viewer in a braced, protective stance with the foam cannon
 - **Stats:** speed 100, crit 0.10, HP ×1.1
 - **Appearance:** 1.70 m, sturdy and weathered. Olive skin, warm dark eyes with crow's feet, calm patient smile, long dark hair with gray streaks in a thick braid, small gold hoop in one ear. Oilskin coat in navy over a cable-knit fisherman's sweater, wool scarf, canvas trousers, tall rubber boots, steel Kaelport guild tag on her lantern belt.
 - **Personality:** Quiet, warm and unshakeable. Hunters say her lantern light feels like coming home.
-- **Lore:** Keeper of the Harbor 7 lighthouse, whose storm-struck lantern now mends the hunters it guides back.
+- **Lore:** Keeper of the Harbor 7 lighthouse, who took the lamp from Oren. Its storm-struck light now mends the hunters it guides back.
 - **Backstory hook:** Lightning from the Breach struck her lighthouse and trapped itself in the lens. Its light closes wounds. She keeps the beacon burning every night for the boats and the hunters.
 - **Basic, Signal Flash:** One enemy, ×0.9 ATK, ranged.
 - **Skill, Harbor Light (cooldown 3):** Heals every ally for 11% of max HP. Icon: a brass lantern casting a soft violet beam across a wave.

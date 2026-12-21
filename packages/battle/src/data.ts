@@ -136,7 +136,7 @@ export const MONSTERS: Record<string, MonsterData> = {
   goblin: { id: 'goblin', name: 'Goblin', hp: 620, atk: 78, def: 28, spd: 96, skills: [s({ name: 'Club', kind: 'single', mult: 1, fx: 'claw' }, 'basic')] },
   wolf: { id: 'wolf', name: 'Breach Wolf', hp: 560, atk: 88, def: 22, spd: 116, skills: [s({ name: 'Bite', kind: 'single', mult: 1, fx: 'claw' }, 'basic')] },
   ant: { id: 'ant', name: 'Hive Soldier', hp: 760, atk: 94, def: 46, spd: 104, skills: [s({ name: 'Mandible', kind: 'single', mult: 1, fx: 'claw' }, 'basic'), s({ name: 'Acid Spit', kind: 'single', ranged: true, mult: 1.5, cooldown: 3, fx: 'acid' }, 'skill')] },
-  golem: { id: 'golem', name: 'Stone Golem', hp: 1150, atk: 82, def: 80, spd: 82, skills: [s({ name: 'Slam', kind: 'single', mult: 1, fx: 'slam' }, 'basic'), s({ name: 'Quake', kind: 'all', mult: 0.7, cooldown: 3, fx: 'slam' }, 'skill')] },
+  golem: { id: 'golem', name: 'Tower Golem', hp: 1150, atk: 82, def: 80, spd: 82, skills: [s({ name: 'Slam', kind: 'single', mult: 1, fx: 'slam' }, 'basic'), s({ name: 'Quake', kind: 'all', mult: 0.7, cooldown: 3, fx: 'slam' }, 'skill')] },
   orc: { id: 'orc', name: 'Red Orc', hp: 1000, atk: 110, def: 58, spd: 98, skills: [s({ name: 'Cleave', kind: 'single', mult: 1, fx: 'slash' }, 'basic'), s({ name: 'War Sweep', kind: 'all', mult: 0.8, cooldown: 3, fx: 'slash' }, 'skill')] },
   demon: { id: 'demon', name: 'Rift Imp', hp: 860, atk: 120, def: 48, spd: 112, skills: [s({ name: 'Hex', kind: 'single', ranged: true, mult: 1, fx: 'hell' }, 'basic'), s({ name: 'Hellfire', kind: 'all', mult: 0.8, cooldown: 3, fx: 'hell' }, 'skill')] },
 };
