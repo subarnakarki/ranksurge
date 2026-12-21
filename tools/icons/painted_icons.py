@@ -195,6 +195,31 @@ ICONS = [
     ("skill-snapshot", "Radiant", "a vintage press camera firing its flashbulb"),
     ("skill-burst-mode", "Radiant", "three camera flashes popping in rapid succession"),
     ("skill-front-page", "Radiant", "a newspaper front page exploding in a burst of camera flashes"),
+    # ---- sheets 11-12: the Umbral hunters, Brix, Kiri and Noelle (they join on 2026-12-20) ----
+    ("skill-spindle-prick", "Umbral", "a black iron spindle needle pricking through a glowing indigo thread"),
+    ("skill-twelve-nights-ledger", "Umbral", "an open black ledger with twelve indigo candle marks glowing on its pages"),
+    ("skill-spinning-the-year-shut", "Umbral", "a spinning wheel winding a dark year into a tight indigo spool under a black eclipse"),
+    ("skill-switch-lash", "Umbral", "a flail of iron birch-switch chains with small iron bells whipping through the air"),
+    ("skill-naughty-mark", "Umbral", "a heavy iron brand stamping a glowing indigo mark onto a tag of a naughty list"),
+    ("skill-coal-and-iron", "Umbral", "a lump of black coal cracking open with indigo fire inside an iron fist"),
+    ("skill-pounce", "Umbral", "a black cat with glowing violet eyes pouncing claws first"),
+    ("skill-stalk-the-cold", "Umbral", "violet cat eyes glowing in a snowy dark alley with cat pawprints in the snow"),
+    ("skill-nine-lives-rend", "Umbral", "nine curved claw slashes tearing through the dark in violet light"),
+    ("skill-chain-hook", "Umbral", "a black sickle on a long chain hooking forward trailing indigo smoke"),
+    ("skill-overdue", "Umbral", "a torn debt notice stamped overdue burning with indigo flame"),
+    ("skill-final-notice", "Umbral", "a black sickle pinning a sealed final notice letter to the dark"),
+    ("skill-spade-swing", "Umbral", "a battered grave-digger's spade swinging with indigo runes on its blade"),
+    ("skill-grave-mark", "Umbral", "a cracked tombstone carved with a glowing indigo rune"),
+    ("skill-six-feet-under", "Umbral", "an open grave in dark earth with indigo light pouring out of it"),
+    ("skill-runner-slash", "Storm", "a curved sleigh-runner blade slashing in a crackling arc"),
+    ("skill-sleigh-drift", "Storm", "a lightning sleigh drifting sideways in a spray of snow and sparks"),
+    ("skill-christmas-eve-express", "Storm", "a lightning sleigh racing across a night sky trailing a long bolt"),
+    ("skill-line-cut", "Storm", "a razor kite line cutting through the air humming with lightning"),
+    ("skill-downdraft", "Storm", "a fighting kite diving in a downdraft of storm wind and lightning"),
+    ("skill-kite-cyclone", "Storm", "a storm-painted fighting kite spinning at the eye of a lightning cyclone"),
+    ("skill-bellchime-cut", "Frost", "a hooked frost-iron sickle cutting past three ringing brass sleigh bells"),
+    ("skill-naughty-list", "Frost", "a curled parchment list with three names slashed through, two crossed sickles behind it"),
+    ("skill-silent-night", "Frost", "a ring of brass sleigh bells around a snowflake split by a sickle arc on a silent snowy night"),
 ]
 
 SHEET = 16
@@ -208,6 +233,8 @@ def style_block():
 
 def sheet_prompt(n):
     tiles = " ".join(f"{i}. {desc}, glowing with {TYPES[t][1]}." for i, (_, t, desc) in enumerate(SHEETS[n - 1], 1))
+    # A short last sheet keeps the 4 by 4 grid, so the slicer's even spacing still finds every tile.
+    tiles += "".join(f" {i}. a plain dark empty tile with nothing in it." for i in range(len(SHEETS[n - 1]) + 1, SHEET + 1))
     return ("A square image holding a 4 by 4 grid of 16 separate fantasy RPG ability icons for a premium dark mobile hunter gacha game. "
             "Every icon is its own perfectly square tile of exactly the same size, the tiles separated by thin plain pure-black gutters of even width, "
             "with the grid filling the whole image edge to edge, no outer margin. No borders, no frames, no rims, no text, no letters, no numbers on any tile. "
@@ -221,7 +248,7 @@ def sheet_prompt(n):
 def prompts_md():
     out = ["# Ranksurge painted icons: Gemini sheet prompts\n\n",
            "Made by `tools/icons/painted_icons.py prompts`; do not edit by hand. Plan: [2026-12-20-painted-icons.md](../2026-12-20-painted-icons.md).\n\n",
-           f"{len(ICONS)} icons on {len(SHEETS)} sheets: types and statuses, every ability in the game, and the first 15 abilities of the new Radiant hunters. ",
+           f"{len(ICONS)} icons on {len(SHEETS)} sheets: types and statuses, every ability in the game, and the abilities of the 13 hunters who joined on 2026-12-20. ",
            "Make each sheet in Gemini as a square image, save it as `icons-sheet-NN.png` and send it over; it gets cut into icons with one shared frame.\n\n"]
     for n in range(1, len(SHEETS) + 1):
         out.append(f"## Sheet {n:02d} (save as `icons-sheet-{n:02d}.png`)\n\n")

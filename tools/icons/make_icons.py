@@ -383,6 +383,20 @@ SKILLS = {
  "900 Spin":("star","#EAB308","#F97316",2),
  "Web Drop":("drop","#22C55E","#ECFCCB",1),
  "Widow's Descent":("claw","#22C55E","#ECFCCB",2),
+ # the 2026-12-20 hunters (procedural stand-ins until the painted sheets land: plans/2026-12-20-new-hunters-join.md)
+ "Candle Hymn":("lantern","#FDE68A","#FFFBEB",0),"Saint's Procession":("heal","#FDE68A","#FFFBEB",1),"Longest Night's Dawn":("sun","#FDE68A","#FCA5A5",2),
+ "Star Thrust":("lance","#FDE68A","#FFFBEB",0),"Tinsel Flash":("star","#FDE68A","#86EFAC",1),"Topper Nova":("star","#FDE047","#FFFBEB",2),
+ "Crook Swing":("weapon","#FCD34D","#FCA5A5",0),"Open the Sack":("chest","#FCD34D","#FCA5A5",1),"Every Door, One Night":("house","#FCD34D","#FFFBEB",2),
+ "Lens Bash":("shield","#FEF9C3","#D6B26E",0),"Harbor Beacon":("lantern","#FEF9C3","#93C5FD",1),"Full Beam":("sun","#FEF9C3","#93C5FD",2),
+ "Snapshot":("eye","#FFFBEB","#FDE68A",0),"Burst Mode":("bolt","#FFFBEB","#FDE68A",1),"Front Page":("scroll","#FFFBEB","#FDE68A",2),
+ "Spindle Prick":("lance","#6366F1","#C4B5FD",0),"Twelve Nights' Ledger":("book","#6366F1","#C4B5FD",1),"Spinning the Year Shut":("clock","#6366F1","#C4B5FD",2),
+ "Switch Lash":("chain","#818CF8","#C7D2FE",0),"Naughty Mark":("target","#818CF8","#C7D2FE",1),"Coal and Iron":("meteor","#818CF8","#94A3B8",2),
+ "Pounce":("claw","#A5B4FC","#E0E7FF",0),"Stalk the Cold":("eye","#A5B4FC","#E0E7FF",1),"Nine Lives Rend":("fang","#A5B4FC","#E0E7FF",2),
+ "Chain Hook":("chain","#7C83F7","#C7D2FE",0),"Overdue":("clock","#7C83F7","#C7D2FE",1),"Final Notice":("scroll","#7C83F7","#C7D2FE",2),
+ "Spade Swing":("weapon","#94A3F8","#E2E8F0",0),"Grave Mark":("skull","#94A3F8","#E2E8F0",1),"Six Feet Under":("crack","#94A3F8","#E2E8F0",2),
+ "Runner Slash":("slash","#A78BFA","#EDE9FE",0),"Sleigh Drift":("bolt","#A78BFA","#EDE9FE",1),"Christmas Eve Express":("train","#A78BFA","#FCA5A5",2),
+ "Line Cut":("slash","#C4B5FD","#F5F3FF",0),"Downdraft":("wave","#C4B5FD","#F5F3FF",1),"Kite Cyclone":("bolt","#C4B5FD","#F5F3FF",2),
+ "Bellchime Cut":("slash","#7DD3FC","#FCA5A5",0),"Naughty List":("scroll","#7DD3FC","#FCA5A5",1),"Silent Night":("moon","#7DD3FC","#F0F9FF",2),
 }
 OTHER = {
  # nav

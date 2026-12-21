@@ -475,6 +475,20 @@ namespace Ranksurge.Game
         // new full-length files (proof renders in the PR). Portraits with no entry use the default face box.
         static readonly Dictionary<string, Framing> _framing = new Dictionary<string, Framing>
         {
+            // The 2026-12-20 hunters, measured on their full-length portraits (plans/2026-12-20-new-hunters-join.md).
+            { "liv", new Framing(0.5000f, 0.2387f, 0.2804f) },
+            { "estelle", new Framing(0.5521f, 0.1858f, 0.2335f) },
+            { "nikolai", new Framing(0.5058f, 0.1589f, 0.2161f) },
+            { "oren", new Framing(0.5035f, 0.1354f, 0.1797f) },
+            { "tamsin", new Framing(0.4919f, 0.1710f, 0.2292f) },
+            { "isolde", new Framing(0.5220f, 0.1918f, 0.2396f) },
+            { "anton", new Framing(0.4861f, 0.1467f, 0.2014f) },
+            { "jola", new Framing(0.5602f, 0.1858f, 0.2300f) },
+            { "malik", new Framing(0.4884f, 0.1736f, 0.2274f) },
+            { "rowan", new Framing(0.4907f, 0.1328f, 0.1866f) },
+            { "brix", new Framing(0.5000f, 0.1632f, 0.2135f) },
+            { "kiri", new Framing(0.5405f, 0.1780f, 0.2274f) },
+            { "noelle", new Framing(0.5069f, 0.1736f, 0.2248f) },
             { "amara", new Framing(0.4993f, 0.1538f, 0.2238f) },
             { "anselm", new Framing(0.5098f, 0.1851f, 0.2678f) },
             { "aya", new Framing(0.4967f, 0.2218f, 0.2751f) },
