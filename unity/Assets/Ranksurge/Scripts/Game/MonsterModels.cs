@@ -13,7 +13,7 @@ namespace Ranksurge.Game
     ///
     /// Coverage: regulars demon, drake, goblin, golem, orc, wolf, wraith plus the
     /// Old Market locals stallskulk, lurker, strongbox and the Harbor 7 local
-    /// dockfang; bosses
+    /// dockfang and the Skyline Towers local rivetling; bosses
     /// boss-ant, boss-demon, boss-drake, boss-goblin, boss-golem, boss-orc,
     /// boss-wolf (the minions batch, 2026-12-15; plans/2026-12-15-monster-minions-import.md).
     /// The per-stage monsters pilot (2026-12-21; plans/2026-12-21-monster-ch1-pilot.md)
@@ -29,7 +29,7 @@ namespace Ranksurge.Game
         static readonly HashSet<string> Models = new HashSet<string>
         {
             "demon", "drake", "goblin", "golem", "orc", "wolf", "wraith",
-            "stallskulk", "lurker", "strongbox", "dockfang",
+            "stallskulk", "lurker", "strongbox", "dockfang", "rivetling",
             "boss-ant", "boss-demon", "boss-drake", "boss-goblin", "boss-golem", "boss-orc", "boss-wolf",
         };
 
