@@ -31,7 +31,7 @@ namespace Ranksurge.Game
 
         public static string KeyRank(string key, PlayerSave s)
         {
-            if (key == "kai") return GameData.RankOf(s.kai.level);
+            if (key == "kai") return GameData.KaiPortraitRank(s.kai.level, s.cleared);
             if (key.StartsWith("echo:")) { var e = s.EchoOf(key.Substring(5)); return e != null ? e.rank : "E"; }
             return GameData.Hunters.TryGetValue(key, out var h) ? h.RankLabel : "D";
         }

@@ -293,6 +293,7 @@ namespace Ranksurge.Game
                 var d = GameData.Districts[_district];
                 if (boss.defId != d.bossMonsterId) { echo = ""; echoColor = Palette.TextDim; }
                 else if (Save.EchoOf(d.bossMonsterId) != null) { echo = "Echo already bound to Kai"; echoColor = Palette.TextDim; }
+                else if (Progression.FirstBindTry(Save, d.bossMonsterId)) { echo = "Win to bind its Echo"; echoColor = Palette.Gold; }
                 else { echo = $"Win to try binding its Echo ({Mathf.RoundToInt((float)Breach.EchoBindChance * 100)}% chance)"; echoColor = Palette.Gold; }
             }
             if (echo != "")

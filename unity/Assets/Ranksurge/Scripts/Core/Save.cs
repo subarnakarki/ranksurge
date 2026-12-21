@@ -98,6 +98,8 @@ namespace Ranksurge.Core
         public List<string> forgedClaimed = new List<string>();
         /// <summary>Story scenes already watched (see Story), so each plays once and can be replayed from the menu.</summary>
         public List<string> storySeen = new List<string>();
+        /// <summary>Boss ids whose Echo has had its first bind try. The first try always binds (the story says it does); later tries roll.</summary>
+        public List<string> bindTried = new List<string>();
         /// <summary>Revision, time, device and account, for keeping this phone and the cloud copy in step (see SaveSync).</summary>
         public SaveMeta meta = new SaveMeta();
         /// <summary>Auto-salvage settings for new drops. Off by default.</summary>
@@ -135,6 +137,8 @@ namespace Ranksurge.Core
         public string rankBefore, rankAfter;
         public List<string> leveledUp = new List<string>();
         public int districtCleared = -1;
+        /// <summary>Hunters who joined the team with this win (Narae and Gunho after the Goblin Warlord, in a story-start save).</summary>
+        public List<string> joined = new List<string>();
         /// <summary>Monster id whose echo the player may now try to bind, or null.</summary>
         public string echoOffer;
         /// <summary>Echo shards this win gave a bound Echo, and which one.</summary>
@@ -186,13 +190,20 @@ namespace Ranksurge.Core
         public const int SkillLevelReq = 5;
         /// <summary>The vertical slice starts the player with these three hunters.</summary>
         public static readonly string[] StarterHunters = { "sera", "mina", "doha" };
+        /// <summary>A new game (the story start) begins with Sera only. Narae and Gunho join when the Goblin Warlord falls,
+        /// where the Old Market ending introduces them (plans/2026-12-21-story-fixes.md, pick 1).</summary>
+        public static readonly string[] StoryStarters = { "sera" };
+        public static readonly string[] JoinAfterOldMarket = { "mina", "doha" };
 
-        public static PlayerSave NewSave(int crystals = 1000)
+        /// <summary>A fresh save. <paramref name="storyStart"/>: the game's new-player start (Sera only); otherwise the
+        /// three-hunter vertical slice the rules tests use.</summary>
+        public static PlayerSave NewSave(int crystals = 1000, bool storyStart = false)
         {
             var s = new PlayerSave { crystals = crystals };
-            foreach (var id in StarterHunters) s.hunters.Add(new HunterProgress { id = id });
+            var starters = storyStart ? StoryStarters : StarterHunters;
+            foreach (var id in starters) s.hunters.Add(new HunterProgress { id = id });
             s.team = new List<string> { "kai" };
-            s.team.AddRange(StarterHunters.Take(TeamSize - 1));
+            s.team.AddRange(starters.Take(TeamSize - 1));
             while (s.team.Count < TeamSize) s.team.Add("");
             s.inventory.Add(new GearItem { id = "starter-blade", slot = GearSlot.Weapon, rarity = 0, itemLevel = 1, name = "Worn Chain Blade", equippedBy = "kai" });
             return s;
@@ -416,6 +427,7 @@ namespace Ranksurge.Core
             // The district ending scene belongs to the Normal story.
             o.districtCleared = isBoss && firstClear && tier == Difficulty.Normal ? district : -1;
             o.echoOffer = isBoss && s.EchoOf(d.bossMonsterId) == null ? d.bossMonsterId : null;
+            if (isBoss && district == 0) o.joined = JoinTeam(s, JoinAfterOldMarket);
             if (isBoss && s.EchoOf(d.bossMonsterId) is EchoProgress bound && bound.tier < EchoRank.MaxTier)
             {
                 // Beating a boss again feeds its bound Echo's rank.
@@ -424,6 +436,21 @@ namespace Ranksurge.Core
                 o.echoShardsFor = d.bossMonsterId;
             }
             return o;
+        }
+
+        /// <summary>Adds the hunters not yet owned to the roster and to any empty team slots. Returns the ones added.</summary>
+        public static List<string> JoinTeam(PlayerSave s, IEnumerable<string> ids)
+        {
+            var added = new List<string>();
+            foreach (var id in ids)
+            {
+                if (s.Hunter(id) != null || !GameData.Hunters.ContainsKey(id)) continue;
+                s.hunters.Add(new HunterProgress { id = id });
+                added.Add(id);
+                int slot = s.team.IndexOf("");
+                if (slot >= 0) s.team[slot] = id;
+            }
+            return added;
         }
 
         public static readonly int[] RepeatCounts = { 3, 5, 10 };
@@ -479,7 +506,8 @@ namespace Ranksurge.Core
             return r;
         }
 
-        /// <summary>Tries to bind a district boss's echo after clearing its boss breach (70%).</summary>
+        /// <summary>Tries to bind a district boss's echo after clearing its boss breach. The first try for a boss always
+        /// binds, so the story's ending stays true; later tries succeed 70% of the time.</summary>
         public static bool BindEcho(PlayerSave s, int district, Rng rng)
         {
             if (district < 0 || district >= GameData.Districts.Length) throw new RulesException("Unknown district: " + district);
@@ -487,10 +515,16 @@ namespace Ranksurge.Core
             if (s.cleared < Index(district, GameData.BreachesPerDistrict - 1) + 1) throw new RulesException(d.bossName + " has not been defeated");
             if (s.EchoOf(d.bossMonsterId) != null) throw new RulesException(d.bossName + "'s echo is already bound");
             s.stats.bindAttempts++;
-            bool bound = rng.Next() < Breach.EchoBindChance;
+            if (s.bindTried == null) s.bindTried = new List<string>();
+            bool first = !s.bindTried.Contains(d.bossMonsterId);
+            if (first) s.bindTried.Add(d.bossMonsterId);
+            bool bound = first || rng.Next() < Breach.EchoBindChance;
             if (bound) s.echoes.Add(new EchoProgress { id = d.bossMonsterId, level = GameData.BreachLevel(district, GameData.BreachesPerDistrict - 1), rank = d.rank });
             return bound;
         }
+
+        /// <summary>True when the next bind try for this boss is its first, which always binds.</summary>
+        public static bool FirstBindTry(PlayerSave s, string bossMonsterId) => s.bindTried == null || !s.bindTried.Contains(bossMonsterId);
 
         // ---------- progression actions ----------
 
@@ -860,6 +894,7 @@ namespace Ranksurge.Core
             s.autoSalvage.rarities &= 0xF;
             s.autoSalvage.slotsOff &= 0x7F;
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
+            s.bindTried = (s.bindTried ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             s.cores = Infusion.Normalize(s.cores);
             s.tipsSeen = (s.tipsSeen ?? new List<string>()).Where(x => Tips.Get(x) != null).Distinct().ToList();
             s.forgedClaimed = (s.forgedClaimed ?? new List<string>()).Where(x => EchoForge.Of(x) != null).Distinct().ToList();

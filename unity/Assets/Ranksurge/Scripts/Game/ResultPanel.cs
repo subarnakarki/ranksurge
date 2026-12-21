@@ -103,6 +103,12 @@ namespace Ranksurge.Game
                 if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);
                 if (_o.overflow > 0) Row(body, ref y, $"Stash full: {_o.overflow} item{(_o.overflow > 1 ? "s" : "")} turned into {_o.overflowGold:N0} gold", Palette.Amber, 30);
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.Gold, 38);
+                if (_o.joined != null && _o.joined.Count > 0)
+                {
+                    string names = string.Join(" and ", _o.joined.Select(GameData.UnitName));
+                    Row(body, ref y, $"{names} joined the Lantern House", Palette.Gold, 32);
+                    Chrome.Toast($"{names} joined your team", Palette.Gold);
+                }
                 if (_o.tierUnlocked)
                 {
                     Row(body, ref y, $"{Difficulties.Name(_o.tierOpened)} unlocked: stronger monsters, bigger rewards", Palette.Gold, 32);
@@ -270,7 +276,8 @@ namespace Ranksurge.Game
             var t = Ui.Text(box.transform, $"The {d.bossName}'s echo lingers. Bind it to fight at your side.", 28, Palette.TextMain, TextAnchor.MiddleLeft);
             t.rectTransform.Fill(176, 70, 20, 10);
             Button bind = null;
-            bind = Ui.Button(box.transform, $"Bind ({Breach.EchoBindChance:P0})", () =>
+            string bindLabel = Progression.FirstBindTry(_save, d.bossMonsterId) ? "Bind" : $"Bind ({Breach.EchoBindChance:P0})";
+            bind = Ui.Button(box.transform, bindLabel, () =>
             {
                 bool ok = false;
                 if (!Chrome.Try(() => ok = Progression.BindEcho(_save, _district, new Rng(System.DateTime.Now.Ticks & 0x7fffffff)))) return;

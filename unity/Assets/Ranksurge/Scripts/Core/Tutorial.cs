@@ -131,22 +131,29 @@ namespace Ranksurge.Core
 
         /// <summary>
         /// "Auto-equip best": puts the best new hunter on the team (in the weakest non-Kai slot, unless already on it),
-        /// then gives everyone on the team their best gear. Returns the hunter placed, or null.
+        /// fills any other empty slots with the next best hunters from the free pull (a story-start save begins with
+        /// Kai and Sera only), then gives everyone on the team their best gear. Returns the best hunter placed, or null.
         /// </summary>
         public static string AutoTeam(PlayerSave s)
         {
             var best = BestNewHunter(s);
-            if (best != null && !s.team.Contains(best))
+            var team = s.team.ToList();
+            bool changed = false;
+            if (best != null && !team.Contains(best))
             {
-                var team = s.team.ToList();
                 int slot = team.IndexOf("");
                 if (slot < 0)
                 {
                     slot = Enumerable.Range(0, team.Count).Where(i => team[i] != "kai")
                         .OrderBy(i => Progression.Power(s, team[i])).DefaultIfEmpty(-1).First();
                 }
-                if (slot >= 0) { team[slot] = best; Progression.SetTeam(s, team); }
+                if (slot >= 0) { team[slot] = best; changed = true; }
             }
+            var next = s.tutorialPulls.Distinct().Where(id => s.Hunter(id) != null && !team.Contains(id))
+                .OrderByDescending(id => GameData.Hunters[id].rank ?? HunterRank.D).ThenByDescending(id => Progression.Power(s, id)).ToList();
+            for (int i = 0, n = 0; i < team.Count && n < next.Count; i++)
+                if (team[i] == "") { team[i] = next[n++]; changed = true; }
+            if (changed) Progression.SetTeam(s, team);
             foreach (var key in s.team.Where(k => !string.IsNullOrEmpty(k))) Progression.AutoEquip(s, key);
             return best;
         }
