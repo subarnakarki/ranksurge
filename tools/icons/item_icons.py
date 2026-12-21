@@ -5,7 +5,9 @@ set effects and rarities, in the hunters' dark painterly style.
 Subarna's item sheets are made in Gemini (via the API) as 4x4 sheets of 16, and `slice`
 cuts each sheet into 256 px round icons with the shared rim from painted_icons.py and
 writes them over the old procedural icons in unity/Assets/Resources/Art/Icons/.
-Plan: plans/2026-12-20-item-icons.md.
+Sheet 5 is the exception: the per-type gear art (weapons, armours, accessories) lives
+in unity/Assets/Resources/Art/Items/, so that sheet slices there instead.
+Plans: plans/2026-12-20-item-icons.md, plans/2026-12-21-item-icons-missed.md.
 
     python3 tools/icons/item_icons.py slice path/to/items-sheet-1.png [--sheet 1] [--preview out.png]
 """
@@ -43,13 +45,22 @@ SHEETS = [
      ("seteff-chain", "#A78BFA"), ("seteff-cleanse", "#BAE6FD"), ("seteff-execute", "#DC2626"), ("seteff-ignite", "#FB7A3C"),
      ("seteff-leech", "#E11D48"), ("seteff-momentum", "#22D3EE"), ("seteff-reflect", "#FDE68A"),
      ("rarity-common", "#9CA3AF"), ("rarity-rare", "#3B82F6"), ("rarity-epic", "#A855F7"), ("rarity-legendary", "#F59E0B")],
+    # ---- sheet 5: per-type gear art (Art/Items), the 16 icons #187 missed ----
+    [("dagger", "#D6B26E"), ("longsword", "#D6B26E"), ("katana", "#7DD3FC"), ("war-lance", "#F5B83D"),
+     ("rune-staff", "#A78BFA"), ("gauntlets", "#FB7A3C"), ("storm-bow", "#8B5CF6"), ("chain-blade", "#94A3B8"),
+     ("hunter-coat", "#60A5FA"), ("breach-plate", "#22D3EE"), ("shade-cloak", "#A78BFA"), ("raid-vest", "#84CC16"),
+     ("mana-ring", "#38BDF8"), ("rift-amulet", "#A78BFA"), ("echo-earring", "#C084FC"), ("guild-sigil", "#F5B83D")],
 ]
+
+# Sheets whose icons live outside Art/Icons: sheet number -> output directory.
+SHEET_OUT = {5: os.path.join(REPO, "unity/Assets/Resources/Art/Items")}
 
 
 def slice_sheet(path, n, preview=None):
     from PIL import Image
     img = Image.open(path).convert("RGB")
     icons = SHEETS[n - 1]
+    out = SHEET_OUT.get(n, OUT)
     made = []
     # Even grid: the sheets fill the frame edge to edge. A generous inset clears the
     # gutters whatever colour they came out (two sheets have light gutters).
@@ -64,7 +75,7 @@ def slice_sheet(path, n, preview=None):
         tile = tile.crop(((tile.width - side) // 2, (tile.height - side) // 2,
                           (tile.width + side) // 2, (tile.height + side) // 2))
         icon = frame_icon(tile, tint)
-        icon.save(os.path.join(OUT, key + ".png"))
+        icon.save(os.path.join(out, key + ".png"))
         made.append(icon)
     # Record the painted keys so make_icons.py never draws over them.
     rec = os.path.join(HERE, "painted.txt")
