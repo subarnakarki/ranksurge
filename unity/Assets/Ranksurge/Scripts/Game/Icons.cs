@@ -62,6 +62,18 @@ namespace Ranksurge.Game
             var ring = Ui.Image(disc.transform, Art.CircleRing, AffinityColor(a), "ring");
             ring.rectTransform.Fill(-1, -1, -1, -1);
             ring.raycastTarget = false;
+            // The glowing rim (plans/2026-12-21-universal-battle-layout.md): two soft rings in the
+            // type's colour just outside the disc, so the badge reads as obsidian with a lit edge at
+            // every size. Proportional, so a 30px nameplate badge glows as much as a 104px header one.
+            foreach (var (name2, pad, alpha) in new[] { ("halo", 0.08f, 0.55f), ("halo-outer", 0.2f, 0.22f) })
+            {
+                var halo = Ui.Image(disc.transform, Art.CircleRing, AffinityColor(a).WithA(alpha), name2);
+                var hrt = halo.rectTransform;
+                hrt.anchorMin = new Vector2(-pad, -pad);
+                hrt.anchorMax = new Vector2(1 + pad, 1 + pad);
+                hrt.offsetMin = hrt.offsetMax = Vector2.zero;
+                halo.raycastTarget = false;
+            }
             disc.raycastTarget = false;
             return disc;
         }
@@ -74,6 +86,10 @@ namespace Ranksurge.Game
             if (icon) icon.sprite = AffinityIcon(a);
             var ring = badge.transform.Find("ring")?.GetComponent<UnityEngine.UI.Image>();
             if (ring) ring.color = AffinityColor(a);
+            var halo = badge.transform.Find("halo")?.GetComponent<UnityEngine.UI.Image>();
+            if (halo) halo.color = AffinityColor(a).WithA(0.55f);
+            var outer = badge.transform.Find("halo-outer")?.GetComponent<UnityEngine.UI.Image>();
+            if (outer) outer.color = AffinityColor(a).WithA(0.22f);
         }
 
         /// <summary>

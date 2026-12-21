@@ -55,6 +55,8 @@ namespace Ranksurge.Game
         public static readonly Vector3 FormationCenter = new Vector3(0, 0, 5f);
 
         static Vector3 Slot(float side, float away) => FormationCenter + FormationSide * side + FormationAway * away;
+        /// <summary>A slot of the table, its side-to-side offset pulled in by BattleLayout.FormationSpread.</summary>
+        static Vector3 Spread(float side, float away) => Slot(side * BattleLayout.FormationSpread, away);
 
         /// <summary>The four player slots: front pair first (nearer the camera, lower-left), then the back
         /// pair up the diagonal. Exactly four — the team size. Positions solved 2026-12-15
@@ -62,14 +64,27 @@ namespace Ranksurge.Game
         /// points Subarna marked on a device screenshot: the field drops into the lower two-thirds
         /// of the screen, the team descending the left diagonal, front slots riding negative away
         /// (toward the camera) so they read bigger.</summary>
-        public static readonly Vector3[] AllySlots = { Slot(-2.95f, -1.51f), Slot(-1.52f, -3.58f), Slot(-3.64f, 3.96f), Slot(-1.19f, 1.13f) };
+        public static readonly Vector3[] AllySlots = { Spread(-2.95f, -1.51f), Spread(-1.52f, -3.58f), Spread(-3.64f, 3.96f), Spread(-1.19f, 1.13f) };
         /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slots.
         /// The outer pair sits on Subarna's right-side marks; the inner pair extends the diagonal.</summary>
-        public static readonly Vector3[] EnemySlots = { Slot(1.97f, -3.53f), Slot(3.06f, -1.18f), Slot(1.44f, 2.11f), Slot(2.86f, 3.12f) };
-        /// <summary>Where a boss stands: on the centre of the ellipse Subarna marked, front and centre
-        /// of the enemy side, ahead of its guards — the primary thing on its side of the field,
-        /// biggest in frame and never behind another unit.</summary>
-        public static readonly Vector3 BossSlot = Slot(1.71f, -1.28f);
+        public static readonly Vector3[] EnemySlots = { Spread(1.97f, -3.53f), Spread(3.06f, -1.18f), Spread(1.44f, 2.11f), Spread(2.86f, 3.12f) };
+        /// <summary>Where the biggest enemy of a wave stands (the boss, when there is one): the back-right
+        /// corner of the enemy side, so a wide body can never stand over its adds or the team's front row.
+        /// Bodies wider than an ordinary unit grow back and right from here (BattleLayout.PackEnemies).
+        /// It replaced framing v3's front-centre boss slot (plans/2026-12-21-universal-battle-layout.md).</summary>
+        public static readonly Vector3 BossSlot = Spread(3.0f, 2.6f);
+        /// <summary>Where smaller enemies of a wave stand, best first: forward, then lower-centre-right,
+        /// then the back pair (BattleLayout.PackEnemies takes the first whose footprint is clear).</summary>
+        public static readonly Vector3[] AddSlots = { EnemySlots[1], EnemySlots[0], Spread(1.2f, -1.0f), EnemySlots[2], EnemySlots[3] };
+
+        /// <summary>A ground point in formation axes (side, away), for BattleLayout's maths.</summary>
+        public static BattleLayout.P2 ToFormation(Vector3 p)
+        {
+            var d = p - FormationCenter;
+            return new BattleLayout.P2(Vector3.Dot(d, FormationSide), Vector3.Dot(d, FormationAway));
+        }
+        /// <summary>Back from formation axes to a ground point.</summary>
+        public static Vector3 FromFormation(BattleLayout.P2 p) => Slot(p.side, p.away);
         /// <summary>The middle of the player's formation, for camera focus.</summary>
         public static readonly Vector3 AllyAnchor = Slot(-2.33f, 0f);
 
@@ -1848,9 +1863,13 @@ namespace Ranksurge.Game
         public static float FarthestFeet(Camera cam)
         {
             float y = 0;
-            foreach (var p in FeetPoints) y = Mathf.Max(y, cam.WorldToViewportPoint(p).y);
+            foreach (var p in Live ?? (IList<Vector3>)FeetPoints) y = Mathf.Max(y, cam.WorldToViewportPoint(p).y);
             return y;
         }
+
+        /// <summary>The feet actually on the field in the battle that is showing (the battle screen sets
+        /// them once its units are placed, and clears them when it closes); null means the slot table.</summary>
+        public static IList<Vector3> Live;
 
         SpriteRenderer _sr;
 

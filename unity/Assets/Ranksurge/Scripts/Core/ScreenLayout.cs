@@ -76,6 +76,44 @@ namespace Ranksurge.Core
             return o;
         }
 
+        /// <summary>
+        /// Keeps overhead plates from stacking (plans/2026-12-21-universal-battle-layout.md): plates that
+        /// overlap are pushed apart up and down only, never sideways, so each stays over its own unit.
+        /// The plate whose anchor sits higher goes up, the other down, half each; ties go by index.
+        /// Every plate is then clamped inside <paramref name="bounds"/> (between the header and the
+        /// skill tray). Deterministic, so plates don't jitter from frame to frame.
+        /// </summary>
+        public static Box[] SeparateVertical(IList<Box> plates, Box bounds, float gap = 6, int passes = 24)
+        {
+            var o = new Box[plates.Count];
+            for (int i = 0; i < o.Length; i++) o[i] = Clamp(plates[i], bounds);
+            for (int pass = 0; pass < passes; pass++)
+            {
+                bool moved = false;
+                for (int i = 0; i < o.Length; i++)
+                    for (int j = i + 1; j < o.Length; j++)
+                    {
+                        // Side by side with daylight between them: nothing to do.
+                        if (o[i].Left >= o[j].Right || o[j].Left >= o[i].Right) continue;
+                        float over = Math.Min(o[i].Top, o[j].Top) - Math.Max(o[i].Bottom, o[j].Bottom) + gap;
+                        if (over <= 0.01f) continue;
+                        bool iUp = plates[i].y > plates[j].y || (plates[i].y == plates[j].y && i < j);
+                        float s = over * 0.5f;
+                        o[i].y += iUp ? s : -s;
+                        o[j].y += iUp ? -s : s;
+                        moved = true;
+                    }
+                for (int i = 0; i < o.Length; i++)
+                {
+                    var c = Clamp(o[i], bounds);
+                    if (c.y != o[i].y || c.x != o[i].x) moved = true;
+                    o[i] = c;
+                }
+                if (!moved) break;
+            }
+            return o;
+        }
+
         static Box Clamp(Box b, Box bounds)
         {
             b.x = Math.Max(bounds.Left + b.w * 0.5f, Math.Min(bounds.Right - b.w * 0.5f, b.x));

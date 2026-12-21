@@ -23,7 +23,11 @@ namespace Ranksurge.Game
         public readonly Transform Root;
         readonly Transform _bodyTr;
         readonly SpriteRenderer _body, _shadow, _ring;
+        /// <summary>The target ring's soft upward glow, a billboard standing on the ring.</summary>
+        readonly SpriteRenderer _ringGlow;
         readonly float _height;
+        /// <summary>The back-row size (BattleLayout.BackRowScale) or 1; the whole unit is scaled by it.</summary>
+        float _depthScale = 1f;
         readonly Vector3 _bodyScale;
         public Vector3 Home;
         public bool Dead;
@@ -80,12 +84,12 @@ namespace Ranksurge.Game
         Color _flashColor = Color.white, _rimColor;
         float _phase;
 
-        public Vector3 Center => Root.position + Vector3.up * _height * 0.48f;
-        public Vector3 Top => Root.position + Vector3.up * _height;
+        public Vector3 Center => Root.position + Vector3.up * Height * 0.48f;
+        public Vector3 Top => Root.position + Vector3.up * Height;
         public Vector3 Feet => Root.position;
         public Transform Body => Root;
         public bool IsEnemy => Side == Side.Enemy;
-        public float Height => _height;
+        public float Height => _height * _depthScale;
         /// <summary>How dark this unit's shadow on the 3D ground is (fades in, and out on death).</summary>
         public float ShadowStrength => _vis;
 
@@ -127,9 +131,17 @@ namespace Ranksurge.Game
             _ring.sharedMaterial = Art.Additive;
             _ring.color = Palette.Gold.WithA(0);
             _ring.sortingOrder = order - 1;
-            // No ring on the floor: Subarna asked for the glowing placement ring to go (2026-12-15,
-            // plans/2026-12-15-battle-floor-fit.md). The name glows for the turn and for targets instead.
+            // No placement ring under every unit (Subarna, 2026-12-15, plans/2026-12-15-battle-floor-fit.md).
+            // The ring is now the target reticle: it shows only under the focused enemy and under an
+            // attack's targets (plans/2026-12-21-universal-battle-layout.md), with a faint upward glow.
             _ring.enabled = false;
+            var liftGo = new GameObject("ring-glow");
+            liftGo.transform.SetParent(Root, false);
+            _ringGlow = liftGo.AddComponent<SpriteRenderer>();
+            _ringGlow.sprite = Art.Glow;
+            _ringGlow.sharedMaterial = Art.Additive;
+            _ringGlow.sortingOrder = order - 1;
+            _ringGlow.enabled = false;
             ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
             if (_3d)
             {
@@ -215,6 +227,111 @@ namespace Ranksurge.Game
             Apply();
         }
 
+        // ---------- placement (plans/2026-12-21-universal-battle-layout.md) ----------
+
+        /// <summary>Moves the unit's home to new feet and turns it to the 3/4 stance from there.</summary>
+        public void Relocate(Vector3 feet)
+        {
+            Home = feet;
+            Root.position = feet;
+            if (_hunter != null) _hunter.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
+            if (_rig != null) _rig.Root.rotation = Arena.StanceFacing(feet, IsEnemy, false);
+            if (_model != null) _model.Root.rotation = Arena.StanceFacing(feet, IsEnemy, true);
+        }
+
+        /// <summary>Draws the whole unit (model, shadow, ring) at this size: BattleLayout.BackRowScale for the back row.</summary>
+        public void SetDepthScale(float k)
+        {
+            _depthScale = Mathf.Max(0.1f, k);
+            Root.localScale = Vector3.one * _depthScale;
+        }
+
+        /// <summary>
+        /// The world box the unit's model fills (every body, gear and prop renderer), standing on its
+        /// feet. A painted card uses its sprite; anything without usable bounds falls back to a box of
+        /// its height. The height is capped at 1.5x the unit's height, since skinned bounds can bloat.
+        /// </summary>
+        public Bounds ModelBounds()
+        {
+            var b = new Bounds(Root.position + Vector3.up * Height * 0.5f, new Vector3(Height * 0.4f, Height, Height * 0.4f));
+            bool any = false;
+            void Add(IEnumerable<Renderer> rs)
+            {
+                if (rs == null) return;
+                foreach (var r in rs)
+                {
+                    if (!r) continue;
+                    var rb = r.bounds;
+                    if (rb.size.sqrMagnitude < 1e-6f) continue;
+                    if (!any) { b = rb; any = true; } else b.Encapsulate(rb);
+                }
+            }
+            if (_hunter != null) { Add(_hunter.Renderers); Add(_hunter.GearRenderers); }
+            if (_rig != null) { Add(_rig.Renderers); Add(_rig.PropRenderers); }
+            if (_model != null) { Add(_model.Renderers); Add(_model.GearRenderers); }
+            if (!any && _body && _body.enabled && _body.sprite != null) { b = _body.bounds; any = b.size.sqrMagnitude > 1e-6f; }
+            if (!any) return new Bounds(Root.position + Vector3.up * Height * 0.5f, new Vector3(Height * 0.4f, Height, Height * 0.4f));
+            // Stand it on the feet, and keep a bloated skinned box from reaching into the sky.
+            float top = Mathf.Min(b.max.y, Root.position.y + Height * 1.5f), bottom = Root.position.y;
+            var min = new Vector3(b.min.x, bottom, b.min.z);
+            var max = new Vector3(b.max.x, Mathf.Max(top, bottom + Height * 0.5f), b.max.z);
+            b.SetMinMax(min, max);
+            return b;
+        }
+
+        /// <summary>The unit's footprint radius on the ground: half its bounds' widest horizontal side, kept between 0.35 m and 0.9x its height.</summary>
+        public float FootRadius
+        {
+            get
+            {
+                var b = ModelBounds();
+                return Mathf.Clamp(Mathf.Max(b.extents.x, b.extents.z), 0.35f, Height * 0.9f);
+            }
+        }
+
+        /// <summary>Sizes the soft contact shadow and the target ring to the footprint (radius in world units).</summary>
+        public void FitFootprint(float radius)
+        {
+            float k = 1f / _depthScale;
+            if (_3d)
+            {
+                _shadow.transform.localScale = new Vector3(radius * 2.4f, radius * 1.9f, 1) * k;
+                _ring.transform.localScale = new Vector3(radius * 2.5f, radius * 2.5f, 1) * k;
+            }
+            _ringRadius = radius;
+        }
+        float _ringRadius = 1f;
+
+        /// <summary>Sprite draw order (painted card, shadow, ring), set from where the feet sit on screen: lower feet draw in front.</summary>
+        public void SetSortOrder(int order)
+        {
+            _body.sortingOrder = order;
+            _shadow.sortingOrder = order - 2;
+            _ring.sortingOrder = order - 1;
+            _ringGlow.sortingOrder = order - 1;
+        }
+
+        void TickRing(float dt, float t)
+        {
+            _ringFlash = Mathf.Max(0, _ringFlash - dt);
+            bool on = (_focused || _ringFlash > 0) && !Dead && _vis > 0.5f;
+            _ring.enabled = on;
+            _ringGlow.enabled = on;
+            if (!on) return;
+            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 5f);
+            var c = _focused ? Palette.Gold : Palette.HpEnemy;
+            _ring.color = c.WithA(0.75f + 0.25f * pulse);
+            if (_3d && App.I != null)
+            {
+                // A faint column of light standing on the ring, always facing the camera.
+                var cam = App.I.Cam.transform;
+                _ringGlow.transform.rotation = cam.rotation;
+                _ringGlow.transform.position = Root.position + Vector3.up * (_ringRadius * 0.45f * _depthScale);
+                _ringGlow.transform.localScale = new Vector3(_ringRadius * 2.2f, _ringRadius * 1.2f, 1) / _depthScale;
+            }
+            _ringGlow.color = c.WithA(0.18f + 0.1f * pulse);
+        }
+
         // ---------- HUD ----------
 
         public void BuildHud(RectTransform layer, bool showUlt)
@@ -256,17 +373,12 @@ namespace Ranksurge.Game
             // One icon per status under the bars, each with the turns it has left.
             _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
-            // Gold tag above the name while this enemy is the team's focus target (hidden until marked).
-            _focusTag = Ui.Panel(Hud, Palette.Gold, "focus").rectTransform.AtC(0.5f, 1f, 0, 22, 120, 34);
-            _focusTag.GetComponent<Image>().raycastTarget = false;
-            var tag = Ui.Text(_focusTag, "Focus", 22, Palette.GoldInk, TextAnchor.MiddleCenter, true);
-            tag.rectTransform.Fill();
-            tag.raycastTarget = false;
-            _focusTag.gameObject.SetActive(false);
+            // The focus target is marked by the ground ring under its feet (SetFocused), not a tag
+            // over the plate (plans/2026-12-21-universal-battle-layout.md).
 
             // Invisible tap area over the body, for picking targets.
             _hitArea = Ui.Image(layer, Art.Pixel, new Color(0, 0, 0, 0), "tap-" + Id);
-            _hitArea.rectTransform.AtC(0.5f, 0.5f, 0, 0, _height * 60f, _height * 100f);
+            _hitArea.rectTransform.AtC(0.5f, 0.5f, 0, 0, Height * 60f, Height * 100f);
             Tap = _hitArea.Tappable(null);
             Hold = _hitArea.gameObject.AddComponent<LongPress>();
             PlaceHud();
@@ -278,19 +390,22 @@ namespace Ranksurge.Game
             if (_layer == null || App.I == null) return;
             // Every plate rides above its unit's head (allies used to anchor at their feet, where
             // the whole team's plates piled onto the same line); back-row units add PlateLift.
-            var anchor = Home + Vector3.up * (_height + 0.25f + PlateLift);
+            var anchor = Home + Vector3.up * (Height + 0.25f + PlateLift);
             if (App.I.WorldToRect(anchor, _layer, out var p) && Hud)
             {
                 // The framing-v3 camera puts the outer units near the frame edges; keep the whole
                 // plate on screen instead of letting it overhang (the front-left ally's plate
                 // stuck out ~55px at 1080 wide before this clamp).
-                float halfW = Mathf.Max(0f, _layer.rect.width * 0.5f - Hud.rect.width * 0.5f - _badgeOverhang - 6f);
+                float halfW = Mathf.Max(0f, _layer.rect.width * 0.5f - PlateSize.x * 0.5f - _badgeOverhang * _plateScale - 6f);
                 p.x = Mathf.Clamp(p.x, -halfW, halfW);
-                Hud.anchoredPosition = p + new Vector2(0, 30);
+                PlateTarget = p + new Vector2(0, 30);
+                // The battle screen pushes stacked plates apart after every unit has placed its own
+                // (BattleScreen.SeparatePlates); until then a plate sits on its target.
+                Hud.anchoredPosition = PlateTarget + PlateNudge;
             }
             if (!_hitArea) return;
             var body = Root.position;
-            if (App.I.WorldToRect(body, _layer, out var foot) && App.I.WorldToRect(body + Vector3.up * _height, _layer, out var head))
+            if (App.I.WorldToRect(body, _layer, out var foot) && App.I.WorldToRect(body + Vector3.up * Height, _layer, out var head))
             {
                 float h = Mathf.Max(60f, head.y - foot.y);
                 var rt = _hitArea.rectTransform;
@@ -300,16 +415,71 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Shows or hides the FOCUS tag over this unit.</summary>
-        public void SetFocused(bool on) { if (_focusTag) _focusTag.gameObject.SetActive(on && !Dead); }
+        public void SetFocused(bool on) { _focused = on && !Dead; }
+        bool _focused;
+        float _ringFlash;
+
+        /// <summary>Shows the ground ring under this unit for a moment (the target of an attack).</summary>
+        public void FlashTarget(float seconds) { if (!Dead) _ringFlash = Mathf.Max(_ringFlash, seconds); }
+
+        // ---------- plates: idle size, Lv, the boss card, separation ----------
+
+        /// <summary>Where this unit's plate wants to sit (layer-centred UI units), before separation.</summary>
+        public Vector2 PlateTarget { get; private set; }
+        /// <summary>The battle screen's vertical nudge, so stacked plates stand apart.</summary>
+        public Vector2 PlateNudge;
+        /// <summary>The plate's drawn size (its rect times its current scale).</summary>
+        public Vector2 PlateSize => Hud ? Hud.rect.size * _plateScale : Vector2.zero;
+        /// <summary>True while the plate is visible and should be kept apart from the others.</summary>
+        public bool PlateShown => Hud && Hud.gameObject.activeInHierarchy && !Dead;
+        /// <summary>True when the plate takes part in separation: shown, and not reduced to statuses under the boss card.</summary>
+        public bool PlateCollides => PlateShown && !_headerOwned;
+        float _plateScale = 1f;
+        bool _emph = true, _headerOwned;
+        int _level;
+
+        /// <summary>
+        /// While the boss card at the top shows this unit, its own name and health bar over its head
+        /// hide (the card already shows them); statuses stay.
+        /// </summary>
+        public void SetHeaderOwned(bool on)
+        {
+            _headerOwned = on;
+            if (_nameText) _nameText.gameObject.SetActive(!on);
+            if (_hp) _hp.gameObject.SetActive(!on);
+            if (_tm) _tm.gameObject.SetActive(!on);
+            if (_ult) _ult.gameObject.SetActive(!on);
+        }
+
+        /// <summary>
+        /// A plate is emphasised (full size, "Lv X Name") while its unit acts, can be targeted or is the
+        /// focus; otherwise it is drawn at BattleLayout.IdlePlateScale with the name alone.
+        /// </summary>
+        void SetEmphasis(bool on, float dt)
+        {
+            _plateScale = Mathf.MoveTowards(_plateScale, on ? 1f : BattleLayout.IdlePlateScale, dt * 2.5f);
+            if (Hud) Hud.localScale = new Vector3(_plateScale, _plateScale, 1);
+            if (on == _emph) return;
+            _emph = on;
+            WriteName();
+        }
 
         public void SetName(int level)
         {
+            _level = level;
+            WriteName();
+        }
+
+        void WriteName()
+        {
             if (!_nameText) return;
             // With a badge the dot is redundant (the mock's nameplates have the icon instead);
-            // without one it stays as the type signal.
+            // without one it stays as the type signal. Idle plates leave the level off; it shows
+            // while the unit acts, is targetable or is the focus, and on the hold-for-stats sheet.
+            string lv = _emph ? $"<color=#B9B2A6>Lv {_level}</color> " : "";
             _nameText.text = _typeBadge
-                ? $"<color=#B9B2A6>Lv {level}</color> {Name}"
-                : $"<color={Affinities.Hex(Type)}>●</color> <color=#B9B2A6>Lv {level}</color> {Name}";
+                ? $"{lv}{Name}"
+                : $"<color={Affinities.Hex(Type)}>●</color> {lv}{Name}";
             if (_typeBadge)
             {
                 float half = Mathf.Min(_nameText.preferredWidth, Hud.rect.width) / 2f;
@@ -406,7 +576,9 @@ namespace Ranksurge.Game
             }
             // S-rank signature auras: sparse motes only, never a glow over the body (SkillFx.Signature.cs).
             if (IsHunter) SkillFx.Aura(DefId, this, dt, ref _auraTimer);
+            SetEmphasis(active || targetable || _focused, dt);
             PlaceHud();
+            TickRing(dt, t);
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
             // The turn and the targets show on the name, not as a ring on the floor: the acting unit's
