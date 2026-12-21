@@ -20,7 +20,7 @@ namespace Ranksurge.Game
     /// One choreography per skill effect key. Each moves the attacker, plays effects and calls
     /// impact(i) at the moment target i is hit, so the battle screen can show damage in sync.
     /// </summary>
-    public static class SkillFx
+    public static partial class SkillFx
     {
         public static IEnumerator Play(string fx, SkillKind kind, bool ultimate, IFxUnit a, List<IFxUnit> targets, Color color, Action<int> impact)
         {
@@ -56,6 +56,11 @@ namespace Ranksurge.Game
                 case "sanctuary": return Heal(a, targets, color, impact, true);
                 case "shield": return Shield(a, targets, color, impact, false);
                 case "titan-wall": return Shield(a, targets, color, impact, true);
+                default:
+                    // Signature and kit effects of the 2026-12-20 hunters (SkillFx.Signature.cs).
+                    var sig = Signature(fx, kind, ultimate, a, targets, color, impact);
+                    if (sig != null) return sig;
+                    break;
             }
             // Unknown key: pick by kind so new content still animates.
             switch (kind)
