@@ -10,33 +10,31 @@ namespace Ranksurge.Tests
     public class BattleLayoutTests
     {
         [Test]
-        public void TheFitBoxSitsInsideTheSafeBoxAndClearsTheLeftMargin()
+        public void TheFitKeepsTheTunedPoseAndOnlyBacksOffALittle()
         {
-            var b = FitBox();
-            Assert.GreaterOrEqual(b.l, AllyLeftMargin);
-            Assert.GreaterOrEqual(b.l, SafeXMin);
-            Assert.LessOrEqual(b.r, SafeXMax);
-            Assert.Greater(b.b, SafeYMin);
-            Assert.Less(b.t, SafeYMax);
-            // 8–10% padding in all.
-            Assert.That(FitPad, Is.InRange(0.08f, 0.10f));
+            // Version 2: fighters keep their full size; the camera starts on the tuned pose.
+            Assert.AreEqual(1f, CameraPullBack);
+            Assert.AreEqual(0f, CameraPitchLift);
+            Assert.LessOrEqual(MaxPullBack, 1.15f, "the fit may shrink fighters by about 10% at most");
+            var ok = FitStep(0.1f, 0.9f, 0.3f, 0.7f);
+            Assert.LessOrEqual(ok.scale, 1f, "a field inside the frame fits as it is");
+            Assert.AreEqual(0, ok.dx, 1e-4);
+            Assert.AreEqual(0, ok.dy, 1e-4, "a field that fits doesn't move up or down");
+            Assert.Greater(FitStep(-0.05f, 0.9f, 0.3f, 0.7f).scale, 1f, "a body past the edge needs backing off");
+            Assert.Greater(FitStep(0.02f, 0.8f, 0.3f, 0.7f).dx, 0, "a field crowding the left edge slides right");
+            var high = FitStep(0.1f, 0.9f, 0.3f, 0.9f);
+            Assert.Less(high.dy, 0, "a head under the header moves the field down");
+            Assert.GreaterOrEqual(0.3f + high.dy, FeetMin - 1e-4, "but never pushes the feet onto the skill tray");
+            var low = FitStep(0.1f, 0.9f, 0.15f, 0.6f);
+            Assert.Greater(low.dy, 0, "feet on the skill tray move the field up");
+            Assert.Greater(FitStep(0.1f, 0.9f, 0.18f, 0.86f).scale, 1f, "too tall for the room between tray and header: back off");
         }
 
         [Test]
-        public void AFieldTooWideAsksTheCameraBackAndCentresIt()
+        public void ACoreIsNarrowerThanAWideModelsBox()
         {
-            var b = FitBox();
-            var s = FitStep(0.02f, 0.98f, 0.3f, 0.5f, 0.6f);
-            Assert.Greater(s.scale, 1.1f, "a field wider than the box needs pulling back");
-            var ok = FitStep(b.l + 0.02f, b.r - 0.02f, b.b + 0.02f, b.t - 0.02f, BodyTopMax - 0.02f);
-            Assert.Less(ok.scale, 1f, "a field inside the box already fits");
-            Assert.AreEqual(0, ok.dx, 1e-4);
-            var off = FitStep(0.0f, 0.4f, 0.3f, 0.5f, 0.6f);
-            Assert.Greater(off.dx, 0, "a field on the left moves right");
-            var tall = FitStep(0.3f, 0.7f, 0.3f, 0.4f, 0.95f);
-            Assert.Greater(tall.scale, 1f, "a body reaching into the header needs pulling back");
-            var high = FitStep(0.3f, 0.7f, 0.45f, 0.5f, 0.7f);
-            Assert.LessOrEqual(0.7f + high.dy, BodyTopMax + 1e-4, "centring never lifts a head into the header");
+            Assert.AreEqual(CoreShare * 6.9f, CoreRadius(3.8f, 6.9f), 1e-4, "a wyrm's wings don't count as body");
+            Assert.AreEqual(0.6f, CoreRadius(0.6f, 3.9f), 1e-4, "a slim hunter keeps its own radius");
         }
 
         [Test]
@@ -85,9 +83,10 @@ namespace Ranksurge.Tests
             Assert.IsTrue(Carer("Support, shields"));
         }
 
-        static readonly P2 Anchor = new P2(3f, 2.6f);
-        static readonly P2[] Slots = { new P2(1.97f, -3.53f), new P2(3.06f, -1.18f), new P2(1.44f, 2.11f), new P2(2.86f, 3.12f) };
-        static readonly (P2, float)[] Team = { (new P2(-2.95f, -1.51f), 0.7f), (new P2(-1.52f, -3.58f), 0.7f), (new P2(-3.64f, 3.96f), 0.7f), (new P2(-1.19f, 1.13f), 0.7f) };
+        // Arena's v2 tables (boss spot, add slots in order, ally slots), so the real layout is what's tested.
+        static readonly P2 Anchor = new P2(2.4f, 0.4f);
+        static readonly P2[] Slots = { new P2(1.97f, -3.53f), new P2(1.3f, -1.6f), new P2(3.06f, -1.18f), new P2(1.44f, 2.11f), new P2(2.86f, 3.12f) };
+        static readonly (P2, float)[] Team = { (new P2(-2.6f, -1.6f), 0.9f), (new P2(-1.52f, -3.58f), 0.9f), (new P2(-3.3f, 3.9f), 0.9f), (new P2(-1.19f, 1.13f), 0.9f) };
 
         static void AssertClear(P2[] at, float[] r)
         {
@@ -103,30 +102,34 @@ namespace Ranksurge.Tests
         [Test]
         public void ABigBossGoesBackRightAndItsAddsStandClearInFront()
         {
-            var r = new[] { 1f, 3.2f, 1f }; // add, wyrm, add
+            var r = new[] { CoreRadius(1.45f, 3.3f), CoreRadius(3.8f, 6.9f), CoreRadius(1.45f, 3.3f) }; // wraith, Eclipse Wyrm, wraith
             var at = PackEnemies(r, Anchor, Slots, Team);
-            Assert.GreaterOrEqual(at[1].side, Anchor.side, "boss on the right");
-            Assert.GreaterOrEqual(at[1].away, Anchor.away, "boss at the back");
+            Assert.AreEqual(Anchor.side, at[1].side, 1e-3, "boss on its spot, right of centre");
+            Assert.GreaterOrEqual(at[1].away, Anchor.away, "boss at or behind its spot");
             Assert.Less(at[0].away, at[1].away, "add ahead of the boss");
             Assert.Less(at[2].away, at[1].away, "add ahead of the boss");
+            Assert.AreEqual(Slots[0].side, at[0].side, 1e-3, "first add on the front slot");
+            Assert.AreEqual(Slots[1].side, at[2].side, 1e-3, "second add on the lower-centre slot, not slid");
+            foreach (var p in at) Assert.Greater(p.side, 0f, "no enemy in the team's half");
             AssertClear(at, r);
         }
 
         [Test]
         public void AnOrdinaryWaveFillsTheForwardSlotsWithoutOverlap()
         {
-            var r = new[] { 0.9f, 1f, 0.8f };
+            var r = new[] { 0.8f, 0.83f, 0.75f };
             var at = PackEnemies(r, Anchor, Slots, Team);
             AssertClear(at, r);
+            foreach (var p in at) Assert.Greater(p.side, 0f, "no enemy in the team's half");
             Assert.AreEqual(Anchor.side, at[1].side, 1e-3, "the biggest takes the back-right anchor");
         }
 
         [Test]
         public void ASoloBossStandsBackRight()
         {
-            var at = PackEnemies(new[] { 3f }, Anchor, Slots, Team);
-            Assert.GreaterOrEqual(at[0].side, Anchor.side);
-            AssertClear(at, new[] { 3f });
+            var at = PackEnemies(new[] { 1.4f }, Anchor, Slots, Team);
+            Assert.AreEqual(Anchor.side, at[0].side, 1e-3);
+            AssertClear(at, new[] { 1.4f });
         }
 
         [Test]

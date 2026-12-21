@@ -196,9 +196,10 @@ namespace Ranksurge.Tests
             // The 3/4 layout (plans/2026-12-14-battle-layout-three-quarter.md), projected through the
             // battle camera at the capture aspect: allies hold the left half with their fronts to the
             // camera, enemies the right, the back pair rides higher than the front pair (the diagonal).
-            // The universal layout (plans/2026-12-21-universal-battle-layout.md) moved the biggest enemy
-            // (the boss) to the back-right corner, behind the forward slots its adds take, so a wide
-            // boss can't stand over them; framing v3 had it front-centre, ahead of its guards.
+            // The universal layout (plans/2026-12-21-universal-battle-layout.md, version 2) stands the
+            // biggest enemy (the boss) right of centre, just behind the slots its adds take first, so its
+            // adds stand in front of it where its wings can't cover them; framing v3 had the boss ahead of
+            // its guards.
             const float aspect = 9f / 16f;
             foreach (var s in Arena.AllySlots)
             {

@@ -292,6 +292,14 @@ namespace Ranksurge.Game
             }
         }
 
+        /// <summary>The fighter's body as a slim column standing on its home spot: its core radius
+        /// (BattleLayout.CoreRadius) and its bounds' height. Wings, robes and tails spread far
+        /// past a body's middle, so framing and packing go by this, not the whole model box.</summary>
+        public BattleFraming.Column CoreColumn() => new BattleFraming.Column(Home, CoreRadius, ModelBounds().size.y);
+
+        /// <summary>The core radius used for packing and framing.</summary>
+        public float CoreRadius => BattleLayout.CoreRadius(FootRadius, Height);
+
         /// <summary>Sizes the soft contact shadow and the target ring to the footprint (radius in world units).</summary>
         public void FitFootprint(float radius)
         {
@@ -512,6 +520,8 @@ namespace Ranksurge.Game
 
         public void SetHp(double hp, double shield, int maxHp, bool instant = false)
         {
+            // A fighter at 0 health is down: its plate goes at once, not after its fall.
+            if (hp <= 0 && Hud) Hud.gameObject.SetActive(false);
             if (_hp) _hp.Set((float)(hp / maxHp), instant, (float)(shield / maxHp));
             if (_hpText) _hpText.text = shield >= 1 ? $"{Mathf.CeilToInt((float)hp):N0} +{Mathf.CeilToInt((float)shield):N0}" : $"{Mathf.CeilToInt((float)hp):N0} / {maxHp:N0}";
         }

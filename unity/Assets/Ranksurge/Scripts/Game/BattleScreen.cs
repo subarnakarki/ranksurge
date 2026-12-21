@@ -186,8 +186,8 @@ namespace Ranksurge.Game
                 _views[u.id] = v;
                 foes.Add(v);
             }
-            var placed = _views.Values.Where(v => !v.IsEnemy).Select(v => (Arena.ToFormation(v.Home), v.FootRadius)).ToList();
-            var spots = BattleLayout.PackEnemies(foes.Select(v => v.FootRadius).ToList(), Arena.ToFormation(Arena.BossSlot),
+            var placed = _views.Values.Where(v => !v.IsEnemy).Select(v => (Arena.ToFormation(v.Home), v.CoreRadius)).ToList();
+            var spots = BattleLayout.PackEnemies(foes.Select(v => v.CoreRadius).ToList(), Arena.ToFormation(Arena.BossSlot),
                 Arena.AddSlots.Select(Arena.ToFormation).ToList(), placed);
             for (int i = 0; i < foes.Count; i++)
             {
@@ -224,7 +224,7 @@ namespace Ranksurge.Game
             var cam = App.Cam;
             if (cam == null) return;
             var baseLook = PaintedStage ? Arena.BattlePaintedCamLook : Arena.BattleCamLook;
-            var boxes = _views.Values.Select(v => v.ModelBounds()).ToList();
+            var boxes = _views.Values.Select(v => v.CoreColumn()).ToList();
             BattleFraming.Fit(cam, Arena.BattleCamPos, baseLook, boxes, out _camPos, out _camLook);
             _fitAspect = cam.aspect; _fitFov = cam.fieldOfView;
             if (_focusTarget == _focus && _pushTarget == 0) _focus = _focusTarget = _camLook;
@@ -672,8 +672,9 @@ namespace Ranksurge.Game
             // Edge to edge: stop at the widest target's edge plus the attacker's own radius (a big boss
             // is never walked into, and a boss's lunge never shoves through the front row).
             float targetRadius = 0f;
+            // The target's whole footprint (a wyrm's wings included), so nobody swings from inside it.
             foreach (var t in targets) if (t is UnitView tv) targetRadius = Mathf.Max(targetRadius, tv.FootRadius);
-            float step = BattleLayout.LungeStep(dist, targetRadius, a.FootRadius);
+            float step = BattleLayout.LungeStep(dist, targetRadius, a.CoreRadius);
             if (!melee || step < 0.1f)
             {
                 yield return new WaitForSeconds(arrive - lean);

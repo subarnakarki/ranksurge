@@ -5,11 +5,11 @@ using UnityEngine;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// Fits the battle camera to the units actually on the field (plans/2026-12-21-universal-battle-layout.md):
-    /// every unit's renderer bounds must sit inside the viewport safe box (BattleLayout), whatever the
-    /// phone's shape or however wide the boss. The camera starts a little farther back and steeper than
-    /// the old fixed pose, pulls back further only as far as the field needs, and slides so the field
-    /// sits in the middle of the box. No per-stage numbers.
+    /// Fits the battle camera to the fighters actually on the field (plans/2026-12-21-universal-battle-layout.md,
+    /// version 2): the tuned battle pose, slid sideways so the field sits evenly between the edges, and
+    /// backed off a little (at most BattleLayout.MaxPullBack) only when a fighter's body would leave the
+    /// frame or reach under the header. The boxes it gets are each fighter's core column
+    /// (UnitView.CoreBounds), not its whole model box. No per-stage numbers.
     /// </summary>
     public static class BattleFraming
     {
@@ -30,7 +30,7 @@ namespace Ranksurge.Game
         /// Solves the camera for the given unit boxes. Uses the camera's current field of view and
         /// aspect (set for the phone), moves it only while solving and puts it back. Returns the pose.
         /// </summary>
-        public static void Fit(Camera cam, Vector3 basePos, Vector3 baseLook, IList<Bounds> boxes, out Vector3 pos, out Vector3 look)
+        public static void Fit(Camera cam, Vector3 basePos, Vector3 baseLook, IList<Column> boxes, out Vector3 pos, out Vector3 look)
         {
             StartPose(basePos, baseLook, out var dir, out var dist);
             float d0 = (basePos - baseLook).magnitude;
@@ -39,7 +39,6 @@ namespace Ranksurge.Game
             if (cam == null || boxes == null || boxes.Count == 0) return;
             var t = cam.transform;
             var savedPos = t.position; var savedRot = t.rotation;
-            var corners = new Vector3[8];
             try
             {
                 for (int iter = 0; iter < 12; iter++)
@@ -47,10 +46,10 @@ namespace Ranksurge.Game
                     pos = look + dir * dist;
                     var rot = Quaternion.LookRotation(-dir, Vector3.up);
                     t.SetPositionAndRotation(pos, rot);
-                    if (!Union(cam, boxes, corners, out float l, out float r, out float fb, out float ft, out float top)) break;
-                    var step = BattleLayout.FitStep(l, r, fb, ft, top);
+                    if (!Union(cam, boxes, out float l, out float r, out float fb, out float top)) break;
+                    var step = BattleLayout.FitStep(l, r, fb, top);
                     bool fits = step.scale <= 1.002f;
-                    if (fits && Mathf.Abs(step.dx) < 0.002f && Mathf.Abs(step.dy) < 0.002f) break;
+                    if ((fits || dist >= d0 * BattleLayout.MaxPullBack - 0.001f) && Mathf.Abs(step.dx) < 0.002f && Mathf.Abs(step.dy) < 0.002f) break;
                     if (!fits) dist = Mathf.Min(dist * step.scale, d0 * BattleLayout.MaxPullBack);
                     // Slide the look point (and the camera with it) so the field's middle lands in the
                     // middle of the box: the frustum's size at the look distance turns viewport units
@@ -63,40 +62,38 @@ namespace Ranksurge.Game
             finally { t.SetPositionAndRotation(savedPos, savedRot); }
         }
 
-        /// <summary>
-        /// Projects every unit box: the side-to-side extent of all corners, the lowest and highest of the
-        /// footprint corners (the box's bottom face, on the ground) and the highest corner of all.
-        /// Corners behind the camera are skipped.
-        /// </summary>
-        static bool Union(Camera cam, IList<Bounds> boxes, Vector3[] c, out float l, out float r, out float fb, out float ft, out float top)
+        /// <summary>A fighter's body for framing: where its feet stand, its core radius and its height.</summary>
+        public struct Column
         {
-            l = fb = float.MaxValue; r = ft = top = float.MinValue;
+            public Vector3 feet; public float radius, height;
+            public Column(Vector3 feet, float radius, float height) { this.feet = feet; this.radius = radius; this.height = height; }
+        }
+
+        /// <summary>
+        /// Projects every fighter's column as the camera sees it: feet and head, each widened by the core
+        /// radius along the camera's own right (a world-aligned box would be measured corner to corner on
+        /// the 3/4 diagonal, 1.4x too wide). Out: the side-to-side extent, the lowest feet and the highest
+        /// head. Points behind the camera are skipped.
+        /// </summary>
+        static bool Union(Camera cam, IList<Column> cols, out float l, out float r, out float feet, out float top)
+        {
+            l = feet = float.MaxValue; r = top = float.MinValue;
             bool any = false;
-            foreach (var box in boxes)
+            var right = cam.transform.right; right.y = 0; right = right.sqrMagnitude > 1e-6f ? right.normalized : Vector3.right;
+            foreach (var c in cols)
             {
-                var mn = box.min; var mx = box.max;
-                c[0] = new Vector3(mn.x, mn.y, mn.z); c[1] = new Vector3(mx.x, mn.y, mn.z);
-                c[2] = new Vector3(mn.x, mn.y, mx.z); c[3] = new Vector3(mx.x, mn.y, mx.z);
-                c[4] = new Vector3(mn.x, mx.y, mn.z); c[5] = new Vector3(mx.x, mx.y, mn.z);
-                c[6] = new Vector3(mn.x, mx.y, mx.z); c[7] = new Vector3(mx.x, mx.y, mx.z);
-                for (int i = 0; i < 8; i++)
+                var head = c.feet + Vector3.up * c.height;
+                for (int i = 0; i < 4; i++)
                 {
-                    var v = cam.WorldToViewportPoint(c[i]);
+                    var p = (i < 2 ? c.feet : head) + right * (i % 2 == 0 ? -c.radius : c.radius);
+                    var v = cam.WorldToViewportPoint(p);
                     if (v.z <= 0.01f) continue;
                     any = true;
-                    l = Mathf.Min(l, v.x); r = Mathf.Max(r, v.x); top = Mathf.Max(top, v.y);
-                    if (i < 4) { fb = Mathf.Min(fb, v.y); ft = Mathf.Max(ft, v.y); }
+                    l = Mathf.Min(l, v.x); r = Mathf.Max(r, v.x);
+                    if (i < 2) feet = Mathf.Min(feet, v.y); else top = Mathf.Max(top, v.y);
                 }
             }
             return any;
-        }
-
-        /// <summary>The viewport box of one unit box under the camera as it stands now.</summary>
-        public static Rect Viewport(Camera cam, Bounds box)
-        {
-            var c = new Vector3[8];
-            Union(cam, new[] { box }, c, out float l, out float r, out float fb, out float ft, out float t);
-            return Rect.MinMaxRect(l, fb, r, t);
         }
     }
 }

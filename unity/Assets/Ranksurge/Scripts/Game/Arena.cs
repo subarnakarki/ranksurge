@@ -63,19 +63,21 @@ namespace Ranksurge.Game
         /// (plans/2026-12-15-battle-placement.md) so each slot's feet project onto the ground
         /// points Subarna marked on a device screenshot: the field drops into the lower two-thirds
         /// of the screen, the team descending the left diagonal, front slots riding negative away
-        /// (toward the camera) so they read bigger.</summary>
-        public static readonly Vector3[] AllySlots = { Spread(-2.95f, -1.51f), Spread(-1.52f, -3.58f), Spread(-3.64f, 3.96f), Spread(-1.19f, 1.13f) };
+        /// (toward the camera) so they read bigger. The two left slots moved in a little on
+        /// 2026-12-21 (universal layout v2) so the front-left hunter clears the left edge.</summary>
+        public static readonly Vector3[] AllySlots = { Spread(-2.6f, -1.6f), Spread(-1.52f, -3.58f), Spread(-3.3f, 3.9f), Spread(-1.19f, 1.13f) };
         /// <summary>Enemy slots, the ally diagonal mirrored: front pair first, then the back slots.
         /// The outer pair sits on Subarna's right-side marks; the inner pair extends the diagonal.</summary>
         public static readonly Vector3[] EnemySlots = { Spread(1.97f, -3.53f), Spread(3.06f, -1.18f), Spread(1.44f, 2.11f), Spread(2.86f, 3.12f) };
-        /// <summary>Where the biggest enemy of a wave stands (the boss, when there is one): the back-right
-        /// corner of the enemy side, so a wide body can never stand over its adds or the team's front row.
+        /// <summary>Where the biggest enemy of a wave stands (the boss, when there is one): right of centre
+        /// on the enemy side, just behind framing v3's boss slot, so it stays big while its adds stand in
+        /// front of it (version 2, after Subarna's phone check of 7-4; version 1 put it in the far corner).
         /// Bodies wider than an ordinary unit grow straight back from here (BattleLayout.PackEnemies).
         /// It replaced framing v3's front-centre boss slot (plans/2026-12-21-universal-battle-layout.md).</summary>
-        public static readonly Vector3 BossSlot = Spread(3.0f, 2.6f);
-        /// <summary>Where smaller enemies of a wave stand, best first: forward, then lower-centre-right,
-        /// then the back pair (BattleLayout.PackEnemies takes the first whose footprint is clear).</summary>
-        public static readonly Vector3[] AddSlots = { EnemySlots[1], EnemySlots[0], Spread(1.2f, -1.0f), EnemySlots[2], EnemySlots[3] };
+        public static readonly Vector3 BossSlot = Spread(2.4f, 0.4f);
+        /// <summary>Where smaller enemies of a wave stand, best first: in front of the boss spot (the front
+        /// slot, then lower-centre), then beside it, then the back pair (BattleLayout.PackEnemies takes the first whose footprint is clear).</summary>
+        public static readonly Vector3[] AddSlots = { EnemySlots[0], Spread(1.3f, -1.6f), EnemySlots[1], EnemySlots[2], EnemySlots[3] };
 
         /// <summary>A ground point in formation axes (side, away), for BattleLayout's maths.</summary>
         public static BattleLayout.P2 ToFormation(Vector3 p)

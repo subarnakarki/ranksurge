@@ -12,32 +12,55 @@ namespace Ranksurge.Core
     /// </summary>
     public static class BattleLayout
     {
-        // ---------- the safe box (viewport: 0 bottom-left, 1 top-right) ----------
+        // ---------- the frame (viewport: 0 bottom-left, 1 top-right) ----------
+        // Version 2 (plans/2026-12-21-universal-battle-layout.md, after Subarna's phone check of 7-4):
+        // the camera stays on the tuned battle pose so fighters keep their full size. The fit only
+        // slides the field sideways to even its margins and backs off a little, never more than
+        // MaxPullBack, when a fighter's body would leave the frame or reach under the header.
+        // Version 1 fitted every model's whole bounding box (wings, robes, tails) into a small box,
+        // which backed the camera off up to 2x and shrank everyone; that is gone.
 
-        /// <summary>The playfield every unit's bounds must sit in: below the turn bar and boss card,
-        /// above the skill tray, clear of the side edges.</summary>
+        /// <summary>The playfield the fighters' feet sit in (the spec's safe box), for reference and tests.</summary>
         public const float SafeXMin = 0.10f, SafeXMax = 0.90f, SafeYMin = 0.24f, SafeYMax = 0.62f;
-        /// <summary>Padding inside the safe box, as a share of the box (split between both sides of an axis).</summary>
-        public const float FitPad = 0.09f;
-        /// <summary>The allies' bounds also clear this much of the left edge (the 15–20% margin).</summary>
-        public const float AllyLeftMargin = 0.15f;
-        /// <summary>
-        /// How the box applies up and down: the units' footprints (their bounds where they meet the
-        /// ground) sit inside the box's height, and the tops of their bodies stay below this line, so
-        /// overhead plates keep room under the turn bar and the boss card. Side to side, the whole
-        /// bounds (wings included) sit inside the box. Fitting whole bodies into the box's 38% height
-        /// would shrink every unit to about half its size (measured 2026-12-21).
-        /// </summary>
-        public const float BodyTopMax = 0.72f;
-        /// <summary>The slot table's side-to-side spread (1 = framing v3's): pulled in 20% so the field
-        /// fits the box's width without the camera backing off as far.</summary>
-        public const float FormationSpread = 0.8f;
+        /// <summary>How far in from each side edge every body stays.</summary>
+        public const float EdgeMargin = 0.03f;
+        /// <summary>Body tops stay below this line (under the turn bar and the boss card).</summary>
+        public const float BodyTopMax = 0.83f;
+        /// <summary>Feet stay above this line (clear of the skill tray, 380 of 1920 px, and its relic row).</summary>
+        public const float FeetMin = 0.21f;
+        /// <summary>The slot table's side-to-side spread (1 = the tuned table).</summary>
+        public const float FormationSpread = 1.0f;
 
-        /// <summary>The camera starts this much farther back along its line of sight than the old
-        /// battle pose, and this many degrees steeper, before the fit pulls it back further if needed.</summary>
-        public const float CameraPullBack = 1.13f, CameraPitchLift = 2.5f;
-        /// <summary>The fit never pulls the camera back past this multiple of the starting distance.</summary>
-        public const float MaxPullBack = 2.0f;
+        /// <summary>The camera starts on the tuned battle pose (no pull-back, no extra pitch).</summary>
+        public const float CameraPullBack = 1.0f, CameraPitchLift = 0f;
+        /// <summary>The most the fit backs the camera off, so fighters never shrink by more than about 13%.</summary>
+        public const float MaxPullBack = 1.15f;
+
+        /// <summary>
+        /// One step of the camera fit. In: the projected extent of every fighter's body side to side
+        /// (<paramref name="l"/>, <paramref name="r"/>), the lowest feet (<paramref name="feet"/>) and the
+        /// highest body top (<paramref name="top"/>). Out: how much the camera must back off (1 = it
+        /// fits), how far the field moves sideways to sit evenly between the edges, and how far it moves
+        /// up or down: only when a head reaches under the header or feet reach the skill tray, and never
+        /// pushing the other end past its own line.
+        /// </summary>
+        public static (float scale, float dx, float dy) FitStep(float l, float r, float feet, float top)
+        {
+            float room = 1f - 2f * EdgeMargin;
+            float scale = Math.Max((r - l) / room, (top - feet) / (BodyTopMax - FeetMin));
+            float dx = 0.5f - (l + r) * 0.5f;
+            float dy = 0f;
+            if (top > BodyTopMax) dy = Math.Max(BodyTopMax - top, Math.Min(0f, FeetMin - feet));
+            else if (feet < FeetMin) dy = Math.Min(FeetMin - feet, Math.Max(0f, BodyTopMax - top));
+            return (scale, dx, dy);
+        }
+
+        /// <summary>The share of a fighter's bounds radius counted as its body (wings, robes and tails spread
+        /// far past it): packing and the fit use min(bounds radius, CoreShare x height).</summary>
+        public const float CoreShare = 0.25f;
+
+        /// <summary>A fighter's core radius: its bounds radius, but never more than CoreShare of its height.</summary>
+        public static float CoreRadius(float boundsRadius, float height) => Math.Max(0.3f, Math.Min(boundsRadius, CoreShare * height));
 
         /// <summary>Back-row units are drawn this much smaller than the front row.</summary>
         public const float BackRowScale = 0.90f;
@@ -56,32 +79,6 @@ namespace Ranksurge.Core
             if (u.side == Side.Ally) return AllyHeight;
             if (u.boss) return BossHeight * (BossScale.TryGetValue(u.defId ?? "", out var k) ? k : 1f);
             return u.kind == UnitKind.Echo ? EchoHeight : EnemyHeight;
-        }
-
-        /// <summary>The padded box the fit aims for: Left, Right, Bottom, Top in viewport units.</summary>
-        public static (float l, float r, float b, float t) FitBox()
-        {
-            float px = (SafeXMax - SafeXMin) * FitPad * 0.5f, py = (SafeYMax - SafeYMin) * FitPad * 0.5f;
-            return (Math.Max(SafeXMin + px, AllyLeftMargin), SafeXMax - px, SafeYMin + py, SafeYMax - py);
-        }
-
-        /// <summary>
-        /// One step of the camera fit. In: the projected bounds of every unit, side to side
-        /// (<paramref name="l"/>, <paramref name="r"/>), the footprints' lowest and highest points
-        /// (<paramref name="footB"/>, <paramref name="footT"/>) and the highest body top
-        /// (<paramref name="top"/>). Out: how much the camera's distance must grow (1 = it fits) and how
-        /// far the field must move (viewport units): centred side to side in the padded box, footprints
-        /// centred up and down unless that would lift a body top past BodyTopMax or a foot under the box.
-        /// </summary>
-        public static (float scale, float dx, float dy) FitStep(float l, float r, float footB, float footT, float top)
-        {
-            var box = FitBox();
-            float scale = Math.Max((r - l) / (box.r - box.l), Math.Max((footT - footB) / (box.t - box.b), (top - footB) / (BodyTopMax - box.b)));
-            float dx = (box.l + box.r) * 0.5f - (l + r) * 0.5f;
-            float dy = (box.b + box.t) * 0.5f - (footB + footT) * 0.5f;
-            if (top + dy > BodyTopMax) dy = BodyTopMax - top;
-            dy = Math.Max(dy, box.b - footB);
-            return (scale, dx, dy);
         }
 
         // ---------- allies: role-based slots ----------
@@ -154,7 +151,7 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Clear ground kept between two units' footprints.</summary>
-        public const float PackGap = 0.4f;
+        public const float PackGap = 0.3f;
         /// <summary>How far a unit that fits no slot slides toward the camera per try, and how many tries.</summary>
         const float SlideStep = 0.35f; const int SlideTries = 24;
 
@@ -193,12 +190,12 @@ namespace Ranksurge.Core
                     if (pick >= 0) { spot = free[pick]; free.RemoveAt(pick); }
                     else
                     {
-                        // Nothing clear: slide the best open slot toward the camera (and a touch left,
-                        // toward the field's middle) until the footprint clears.
+                        // Nothing clear: slide the best open slot toward the camera and a touch right,
+                        // never left into the team's half, until the footprint clears.
                         spot = free.Count > 0 ? free[0] : bigAnchor;
                         if (free.Count > 0) free.RemoveAt(0);
                         for (int s = 0; s < SlideTries && !Clear(spot, r); s++)
-                            spot = new P2(spot.side - SlideStep * 0.35f, spot.away - SlideStep);
+                            spot = new P2(spot.side + SlideStep * 0.25f, spot.away - SlideStep);
                     }
                 }
                 result[i] = spot;
@@ -213,9 +210,8 @@ namespace Ranksurge.Core
         public const float LungeStopMin = 3.2f;
         /// <summary>Room left for the swing between the two bodies' edges.</summary>
         public const float LungeReach = 0.6f;
-        /// <summary>The longest lunge. The biggest enemy now stands at the back-right corner, about twice
-        /// as far from the front row as framing v3's boss slot, so the cap doubled with it.</summary>
-        public const float LungeMax = 6f;
+        /// <summary>The longest lunge (the biggest enemy stands a little behind framing v3's boss slot).</summary>
+        public const float LungeMax = 4f;
 
         /// <summary>
         /// How far a melee attacker steps toward a target <paramref name="dist"/> away: it stops at the
