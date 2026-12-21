@@ -207,8 +207,11 @@ namespace Ranksurge.Tests
             Assert.Throws<RulesException>(() => Progression.RepeatBreach(s, 0, 0, 3, 1, null, null, 1, Difficulty.Medium));
             s.clearedMedium = 1;
             var r = Progression.RepeatBreach(s, 0, 0, 3, 1, null, null, 1, Difficulty.Medium);
-            Assert.AreEqual(3, r.runs);
-            Assert.AreEqual(1, s.clearedMedium);
+            // Repeats stop at the first loss. Since the Old Market got its own monsters (PR #199) the starter team
+            // can lose a Medium run, so this checks the tier bookkeeping, not the win streak.
+            Assert.That(r.runs, Is.InRange(1, 3));
+            Assert.That(r.wins, Is.EqualTo(r.runs).Or.EqualTo(r.runs - 1));
+            Assert.AreEqual(1, s.clearedMedium, "repeats don't move Medium progress");
         }
 
         [Test]
