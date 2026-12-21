@@ -21,7 +21,7 @@ Seven of the twelve are Christmas themed (marked 🎄 here only), so with Noelle
 | `liv` | Liv Sandell, Lucia Lightbearer | Radiant | S | Healer, cleanses | 🎄 yes |
 | `estelle` | Estelle Marchetti, Treetop Star | Radiant | A | DPS, blinds | 🎄 yes |
 | `nikolai` | Nikolai Volkov, Midnight Gift-Runner | Radiant | B | Support, attack up | 🎄 yes |
-| `oren` | Oren Adeyemi, Lighthouse Keeper | Radiant | C | Tank, blinds | no |
+| `oren` | Oren Adeyemi, Harbor Warden | Radiant | C | Tank, blinds | no |
 | `tamsin` | Tamsin Reyes, Flashbulb | Radiant | D | DPS, blinds | no |
 | `isolde` | Isolde Perchtwald, Yule Witch | Umbral | S | Debuffer, marks | 🎄 yes |
 | `anton` | Anton Belzer, Belsnickel | Umbral | A | Bruiser, marks | 🎄 yes |
@@ -148,7 +148,7 @@ Dark moody painterly 3D model reference sheet of a single weapon prop for a game
 
 ## 4. Oren Adeyemi
 
-- **Id, title:** `oren`, Lighthouse Keeper
+- **Id, title:** `oren`, Harbor Warden
 - **Age, gender:** 38, male
 - **Type, rank, role:** Radiant, C, Tank, blinds
 - **Glow:** `#FEF9C3` · **District:** Harbor 7
