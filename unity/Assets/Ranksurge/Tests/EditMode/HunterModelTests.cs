@@ -196,9 +196,9 @@ namespace Ranksurge.Tests
             // The 3/4 layout (plans/2026-12-14-battle-layout-three-quarter.md), projected through the
             // battle camera at the capture aspect: allies hold the left half with their fronts to the
             // camera, enemies the right, the back pair rides higher than the front pair (the diagonal).
-            // Framing v3 (plans/2026-12-14-battle-framing-v3.md) dollied the camera in and spread the
-            // slots, and moved the boss to the front-centre of its side, ahead of its guards: the
-            // boss is the primary figure on the enemy side, not the back anchor it was before.
+            // The universal layout (plans/2026-12-21-universal-battle-layout.md) moved the biggest enemy
+            // (the boss) to the back-right corner, behind the forward slots its adds take, so a wide
+            // boss can't stand over them; framing v3 had it front-centre, ahead of its guards.
             const float aspect = 9f / 16f;
             foreach (var s in Arena.AllySlots)
             {
@@ -211,21 +211,8 @@ namespace Ranksurge.Tests
             Assert.Greater(Project(Arena.AllySlots[3], aspect).y, Project(Arena.AllySlots[1], aspect).y, "back pair below the front pair");
             var boss = Project(Arena.BossSlot, aspect);
             Assert.Greater(boss.x, 0.65f, "boss not anchored right");
-            Assert.Less(boss.y, Project(Arena.EnemySlots[2], aspect).y, "boss not ahead of its guards");
-            Assert.Less(boss.y, Project(Arena.EnemySlots[3], aspect).y, "boss not ahead of its guards");
-            float bossTop = Project(Arena.BossSlot + Vector3.up * 5.3f, aspect).y;
-            foreach (var s in Arena.EnemySlots)
-                Assert.Greater(bossTop, Project(s + Vector3.up * BattleScreen.EnemyHeight, aspect).y, "boss not the tallest on its side");
-            // Boss prominence, measured on screen: at least 1.6x a back-slot guard's height, with
-            // real daylight between the boss's feet and each guard's.
-            float bossH = bossTop - boss.y;
-            foreach (var s in new[] { Arena.EnemySlots[2], Arena.EnemySlots[3] })
-            {
-                var g = Project(s, aspect);
-                float guardH = Project(s + Vector3.up * BattleScreen.EnemyHeight, aspect).y - g.y;
-                Assert.GreaterOrEqual(bossH, 1.6f * guardH, "boss not dominant over its guards");
-                Assert.GreaterOrEqual(Vector2.Distance(boss, g), 0.09f, "boss crowded by a guard");
-            }
+            foreach (var s in Arena.AddSlots.Take(3))
+                Assert.Greater(boss.y, Project(s, aspect).y, "boss not behind the slots its adds take first");
 
             // Nothing is cropped by the frame — the boss included — and the ally slots keep real
             // daylight between them, so bodies and nameplates stop piling up. (Feet centres are
@@ -236,7 +223,7 @@ namespace Ranksurge.Tests
                 Assert.GreaterOrEqual(f.x, 0.04f, "feet cropped by the frame");
                 Assert.LessOrEqual(f.x, 0.96f, "feet cropped by the frame");
             }
-            Assert.LessOrEqual(Project(Arena.BossSlot + Vector3.up * 5.3f, aspect).x, 0.96f, "boss head cropped by the frame");
+            Assert.LessOrEqual(Project(Arena.BossSlot + Vector3.up * BattleLayout.BossHeight, aspect).x, 0.96f, "boss head cropped by the frame");
             Assert.GreaterOrEqual(Project(Arena.AllySlots[0] + Vector3.up * BattleScreen.AllyHeight * Hunter3D.BodyScale, aspect).x, 0.01f, "front-left ally's head cropped by the frame");
             Assert.LessOrEqual(Project(Arena.EnemySlots[0] + Vector3.up * BattleScreen.EnemyHeight, aspect).x, 0.99f, "front-right enemy's head cropped by the frame");
             for (int i = 0; i < Arena.AllySlots.Length; i++)

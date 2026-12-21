@@ -17,8 +17,9 @@ namespace Ranksurge.Game
     public sealed class BattleScreen : GameScreen
     {
         /// <summary>Hunter unit height. Hunters stand 18% taller than a normal monster (2026-12-14
-        /// playtest: they read small next to the golems). Where units stand is Arena's slot table.</summary>
-        public const float EnemyHeight = 3.3f, AllyHeight = 3.9f;
+        /// playtest: they read small next to the golems). Every height is BattleLayout.HeightOf; where
+        /// units stand is BattleLayout's placement over Arena's slots (plans/2026-12-21-universal-battle-layout.md).</summary>
+        public const float EnemyHeight = BattleLayout.EnemyHeight, AllyHeight = BattleLayout.AllyHeight;
 
         readonly int _district, _breach;
         /// <summary>The story tier this breach is fought on (Normal for the prologue, tutorial and arena).</summary>
@@ -77,6 +78,9 @@ namespace Ranksurge.Game
         /// <summary>True when this battle stands in front of a painted stage backdrop (the capture test checks it).</summary>
         public bool PaintedStage => _arena != null && _arena.Painted;
         Vector3 _focus = Arena.BattleCamLook, _focusTarget = Arena.BattleCamLook;
+        /// <summary>The camera fitted to this battle's field (BattleFraming), and the phone shape it was fitted for.</summary>
+        Vector3 _camPos = Arena.BattleCamPos, _camLook = Arena.BattleCamLook;
+        float _fitAspect, _fitFov, _fitAgain = 0.5f;
         float _push, _pushTarget, _camTime, _intro;
 
         public BattleScreen(int district, int breach, IEnumerable<OathId> oaths = null, Difficulty tier = Difficulty.Normal)
@@ -120,6 +124,7 @@ namespace Ranksurge.Game
             srt.anchoredPosition = new Vector2(0, 310);
             srt.localScale = new Vector3(1, -1, 1);
             BuildUnits();
+            FitField();
             BuildTop();
             BuildBossBar();
             BuildSkillPanel();
@@ -127,6 +132,12 @@ namespace Ranksurge.Game
             _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill();
             App.TimeScale = _speed;
             App.StartCoroutine(Flow());
+        }
+
+        public override void Close()
+        {
+            CameraBackdrop.Live = null;
+            base.Close();
         }
 
         public override void Back()
@@ -146,35 +157,49 @@ namespace Ranksurge.Game
             var enemies = units.Where(u => u.side == Side.Enemy).ToList();
             var allies = units.Where(u => u.side == Side.Ally).ToList();
 
-            // The 3/4 side layout (plans/2026-12-14-battle-layout-three-quarter.md): fixed slots from
-            // Arena's table, computed once here. The team fills its diagonal front pair first, then
-            // the back pair; enemies mirror it. A boss takes the front-centre slot ahead of its
-            // guards (framing v3, plans/2026-12-14-battle-framing-v3.md), so its guards fall in
-            // behind it on the back slots instead of the front pair. Back slots draw behind front
-            // slots, as the old rows did.
-            var foeSlots = enemies.Any(e => e.boss)
-                ? EnemyBackFill(enemies.Count(e => !e.boss))
-                : EnemyFill(enemies.Count(e => !e.boss));
-            int foe = 0;
-            foreach (var u in enemies)
+            // The universal layout (plans/2026-12-21-universal-battle-layout.md). Allies keep the
+            // staggered 2x2 of Arena's slots, filled by role: melee and the toughest in front,
+            // healers, supports and ranged in the back pair, which stands 10% smaller.
+            var members = allies.Select(u =>
             {
-                float h = u.boss ? 5.3f : (u.kind == UnitKind.Echo ? 4.3f : EnemyHeight);
-                var at = u.boss ? Arena.BossSlot : foeSlots[Mathf.Min(foe++, foeSlots.Length - 1)];
-                bool back = u.boss || at == Arena.EnemySlots[2] || at == Arena.EnemySlots[3];
-                var v = new UnitView(World, u, at, h, Fx.OrderUnits + (back ? 0 : 10) + (u.boss ? 5 : 0));
-                if (back && !u.boss) v.PlateLift = 1.0f;
-                _views[u.id] = v;
-            }
+                GameData.Hunters.TryGetValue(u.defId ?? "", out var d);
+                return new BattleLayout.Member(d != null && BattleLayout.Backline(d.weapon, d.role), d != null && BattleLayout.Carer(d.role), u.maxHp);
+            }).ToList();
+            var allySlot = BattleLayout.AllySlots(members);
             for (int i = 0; i < allies.Count; i++)
             {
                 var u = allies[i];
-                var v = new UnitView(World, u, Arena.AllySlots[Mathf.Min(i, Arena.AllySlots.Length - 1)], AllyHeight, Fx.OrderUnits + 20 + (i < 2 ? 10 : 0));
-                if (i >= 2) v.PlateLift = 1.0f;
+                int slot = Mathf.Min(allySlot[i], Arena.AllySlots.Length - 1);
+                var v = new UnitView(World, u, Arena.AllySlots[slot], BattleLayout.HeightOf(u), Fx.OrderUnits + 20);
+                if (slot >= 2) v.SetDepthScale(BattleLayout.BackRowScale);
                 _views[u.id] = v;
             }
+
+            // Enemies are built first and measured, then packed by footprint: the biggest (the boss,
+            // when there is one) takes the back-right corner, the smaller ones the forward slots whose
+            // ground is clear of everyone already standing, so a wide boss never stands over its adds
+            // or the team's front row.
+            var foes = new List<UnitView>();
+            foreach (var u in enemies)
+            {
+                var v = new UnitView(World, u, Arena.BossSlot, BattleLayout.HeightOf(u), Fx.OrderUnits);
+                _views[u.id] = v;
+                foes.Add(v);
+            }
+            var placed = _views.Values.Where(v => !v.IsEnemy).Select(v => (Arena.ToFormation(v.Home), v.FootRadius)).ToList();
+            var spots = BattleLayout.PackEnemies(foes.Select(v => v.FootRadius).ToList(), Arena.ToFormation(Arena.BossSlot),
+                Arena.AddSlots.Select(Arena.ToFormation).ToList(), placed);
+            for (int i = 0; i < foes.Count; i++)
+            {
+                foes[i].Relocate(Arena.FromFormation(spots[i]));
+                // Adds that end up past the field's middle are the enemy's back row.
+                if (!foes[i].Boss && spots[i].away >= 1f) foes[i].SetDepthScale(BattleLayout.BackRowScale);
+            }
+
             foreach (var u in units)
             {
                 var v = _views[u.id];
+                v.FitFootprint(v.FootRadius);
                 v.BuildHud(_hudLayer, u.side == Side.Ally);
                 v.SetName(u.level);
                 v.SetHp(u.hp, u.shield, u.maxHp, true);
@@ -189,24 +214,29 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>Which enemy slots a group of non-boss enemies fills: a lone enemy takes the near
-        /// front slot, a pair takes the front pair, then the back slots fill near to far.</summary>
-        static Vector3[] EnemyFill(int n) => n <= 1
-            ? new[] { Arena.EnemySlots[1] }
-            : n == 2
-                ? new[] { Arena.EnemySlots[0], Arena.EnemySlots[1] }
-                : n == 3
-                    ? new[] { Arena.EnemySlots[0], Arena.EnemySlots[1], Arena.EnemySlots[2] }
-                    : Arena.EnemySlots;
-
-        /// <summary>Which slots a boss's guards fill: the back pair first, so the boss ahead of
-        /// them stays the primary figure on the enemy side; a third guard takes the inner front
-        /// slot.</summary>
-        static Vector3[] EnemyBackFill(int n) => n <= 1
-            ? new[] { Arena.EnemySlots[2] }
-            : n == 2
-                ? new[] { Arena.EnemySlots[2], Arena.EnemySlots[3] }
-                : new[] { Arena.EnemySlots[2], Arena.EnemySlots[3], Arena.EnemySlots[1] };
+        /// <summary>
+        /// Fits the camera to every unit's bounds (BattleFraming, the safe box in BattleLayout), keys the
+        /// painted floor to the real feet, and sets each unit's sprite order from where its feet land on
+        /// screen. Runs at wave start and again when the phone's shape changes.
+        /// </summary>
+        void FitField()
+        {
+            var cam = App.Cam;
+            if (cam == null) return;
+            var baseLook = PaintedStage ? Arena.BattlePaintedCamLook : Arena.BattleCamLook;
+            var boxes = _views.Values.Select(v => v.ModelBounds()).ToList();
+            BattleFraming.Fit(cam, Arena.BattleCamPos, baseLook, boxes, out _camPos, out _camLook);
+            _fitAspect = cam.aspect; _fitFov = cam.fieldOfView;
+            if (_focusTarget == _focus && _pushTarget == 0) _focus = _focusTarget = _camLook;
+            if (PaintedStage) App.SetCameraPose(_camPos, Quaternion.LookRotation(_camLook - _camPos, Vector3.up));
+            CameraBackdrop.Live = _views.Values.Select(v => v.Home).ToList();
+            // Sorting follows the feet: the lower a unit's feet on screen, the nearer, the later it draws.
+            var was = cam.transform.position; var wasRot = cam.transform.rotation;
+            cam.transform.SetPositionAndRotation(_camPos, Quaternion.LookRotation(_camLook - _camPos, Vector3.up));
+            foreach (var v in _views.Values)
+                v.SetSortOrder(Fx.OrderUnits + 10 + Mathf.RoundToInt((1f - cam.WorldToViewportPoint(v.Home).y) * 40f));
+            cam.transform.SetPositionAndRotation(was, wasRot);
+        }
 
         void BuildTop()
         {
@@ -218,16 +248,34 @@ namespace Ranksurge.Game
 
             var d = GameData.Districts[_district];
             var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1} · {(_tier == Difficulty.Normal ? Arena.StageName(_district, _breach) : Difficulties.Name(_tier))}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
-            label.rectTransform.At(0, 1, 28, -160, 520, 60);
+            // One line, always: the title shrinks until it fits before the leftmost top button.
+            float titleW = (_replay ? 552f : 684f) - 28f - 16f;
+            label.rectTransform.At(0, 1, 28, -160, titleW, 60);
+            OneLine(label, titleW, 32, 18);
             if (_oaths.Count > 0)
             {
                 var o = Ui.Text(top, string.Join("  ", _oaths.Select(x => Oaths.All[x].name)), 24, Palette.Hex("#FCA5A5"), TextAnchor.MiddleLeft);
                 o.rectTransform.At(0, 1, 28, -205, 700, 40);
             }
 
-            var hint = Ui.Text(top, "Hold a unit for its full stats", 22, Palette.TextDim.WithA(0.8f), TextAnchor.MiddleRight);
-            hint.rectTransform.At(1, 1, -24, -232, 520, 34);
-            hint.raycastTarget = false;
+            // The stats hint sits in a dark pill under the buttons (it was bare text over the painted
+            // header), and only for a player's first few battles.
+            int hintSeen = PlayerPrefs.GetInt(StatsHintKey, 0);
+            if (hintSeen < StatsHintBattles)
+            {
+                // The guided prologue fight doesn't use up a showing; the player isn't free to try it there.
+                if (_prologue == null && !TutorialFlow.Active) PlayerPrefs.SetInt(StatsHintKey, hintSeen + 1);
+                var hint = Ui.Text(top, "Hold a unit for its full stats", 22, Palette.TextMain.WithA(0.92f), TextAnchor.MiddleCenter);
+                hint.horizontalOverflow = HorizontalWrapMode.Overflow;
+                float hw = hint.preferredWidth + 36f;
+                var pill = Ui.Image(top, Art.Pill, Palette.NavyDeep.WithA(0.72f), "hint-pill");
+                pill.type = Image.Type.Sliced;
+                pill.raycastTarget = false;
+                pill.rectTransform.At(1, 1, -24, -232, hw, 34);
+                hint.transform.SetParent(pill.transform, false);
+                hint.rectTransform.Fill();
+                hint.raycastTarget = false;
+            }
 
             _speedBtn = Ui.Button(top, _speed + "x", ToggleSpeed, Ui.Style.Secondary, 34);
             _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
@@ -248,6 +296,23 @@ namespace Ranksurge.Game
             // Guided fights have one way forward: no retreat, and the prologue's casts are the player's own.
             if (TutorialFlow.Active) exit.gameObject.SetActive(false);
             if (_prologue != null) _autoBtn.gameObject.SetActive(false);
+        }
+
+        /// <summary>The stats hint shows for this many battles (counted on this phone).</summary>
+        public const int StatsHintBattles = 3;
+        public const string StatsHintKey = "rs.battle.stats-hint";
+
+        /// <summary>Shrinks a label's font, from max down to min, until it fits on one line in maxWidth.</summary>
+        static void OneLine(Text t, float maxWidth, int max, int min)
+        {
+            t.resizeTextForBestFit = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            t.verticalOverflow = VerticalWrapMode.Overflow;
+            for (int size = max; size >= min; size--)
+            {
+                t.fontSize = size;
+                if (t.preferredWidth <= maxWidth) return;
+            }
         }
 
         // ---------- boss bar: a named health bar across the top, and whether its Echo can be taken ----------
@@ -309,6 +374,8 @@ namespace Ranksurge.Game
                 chip.raycastTarget = false;
             }
             else _bossBar.sizeDelta = new Vector2(820, 96);
+            // The card shows the boss's name and health, so its own plate over its head hides them.
+            if (_views.TryGetValue(_bossId, out var bossView)) bossView.SetHeaderOwned(true);
             RefreshBossBar(true);
         }
 
@@ -568,6 +635,7 @@ namespace Ranksurge.Game
                         RefreshStatuses(v);
                         break;
                     case EventType.Death:
+                        MarkKnockedOut(v.Id);
                         yield return v.Die();
                         break;
                 }
@@ -580,7 +648,7 @@ namespace Ranksurge.Game
         /// <summary>Hit-stop on a normal contact, in seconds; crits and ultimates use Fx.HitStopMax.</summary>
         public const float HitStop = 0.075f;
         /// <summary>Melee lunge: at most this far, stopping this far short of the target's feet.</summary>
-        public const float LungeMax = 3f, LungeStop = 3.2f;
+        public const float LungeMax = BattleLayout.LungeMax, LungeStop = BattleLayout.LungeStopMin;
         /// <summary>Lean back before a strike, back-off distance for a shot or cast, and the walk home.</summary>
         /// <summary>Seconds the field holds on the winners' Victory clips before the results open.</summary>
         public const float VictoryHold = 1.1f;
@@ -601,7 +669,11 @@ namespace Ranksurge.Game
             dir = dist > 0.01f ? dir / dist : Vector3.forward;
             float lean = Mathf.Min(LeanTime, arrive * 0.4f);
             yield return a.StepTo(a.Home - dir * (melee ? LeanBack : LeanBack * 0.6f), lean, Ease.OutQuad, aim);
-            float step = Mathf.Clamp(dist - LungeStop, 0f, LungeMax);
+            // Edge to edge: stop at the widest target's edge plus the attacker's own radius (a big boss
+            // is never walked into, and a boss's lunge never shoves through the front row).
+            float targetRadius = 0f;
+            foreach (var t in targets) if (t is UnitView tv) targetRadius = Mathf.Max(targetRadius, tv.FootRadius);
+            float step = BattleLayout.LungeStep(dist, targetRadius, a.FootRadius);
             if (!melee || step < 0.1f)
             {
                 yield return new WaitForSeconds(arrive - lean);
@@ -664,6 +736,9 @@ namespace Ranksurge.Game
             bool melee = staged && targetViews[0].IsEnemy != actor.IsEnemy && MeleeFx.Contains(skill.fx) && !actor.RangedClip(slot);
             actor.PlaySkillAnim(slot, melee);
             FocusOn(actor, targetViews, ult);
+            // The ground ring marks who the team's attack is aimed at.
+            if (!actor.IsEnemy)
+                foreach (var tv in targetViews.OfType<UnitView>()) if (tv.IsEnemy) tv.FlashTarget(1.2f);
             // 3D models: let the swing, shot or cast reach its impact frame before effects and damage.
             float windup = actor.SkillImpactDelay(slot);
             if (staged)
@@ -697,7 +772,7 @@ namespace Ranksurge.Game
             if (deaths.Count > 0)
             {
                 yield return new WaitForSeconds(0.15f);
-                var running = deaths.Select(d => d.Die()).ToArray();
+                var running = deaths.Select(d => { MarkKnockedOut(d.Id); return d.Die(); }).ToArray();
                 yield return Tween.All(running);
             }
             ResetFocus();
@@ -928,9 +1003,17 @@ namespace Ranksurge.Game
                 kind = sel.kind;
                 picks = sel.picksEnemy;
             }
+            var cam = App.Cam;
+            if (_fitAgain > 0) _fitAgain -= dt;
+            if (cam != null && (Mathf.Abs(cam.aspect - _fitAspect) > 0.001f || Mathf.Abs(cam.fieldOfView - _fitFov) > 0.01f || _fitAgain < 0))
+            {
+                _fitAgain = 0;
+                FitField();
+            }
             UpdateCamera(dt);
             foreach (var v in _views.Values)
                 v.Tick(dt, v.Id == _active, targeting && v.IsEnemy && (picks || kind == SkillKind.All));
+            SeparatePlates();
             _arena?.Tick(dt, _views.Values);
 
             _emberTimer -= dt;
@@ -939,6 +1022,44 @@ namespace Ranksurge.Game
                 _emberTimer = 0.12f;
                 var p = new Vector3(UnityEngine.Random.Range(-8f, 8f), 0.2f, UnityEngine.Random.Range(-2f, 16f));
                 Fx.Burst(Fx.Kind.Ember, p, Color.Lerp(Palette.Amber, _arena != null ? _arena.FogColor * 3f : Palette.Amber, 0.3f).WithA(0.8f), 1, 0.9f, 0.12f, 4f, 90, 30, 0.2f);
+            }
+        }
+
+        readonly List<UnitView> _plateViews = new List<UnitView>();
+        readonly List<ScreenLayout.Box> _plateBoxes = new List<ScreenLayout.Box>();
+
+        /// <summary>How far down from the top of the screen the header reaches: the turn bar and buttons,
+        /// and the boss card while it shows. Plates and combat text stay below it.</summary>
+        float HeaderReserve => _bossBar != null && _bossBar.gameObject.activeSelf ? 410f : 270f;
+
+        /// <summary>
+        /// Keeps the overhead plates apart (ScreenLayout.SeparateVertical): plates that would stack are
+        /// pushed up and down, and every plate stays between the header (and the boss card) and the
+        /// skill tray. Runs every frame after the units have placed their plates.
+        /// </summary>
+        void SeparatePlates()
+        {
+            if (_hudLayer == null) return;
+            _plateViews.Clear();
+            foreach (var v in _views.Values) if (v.PlateCollides) _plateViews.Add(v);
+            var shown = _plateViews;
+            if (shown.Count == 0) return;
+            var rect = _hudLayer.rect;
+            float topReserve = HeaderReserve, bottomReserve = 380f;
+            float top = rect.height * 0.5f - topReserve, bottom = -rect.height * 0.5f + bottomReserve;
+            var bounds = new ScreenLayout.Box(0, (top + bottom) * 0.5f, rect.width, Mathf.Max(100f, top - bottom));
+            _plateBoxes.Clear();
+            foreach (var v in shown)
+            {
+                var e = v.PlateExtent;
+                _plateBoxes.Add(new ScreenLayout.Box(v.PlateTarget.x, v.PlateTarget.y - e.drop, v.PlateSize.x, e.height));
+            }
+            var o = ScreenLayout.SeparateVertical(_plateBoxes, bounds);
+            for (int i = 0; i < shown.Count; i++)
+            {
+                var at = new Vector2(o[i].x, o[i].y + shown[i].PlateExtent.drop);
+                shown[i].PlateNudge = at - shown[i].PlateTarget;
+                shown[i].Hud.anchoredPosition = at;
             }
         }
 
@@ -960,13 +1081,13 @@ namespace Ranksurge.Game
             // the fighters across the painted floor.
             if (PaintedStage)
             {
-                App.SetCameraPose(Arena.BattleCamPos, Quaternion.LookRotation(Arena.BattlePaintedCamLook - Arena.BattleCamPos, Vector3.up));
+                App.SetCameraPose(_camPos, Quaternion.LookRotation(_camLook - _camPos, Vector3.up));
                 return;
             }
 
-            var look = Vector3.Lerp(Arena.BattleCamLook, _focus, 0.45f);
-            var lean = _focus - Arena.BattleCamLook; lean.y = 0;
-            var pos = Arena.BattleCamPos
+            var look = Vector3.Lerp(_camLook, _focus, 0.45f);
+            var lean = _focus - _camLook; lean.y = 0;
+            var pos = _camPos
                 + new Vector3(Mathf.Sin(_camTime * 0.23f) * 0.55f, Mathf.Sin(_camTime * 0.17f) * 0.25f, 0)
                 + lean * 0.3f;
             pos += (look - pos).normalized * (_push * 1.8f);
@@ -997,15 +1118,41 @@ namespace Ranksurge.Game
 
         void ResetFocus()
         {
-            _focusTarget = Arena.BattleCamLook;
+            _focusTarget = _camLook;
             _pushTarget = 0;
         }
 
         // ---------- turn order ----------
 
+        /// <summary>The portraits on the turn bar, by unit, so a knock-out can dim its own at once.</summary>
+        readonly List<(string id, Image frame, Image pic, Image badge)> _strip = new List<(string, Image, Image, Image)>();
+
+        /// <summary>
+        /// Dims and greys a knocked-out unit's portraits on the turn bar the moment it falls; the next
+        /// refresh drops it from the order (the rules only predict living units).
+        /// </summary>
+        void MarkKnockedOut(string id)
+        {
+            foreach (var s in _strip)
+            {
+                if (s.id != id) continue;
+                if (s.frame) s.frame.color = new Color(0.35f, 0.35f, 0.38f, 0.6f);
+                if (s.pic) s.pic.color = new Color(0.32f, 0.32f, 0.35f, 0.55f);
+                if (s.badge)
+                {
+                    var g = s.badge.GetComponent<CanvasGroup>();
+                    if (!g) g = s.badge.gameObject.AddComponent<CanvasGroup>();
+                    g.alpha = 0.35f;
+                }
+                var glow = s.frame ? s.frame.transform.Find("glow") : null;
+                if (glow) glow.gameObject.SetActive(false);
+            }
+        }
+
         void RefreshTurnStrip()
         {
             Ui.Clear(_turnStrip);
+            _strip.Clear();
             var order = _battle.TurnOrder(8);
             float x = 0;
             for (int i = 0; i < order.Count; i++)
@@ -1020,6 +1167,7 @@ namespace Ranksurge.Game
                 float bs = size * 0.42f;
                 var tb = Icons.TypeBadge(frame.transform, v.Type, "type");
                 tb.rectTransform.AtC(0.5f, 0.5f, size * 0.354f, -size * 0.354f, bs, bs);
+                _strip.Add((v.Id, frame, pic, tb));
                 if (i == 0)
                 {
                     var glow = Ui.Image(frame.transform, Art.Glow, (v.IsEnemy ? Palette.HpEnemy : Palette.Gold).WithA(0.5f), "glow");
@@ -1028,15 +1176,26 @@ namespace Ranksurge.Game
                 }
                 x += size + 14;
             }
+            foreach (var v in _views.Values) if (v.Dead) MarkKnockedOut(v.Id);
         }
 
         // ---------- presentation helpers ----------
 
+        /// <summary>Where combat text starts: above the unit's head (it used to pop at chest height, over
+        /// faces), kept below the header.</summary>
+        Vector2 PopAt(UnitView v, float dy)
+        {
+            App.WorldToRect(v.Top + Vector3.up * 0.2f, _popLayer, out var pos);
+            pos.y += dy + 20f;
+            pos.y = Mathf.Min(pos.y, _popLayer.rect.height * 0.5f - HeaderReserve - 60f);
+            return pos;
+        }
+
         void Popup(UnitView v, string text, Color color, int size, string label = null, float dy = 0)
         {
-            App.WorldToRect(v.Center, _popLayer, out var pos);
+            var pos = PopAt(v, dy);
             var rt = Ui.Rect(_popLayer, "pop");
-            rt.AtC(0.5f, 0.5f, pos.x + UnityEngine.Random.Range(-30f, 30f), pos.y + dy, 600, 200);
+            rt.AtC(0.5f, 0.5f, pos.x + UnityEngine.Random.Range(-30f, 30f), pos.y, 600, 200);
             var t = Ui.Text(rt, text, size, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3).Shadowed(4, 0.6f);
             t.rectTransform.Fill();
             if (label != null)
@@ -1055,10 +1214,10 @@ namespace Ranksurge.Game
         /// </summary>
         void StatusPopup(UnitView v, StatusId id, string title, string detail, float dy, bool ended = false)
         {
-            App.WorldToRect(v.Center, _popLayer, out var pos);
+            var pos = PopAt(v, dy * 0.5f);
             var color = Palette.Hex(UnitView.StatusHex(id));
             var rt = Ui.Rect(_popLayer, "status-pop");
-            rt.AtC(0.5f, 0.5f, pos.x, pos.y + dy, 470, 96);
+            rt.AtC(0.5f, 0.5f, pos.x, pos.y, 470, 96);
             var bg = Ui.Panel(rt, new Color(0.05f, 0.045f, 0.07f, ended ? 0.7f : 0.88f), "bg");
             bg.rectTransform.Fill();
             var edge = Ui.Image(rt, Art.GlassEdge, (UnitView.IsBuff(id) ? Palette.Hex("#4ADE80") : Palette.Hex("#F87171")).WithA(ended ? 0.35f : 0.9f), "edge");

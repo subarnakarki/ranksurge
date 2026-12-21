@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Ranksurge.Core;
 using Ranksurge.Game;
@@ -1285,11 +1286,15 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>
-        /// The 3/4 battle layout (plans/2026-12-14-battle-layout-three-quarter.md), written to
-        /// layout/: stage 1 and the stage-4 boss fight in Old Market, Subway Line 9 and Hollow Sun,
-        /// so the front-view diagonal can be judged in real stages.
+        /// The universal battle layout (plans/2026-12-21-universal-battle-layout.md), written to
+        /// layout/: the five acceptance cases. Harbor 7 2-2 (a standard three-enemy wave), Harbor 7
+        /// 2-4 (a solo giant boss, with one ally knocked out so the turn bar shows it), Hollow Sun
+        /// 7-4 on Medium (the Eclipse Wyrm and its two adds, with an add marked as the focus so the
+        /// target ring shows), the same fights on narrow (3:4) and tall (9:19.5, 9:21) phones, and
+        /// the longest hunter names with all eight type badges (a battle, the Hunters screen and a
+        /// badge sheet). Each shot is a JPG named for its case and aspect.
         /// </summary>
-        [UnityTest, Timeout(1200000)]
+        [UnityTest, Timeout(2400000)]
         public IEnumerator BattleLayout()
         {
             yield return Boot();
@@ -1298,53 +1303,154 @@ namespace Ranksurge.Tests
             var priorAuto = BattleScreen.Auto;
             var canvas = App.I.UiRoot.GetComponentInParent<Canvas>();
             var cam = App.I.Cam;
-            var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32);
             var dir = Path.Combine(OutDir, "layout");
             if (Directory.Exists(dir)) Directory.Delete(dir, true);
             Directory.CreateDirectory(dir);
-            Texture2D tex = null;
             var flat = new List<string>();
-            try
+            var report = new List<string>();
+            RenderTexture rt = null;
+            Texture2D tex = null;
+            const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
+
+            PlayerSave LayoutSave(IEnumerable<string> team)
             {
                 var save = Progression.NewSave();
-                foreach (var id in new[] { "eira", "pip", "teo" }) save.hunters.Add(new HunterProgress { id = id });
-                save.team = new List<string> { "kai", "eira", "pip", "teo" };
+                foreach (var id in team.Concat(new[] { "eira", "pip", "teo" }))
+                    if (!save.hunters.Any(h => h.id == id)) save.hunters.Add(new HunterProgress { id = id, level = 60 });
+                save.team = team.ToList();
                 save.tutorialDone = true;
                 save.tutorialStep = (int)TutorialStep.Done;
                 save.cleared = GameData.Districts.Length * GameData.BreachesPerDistrict - 1;
                 save.guideSeen = -1;
                 save.tipsSeen = Tips.All.Select(t => t.id).ToList();
                 save.login = new LoginState { lastDay = LoginCalendar.Today };
-                App.I.ReplaceSave(save);
+                return save;
+            }
+
+            void Target(int w, int h)
+            {
+                if (rt != null && rt.width == w && rt.height == h) return;
+                cam.targetTexture = null;
+                if (rt != null) rt.Release();
+                rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+                cam.targetTexture = rt;
+                tex = null;
+            }
+
+            void Aim()
+            {
+                if (App.I.Is3D) Fov(cam, Arena.BattleHFov, (float)rt.width / rt.height);
+                else cam.orthographicSize = App.WorldWidth / ((float)rt.width / rt.height) * 0.5f;
+            }
+
+            void Save(string name)
+            {
+                tex = Read(rt, tex);
+                File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
+                if (Brightness(tex) < 0.03f) flat.Add(name);
+            }
+
+            object BattleOf(BattleScreen s) => typeof(BattleScreen).GetField("_battle", Any)?.GetValue(s);
+
+            // Knocks out the first ally on the field the way a lethal hit would look: health to
+            // zero in the rules, the unit falls, and the turn bar marks it.
+            void KnockOut(BattleScreen s)
+            {
+                var battle = BattleOf(s) as Ranksurge.Core.Battle;
+                var units = typeof(Ranksurge.Core.Battle).GetField("_units", Any)?.GetValue(battle) as System.Collections.IList;
+                var views = typeof(BattleScreen).GetField("_views", Any)?.GetValue(s) as Dictionary<string, UnitView>;
+                if (battle == null || units == null || views == null) { report.Add("knock-out: battle internals not found"); return; }
+                foreach (var u in units)
+                {
+                    var t = u.GetType();
+                    if (!Equals(t.GetField("side").GetValue(u), Side.Ally)) continue;
+                    if ((string)t.GetField("defId").GetValue(u) == "kai") continue;
+                    var id = (string)t.GetField("id").GetValue(u);
+                    t.GetField("hp").SetValue(u, 0.0);
+                    if (views.TryGetValue(id, out var v)) App.I.StartCoroutine(v.Die());
+                    var mark = typeof(BattleScreen).GetMethod("MarkKnockedOut", Any);
+                    if (mark != null) mark.Invoke(s, new object[] { id });
+                    else typeof(BattleScreen).GetMethod("RefreshTurnStrip", Any)?.Invoke(s, null);
+                    report.Add("knock-out: " + t.GetField("name").GetValue(u));
+                    return;
+                }
+            }
+
+            // Marks the smallest enemy (an add, not the boss) as the team's focus.
+            void FocusAnAdd(BattleScreen s)
+            {
+                var battle = BattleOf(s) as Ranksurge.Core.Battle;
+                if (battle == null) return;
+                var add = battle.Units.Where(u => u.side == Side.Enemy && !u.boss && u.alive).OrderBy(u => u.maxHp).FirstOrDefault();
+                if (add == null) return;
+                battle.Focus = add.id;
+                typeof(BattleScreen).GetMethod("RefreshFocus", Any)?.Invoke(s, null);
+                report.Add("focus: " + add.name);
+            }
+
+            IEnumerator Fight(string name, int w, int h, IEnumerable<string> team, int d, int b, Difficulty tier = Difficulty.Normal, bool ko = false, bool focus = false)
+            {
+                Target(w, h);
+                App.I.ReplaceSave(LayoutSave(team));
                 BattleScreen.Auto = false;
                 yield return null;
+                var screen = new BattleScreen(d, b, null, tier);
+                App.I.Show(screen);
+                for (int f = 0; f < Fps * 6; f++)
+                {
+                    Aim();
+                    yield return null;
+                    if (f == Fps * 3 && ko) KnockOut(screen);
+                    if (f == Fps * 3 && focus) FocusAnAdd(screen);
+                }
+                Aim();
+                yield return null;
+                Save(name);
+                Time.timeScale = 1f;
+                App.I.TimeScale = 1f;
+            }
 
+            IEnumerator Still(string name, int w, int h, GameScreen screen, int frames = 20)
+            {
+                Target(w, h);
+                App.I.Show(screen);
+                for (int f = 0; f < frames; f++) { Aim(); yield return null; }
+                Save(name);
+            }
+
+            try
+            {
                 canvas.renderMode = RenderMode.ScreenSpaceCamera;
                 canvas.worldCamera = cam;
                 canvas.planeDistance = 1f;
-                cam.targetTexture = rt;
                 Time.captureFramerate = Fps;
+                var team = new[] { "kai", "eira", "pip", "teo" };
+                var longNames = new[] { "estelle", "isolde", "amara", "wren" };
 
-                IEnumerator Shot(int d, int b)
-                {
-                    string name = $"layout-{GameData.Districts[d].id}-{b + 1}";
-                    App.I.Show(new BattleScreen(d, b));
-                    for (int f = 0; f < Fps * 6; f++)
-                    {
-                        if (App.I.Is3D) Fov(cam, Arena.BattleHFov, (float)W / H);
-                        yield return null;
-                    }
-                    tex = Read(rt, tex);
-                    File.WriteAllBytes(Path.Combine(dir, name + ".jpg"), tex.EncodeToJPG(88));
-                    if (Brightness(tex) < 0.03f) flat.Add(name);
-                    Time.timeScale = 1f;
-                    App.I.TimeScale = 1f;
-                }
-
-                foreach (var d in new[] { 0, 2, 6 })
-                    foreach (var b in new[] { 0, GameData.BreachesPerDistrict - 1 })
-                        yield return Shot(d, b);
+                // The stats hint shows for a phone's first few battles: start from none seen, so the
+                // first three shots (cases 1 to 3) show it.
+                var priorHint = PlayerPrefs.GetInt(BattleScreen.StatsHintKey, 0);
+                PlayerPrefs.DeleteKey(BattleScreen.StatsHintKey);
+                // 1. A standard three-enemy wave.
+                yield return Fight("1-harbor-2-2-9x16", 720, 1280, team, 1, 1);
+                // 2. A solo giant boss, one ally knocked out.
+                yield return Fight("2-harbor-2-4-9x16", 720, 1280, team, 1, 3, ko: true);
+                // 3. Boss and adds, an add marked as the focus.
+                yield return Fight("3-hollow-sun-7-4-medium-9x16", 720, 1280, team, 6, 3, Difficulty.Medium, focus: true);
+                // 4. Narrow and tall phones.
+                yield return Fight("4-hollow-sun-7-4-medium-3x4", 960, 1280, team, 6, 3, Difficulty.Medium, focus: true);
+                yield return Fight("4-hollow-sun-7-4-medium-9x19.5", 720, 1560, team, 6, 3, Difficulty.Medium, focus: true);
+                yield return Fight("4-hollow-sun-7-4-medium-9x21", 720, 1680, team, 6, 3, Difficulty.Medium, focus: true);
+                yield return Fight("4-harbor-2-2-3x4", 960, 1280, team, 1, 1);
+                yield return Fight("4-harbor-2-2-9x21", 720, 1680, team, 1, 1);
+                // 5. The longest names, and every type badge.
+                yield return Fight("5-long-names-harbor-2-2-9x16", 720, 1280, longNames, 1, 1);
+                App.I.ReplaceSave(LayoutSave(longNames));
+                yield return null;
+                yield return Still("5-hunters-screen-9x16", 720, 1280, new RosterScreen());
+                yield return Still("5-type-badges-9x16", 720, 1280, new BadgeSheet());
                 App.I.Show(new BlankScreen());
+                PlayerPrefs.SetInt(BattleScreen.StatsHintKey, priorHint);
                 yield return null;
             }
             finally
@@ -1353,15 +1459,41 @@ namespace Ranksurge.Tests
                 cam.targetTexture = null;
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.worldCamera = null;
-                rt.Release();
+                if (rt != null) rt.Release();
                 BattleScreen.Auto = priorAuto;
                 if (priorSave != null) App.I.ReplaceSave(priorSave);
                 if (string.IsNullOrEmpty(priorJson)) PlayerPrefs.DeleteKey(SaveStore.Key);
                 else PlayerPrefs.SetString(SaveStore.Key, priorJson);
                 PlayerPrefs.Save();
             }
+            File.WriteAllText(Path.Combine(dir, "layout.txt"), string.Join("\n", report) + "\n");
             Debug.Log($"[capture] layout shots written to {dir}");
             Assert.IsEmpty(flat, "These layout shots came out black: " + string.Join(", ", flat));
+        }
+
+        /// <summary>Every type badge at the sizes the game draws it (nameplate, turn bar, skill tray, roster card), on a dark field.</summary>
+        sealed class BadgeSheet : GameScreen
+        {
+            protected override void Build()
+            {
+                var bg = Ui.Panel(Root, new Color(0.05f, 0.05f, 0.08f, 1f), "bg");
+                bg.rectTransform.Fill();
+                var title = Ui.Text(Root, "Type badges at phone scale", 40, Palette.TextMain, TextAnchor.MiddleCenter, true);
+                title.rectTransform.At(0.5f, 1, 0, -120, 1000, 60);
+                var types = (Affinity[])System.Enum.GetValues(typeof(Affinity));
+                float[] sizes = { 30, 37, 52, 64 };
+                for (int i = 0; i < types.Length; i++)
+                {
+                    float y = -260 - i * 180;
+                    var label = Ui.Text(Root, Affinities.Name(types[i]), 34, Icons.AffinityColor(types[i]), TextAnchor.MiddleLeft, true);
+                    label.rectTransform.At(0, 1, 60, y, 260, 60);
+                    for (int k = 0; k < sizes.Length; k++)
+                    {
+                        var badge = Icons.TypeBadge(Root, types[i]);
+                        badge.rectTransform.AtC(0, 1, 420 + k * 150, y, sizes[k], sizes[k]);
+                    }
+                }
+            }
         }
 
         /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-20-new-hunters-join.md).</summary>
