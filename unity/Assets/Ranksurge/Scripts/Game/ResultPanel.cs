@@ -107,7 +107,7 @@ namespace Ranksurge.Game
                 {
                     string names = string.Join(" and ", _o.joined.Select(GameData.UnitName));
                     Row(body, ref y, $"{names} joined the Lantern House", Palette.Gold, 32);
-                    Chrome.Toast($"{names} joined your team", Palette.Gold);
+                    Chrome.Toast($"{names} joined the Lantern House", Palette.Gold);
                 }
                 if (_o.tierUnlocked)
                 {
@@ -142,19 +142,19 @@ namespace Ranksurge.Game
                 App.I.StartCoroutine(Tween.Then(Tween.Wait(0.25f), () => App.I.StartCoroutine(Tween.Fade(g, 1, 0.3f, false))));
                 return;
             }
-            var map = Ui.Button(next, "Map", () => App.I.Show(new MapScreen(_district)), Ui.Style.Secondary, 40);
+            var map = Ui.Button(next, "Map", () => Leave(() => App.I.Show(new MapScreen(_district))), Ui.Style.Secondary, 40);
             map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, won ? 250 : 380, 120);
             if (won)
             {
                 // Redo the same breach from here (Subarna, 2026-12-15), through the map's energy gate.
-                var redo = Ui.Button(next, "Redo", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach, _o.tier)) App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier)); }, Ui.Style.Secondary, 40);
+                var redo = Ui.Button(next, "Redo", () => { if (BreachSheet.EnoughForReplay(_save, _district, _breach, _o.tier)) Leave(() => App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier))); }, Ui.Style.Secondary, 40);
                 redo.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -15, 0, 250, 120);
             }
             string ending = won && _o.districtCleared >= 0 ? Story.EndingId(_o.districtCleared) : null;
             if (ending != null && !Story.Seen(_save, ending))
             {
                 int cleared = _o.districtCleared;
-                var b = Ui.Button(next, "Continue  ›", () => App.I.Show(new CutsceneScreen(ending, () => new HomeScreen())), Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Continue  ›", () => { BindIfFirst(); App.I.Show(new CutsceneScreen(ending, () => new HomeScreen())); }, Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, won ? 300 : 420, 120);
             }
             else if (won && hasNext)
@@ -163,8 +163,8 @@ namespace Ranksurge.Game
                 {
                     if (!BreachSheet.EnoughForReplay(_save, nd, nb, nt)) return;
                     // A district's first breach on Normal plays its opening scene first, like the map.
-                    if (nb == 0 && nt == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(nd), () => new BattleScreen(nd, nb, _oaths));
-                    else App.I.Show(new BattleScreen(nd, nb, _oaths, nt));
+                    if (nb == 0 && nt == Difficulty.Normal) { BindIfFirst(); CutsceneScreen.PlayOnce(Story.OpeningId(nd), () => new BattleScreen(nd, nb, _oaths)); }
+                    else Leave(() => App.I.Show(new BattleScreen(nd, nb, _oaths, nt)));
                 }, Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 300, 120);
             }
@@ -177,7 +177,7 @@ namespace Ranksurge.Game
             }
             else
             {
-                var b = Ui.Button(next, "Hunters", () => App.I.Show(new RosterScreen()), Ui.Style.Primary, 40);
+                var b = Ui.Button(next, "Hunters", () => Leave(() => App.I.Show(new RosterScreen())), Ui.Style.Primary, 40);
                 b.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 300, 120);
             }
 
@@ -249,6 +249,7 @@ namespace Ranksurge.Game
             if (_o.autoSalvaged > 0) y += 52;
             if (_o.overflow > 0) y += 52;
             if (_o.districtCleared >= 0) y += 60;
+            if (_o.joined != null && _o.joined.Count > 0) y += 54;
             if (_o.tierUnlocked) y += 60;
             if (_o.echoOffer != null) y += 190;
             if (_o.echoShards > 0) y += 56;
@@ -262,6 +263,25 @@ namespace Ranksurge.Game
             t.rectTransform.Strip(true, -y, h);
             y += h;
             return t;
+        }
+
+        /// <summary>The first bind for a boss always works and the ending says Kai bound it, so leaving the result
+        /// screen without pressing Bind binds it anyway (story fixes, pick 2). Later tries are left to the player.</summary>
+        /// <returns>True when it bound the Echo just now.</returns>
+        bool BindIfFirst()
+        {
+            if (_o.echoOffer == null || _save.EchoOf(_o.echoOffer) != null || !Progression.FirstBindTry(_save, _o.echoOffer)) return false;
+            bool ok = false;
+            return Chrome.Try(() => ok = Progression.BindEcho(_save, _district, new Rng(System.DateTime.Now.Ticks & 0x7fffffff))) && ok;
+        }
+
+        /// <summary>Binds a first Echo if needed, opens the next screen, then tells the player, so the toast
+        /// lands on the new screen (App.Show clears the old one, toasts included).</summary>
+        void Leave(System.Action show)
+        {
+            bool bound = BindIfFirst();
+            show();
+            if (bound) Chrome.Toast($"{GameData.Districts[_district].bossName}'s echo joined your hunters", Palette.Gold);
         }
 
         void EchoOffer(RectTransform body, ref float y)

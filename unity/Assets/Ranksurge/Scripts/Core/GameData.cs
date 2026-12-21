@@ -526,7 +526,7 @@ namespace Ranksurge.Core
             ["oren"] = new HunterData
             {
                 id = "oren", name = "Oren Adeyemi", rank = HunterRank.C, weapon = "Lens shield", role = "Tank, blinds", glow = "#FEF9C3", spd = 92, crit = 0.08, hpMul = 1.4, defMul = 1.35,
-                title = "Lighthouse Keeper", lore = "He kept the Harbor 7 lighthouse burning through the night of the first Breaches and guided forty boats home. He gave the lamp to Nadia and took up a lens shield.",
+                title = "Harbor Warden", lore = "He kept the Harbor 7 lighthouse burning through the night of the first Breaches and guided forty boats home. He gave the lamp to Nadia and took up a lens shield.",
                 look = "Deep brown skin, dark eyes, close-cropped hair and a grey-flecked beard, in a navy oilskin coat with a mustard scarf, a brass pauldron and a round brass lens shield.",
                 skills = new[]
                 {
