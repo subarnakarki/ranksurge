@@ -29,15 +29,22 @@ Convert the Library and Gradle caches to a rolling scheme:
 
 - **Restore** uses a primary key that is unique per run: the existing key
   plus `-${{ github.run_id }}-${{ github.run_attempt }}`. `restore-keys`
-  falls back first to the hashed prefix (the most recent prior run with the
-  same Packages/ProjectSettings), then to the bare versioned prefix
+  falls back first to the hashed prefix (the most recently created entry
+  with the same Packages/ProjectSettings, among the scopes visible to the
+  run — its own branch first, then the base/default branch), then to the
+  bare versioned prefix
   (`Library-test-<version>-`, `Library-Android-<version>-`,
   `gradle-unity-<version>-`), so a restore always picks up the newest prior
   entry even after a Packages/ProjectSettings change.
-- **Save** always runs (`if: always()`, no `cache-hit` gate) and saves under
-  the restore step's `cache-primary-key` output — the new unique key. Each
-  run therefore leaves behind a fresh entry built from the previous run's
-  state plus its own work, and the next run restores that one.
+- **Save** always runs (no `cache-hit` gate) and saves under the restore
+  step's `cache-primary-key` output — the new unique key. Each run therefore
+  leaves behind a fresh entry built from the previous run's state plus its
+  own work, and the next run restores that one. The one exception is a
+  *cancelled* run (`if: always() && !cancelled()`): with
+  `cancel-in-progress` concurrency, a run killed mid-import or mid-IL2CPP
+  must not publish a half-built Library as the chain head every later run
+  restores from. Failed runs still save — Bee/IL2CPP state from a failed
+  build is valid incremental state.
 
 Applied to:
 
@@ -67,9 +74,19 @@ so the quota will hold only the most recent handful of entries per chain —
 which is exactly the set the rolling scheme reads. The frozen-snapshot scheme
 used less storage but bought nothing with it. This is acceptable.
 
-Cache scoping is unchanged in effect: entries saved on `main` are restorable
-by PR runs (base-branch scope), and PR-branch saves stay scoped to their
-branch, as before.
+Cache scoping rules are unchanged, but one effect is new and accepted: the
+`editmode` job runs on pull requests, and previously a PR run almost never
+saved (only on a hash-change miss). Now every PR push saves a full Library
+entry scoped to that PR branch. `main` can never restore those entries (a
+run restores only its own branch scope, the base branch, and the default
+branch), so they are dead weight against the repo-wide 10 GB quota and add
+LRU eviction pressure next to the `main` chain heads. Accepted because a PR
+chain speeds up repeat pushes to the same PR, and eviction is by last
+access, so actively used `main` heads are relatively safe. If the volume
+ever matters, gating the editmode save on
+`github.event_name != 'pull_request'` is a one-line follow-up. The
+`Library-Android` and Gradle chains are unaffected — the android job does
+not run on PRs.
 
 ## Honest status
 

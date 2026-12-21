@@ -104,9 +104,11 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
       # Save the imported Library even if tests fail, so the next run skips the long first import.
       # Always save: the key is unique per run, so cache-hit is always 'false' and must not gate this.
-      - if: always()
+      # But not on cancellation: a run cancelled mid-import must not publish a half-built Library
+      # as the chain head every later run restores from. !cancelled() still allows failed runs.
+      - if: always() && !cancelled()
         run: sudo chown -R "$(id -u):$(id -g)" unity/Library || true
-      - if: always()
+      - if: always() && !cancelled()
         uses: actions/cache/save@v4
         with:
           path: unity/Library
@@ -175,12 +177,12 @@ jobs:
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
       - if: always()
         run: sudo chown -R "$(id -u):$(id -g)" unity/Library "${{ runner.temp }}/_github_home" || true
-      - if: always()
+      - if: always() && !cancelled()
         uses: actions/cache/save@v4
         with:
           path: unity/Library
           key: ${{ steps.library.outputs.cache-primary-key }}
-      - if: always()
+      - if: always() && !cancelled()
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/_github_home/.gradle
