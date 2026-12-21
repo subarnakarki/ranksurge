@@ -1,6 +1,13 @@
 # Universal battle layout and visibility (2026-12-21)
 
-**Status** (2026-12-21): merged by Subarna in PR #197. The in-engine capture runs hung in CI, so the first look at it running is his phone.
+**Version 2.0** (2026-12-21): after Subarna's first phone check of Hollow Sun 7-4 ("This doesn't look very good", then "Should be a fix for all stages"). Version 1 fitted every model's whole bounding box (wings, robes, tails) into the safe box, so the camera backed off up to 2x: fighters were tiny and crowded up the middle, the team read as one column, an add slid onto the team and plates piled up. Version 2, for every stage:
+
+- **Camera:** the tuned battle pose, unchanged. The fit only slides the field sideways to even its margins and up or down to keep heads under the header (Y 0.83) and feet above the skill tray (Y 0.21), and backs off at most 15% when it must. Fighters are measured by a slim core column (their bounds radius, at most a quarter of their height) seen along the camera's own right, not by the whole model box. Measured on the slot table, the camera backs off 1% to 7% (15% only on a 3:4 tablet in 7-4), so fighters keep about 94% of their old size or more.
+- **Enemies:** the biggest stands right of centre (side 2.4, away 0.4), growing straight back for a wide body; adds take the front slot and a lower-centre-right slot (side 1.3, away -1.6) in front of it, clear of it and of the team by their cores. No enemy ever slides into the team's half. Lunges stop at the target's whole footprint edge.
+- **Team:** the role-based staggered 2x2 on the tuned slots, the two left slots moved in a little so the front-left hunter clears the edge.
+- **Plates:** a plate hides the moment its unit reaches 0 health.
+
+**Status** (2026-12-21): 1.1 merged by Subarna in PR #197; 2.0 pushed to main after his phone check.
 
 **Version 1.1** (2026-12-21): how the box applies up and down, measured before building. Fitting whole bodies inside the box's height (Y 0.24–0.62 is 38% of the screen, and one front hunter is 34% tall today) would shrink every unit to about half its size. So side to side the whole bounds (wings included) sit in the box, and up and down the footprints sit in the box while body tops stay under a line at Y 0.72, which leaves the plates room under the turn bar and boss card. The slot table's side-to-side spread is pulled in 20%, so the camera backs off less. Expected size of the front hunter on a 9:16 phone: about 65% of today in a normal wave, about 50% against the bigger Eclipse Wyrm. A wide boss grows straight back from its corner, not back and right, so its wings stay in frame.
 
