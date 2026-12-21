@@ -60,3 +60,4 @@ When a painting has too little image around the head to frame this way, the tool
 - `tools/art/style.py` holds the block, the never-use list and the two variant lines; `tools/art/prompts.py` builds every prompt from it and refuses any prompt that contains a never-use phrase.
 - [gemini-prompts.md](gemini-prompts.md): all 38 current prompts, copy-ready, also in the Claude Doc "Ranksurge art: Gemini prompts".
 - [hunter-prompts.md](hunter-prompts.md): the 13 hunter prompts. A new hunter spec in `plans/hunters/` gets its card prompt the same way: its description, the block, the save line.
+- [minion-prompts.md](minion-prompts.md): the 21 district minions (2026-12-21), each district's own, in the creature format with a neutral standing pose for rigging.
