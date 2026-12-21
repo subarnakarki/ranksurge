@@ -1364,14 +1364,16 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(flat, "These layout shots came out black: " + string.Join(", ", flat));
         }
 
-        /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-14-leg-fix-regeneration.md).</summary>
-        static readonly string[] BatchHunters = { "odette", "dex" };
+        /// <summary>The hunters the current Meshy PR brings in (plans/2026-12-20-new-hunters-join.md).</summary>
+        static readonly string[] BatchHunters = { "liv", "estelle", "nikolai", "oren", "tamsin", "isolde", "anton", "jola", "malik", "rowan", "brix", "kiri", "noelle" };
 
-        /// <summary>Battle teams for the shots: each puts both regenerated hunters (Odette, Dex) beside already verified hunters (Kai, Eira, Sera) to compare facing and scale.</summary>
+        /// <summary>Battle teams for the shots: every Dec 20 hunter fights at least once, and the last team puts Tamsin and Liv beside already verified hunters (Kai, Eira) to compare facing and scale.</summary>
         static readonly string[][] BatchTeams =
         {
-            new[] { "kai", "odette", "dex", "eira" },
-            new[] { "kai", "dex", "odette", "sera" },
+            new[] { "liv", "isolde", "estelle", "anton" },
+            new[] { "brix", "noelle", "nikolai", "jola" },
+            new[] { "kiri", "oren", "malik", "rowan" },
+            new[] { "kai", "tamsin", "eira", "liv" },
         };
 
         /// <summary>
@@ -1408,7 +1410,7 @@ namespace Ranksurge.Tests
                 {
                     var save = Progression.NewSave();
                     // NewSave already recruits the starters (Sera and Narae among them), so add each hunter once.
-                    foreach (var id in BatchHunters.Concat(new[] { "eira", "odette" }))
+                    foreach (var id in BatchHunters.Concat(new[] { "eira", "kai" }))
                         if (!save.hunters.Any(h => h.id == id)) save.hunters.Add(new HunterProgress { id = id });
                     save.team = team.ToList();
                     save.tutorialDone = true;

@@ -95,13 +95,52 @@ namespace Ranksurge.Game
             "kofi-spear", "toma-gauntlets", "lio-bow", "doha-shield", "aya-lance", "yuna-katana", "rin-daggers",
             "eira-glaive", "diego-hookswords", "hollis-sledgehammer",
             "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles",
-            "juno-drone", "mags-skateboard", "wren-picks" };
+            "juno-drone", "mags-skateboard", "wren-picks",
+            "liv-candelabra", "estelle-starspear", "nikolai-crook", "oren-shield", "tamsin-camera", "isolde-spindle", "anton-flail", "jola-claws", "malik-kusarigama", "rowan-spade", "brix-blades", "kiri-kite", "noelle-sickles" };
         // teo-gauntlets, lucien-revolvers, ezra-boomerang, corvin-rifle and brigid-foamcannon
         // came out 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): their hunters'
         // regenerated models carry the weapon in the mesh and are registered in ModeledWeapons
         // below, so the props would layer a second weapon (AGENTS.md rule 12). The prop assets
         // and their ModelQaTests PropTips entries were removed in the same change; the assets
         // are recoverable from git history before this PR.
+
+        /// <summary>A hunter's own weapon prop: its prefab name, its tip in prop units (u = 1 for a 3.3-unit
+        /// hunter) and whether a copy goes in each hand.</summary>
+        public readonly struct HeldProp
+        {
+            public readonly string Name;
+            public readonly float Tip;
+            public readonly bool Both;
+            public HeldProp(string name, float tip, bool both = false) { Name = name; Tip = tip; Both = both; }
+        }
+
+        // The Dec 20 hunters' weapons (plans/2026-12-20-new-hunters-join.md): their models were generated
+        // weaponless, and each weapon was generated on its own and fitted by tools/models/fit_prop.py
+        // (grip at the origin, length along +Y, tip at the registered reach). One weapon per hunter, so no
+        // code-built fallback stacks on these (AGENTS.md rule 12).
+        static readonly Dictionary<string, HeldProp> HeldProps = new Dictionary<string, HeldProp>
+        {
+            ["liv"] = new HeldProp("liv-candelabra", 2.0f),
+            ["estelle"] = new HeldProp("estelle-starspear", 2.2f),
+            ["nikolai"] = new HeldProp("nikolai-crook", 2.0f),
+            ["oren"] = new HeldProp("oren-shield", 0.6f),
+            ["tamsin"] = new HeldProp("tamsin-camera", 0.45f),
+            ["isolde"] = new HeldProp("isolde-spindle", 2.0f),
+            ["anton"] = new HeldProp("anton-flail", 1.4f),
+            ["jola"] = new HeldProp("jola-claws", 0.4f, both: true),
+            ["malik"] = new HeldProp("malik-kusarigama", 0.75f),
+            ["rowan"] = new HeldProp("rowan-spade", 1.7f),
+            ["brix"] = new HeldProp("brix-blades", 1.0f, both: true),
+            ["kiri"] = new HeldProp("kiri-kite", 1.2f),
+            ["noelle"] = new HeldProp("noelle-sickles", 0.7f, both: true),
+        };
+
+        /// <summary>The hunter's own fitted weapon prop, if they have one.</summary>
+        public static bool TryHeldProp(string id, out HeldProp prop)
+        {
+            prop = default;
+            return id != null && HeldProps.TryGetValue(id, out prop);
+        }
 
         /// <summary>Resources path of a weapon prop prefab: Models/Weapons/kai-blade-s.</summary>
         public static string WeaponPropPath(string name) => "Models/Weapons/" + name;
@@ -219,6 +258,22 @@ namespace Ranksurge.Game
             ["sera"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["silas"] = new Rig(30, new[] { "Idle1" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["suki"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            // The Dec 20 hunters (plans/2026-12-20-new-hunters-join.md, PR 3): weaponless A-pose Meshy models,
+            // 30k triangles, the 24-bone rig and the standard 13-action library at 30 fps. Like the rest of the
+            // API batch they use Attack / DoubleCombo / TripleCombo and skip the shared Idle2 stretch take.
+            ["liv"] = ApiNoIdle2(),
+            ["estelle"] = ApiNoIdle2(),
+            ["nikolai"] = ApiNoIdle2(),
+            ["oren"] = ApiNoIdle2(),
+            ["tamsin"] = ApiNoIdle2(),
+            ["isolde"] = ApiNoIdle2(),
+            ["anton"] = ApiNoIdle2(),
+            ["jola"] = ApiNoIdle2(),
+            ["malik"] = ApiNoIdle2(),
+            ["rowan"] = ApiNoIdle2(),
+            ["brix"] = ApiNoIdle2(),
+            ["kiri"] = ApiNoIdle2(),
+            ["noelle"] = ApiNoIdle2(),
         };
 
         /// <summary>The Meshy API batch's shared slots: Attack, DoubleCombo and TripleCombo, idles Idle1, Idle2 and CombatIdle.</summary>

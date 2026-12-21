@@ -87,6 +87,15 @@ namespace Ranksurge.Game
             var wood = Arena.Solid(Palette.Hex("#5A3E2B"));
             var grip = Arena.Solid(Palette.Hex("#2B2118"));
             var edge = Arena.Emissive(glow, glow, 0.45f);
+            if (HunterModels.TryHeldProp(_id, out var held))
+            {
+                _tip = held.Tip;
+                if (WeaponProp(held.Name, Holder("weaponR"), u) != null)
+                {
+                    if (held.Both) WeaponProp(held.Name, Holder("weaponL"), u);
+                    return;
+                }
+            }
             switch (WeaponShape(_id, weapon))
             {
                 case "glaive":
