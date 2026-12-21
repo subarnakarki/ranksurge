@@ -655,6 +655,11 @@ namespace Ranksurge.Core
         {
             ["goblin"] = new MonsterData { id = "goblin", name = "Goblin", glow = "#84CC16", hp = 620, atk = 78, def = 28, spd = 96, skills = new[] { S(B, "Club", SkillKind.Single, "claw", mult: 1) } },
             ["wolf"] = new MonsterData { id = "wolf", name = "Breach Wolf", glow = "#F97316", hp = 560, atk = 88, def = 22, spd = 116, skills = new[] { S(B, "Bite", SkillKind.Single, "claw", mult: 1) } },
+            // Old Market locals (per-stage monsters pilot, plans/2026-12-21-monster-ch1-pilot.md).
+            // Stats are copied from this chapter's existing regulars of the same role — no new difficulty numbers.
+            ["stallskulk"] = new MonsterData { id = "stallskulk", name = "Stallskulk", glow = "#16A34A", hp = 560, atk = 88, def = 22, spd = 116, skills = new[] { S(B, "Rusty Shiv", SkillKind.Single, "slash", mult: 1), S(K, "Venom Nick", SkillKind.Single, "acid", mult: 1.5, cd: 3, st: new StatusApply(StatusId.Poison, 2)) } },
+            ["lurker"] = new MonsterData { id = "lurker", name = "Canal Lurker", glow = "#7DD3FC", hp = 620, atk = 78, def = 28, spd = 96, skills = new[] { S(B, "Frost Spit", SkillKind.Single, "ice", mult: 1, ranged: true), S(K, "Freezing Jet", SkillKind.Single, "blizzard", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
+            ["strongbox"] = new MonsterData { id = "strongbox", name = "Strongbox Brute", glow = "#FBBF24", hp = 620, atk = 78, def = 28, spd = 96, skills = new[] { S(B, "Iron Lid", SkillKind.Single, "slam", mult: 1), S(K, "Vault Slam", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
             ["ant"] = new MonsterData { id = "ant", name = "Hive Soldier", glow = "#A3E635", hp = 760, atk = 94, def = 46, spd = 104, skills = new[] { S(B, "Mandible", SkillKind.Single, "claw", mult: 1), S(K, "Acid Spit", SkillKind.Single, "acid", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
             ["golem"] = new MonsterData { id = "golem", name = "Tower Golem", glow = "#A8A29E", hp = 1150, atk = 82, def = 80, spd = 82, skills = new[] { S(B, "Slam", SkillKind.Single, "slam", mult: 1), S(K, "Quake", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
             ["orc"] = new MonsterData { id = "orc", name = "Red Orc", glow = "#EF4444", hp = 1000, atk = 110, def = 58, spd = 98, skills = new[] { S(B, "Cleave", SkillKind.Single, "slash", mult: 1), S(K, "War Sweep", SkillKind.All, "slash", mult: 0.8, cd: 3) } },
@@ -669,7 +674,7 @@ namespace Ranksurge.Core
 
         public static readonly DistrictData[] Districts =
         {
-            new DistrictData { id = "old-market", name = "Old Market", rank = "E", pool = new[] { "goblin", "wolf" }, bossMonsterId = "goblin", bossName = "Goblin Warlord",
+            new DistrictData { id = "old-market", name = "Old Market", rank = "E", pool = new[] { "goblin", "wolf", "stallskulk", "lurker", "strongbox" }, bossMonsterId = "goblin", bossName = "Goblin Warlord",
                 blurb = "A breach tore open above the night bazaar. Goblins loot the stalls while breach wolves prowl the canals." },
             new DistrictData { id = "harbor-7", name = "Harbor 7", rank = "D", pool = new[] { "wolf", "goblin", "ant" }, bossMonsterId = "wolf", bossName = "Moonfang Alpha" },
             new DistrictData { id = "subway-9", name = "Subway Line 9", rank = "C", pool = new[] { "ant", "wolf" }, bossMonsterId = "ant", bossName = "Hive Knight" },
@@ -705,6 +710,7 @@ namespace Ranksurge.Core
             ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
             ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
             ["wraith"] = Affinity.Umbral, ["drake"] = Affinity.Ember,
+            ["stallskulk"] = Affinity.Venom, ["lurker"] = Affinity.Frost, ["strongbox"] = Affinity.Surge,
         };
 
         /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>

@@ -58,7 +58,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryRegisteredMonsterModelLoads()
         {
-            Assert.AreEqual(14, MonsterModels.Keys.Count(), "7 regular monsters and 7 bosses");
+            Assert.AreEqual(17, MonsterModels.Keys.Count(), "10 regular monsters and 7 bosses");
             foreach (var key in MonsterModels.Keys)
             {
                 string path = MonsterModels.ResourcePath(key);
@@ -77,6 +77,14 @@ namespace Ranksurge.Tests
             Assert.AreEqual("wolf", MonsterModels.KeyFor("wolf", false));
             Assert.AreEqual("boss-goblin", MonsterModels.KeyFor("goblin", true));
             Assert.AreEqual("goblin", MonsterModels.KeyFor("goblin", false));
+            // The per-stage pilot monsters have no boss variants: the regular
+            // model serves both lookups (plans/2026-12-21-monster-ch1-pilot.md).
+            Assert.AreEqual("stallskulk", MonsterModels.KeyFor("stallskulk", false));
+            Assert.AreEqual("stallskulk", MonsterModels.KeyFor("stallskulk", true));
+            Assert.AreEqual("lurker", MonsterModels.KeyFor("lurker", false));
+            Assert.AreEqual("lurker", MonsterModels.KeyFor("lurker", true));
+            Assert.AreEqual("strongbox", MonsterModels.KeyFor("strongbox", false));
+            Assert.AreEqual("strongbox", MonsterModels.KeyFor("strongbox", true));
         }
     }
 }
