@@ -671,6 +671,8 @@ namespace Ranksurge.Core
             // Unity-side additions: the Hollow Sun's creatures.
             ["wraith"] = new MonsterData { id = "wraith", name = "Eclipse Wraith", glow = "#93C5FD", hp = 780, atk = 106, def = 42, spd = 120, skills = new[] { S(B, "Cold Touch", SkillKind.Single, "spirit", mult: 1, ranged: true), S(K, "Frost Wail", SkillKind.All, "blizzard", mult: 0.75, push: 15, cd: 3, st: new StatusApply(StatusId.DefDown, 1)) } },
             ["drake"] = new MonsterData { id = "drake", name = "Starfall Drake", glow = "#FDBA74", hp = 1040, atk = 110, def = 54, spd = 100, skills = new[] { S(B, "Rake", SkillKind.Single, "claw", mult: 1), S(K, "Starfire Breath", SkillKind.All, "fireball", mult: 0.85, cd: 3, st: new StatusApply(StatusId.Burn, 2)) } },
+            // Hollow Sun local (per-stage monsters Ch 7, plans/2026-12-21-monster-ch7-batch.md). Stats copied from the drake — no new difficulty numbers.
+            ["orrery"] = new MonsterData { id = "orrery", name = "Orrery Sentinel", glow = "#FACC15", hp = 1040, atk = 110, def = 54, spd = 100, skills = new[] { S(B, "Stone Fist", SkillKind.Single, "slam", mult: 1), S(K, "Radiant Bolt", SkillKind.Single, "spark", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
         };
 
         /// <summary>Bosses and echoes without an all-enemy attack gain this one.</summary>
@@ -686,7 +688,7 @@ namespace Ranksurge.Core
             new DistrictData { id = "red-spire", name = "Red Spire", rank = "A", pool = new[] { "orc", "golem" }, bossMonsterId = "orc", bossName = "Crimson Warlord" },
             new DistrictData { id = "rift-core", name = "Rift Core", rank = "S", pool = new[] { "demon", "orc" }, bossMonsterId = "demon", bossName = "Rift Sovereign" },
             // Unity-side addition: the seventh district, opened by closing the Rift Core.
-            new DistrictData { id = "hollow-sun", name = "Hollow Sun", rank = "SS", pool = new[] { "wraith", "drake", "wraith" }, bossMonsterId = "drake", bossName = "Eclipse Wyrm",
+            new DistrictData { id = "hollow-sun", name = "Hollow Sun", rank = "SS", pool = new[] { "wraith", "drake", "wraith", "orrery" }, bossMonsterId = "drake", bossName = "Eclipse Wyrm",
                 blurb = "Closing the Rift Core cracked the sky. A black sun hangs over the old observatory, and wraiths drift down from it." },
         };
 
@@ -717,6 +719,7 @@ namespace Ranksurge.Core
             ["stallskulk"] = Affinity.Venom, ["lurker"] = Affinity.Frost, ["strongbox"] = Affinity.Surge,
             ["dockfang"] = Affinity.Ember,
             ["rivetling"] = Affinity.Storm,
+            ["orrery"] = Affinity.Radiant,
         };
 
         /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>

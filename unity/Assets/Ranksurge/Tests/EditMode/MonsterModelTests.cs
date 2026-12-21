@@ -58,7 +58,7 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryRegisteredMonsterModelLoads()
         {
-            Assert.AreEqual(19, MonsterModels.Keys.Count(), "12 regular monsters and 7 bosses");
+            Assert.AreEqual(20, MonsterModels.Keys.Count(), "13 regular monsters and 7 bosses");
             foreach (var key in MonsterModels.Keys)
             {
                 string path = MonsterModels.ResourcePath(key);
@@ -89,6 +89,8 @@ namespace Ranksurge.Tests
             Assert.AreEqual("dockfang", MonsterModels.KeyFor("dockfang", true));
             Assert.AreEqual("rivetling", MonsterModels.KeyFor("rivetling", false));
             Assert.AreEqual("rivetling", MonsterModels.KeyFor("rivetling", true));
+            Assert.AreEqual("orrery", MonsterModels.KeyFor("orrery", false));
+            Assert.AreEqual("orrery", MonsterModels.KeyFor("orrery", true));
         }
     }
 }
