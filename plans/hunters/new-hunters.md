@@ -618,3 +618,5 @@ What one yes would start, as code and plans changes in the repo:
 | 18 | Juno Okafor | F | B | Storm | Crowd Control | Combat drones | Subway Line 9 | hunter-juno.png |
 | 19 | Mags Delaney | F | D | Surge | DPS | Bladed skateboard | Subway Line 9 | hunter-mags.png |
 | 20 | Wren Halloway | F | B | Venom | DPS | Twin climbing picks | Skyline Towers | hunter-wren.png |
+
+**Design sync 2026-12-21 (A-pose remakes, plans/2026-12-21-apose-model-remakes.md):** odette, tavita, brigid, corvin and nadia were regenerated from A-pose sheets (same designs) and re-imported. Their weapons, formerly carried in-mesh, are now fitted props: odette-fan (both hands), tavita-club, brigid-foamcannon (her model keeps its own back tank; the code tank is no longer stacked on it), corvin-rifle, nadia-lantern. Kofi's spear and the hunters not named here kept their existing delivery; amara's and ezra's remakes are held out of the batch (see the remake plan), so their shipped models are unchanged.

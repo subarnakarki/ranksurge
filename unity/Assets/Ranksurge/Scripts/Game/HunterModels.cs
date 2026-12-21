@@ -96,13 +96,26 @@ namespace Ranksurge.Game
             "eira-glaive", "diego-hookswords", "hollis-sledgehammer",
             "mirelle-whip", "coralie-harp", "amara-atomizer", "calla-needles",
             "juno-drone", "mags-skateboard", "wren-picks",
-            "liv-candelabra", "estelle-starspear", "nikolai-crook", "oren-shield", "tamsin-camera", "isolde-spindle", "anton-flail", "jola-claws", "malik-kusarigama", "rowan-spade", "brix-blades", "kiri-kite", "noelle-sickles" };
-        // teo-gauntlets, lucien-revolvers, ezra-boomerang, corvin-rifle and brigid-foamcannon
+            "liv-candelabra", "estelle-starspear", "nikolai-crook", "oren-shield", "tamsin-camera", "isolde-spindle", "anton-flail", "jola-claws", "malik-kusarigama", "rowan-spade", "brix-blades", "kiri-kite", "noelle-sickles",
+            "tavita-club", "brigid-foamcannon", "corvin-rifle",
+            "dex-rifle", "haru-greatsword", "jax-staff", "mina-staff", "nadia-lantern", "odette-fan", "pip-dagger" };
+        // teo-gauntlets, lucien-revolvers and ezra-boomerang
         // came out 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): their hunters'
         // regenerated models carry the weapon in the mesh and are registered in ModeledWeapons
         // below, so the props would layer a second weapon (AGENTS.md rule 12). The prop assets
         // and their ModelQaTests PropTips entries were removed in the same change; the assets
-        // are recoverable from git history before this PR.
+        // are recoverable from git history before this PR. (corvin-rifle and brigid-foamcannon
+        // also came out in that change, but they came back 2026-12-21 — see below.)
+        // corvin-rifle, brigid-foamcannon and tavita-club came BACK 2026-12-21
+        // (A-pose remakes, plans/2026-12-21-apose-model-remakes.md): the remade models are
+        // weaponless, so each hunter's separately generated weapon was fitted with
+        // fit_prop.py at the historical registered tip and re-registered here and in
+        // ModelQaTests PropTips. The same batch added dex-rifle, haru-greatsword, jax-staff,
+        // mina-staff, nadia-lantern, odette-fan and pip-dagger for the other weaponless
+        // remakes (see HeldProps below), and refitted kofi-spear, aya-lance, amara-atomizer,
+        // doha-shield and lio-bow in place at their registered tips. Ezra's boomerang did
+        // NOT come back: his remake is held out of this batch (see the plan), so he keeps
+        // his in-mesh boomerang and ModeledWeapons entry below.
 
         /// <summary>A hunter's own weapon prop: its prefab name, its tip in prop units (u = 1 for a 3.3-unit
         /// hunter) and whether a copy goes in each hand.</summary>
@@ -133,6 +146,20 @@ namespace Ranksurge.Game
             ["brix"] = new HeldProp("brix-blades", 1.0f, both: true),
             ["kiri"] = new HeldProp("kiri-kite", 1.2f),
             ["noelle"] = new HeldProp("noelle-sickles", 0.7f, both: true),
+            // The 2026-12-21 A-pose remakes (plans/2026-12-21-apose-model-remakes.md): these
+            // hunters' remade models are weaponless and their shape cases build code-part
+            // weapons with no prop attempt, so their generated weapons are fitted props like
+            // the Dec 20 hunters above. Tips from the hunter specs on the prop convention
+            // (dex's rail rifle ~1.4 m, haru's greatsword ~1.7 m, jax's and mina's staves
+            // ~their own height, nadia's lantern on its hook staff). Odette's fan is a single
+            // fan per hand, so both hands take a copy.
+            ["dex"] = new HeldProp("dex-rifle", 1.7f),
+            ["haru"] = new HeldProp("haru-greatsword", 2.5f),
+            ["jax"] = new HeldProp("jax-staff", 2.2f),
+            ["mina"] = new HeldProp("mina-staff", 1.9f),
+            ["nadia"] = new HeldProp("nadia-lantern", 2.2f),
+            ["odette"] = new HeldProp("odette-fan", 0.6f, both: true),
+            ["pip"] = new HeldProp("pip-dagger", 0.7f),
         };
 
         /// <summary>The hunter's own fitted weapon prop, if they have one.</summary>
@@ -162,7 +189,7 @@ namespace Ranksurge.Game
             // Teo's and Hollis's models; Bao and Anselm landed via the API batch below, and Ezra's own
             // verified export lands in the missing-hunters import
             // (plans/2026-12-14-missing-hunters-import.md).
-            ["aya"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("DoubleCombo", 0.63f, 2.83f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["aya"] = ApiNoIdle2(), // 2026-12-21 A-pose remake (plans/2026-12-21-apose-model-remakes.md): the new pack carries only the standard library, so the web pack's Idle3 idle is retired, as with the 2026-12-19 Kai ranks
             // Full-length regeneration batch 1 (plans/2026-12-15-fullbody-batch-1.md): brigid, corvin,
             // dex, ezra, kofi, lucien and teo were regenerated through the API from new full-length
             // portraits (their old portraits were cropped at the waist or mid-thigh, and the old web
@@ -185,7 +212,7 @@ namespace Ranksurge.Game
             // import (plans/2026-12-14-missing-hunters-import.md): regenerated through the API
             // at the full 15,000 target after the first generation came out at half density
             // (Subarna's call, 2026-12-15).
-            ["doha"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("ShieldPushLeft", 1.10f, 2.37f)),
+            ["doha"] = ApiNoVariants(), // 2026-12-21 A-pose remake (plans/2026-12-21-apose-model-remakes.md): the new pack carries only the standard library, so the web pack's WeaponCombo / ShieldPushLeft slots are retired to the standard slots, as with the 2026-12-19 Kai ranks
             // Juno's rotation drops Idle2 (QA fix-all idle class, plans/2026-12-15-qa-fix-all-idle.md):
             // the shared library's Idle2 is a back-arch stretch (arms flung, head thrown back at
             // frames ~32-90) that reads as a falling/death pose in any still. The clip stays in
@@ -210,7 +237,7 @@ namespace Ranksurge.Game
             ["kai-b"] = KaiRankRig(),
             ["kai-a"] = KaiRankRig(),
             ["kai-s"] = KaiRankRig(),
-            ["lio"] = new Rig(30, new[] { "Idle1", "Idle3", "CombatIdle" }, C("Attack", 1.07f, 2.80f), C("ArcheryShot", 1.17f, 5.00f), C("TripleCombo", 0.77f, 4.33f)), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
+            ["lio"] = ApiNoIdle2(), // 2026-12-21 A-pose remake (plans/2026-12-21-apose-model-remakes.md): the new pack carries only the standard library, so the web pack's ArcheryShot skill slot and Idle3 idle are retired to the standard slots, as with the 2026-12-19 Kai ranks
             ["lucien"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
             ["mags"] = new Rig(30, new string[0], C("Attack", 1.07f, 2.80f), C("WeaponCombo", 0.53f, 3.67f), C("BasicJump", 2.33f, 5.87f)),
             ["teo"] = ApiNoIdle2(), // Idle2 dropped (back-arch stretch take, not an idle); remaining takes verified standing/grounded — plans/2026-12-15-qa-fix-all-idle2.md
@@ -366,47 +393,39 @@ namespace Ranksurge.Game
         }
 
         // The Meshy API batch carries its weapons in the mesh (no code-built weapon). Tips are the farthest
-        // point each weapon bone carries, measured on the imported FBX. Haru's greatsword is bound to his
-        // right upper arm by the import (it was skinned to his head and shoulder and stayed put in swings).
+        // point each weapon bone carries, measured on the imported FBX.
         static readonly Dictionary<string, ModeledWeapon> ModeledWeapons = new Dictionary<string, ModeledWeapon>
         {
             ["anselm"] = new ModeledWeapon("mixamorig:RightHand", 0.3036f, 0.6444f, 0.2108f), // golden censer (re-measured on the 2026-12-17 regen FBX, plans/2026-12-17-model-regen-14.md; the censer and chain islands were rigidified to RightHand at intake)
             ["bao"] = new ModeledWeapon("mixamorig:RightHand", 0.1982f, 0.5078f, 0.0853f),   // rope dart coil (QA sweep fix, plans/2026-12-15-hunter-qa-fixes.md: the farthest point the hand bone carries from the ground origin is the coil at his fist — the dart hangs below it, nearer the origin; the old entry was the farthest-from-hand point and failed the gate's reach check by +0.270)
-            ["dex"] = new ModeledWeapon("mixamorig:LeftHand", -0.0899f, 0.6346f, 0.1451f), // rifle body at the support hand (re-measured on the 2026-12-17 regen FBX, plans/2026-12-17-model-regen-14.md; LeftHand-dominant verts beyond 0.15 of height from the hand were rigidified at intake)
-            ["haru"] = new ModeledWeapon("mixamorig:RightArm", 0.1321f, 0.8359f, 0.1610f), // greatsword point (re-measured on the legs-visible regen, roster audit 2026-12-15)
+            // dex and haru left this table 2026-12-21 (A-pose remakes,
+            // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless,
+            // so their generated weapons are fitted props in HeldProps (dex-rifle,
+            // haru-greatsword) instead of in-mesh weapons.
             ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
-            ["jax"] = new ModeledWeapon("mixamorig:LeftHand", -0.2318f, 0.9785f, 0.1683f),   // torch-mace head
-            ["doha"] = new ModeledWeapon("mixamorig:LeftForeArm", -0.2494f, 0.9047f, 0.1331f), // in-mesh round shield top rim (QA fix-all props, plans/2026-12-15-qa-fix-all-props.md: registered 2026-12-15 so the doha-shield prop is no longer layered over it; farthest point the forearm bone carries from the ground origin, the gate's convention)
+            // jax and doha left this table 2026-12-21 (A-pose remakes,
+            // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless.
+            // Jax's furnace-orb staff is a fitted prop in HeldProps (jax-staff); doha's dome
+            // shield is the refitted doha-shield prop, equipped by his "dome shield" case on
+            // the left forearm as before.
             ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1551f, 0.6312f, -0.0647f), // in-mesh sledgehammer (QA fix-all props: registered 2026-12-15 so the hollis-sledgehammer prop is no longer layered over it, and the hammer island's foot weights were moved to the hand; re-measured 2026-12-16 on the PR #161 rigidified FBX — the whole island is hand-carried now, so the farthest carried point is the hammer head's true top; farthest point the hand bone carries from the ground origin, the gate's convention)
-            ["mina"] = new ModeledWeapon("mixamorig:LeftHand", -0.0233f, 0.9967f, -0.0758f), // staff top (crystal and vines are code-built; re-measured 2026-12-17 after the owner-directed staff lengthening on the regen FBX — the intake staff read short, so its 52 tight-tube staff-surface verts were scaled 2.2x along the staff axis about the grip, raising the top to 0.9967 of height, then the tube was re-rigidified to LeftHand, plans/2026-12-17-model-regen-14.md)
-            ["nadia"] = new ModeledWeapon("mixamorig:LeftHand", -0.1395f, 1.0000f, 0.1043f), // lantern hook top (re-measured on the 2026-12-17 regen FBX; LeftHand-dominant verts beyond 0.15 of height from the hand were rigidified at intake)
-            ["odette"] = new ModeledWeapon("mixamorig:LeftHand", -0.3256f, 0.5535f, 0.2723f), // lower fan tip in bind, carried by her left hand (re-registered 2026-12-20, plans/2026-12-20-eira-odette-rerig.md: the old RightHand entry measured her feather skirt, because the rigger fitted her right arm bones hanging at her hip while the modelled arm is raised; the repair moved that phantom hand's weight to the legs and upper arm, so RightHand carries no mesh now)
-            ["pip"] = new ModeledWeapon("mixamorig:RightHand", -0.0203f, 0.6952f, 0.2509f),  // ice knife point (re-measured on the 2026-12-17 owner-directed re-regeneration FBX; the dagger island (840 verts) was rigidified to RightHand at intake)
+            // mina, nadia, odette and pip left this table 2026-12-21 (A-pose remakes,
+            // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless,
+            // so their generated weapons are fitted props in HeldProps (mina-staff — which
+            // carries its own crystal top, so the code-built crystal and vines were removed
+            // with this change — nadia-lantern, odette-fan, pip-dagger).
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.2440f, 0.9731f, 0.1781f), // lightning greatsword point (re-measured 2026-12-16 on the PR #161 rigidified FBX: with the blade fully hand-carried, the farthest carried point is the blade's true point beside her head; the old entry measured only the verts the hand happened to carry at >= 0.5 before the headfront split was removed)
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.0892f, 0.9971f, 0.0393f), // scythe blade (re-measured on the 2026-12-17 regen FBX; the scythe island was rigidified to LeftHand at intake)
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top
-            // Tavita (QA fix-all CLOTH class, 2026-12-15): his spiked club is in the mesh —
-            // a separate 1,768-vert component skinned entirely to the Head bone (it rests
-            // over his shoulder at bind, the Haru pattern). Registering it here is what
-            // stops Hunter3D building the code/prop club on top of it (one weapon per
-            // hunter, AGENTS.md rule 12); "tavita-club" also came out of WeaponProps
-            // above. On the OLD pack the tip measured (farthest point the bone carries
-            // from the ground origin) was the club's top spike at stored
-            // (-0.197, 0.315, 1.562) on a 1.600 height — an entry of magnitude 1.0037
-            // against the gate's 0.9848 Head-bone reach reading. Re-measured
-            // 2026-12-17 on the regenerated FBX (plans/2026-12-17-model-regen-14.md):
-            // the club is still Head-carried (island 53.9% Head) and the entry below
-            // is its new farthest carried point, magnitude ~0.9850.
-            ["tavita"] = new ModeledWeapon("mixamorig:LeftHand", 0.1766f, 0.9985f, -0.1722f), // in-mesh spiked club top (over his shoulder at bind; re-measured 2026-12-17 after the owner-directed re-weight — the club island (1,927 verts) was carried on Head (53.9%) at intake and was rigidified to LeftHand (island now 100% LeftHand), so the club tracks his gripping hand/shoulder instead of his head, plans/2026-12-17-model-regen-14.md)
-            // Registered 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): these five
-            // hunters' regenerated models carry their weapons in the mesh, so their props were
-            // retired above (one weapon per hunter, AGENTS.md rule 12). Tips are the farthest
-            // point the carrying bone carries from the ground origin on the shipped FBX.
-            ["brigid"] = new ModeledWeapon("mixamorig:LeftHand", -0.0613f, 0.5975f, 0.0809f), // in-mesh foam cannon (its separate islands already measure 100% / 99.7% LeftHand — no rigidify needed)
-            ["corvin"] = new ModeledWeapon("mixamorig:RightHand", 0.1072f, 0.6429f, 0.0867f), // in-mesh chem-rifle (rifle island rigidified to RightHand at intake: was 81.5% RightHand / 8.6% RightForeArm / 8.6% LeftHand)
-            ["ezra"] = new ModeledWeapon("mixamorig:LeftHand", 0.1464f, 0.8622f, 0.1884f),   // in-mesh cross boomerang (boomerang island rigidified to LeftHand at intake: 20.4% of its weight sat on the headfront helper bone)
+            // Tavita's history (2026-12-15 to 2026-12-17) is in git: his club was in-mesh
+            // through two regenerations. He left this table 2026-12-21 with brigid and
+            // corvin (A-pose remakes, plans/2026-12-21-apose-model-remakes.md): the
+            // remade models are weaponless, so their generated weapons are fitted props
+            // again (tavita-club, brigid-foamcannon, corvin-rifle), equipped by their
+            // existing shape cases at the historical registered tips.
+            ["ezra"] = new ModeledWeapon("mixamorig:LeftHand", 0.1464f, 0.8622f, 0.1884f),   // in-mesh cross boomerang (boomerang island rigidified to LeftHand at intake: 20.4% of its weight sat on the headfront helper bone) — UNCHANGED 2026-12-21: his A-pose remake is held out of this batch (stretch gate, plans/2026-12-21-apose-model-remakes.md), so the shipped model and this entry stay as they were
             ["lucien"] = new ModeledWeapon("mixamorig:RightHand", 0.0349f, 0.6615f, 0.0823f), // in-mesh revolvers (right registered; the pair measure 97.1% RightHand / 94.0% LeftHand — near-rigid as generated, no rigidify)
-            ["teo"] = new ModeledWeapon("mixamorig:LeftHand", -0.0703f, 0.6510f, 0.0728f),    // in-mesh forge gauntlets (worn, so the forearm blend is natural and stays; a 592-vert floating disc artifact from the generation was deleted from his mesh at intake)
+            ["teo"] = new ModeledWeapon("mixamorig:LeftHand", -0.3240f, 0.5989f, 0.0514f),    // in-mesh forge gauntlets (worn, so the forearm blend is natural and stays; re-measured 2026-12-21 on the A-pose remake FBX, plans/2026-12-21-apose-model-remakes.md: the farthest point LeftHand carries from the ground origin is the new gauntlet's outer edge)
         };
 
         /// <summary>The weapon in the hunter's mesh, if its model carries one.</summary>
@@ -502,7 +521,11 @@ namespace Ranksurge.Game
             // gate reading arbitrates, as with every entry here. Converted from +9.1
             // native to metres the same day (plans/2026-12-17-ground-offset-units-fix.md)
             // - at +9.1 the runtime added nine metres and she never appeared in battle.
-            ["odette"] = 0.091f,
+            // Re-derived 2026-12-21 (A-pose remake, plans/2026-12-21-apose-model-remakes.md):
+            // the remade FBX measures -0.0412 of height in Blender (Idle1 minimum against
+            // its bind minimum, sampled every frame), so +0.078 m runtime centres it by
+            // the same derivation; CI's gate reading arbitrates.
+            ["odette"] = 0.078f,
             // Silas's -13.88 entry (2026-12-16, PR #164) is removed 2026-12-17 (model
             // regen, plans/2026-12-17-model-regen-14.md): it compensated his OLD FBX's
             // stored-pose bake dropping an origin vert to -13.0905. His regenerated

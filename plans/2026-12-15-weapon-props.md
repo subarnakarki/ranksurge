@@ -356,3 +356,41 @@ bounds tip **+1.600** / butt −0.560 (pommel spike extends 0.06 past the old
 reach in `ModelQaTests` PropTips stays **1.60f**, unchanged. The in-mesh
 quiver on his model is unchanged. Full record:
 plans/2026-12-17-model-regen-14.md, "Owner-directed fixes (2026-12-17)".
+
+## Addendum (2026-12-21) — A-pose remake weapons
+
+The A-pose remakes (plans/2026-12-21-apose-model-remakes.md) regenerated 16
+weapons as separate Meshy generations. Every one was fitted with
+`tools/models/fit_prop.py` (grip at the origin, length along +Y, tip at the
+registered reach) unless noted, and verified numerically on re-import
+(AGENTS.md rule 7). Weapon identity, design and GameData text are unchanged
+throughout — only the prop meshes and, where noted, the delivery changed.
+
+Refitted in place at their registered tips (same names, same wiring):
+**kofi-spear** 1.60 (split -0.50/+1.60), **aya-lance** 2.30 (-0.85/+2.30),
+**amara-atomizer** 0.35 (-0.03/+0.35), **doha-shield** 0.725 (-0.325/+0.725 —
+the new shield is a round dome where the old prop was a tall slab; same
+registered split, and doha now equips it as a prop instead of carrying it
+in-mesh). **lio-bow** was hand-fitted to the shipped stored frame (span 1.30
+along the limb axis, thickness +0.031 on stored Z, grip at mid-span); the
+generation's quiver island was dropped — the code quiver in his "bow" case
+is unchanged.
+
+Returned props (removed 2026-12-17 when the weapons went in-mesh; the
+remade models are weaponless, so the props return at their historical
+verified tips, equipped by the existing shape cases): **tavita-club** 1.40
+(-0.10/+1.40), **brigid-foamcannon** 1.00 (-0.05/+1.00), **corvin-rifle**
+1.15 (-0.05/+1.15). Brigid's model now carries its own back tank, so her
+"foam cannon" case no longer builds the code tank when the prop equips.
+Ezra's boomerang did NOT return — his remake is held out of the batch, so
+he keeps his in-mesh boomerang.
+
+New fitted props, registered in `HunterModels.HeldProps` (their shape cases
+build code-part weapons and attempt no prop): **dex-rifle** 1.70
+(-0.73/+1.70), **haru-greatsword** 2.50 (-0.44/+2.50), **jax-staff** 2.20
+(-0.94/+2.20), **mina-staff** 1.90 (-1.02/+1.90 — the generated staff
+carries its own crystal top, retiring the code-built crystal and vines in
+`Hunter3D.BuildNaraeStaffTop`), **nadia-lantern** 2.20 (-0.94/+2.20, the
+lantern on its hook staff), **odette-fan** 0.60 (-0.03/+0.60, one fan per
+hand), **pip-dagger** 0.70 (-0.14/+0.70). Teo has no prop: his gauntlets
+stay in-mesh, re-measured in ModeledWeapons on the new FBX.

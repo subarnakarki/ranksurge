@@ -95,3 +95,5 @@ The sheet must lock down the hood, cape and coat layering, the goggles, the bow'
 
 # 5. IP & Ownership Record Note
 All concepts, text prompts, image outputs, and asset files in this record are proprietary intellectual property developed for the prototype and playtest phases of *Ranksurge*. Prompts, revision notes and outputs are dated in this file's version history and the repository's commit history as a chain of custody. Assets labeled Draft or Planned are for internal pipeline reference only; only assets marked Approved go into engine builds, playtests or marketing.
+
+**Design sync 2026-12-21 (A-pose remake, plans/2026-12-21-apose-model-remakes.md):** model regenerated from the A-pose sheet, same design; lio-bow refitted (quiver island dropped) at span 1.30 on the limb axis, thickness matching the registered value. His rig slot drops Idle2 (ApiNoIdle2) because the new pack has no Idle2 take.
