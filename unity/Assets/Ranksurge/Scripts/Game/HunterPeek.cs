@@ -87,7 +87,7 @@ namespace Ranksurge.Game
             name.rectTransform.At(0, 1, 44, -(ArtH - 250), W - 88, 100);
             name.resizeTextForBestFit = true; name.resizeTextMinSize = 40; name.resizeTextMaxSize = 78;
             var info = Ui.Text(sheet.transform, InfoLine(save, key), 30, Palette.TextMain, TextAnchor.UpperLeft, true).Shadowed();
-            info.rectTransform.At(0, 1, 48, -(ArtH - 150), W - 96, 150);
+            info.rectTransform.At(0, 1, 48, -(ArtH - 150), W - 96 - (tb ? 120 : 0), 150);
 
             // ---------- stats, skills and story, scrolled under the painting ----------
             var scroll = Scroll.Make(sheet.rectTransform, "details", 30, Buttons, 30, ArtH + 10);

@@ -63,6 +63,8 @@ namespace Ranksurge.Game
         Text _nameText, _hpText;
         /// <summary>The type badge before the name (owner's battle mock); null for a def with no defined type, which keeps the old coloured dot.</summary>
         Image _typeBadge;
+        /// <summary>How far the nameplate badge sticks out past the plate's left edge; the on-screen clamp reserves this much extra room.</summary>
+        float _badgeOverhang;
         /// <summary>An Echo (a bound boss on the player's side) keeps its gold ghost edge.</summary>
         readonly bool _echo;
         RectTransform _statusRow;
@@ -282,7 +284,7 @@ namespace Ranksurge.Game
                 // The framing-v3 camera puts the outer units near the frame edges; keep the whole
                 // plate on screen instead of letting it overhang (the front-left ally's plate
                 // stuck out ~55px at 1080 wide before this clamp).
-                float halfW = Mathf.Max(0f, _layer.rect.width * 0.5f - Hud.rect.width * 0.5f - 6f);
+                float halfW = Mathf.Max(0f, _layer.rect.width * 0.5f - Hud.rect.width * 0.5f - _badgeOverhang - 6f);
                 p.x = Mathf.Clamp(p.x, -halfW, halfW);
                 Hud.anchoredPosition = p + new Vector2(0, 30);
             }
@@ -312,6 +314,9 @@ namespace Ranksurge.Game
             {
                 float half = Mathf.Min(_nameText.preferredWidth, Hud.rect.width) / 2f;
                 _typeBadge.rectTransform.anchoredPosition = new Vector2(-half - 21f, 0);
+                // Badge centre sits 21px left of the text start with a 15px radius, so when
+                // the text fills the plate the badge overhangs the plate edge by this much.
+                _badgeOverhang = Mathf.Max(0f, half + 36f - Hud.rect.width / 2f);
             }
         }
 

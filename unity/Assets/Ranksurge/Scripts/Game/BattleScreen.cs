@@ -274,8 +274,14 @@ namespace Ranksurge.Game
             tag.raycastTarget = false;
             var tagText = Ui.Text(tag.transform, "Boss", 22, Palette.TextMain, TextAnchor.MiddleCenter, true);
             tagText.rectTransform.Fill();
+            bool bossTyped = GameData.AffinityOf.ContainsKey(boss.defId);
+            if (bossTyped)
+            {
+                var bb = Icons.TypeBadge(_bossBar, boss.affinity, "type");
+                bb.rectTransform.At(0, 1, 124, -6, 40, 40);
+            }
             var name = Ui.Text(_bossBar, boss.name, 30, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
-            name.rectTransform.At(0, 1, 124, -8, 440, 44);
+            name.rectTransform.At(0, 1, bossTyped ? 176 : 124, -8, bossTyped ? 388 : 440, 44);
             var lv = Ui.Text(_bossBar, "Lv " + boss.level + "  ·  " + Affinities.Name(boss.affinity), 22, Palette.TextDim, TextAnchor.MiddleRight);
             lv.rectTransform.At(1, 1, -18, -12, 260, 36);
 

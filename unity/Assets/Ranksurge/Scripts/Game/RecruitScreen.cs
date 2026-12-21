@@ -355,7 +355,7 @@ namespace Ranksurge.Game
             tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 12; tag.resizeTextMaxSize = (int)(24 * k);
 
             var tb = Icons.TypeBadgeFor(card.transform, r.hunterId);
-            if (tb) tb.rectTransform.AtC(1, 0, -8, nameH + 8, 54 * k, 54 * k);
+            if (tb) tb.rectTransform.AtC(1, 0, -27 * k, nameH + 27 * k, 54 * k, 54 * k);
 
             // One line for the name: long names shrink rather than wrap over the tag.
             var name = Ui.Text(card.transform, GameData.Hunters[r.hunterId].name, (int)(28 * k), Palette.GoldLight, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);

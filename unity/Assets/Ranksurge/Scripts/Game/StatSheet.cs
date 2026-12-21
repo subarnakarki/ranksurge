@@ -54,7 +54,7 @@ namespace Ranksurge.Game
             t.rectTransform.Strip(true, -24, 70, 30);
             // No portrait on this sheet; the hunter's type badge sits beside the title instead.
             var tb = key != null ? Icons.TypeBadgeFor(panel.transform, key) : null;
-            if (tb) tb.rectTransform.At(0, 1, 30, -24, 64, 64);
+            if (tb) tb.rectTransform.At(1, 1, -30, -24, 64, 64);
             var info = Ui.Text(panel.transform, intro, 30, Palette.TextMain, TextAnchor.UpperCenter, true);
             info.rectTransform.Strip(true, -104, 260, 40);
             info.horizontalOverflow = HorizontalWrapMode.Wrap;

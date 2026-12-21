@@ -280,9 +280,8 @@ namespace Ranksurge.Game
             ring.rectTransform.Fill(-6, -6, -6, -6);
             var tb = Icons.TypeBadgeFor(panel.transform, key);
             if (tb) tb.rectTransform.AtC(0, 0.5f, 184, -34, 56, 56);
-            bool echo = key.StartsWith("echo:");
             int level = Progression.LevelOf(Save, key);
-            string type = echo ? "Echo" : GameData.TypeOf(key).ToString();
+            string type = GameData.TypeOf(key).ToString();
             Ui.Title(panel.transform, GameData.UnitName(key), 48, Palette.Gold, TextAnchor.MiddleLeft).rectTransform.AtC(0, 1, 500, -60, 560, 64);
             Ui.Text(panel.transform, $"Level {level} · Rank {GameData.RankOf(level)} · {type}", 28, Palette.TextMain, TextAnchor.MiddleLeft)
                 .rectTransform.AtC(0, 1, 500, -116, 560, 40);

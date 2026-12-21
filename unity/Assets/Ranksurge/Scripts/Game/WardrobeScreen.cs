@@ -123,6 +123,8 @@ namespace Ranksurge.Game
             box.rectTransform.Strip(false, 0, 640);
             var name = Ui.Text(box.transform, k.name, 46, Palette.GoldLight, TextAnchor.MiddleLeft, true);
             name.rectTransform.Strip(true, -24, 64, 40);
+            var tb = Icons.TypeBadgeFor(box.transform, k.hunter);
+            if (tb) tb.rectTransform.At(1, 1, -40, -24, 56, 56);
             var who = Ui.Text(box.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin  ·  looks only, no stats", 27, Palette.TextDim, TextAnchor.MiddleLeft);
             who.rectTransform.Strip(true, -90, 44, 40);
             var blurb = Ui.Text(box.transform, k.blurb, 28, Palette.TextMain, TextAnchor.UpperLeft);

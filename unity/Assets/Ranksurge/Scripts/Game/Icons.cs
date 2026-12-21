@@ -51,7 +51,12 @@ namespace Ranksurge.Game
         {
             var disc = Ui.Image(parent, Art.Circle, new Color(0.04f, 0.04f, 0.07f, 0.95f), name);
             var icon = Ui.Image(disc.transform, AffinityIcon(a), Color.white, "icon");
-            icon.rectTransform.Fill(3, 3, 3, 3);
+            // Proportional inset (~9% of the disc) so the painted glyph keeps a dark
+            // margin at every badge size, from 30px nameplates to 104px headers.
+            var irt = icon.rectTransform;
+            irt.anchorMin = new Vector2(0.09f, 0.09f);
+            irt.anchorMax = new Vector2(0.91f, 0.91f);
+            irt.offsetMin = irt.offsetMax = Vector2.zero;
             icon.preserveAspect = true;
             icon.raycastTarget = false;
             var ring = Ui.Image(disc.transform, Art.CircleRing, AffinityColor(a), "ring");

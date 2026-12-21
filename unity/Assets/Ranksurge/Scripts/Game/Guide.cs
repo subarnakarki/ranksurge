@@ -74,6 +74,8 @@ namespace Ranksurge.Game
             var face = Ui.Image(card.transform, Art.HeroRound("kai"), Color.white, "kai");
             face.rectTransform.At(0, 1, 30, -40, 140, 140);
             face.preserveAspect = true;
+            var tb = Icons.TypeBadgeFor(card.transform, "kai");
+            if (tb) tb.rectTransform.AtC(0, 1, 149, -159, 46, 46);
             var t = Ui.Text(card.transform, title, 40, Palette.GoldLight, TextAnchor.UpperLeft, true).Shadowed();
             t.rectTransform.Fill(200, 250, 30, 40);
             var b = Ui.Text(card.transform, body, bodySize, Palette.TextMain, TextAnchor.UpperLeft);
