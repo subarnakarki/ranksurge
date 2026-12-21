@@ -75,19 +75,28 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void AutoUsesAReadyInheritedSkillBeforeTheSkill()
+        public void InheritedSkillsStartChargingAndAutoUsesThem()
         {
             var s = Progression.NewSave();
             s.cleared = 4 * GameData.BreachesPerDistrict;
+            s.kai.level = 30;
             var setup = new BattleSetup { seed = 5 };
-            var kai = Progression.UnitDefOf(s, "kai");
-            setup.allies.Add(kai);
-            setup.enemies.Add(UnitDef.Monster("goblin", 1));
-            setup.enemies.Add(UnitDef.Monster("goblin", 1));
+            setup.allies.Add(Progression.UnitDefOf(s, "kai"));
+            setup.enemies.Add(UnitDef.Monster("golem", 1));
+            setup.enemies.Add(UnitDef.Monster("golem", 1));
             var b = new Battle(setup);
-            string id = b.Units.First(u => u.side == Side.Ally).id;
-            var act = b.AutoAction(id);
-            Assert.AreEqual(SkillSlot.Inherit4, act.skill, "Colossus Slam, the newest inherited skill, comes first once the ultimate isn't ready");
+            var kai = b.Units.First(u => u.side == Side.Ally);
+            Assert.IsTrue(kai.skills.Where(x => x.id >= SkillSlot.Inherit1).All(x => x.blockedBy != BlockedBy.None), "no inherited skill opens the fight");
+            var used = new System.Collections.Generic.HashSet<SkillSlot>();
+            for (int n = 0; n < 60 && b.Outcome == null; n++)
+            {
+                var who = b.NextActor();
+                if (who == null) break;
+                var act = b.AutoAction(who);
+                if (who == kai.id) used.Add(act.skill);
+                b.Act(act);
+            }
+            Assert.IsTrue(used.Any(x => x >= SkillSlot.Inherit1), "Auto uses Kai's inherited skills once they are ready");
         }
 
         [Test]

@@ -618,7 +618,8 @@ namespace Ranksurge.Game
             var skills = SkillList();
             var color = Chrome.KeyColor(_key);
             float y = 0;
-            foreach (var s in skills)
+            // Kai's inherited skills show once, in the "Inherited from bosses" list below.
+            foreach (var s in skills.Where(x => _key != "kai" || x.id < SkillSlot.Inherit1))
             {
                 var slot = s.id;
                 var row = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "skill");

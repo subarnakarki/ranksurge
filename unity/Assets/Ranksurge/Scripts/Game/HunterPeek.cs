@@ -121,7 +121,8 @@ namespace Ranksurge.Game
                 var ic = Ui.Image(iconBg.transform, Icons.Skill(s.name) ?? Art.S(Chrome.SkillIcon(s.fx, s.kind)), Color.white, "icon");
                 ic.rectTransform.Fill(18, 18, 18, 18);
                 ic.preserveAspect = true;
-                string kind = s.id == SkillSlot.Ultimate ? "Ultimate" : s.id == SkillSlot.Skill ? $"Skill · cooldown {s.cooldown}" : "Basic";
+                string kind = s.id == SkillSlot.Ultimate ? "Ultimate" : s.id == SkillSlot.Skill ? $"Skill · cooldown {s.cooldown}"
+                    : s.id == SkillSlot.Relic ? $"Relic · cooldown {s.cooldown}" : s.id >= SkillSlot.Inherit1 ? $"Inherited · cooldown {s.cooldown}" : "Basic";
                 var title = Ui.Text(row.transform, $"{s.name}  <size=24><color=#A7ADC4>Lv {s.level} · {kind}</color></size>", 34, Palette.GoldLight, TextAnchor.UpperLeft, true);
                 title.rectTransform.Fill(146, 150, 16, 14);
                 var d = Ui.Text(row.transform, s.description, 27, Palette.TextMain, TextAnchor.UpperLeft);

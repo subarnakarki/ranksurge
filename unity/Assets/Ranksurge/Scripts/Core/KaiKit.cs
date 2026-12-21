@@ -42,7 +42,7 @@ namespace Ranksurge.Core
             new Inheritance { district = 2, boss = "Hive Knight", skill = Move(SkillSlot.Inherit3, "Hiveguard Swarm", SkillKind.Shield, "titan-wall", mult: 0.6, value: 0.16, cd: 4,
                 desc: "Chitin plates lift off as a shield on every ally, then burst into every enemy and poison them.", st: new StatusApply(StatusId.Poison, 2)) },
             new Inheritance { district = 3, boss = "Iron Colossus", skill = Move(SkillSlot.Inherit4, "Colossus Slam", SkillKind.Single, "meteor-fist", mult: 3.0, cd: 4,
-                desc: "The riveted steel gauntlet comes down on one enemy and stuns it.", st: new StatusApply(StatusId.Stun, 1)) },
+                desc: "The riveted steel gauntlet comes down on one enemy and stuns it (bosses: 50% chance).", st: new StatusApply(StatusId.Stun, 1) { bossChance = 0.5 }) },
             new Inheritance { district = 4, boss = "Crimson Warlord", passive = Hunger, passiveName = "Warlord's Hunger",
                 passiveDesc = "Passive. Kai deals 30% more damage to enemies under 30% health." },
             new Inheritance { district = 5, boss = "Rift Sovereign", passive = Riftwalk, passiveName = "Riftwalk",
@@ -50,6 +50,9 @@ namespace Ranksurge.Core
             new Inheritance { district = 6, boss = "Eclipse Wyrm", passive = Sunfall, passiveName = "Hollow Sunfall",
                 passiveDesc = "Tether Storm becomes Hollow Sunfall: every enemy bound in gold chain under the black sun." },
         };
+
+        /// <summary>Kai's ultimate for this definition: Hollow Sunfall once he has it, else null (keep Tether Storm).</summary>
+        public static SkillDef UltimateFor(UnitDef def) => def?.passives != null && def.passives.Contains(Sunfall) ? HollowSunfall : null;
 
         /// <summary>Hollow Sunfall: Tether Storm ascended by the Eclipse Wyrm's Echo. Replaces Kai's ultimate.</summary>
         public static readonly SkillDef HollowSunfall = Move(SkillSlot.Ultimate, "Hollow Sunfall", SkillKind.All, "tether-storm", mult: 2.4,
