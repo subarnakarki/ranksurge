@@ -1,6 +1,8 @@
 # Story fixes: the 12 agreed changes — 2026-12-21
 
-**Version 1.1** · history:
+**Version 1.2** · history:
+
+- 1.2 (2026-12-21): Kai's moves as built (PR C): `Core/KaiKit.cs` holds the seven inheritances in story order; each unlocks when its boss is first beaten on Normal (`s.cleared`). Warlord's Sweep (all enemies, 1.05, defense down 2 turns, cooldown 3), Moonfang Rush (one enemy, 3 hits of 0.85, +25% turn meter, cooldown 3), Hiveguard Swarm (team shield 16%, then 0.6 on every enemy and Poison, cooldown 4: the burst happens at once rather than when the shield breaks), Colossus Slam (one enemy, 3.0, stun, cooldown 4), Warlord's Hunger (+30% damage to enemies under 30%), Riftwalk (hits ignore 25% of defense, guards don't draw his aim) and Hollow Sunfall (ultimate: every enemy, 2.4, 60% bind). Inherited skills scale with Kai's skill level. Battle: four small buttons beside the Relic; Auto uses the newest ready one before the skill. Profile: an "Inherited from bosses" list, learned or locked. Stand-in icons from `tools/icons/make_icons.py` until painted ones exist.
 
 - 1.1 (2026-12-21): the golem is renamed "Tower Golem", not "Steel Golem": its painting and 3D model are cracked paving stone and concrete, so "Steel" would have made a new mismatch. "Tower" fits the Skyline story and the art. Opening scenes can now carry one extra narrator line (Red Spire, Hollow Sun), and `make_voices.py` reads it.
 

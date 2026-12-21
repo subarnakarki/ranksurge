@@ -257,7 +257,12 @@ namespace Ranksurge.Core
         static UnitDef BareDefOf(PlayerSave s, string key)
         {
             var bonus = Gear.GearBonus(BaseStats(s, key), GearOf(s, key));
-            if (key == "kai") return new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
+            if (key == "kai")
+            {
+                var kai = new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
+                KaiKit.Apply(kai, KaiKit.BossesBeaten(s));
+                return kai;
+            }
             if (key.StartsWith("echo:")) { var e = Echo(s, key); return new UnitDef { kind = UnitKind.Echo, id = e.id, level = e.level, stars = EchoRank.Clamp(e.tier), skillLevels = (int[])e.skillLevels.Clone(), bonus = bonus }; }
             var h = Hunter(s, key);
             return new UnitDef { kind = UnitKind.Hunter, id = key, level = h.level, stars = h.stars, skillLevels = (int[])h.skillLevels.Clone(), bonus = bonus };

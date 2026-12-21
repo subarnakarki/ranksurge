@@ -46,7 +46,7 @@ namespace Ranksurge.Core
             int lv = Progression.SkillLevelsOf(s, key)[(int)slot];
             if (lv >= Progression.MaxSkillLevel) return list;
             var def = Progression.UnitDefOf(s, key);
-            var sk = Battle.SkillsFor(def).FirstOrDefault(x => x.slot == slot);
+            var sk = (slot == SkillSlot.Ultimate ? KaiKit.UltimateFor(def) : null) ?? Battle.SkillsFor(def).FirstOrDefault(x => x.slot == slot);
             if (sk == null) return list;
             double k0 = 1 + Battle.Rules.SkillLevelBonus * (lv - 1), k1 = 1 + Battle.Rules.SkillLevelBonus * lv;
             var t = Progression.TotalStats(s, key);
