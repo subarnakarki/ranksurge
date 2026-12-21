@@ -37,7 +37,7 @@ namespace Ranksurge.Core
         /// battle pose, and this many degrees steeper, before the fit pulls it back further if needed.</summary>
         public const float CameraPullBack = 1.13f, CameraPitchLift = 2.5f;
         /// <summary>The fit never pulls the camera back past this multiple of the starting distance.</summary>
-        public const float MaxPullBack = 1.8f;
+        public const float MaxPullBack = 2.0f;
 
         /// <summary>Back-row units are drawn this much smaller than the front row.</summary>
         public const float BackRowScale = 0.90f;
@@ -161,8 +161,8 @@ namespace Ranksurge.Core
         /// <summary>
         /// Places a wave. <paramref name="radii"/> are each enemy's footprint radius (half its bounds'
         /// width on the ground); <paramref name="placed"/> are units already standing (the team) with
-        /// their radii. The largest enemy takes <paramref name="bigAnchor"/>, pushed back and right by its
-        /// own size so its front edge sits where a normal unit's would; every smaller one takes the first
+        /// their radii. The largest enemy takes <paramref name="bigAnchor"/>, pushed straight back by its
+        /// own size (straight back) so its front edge sits where a normal unit's would; every smaller one takes the first
         /// of <paramref name="slots"/> (in preference order: forward, lower-centre-right) whose footprint
         /// clears everything placed by PackGap, or slides from its best slot toward the camera until it
         /// does. Returns a spot per enemy, in the input order.
@@ -182,9 +182,10 @@ namespace Ranksurge.Core
                 if (k == 0)
                 {
                     // The biggest goes to the back-right corner; a body wider than an ordinary unit's
-                    // grows back and right from there, never forward over the field.
-                    float extra = Math.Max(0, r - normalRadius) * 0.7071f;
-                    spot = new P2(bigAnchor.side + extra, bigAnchor.away + extra);
+                    // grows straight back from there, never forward over the field and not further
+                    // right, where the 3/4 camera would have to back off to keep its wings in frame.
+                    float extra = Math.Max(0, r - normalRadius);
+                    spot = new P2(bigAnchor.side, bigAnchor.away + extra);
                 }
                 else
                 {

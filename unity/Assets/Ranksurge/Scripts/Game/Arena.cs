@@ -70,7 +70,7 @@ namespace Ranksurge.Game
         public static readonly Vector3[] EnemySlots = { Spread(1.97f, -3.53f), Spread(3.06f, -1.18f), Spread(1.44f, 2.11f), Spread(2.86f, 3.12f) };
         /// <summary>Where the biggest enemy of a wave stands (the boss, when there is one): the back-right
         /// corner of the enemy side, so a wide body can never stand over its adds or the team's front row.
-        /// Bodies wider than an ordinary unit grow back and right from here (BattleLayout.PackEnemies).
+        /// Bodies wider than an ordinary unit grow straight back from here (BattleLayout.PackEnemies).
         /// It replaced framing v3's front-centre boss slot (plans/2026-12-21-universal-battle-layout.md).</summary>
         public static readonly Vector3 BossSlot = Spread(3.0f, 2.6f);
         /// <summary>Where smaller enemies of a wave stand, best first: forward, then lower-centre-right,
