@@ -226,7 +226,7 @@ namespace Ranksurge.Game
         {
             // Keep the account and its place in the revision count, so the new game replaces the cloud copy too.
             var old = Save?.meta ?? new SaveMeta();
-            Save = Progression.NewSave();
+            Save = Progression.NewSave(storyStart: true);
             Save.meta.playerId = old.playerId;
             Save.meta.revision = old.revision;
             Save.meta.syncedRevision = old.syncedRevision;
@@ -326,7 +326,7 @@ namespace Ranksurge.Game
                     PlayerPrefs.SetString(Key + ".broken", json);
                 }
             }
-            var fresh = Progression.NewSave();
+            var fresh = Progression.NewSave(storyStart: true);
             Write(fresh);
             return fresh;
         }

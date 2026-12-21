@@ -14,7 +14,8 @@ namespace Ranksurge.Core
         public double spd, crit = 0.12, hpMul = 1, defMul = 1;
         public StatBlock baseStats; // player only
         public SkillDef[] skills;
-        public string RankLabel => isPlayer ? "B" : rank.ToString();
+        /// <summary>Kai's rank depends on the save (see Chrome.KeyRank and KaiPortraitRank); a save-free label shows his starting E.</summary>
+        public string RankLabel => isPlayer ? "E" : rank.ToString();
     }
 
     public sealed class MonsterData
@@ -185,10 +186,10 @@ namespace Ranksurge.Core
             ["rin"] = new HunterData
             {
                 id = "rin", name = "Rin Asagiri", rank = HunterRank.A, weapon = "Twin daggers", role = "Assassin", glow = "#A78BFA", spd = 122, crit = 0.3,
-                title = "Static Shade", lore = "Moves between lightning flashes. Most targets never see her twice.", look = "Violet bob swept over one eye and a black hooded leather coat over a corset, twin daggers ready.",
+                title = "Static Shade", lore = "Moves between lightning flashes, her daggers wet with breach venom. Most targets never see her twice.", look = "Violet bob swept over one eye and a black hooded leather coat over a corset, twin daggers ready.",
                 skills = new[]
                 {
-                    S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy."),
+                    S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.3)),
                     S(K, "Static Step", SkillKind.Single, "volt", mult: 1.9, push: 25, cd: 3, desc: "Blinks through one enemy and knocks back its turn meter by 25%."),
                     S(U, "Raijin Dance", SkillKind.Single, "petals", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
                 },
@@ -252,10 +253,10 @@ namespace Ranksurge.Core
             ["suki"] = new HunterData
             {
                 id = "suki", name = "Suki Amano", rank = HunterRank.B, weapon = "Staff", role = "Healer, attack up", glow = "#C4B5FD", spd = 110,
-                title = "Tempest Chorus", lore = "Sings to the storms over the bay, and the storms have started singing back.", look = "Lavender twin tails, violet eyes and white headphones, with a star pin on a lilac coat.",
+                title = "Tempest Chorus", lore = "Sings to the storms over the bay, and the storms have started singing back. Her songs lull monsters into forgetting the fight.", look = "Lavender twin tails, violet eyes and white headphones, with a star pin on a lilac coat.",
                 skills = new[]
                 {
-                    S(B, "Static Note", SkillKind.Single, "volt", mult: 0.85, desc: "A crackling note at one enemy."),
+                    S(B, "Static Note", SkillKind.Single, "volt", mult: 0.85, desc: "A crackling note at one enemy that can charm it.", st: new StatusApply(StatusId.Charm, 1, 0.2)),
                     S(K, "Rain Song", SkillKind.Heal, "heal", value: 0.11, cd: 3, desc: "Heals every ally and raises their attack for 2 turns.", st: new StatusApply(StatusId.AtkUp, 2, 1, true)),
                     S(U, "Eye of the Storm", SkillKind.Heal, "sanctuary", value: 0.26, shieldValue: 0.1, desc: "Heals and shields every ally."),
                 },
@@ -703,7 +704,7 @@ namespace Ranksurge.Core
             ["brix"] = Affinity.Storm, ["kiri"] = Affinity.Storm, ["noelle"] = Affinity.Frost,
             ["goblin"] = Affinity.Frost, ["wolf"] = Affinity.Ember, ["ant"] = Affinity.Storm,
             ["golem"] = Affinity.Frost, ["orc"] = Affinity.Ember, ["demon"] = Affinity.Storm,
-            ["wraith"] = Affinity.Frost, ["drake"] = Affinity.Ember,
+            ["wraith"] = Affinity.Umbral, ["drake"] = Affinity.Ember,
         };
 
         /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>
