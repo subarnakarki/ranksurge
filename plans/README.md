@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [A-pose audit of the older hunters](2026-12-21-apose-audit.md) | Every older hunter checked for bind pose, weight leaks, stretch in the game's clips and renders of each clip: 17 tear badly and get remade from A-pose sheets ([prompts](hunters/apose-remake-prompts.md)), 3 need a skirt weight fix, the rest are mild or clean | 1.0: waiting on Subarna's Gemini sheets, then his yes to about 1,900 Meshy credits |
 | [Reflect fixes](2026-12-20-reflect-fixes.md) | The hit that breaks a Reflect shield now reflects too, and an attacker killed by reflected damage stops its all-enemy attack | 1.0: merged (PR #180) |
 | [Painted icons](2026-12-20-painted-icons.md) | All 160 ability, status and type icons repainted in the hunters' dark painterly style: 10 Gemini sheets of 16 ([prompts](art/icon-sheets.md)), cut into round icons with one shared rim by `tools/icons/painted_icons.py` | 1.0: waiting on Subarna's Gemini sheets; part of PR #178 |
 | [New hunter types and the 50-hunter roster](2026-12-20-new-hunter-types.md) | Radiant and Umbral, a pair that each hit the other for 130%, with Blind and Mark statuses and Radiant heals that cleanse; the 13 new hunters to reach 50 ([specs](hunters/radiant-umbral-hunters.md), 8 Christmas themed, full-length portrait and A-pose prompts each) | 1.1: Subarna picked Radiant and Umbral; types building in a PR, hunters wait on art |
