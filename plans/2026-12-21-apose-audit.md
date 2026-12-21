@@ -1,5 +1,7 @@
 # A-pose audit of the older hunters, and which to remake (2026-12-21)
 
+**Version 1.1** (2026-12-21): Subarna said "Do it all now". The skirt weight fix ran on the three skirt cases: Liv's tabard is fixed (PR, see "Skirt fix" below); Coralie and Eira do not improve with the weight tools. No A-pose images were in Drive yet, so the remakes wait on them.
+
 **Version 1.0** (2026-12-21): first version. Subarna asked: "Review the older hunters that didnt have A pose in meshy and see if any are deformed", added "I know Odette looks very off", then "If we need to let's just regenerate and rerig the older hunter to have an a frame pose. Give me a prompt for all of them to generate". This is the audit and the remake list. The prompts are in [hunters/apose-remake-prompts.md](hunters/apose-remake-prompts.md). No Meshy credits are spent until Subarna says yes once the images are in.
 
 ## How it was checked
@@ -35,6 +37,18 @@ Odette's score is low because her worst fault is not stretch: her raised fan arm
 
 Estimate for all 17: 17 x 79 + 16 x 35 = **1,903 credits**. The balance was about 3,578 after the clips run on 2026-12-20 (not rechecked). Spending waits on Subarna's yes.
 
+## Skirt fix (v1.1)
+
+`tools/models/repair_rig_weights.py`, weight-only, on main's FBX:
+
+| Hunter | Settings | In-game clips, 4 bones |
+|---|---|---|
+| Liv | `no-cross no-hem no-hand relax ring=2 smooth=12 rounds=12` | 2,872 -> 1,629 (Attack 841 -> 368, idle 124 -> 5) |
+| Coralie | relax only, and between-only plus relax | 7,213 -> 7,166 and 7,735 (all clips): no real change, not kept |
+| Eira | relax only | 7,821 -> 7,753 (all clips): no real change, not kept |
+
+Liv's tabard no longer balloons between her legs (`plans/art/apose-audit/liv-before-after.jpg`). She is still a little over the 1,500 roster limit, so `stretch_known.json` lists her at 1,629. A second relax pass and the boots step did not lower her score further. Coralie and Eira were already through this tool on 2026-12-20; what is left is a long skirt panel that both legs pull in wide lunges, which weights alone cannot fix. The options are a remake with a skirt that splits or ends higher, or leaving them as is.
+
 ## Not changed here
 
-No model, weight or code change. The skirt fixes for coralie, eira and liv and the `stretch_known.json` entry for liv are separate asks.
+Apart from Liv's fix above, no model, weight or code change.
