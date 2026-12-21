@@ -94,3 +94,5 @@ The sheet must lock the hair silhouette, fur collar, coat length and full lance 
 
 # 5. IP & Ownership Record Note
 All concepts, text prompts, image outputs, and asset files in this record are proprietary intellectual property developed for the prototype and playtest phases of *Ranksurge*. Prompts, revision notes and outputs are dated in this file's version history and the repository's commit history as a chain of custody. Assets labeled Draft or Planned are for internal pipeline reference only; only assets marked Approved go into engine builds, playtests or marketing.
+
+**Design sync 2026-12-21 (A-pose remake, plans/2026-12-21-apose-model-remakes.md):** model regenerated from the A-pose sheet, same design; aya-lance refitted in place at its registered tip/split (2.30, grip 0.270). Her rig slot drops Idle2 (ApiNoIdle2) because the new pack has no Idle2 take.

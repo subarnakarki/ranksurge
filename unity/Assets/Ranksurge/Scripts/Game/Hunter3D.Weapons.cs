@@ -25,7 +25,6 @@ namespace Ranksurge.Game
         /// <summary>
         /// A weapon that is part of the model's mesh (Meshy API batch): no code-built weapon, just a weaponTip
         /// socket at its measured tip on the bone that carries it, for the swing trail and hit effects.
-        /// Narae's staff is modeled without its crystal and vines, so those two are built here.
         /// The prefab is still in its bind pose, feet at the model's origin, facing its own +Z.
         /// </summary>
         void BuildModeledWeaponTip(Transform model, HunterModels.ModeledWeapon weapon, float tall)
@@ -36,48 +35,11 @@ namespace Ranksurge.Game
             tip.SetParent(bone, false);
             tip.position = ModelPoint(model, weapon.Tip, tall);
             Sockets["weaponTip"] = tip;
-            if (_id == "mina") BuildNaraeStaffTop(model, bone, tall);
         }
 
         static Vector3 ModelPoint(Transform model, Vector3 frac, float tall) =>
             model.position + model.right * (frac.x * tall) + model.up * (frac.y * tall) + model.forward * (frac.z * tall);
 
-        // Narae's staff shaft at bind pose, as fractions of her height: the end in her hand and the top.
-        // Re-measured 2026-12-17 after the owner-directed staff lengthening on the regenerated FBX
-        // (plans/2026-12-17-model-regen-14.md): the intake staff read short and leant back, so its
-        // tight-tube staff-surface verts were scaled 2.2x along the staff axis about the grip — the
-        // top now reaches 0.9967 of her height, with the code-built crystal above it (the mesh
-        // carries no below-grip shaft segment, so the staff's lower end is the grip itself).
-        // Base is her LeftHand bone head (unchanged); top is the shaft's topmost vert.
-        // (Intake regen: top (-0.0931, 0.8256, -0.0745). Old pack: base (-0.1704, 0.6985, 0.0918),
-        // top (-0.1930, 0.8959, 0.1390).)
-        static readonly Vector3 NaraeShaftBase = new Vector3(-0.1400f, 0.7047f, -0.0737f);
-        static readonly Vector3 NaraeShaftTop = new Vector3(-0.0233f, 0.9967f, -0.0758f);
-
-        /// <summary>Narae's pale green crystal at the top of her staff and a green vine wrapped down the shaft (plans/hunters/mina.md).</summary>
-        void BuildNaraeStaffTop(Transform model, Transform hand, float tall)
-        {
-            Vector3 a = ModelPoint(model, NaraeShaftBase, tall), b = ModelPoint(model, NaraeShaftTop, tall);
-            var holder = new GameObject("narae-staff-top").transform;
-            holder.SetParent(hand, false);
-            var ls = hand.lossyScale;
-            holder.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
-            holder.position = a;
-            holder.rotation = Quaternion.LookRotation(model.up, b - a); // +Y runs up the shaft
-            float len = Vector3.Distance(a, b), u = tall / 1.9f; // u: one metre of a 1.9 m model
-            var jade = Arena.Emissive(Palette.Hex("#9FE8C0"), Palette.Hex("#7CF2B0"), 0.8f);
-            var leaf = Arena.Solid(Palette.Hex("#3E8E4A"));
-            // Crystal: two stacked points held at the top of the shaft.
-            Part(PrimitiveType.Cube, holder, new Vector3(0, len + 0.05f * u, 0), new Vector3(0.045f, 0.045f, 0.045f) * u, new Vector3(45, 0, 45), jade);
-            Part(PrimitiveType.Sphere, holder, new Vector3(0, len + 0.085f * u, 0), new Vector3(0.035f, 0.075f, 0.035f) * u, Vector3.zero, jade);
-            // Vine: small leaves spiralling down the shaft.
-            for (int i = 0; i < 7; i++)
-            {
-                float k = i / 6f, ang = k * Mathf.PI * 3f;
-                var pos = new Vector3(Mathf.Cos(ang) * 0.016f * u, Mathf.Lerp(0.08f, 1.02f, k) * len, Mathf.Sin(ang) * 0.016f * u);
-                Part(PrimitiveType.Sphere, holder, pos, new Vector3(0.022f, 0.012f, 0.034f) * u, new Vector3(0, -ang * Mathf.Rad2Deg, 30), leaf);
-            }
-        }
 
         void BuildWeapon(string weapon, float height, Color glow)
         {

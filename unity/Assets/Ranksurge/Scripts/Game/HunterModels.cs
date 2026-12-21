@@ -99,12 +99,13 @@ namespace Ranksurge.Game
             "liv-candelabra", "estelle-starspear", "nikolai-crook", "oren-shield", "tamsin-camera", "isolde-spindle", "anton-flail", "jola-claws", "malik-kusarigama", "rowan-spade", "brix-blades", "kiri-kite", "noelle-sickles",
             "tavita-club", "brigid-foamcannon", "corvin-rifle",
             "dex-rifle", "haru-greatsword", "jax-staff", "mina-staff", "nadia-lantern", "odette-fan", "pip-dagger" };
-        // teo-gauntlets, lucien-revolvers, ezra-boomerang, corvin-rifle and brigid-foamcannon
+        // teo-gauntlets, lucien-revolvers and ezra-boomerang
         // came out 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): their hunters'
         // regenerated models carry the weapon in the mesh and are registered in ModeledWeapons
         // below, so the props would layer a second weapon (AGENTS.md rule 12). The prop assets
         // and their ModelQaTests PropTips entries were removed in the same change; the assets
-        // are recoverable from git history before this PR.
+        // are recoverable from git history before this PR. (corvin-rifle and brigid-foamcannon
+        // also came out in that change, but they came back 2026-12-21 — see below.)
         // corvin-rifle, brigid-foamcannon and tavita-club came BACK 2026-12-21
         // (A-pose remakes, plans/2026-12-21-apose-model-remakes.md): the remade models are
         // weaponless, so each hunter's separately generated weapon was fitted with
@@ -411,8 +412,8 @@ namespace Ranksurge.Game
             // mina, nadia, odette and pip left this table 2026-12-21 (A-pose remakes,
             // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless,
             // so their generated weapons are fitted props in HeldProps (mina-staff — which
-            // carries its own crystal top, retiring the code-built crystal and vines in
-            // Hunter3D.BuildNaraeStaffTop — nadia-lantern, odette-fan, pip-dagger).
+            // carries its own crystal top, so the code-built crystal and vines were removed
+            // with this change — nadia-lantern, odette-fan, pip-dagger).
             ["sera"] = new ModeledWeapon("mixamorig:RightHand", -0.2440f, 0.9731f, 0.1781f), // lightning greatsword point (re-measured 2026-12-16 on the PR #161 rigidified FBX: with the blade fully hand-carried, the farthest carried point is the blade's true point beside her head; the old entry measured only the verts the hand happened to carry at >= 0.5 before the headfront split was removed)
             ["silas"] = new ModeledWeapon("mixamorig:LeftHand", -0.0892f, 0.9971f, 0.0393f), // scythe blade (re-measured on the 2026-12-17 regen FBX; the scythe island was rigidified to LeftHand at intake)
             ["suki"] = new ModeledWeapon("mixamorig:RightHand", 0.2479f, 1.0000f, 0.2064f),  // ring staff top

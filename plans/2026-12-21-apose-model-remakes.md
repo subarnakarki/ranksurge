@@ -221,3 +221,16 @@ Local gate: CoreTests / GameCheck / UgsCheck build with 0 errors.
   for hunters whose in-mesh weapon sat in the left hand (dex's rifle support hand,
   jax's mace hand, nadia's lantern, odette's lower fan) the hand changes. One weapon
   per hunter is preserved; the swap is visible and recorded here rather than hidden.
+
+## Independent review (2026-12-21)
+
+Reviewed by a different agent than the author: verdict **clean-with-nits** — no
+blockers, no should-fix items; file scope, registration consistency, rig slots,
+take lists (spot-measured in Blender), stretch bookkeeping, the brigid case and
+the local gate all verified independently. The four nits were addressed in a
+follow-up commit: the stale 2026-12-17 comment above `WeaponProps` no longer
+claims corvin/brigid are in `ModeledWeapons`; the now-dead
+`Hunter3D.BuildNaraeStaffTop` (and its shaft constants) were removed since mina
+equips the mina-staff prop, which carries its own crystal; `stretch_known.json`
+regained its trailing newline; and aya/lio gained the per-hunter spec addenda
+above (kofi was already covered in `new-hunters.md`).
