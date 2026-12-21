@@ -43,6 +43,8 @@ namespace Ranksurge.Game
                 ring.rectTransform.At(0, 0.5f, 26, 0, 156, 156);
                 var pic = Ui.Image(row.transform, Art.HeroRound(k.hunter, ""), Palette.Hex(k.tint), "pic");
                 pic.rectTransform.At(0, 0.5f, 34, 0, 140, 140);
+                var tb = Icons.TypeBadgeFor(row.transform, k.hunter);
+                if (tb) tb.rectTransform.AtC(0, 0.5f, 159, -55, 46, 46);
                 var name = Ui.Text(row.transform, k.name, 38, Palette.GoldLight, TextAnchor.MiddleLeft, true);
                 name.rectTransform.At(0, 1, 200, -20, 520, 58);
                 var who = Ui.Text(row.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin", 28, Palette.TextMain, TextAnchor.MiddleLeft);
@@ -121,6 +123,8 @@ namespace Ranksurge.Game
             box.rectTransform.Strip(false, 0, 640);
             var name = Ui.Text(box.transform, k.name, 46, Palette.GoldLight, TextAnchor.MiddleLeft, true);
             name.rectTransform.Strip(true, -24, 64, 40);
+            var tb = Icons.TypeBadgeFor(box.transform, k.hunter);
+            if (tb) tb.rectTransform.At(1, 1, -40, -24, 56, 56);
             var who = Ui.Text(box.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin  ·  looks only, no stats", 27, Palette.TextDim, TextAnchor.MiddleLeft);
             who.rectTransform.Strip(true, -90, 44, 40);
             var blurb = Ui.Text(box.transform, k.blurb, 28, Palette.TextMain, TextAnchor.UpperLeft);

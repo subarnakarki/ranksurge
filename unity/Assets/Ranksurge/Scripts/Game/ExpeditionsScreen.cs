@@ -84,6 +84,8 @@ namespace Ranksurge.Game
             var body = Ui.Image(row, Chrome.KeyBody(id), Color.white, "body");
             body.preserveAspect = true;
             body.rectTransform.At(0, 0.5f, 20, 0, 130, 160);
+            var tb = Icons.TypeBadgeFor(row, id);
+            if (tb) tb.rectTransform.AtC(0, 0.5f, 135, -65, 44, 44);
         }
 
         float TripRow(RectTransform content, ExpeditionTrip trip, long now, float y)

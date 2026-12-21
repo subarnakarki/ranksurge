@@ -68,7 +68,7 @@ namespace Ranksurge.Game
         RectTransform _hudLayer, _popLayer, _turnStrip, _skillPanel, _cutinLayer;
         SkillButton[] _skillButtons;
         Text _hint, _activeName, _skillDesc;
-        Image _activePortrait;
+        Image _activePortrait, _activeTypeBadge;
         Button _autoBtn, _speedBtn;
         float _emberTimer;
 
@@ -274,8 +274,14 @@ namespace Ranksurge.Game
             tag.raycastTarget = false;
             var tagText = Ui.Text(tag.transform, "Boss", 22, Palette.TextMain, TextAnchor.MiddleCenter, true);
             tagText.rectTransform.Fill();
+            bool bossTyped = GameData.AffinityOf.ContainsKey(boss.defId);
+            if (bossTyped)
+            {
+                var bb = Icons.TypeBadge(_bossBar, boss.affinity, "type");
+                bb.rectTransform.At(0, 1, 124, -6, 40, 40);
+            }
             var name = Ui.Text(_bossBar, boss.name, 30, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
-            name.rectTransform.At(0, 1, 124, -8, 440, 44);
+            name.rectTransform.At(0, 1, bossTyped ? 176 : 124, -8, bossTyped ? 388 : 440, 44);
             var lv = Ui.Text(_bossBar, "Lv " + boss.level + "  ·  " + Affinities.Name(boss.affinity), 22, Palette.TextDim, TextAnchor.MiddleRight);
             lv.rectTransform.At(1, 1, -18, -12, 260, 36);
 
@@ -370,6 +376,10 @@ namespace Ranksurge.Game
             _activePortrait.preserveAspect = true;
             var ring = Ui.Image(_activePortrait.transform, Art.CircleRing, Palette.Gold, "ring");
             ring.rectTransform.Fill(-6, -6, -6, -6);
+            // The acting unit's type badge on the portrait's bottom-right (owner's battle mock);
+            // ShowSkills re-points it at each unit. Surge is the placeholder until the first call.
+            _activeTypeBadge = Icons.TypeBadge(_skillPanel, Affinity.Surge, "type");
+            _activeTypeBadge.rectTransform.AtC(0, 0, 141, 219, 52, 52);
             _activeName = Ui.Text(_skillPanel, "", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
             _activeName.rectTransform.At(0, 0, 175, 270, 360, 50);
             _skillDesc = Ui.Text(_skillPanel, "", 26, Palette.TextMain, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
@@ -790,6 +800,7 @@ namespace Ranksurge.Game
             _skillPanel.gameObject.SetActive(true);
             var v = _views[u.id];
             _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null });
+            Icons.SetTypeBadge(_activeTypeBadge, v.Type);
             _activeName.text = u.name;
             _activeName.color = v.Glow;
             for (int i = 0; i < 4; i++)
@@ -1000,6 +1011,9 @@ namespace Ranksurge.Game
                 var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null }), Color.white, "pic");
                 pic.rectTransform.Fill(5, 5, 5, 5);
                 pic.preserveAspect = true;
+                float bs = size * 0.42f;
+                var tb = Icons.TypeBadge(frame.transform, v.Type, "type");
+                tb.rectTransform.AtC(0.5f, 0.5f, size * 0.354f, -size * 0.354f, bs, bs);
                 if (i == 0)
                 {
                     var glow = Ui.Image(frame.transform, Art.Glow, (v.IsEnemy ? Palette.HpEnemy : Palette.Gold).WithA(0.5f), "glow");
