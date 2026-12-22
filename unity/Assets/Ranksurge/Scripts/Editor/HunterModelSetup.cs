@@ -250,6 +250,8 @@ namespace Ranksurge.EditorTools
             rig.baseMap = Load<Texture2D>(dir + "-base.jpg");
             rig.normalMap = Load<Texture2D>(dir + "-normal.png");
             rig.metallicSmoothness = Load<Texture2D>(dir + "-metallic-smoothness.png");
+            // Only some hunters have a painted face yet, so a missing one is not an error.
+            rig.faceMap = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "-face.png");
             rig.controller = controller;
             var animator = inst.GetComponent<Animator>();
             if (animator != null)
@@ -403,8 +405,9 @@ namespace Ranksurge.EditorTools
         /// <summary>
         /// Raised whenever the import settings below change, so Unity re-imports the hunter models
         /// even from a cached Library. 2: root turn and attack steps kept out (2026-12-14 polish pass).
+        /// 3: painted face textures clamp at their edges.
         /// </summary>
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         void OnPreprocessModel()
         {
@@ -474,6 +477,7 @@ namespace Ranksurge.EditorTools
                 rt.textureCompression = TextureImporterCompression.CompressedHQ;
                 if (assetPath.EndsWith(rigModel + "-normal.png")) rt.textureType = TextureImporterType.NormalMap;
                 else if (assetPath.EndsWith(rigModel + "-metallic-smoothness.png")) rt.sRGBTexture = false;
+                else if (assetPath.EndsWith(rigModel + "-face.png")) rt.wrapMode = TextureWrapMode.Clamp;
                 return;
             }
             string id = HunterModelSetup.HunterAt(assetPath);

@@ -326,11 +326,7 @@ namespace Ranksurge.Game
                     // and his Ultimate clip is shield-only), so the swing trail stays at the hand.
                     var l = Holder("weaponL");
                     var shield = WeaponProp("doha-shield", l, u);
-                    if (shield != null)
-                    {
-                        shield.transform.localPosition = new Vector3(0, 0, 0.12f) * u;
-                        break;
-                    }
+                    if (shield != null) break; // strapped to the forearm by its grip
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.14f) * u, new Vector3(0.62f, 1.05f, 0.07f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.66f, 0.06f, 0.03f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.06f, 1.08f, 0.03f) * u, Vector3.zero, steel);
@@ -360,12 +356,14 @@ namespace Ranksurge.Game
                     if (drone != null)
                     {
                         drone.transform.localPosition = new Vector3(-0.45f, 0.55f, -0.05f) * u;
-                        drone.transform.localRotation = Quaternion.Euler(0, 45, 0);
+                        // Compose, never replace: the prefab root carries the authored rotation, and
+                        // without it the drones stand on edge.
+                        drone.transform.localRotation = Quaternion.Euler(0, 45, 0) * drone.transform.localRotation;
                         var drone2 = WeaponProp("juno-drone", b, u);
                         if (drone2 != null)
                         {
                             drone2.transform.localPosition = new Vector3(0.45f, 0.55f, -0.05f) * u;
-                            drone2.transform.localRotation = Quaternion.Euler(0, 45, 0);
+                            drone2.transform.localRotation = Quaternion.Euler(0, 45, 0) * drone2.transform.localRotation;
                         }
                         break;
                     }
@@ -383,15 +381,12 @@ namespace Ranksurge.Game
                 {
                     // One javelin in the hand and two more in a quiver on the back. Kofi's
                     // Meshy lightning spear (plans/2026-12-15-weapon-props.md) replaces the
-                    // set when its prefab exists: one in his hand, one spare on his back.
+                    // set when its prefab exists: the one bolt of his portrait, in his hand.
                     _tip = 1.6f;
                     var r = Holder("weaponR");
                     if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
                     {
-                        var spare = WeaponProp("kofi-spear", BackHolder(0.18f * u), u);
-                        // Compose, never replace — same authored-rotation bug as the mags
-                        // skateboard case above (plans/2026-12-15-qa-fix-all-props.md).
-                        if (spare != null) spare.transform.localRotation = spare.transform.localRotation * Quaternion.Euler(0, 0, 12);
+                        _tip = 1.92f;
                         break;
                     }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);
@@ -551,6 +546,18 @@ namespace Ranksurge.Game
         {
             var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(name));
             if (prefab == null) return null;
+            // A gripped weapon sits across the palm (HunterGrips); worn and slung gear keeps its holder.
+            bool left = holder.name == "weapon-weaponL";
+            if (name != "kai-chain-link" && (left || holder.name == "weapon-weaponR")
+                && HunterGrips.TryGet(_modelId, left, out var grip))
+            {
+                var g = new GameObject("grip").transform;
+                g.SetParent(holder, false);
+                g.localPosition = grip.Pos * u;
+                g.localRotation = grip.Rot;
+                if (grip.Mirror) g.localScale = new Vector3(-1, 1, 1);
+                holder = g;
+            }
             var inst = Object.Instantiate(prefab, holder, false);
             inst.name = name;
             // Scale relative to the authored root scale, never overwrite it: the generated

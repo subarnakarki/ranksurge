@@ -180,6 +180,7 @@ namespace Ranksurge.Tests
             if (idleClip == null) { m.Error = "idle clip missing"; return m; }
             if (attackClip == null) { m.Error = "attack clip missing"; return m; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            HunterCloth.Attach(go, go.transform); // the game hangs skirts and coats on their own bones
             try
             {
                 var bind = BakedHeights(go);
@@ -193,6 +194,7 @@ namespace Ranksurge.Tests
                 foreach (var frac in new[] { 0f, 0.5f, 1f })
                 {
                     idleClip.SampleAnimation(go, frac * idleClip.length);
+                    HunterCloth.PoseNow(go);
                     var ys = BakedHeights(go);
                     m.IdleMinY = Mathf.Min(m.IdleMinY, ys.Min());
                     if (frac == 0.5f)
@@ -211,6 +213,7 @@ namespace Ranksurge.Tests
 
                 // The shared Attack pose at mid-clip (the stance audit's 55% sample).
                 attackClip.SampleAnimation(go, 0.55f * attackClip.length);
+                HunterCloth.PoseNow(go);
                 var atk = BakedHeights(go);
                 m.AttackSpanFull = atk.Max() - atk.Min();
                 return m;
@@ -440,10 +443,10 @@ namespace Ranksurge.Tests
         // measured by the ModeledWeapons reach test instead.
         static readonly Dictionary<string, float> PropTips = new Dictionary<string, float>
         {
-            ["kofi-spear"] = 1.60f,          // split -0.50 / +1.60
+            ["kofi-spear"] = 1.920f,          // split -0.60 / +1.92
             ["toma-gauntlets"] = 0.40f,      // fist cap, split -0.02 / +0.40
-            ["lio-bow"] = 0.031f,            // size, not a tip: span 1.30 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.0314 on the 2026-12-15 Meshy regeneration (plans/2026-12-15-qa-fix-all-props.md)
-            ["doha-shield"] = 0.725f,        // slab height 1.05 as split -0.325 / +0.725 on stored Z: the + side, not the total
+            ["lio-bow"] = 0.058f,            // size, not a tip: span 2.41 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.058 after the 2026-12-22 resize to a longbow (tools/models/reshape_prop.py)
+            ["doha-shield"] = 0.906f,        // dome height 1.31 as split -0.406 / +0.906 on stored Z: the + side, not the total
             ["aya-lance"] = 2.30f,           // split -0.85 / +2.30
             ["yuna-katana"] = 1.37f,         // split -0.14 / +1.37
             ["rin-daggers"] = 0.71f,         // split -0.14 / +0.71
@@ -453,7 +456,7 @@ namespace Ranksurge.Tests
             ["mirelle-whip"] = 1.05f,        // verified outcome split -0.10 / +1.05 (the target table's ~0.50 was the coil size)
             ["coralie-harp"] = 0.85f,        // frame height as split -0.05 / +0.85
             ["amara-atomizer"] = 0.35f,      // split -0.03 / +0.35
-            ["calla-needles"] = 0.58f,       // split -0.04 / +0.58
+            ["calla-needles"] = 0.783f,       // split -0.05 / +0.78
             ["juno-drone"] = 0.043f,         // size, not a tip: rotor span 0.30 in the stored XY plane; bounds.max.y reads the body height, stored Z max +0.043
             ["mags-skateboard"] = 0.55f,     // deck 1.10 as split -0.55 / +0.55 along the deck axis, stored on Z: the + half
             ["wren-picks"] = 0.55f,          // split -0.03 / +0.55
@@ -466,24 +469,24 @@ namespace Ranksurge.Tests
             ["isolde-spindle"] = 2.0f,
             ["anton-flail"] = 1.4f,
             ["jola-claws"] = 0.4f,
-            ["malik-kusarigama"] = 0.75f,
-            ["rowan-spade"] = 1.7f,
+            ["malik-kusarigama"] = 1.200f,
+            ["rowan-spade"] = 1.9f,
             ["brix-blades"] = 1.0f,
-            ["kiri-kite"] = 1.2f,
-            ["noelle-sickles"] = 0.7f,
+            ["kiri-kite"] = 1.740f,
+            ["noelle-sickles"] = 1.120f,
             // The 2026-12-21 A-pose remake props (plans/2026-12-21-apose-model-remakes.md):
             // tavita-club, brigid-foamcannon and corvin-rifle return at their historical
             // verified tips (plans/2026-12-15-weapon-props.md); the rest are new
             // fit_prop.py fits of the hunters' generated weapons.
             ["tavita-club"] = 1.40f,         // split -0.10 / +1.40
             ["brigid-foamcannon"] = 1.00f,   // split -0.05 / +1.00
-            ["corvin-rifle"] = 1.15f,        // split -0.05 / +1.15
+            ["corvin-rifle"] = 1.495f,        // split -0.07 / +1.50
             ["dex-rifle"] = 1.70f,           // split -0.73 / +1.70
             ["haru-greatsword"] = 2.50f,     // split -0.44 / +2.50
-            ["jax-staff"] = 2.20f,           // split -0.94 / +2.20
-            ["mina-staff"] = 1.90f,          // split -1.02 / +1.90
-            ["nadia-lantern"] = 2.20f,       // split -0.94 / +2.20
-            ["odette-fan"] = 0.60f,          // split -0.03 / +0.60
+            ["jax-staff"] = 2.20f,           // split -1.35 / +2.20
+            ["mina-staff"] = 2.060f,          // split -1.62 / +2.06
+            ["nadia-lantern"] = 0.950f,       // split -0.01 / +0.95
+            ["odette-fan"] = 0.900f,          // split -0.05 / +0.90
             ["pip-dagger"] = 0.70f,          // split -0.14 / +0.70
         };
 

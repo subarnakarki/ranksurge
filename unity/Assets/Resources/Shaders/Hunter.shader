@@ -16,6 +16,8 @@ Shader "Ranksurge/Hunter"
         _BumpMap ("Normal map", 2D) = "bump" {}
         _MSMap ("Metallic (r) smoothness (a)", 2D) = "black" {}
         _UseMaps ("Use normal and metal maps", Range(0,1)) = 0
+        _FaceMap ("Painted face (second UV set, a = where)", 2D) = "black" {}
+        _UseFace ("Use the painted face", Range(0,1)) = 0
         _Color ("Tint", Color) = (1,1,1,1)
         _Flash ("Hit flash (rgb colour, a amount)", Color) = (1,1,1,0)
         _Rim ("Rim light (rgb colour, a amount)", Color) = (1,1,1,0)
@@ -45,6 +47,8 @@ Shader "Ranksurge/Hunter"
             sampler2D _BumpMap;
             sampler2D _MSMap;
             float _UseMaps;
+            sampler2D _FaceMap;
+            float _UseFace;
             fixed4 _Color;
             fixed4 _Flash;
             fixed4 _Rim;
@@ -64,6 +68,7 @@ Shader "Ranksurge/Hunter"
                 float3 normal : NORMAL;
                 float4 tangent : TANGENT;
                 float2 uv : TEXCOORD0;
+                float2 uv2 : TEXCOORD1;
                 float4 color : COLOR;
             };
             struct v2f
@@ -74,6 +79,7 @@ Shader "Ranksurge/Hunter"
                 float3 wnrm : TEXCOORD2;
                 float3 wtan : TEXCOORD3;
                 float3 wbit : TEXCOORD4;
+                float2 uvFace : TEXCOORD5;
             };
 
             v2f vert (appdata v)
@@ -85,6 +91,7 @@ Shader "Ranksurge/Hunter"
                 o.wpos = wp;
                 o.pos = UnityWorldToClipPos(wp);
                 o.uv = TRANSFORM_TEX(v.uv, _MainTex);
+                o.uvFace = v.uv2;
                 o.wnrm = UnityObjectToWorldNormal(v.normal);
                 o.wtan = UnityObjectToWorldDir(v.tangent.xyz);
                 o.wbit = cross(o.wnrm, o.wtan) * v.tangent.w * unity_WorldTransformParams.w;
@@ -102,13 +109,16 @@ Shader "Ranksurge/Hunter"
                     clip(hn - cut);
                     edgeGlow = saturate(1 - (hn - cut) / 0.12);
                 }
-                half3 tex = tex2D(_MainTex, i.uv).rgb * _Color.rgb;
+                // The face is painted at its own, higher resolution; off the face its alpha is 0.
+                half4 face = tex2D(_FaceMap, i.uvFace);
+                face.a *= _UseFace;
+                half3 tex = lerp(tex2D(_MainTex, i.uv).rgb, face.rgb, face.a) * _Color.rgb;
                 float3 n = normalize(i.wnrm);
                 if (_UseMaps > 0)
                 {
                     float3 tn = UnpackNormal(tex2D(_BumpMap, i.uv));
                     float3 nm = normalize(tn.x * normalize(i.wtan) + tn.y * normalize(i.wbit) + tn.z * n);
-                    n = normalize(lerp(n, nm, 0.7 * _UseMaps));
+                    n = normalize(lerp(n, nm, (0.7 - 0.5 * face.a) * _UseMaps));
                 }
                 float3 V = normalize(_WorldSpaceCameraPos - i.wpos);
                 // White key light from above the camera, a little to the left: the model reads the

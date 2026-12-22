@@ -48,6 +48,7 @@ namespace Ranksurge.Tests
             var prefab = Resources.Load<GameObject>("Models/Hunters/" + Id);
             Assert.IsNotNull(prefab, Id + " prefab not generated");
             _go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            HunterCloth.Attach(_go, _go.transform); // the game hangs skirts and coats on their own bones
             _smrs.AddRange(_go.GetComponentsInChildren<SkinnedMeshRenderer>(true));
             Assert.IsNotEmpty(_smrs, Id + " prefab has no SkinnedMeshRenderer");
         }
@@ -204,6 +205,7 @@ namespace Ranksurge.Tests
                 foreach (var frac in fracs)
                 {
                     clip.SampleAnimation(_go, frac * clip.length);
+                    HunterCloth.PoseNow(_go);
                     var bakes = _smrs.Select(BakeWorld).ToArray();
                     var low = Lowest(bakes, 1)[0];
                     if (low.Y < takeMin) { takeMin = low.Y; takeLow = low; takeBakes = bakes; }
@@ -226,6 +228,7 @@ namespace Ranksurge.Tests
                 foreach (var frac in new[] { 0f, 0.5f, 1f })
                 {
                     clip.SampleAnimation(_go, frac * clip.length);
+                    HunterCloth.PoseNow(_go);
                     var bakes = _smrs.Select(BakeWorld).ToArray();
                     r.AppendLine(" idle frac " + frac.ToString("0.00") + " lowest 6:");
                     foreach (var lv in Lowest(bakes, 6))
@@ -244,6 +247,7 @@ namespace Ranksurge.Tests
 
                 // ---- Offset subset inventory at idle mid-clip.
                 clip.SampleAnimation(_go, 0.5f * clip.length);
+                HunterCloth.PoseNow(_go);
                 var midBakes = _smrs.Select(BakeWorld).ToArray();
                 var groups = new Dictionary<string, List<float>>();
                 int subsetTotal = 0;
@@ -304,6 +308,7 @@ namespace Ranksurge.Tests
             var prefab = Resources.Load<GameObject>("Models/Hunters/" + id);
             Assert.IsNotNull(prefab, id + " prefab not generated");
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            HunterCloth.Attach(go, go.transform); // the game hangs skirts and coats on their own bones
             try
             {
                 var smrs = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
@@ -333,6 +338,7 @@ namespace Ranksurge.Tests
                 foreach (var frac in new[] { 0f, 0.5f, 1f })
                 {
                     idleClip.SampleAnimation(go, frac * idleClip.length);
+                    HunterCloth.PoseNow(go);
                     var bakes = smrs.Select(BakeWorld).ToArray();
                     var low = Lowest(bakes, 1)[0];
                     idleMin = Mathf.Min(idleMin, low.Y);

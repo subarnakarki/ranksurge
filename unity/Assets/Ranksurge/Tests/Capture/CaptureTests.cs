@@ -655,6 +655,7 @@ namespace Ranksurge.Tests
             if (prefab == null) { scan.Error = "prefab not generated"; return scan; }
             if (clips.Count == 0) { scan.Error = "no clips in the FBX"; return scan; }
             var go = Object.Instantiate(prefab);
+            HunterCloth.Attach(go, go.transform); // the game hangs skirts and coats on their own bones
             try
             {
                 var anim = go.GetComponentInChildren<Animator>();
@@ -673,6 +674,7 @@ namespace Ranksurge.Tests
                     for (int s = 0; s <= steps; s++)
                     {
                         clip.SampleAnimation(go, clip.length * s / steps);
+                        HunterCloth.PoseNow(go);
                         BakeExtents(go, mesh, verts, out var mn, out var mx);
                         float span = (mx.y - mn.y) / bindH;
                         float horiz = Mathf.Max(mx.x - mn.x, mx.z - mn.z) / bindH;
@@ -736,6 +738,7 @@ namespace Ranksurge.Tests
                 for (int c = 0; c < cols; c++)
                 {
                     clip.SampleAnimation(poseRoot, fracs[c] * clip.length);
+                    HunterCloth.PoseNow(poseRoot);
                     cam.Render();
                     Read(rt, tex);
                     sheet.SetPixels(c * cw, (rows - 1 - r) * ch, cw, ch, tex.GetPixels());

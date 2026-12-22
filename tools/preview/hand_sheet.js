@@ -1,0 +1,11 @@
+// node hand_sheet.js out.jpg ids : close-ups of the weapon hand, Idle then CombatIdle, front and side
+const {chromium}=require('playwright'),fs=require('fs');const S=process.cwd();const [,,out,ids]=process.argv;(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:900,height:700}});p.on('pageerror',e=>console.log('ERR',e.message));
+await p.route('**/npm/three@0.147.0/**',r=>r.fulfill({path:S+'/node_modules/three/'+r.request().url().split('three@0.147.0/')[1],contentType:'text/javascript'}));await p.route('**googleapis**',r=>r.abort());
+await p.goto(`http://localhost:${process.env.PORT||8123}/index.html#odette`);await p.waitForFunction(()=>window.__v?.cur?.name,null,{timeout:60000});await p.evaluate(()=>document.getElementById('play').click());
+const L=ids.split(',');const u=await p.evaluate(async L=>{const W=280,HH=280,C=4,per=2,cv=document.createElement('canvas');cv.width=W*C*per;cv.height=HH*Math.ceil(L.length/per);const g=cv.getContext('2d');g.font='bold 15px sans-serif';let n=0;
+for(const id of L){const h=__v.roster.find(h=>h.models.some(m=>m.m==id)),m=h.models.find(m=>m.m==id);await __v.load(h,m);const {R,scene,cam,THREE,FX}=__r;const c=__v.cur,x0=(n%per)*W*C,y0=Math.floor(n/per)*HH;n++;
+R.setPixelRatio(1);R.setSize(W,HH,false);cam.aspect=W/HH;cam.updateProjectionMatrix();
+const LL=m.w.length&&m.w[0].s=='L'||id=='silas';let hb;__v.clip('Idle');R.setPixelRatio(1);c.root||0;
+const at=()=>{scene.updateMatrixWorld(true);let h=null;scene.traverse(b=>{if(b.isBone&&b.name.endsWith(LL?'LeftHand':'RightHand'))h=b});return h.getWorldPosition(new THREE.Vector3())};
+[['Idle',-.2],['Idle',LL?1.5:-1.5],['CombatIdle',-.2],['CombatIdle',LL?1.5:-1.5]].forEach(([cl,a],i)=>{__v.clip(cl);FX.on=false;c.t=.3*c.dur;__r.pose();FX.group.visible=false;const o=at();cam.position.set(o.x+Math.sin(a)*1.7,o.y+.3,o.z+Math.cos(a)*1.7);cam.lookAt(o);cam.updateMatrixWorld();R.render(scene,cam);g.drawImage(R.domElement,x0+W*i,y0)});
+g.fillStyle='#ff0';g.fillText(id+' '+m.w.map(w=>w.p||w.k||'mesh').join(','),x0+4,y0+16)}return cv.toDataURL('image/jpeg',.86)},L);fs.writeFileSync(out,Buffer.from(u.split(',')[1],'base64'));await b.close()})()

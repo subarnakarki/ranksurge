@@ -50,6 +50,22 @@ namespace Ranksurge.Tests
             }
         }
 
+        /// <summary>A painted face only shows if both its texture and the mesh's second UV set arrive (tools/models/face_map.py).</summary>
+        [Test]
+        public void PaintedFacesReachTheModel()
+        {
+            foreach (var m in new[] { "odette", "jax", "mina" })
+            {
+                var prefab = Resources.Load<GameObject>("Models/Hunters/" + m);
+                Assert.IsNotNull(prefab, m);
+                Assert.IsNotNull(prefab.GetComponent<HunterRig>().faceMap, m + " face");
+                bool uv2 = false;
+                foreach (var r in prefab.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    uv2 |= r.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1);
+                Assert.IsTrue(uv2, m + " has no second UV set for its face");
+            }
+        }
+
         [Test]
         public void AttacksPlayOnceWithoutSpinningAndReturnToIdle()
         {

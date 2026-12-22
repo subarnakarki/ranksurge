@@ -29,6 +29,7 @@ that score (5% plus 25 edges of noise allowed).
 """
 
 import json
+import os
 import re
 import sys
 
@@ -51,18 +52,22 @@ def take_names(path):
 
 def game_clips():
     """{hunter id: clips the game plays} from the rig table in HunterModels.cs."""
-    import os
     src_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "unity",
                             "Assets", "Ranksurge", "Scripts", "Game", "HunterModels.cs")
     src = open(src_path).read()
     helpers = {m.group(1): m.group(2) for m in
-               re.finditer(r'static Rig (\w+)\(\) => new Rig\((.*)\);', src)}
+               re.finditer(r'static Rig (\w+)\(.*?\) => new Rig\((.*)\);', src)}
+    lists = {m.group(1): re.findall(r'"(\w+)"', m.group(2)) for m in
+             re.finditer(r'static string\[\] (\w+) => new\[\] \{([^}]*)\};', src)}
     out = {}
-    for m in re.finditer(r'\["([\w-]+)"\] = (new Rig\(.*|(\w+)\(\)),', src):
+    for m in re.finditer(r'\["([\w-]+)"\] = (new Rig\(.*|(\w+)\((\w*)\)),', src):
         body = m.group(2) if m.group(2).startswith("new") else helpers.get(m.group(3), "")
         body = body.split("//")[0]
         mi = re.search(r'new\s*\[\]\s*\{([^}]*)\}', body)
         idles = re.findall(r'"(\w+)"', mi.group(1)) if mi else []
+        named = [n for n in lists if re.search(r'\b%s\b' % n, m.group(4) or body)]
+        for n in named[:1]:   # Api(AllFour), new Rig(30, AllFour, ...) or Api()'s own default
+            idles = lists[n]
         skills = re.findall(r'C\("(\w+)"', body)
         if skills:
             # Dead: HunterModelSetup wires it to the Death state that battle deaths play
@@ -118,6 +123,7 @@ def measure_one(path, game=None):
         ed = ed.reshape(-1, 2)
         c = coords(m)
         ref[m.name] = (ed, np.linalg.norm(c[ed[:, 0]] - c[ed[:, 1]], axis=1))
+    floor_y = min(float((np.array(m.matrix_world)[2, :3] @ coords(m).T + m.matrix_world[2][3]).min()) for m in meshes)
     arm.data.pose_position = "POSE"
     if arm.animation_data is None:
         arm.animation_data_create()
@@ -142,12 +148,45 @@ def measure_one(path, game=None):
             out[nm] = clip_worst(act)
         return out
 
+    # skirts and coats: no clip moves their bones, HunterCloth.cs does, so pose them as it would
+    short = {b.name.split(":")[-1]: b.name for b in arm.data.bones}
+    cloth = [n for n in short if n.startswith("cloth_")]
+    hung = {}
+
+    def frames(act):
+        f0, f1 = act.frame_range
+        return [int(round(f0 + (f1 - f0) * frac)) for frac in FRACS]
+
+    if cloth:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import cloth_sim
+        from mathutils import Matrix
+        up = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1.0]])
+        aw = up @ np.array(arm.matrix_world)
+        need = ["Hips"] + cloth_sim.LEGS
+        rest = {n: aw @ np.array(arm.data.bones[short[n]].matrix_local) for n in need + cloth}
+        seen, keys = {n: [] for n in need}, []
+        for act in bpy.data.actions:
+            arm.animation_data.action = act
+            for f in frames(act):
+                sc.frame_set(f)
+                keys.append((act.name, f))
+                for n in need:
+                    seen[n].append(aw @ np.array(arm.pose.bones[short[n]].matrix))
+        got = cloth_sim.settle(rest, {n: np.array(v) for n, v in seen.items()}, floor_y)
+        back = np.linalg.inv(aw)
+        for i, k in enumerate(keys):
+            hung[k] = {short[n]: Matrix((back @ got[n][i]).tolist()) for n in cloth}
+
     def clip_worst(act):
         arm.animation_data.action = act
-        f0, f1 = act.frame_range
         worst = 0
-        for frac in FRACS:
-            sc.frame_set(int(round(f0 + (f1 - f0) * frac)))
+        for f in frames(act):
+            sc.frame_set(f)
+            if cloth:
+                for n, M in hung[act.name, f].items():
+                    arm.pose.bones[n].matrix = M
+                bpy.context.view_layer.update()
             n = 0
             for m in meshes:
                 ed, L0 = ref[m.name]
@@ -184,7 +223,6 @@ def measure(out, paths):
 
 
 def hunter_id(path):
-    import os
     return os.path.basename(os.path.dirname(os.path.abspath(path)))
 
 

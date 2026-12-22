@@ -1,27 +1,3 @@
 {
- "_note": "Hunters over the roster limit (tools/models/stretch_check.py ROSTER_LIMIT, in-game clips at 4 bones per vertex) with the reason and the score each is held to. Lower a score when a fix lands; never raise one to pass a PR. plans/2026-12-20-eira-odette-rerig.md Scores re-measured 2026-12-20 when the death clip (Dead) joined the measured clips; no model got worse. 2026-12-21 (plans/2026-12-21-apose-model-remakes.md): the A-pose remakes re-measured; entries for hunters now under the limit were removed, and aya/mina were lowered to their new scores.",
- "amara": {
-  "score": 4221,
-  "reason": "legs and skirt repaired 2026-12-20; what is left is her wide sleeves"
- },
- "aya": {
-  "score": 1514,
-  "reason": "A-pose remake 2026-12-21 re-measured at 1514 (was 5966); what is left is her coat sleeves and coat tails pulled by the arms"
- },
- "coralie": {
-  "score": 3005,
-  "reason": "skirt repaired 2026-12-20; what is left is in the sleeves and hair"
- },
- "eira": {
-  "score": 3388,
-  "reason": "repaired 2026-12-20 (skirt panel, boot heels); what is left is the front panel in wide lunges and the wide sleeves"
- },
- "liv": {
-  "score": 1629,
-  "reason": "tabard skirt repaired 2026-12-21 (2872 -> 1629); what is left is the tabard in wide lunges"
- },
- "mina": {
-  "score": 1739,
-  "reason": "A-pose remake 2026-12-21 re-measured at 1739 (was 6105); what is left is her coat in the attack clips"
- }
+ "_note": "Hunters over the roster limit (tools/models/stretch_check.py ROSTER_LIMIT, in-game clips at 4 bones per vertex) with the reason and the score each is held to. Lower a score when a fix lands; never raise one to pass a PR. plans/2026-12-20-eira-odette-rerig.md Scores re-measured 2026-12-20 when the death clip (Dead) joined the measured clips; no model got worse. 2026-12-21 (plans/2026-12-21-apose-model-remakes.md): the A-pose remakes re-measured; entries for hunters now under the limit were removed, and aya/mina were lowered to their new scores. 2026-12-22: coralie (737) and eira (1459) removed, their hair and sleeves no longer follow the arms (tools/models/unglue_cloth.py). liv (1190), amara (1164), aya (1279) and mina (306) removed the same way."
 }

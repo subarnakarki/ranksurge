@@ -14,6 +14,8 @@ namespace Ranksurge.Game
         public Texture2D baseMap;
         public Texture2D normalMap;
         public Texture2D metallicSmoothness;
+        /// <summary>Sharp painted face laid over the base colour by the model's second UV set, or null (tools/models/face_map.py).</summary>
+        public Texture2D faceMap;
         public RuntimeAnimatorController controller;
     }
 }
