@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>New monster viewer</title>
+<meta name="claude:search" content="Interactive 3D viewer for six Rank Surge monsters: Stallskulk, Canal Lurker, Strongbox Brute, Dockfang Hound, Rivetling and Orrery Sentinel. Pick a monster, drag to turn it, zoom, and play its idle, attack, hit and death animations, or stand all six side by side. Full-screen coloured stage with card art, like a character select or model turntable.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap">
+<style>
+:root{color-scheme:dark;--g:#16a34a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1c1a20;color:#f6f2ec;font:500 16px/1.4 Barlow,system-ui,sans-serif;display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#stage{position:relative;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--g) 48%,#58535f),color-mix(in srgb,var(--g) 20%,#1c1a20) 80%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+header{position:absolute;left:20px;top:16px;right:20px;pointer-events:none;text-shadow:0 1px 8px #0009}
+h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Condensed",Impact,sans-serif;margin:0}
+header p{margin:6px 0 0}
+#load{position:absolute;inset:auto 0 50%;text-align:center;pointer-events:none;text-shadow:0 1px 6px #000}
+footer{background:#1c1a20;padding:12px 16px 14px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px;max-width:1100px;margin:auto}
+button{flex:none;min-height:44px;border:0;border-radius:6px;background:#38343f;color:inherit;font:inherit;padding:0 14px;cursor:pointer}
+button:hover{background:#4a4553}
+button[aria-pressed=true]{background:#f6f2ec;color:#1c1a20}
+button:focus-visible{outline:3px solid #fff;outline-offset:1px}
+#pick{margin-top:6px}
+#pick button{width:104px;padding:6px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.15;align-content:space-between}
+#pick img{height:64px;max-width:92px;object-fit:contain}
+#all{align-content:center!important}
+</style></head><body>
+<main id="stage"><canvas id="c" aria-label="3D model. Drag to turn, scroll or pinch to zoom."></canvas>
+<header><h1 id="name">Stallskulk</h1><p id="info">Old Market</p></header><div id="load" role="status">Loading model</div></main>
+<footer><div class="row" id="clips"></div><div class="row" id="pick"></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const M=[
+ ['stallskulk','Stallskulk','Old Market','Venom','#16a34a'],
+ ['lurker','Canal Lurker','Old Market','Frost','#7dd3fc'],
+ ['strongbox','Strongbox Brute','Old Market','Surge','#fbbf24'],
+ ['dockfang','Dockfang Hound','Harbor 7','Ember','#f97316'],
+ ['rivetling','Rivetling','Skyline Towers','Storm','#38bdf8'],
+ ['orrery','Orrery Sentinel','Hollow Sun','Radiant','#facc15']];
+// label, clip, playback speed used by the game, one-shot
+const C=[['Idle','Idle',1,0],['Combat idle','CombatIdle',1,0],['Attack','Attack',1,1],['Skill','DoubleCombo',1,1],['Triple combo','TripleCombo',1,1],['Hit','HitReaction',1,1],['Death','Dead',1.6,1],['Walk','Walking',1,0],['Run','Running',1.1,0],['Victory','Victory',1,1]];
+const PROPS={strongbox:{f:'strongbox-shield',b:'LeftLowerArm',h:2.4}};
+const $=i=>document.getElementById(i),cv=$('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,.05,100),ctl=new THREE.OrbitControls(cam,cv);
+ctl.enableDamping=true;ctl.maxPolarAngle=1.65;ctl.autoRotateSpeed=1.4;
+scene.add(new THREE.HemisphereLight(0xffffff,0x6a6070,.75));
+const key=new THREE.DirectionalLight(0xfff4e6,1.5);key.position.set(3,6,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.normalBias=.03;
+Object.assign(key.shadow.camera,{left:-7,right:7,top:5,bottom:-5});scene.add(key);
+const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(-4,4,-5);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.38}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const cache={};let shown=[],sel='',clip='Idle',size=[2,2,2];
+const load=k=>cache[k]??=(async()=>{
+ const [g,t]=await Promise.all([new THREE.GLTFLoader().loadAsync(k+'.glb',e=>{if(!shown.length)$('load').textContent='Loading model, '+(e.loaded/1e6).toFixed(1)+' MB'}),new THREE.TextureLoader().loadAsync(k+'-base.jpg')]);
+ t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const o=new THREE.Group();o.add(g.scene);let root,skin;
+ g.scene.traverse(n=>{if(n.isMesh){skin=n;n.material=new THREE.MeshStandardMaterial({map:t,roughness:.75});n.castShadow=n.receiveShadow=true;n.frustumCulled=false}});
+ root=skin.skeleton.bones.find(b=>!b.parent.isBone);
+ // props ride on a bone, as in the game: bone axes, sized for a 3.3-unit character
+ const pr=PROPS[k];if(pr){const [pg,pt]=await Promise.all([new THREE.GLTFLoader().loadAsync(pr.f+'.glb'),new THREE.TextureLoader().loadAsync(pr.f+'-base.jpg')]);
+  pt.encoding=THREE.sRGBEncoding;pt.anisotropy=8;pg.scene.traverse(n=>{if(n.isMesh){n.material=new THREE.MeshStandardMaterial({map:pt,roughness:.6,metalness:.25});n.castShadow=n.receiveShadow=true}});
+  g.scene.updateMatrixWorld(true);const b=skin.skeleton.bones.find(b=>b.name===pr.b),h=new THREE.Group();
+  h.scale.setScalar(pr.h/3.3/b.getWorldScale(new THREE.Vector3()).x);h.add(pg.scene);b.add(h)}
+ // the FBX files are in centimetres
+ g.scene.scale.multiplyScalar(.01);
+ const mix=new THREE.AnimationMixer(g.scene),act={};
+ for(const a of g.animations)act[a.name.split('|').pop()]=mix.clipAction(a);
+ const m={k,o,in:g.scene,root,skin,mix,act,cur:null};
+ play(m,'Idle',0);mix.update(0);o.updateMatrixWorld(true);
+ const b=new THREE.Box3(),v=new THREE.Vector3(),p=skin.geometry.attributes.position;
+ for(let i=0;i<p.count;i+=7){v.fromBufferAttribute(p,i);skin.boneTransform(i,v);b.expandByPoint(v.applyMatrix4(skin.matrixWorld))}
+ m.size=b.getSize(new THREE.Vector3());
+ mix.addEventListener('finished',()=>{if(clip!=='Dead'){play(m,'Idle');if(shown[0]===m){clip='Idle';marks()}}});
+ return m})().catch(e=>{delete cache[k];throw e});
+function play(m,name,fade=.15){const d=C.find(c=>c[1]===name),a=m.act[name];if(!a)return;
+ a.reset();a.timeScale=d[2];a.setLoop(d[3]?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=true;a.play();
+ if(m.cur&&m.cur!==a)a.crossFadeFrom(m.cur,fade,false);m.cur=a}
+const marks=()=>{for(const b of $('clips').children)if(b.dataset.c)b.setAttribute('aria-pressed',b.dataset.c===clip);for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===sel)};
+function frame(){const [w,h,d]=size,a=cam.aspect,t=Math.tan(Math.PI/12);const dist=Math.max(h*.72/t,w*.62/t/a)+d/2;
+ ctl.target.set(0,h*.52,0);cam.position.set(sel==='all'?0:dist*.42,h*.62+dist*.08,dist*(sel==='all'?1:.9));ctl.minDistance=dist*.25;ctl.maxDistance=dist*2.2;ctl.update()}
+async function show(k){sel=k;clip='Idle';marks();const all=k==='all',m=M.find(m=>m[0]===k);
+ document.documentElement.style.setProperty('--g',all?'#a8a29e':m[4]);$('name').textContent=all?'All six, side by side':m[1];
+ $('info').textContent=all?'At the sizes stored in the model files':m[2]+', '+m[3]+' type';
+ for(const s of shown)scene.remove(s.o);shown=[];$('load').textContent='Loading model';
+ try{const L=await Promise.all((all?M.map(m=>m[0]):[k]).map(load));if(sel!==k)return;
+  for(const s of shown)scene.remove(s.o);
+  shown=L;$('load').textContent='';const gap=.25,W=L.reduce((s,m)=>s+Math.max(m.size.x,.9)+gap,-gap);let x=-W/2;
+  for(const m of L){const w=Math.max(m.size.x,.9);m.o.position.x=all?x+w/2:0;x+=w+gap;scene.add(m.o);play(m,'Idle',0)}
+  if(!all)$('info').textContent+=', '+L[0].size.y.toFixed(1)+' m tall in idle';
+  size=all?[W,Math.max(...L.map(m=>m.size.y)),1]:[Math.max(L[0].size.x,L[0].size.z*1.2),L[0].size.y,L[0].size.z];frame();
+ }catch(e){if(sel===k)$('load').textContent='This model did not load. Pick it again to retry.';console.error(e)}}
+$('clips').innerHTML=C.map(c=>`<button data-c="${c[1]}">${c[0]}</button>`).join('')+'<button id="spin" aria-pressed="false">Turntable</button>';
+$('pick').innerHTML=M.map(m=>`<button data-k="${m[0]}"><img src="monster-${m[0]}.png" alt="">${m[1]}</button>`).join('')+'<button id="all" data-k="all">All six</button>';
+$('clips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='spin'){ctl.autoRotate=!ctl.autoRotate;b.setAttribute('aria-pressed',ctl.autoRotate);return}
+ clip=b.dataset.c;marks();for(const m of shown)play(m,clip)};
+$('pick').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
+const fit=()=>{const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();frame()};
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+const ck=new THREE.Clock(),v=new THREE.Vector3();
+R.setAnimationLoop(()=>{const dt=Math.min(ck.getDelta(),.1);
+ for(const m of shown){m.mix.update(dt);// hold the hips in place, as the game does
+  m.in.position.x=m.in.position.z=0;m.o.updateMatrixWorld(true);m.root.getWorldPosition(v);m.in.position.x=m.o.position.x-v.x;m.in.position.z=-v.z}
+ ctl.update();R.render(scene,cam)});
+show('stallskulk');
+}</script></body></html>

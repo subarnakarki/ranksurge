@@ -1,0 +1,6 @@
+{
+  "name": "ranksurge-agent-tools",
+  "private": true,
+  "description": "Scripts agents use to inspect, render and repair game models without Unity",
+  "dependencies": { "three": "0.147.0" }
+}

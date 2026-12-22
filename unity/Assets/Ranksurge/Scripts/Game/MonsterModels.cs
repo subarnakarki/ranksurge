@@ -70,11 +70,14 @@ namespace Ranksurge.Game
         /// so they ride on bones as props: a prop on one bone cannot bend or stretch, unlike a weapon
         /// skinned into the mesh (CLAUDE.md rules 6 and 12). All three are Meshy generations from the bosses'
         /// art, fitted by tools/models/fit_prop.py (they replaced the low-poly make_boss_props.py builds). Bones are the boss rigs' own names
-        /// (merge_monster.py keeps Meshy's names; on the 24-bone rig "Spine" is the chest).</summary>
+        /// (merge_monster.py keeps Meshy's names; on the 24-bone rig "Spine" is the chest).
+        /// One regular monster carries a prop too: the Strongbox Brute's round shield, which his generated
+        /// model lacks, on his left forearm (agent-tools/make_strongbox_shield.py).</summary>
         public static readonly Dictionary<string, Prop[]> Props = new Dictionary<string, Prop[]>
         {
             ["boss-goblin"] = new[] { new Prop("goblin-cleaver", "RightHand", false, 1.74f) },
             ["boss-orc"] = new[] { new Prop("orc-mace", "RightHand", false, 1.88f), new Prop("orc-banner", "Spine", true, 2.92f) },
+            ["strongbox"] = new[] { new Prop("strongbox-shield", "LeftLowerArm", false, 0.894f) },
         };
 
         /// <summary>Every boss prop name, for WeaponPropSetup.</summary>
