@@ -347,11 +347,11 @@ def brace(g, s="L"):
                (0.7, {}), (1.15, None))
 
 
-def plant_staff(g, free=True):
+def plant_staff(g, free=True, low=-0.36):
     """Staff lifted and struck on the ground, free hand up: wards and heals."""
     k = dict(L_on=0, L_hand=(0.30, 0.10, 0.55), L_elbow=(0.9, -0.8, 0)) if free else {}
     return seq(g, (-0.64, {}), (-0.24, dict(hip=(0, 0, 0), hipr=(-14, 0, 0), spine=(4, -5, 0), R_hand=(0.34, 0.06, 0.50), R_aim=(0.04, 1, 0.05), R_clav=(8, 4), **k)),
-               (0.0, dict(hip=(0, -0.06, 0), hipr=(-14, 0, 0), spine=(4, 6, 0), R_hand=(0.40, -0.36, 0.48), R_aim=(0.04, 1, 0.05), R_clav=(0, 6), **({"L_hand": (0.35, 0.45, 0.45), "L_clav": (8, 0)} if free else {}))),
+               (0.0, dict(hip=(0, -0.06, 0), hipr=(-14, 0, 0), spine=(4, 6, 0), R_hand=(0.40, low, 0.48), R_aim=(0.04, 1, 0.05), R_clav=(0, 6), **({"L_hand": (0.35, 0.45, 0.45), "L_clav": (8, 0)} if free else {}))),
                (0.75, {}), (1.2, None))
 
 
@@ -451,19 +451,19 @@ MOVES.update(
     pistol4=lambda g: pistol(g, 4), pistol_wide=lambda g: pistol(g, 4, .25), bow_up=lambda g: draw_bow(g, .55),
     throw_l=lambda g: throw(g, "L"), throw2=lambda g: combo(throw(g), throw(g), .5), brace_r=lambda g: brace(g, "R"),
     sweep_both=lambda g: combo(sweep_arm(g), sweep_arm(g, "L"), .40), sweep_l=lambda g: sweep_arm(g, "L"),
-    lash2=lambda g: combo(lash(g), cut_rise(g), .42), plant2=lambda g: plant_staff(g, False),
+    lash2=lambda g: combo(lash(g), cut_rise(g), .42), strike_staff=lambda g: plant_staff(g, low=-0.50), plant2=lambda g: plant_staff(g, False),
     fan_flourish=lambda g: combo(sweep_arm(g), bloom(g), .55))
 
 # ================================================================= roster ==
 # hunter: style, (Basic, Skill, Ultimate), then what makes this one theirs:
-# m = mirrored idle, v = idle variant gestures, k = overrides to the idle pose,
+# m = mirrored idle, v = idle variant gestures, k = overrides to the idle pose, g = to the guard,
 # e = energy of the idle (breath and bounce), p = seconds per idle loop
 ROSTER = {
     "kai": dict(s="whip", a=("lash", "throw", "whirl"), v=("look", "roll"), e=1.1, p=4.0, k=dict(RELAX, L_hand=(0.22, -0.92, 0.1), L_elbow=(0.4, 0, -1), spine=(4, 2, -3))),
     "toma": dict(s="fists", a=("jab_cross", "brace", "uppercut"), v=("bump", "roll"), e=1.3, p=3.6),
     "lio": dict(s="bow", a=("draw_bow", "draw_bow", "bow_up"), v=("look", "shift"), e=0.9, p=4.4),
     "jax": dict(s="staff", a=("point_staff", "cut_flat", "raise_staff"), v=("open", "look"), e=1.0, p=4.2),
-    "mina": dict(s="staff", a=("point_staff", "plant_staff", "raise_staff"), v=("bow", "look"), e=0.7, p=4.8, k=dict(L_hand=(-0.18, -0.50, 0.40), L_elbow=(0.9, -1, 0), L_foot=(0.10, 0.04, 8, 0, 0), R_foot=(0.12, -0.02, 14, 0, 0))),
+    "mina": dict(s="staff", a=("point_staff", "strike_staff", "raise_staff"), v=("bow", "look"), e=0.7, p=4.8, k=dict(L_hand=(-0.18, -0.50, 0.40), L_elbow=(0.9, -1, 0), L_foot=(0.10, 0.04, 8, 0, 0), R_foot=(0.12, -0.02, 14, 0, 0))),
     "doha": dict(s="shield", a=("bash", "brace", "brace"), v=("look", "shift"), e=0.8, p=5.0),
     "aya": dict(s="spear", a=("thrust", "thrust", "whirl2"), v=("look", "hair"), e=0.8, p=4.6),
     "yuna": dict(s="katana", a=("cut_down", "cut_flat", "double_cut"), v=("look", "shift"), e=0.8, p=4.4),
@@ -487,29 +487,31 @@ ROSTER = {
     "ezra": dict(s="casual", a=("throw_l", "throw_l", "bloom"), v=("look", "shift"), e=0.9, p=4.4, k=dict(L_hand=(0.16, -0.62, 0.36), L_elbow=(0.8, -0.8, -0.4), R_hand=(0.14, -0.62, 0.08), R_elbow=(1, 0, -0.5))),
     "corvin": dict(s="launcher", a=("blast", "blast3", "blast_up"), v=("look", "shift"), e=0.7, p=4.8),
     "mirelle": dict(s="whip", a=("lash", "beckon", "lash2"), v=("hair", "shift"), e=0.9, p=4.6),
-    "odette": dict(s="fans", a=("sweep_arm", "sweep_both", "fan_flourish"), v=("fan", "hair"), e=0.8, p=4.8),
+    "odette": dict(s="fans", a=("sweep_arm", "sweep_both", "fan_flourish"), v=("fan", "hair"), e=0.8, p=4.8, k=dict(R_hand=(0.62, -0.08, 0.10), R_aim=(0.10, 0.98, 0.10), R_elbow=(0.2, -1, -0.1), L_hand=(0.52, -0.66, 0.10), L_aim=(0.80, -0.50, 0.15)), g=dict(R_hand=(0.50, -0.02, 0.32), R_aim=(0.10, 0.98, 0.10), R_elbow=(0.2, -1, -0.1), L_hand=(0.52, -0.40, 0.22), L_aim=(0.55, 0.75, 0.20), L_elbow=(0.2, -1, -0.3))),
     "coralie": dict(s="harp", a=("pluck", "pluck_wide", "bloom_r"), v=("sway", "hair"), e=0.9, p=5.0),
     "amara": dict(s="lady", a=("spray", "bloom", "bloom"), v=("hair", "sway"), e=0.9, p=4.6, m=0, k=dict(R_hand=(0.10, -0.60, 0.06), R_elbow=(1, 0, -0.55), L_hand=(0.04, -0.46, 0.44), L_elbow=(0.8, -1, -0.2))),
     "calla": dict(s="lady", a=("throw", "throw", "sweep_both"), v=("hair", "look"), e=0.7, p=5.0, k=dict(R_hand=(-0.06, -0.38, 0.40), R_elbow=(0.8, -1, -0.1))),
     "brigid": dict(s="launcher", a=("blast", "blast_low", "blast3"), v=("roll", "look"), e=1.0, p=4.2),
-    "nadia": dict(s="staff", a=("point_staff", "plant_staff", "raise_staff"), v=("look", "bow"), e=0.6, p=5.4, k=dict(L_hand=(0.05, -0.74, 0.22), L_elbow=(0.8, 0, -1))),
+    "nadia": dict(s="lantern", a=("lantern_out", "lantern_low", "lantern_up"), v=("look", "bow"), e=0.6, p=5.4, k=dict(L_hand=(0.05, -0.74, 0.22), L_elbow=(0.8, 0, -1))),
     "juno": dict(s="tech", a=("point_r", "push", "bloom"), v=("look", "open"), e=1.1, p=3.8),
     "mags": dict(s="casual", a=("kick", "kick", "ground_pound"), v=("hop", "roll"), e=1.6, p=3.2, k=dict(R_hand=(0.08, -0.74, 0.30), L_hand=(0.08, -0.74, 0.30), R_elbow=(1, 0, -0.6), L_elbow=(1, 0, -0.6))),
     "wren": dict(s="dual", a=("pounce", "throw", "flurry"), v=("look", "roll"), e=1.1, p=3.8, m=1),
-    "liv": dict(s="staff", a=("point_staff", "plant_staff", "raise_staff"), v=("bow", "look"), e=0.6, p=5.2, k=dict(L_hand=(-0.16, -0.44, 0.40), L_elbow=(0.9, -1, 0))),
+    "liv": dict(s="staff", a=("point_staff", "strike_staff", "raise_staff"), v=("bow", "look"), e=0.6, p=5.2, k=dict(L_hand=(-0.16, -0.44, 0.40), L_elbow=(0.9, -1, 0))),
     "estelle": dict(s="spear", a=("thrust", "raise_staff", "triple_thrust"), v=("hop", "hair"), e=1.2, p=3.8),
-    "nikolai": dict(s="staff", a=("cut_flat", "plant_staff", "raise_staff"), v=("open", "roll"), e=0.9, p=4.6, k=dict(SQUARE, L_hand=(0.10, -0.62, 0.10), L_elbow=(1, 0, -0.55))),
+    "nikolai": dict(s="staff", a=("cut_flat", "strike_staff", "raise_staff"), v=("open", "roll"), e=0.9, p=4.6, k=dict(SQUARE, L_hand=(0.10, -0.62, 0.10), L_elbow=(1, 0, -0.55))),
     "oren": dict(s="shield", a=("bash", "brace", "brace"), v=("look", "roll"), e=0.8, p=4.8, M=1),
     "tamsin": dict(s="tech", a=("snap", "snap3", "snap_up"), v=("look", "hop"), e=1.2, p=3.6),
     "isolde": dict(s="staff", a=("thrust", "raise_staff", "whirl2"), v=("hair", "look"), e=0.6, p=5.6, k=dict(POISE, L_hand=(0.24, -0.72, 0.28), L_elbow=(0.8, -0.6, -0.6))),
     "anton": dict(s="whip", a=("lash", "lash", "slam1"), v=("roll", "look"), e=0.8, p=5.0, k=dict(SQUARE, L_hand=(0.22, -0.92, 0.12), L_elbow=(0.4, 0, -1))),
     "jola": dict(s="fists", a=("pounce", "cross_claw", "pounce"), v=("cat", "look"), e=1.0, p=4.0, k=dict(POISE, R_hand=(0.26, -0.80, 0.24), L_hand=(0.12, -0.60, 0.10), L_elbow=(1, 0, -0.5))),
     "malik": dict(s="whip", a=("throw", "whirl", "lash2"), v=("look", "shift"), e=0.7, p=4.6, k=dict(RELAX, L_hand=(0.06, -0.72, 0.24), L_elbow=(0.9, 0, -0.8))),
-    "rowan": dict(s="hammer", a=("cut_flat", "plant2", "slam"), v=("shift", "look"), e=0.7, p=5.0, k=dict(R_hand=(0.12, -0.34, 0.36))),
+    "rowan": dict(s="hammer", a=("cut_flat", "plant2", "slam"), v=("shift", "look"), e=0.7, p=5.0, k=dict(R_hand=(0.27, -0.87, 0.18), R_aim=(0.05, -1, 0.04), R_elbow=(0.6, 0, -1))),
     "brix": dict(s="dual", a=("cross_cut", "flurry", "flurry"), v=("hop", "bump"), e=1.5, p=3.2),
-    "kiri": dict(s="casual", a=("throw", "sweep_arm", "whirl"), v=("hop", "look"), e=1.3, p=3.4, k=dict(R_hand=(0.34, -0.66, 0.22), R_aim=(0.35, 0.10, 0.90))),
+    "kiri": dict(s="casual", a=("throw", "sweep_arm", "whirl"), v=("hop", "look"), e=1.3, p=3.4, k=dict(R_hand=(0.42, -0.50, 0.32), R_aim=(0.40, 0.88, 0.05), R_elbow=(0.7, -0.8, -0.4)), g=dict(R_hand=(0.42, -0.36, 0.42), R_aim=(0.42, 0.85, 0.20))),
     "noelle": dict(s="dual", a=("cross_cut", "flurry", "flurry"), v=("hair", "roll"), e=1.0, p=4.0, k=dict(POISE)),
 }
+STYLE["lantern"] = (P(st(RELAX), **side("R", hand=(0.40, 0.12, 0.56), aim=(0, -1, 0.02), elbow=(0.7, -1, -0.2)), **side("L", **HANG)),
+                    P(st(FIGHT), **side("R", hand=(0.06, -0.08, 0.66), aim=(0, -1, 0.05), elbow=(0.7, -1, -0.2)), **side("L", hand=(0.10, -0.52, 0.40), elbow=(0.7, -0.6, -0.6))))
 STYLE["scythe"] = (P(st(RELAX), **side("R", hand=(0.36, -0.50, 0.38), aim=(0.05, 1, 0.02), elbow=(0.8, -0.8, -0.4))), STYLE["great"][1])
 
 
@@ -521,11 +523,21 @@ def _two(g, on):
     return P(g, L_on=on)
 
 
+def hung(move, lean=0.35):
+    """The same move with something that hangs from the hand: it swings, it never points up."""
+    def f(g):
+        ks = MOVES[move](g)
+        free = side("L", on=0, hand=g["L_hand"], elbow=g["L_elbow"])
+        return [(t, P(p, R_aim=(0, -1, lean * (t == 0.0) - 0.25 * (-0.5 < t < -0.1)), **(free if p["L_on"] else {}))) for t, p in ks]
+    return f
+
+
 def _mirrored(f):
     return lambda g: [(t, mirror(p)) for t, p in f(mirror(g))]
 
 
 MOVES.update(
+    lantern_out=hung("point_staff", 0.8), lantern_low=hung("plant_staff"), lantern_up=hung("raise_staff"),
     raise_blade=_raise_blade, whirl2=lambda g: whirl(P(g, L_on=0, L_hand=(0.3, -0.4, 0.4))), cut_flat_dual=cut_flat,
     throw_stab=lambda g: thrust(P(g, L_on=0)), thrust_dagger=lambda g: thrust(P(g, L_on=0)),
     brace_club=lambda g: seq(g, (-0.6, {}), (-0.24, dict(hip=(0, 0, 0), spine=(0, -6, 0), R_hand=(-0.10, 0.10, 0.62), R_aim=(-0.15, 0.98, 0.1), R_clav=(8, 4))),
@@ -623,28 +635,30 @@ GESTURE = dict(
 # y through, z along the shaft (3.3 = a hunter's height).
 #   at     the point that sits in the palm; slide = that height, centred on the shaft
 #   tilt   how far the shaft leans from square across the palm towards the fingers
-#   axes   which prop direction meets which hand direction (fing, thumb, palm, back)
+#   axes   which prop direction meets which hand direction (fing, thumb, palm, back,
+#          hang = between fingers and palm, where a thing swings from a closed fist)
 #   point  the prop direction a pose's aim steers, when it is not the shaft
-#   pad    extra room between palm and centre for thick things; wrist = worn, not held
+#   pad    room between palm and centre when the handle's own thickness is not enough; wrist = worn, not held
 #   mirror flip the left hand's copy. None = placed by its own case in Hunter3D.Weapons
 Z, X_, FLIP = (0, 0, 1), (1, 0, 0), dict(axes=((0, 0, 1), "shaft", (-1, 0, 0), "fing"))
+FACE = dict(axes=((0, 0, 1), "shaft", (0, -1, 0), "fing"))  # a flat head turned to the viewer when the weapon stands upright
 GRIP = {
-    "kofi-spear": dict(tilt=45, slide=0.5), "aya-lance": dict(tilt=45, slide=0.3), "eira-glaive": dict(tilt=45, slide=-0.15),
-    "estelle-starspear": dict(tilt=45, slide=0.6), "isolde-spindle": dict(tilt=45, slide=0.6),
-    "liv-candelabra": dict(tilt=20, slide=0.85), "nikolai-crook": dict(tilt=20, slide=0.7), "jax-staff": dict(tilt=20, slide=0.4),
-    "mina-staff": dict(tilt=20, at=(0.12, 0, 0.05)), "nadia-lantern": dict(FLIP, tilt=20, slide=0.35),
-    "rowan-spade": dict(slide=0.45), "hollis-sledgehammer": dict(slide=0.2), "tavita-club": dict(slide=0.15), "anton-flail": dict(slide=0.15),
-    "yuna-katana": dict(FLIP, slide=0.10), "malik-kusarigama": dict(FLIP, slide=0.45), "noelle-sickles": dict(FLIP, slide=0.25),
-    "wren-picks": dict(slide=0.14), "mirelle-whip": dict(slide=0.08), "calla-needles": dict(slide=0.05, tilt=55), "kiri-kite": dict(slide=0.02, tilt=35),
-    "dex-rifle": dict(tilt=48, slide=-0.18), "corvin-rifle": dict(tilt=48, slide=0.18),
-    "brigid-foamcannon": dict(axes=(Z, "thumb", (-1, 0, 0), "fing"), at=(0.33, 0, 0.45), point=(-1, 0, 0)),
-    "odette-fan": dict(axes=(X_, "shaft", Z, "fing"), at=(-0.13, 0, 0.29), point=X_, tilt=15),
+    "kofi-spear": dict(tilt=45, slide=0.6), "aya-lance": dict(tilt=45, slide=0.3), "eira-glaive": dict(tilt=45, slide=-0.15),
+    "estelle-starspear": dict(tilt=45, slide=0.6), "isolde-spindle": dict(FACE, tilt=45, slide=0.9),
+    "liv-candelabra": dict(FACE, tilt=20, slide=0.75), "nikolai-crook": dict(FACE, tilt=20, slide=0.77), "jax-staff": dict(tilt=20, slide=0.8),
+    "mina-staff": dict(FACE, tilt=20, at=(0, 0, 0.52)), "nadia-lantern": dict(axes=(X_, "thumb", Z, "hang"), at=(0, 0, 0), point=Z),
+    "rowan-spade": dict(FACE, slide=0.2), "hollis-sledgehammer": dict(slide=0.2), "tavita-club": dict(slide=0.15), "anton-flail": dict(slide=0.15),
+    "yuna-katana": dict(FLIP, slide=0.10), "malik-kusarigama": dict(FLIP, slide=0.72), "noelle-sickles": dict(FLIP, slide=0.40),
+    "wren-picks": dict(slide=0.14), "mirelle-whip": dict(slide=0.08), "calla-needles": dict(slide=0.07, tilt=55), "kiri-kite": dict(FACE, slide=0.03, tilt=35),
+    "dex-rifle": dict(tilt=48, slide=-0.18), "corvin-rifle": dict(tilt=48, slide=0.23),
+    "brigid-foamcannon": dict(axes=(Z, "thumb", (-1, 0, 0), "fing"), at=(0.48, 0, 0.45), point=(-1, 0, 0)),
+    "odette-fan": dict(axes=(X_, "shaft", Z, "fing"), at=(-0.27, 0, 0.435), point=X_, tilt=15),
     "coralie-harp": dict(axes=(Z, "thumb", (0, -1, 0), "fing"), at=(0, -0.29, 0.36)),
     "amara-atomizer": dict(axes=(Z, "thumb", X_, "fing"), at=(-0.03, 0, 0.13), pad=0.05),
     "tamsin-camera": dict(axes=((0, 0, -1), "thumb", (0, 1, 0), "fing"), at=(0, 0, 0.36), point=(0, 1, 0)),
     "lio-bow": dict(axes=((0, 1, 0), "thumb", X_, "fing"), at=(0.0, 0, 0), point=(0, 1, 0)),
     "jola-claws": dict(axes=((0, 0, -1), "fing", X_, "thumb"), at=(0, 0, 0.19), wrist=1, mirror=1),
-    "doha-shield": dict(axes=((0, 0, -1), "fing", (0, -1, 0), "back"), at=(-0.05, 0.12, 0.02), wrist=1, point=(0, -1, 0)),
+    "doha-shield": dict(axes=((0, 0, -1), "fing", (0, -1, 0), "back"), at=(-0.0625, 0.15, 0.025), wrist=1, point=(0, -1, 0)),
     "oren-shield": dict(axes=((0, 0, -1), "fing", (0, -1, 0), "back"), at=(0, 0.16, -0.12), wrist=1, point=(0, -1, 0)),
     "toma-gauntlets": None, "juno-drone": None, "mags-skateboard": None, "kai-chain-link": None,
 }
@@ -656,6 +670,7 @@ HELD = dict(toma="toma-gauntlets", kofi="kofi-spear", lio="lio-bow", doha="doha-
             brix="brix-blades", kiri="kiri-kite", noelle="noelle-sickles", tavita="tavita-club", brigid="brigid-foamcannon",
             corvin="corvin-rifle", dex="dex-rifle", haru="haru-greatsword", jax="jax-staff", mina="mina-staff",
             nadia="nadia-lantern", odette="odette-fan", pip="pip-dagger", kai="kai-blade")
+FISTS = {"rin-daggers", "diego-hookswords", "yuna-katana"}  # hands modelled closed: the handle sits in the hollow
 BOTH = {"rin", "diego", "wren", "jola", "brix", "noelle", "odette", "toma"}
 LEFT = {"lio", "coralie", "amara", "doha"}
 # weapons that are part of the body mesh: the shaft, as the hand bone sees it, runs
@@ -672,17 +687,41 @@ def prop_file(h):
     return "kai-blade-" + h[-1] if h.startswith("kai") else HELD.get(h)
 
 
+# handle half-thickness in prop units where the prop's own slice does not say it
+RADIUS = {"odette-fan": 0.035, "kiri-kite": 0.035, "lio-bow": 0.05, "nadia-lantern": 0.03, "coralie-harp": 0.06,
+          "amara-atomizer": 0.07, "tamsin-camera": 0.10, "calla-needles": 0.04, "rowan-spade": 0.05, "dex-rifle": 0.07,
+          "corvin-rifle": 0.06, "brigid-foamcannon": 0.06, "mina-staff": 0.05, "isolde-spindle": 0.035, "mirelle-whip": 0.05,
+          **{"kai-blade-" + k: 0.045 for k in "abcdes"}}
+
+
 _centre = {}
+
+
+def prop_verts(name):
+    path = os.path.join(HERE, "../../unity/Assets/Ranksurge/Models/Weapons", name + ".fbx")
+    with open(path, "rb") as fh:
+        roots = Q.F.rw_parse(fh.read())[1]
+    geo = [c for r in roots if r.name == "Objects" for c in r.children if c.name == "Geometry"][0]
+    return Q.F.props(Q.F.kid(geo, "Vertices"))[0].reshape(-1, 3)
+
+
+def radius(name):
+    """Half the handle's thickness where the hand holds it, as a fraction of height."""
+    if name not in RADIUS:
+        g = GRIP.get(name) or {}
+        V = prop_verts(name)
+        V = V[np.abs(V[:, 2] - (g["at"][2] if "at" in g else g.get("slide", 0.03))) < 0.08]
+        off = np.linalg.norm((V - (V.max(0) + V.min(0)) / 2)[:, :2], axis=1)
+        RADIUS[name] = float(np.clip(np.percentile(off, 60), 0.025, 0.085))
+    return RADIUS[name] / 3.3
+
+
 
 
 def shaft_centre(name, z):
     """Where the handle runs at height z of a prop: props are fitted by tip, not by handle."""
     if (name, z) not in _centre:
-        path = os.path.join(HERE, "../../unity/Assets/Ranksurge/Models/Weapons", name + ".fbx")
-        with open(path, "rb") as fh:
-            roots = Q.F.rw_parse(fh.read())[1]
-        geo = [c for r in roots if r.name == "Objects" for c in r.children if c.name == "Geometry"][0]
-        V = Q.F.props(Q.F.kid(geo, "Vertices"))[0].reshape(-1, 3)
+        V = prop_verts(name)
         V = V[np.abs(V[:, 2] - z) < 0.06]
         _centre[name, z] = (V.max(0) + V.min(0)) / 2 if len(V) else np.array([0, 0, z])
     return np.r_[_centre[name, z][:2], z]
@@ -696,14 +735,14 @@ def grip_frame(rig, s, name):
     f, t, pa = rig.hand_axes(s)
     u = rig.H / 3.3
     a = np.radians(g.get("tilt", 28))
-    way = dict(fing=f, thumb=t, palm=pa, back=-pa, shaft=Q.unit(t * np.cos(a) + f * np.sin(a)))
+    way = dict(fing=f, thumb=t, palm=pa, back=-pa, hang=Q.unit(f + pa), shaft=Q.unit(t * np.cos(a) + f * np.sin(a)))
     flip = np.diag([-1.0, 1, 1]) if g.get("mirror") and s == "Left" else np.eye(3)
     up = lambda v: flip @ np.array([v[0], v[2], -v[1]], float)  # noqa: E731  FBX z-up to y-up
     p1, h1, p2, h2 = g.get("axes", (Z, "shaft", X_, "fing"))
     R = rig.R0[s + "Hand"].T
     X = R @ Q.frame(way[h1], way[h2]) @ Q.frame(up(p1), up(p2)).T
     at = g["at"] if "at" in g else shaft_centre(name, g.get("slide", 0.03))
-    seat = np.zeros(3) if g.get("wrist") else f * 0.045 * rig.H + pa * (0.014 * rig.H + g.get("pad", 0) * u)
+    seat = np.zeros(3) if g.get("wrist") else f * 0.045 * rig.H + pa * (0.014 * rig.H + max(g.get("pad", 0) * u, 0 if name in FISTS else radius(name) * rig.H))
     return X, (R @ seat - X @ up(at) * u) / rig.H, X @ up(g.get("point", p1)), bool(flip[0, 0] < 0)
 
 
@@ -754,6 +793,7 @@ def author(h, src, dst):
     c = ROSTER[base]
     rest, guard = STYLE[c["s"]]
     rest = P(rest, **c.get("k", {}))
+    guard = P(guard, **c.get("g", {}))
     if c.get("m"):
         # mirror body and feet only; hands keep their weapons
         q = mirror(rest)

@@ -381,20 +381,12 @@ namespace Ranksurge.Game
                 {
                     // One javelin in the hand and two more in a quiver on the back. Kofi's
                     // Meshy lightning spear (plans/2026-12-15-weapon-props.md) replaces the
-                    // set when its prefab exists: one in his hand, one spare on his back.
+                    // set when its prefab exists: the one bolt of his portrait, in his hand.
                     _tip = 1.6f;
                     var r = Holder("weaponR");
                     if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
                     {
-                        var spare = WeaponProp("kofi-spear", BackHolder(0.26f * u), u);
-                        // Compose, never replace — same authored-rotation bug as the mags
-                        // skateboard case above (plans/2026-12-15-qa-fix-all-props.md).
-                        // Slung on the diagonal with its middle on the spine, so the shaft clears his head.
-                        if (spare != null)
-                        {
-                            spare.transform.localRotation = Quaternion.Euler(0, 0, 40) * spare.transform.localRotation;
-                            spare.transform.localPosition = new Vector3(0.354f, -0.421f, 0) * u;
-                        }
+                        _tip = 1.92f;
                         break;
                     }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);

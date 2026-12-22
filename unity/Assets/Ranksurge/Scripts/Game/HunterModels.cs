@@ -141,11 +141,11 @@ namespace Ranksurge.Game
             ["isolde"] = new HeldProp("isolde-spindle", 2.0f),
             ["anton"] = new HeldProp("anton-flail", 1.4f),
             ["jola"] = new HeldProp("jola-claws", 0.4f, both: true),
-            ["malik"] = new HeldProp("malik-kusarigama", 0.75f),
-            ["rowan"] = new HeldProp("rowan-spade", 1.7f),
+            ["malik"] = new HeldProp("malik-kusarigama", 1.2f),
+            ["rowan"] = new HeldProp("rowan-spade", 1.9f),
             ["brix"] = new HeldProp("brix-blades", 1.0f, both: true),
-            ["kiri"] = new HeldProp("kiri-kite", 1.2f),
-            ["noelle"] = new HeldProp("noelle-sickles", 0.7f, both: true),
+            ["kiri"] = new HeldProp("kiri-kite", 1.74f),
+            ["noelle"] = new HeldProp("noelle-sickles", 1.12f, both: true),
             // The 2026-12-21 A-pose remakes (plans/2026-12-21-apose-model-remakes.md): these
             // hunters' remade models are weaponless and their shape cases build code-part
             // weapons with no prop attempt, so their generated weapons are fitted props like
@@ -156,9 +156,9 @@ namespace Ranksurge.Game
             ["dex"] = new HeldProp("dex-rifle", 1.7f),
             ["haru"] = new HeldProp("haru-greatsword", 2.5f),
             ["jax"] = new HeldProp("jax-staff", 2.2f),
-            ["mina"] = new HeldProp("mina-staff", 1.9f),
-            ["nadia"] = new HeldProp("nadia-lantern", 2.2f),
-            ["odette"] = new HeldProp("odette-fan", 0.6f, both: true),
+            ["mina"] = new HeldProp("mina-staff", 2.06f),
+            ["nadia"] = new HeldProp("nadia-lantern", 0.95f),
+            ["odette"] = new HeldProp("odette-fan", 0.9f, both: true),
             ["pip"] = new HeldProp("pip-dagger", 0.7f),
         };
 
