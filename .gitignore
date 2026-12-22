@@ -9,3 +9,9 @@ dist/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# In-engine capture output. CI publishes it to the `captures` branch.
+/capture/
+/capture-logs/
+# Local build output
+/build/
