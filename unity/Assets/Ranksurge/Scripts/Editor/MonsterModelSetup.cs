@@ -127,7 +127,7 @@ namespace Ranksurge.EditorTools
             foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
                 OneShot(HunterModels.State(slot), MonsterModels.SlotClip(slot), 1f, true);
             OneShot("Hit", "HitReaction", HunterModelSetup.HitSpeed, true);
-            OneShot("Death", "Dead", HunterModelSetup.DeathSpeed, false);
+            OneShot("Death", "Dead", MonsterModels.DeathSpeed(key), false);
             OneShot("Run", "Running", 1.1f, true);
             OneShot("Walk", "Walking", 1f, true);
             OneShot("Victory", "Victory", 1f, true);

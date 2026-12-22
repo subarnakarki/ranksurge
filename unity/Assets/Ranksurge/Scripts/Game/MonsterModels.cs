@@ -20,10 +20,11 @@ namespace Ranksurge.Game
     /// The per-stage monsters pilot (2026-12-21; plans/2026-12-21-monster-ch1-pilot.md)
     /// added the three locals — the lurker is the first model rigged through the
     /// MCP server's quadruped route.
-    /// The regular ant has no model of its own — Meshy's rigger refuses the
-    /// quadruped (three refusals across two generations) — so KeyFor falls back
-    /// to the boss-ant model for regular ants, and every monster unit renders a
-    /// real 3D model.
+    /// Eight bodies Meshy's rigger refused are rigged and animated by hand
+    /// (agent-tools/custom_rigs.py; plans/2026-12-22-custom-rigged-monsters.md):
+    /// serpent, anchorback, broodling, emberwing, shardling, breachmaw, whelp and
+    /// hive-soldier, which is the regular ant's model.
+    /// Every model's Dead clip is its own (agent-tools/monster_deaths.py).
     /// </summary>
     public static class MonsterModels
     {
@@ -31,6 +32,7 @@ namespace Ranksurge.Game
         {
             "demon", "drake", "goblin", "golem", "orc", "wolf", "wraith",
             "stallskulk", "lurker", "strongbox", "dockfang", "rivetling", "orrery",
+            "serpent", "anchorback", "broodling", "hive-soldier", "emberwing", "shardling", "breachmaw", "whelp",
             "boss-ant", "boss-demon", "boss-drake", "boss-goblin", "boss-golem", "boss-orc", "boss-wolf",
         };
 
@@ -38,16 +40,25 @@ namespace Ranksurge.Game
 
         public static bool Has(string key) => key != null && Models.Contains(key);
 
+        public static bool IsBossKey(string key) => key != null && key.StartsWith("boss-");
+
+        /// <summary>
+        /// How fast the Dead clip plays. A boss gets its whole death at the speed it was animated; everything else is
+        /// hurried along so waves keep moving. The body is down, or gone, by frame 67 of 89 (agent-tools/author_deaths.py).
+        /// </summary>
+        public static float DeathSpeed(string key) => IsBossKey(key) ? 1f : 1.6f;
+
+        /// <summary>Seconds the Dead clip plays before the dissolve starts.</summary>
+        public static float DeathFall(string key) => 67f / 30f / DeathSpeed(key);
+
         /// <summary>The model key for a unit: the boss model when this is a boss (or an
-        /// Echo of one) and one exists, else the regular model, else the boss model as
-        /// a fallback (the regular ant), else null.</summary>
+        /// Echo of one) and one exists, else the regular model (the regular ant's is the
+        /// hive soldier), else the boss model as a fallback, else null.</summary>
         public static string KeyFor(string id, bool boss)
         {
             if (boss && Models.Contains("boss-" + id)) return "boss-" + id;
+            if (id == "ant") return "hive-soldier";     // its GameData name; saves and Echoes keep the id
             if (Models.Contains(id)) return id;
-            // The regular ant has no model of its own (Meshy's rigger refuses the
-            // quadruped), so regular ants use the boss-ant model at regular scale
-            // (Subarna's call, 2026-12-15).
             return Models.Contains("boss-" + id) ? "boss-" + id : null;
         }
 
@@ -70,11 +81,14 @@ namespace Ranksurge.Game
         /// so they ride on bones as props: a prop on one bone cannot bend or stretch, unlike a weapon
         /// skinned into the mesh (CLAUDE.md rules 6 and 12). All three are Meshy generations from the bosses'
         /// art, fitted by tools/models/fit_prop.py (they replaced the low-poly make_boss_props.py builds). Bones are the boss rigs' own names
-        /// (merge_monster.py keeps Meshy's names; on the 24-bone rig "Spine" is the chest).</summary>
+        /// (merge_monster.py keeps Meshy's names; on the 24-bone rig "Spine" is the chest).
+        /// One regular monster carries a prop too: the Strongbox Brute's round shield, which his generated
+        /// model lacks, on his left forearm (agent-tools/make_strongbox_shield.py).</summary>
         public static readonly Dictionary<string, Prop[]> Props = new Dictionary<string, Prop[]>
         {
             ["boss-goblin"] = new[] { new Prop("goblin-cleaver", "RightHand", false, 1.74f) },
             ["boss-orc"] = new[] { new Prop("orc-mace", "RightHand", false, 1.88f), new Prop("orc-banner", "Spine", true, 2.92f) },
+            ["strongbox"] = new[] { new Prop("strongbox-shield", "LeftLowerArm", false, 0.894f) },
         };
 
         /// <summary>Every boss prop name, for WeaponPropSetup.</summary>

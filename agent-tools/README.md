@@ -1,0 +1,33 @@
+# Agent tools
+
+Scripts agents wrote while working on Rank Surge, kept so the next agent can reuse them. None of them needs Unity
+or a Blender install. Blender pipeline scripts for importing and repairing models are in `tools/models/`.
+
+Set up once: `npm install` here, and `pip install -r requirements.txt` for the Python tools (`bpy` needs the Python
+version its release targets: the rigs here were built with Python 3.11 and bpy 4.2.0). The Node tools also need Playwright with Chromium.
+
+| Tool | What it does |
+|---|---|
+| `fbx-to-glb.js <out-dir> <fbx>...` | Converts game FBX files to GLB and prints meshes, clips and bind size |
+| `bone-axes.js <fbx> [bone] [clips]` | Measures the skin around a bone and which way the body faces in its axes, for placing props |
+| `build-monster-viewer.js <out-dir> [key ...\|none]` | Builds the interactive 3D monster and boss viewer page: every clip, with effects. Add monsters and props in `monster-viewer/index.html`. Death cues and skill effect keys are read from the game's C# |
+| `shoot-monsters.js <viewer-dir> <out-dir> <monsters> [clips]` | Screenshots poses from a built viewer |
+| `viewer-strip.js <viewer-dir> <out-dir> <monsters> <Clip> <seconds>` | Film strips from a built viewer, effects included, at exact times |
+| `rig_custom_monster.py` | Rigs and animates a monster Meshy's rigger refused, from its GLB: 15 takes, FBX and texture. Its rigs are in `custom_rigs.py`; usage at the top |
+| `check_custom_monster.py <stills-dir> <fbx>...` | Checks a rigged monster (takes, joints, stretch, grounding, loops, `ModelQaTests` bands) and draws every take, front and side |
+| `author_deaths.py [--stills dir] [--out dir] <fbx>...` | Writes a monster's own Dead take into its FBX and leaves every other take alone. The choreography is in `monster_deaths.py` |
+| `cut_card_art.py <out-dir> <name>=<preview>...` | Cuts `monster-<name>.png` card art out of a preview picture |
+| `contact-sheet.py <out.png> <columns> <image>...` | Tiles images into one sheet |
+| `repaint_rivetling.py <grey.jpg> <out.jpg>` | Repainted the Rivetling's grey texture to blue steel (already applied, 2026-12-22) |
+| `make_strongbox_shield.py <out-dir>` | Generates the Strongbox Brute's shield prop and texture |
+
+Libraries: `creature_rig.py` (skeleton, weights, clips, two-bone feet), `custom_rigs.py` (the eight hand rigs), `creature_stills.py`
+(textured stills without Blender), `fbx_raw.py` (reads and writes binary FBX without loss), `fbx_actor.py` (poses an FBX and
+rewrites one take in place), `monster_deaths.py` (all 28 deaths).
+
+To change a death: edit its line in `monster_deaths.py`, run `author_deaths.py` on the FBX, then
+`tools/models/stretch_check.py`. Its effects are one line in `SkillFx.Deaths.cs`, by the same frame numbers.
+
+`lib.js` is the shared local server and headless three.js page. The viewer attaches props the way
+`MonsterModel3D.AttachProps` does, but its lighting is not the game's: its pictures are previews, not the in-engine
+screenshots a merge needs.

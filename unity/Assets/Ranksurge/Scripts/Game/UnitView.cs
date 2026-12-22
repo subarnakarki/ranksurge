@@ -762,12 +762,15 @@ namespace Ranksurge.Game
             Falling = true;
             _hunter?.PlayDeath();
             _rig?.PlayDeath();
+            if (_rig != null) App.I.StartCoroutine(SkillFx.Death(_rig, Glow, _height));    // timed to the clip
             _ring.color = Color.clear;
             Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
-            // 3D models fall first: the Dead clip has them down at about 1.3 s (frame 62 of 89 at
-            // 1.6x speed), so the dissolve waits until they're on the ground (2026-12-14 playtest).
-            if (_hunter != null || _rig != null) yield return new WaitForSeconds(DeathFall);
+            // 3D models fall first: a hunter's Dead clip has it down at about 1.3 s (frame 62 of 89 at
+            // 1.6x speed), so the dissolve waits until it's on the ground (2026-12-14 playtest).
+            // Monsters' deaths are all their own, and a boss's plays at full length (MonsterModels.DeathSpeed).
+            if (_rig != null) yield return new WaitForSeconds(_rig.DeathFall);
+            else if (_hunter != null) yield return new WaitForSeconds(DeathFall);
             yield return Tween.Value(0.9f, k =>
             {
                 _dissolve = k; _flash = 0.3f * (1 - k); _vis = 1 - k;

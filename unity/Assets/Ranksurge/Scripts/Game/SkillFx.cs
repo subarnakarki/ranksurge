@@ -38,6 +38,7 @@ namespace Ranksurge.Game
                 case "arrow": return Arrow(a, targets, color, impact, false);
                 case "volt-arrow": return Arrow(a, targets, color, impact, true);
                 case "volt": return Volt(a, targets, color, impact);
+                case "spark": return kind == SkillKind.All ? ThunderRain(a, targets, color, impact) : Volt(a, targets, color, impact);
                 case "thunder-rain": return ThunderRain(a, targets, color, impact);
                 case "arc-storm": return ArcStorm(a, targets, color, impact);
                 case "fire": return Fire(a, targets, color, impact, false);

@@ -673,6 +673,15 @@ namespace Ranksurge.Core
             ["drake"] = new MonsterData { id = "drake", name = "Starfall Drake", glow = "#FDBA74", hp = 1040, atk = 110, def = 54, spd = 100, skills = new[] { S(B, "Rake", SkillKind.Single, "claw", mult: 1), S(K, "Starfire Breath", SkillKind.All, "fireball", mult: 0.85, cd: 3, st: new StatusApply(StatusId.Burn, 2)) } },
             // Hollow Sun local (per-stage monsters Ch 7, plans/2026-12-21-monster-ch7-batch.md). Stats copied from the drake — no new difficulty numbers.
             ["orrery"] = new MonsterData { id = "orrery", name = "Orrery Sentinel", glow = "#FACC15", hp = 1040, atk = 110, def = 54, spd = 100, skills = new[] { S(B, "Stone Fist", SkillKind.Single, "slam", mult: 1), S(K, "Radiant Bolt", SkillKind.Single, "spark", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
+            // The hand-rigged locals (plans/2026-12-22-custom-rigged-monsters.md): the bodies Meshy's rigger refused.
+            // Stats are copied from each one's donor in its chapter plan — no new difficulty numbers.
+            ["serpent"] = new MonsterData { id = "serpent", name = "Bilge Serpent", glow = "#16A34A", hp = 560, atk = 88, def = 22, spd = 116, skills = new[] { S(B, "Venom Spit", SkillKind.Single, "acid", mult: 1, ranged: true), S(K, "Bilge Jet", SkillKind.Single, "acid", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.Poison, 2)) } },
+            ["anchorback"] = new MonsterData { id = "anchorback", name = "Anchorback Crab", glow = "#7DD3FC", hp = 620, atk = 78, def = 28, spd = 96, skills = new[] { S(B, "Claw Slam", SkillKind.Single, "slam", mult: 1), S(K, "Anchor Drop", SkillKind.All, "slam", mult: 0.7, cd: 3, st: new StatusApply(StatusId.Stun, 1, 0.2)) } },
+            ["broodling"] = new MonsterData { id = "broodling", name = "Tunnel Broodling", glow = "#22D3EE", hp = 760, atk = 94, def = 46, spd = 104, skills = new[] { S(B, "Mandible Snap", SkillKind.Single, "claw", mult: 1), S(K, "Swarm Surge", SkillKind.All, "claw", mult: 0.7, cd: 3) } },
+            ["emberwing"] = new MonsterData { id = "emberwing", name = "Spire Emberwing", glow = "#FACC15", hp = 1000, atk = 110, def = 58, spd = 98, skills = new[] { S(B, "Spark Spit", SkillKind.Single, "spark", mult: 1, ranged: true), S(K, "Crackling Spit", SkillKind.Single, "spark", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
+            ["shardling"] = new MonsterData { id = "shardling", name = "Rift Shardling", glow = "#A855F7", hp = 860, atk = 120, def = 48, spd = 112, skills = new[] { S(B, "Shard Bolt", SkillKind.Single, "spark", mult: 1, ranged: true), S(K, "Rift Storm", SkillKind.All, "spark", mult: 0.8, cd: 3) } },
+            ["breachmaw"] = new MonsterData { id = "breachmaw", name = "Breach Maw", glow = "#16A34A", hp = 860, atk = 120, def = 48, spd = 112, skills = new[] { S(B, "Venom Spit", SkillKind.Single, "acid", mult: 1, ranged: true), S(K, "Festering Spit", SkillKind.Single, "acid", mult: 1.5, cd: 3, ranged: true, st: new StatusApply(StatusId.DefDown, 2)) } },
+            ["whelp"] = new MonsterData { id = "whelp", name = "Starfall Whelp", glow = "#FB923C", hp = 1040, atk = 110, def = 54, spd = 100, skills = new[] { S(B, "Whelp Rake", SkillKind.Single, "claw", mult: 1), S(K, "Ember Breath", SkillKind.All, "fireball", mult: 0.85, cd: 3, st: new StatusApply(StatusId.Burn, 2)) } },
         };
 
         /// <summary>Bosses and echoes without an all-enemy attack gain this one.</summary>
@@ -682,13 +691,13 @@ namespace Ranksurge.Core
         {
             new DistrictData { id = "old-market", name = "Old Market", rank = "E", pool = new[] { "goblin", "wolf", "stallskulk", "lurker", "strongbox" }, bossMonsterId = "goblin", bossName = "Goblin Warlord",
                 blurb = "A breach tore open above the night bazaar. Goblins loot the stalls while breach wolves prowl the canals." },
-            new DistrictData { id = "harbor-7", name = "Harbor 7", rank = "D", pool = new[] { "wolf", "goblin", "ant", "dockfang" }, bossMonsterId = "wolf", bossName = "Moonfang Alpha" },
-            new DistrictData { id = "subway-9", name = "Subway Line 9", rank = "C", pool = new[] { "ant", "wolf" }, bossMonsterId = "ant", bossName = "Hive Knight" },
+            new DistrictData { id = "harbor-7", name = "Harbor 7", rank = "D", pool = new[] { "wolf", "goblin", "ant", "dockfang", "serpent", "anchorback" }, bossMonsterId = "wolf", bossName = "Moonfang Alpha" },
+            new DistrictData { id = "subway-9", name = "Subway Line 9", rank = "C", pool = new[] { "ant", "wolf", "broodling" }, bossMonsterId = "ant", bossName = "Hive Knight" },
             new DistrictData { id = "skyline", name = "Skyline Towers", rank = "B", pool = new[] { "golem", "ant", "rivetling" }, bossMonsterId = "golem", bossName = "Iron Colossus" },
-            new DistrictData { id = "red-spire", name = "Red Spire", rank = "A", pool = new[] { "orc", "golem" }, bossMonsterId = "orc", bossName = "Crimson Warlord" },
-            new DistrictData { id = "rift-core", name = "Rift Core", rank = "S", pool = new[] { "demon", "orc" }, bossMonsterId = "demon", bossName = "Rift Sovereign" },
+            new DistrictData { id = "red-spire", name = "Red Spire", rank = "A", pool = new[] { "orc", "golem", "emberwing" }, bossMonsterId = "orc", bossName = "Crimson Warlord" },
+            new DistrictData { id = "rift-core", name = "Rift Core", rank = "S", pool = new[] { "demon", "orc", "shardling", "breachmaw" }, bossMonsterId = "demon", bossName = "Rift Sovereign" },
             // Unity-side addition: the seventh district, opened by closing the Rift Core.
-            new DistrictData { id = "hollow-sun", name = "Hollow Sun", rank = "SS", pool = new[] { "wraith", "drake", "wraith", "orrery" }, bossMonsterId = "drake", bossName = "Eclipse Wyrm",
+            new DistrictData { id = "hollow-sun", name = "Hollow Sun", rank = "SS", pool = new[] { "wraith", "drake", "wraith", "orrery", "whelp" }, bossMonsterId = "drake", bossName = "Eclipse Wyrm",
                 blurb = "Closing the Rift Core cracked the sky. A black sun hangs over the old observatory, and wraiths drift down from it." },
         };
 
@@ -720,6 +729,9 @@ namespace Ranksurge.Core
             ["dockfang"] = Affinity.Ember,
             ["rivetling"] = Affinity.Storm,
             ["orrery"] = Affinity.Radiant,
+            ["serpent"] = Affinity.Venom, ["anchorback"] = Affinity.Frost, ["broodling"] = Affinity.Storm,
+            ["emberwing"] = Affinity.Storm, ["shardling"] = Affinity.Storm, ["breachmaw"] = Affinity.Venom,
+            ["whelp"] = Affinity.Ember,
         };
 
         /// <summary>Type of a hunter or monster id, or of a roster key ("echo:goblin").</summary>

@@ -27,6 +27,12 @@ task, this file wins unless the owner personally says otherwise.
   the existing text needs no text edit; say so in the PR instead.
 - **Standing approval:** the owner has pre-approved git clone and all
   processing of this repository. Never ask for clone permission.
+- **Agent scripts go in `agent-tools/` (owner rule, 2026-12-22).** Every script
+  an agent creates is added there as a reusable tool: general arguments, a
+  usage line at the top, and a row in `agent-tools/README.md`. Check that
+  README before writing a new script. Its tools view, measure, screenshot and
+  repair models without Unity; their previews do not replace in-engine
+  screenshots.
 - **Never call a model done or perfected** on the strength of Blender renders,
   filenames, or green CI alone. The owner's device verdict is the final visual
   gate.
