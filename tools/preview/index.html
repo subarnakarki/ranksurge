@@ -68,8 +68,8 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('rs-'+k))??d}ca
 const el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 let old=false,only=store.get('only','all'),seen=store.get('seen',{});
 let roster=[],hunter,model,cur,flags=store.get('flags',[]),last=store.get('last',{}),token=0,playing=true,dirty=true;
-const opt=Object.assign({weapon:true,fx:true,lock:false,battle:false,skeleton:false,wire:false,cull:true,art:true,all:false},store.get('opt',{}),{weapon:true});
-const names={weapon:'Weapon',fx:'Attack effects',lock:'Game root lock (approx.)',battle:'Battle timing',skeleton:'Skeleton',wire:'Wireframe',cull:'Hide back faces (as game)',art:'Portrait',all:'Play all clips'};
+const opt=Object.assign({weapon:true,face:true,fx:true,lock:false,battle:false,skeleton:false,wire:false,cull:true,art:true,all:false},store.get('opt',{}),{weapon:true});
+const names={weapon:'Weapon',face:'New face',fx:'Attack effects',lock:'Game root lock (approx.)',battle:'Battle timing',skeleton:'Skeleton',wire:'Wireframe',cull:'Hide back faces (as game)',art:'Portrait',all:'Play all clips'};
 
 const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:false});R.outputEncoding=THREE.sRGBEncoding;R.setPixelRatio(Math.min(devicePixelRatio,2));$('view').prepend(R.domElement);
 const scene=new THREE.Scene();scene.background=new THREE.Color('#7c8583');
@@ -85,19 +85,19 @@ cam.aspect=$('view').clientWidth/$('view').clientHeight;look('front');
 // Browser copy of Ranksurge/Hunter: key light fixed to the camera, neutral fill, 70% normal map.
 const VS=`#include <common>
 #include <skinning_pars_vertex>
-varying vec2 vu;varying vec3 vw,vn;
-void main(){vu=uv;
+attribute vec2 uv2;varying vec2 vu,vf;varying vec3 vw,vn;
+void main(){vu=uv;vf=uv2;
 #include <beginnormal_vertex>
 #include <skinbase_vertex>
 #include <skinnormal_vertex>
 #include <begin_vertex>
 #include <skinning_vertex>
 vec4 w=modelMatrix*vec4(transformed,1.);vw=w.xyz;vn=mat3(modelMatrix)*objectNormal;gl_Position=projectionMatrix*viewMatrix*w;}`;
-const FS=`uniform sampler2D tb,tn,tm;varying vec2 vu;varying vec3 vw,vn;
-void main(){vec3 t=texture2D(tb,vu).rgb,n=normalize(vn)*(gl_FrontFacing?1.:-1.);
+const FS=`uniform sampler2D tb,tn,tm,tf;uniform float uf;varying vec2 vu,vf;varying vec3 vw,vn;
+void main(){vec4 f=texture2D(tf,vf);f.a*=uf;vec3 t=mix(texture2D(tb,vu).rgb,f.rgb,f.a),n=normalize(vn)*(gl_FrontFacing?1.:-1.);
 vec3 q0=dFdx(vw),q1=dFdy(vw);vec2 s0=dFdx(vu),s1=dFdy(vu);vec3 a=cross(q1,n),b=cross(n,q0);
 vec3 T=a*s0.x+b*s1.x,B=-(a*s0.y+b*s1.y);float d=max(dot(T,T),dot(B,B));float k=d==0.?0.:inversesqrt(d);
-vec3 m=texture2D(tn,vu).xyz*2.-1.;n=normalize(mix(n,normalize(T*k*m.x+B*k*m.y+n*m.z),.7));
+vec3 m=texture2D(tn,vu).xyz*2.-1.;n=normalize(mix(n,normalize(T*k*m.x+B*k*m.y+n*m.z),.7-.5*f.a));
 vec3 V=normalize(cameraPosition-vw),r=normalize(cross(V,vec3(0,1,0)));vec3 L=normalize(V+vec3(0,.9,0)+r*.35);
 float w=clamp(dot(n,L)*.6+.4,0.,1.);vec3 c=t*(.42+.68*w+n.y*.08);
 vec3 ms=texture2D(tm,vu).rgb;float g=1.-ms.g;c+=pow(clamp(dot(n,normalize(L+V)),0.,1.),8.+g*56.)*g*.22*mix(vec3(1),t,ms.b);
@@ -182,9 +182,9 @@ async function load(h,m,want,was=false){
  const my=++token;hunter=h;model=m;old=was&&!!m.fix;dispose();$('msg').textContent='Loading '+h.name;$('cap').textContent='';paint();
  history.replaceState(null,'','#'+m.m);
  try{
-  const[g,b,n,s]=await Promise.all([glb((old&&m.fix.mesh?'mb/':'m/')+m.m+'.glb',(a,t)=>{if(my===token)$('msg').textContent='Loading '+h.name+', '+(a/1e6).toFixed(1)+(t>=a?' of '+(t/1e6).toFixed(1):'')+' MB'}),tex('t/'+m.m+'.jpg',true),tex('t/'+m.m+'-n.jpg'),tex('t/'+m.m+'-m.jpg')]);
-  if(my!==token){[b,n,s].forEach(t=>t.dispose());return}
-  const root=g.scene,pivot=new THREE.Group(),mat=new THREE.ShaderMaterial({uniforms:{tb:{value:b},tn:{value:n},tm:{value:s}},vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true}});
+  const[g,b,n,s,f,b0]=await Promise.all([glb((old&&m.fix.mesh?'mb/':'m/')+m.m+'.glb',(a,t)=>{if(my===token)$('msg').textContent='Loading '+h.name+', '+(a/1e6).toFixed(1)+(t>=a?' of '+(t/1e6).toFixed(1):'')+' MB'}),tex('t/'+m.m+'.jpg',true),tex('t/'+m.m+'-n.jpg'),tex('t/'+m.m+'-m.jpg'),...(m.face?[tex('t/'+m.m+'-f.png',true),tex('t/'+m.m+'-old.jpg',true)]:[])]);
+  if(my!==token){[b,n,s,f,b0].forEach(t=>t?.dispose());return}
+  const root=g.scene,pivot=new THREE.Group(),mat=new THREE.ShaderMaterial({uniforms:{tb:{value:b},tn:{value:n},tm:{value:s},tf:{value:f||null},uf:{value:0}},vertexShader:VS,fragmentShader:FS,extensions:{derivatives:true}});
   pivot.add(root);root.updateMatrixWorld(true);const meshes=[];root.traverse(o=>{if(o.isMesh){o.material=mat;o.frustumCulled=false;meshes.push(o)}});
   let lo=1e9,hi=-1e9;const v=new THREE.Vector3();for(const o of meshes){const p=o.geometry.attributes.position;if(o.isSkinnedMesh)o.skeleton.update();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);if(o.isSkinnedMesh)o.boneTransform(i,v);v.applyMatrix4(o.matrixWorld);if(v.y<lo)lo=v.y;if(v.y>hi)hi=v.y}}
   const k=H/(hi-lo),base=(-lo+m.off)*k;root.scale.multiplyScalar(k);root.position.set(0,base,0);root.updateMatrixWorld(true);
@@ -192,7 +192,7 @@ async function load(h,m,want,was=false){
   const bn={};root.traverse(o=>{if(o.isBone)bn[o.name.replace('mixamorig','')]=o});const sway=cloth(bn);
   const mixer=new THREE.AnimationMixer(root),clips={};for(const c of g.animations){const t0=Math.min(...c.tracks.map(t=>t.times[0]));if(t0>0)c.tracks.forEach(t=>t.shift(-t0));c.resetDuration();clips[c.name]=c}
   const skel=new THREE.SkeletonHelper(root);skel.material.depthTest=false;scene.add(pivot,skel);
-  cur={cloth:sway/*cloth:cloth(*/,root,pivot,mat,mixer,clips,skel,weapons,meshes,tex:[b,n,s],native:hi-lo,k,
+  cur={cloth:sway/*cloth:cloth(*/,root,pivot,mat,mixer,clips,skel,weapons,meshes,tex:[b,n,s,f,b0].filter(Boolean),face:f&&[b0,b],native:hi-lo,k,
    bones:Object.fromEntries(['Hips','LeftUpLeg','RightUpLeg','LeftArm','RightArm'].map(b=>[b,find(root,'mixamorig'+b)]))};
   $('msg').textContent='';apply();clip(want&&clips[want]?want:'Idle')
  }catch(e){if(my===token)$('msg').textContent=e.message+'. Pick the hunter again to retry.'}}
@@ -214,8 +214,8 @@ function pose(dt=-1){const c=cur;if(!c?.act)return;c.pivot.position.set(0,0,0);c
   const tx=roots?0:h.x-s.x,tz=roots?0:h.z-s.z,co=Math.cos(-c.yaw),si=Math.sin(-c.yaw);c.pivot.rotation.y=-c.yaw;c.pivot.position.set(tx-(h.x*co+h.z*si),0,tz-(-h.x*si+h.z*co));c.pivot.updateMatrixWorld(true)}
  if(FX.on){if(dt<0)FX.seek((c.t-c.a)/c.sp);c.pivot.position.z+=FX.offset();c.pivot.updateMatrixWorld(true)}
  c.cloth?.step(dt);c.weapons.rope?.step(dt,c.bones.Hips);dirty=true;$('seek').value=(c.t-c.a)/(c.b-c.a);const f=Math.round(c.t*30);$('time').textContent='Frame '+f+' of '+Math.round(c.dur*30);$('cap').textContent=(old?'Before the fix: ':'')+c.name+(FX.on?', '+hunter.fx.skills[c.slot].name:'')}
-function apply(){if(cur){cur.weapons.forEach(w=>w.visible=opt.weapon);cur.skel.visible=opt.skeleton;cur.mat.wireframe=opt.wire;cur.mat.side=opt.cull?THREE.FrontSide:THREE.DoubleSide;cur.mat.needsUpdate=true;if(cur.name){range();arm();cur.t=Math.min(cur.b,Math.max(cur.a,cur.t));pose()}}
- $('art').hidden=!opt.art||!model;for(const b of $('toggles').children)b.setAttribute('aria-pressed',!!opt[b.dataset.k]);store.set('opt',opt);dirty=true}
+function apply(){if(cur){if(cur.face){const on=opt.face&&!old;cur.mat.uniforms.uf.value=+on;cur.mat.uniforms.tb.value=cur.face[+on]}cur.weapons.forEach(w=>w.visible=opt.weapon);cur.skel.visible=opt.skeleton;cur.mat.wireframe=opt.wire;cur.mat.side=opt.cull?THREE.FrontSide:THREE.DoubleSide;cur.mat.needsUpdate=true;if(cur.name){range();arm();cur.t=Math.min(cur.b,Math.max(cur.a,cur.t));pose()}}
+ $('art').hidden=!opt.art||!model;for(const b of $('toggles').children){b.setAttribute('aria-pressed',!!opt[b.dataset.k]);if(b.dataset.k==='face')b.hidden=!model?.face||old}store.set('opt',opt);dirty=true}
 for(const k in names)$('toggles').append(Object.assign(el('button',{textContent:names[k],onclick(){opt[k]=!opt[k];apply()}})));[...$('toggles').children].forEach((b,i)=>b.dataset.k=Object.keys(names)[i]);
 
 const st=m=>m.fix?(seen[m.m]===m.fix.v?'done':'fixed'):m.open?'open':m.ok?'ok':'';

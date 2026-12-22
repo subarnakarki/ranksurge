@@ -89,6 +89,11 @@ namespace Ranksurge.Game
                 if (normal != null) _bodyMat.SetTexture("_BumpMap", normal);
                 if (ms != null) _bodyMat.SetTexture("_MSMap", ms);
                 _bodyMat.SetFloat("_UseMaps", normal != null && ms != null ? 1f : 0f);
+                if (rig != null && rig.faceMap != null)
+                {
+                    _bodyMat.SetTexture("_FaceMap", rig.faceMap);
+                    _bodyMat.SetFloat("_UseFace", 1f);
+                }
                 _bodyMat.SetFloat("_Sway", rig != null ? 1f : 0f);
             }
             // The material belongs to this model: it's destroyed with it, so screen changes don't pile up materials.
