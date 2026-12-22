@@ -56,7 +56,8 @@ namespace Ranksurge.Tests
             Assert.AreEqual(28, GameData.BreachLevel(6, 3));
             foreach (var b in Enumerable.Range(0, 4))
                 foreach (var e in Breach.Enemies(6, b))
-                    Assert.IsTrue(e.id == "wraith" || e.id == "drake", e.id);
+                    // Enemies come from the district's own pool, which now includes its locals (orrery, Ch7 batch).
+                    Assert.IsTrue(e.id == d.bossMonsterId || d.pool.Contains(e.id), e.id);
             var boss = Breach.Enemies(6, 3)[1];
             Assert.IsTrue(boss.boss);
             Assert.AreEqual("Eclipse Wyrm", boss.nameOverride);
