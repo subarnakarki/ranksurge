@@ -39,7 +39,7 @@ namespace Ranksurge.Game
         /// <summary>Weapon/gear renderers (flash/rim apply like the body; emission is their own).</summary>
         public readonly List<Renderer> GearRenderers = new List<Renderer>();
         readonly List<Transform> _chainLinks = new List<Transform>();
-        readonly List<Vector3> _chainHome = new List<Vector3>();
+        HangingChain _chain;
         Material _runeMat;
         float _attackT = 99f;
         bool _ultimate;
@@ -161,6 +161,9 @@ namespace Ranksurge.Game
         TrailRenderer _trail;
         float _swingOn = -1f, _swingOff = -1f;
 
+        /// <summary>From the wrist to the middle of the palm, along the fingers.</summary>
+        static readonly Vector3 PalmCentre = new Vector3(0, 0.15f, 0);
+
         /// <summary>A glowing trail at the weapon tip, off except for a melee swing's contact frames.</summary>
         void BuildSwingTrail(float height, Color glow)
         {
@@ -171,7 +174,9 @@ namespace Ranksurge.Game
             else
             {
                 go.transform.SetParent(Holder("weaponR"), false);
-                go.transform.localPosition = new Vector3(0, _tip * u, 0);
+                go.transform.localPosition = HunterGrips.TryGet(_modelId, false, out var grip)
+                    ? (PalmCentre + grip.Point * Mathf.Max(0f, _tip - PalmCentre.y)) * u
+                    : new Vector3(0, _tip * u, 0);
             }
             _trail = go.AddComponent<TrailRenderer>();
             _trail.time = 0.16f;
@@ -239,12 +244,8 @@ namespace Ranksurge.Game
 
         void BuildKaiWeapon(float height)
         {
-            var socket = Sockets["weaponR"];
-            var root = new GameObject("kai-chain-blade").transform;
-            root.SetParent(socket, false);
-            // Weapon dimensions are authored in world units; cancel the bone/model scale.
-            var ls = socket.lossyScale;
-            root.localScale = new Vector3(1f / Mathf.Max(0.0001f, ls.x), 1f / Mathf.Max(0.0001f, ls.y), 1f / Mathf.Max(0.0001f, ls.z));
+            // Weapon dimensions are authored in world units; the holder cancels the bone/model scale.
+            var root = Holder("weaponR");
             float u = height / 3.3f; // 1 at standard hunter height
             _tip = 0.92f;
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
@@ -258,32 +259,20 @@ namespace Ranksurge.Game
             // A build whose prop prefabs were not generated falls back to the procedural blade.
             if (WeaponProp(HunterModels.KaiBladeProp, root, u) == null)
                 BuildProceduralKaiBlade(root, u);
-            // Link chain from the pommel, looping back toward the forearm. Links unspool
-            // outward on attack (see Tick) and recall to this home curve. Each link is the
-            // sculpted Meshy link prop when its prefab exists, a squashed sphere otherwise.
+            // Link chain hung from the pommel ring (HangingChain). Each link is the sculpted Meshy
+            // link prop when its prefab exists, a squashed sphere otherwise.
             var linkPrefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath("kai-chain-link"));
+            var pommel = HunterGrips.TryGet(_modelId, false, out var hold) ? PalmCentre - hold.Point * 0.38f : new Vector3(0, -0.28f, 0);
             for (int i = 0; i < 14; i++)
             {
-                float k = i / 13f;
-                var pos = Vector3.Lerp(new Vector3(0, -0.28f, 0), new Vector3(-0.55f, -0.95f, 0.18f), k) * u
-                          + new Vector3(Mathf.Sin(k * Mathf.PI) * -0.22f, Mathf.Sin(k * Mathf.PI) * -0.18f, 0) * u;
-                var euler = new Vector3(i % 2 == 0 ? 90 : 0, 0, -35 - k * 40);
-                Transform link;
                 var inst = linkPrefab != null ? WeaponProp("kai-chain-link", root, u) : null;
-                if (inst != null)
-                {
-                    inst.transform.localPosition = pos;
-                    inst.transform.localRotation = Quaternion.Euler(euler);
-                    link = inst.transform;
-                }
-                else
-                {
-                    link = Part(PrimitiveType.Sphere, root, pos, new Vector3(0.085f, 0.13f, 0.04f) * u,
-                        euler, i % 4 == 0 ? _runeMat : darkSteel).transform;
-                }
-                _chainLinks.Add(link);
-                _chainHome.Add(pos);
+                _chainLinks.Add(inst != null ? inst.transform
+                    : Part(PrimitiveType.Sphere, root, Vector3.zero, new Vector3(0.085f, 0.13f, 0.04f) * u,
+                        Vector3.zero, i % 4 == 0 ? _runeMat : darkSteel).transform);
             }
+            _chain = root.gameObject.AddComponent<HangingChain>();
+            if (linkPrefab != null) _chain.Rest = linkPrefab.transform.localRotation;
+            _chain.Init(root, pommel * u, FindDeep(Root, "mixamorig:Hips"), _chainLinks.ToArray(), 1.25f * u, u);
             // No surge wrist wraps: the code-built bands (three stacked cylinders per
             // forearm, the middle one emissive _runeMat) were removed by owner decision
             // (2026-12-16, "Can we just remove the block?"). They were pure decoration
@@ -343,13 +332,7 @@ namespace Ranksurge.Game
             TickSwing();
             float reach = _attackT < 0.9f ? Mathf.Sin(Mathf.Clamp01(_attackT / 0.9f) * Mathf.PI) : 0f;
             float amp = _ultimate ? 1.6f : 1f;
-            for (int i = 0; i < _chainLinks.Count; i++)
-            {
-                if (!_chainLinks[i]) continue;
-                float k = i / (float)Mathf.Max(1, _chainLinks.Count - 1);
-                _chainLinks[i].localPosition = _chainHome[i] * (1f + reach * amp * (0.4f + k * 1.5f))
-                    + Vector3.up * (reach * amp * k * 0.35f);
-            }
+            if (_chain != null) _chain.Reach = 1f + reach * amp * 0.9f;
             if (_runeMat != null)
             {
                 float glow = 0.45f + 0.18f * Mathf.Sin(t * 2.4f) + _energy * 1.1f + reach * amp * 1.6f;

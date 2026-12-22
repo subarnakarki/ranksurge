@@ -56,13 +56,18 @@ def game_clips():
                             "Assets", "Ranksurge", "Scripts", "Game", "HunterModels.cs")
     src = open(src_path).read()
     helpers = {m.group(1): m.group(2) for m in
-               re.finditer(r'static Rig (\w+)\(\) => new Rig\((.*)\);', src)}
+               re.finditer(r'static Rig (\w+)\(.*?\) => new Rig\((.*)\);', src)}
+    lists = {m.group(1): re.findall(r'"(\w+)"', m.group(2)) for m in
+             re.finditer(r'static string\[\] (\w+) => new\[\] \{([^}]*)\};', src)}
     out = {}
-    for m in re.finditer(r'\["([\w-]+)"\] = (new Rig\(.*|(\w+)\(\)),', src):
+    for m in re.finditer(r'\["([\w-]+)"\] = (new Rig\(.*|(\w+)\((\w*)\)),', src):
         body = m.group(2) if m.group(2).startswith("new") else helpers.get(m.group(3), "")
         body = body.split("//")[0]
         mi = re.search(r'new\s*\[\]\s*\{([^}]*)\}', body)
         idles = re.findall(r'"(\w+)"', mi.group(1)) if mi else []
+        named = [n for n in lists if re.search(r'\b%s\b' % n, m.group(4) or body)]
+        for n in named[:1]:   # Api(AllFour), new Rig(30, AllFour, ...) or Api()'s own default
+            idles = lists[n]
         skills = re.findall(r'C\("(\w+)"', body)
         if skills:
             # Dead: HunterModelSetup wires it to the Death state that battle deaths play

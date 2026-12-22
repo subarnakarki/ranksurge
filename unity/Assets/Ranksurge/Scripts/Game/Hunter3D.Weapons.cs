@@ -326,11 +326,7 @@ namespace Ranksurge.Game
                     // and his Ultimate clip is shield-only), so the swing trail stays at the hand.
                     var l = Holder("weaponL");
                     var shield = WeaponProp("doha-shield", l, u);
-                    if (shield != null)
-                    {
-                        shield.transform.localPosition = new Vector3(0, 0, 0.12f) * u;
-                        break;
-                    }
+                    if (shield != null) break; // strapped to the forearm by its grip
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.14f) * u, new Vector3(0.62f, 1.05f, 0.07f) * u, Vector3.zero, dark);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.66f, 0.06f, 0.03f) * u, Vector3.zero, steel);
                     Part(PrimitiveType.Cube, l, new Vector3(0, 0.2f, 0.18f) * u, new Vector3(0.06f, 1.08f, 0.03f) * u, Vector3.zero, steel);
@@ -558,6 +554,18 @@ namespace Ranksurge.Game
         {
             var prefab = Resources.Load<GameObject>(HunterModels.WeaponPropPath(name));
             if (prefab == null) return null;
+            // A gripped weapon sits across the palm (HunterGrips); worn and slung gear keeps its holder.
+            bool left = holder.name == "weapon-weaponL";
+            if (name != "kai-chain-link" && (left || holder.name == "weapon-weaponR")
+                && HunterGrips.TryGet(_modelId, left, out var grip))
+            {
+                var g = new GameObject("grip").transform;
+                g.SetParent(holder, false);
+                g.localPosition = grip.Pos * u;
+                g.localRotation = grip.Rot;
+                if (grip.Mirror) g.localScale = new Vector3(-1, 1, 1);
+                holder = g;
+            }
             var inst = Object.Instantiate(prefab, holder, false);
             inst.name = name;
             // Scale relative to the authored root scale, never overwrite it: the generated
