@@ -174,6 +174,21 @@ def set_array(node, arr):
     node.props_raw = t.encode() + struct.pack("<III", len(arr), 1, len(z)) + z
 
 
+def set_props(node, vals):
+    """Replace a node's plain properties, keeping each one's element type."""
+    raw, pos, out = node.props_raw, 0, b""
+    for i in range(max(node.nprops, len(vals))):
+        t = chr(raw[pos]) if i < node.nprops else "D"
+        if i < node.nprops:
+            pos = _rw_prop_size(raw, pos)
+        v = vals[i]
+        if t in "SR":
+            out += t.encode() + struct.pack("<I", len(v)) + v
+        else:
+            out += t.encode() + struct.pack({"Y": "<h", "C": "<?", "I": "<i", "D": "<d", "L": "<q", "F": "<f"}[t], v)
+    node.props_raw, node.nprops = out, len(vals)
+
+
 def kid(node, name):
     return next((c for c in node.children if c.name == name), None)
 
@@ -254,6 +269,20 @@ class Fbx:
                 set_array(kid(c, "Indexes"), i)
                 set_array(kid(c, "Weights"), W[i, j])
         self.W = W
+
+    def split_corners(self, corners, group):
+        """Give these polygon corners points of their own: one new vertex per (old vertex,
+        group). Weights start as copies; returns (new indices, the old vertex of each)."""
+        corners = np.asarray(corners)
+        key, inv = np.unique(np.stack([self.vi[corners], group], 1), axis=0, return_inverse=True)
+        n = len(self.V)
+        self.move_verts(np.r_[self.V, self.V[key[:, 0]]])
+        self.W = np.r_[self.W, self.W[key[:, 0]]]
+        pvi, new = self.pvi.copy(), n + inv.reshape(-1)
+        pvi[corners] = np.where(pvi[corners] < 0, ~new, new)
+        set_array(kid(self.geo, "PolygonVertexIndex"), pvi)
+        self._read_polys()
+        return np.arange(n, len(self.V)), key[:, 0]
 
     def move_verts(self, V):
         self.V = V

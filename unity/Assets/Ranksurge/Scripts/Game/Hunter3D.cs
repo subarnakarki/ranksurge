@@ -124,6 +124,7 @@ namespace Ranksurge.Game
             go.transform.localScale = Vector3.one * s;
             go.transform.localPosition = new Vector3(0, (-bounds.min.y + HunterModels.GroundOffsetOf(_modelId)) * s, 0);
 
+            HunterCloth.Attach(go, Root); // skirts and coats, while the model still stands in its bind pose
             _animator = go.GetComponentInChildren<Animator>();
             if (_animator != null)
             {

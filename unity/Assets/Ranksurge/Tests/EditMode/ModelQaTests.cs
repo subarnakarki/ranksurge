@@ -180,6 +180,7 @@ namespace Ranksurge.Tests
             if (idleClip == null) { m.Error = "idle clip missing"; return m; }
             if (attackClip == null) { m.Error = "attack clip missing"; return m; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+            HunterCloth.Attach(go, go.transform); // the game hangs skirts and coats on their own bones
             try
             {
                 var bind = BakedHeights(go);
@@ -193,6 +194,7 @@ namespace Ranksurge.Tests
                 foreach (var frac in new[] { 0f, 0.5f, 1f })
                 {
                     idleClip.SampleAnimation(go, frac * idleClip.length);
+                    HunterCloth.PoseNow(go);
                     var ys = BakedHeights(go);
                     m.IdleMinY = Mathf.Min(m.IdleMinY, ys.Min());
                     if (frac == 0.5f)
@@ -211,6 +213,7 @@ namespace Ranksurge.Tests
 
                 // The shared Attack pose at mid-clip (the stance audit's 55% sample).
                 attackClip.SampleAnimation(go, 0.55f * attackClip.length);
+                HunterCloth.PoseNow(go);
                 var atk = BakedHeights(go);
                 m.AttackSpanFull = atk.Max() - atk.Min();
                 return m;
