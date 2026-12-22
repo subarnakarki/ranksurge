@@ -1,0 +1,5 @@
+// smoke.js port id: page loads a hunter without errors
+const {chromium}=require('playwright');const S=process.cwd();(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage({viewport:{width:1200,height:800}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>m.type()=='error'&&console.log('C',m.text()));
+await p.route('**/npm/three@0.147.0/**',r=>r.fulfill({path:S+'/node_modules/three/'+r.request().url().split('three@0.147.0/')[1],contentType:'text/javascript'}));await p.route('**googleapis**',r=>r.abort());
+await p.goto(`http://localhost:${process.argv[2]}/index.html#${process.argv[3]}`);await p.waitForFunction(()=>window.__v?.cur?.name,null,{timeout:60000});await p.evaluate(()=>__v.clip('Attack'));await p.waitForTimeout(2500);await p.screenshot({path:S+'/smoke.png'});
+await p.evaluate(()=>[...document.querySelectorAll('#fix button')].find(b=>/before/.test(b.textContent))?.click());await p.waitForTimeout(6000);await p.screenshot({path:S+'/smoke2.png'});await b.close()})()

@@ -110,8 +110,8 @@ def refit(f, side, knee, ankle, toe=None):
     strip(f)
     m = Model(f)
     names = [side + b for b in ("UpLeg", "Leg", "Foot", "ToeBase", "Toe_End")]
-    names[4] = next(b for b in f.bones if b.startswith(side) and "End" in b) if any(
-        b.startswith(side) and "End" in b for b in f.bones) else None
+    # the toe's tip, not the hand's, which is an "...End" bone too
+    names[4] = next((b for b in f.bones if b.startswith(side + "Toe") and "End" in b), None)
     chain = [n for n in names if n and n in f.bones]
     old = {n: f.link[f.bones.index(n)].T.copy() for n in chain}
     p0 = {n: old[n][:3, 3] for n in chain}
