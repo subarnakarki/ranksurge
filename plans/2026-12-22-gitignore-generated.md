@@ -11,8 +11,9 @@ This follows the existing convention: the repo carries scripts and art, not gene
 Tracked files are unaffected, including `TutorialPacingAsset.cs.meta`. Patterns name generated
 paths, so a new hand-made `.asset` still shows up in `git status`.
 
-Not ignored: `unity/Packages/packages-lock.json`. Unity recommends committing it to pin package
-versions, so that is the owner's decision.
+Also commits `unity/Packages/packages-lock.json`, so every machine and CI resolve the same package
+versions, and the editor revision line Unity added to `ProjectVersion.txt`. Both feed the CI Library
+cache key, so the first run after this is slower.
 
 Also untracks two `.pyc` files in `tools/portraits/__pycache__/` that were committed by mistake.
 
