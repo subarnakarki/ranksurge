@@ -214,24 +214,67 @@ def rims(m, cut, is_arm):
     return out
 
 
+def triangulate(p):
+    """Smallest-area triangles over a closed loop of points, as index triples."""
+    n = len(p)
+    cost, mid = np.zeros((n, n)), np.zeros((n, n), int)
+    for d in range(2, n):
+        for i in range(n - d):
+            j, k = i + d, np.arange(i + 1, i + d)
+            a = np.linalg.norm(np.cross(p[k] - p[i], p[j] - p[i]), axis=1) + cost[i, k] + cost[k, j]
+            mid[i, j], cost[i, j] = k[a.argmin()], a.min()
+    out, todo = [], [(0, n - 1)]
+    while todo:
+        i, j = todo.pop()
+        if j - i > 1:
+            k = mid[i, j]
+            out.append((i, k, j))
+            todo += [(i, k), (k, j)]
+    return out
+
+
+def settle(m, sides, tms, cut_from, ins):
+    """Give single arm vertices sitting in the rim of a body hole to the body."""
+    f = m.f
+    nxt = np.arange(len(f.vi)) + 1
+    nxt[f.start + f.count - 1] = f.start
+    A, B = m.wl[f.vi], m.wl[f.vi[nxt]]
+    for _ in range(6):
+        cut = np.zeros(len(f.count), bool)
+        for is_arm, tm in zip(sides, tms):
+            n = np.add.reduceat(is_arm[f.vi].astype(int), f.start)
+            cut |= (n > 0) & (n < f.count) & (tm > cut_from) & ins
+        gone = cut[f.poly_of]
+        lost = set(zip(A[gone], B[gone]))
+        arm = np.any(sides, 0)
+        a = arm[f.vi]
+        bad = [c for c in np.where(~gone & (a != a[nxt]))[0] if (B[c], A[c]) in lost]
+        w = np.zeros(m.nw, bool)
+        w[[A[c] if a[c] else B[c] for c in bad]] = True
+        w = w[m.wl]
+        if not w.any():
+            break
+        for is_arm in sides:
+            is_arm &= ~w
+    return cut
+
+
 def unglue(f, sides=("Left", "Right"), cut_from=1.0, cut_cap=400, shoulder=0.13, arm_min=0.5, box=None,
            body=(), strip=(), blend=5):
     m = Model(f)
-    W, cut = f.W.copy(), np.zeros(len(f.count), bool)
+    W = f.W.copy()
     inside = m.boxed(box) if box else np.ones(len(f.V), bool)
+    ins = np.add.reduceat(inside[f.vi].astype(int), f.start) == f.count
     forced = m.marked(list(body) + list(strip)) if body or strip else None
     parts = [m.arm(s, arm_min, forced) for s in sides]
+    cut = settle(m, [p[0] for p in parts], [np.add.reduceat(p[1][f.vi], f.start) / f.count for p in parts],
+                 cut_from, ins)
     any_arm = np.any([p[0] for p in parts], 0)
     free = np.zeros(len(f.V), bool)
     for side, (is_arm, t, aw, cols) in zip(sides, parts):
         far = np.linalg.norm(m.P - m.head[side + "Arm"], axis=1) > shoulder * m.H
         lower = W[:, [c for c in cols if not f.bones[c].endswith("Arm") or "Fore" in f.bones[c]]].sum(1)
         free |= ~any_arm & inside & ((lower > 0.02) | (far & (aw > 0.02)))
-        a = is_arm[f.vi]
-        n = np.add.reduceat(a.astype(int), f.start)
-        tm = np.add.reduceat(t[f.vi], f.start) / f.count
-        ins = np.add.reduceat(inside[f.vi].astype(int), f.start) == f.count
-        cut |= (n > 0) & (n < f.count) & (tm > cut_from) & ins
         print("%s: arm %d verts, freed %d" % (side, is_arm.sum(), (free & (aw > 0.02)).sum()))
     sleeve = np.zeros(len(f.V), bool)
     for is_arm, t, aw, _ in parts:
@@ -268,7 +311,7 @@ def unglue(f, sides=("Left", "Right"), cut_from=1.0, cut_cap=400, shoulder=0.13,
         rim = rims(m, cut, any_arm)
         keep = np.cumsum(~cut[f.poly_of]) - 1
         f.delete_polys(cut)
-        fans = [(keep[r[0]], keep[r[i]], keep[r[i + 1]]) for r in rim for i in range(1, len(r) - 1)]
+        fans = [tuple(keep[r[i]] for i in t) for r in rim for t in triangulate(m.P[f.vi[r]])]
         n = len(fans)
         if fans:
             f.add_tris(fans)
