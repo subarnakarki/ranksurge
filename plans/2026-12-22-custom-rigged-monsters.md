@@ -38,3 +38,26 @@ Stats, skills and glows are the ones those chapter plans already set. No new dif
   z = 0 rule at Idle frame 1 and must still pass `ModelQaTests`' 10% band.
 - **Breach Maw** stays planted: Walking and Running writhe in place.
 - **Anchorback Crab has eight walking legs**, four a side, not the six in the rig notes. All eight are rigged.
+- **Bilge Serpent's tail ends in a hoop**, as generated. A repair made the mesh worse, so the hoop stays, rigid, on the ground.
+- **Tunnel Broodling's** short middle limbs end in stubs, and **Breach Maw** sits on its floating rock, both as generated.
+
+## Deaths and their effects (owner, 2026-12-22)
+
+The owner asked for better deaths than a standard fall, unique for each boss; then that bosses must not "just flop over", with
+proper visual effects, dramatic for bosses.
+
+- Every one of the 28 models has its own Dead take (`agent-tools/monster_deaths.py`). No other take changed. Stretch stays
+  within `stretch_check.py`'s limits for all of them.
+- Bosses: Goblin Warlord is flung skyward by his own cleaver and bursts; Moonfang Alpha howls, leaps and burns away in mid-air;
+  Hive Knight swells and bursts; Iron Colossus's core overloads on one knee; Crimson Warlord dies on his feet; Rift Sovereign
+  implodes; Eclipse Wyrm is devoured by the black sun in its chest.
+- A boss's Dead clip plays at 1x, not 1.6x (`MonsterModels.DeathSpeed`): 2.2 s before the dissolve instead of 1.4 s.
+- `SkillFx.Deaths.cs` times effects to each clip's frames. The web viewer reads the same table.
+- `spark`, the skill effect key of the Rivetling, Orrery Sentinel, Emberwing and Shardling, had no effect and fell back to a
+  sword slash. It is now lightning.
+
+## Result
+
+All eight pass `check_custom_monster.py`. `CoreTests` 220 passed; `GameCheck` and `UgsCheck` 0 errors. Stills:
+`plans/art/monster-custom-rigs/`. **Still open:** Unity edit-mode tests, in-engine captures, and the owner's device verdict.
+The Starfall Drake faces sideways in all of its clips; it shipped that way and is unchanged here.

@@ -27,6 +27,14 @@ namespace Ranksurge.Game
         /// UnitView shows them only while the body is more than half formed: they do not float in the air
         /// before the boss forms in, or stay solid through its death dissolve.</summary>
         public readonly List<Renderer> PropRenderers = new List<Renderer>();
+        public readonly string Key;
+        /// <summary>Seconds this model's Dead clip plays before the dissolve starts.</summary>
+        public readonly float DeathFall;
+        /// <summary>The middle of the body wherever its clip has taken it. (Root stays at the feet's spot.)</summary>
+        public Vector3 Core => _core != null ? _core.position : Root.position;
+        readonly Transform _core;
+        /// <summary>A bone by name, or null.</summary>
+        public Transform Find(string bone) => FindDeep(Root, bone);
         readonly Animator _animator;
         readonly Material _bodyMat;
         bool _down;
@@ -35,6 +43,8 @@ namespace Ranksurge.Game
         {
             Root = new GameObject("model-" + key).transform;
             Root.SetParent(parent, false);
+            Key = key;
+            DeathFall = MonsterModels.DeathFall(key);
 
             string path = MonsterModels.ResourcePath(key);
             var prefab = Resources.Load<GameObject>(path);
@@ -81,6 +91,7 @@ namespace Ranksurge.Game
             // Boss weapon props (MonsterModels.Props), attached while the model is still in its bind pose.
             AttachProps(go.transform, key, height);
 
+            _core = FindDeep(go.transform, "Chest") ?? FindDeep(go.transform, "Spine");
             _animator = go.GetComponentInChildren<Animator>();
             if (_animator != null)
             {

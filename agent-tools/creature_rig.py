@@ -121,9 +121,17 @@ class Pose:
 
 
 def blend(A, B, k):
-    from mathutils import Matrix
-    q = Matrix(A.tolist()).to_quaternion().slerp(Matrix(B.tolist()).to_quaternion(), float(k))
-    return np.array(q.to_matrix())
+    """The rotation a fraction k of the way from A to B."""
+    D = A.T @ B
+    ang = np.arccos(np.clip((np.trace(D) - 1) / 2, -1, 1))
+    if ang < 1e-6 or k == 0:
+        return A
+    if ang > np.pi - 1e-3:
+        w, v = np.linalg.eigh((D + D.T) / 2)
+        axis = v[:, -1]
+    else:
+        axis = np.array([D[2, 1] - D[1, 2], D[0, 2] - D[2, 0], D[1, 0] - D[0, 1]]) / (2 * np.sin(ang))
+    return A @ axis_rot(axis, np.degrees(ang * k))
 
 
 def skinned(V, W, names, G):

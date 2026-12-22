@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Screenshots poses from a built viewer (build-monster-viewer.js), four monsters at a time.
-//   node shoot-monsters.js <viewer-dir> <out-dir> <monster[,monster]> [Clip,Clip]
+//   node shoot-monsters.js <viewer-dir> <out-dir> <monster[,monster]> [Clip[@ms],Clip]     (ms: how long after the start, 900 if left out)
 // These are WebGL previews, not the in-engine captures CLAUDE.md requires before a merge.
 const fs = require('fs'), path = require('path');
 const { HERE, serve, launch, run } = require('./lib');
@@ -16,10 +16,12 @@ run(async () => {
       page.on('pageerror', e => { bad++; console.error(k + ': ' + e.message); });
       await page.route('https://cdn.jsdelivr.net/npm/three@0.147.0/**', r => r.fulfill({ path: path.join(HERE, 'node_modules/three', r.request().url().split('0.147.0/')[1]) }));
       await page.goto(srv.url + '/');
-      await page.click(`[data-k="${k}"]`);
+      for (const g of await page.$$eval('[data-g]', l => l.map(b => b.dataset.g))) { if (await page.$(`#pick [data-k="${k}"]`)) break; await page.click(`#groups [data-g="${g}"]`); }
+      await page.click(`#pick [data-k="${k}"]`);
       await page.waitForFunction(() => document.getElementById('load').textContent === '', null, { timeout: 50000 });
       for (const c of clips.split(',')) {
-        await page.click(`[data-c="${c}"]`); await page.waitForTimeout(900);
+        const [name, ms = 900] = c.split('@');
+        await page.click(`[data-c="${name}"]`); await page.waitForTimeout(+ms);
         await page.locator('#stage').screenshot({ path: path.join(out, k + '-' + c + '.png') });
       }
       await page.close();

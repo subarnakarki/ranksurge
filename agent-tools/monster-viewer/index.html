@@ -1,6 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>New monster viewer</title>
-<meta name="claude:search" content="Interactive 3D viewer for six Rank Surge monsters: Stallskulk, Canal Lurker, Strongbox Brute, Dockfang Hound, Rivetling and Orrery Sentinel. Pick a monster, drag to turn it, zoom, and play its idle, attack, hit and death animations, or stand all six side by side. Full-screen coloured stage with card art, like a character select or model turntable.">
+<html lang="en"><head><meta charset="utf-8"><title>Monster and boss viewer</title>
+<meta name="claude:search" content="Interactive 3D viewer for all 28 Rank Surge monsters and bosses. Pick one, drag to turn it, zoom, and play any of its 15 animations: idles, attacks, skills, hit, walk, run, jump, victory and its own unique death, with its visual effects, in real time or slow motion. Full-screen coloured stage with card art, like a character select or model turntable.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500&display=swap">
 <style>
@@ -11,6 +11,7 @@ body{margin:0;background:#1c1a20;color:#f6f2ec;font:500 16px/1.4 Barlow,system-u
 #stage{position:relative;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--g) 48%,#58535f),color-mix(in srgb,var(--g) 20%,#1c1a20) 80%)}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
+#dark{position:absolute;inset:0;background:#07060a;opacity:0}
 header{position:absolute;left:20px;top:16px;right:20px;pointer-events:none;text-shadow:0 1px 8px #0009}
 h1{font:700 clamp(32px,6vw,52px)/1 "Barlow Condensed",Impact,sans-serif;margin:0}
 header p{margin:6px 0 0}
@@ -24,25 +25,51 @@ button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 #pick{margin-top:6px}
 #pick button{width:104px;padding:6px;display:grid;justify-items:center;gap:4px;font-size:14px;line-height:1.15;align-content:space-between}
 #pick img{height:64px;max-width:92px;object-fit:contain}
-#all{align-content:center!important}
+#groups{margin-top:4px}
+@media(max-height:700px){#pick img{height:40px}}
 </style></head><body>
-<main id="stage"><canvas id="c" aria-label="3D model. Drag to turn, scroll or pinch to zoom."></canvas>
-<header><h1 id="name">Stallskulk</h1><p id="info">Old Market</p></header><div id="load" role="status">Loading model</div></main>
-<footer><div class="row" id="clips"></div><div class="row" id="pick"></div></footer>
+<main id="stage"><div id="dark"></div><canvas id="c" aria-label="3D model. Drag to turn, scroll or pinch to zoom."></canvas>
+<header><h1 id="name">Goblin Warlord</h1><p id="info">Old Market boss</p><p id="how"></p></header><div id="load" role="status">Loading model</div></main>
+<footer><div class="row" id="clips"></div><div class="row" id="groups"></div><div class="row" id="pick"></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data.js"></script><script src="fx.js"></script>
 <script>{
+// key, name, where, type, glow, how it dies, group
 const M=[
- ['stallskulk','Stallskulk','Old Market','Venom','#16a34a'],
- ['lurker','Canal Lurker','Old Market','Frost','#7dd3fc'],
- ['strongbox','Strongbox Brute','Old Market','Surge','#fbbf24'],
- ['dockfang','Dockfang Hound','Harbor 7','Ember','#f97316'],
- ['rivetling','Rivetling','Skyline Towers','Storm','#38bdf8'],
- ['orrery','Orrery Sentinel','Hollow Sun','Radiant','#facc15']];
+ ['boss-goblin','Goblin Warlord','Old Market boss','Frost','#84cc16','His own cleaver spins him faster and faster, flings him skyward, and he goes off like a firework','Bosses'],
+ ['boss-wolf','Moonfang Alpha','Harbor 7 boss','Ember','#f97316','One last howl, a leap at the moon, and it burns away in mid-air like a comet','Bosses'],
+ ['boss-ant','Hive Knight','Subway Line 9 boss','Storm','#a3e635','Shrieks, comes down hard, and its abdomen swells until it bursts','Bosses'],
+ ['boss-golem','Iron Colossus','Skyline Towers boss','Frost','#a8a29e','Seizes up, crashes to one knee, and his core overloads','Bosses'],
+ ['boss-orc','Crimson Warlord','Red Spire boss','Ember','#ef4444','Two blows rock him, he plants himself, roars, and dies on his feet','Bosses'],
+ ['boss-demon','Rift Sovereign','Rift Core boss','Storm','#c026d3','Torn into the air, whirls and implodes into the rift','Bosses'],
+ ['boss-drake','Eclipse Wyrm','Hollow Sun boss','Ember','#fdba74','Climbs into the sky and is devoured by the black sun in its own chest','Bosses'],
+ ['serpent','Bilge Serpent','Harbor 7','Venom','#16a34a','Thrashes from side to side and drops across its own coil','New'],
+ ['anchorback','Anchorback Crab','Harbor 7','Frost','#7dd3fc','Its own anchor tips it over and its legs fold in','New'],
+ ['broodling','Tunnel Broodling','Subway Line 9','Storm','#38bdf8','A puppet with its strings cut: sits down and folds up','New'],
+ ['hive-soldier','Hive Soldier','Subway Line 9','Storm','#a3e635','Flips onto its back, legs pedalling, then curls up','New'],
+ ['emberwing','Spire Emberwing','Red Spire','Storm','#ef4444','Takes off, a wing fails and it corkscrews into the ground','New'],
+ ['shardling','Rift Shardling','Rift Core','Storm','#a78bfa','Bursts, and its shards scatter round it','New'],
+ ['breachmaw','Breach Maw','Rift Core','Venom','#22c55e','Gags, heaves upright and hangs dead over its rock','New'],
+ ['whelp','Starfall Whelp','Hollow Sun','Ember','#fb923c','Sways, sits down and curls up as if asleep','New'],
+ ['goblin','Goblin','Old Market','Frost','#84cc16','Knocked spinning, sits down hard, flops back','Regulars'],
+ ['wolf','Breach Wolf','Old Market','Ember','#f97316','Tumbles sideways right over and skids to a stop','Regulars'],
+ ['stallskulk','Stallskulk','Old Market','Venom','#16a34a','Clutches its belly and curls up into a ball','Regulars'],
+ ['lurker','Canal Lurker','Old Market','Frost','#7dd3fc','Flops on its side like a landed fish','Regulars'],
+ ['strongbox','Strongbox Brute','Old Market','Surge','#fbbf24','Pulled over by its chest, rocks on it like a turtle','Regulars'],
+ ['dockfang','Dockfang Hound','Harbor 7','Ember','#f97316','Whirls round after the wound and drops','Regulars'],
+ ['rivetling','Rivetling','Skyline Towers','Storm','#38bdf8','Short-circuits, spins on the spot, tips over stiff','Regulars'],
+ ['golem','Tower Golem','Skyline Towers','Frost','#a8a29e','Shudders and collapses into a heap of rubble','Regulars'],
+ ['orc','Red Orc','Red Spire','Ember','#ef4444','Blown off its feet, lands on its back and bounces','Regulars'],
+ ['demon','Rift Imp','Rift Core','Storm','#c026d3','Convulses in mid-air, then drops like a stone','Regulars'],
+ ['wraith','Eclipse Wraith','Hollow Sun','Umbral','#93c5fd','Unwinds upward in a spiral and thins to nothing','Regulars'],
+ ['drake','Starfall Drake','Hollow Sun','Ember','#fdba74','Leaps up, rolls over and crashes like a falling star','Regulars'],
+ ['orrery','Orrery Sentinel','Hollow Sun','Radiant','#facc15','Its clockwork winds down: it kneels and bows its head','Regulars']];
 // label, clip, playback speed used by the game, one-shot
-const C=[['Idle','Idle',1,0],['Combat idle','CombatIdle',1,0],['Attack','Attack',1,1],['Skill','DoubleCombo',1,1],['Triple combo','TripleCombo',1,1],['Hit','HitReaction',1,1],['Death','Dead',1.6,1],['Walk','Walking',1,0],['Run','Running',1.1,0],['Victory','Victory',1,1]];
-const PROPS={strongbox:{f:'strongbox-shield',b:'LeftLowerArm',h:2.4}};
+const C=[['Death','Dead',1.6,1],['Idle','Idle',1,0],['Idle 2','Idle1',1,0],['Idle 3','Idle2',1,0],['Combat idle','CombatIdle',1,0],['Attack','Attack',1,1],['Skill','DoubleCombo',1,1],['Ultimate','TripleCombo',1,1],['Skill 1','Skill1',1,1],['Skill 2','Skill2',1,1],['Hit','HitReaction',1,1],['Walk','Walking',1,0],['Run','Running',1.1,0],['Jump','RegularJump',1,1],['Victory','Victory',1,1]];
+const PROPS={strongbox:[{f:'strongbox-shield',b:'LeftLowerArm',h:2.4}],'boss-goblin':[{f:'goblin-cleaver',b:'RightHand',h:1.83}],'boss-orc':[{f:'orc-mace',b:'RightHand',h:1.83},
+ {f:'orc-banner',b:'Spine',h:1.83,back:1}]};
 const $=i=>document.getElementById(i),cv=$('c');
 const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
 R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
@@ -53,17 +80,20 @@ const key=new THREE.DirectionalLight(0xfff4e6,1.5);key.position.set(3,6,5);key.c
 Object.assign(key.shadow.camera,{left:-7,right:7,top:5,bottom:-5});scene.add(key);
 const rim=new THREE.DirectionalLight(0xffffff,1.1);rim.position.set(-4,4,-5);scene.add(rim);
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.ShadowMaterial({opacity:.38}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
-const cache={};let shown=[],sel='',clip='Idle',size=[2,2,2];
+const cache={};let slow=false,group='Bosses',shown=[],sel='',clip='Idle',size=[2,2,2];
 const load=k=>cache[k]??=(async()=>{
  const [g,t]=await Promise.all([new THREE.GLTFLoader().loadAsync(k+'.glb',e=>{if(!shown.length)$('load').textContent='Loading model, '+(e.loaded/1e6).toFixed(1)+' MB'}),new THREE.TextureLoader().loadAsync(k+'-base.jpg')]);
  t.encoding=THREE.sRGBEncoding;t.anisotropy=8;const o=new THREE.Group();o.add(g.scene);let root,skin;
  g.scene.traverse(n=>{if(n.isMesh){skin=n;n.material=new THREE.MeshStandardMaterial({map:t,roughness:.75});n.castShadow=n.receiveShadow=true;n.frustumCulled=false}});
  root=skin.skeleton.bones.find(b=>!b.parent.isBone);
  // props ride on a bone, as in the game: bone axes, sized for a 3.3-unit character
- const pr=PROPS[k];if(pr){const [pg,pt]=await Promise.all([new THREE.GLTFLoader().loadAsync(pr.f+'.glb'),new THREE.TextureLoader().loadAsync(pr.f+'-base.jpg')]);
+ for(const pr of PROPS[k]||[]){const [pg,pt]=await Promise.all([new THREE.GLTFLoader().loadAsync(pr.f+'.glb'),new THREE.TextureLoader().loadAsync(pr.f+'-base.jpg')]);
   pt.encoding=THREE.sRGBEncoding;pt.anisotropy=8;pg.scene.traverse(n=>{if(n.isMesh){n.material=new THREE.MeshStandardMaterial({map:pt,roughness:.6,metalness:.25});n.castShadow=n.receiveShadow=true}});
   g.scene.updateMatrixWorld(true);const b=skin.skeleton.bones.find(b=>b.name===pr.b),h=new THREE.Group();
-  h.scale.setScalar(pr.h/3.3/b.getWorldScale(new THREE.Vector3()).x);h.add(pg.scene);b.add(h)}
+  h.scale.setScalar(pr.h/3.3/b.getWorldScale(new THREE.Vector3()).x);h.add(pg.scene);b.add(h);
+  // back props stand upright behind the bone, aligned to the model
+  if(pr.back){const u=pr.h/3.3*100;b.updateMatrixWorld(true);h.quaternion.copy(b.getWorldQuaternion(new THREE.Quaternion()).invert());
+   h.position.copy(b.worldToLocal(b.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,-.9*u,-.28*u))))}}
  // the FBX files are in centimetres
  g.scene.scale.multiplyScalar(.01);
  const mix=new THREE.AnimationMixer(g.scene),act={};
@@ -75,34 +105,45 @@ const load=k=>cache[k]??=(async()=>{
  m.size=b.getSize(new THREE.Vector3());
  mix.addEventListener('finished',()=>{if(clip!=='Dead'){play(m,'Idle');if(shown[0]===m){clip='Idle';marks()}}});
  return m})().catch(e=>{delete cache[k];throw e});
-function play(m,name,fade=.15){const d=C.find(c=>c[1]===name),a=m.act[name];if(!a)return;
- a.reset();a.timeScale=d[2];a.setLoop(d[3]?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=true;a.play();
- if(m.cur&&m.cur!==a)a.crossFadeFrom(m.cur,fade,false);m.cur=a}
+// starts the clip's effects; bones carry them, "front" and "far" stand in for an enemy
+function cue(m,name){if(shown[0]!==m)return;FX.clear();const line=effects&&cueFor(m.k,name);if(!line)return;
+ const B=m.skin.skeleton.bones,mid=B.find(b=>b.name==='Chest')||B.find(b=>b.name==='Spine')||m.root,H=m.size.y,V=new THREE.Vector3();
+ FX.start(line,n=>{m.o.updateMatrixWorld(true);if(n==='feet')return new THREE.Vector3(0,0,0);if(n==='floor')return new THREE.Vector3(0,0,H*.65);if(n==='front')return new THREE.Vector3(0,H*.55,H*.7);if(n==='far')return new THREE.Vector3(0,H*.5,H*1.5);
+  return ((n&&B.find(b=>b.name===n))||(n==='Head'&&B.find(b=>/head/i.test(b.name)))||mid).getWorldPosition(new THREE.Vector3())},H,FXDATA.glow[m.k],30*m.cur.timeScale)}
+// a death needs room: some leap, most throw light a long way
+let zoom=1,want=1;
+function dolly(dt){const z=zoom+(want-zoom)*Math.min(1,dt*5),k=z/zoom;if(Math.abs(z-zoom)<1e-4)return;zoom=z;const rise=size[1]*.5*(k-1)*zoom*.55;cam.position.sub(ctl.target).multiplyScalar(k).add(ctl.target);ctl.target.y+=rise;cam.position.y+=rise}
+function play(m,name,fade=.15){want=name==='Dead'?(m.k.startsWith('boss')?1.75:1.35):/Attack|Combo|Skill/.test(name)?1.3:1;const d=C.find(c=>c[1]===name),a=m.act[name];if(!a)return;
+ a.reset();a.timeScale=(name==='Dead'&&m.k.startsWith('boss')?1:d[2]);a.setLoop(d[3]?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=true;a.play();
+ if(m.cur&&m.cur!==a)a.crossFadeFrom(m.cur,fade,false);m.cur=a;cue(m,name)}
 const marks=()=>{for(const b of $('clips').children)if(b.dataset.c)b.setAttribute('aria-pressed',b.dataset.c===clip);for(const b of $('pick').children)b.setAttribute('aria-pressed',b.dataset.k===sel)};
-function frame(){const [w,h,d]=size,a=cam.aspect,t=Math.tan(Math.PI/12);const dist=Math.max(h*.72/t,w*.62/t/a)+d/2;
- ctl.target.set(0,h*.52,0);cam.position.set(sel==='all'?0:dist*.42,h*.62+dist*.08,dist*(sel==='all'?1:.9));ctl.minDistance=dist*.25;ctl.maxDistance=dist*2.2;ctl.update()}
-async function show(k){sel=k;clip='Idle';marks();const all=k==='all',m=M.find(m=>m[0]===k);
- document.documentElement.style.setProperty('--g',all?'#a8a29e':m[4]);$('name').textContent=all?'All six, side by side':m[1];
- $('info').textContent=all?'At the sizes stored in the model files':m[2]+', '+m[3]+' type';
+function frame(){zoom=1;const [w,h,d]=size,a=cam.aspect,t=Math.tan(Math.PI/12);const dist=Math.max(h*.72/t,w*.62/t/a)+d/2;
+ ctl.target.set(0,h*.52,0);cam.position.set(dist*.42,h*.62+dist*.08,dist*.9);ctl.minDistance=dist*.25;ctl.maxDistance=dist*2.2;ctl.update()}
+async function show(k){FX.clear();sel=k;clip='Idle';const m=M.find(m=>m[0]===k);group=m[6];draw();
+ document.documentElement.style.setProperty('--g',m[4]);$('name').textContent=m[1];$('info').textContent=m[2]+', '+m[3]+' type';$('how').textContent='Death: '+m[5];
  for(const s of shown)scene.remove(s.o);shown=[];$('load').textContent='Loading model';
- try{const L=await Promise.all((all?M.map(m=>m[0]):[k]).map(load));if(sel!==k)return;
-  for(const s of shown)scene.remove(s.o);
-  shown=L;$('load').textContent='';const gap=.25,W=L.reduce((s,m)=>s+Math.max(m.size.x,.9)+gap,-gap);let x=-W/2;
-  for(const m of L){const w=Math.max(m.size.x,.9);m.o.position.x=all?x+w/2:0;x+=w+gap;scene.add(m.o);play(m,'Idle',0)}
-  if(!all)$('info').textContent+=', '+L[0].size.y.toFixed(1)+' m tall in idle';
-  size=all?[W,Math.max(...L.map(m=>m.size.y)),1]:[Math.max(L[0].size.x,L[0].size.z*1.2),L[0].size.y,L[0].size.z];frame();
+ // only the last few models stay in memory
+ for(const o of Object.keys(cache).filter(o=>o!==k).slice(0,-3)){cache[o].then(m=>m.o.traverse(n=>{if(n.isMesh){n.geometry.dispose();n.material.map.dispose();n.material.dispose()}}),()=>{});delete cache[o]}
+ try{const l=await load(k);if(sel!==k)return;shown=[l];$('load').textContent='';scene.add(l.o);play(l,'Idle',0);
+  size=[Math.max(l.size.x,l.size.z*1.2),l.size.y*1.12,l.size.z];frame();
  }catch(e){if(sel===k)$('load').textContent='This model did not load. Pick it again to retry.';console.error(e)}}
-$('clips').innerHTML=C.map(c=>`<button data-c="${c[1]}">${c[0]}</button>`).join('')+'<button id="spin" aria-pressed="false">Turntable</button>';
-$('pick').innerHTML=M.map(m=>`<button data-k="${m[0]}"><img src="monster-${m[0]}.png" alt="">${m[1]}</button>`).join('')+'<button id="all" data-k="all">All six</button>';
+$('clips').innerHTML=C.map(c=>`<button data-c="${c[1]}">${c[0]}</button>`).join('')+'<button id="fxon" aria-pressed="true">Effects</button><button id="slow" aria-pressed="false">Slow motion</button><button id="spin" aria-pressed="false">Turntable</button>';
+const GROUPS=['Bosses','New','Regulars'],CARD=m=>`<button data-k="${m[0]}"><img src="monster-${m[0]}.png" alt="">${m[1]}</button>`;
+function draw(){if($('pick').dataset.g!==group){$('pick').dataset.g=group;$('pick').innerHTML=M.filter(m=>m[6]===group).map(CARD).join('');$('pick').scrollLeft=0}
+ $('groups').innerHTML=GROUPS.map(g=>`<button data-g="${g}" aria-pressed="${g===group}">${g==='New'?'New monsters':g} (${M.filter(m=>m[6]===g).length})</button>`).join('');marks()}
+$('groups').onclick=e=>{const b=e.target.closest('button');if(b){group=b.dataset.g;draw()}};
 $('clips').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='spin'){ctl.autoRotate=!ctl.autoRotate;b.setAttribute('aria-pressed',ctl.autoRotate);return}
+ if(b.id==='slow'){slow=!slow;b.setAttribute('aria-pressed',slow);return}
+ if(b.id==='fxon'){effects=!effects;b.setAttribute('aria-pressed',effects);for(const m of shown)play(m,clip);return}
  clip=b.dataset.c;marks();for(const m of shown)play(m,clip)};
 $('pick').onclick=e=>{const b=e.target.closest('button');if(b)show(b.dataset.k)};
 const fit=()=>{const r=$('stage').getBoundingClientRect();R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix();frame()};
 const ro=new ResizeObserver(fit);ro.observe($('stage'));
-const ck=new THREE.Clock(),v=new THREE.Vector3();
+const FX=new Effects(scene,cam);let effects=true;
+const ck=new THREE.Clock();
 R.setAnimationLoop(()=>{const dt=Math.min(ck.getDelta(),.1);
- for(const m of shown){m.mix.update(dt);// hold the hips in place, as the game does
-  m.in.position.x=m.in.position.z=0;m.o.updateMatrixWorld(true);m.root.getWorldPosition(v);m.in.position.x=m.o.position.x-v.x;m.in.position.z=-v.z}
- ctl.update();R.render(scene,cam)});
-show('stallskulk');
+ const t=FX.step(dt*(slow?.35:1),cv.height);for(const m of shown)m.mix.update(t);
+ $('dark').style.opacity=FX.dark;const j=FX.trauma**2*14,w=performance.now()/28;cv.style.transform=j>.05?`translate(${Math.sin(w*1.7)*j}px,${Math.sin(w*2.3+1)*j}px)`:'';
+ dolly(dt);ctl.update();R.render(scene,cam)});
+show('boss-goblin');
 }</script></body></html>

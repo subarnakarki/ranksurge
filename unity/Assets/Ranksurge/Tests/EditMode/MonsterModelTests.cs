@@ -58,12 +58,32 @@ namespace Ranksurge.Tests
         [Test]
         public void EveryRegisteredMonsterModelLoads()
         {
-            Assert.AreEqual(20, MonsterModels.Keys.Count(), "13 regular monsters and 7 bosses");
+            Assert.AreEqual(28, MonsterModels.Keys.Count(), "21 regular monsters and 7 bosses");
             foreach (var key in MonsterModels.Keys)
             {
                 string path = MonsterModels.ResourcePath(key);
                 Assert.IsNotNull(Resources.Load<GameObject>(path), "missing model " + path);
             }
+        }
+
+        /// <summary>Every Dead clip must be over (frame 67 of 89) when the dissolve starts, bosses at full speed included.</summary>
+        [Test]
+        public void DeathsAreOverBeforeTheDissolve()
+        {
+            foreach (var key in MonsterModels.Keys)
+            {
+                var controller = (UnityEditor.Animations.AnimatorController)Resources.Load<GameObject>(MonsterModels.ResourcePath(key)).GetComponent<MonsterRig>().controller;
+                var death = controller.layers[0].stateMachine.anyStateTransitions.First(t => t.destinationState.name == "Death").destinationState;
+                Assert.AreEqual(MonsterModels.DeathSpeed(key), death.speed, key);
+                float over = ((AnimationClip)death.motion).length * 67f / 89f / death.speed;
+                Assert.LessOrEqual(over, MonsterModels.DeathFall(key) + 0.02f, key + " still dying when the dissolve starts");
+            }
+        }
+
+        [Test]
+        public void EveryMonsterHasItsOwnDeathEffects()
+        {
+            foreach (var key in MonsterModels.Keys) Assert.IsTrue(SkillFx.HasDeathCues(key), key + " has no line in SkillFx.DeathCues");
         }
 
         [Test]
@@ -72,7 +92,7 @@ namespace Ranksurge.Tests
             Assert.AreEqual("boss-demon", MonsterModels.KeyFor("demon", true));
             Assert.AreEqual("demon", MonsterModels.KeyFor("demon", false));
             Assert.AreEqual("boss-ant", MonsterModels.KeyFor("ant", true));
-            Assert.AreEqual("boss-ant", MonsterModels.KeyFor("ant", false), "the regular ant uses the boss-ant model (Meshy refuses to rig the quadruped)");
+            Assert.AreEqual("hive-soldier", MonsterModels.KeyFor("ant", false), "the regular ant has its own body, not a small boss");
             Assert.AreEqual("boss-wolf", MonsterModels.KeyFor("wolf", true));
             Assert.AreEqual("wolf", MonsterModels.KeyFor("wolf", false));
             Assert.AreEqual("boss-goblin", MonsterModels.KeyFor("goblin", true));
@@ -91,6 +111,12 @@ namespace Ranksurge.Tests
             Assert.AreEqual("rivetling", MonsterModels.KeyFor("rivetling", true));
             Assert.AreEqual("orrery", MonsterModels.KeyFor("orrery", false));
             Assert.AreEqual("orrery", MonsterModels.KeyFor("orrery", true));
+            // The hand-rigged monsters (plans/2026-12-22-custom-rigged-monsters.md) have no boss variants either.
+            foreach (var id in new[] { "serpent", "anchorback", "broodling", "emberwing", "shardling", "breachmaw", "whelp" })
+            {
+                Assert.AreEqual(id, MonsterModels.KeyFor(id, false));
+                Assert.AreEqual(id, MonsterModels.KeyFor(id, true));
+            }
         }
     }
 }
