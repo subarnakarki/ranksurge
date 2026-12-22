@@ -360,12 +360,14 @@ namespace Ranksurge.Game
                     if (drone != null)
                     {
                         drone.transform.localPosition = new Vector3(-0.45f, 0.55f, -0.05f) * u;
-                        drone.transform.localRotation = Quaternion.Euler(0, 45, 0);
+                        // Compose, never replace: the prefab root carries the authored rotation, and
+                        // without it the drones stand on edge.
+                        drone.transform.localRotation = Quaternion.Euler(0, 45, 0) * drone.transform.localRotation;
                         var drone2 = WeaponProp("juno-drone", b, u);
                         if (drone2 != null)
                         {
                             drone2.transform.localPosition = new Vector3(0.45f, 0.55f, -0.05f) * u;
-                            drone2.transform.localRotation = Quaternion.Euler(0, 45, 0);
+                            drone2.transform.localRotation = Quaternion.Euler(0, 45, 0) * drone2.transform.localRotation;
                         }
                         break;
                     }
@@ -388,10 +390,15 @@ namespace Ranksurge.Game
                     var r = Holder("weaponR");
                     if (_id == "kofi" && WeaponProp("kofi-spear", r, u) != null)
                     {
-                        var spare = WeaponProp("kofi-spear", BackHolder(0.18f * u), u);
+                        var spare = WeaponProp("kofi-spear", BackHolder(0.26f * u), u);
                         // Compose, never replace — same authored-rotation bug as the mags
                         // skateboard case above (plans/2026-12-15-qa-fix-all-props.md).
-                        if (spare != null) spare.transform.localRotation = spare.transform.localRotation * Quaternion.Euler(0, 0, 12);
+                        // Slung on the diagonal with its middle on the spine, so the shaft clears his head.
+                        if (spare != null)
+                        {
+                            spare.transform.localRotation = Quaternion.Euler(0, 0, 40) * spare.transform.localRotation;
+                            spare.transform.localPosition = new Vector3(0.354f, -0.421f, 0) * u;
+                        }
                         break;
                     }
                     Part(PrimitiveType.Cylinder, r, new Vector3(0, 0.45f, 0) * u, new Vector3(0.035f, 1.05f, 0.035f) * u, Vector3.zero, wood);
