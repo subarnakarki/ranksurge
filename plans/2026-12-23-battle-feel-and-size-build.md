@@ -4,7 +4,7 @@
 [size](2026-12-23-build-size-review.md), [performance](2026-12-23-performance-review.md)) and asked for smaller ant and wolf
 minions, "and any others that need it". The 8 failing tests on `main` come after this merges, as Subarna asked.
 
-**Status:** code written. Not yet seen in Unity: needs CI, in-engine captures, a review by a different agent, and Subarna's phone.
+**Status:** code written; WebGL previews are in [art/minion-sizes-2026-12-23](art/minion-sizes-2026-12-23). Not yet seen in Unity: needs CI, in-engine captures, a review by a different agent, and Subarna's phone.
 
 ## What changes
 
