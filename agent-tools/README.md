@@ -16,6 +16,8 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `rig_custom_monster.py` | Rigs and animates a monster Meshy's rigger refused, from its GLB: 15 takes, FBX and texture. Its rigs are in `custom_rigs.py`; usage at the top |
 | `check_custom_monster.py <stills-dir> <fbx>...` | Checks a rigged monster (takes, joints, stretch, grounding, loops, `ModelQaTests` bands) and draws every take, front and side |
 | `author_deaths.py [--stills dir] [--out dir] <fbx>...` | Writes a monster's own Dead take into its FBX and leaves every other take alone. The choreography is in `monster_deaths.py` |
+| `hunter_stills.py <out.png> <hunter> <prop\|-> <Clip@seconds>...` | Draws a hunter's clips with the weapon in hand, beside the portrait: the previews a model PR needs |
+| `plant_attacks.py [--check] [--stills dir] <fbx>...` | Shifts a monster's attack takes so they start where its idle stands, and prints contact positions and reach |
 | `cut_card_art.py <out-dir> <name>=<preview>...` | Cuts `monster-<name>.png` card art out of a preview picture |
 | `balance-sim/` | Plays whole accounts and test battles on the real rules: days to finish, win rates, hunter and upgrade value; `calibrate` prints the story strength table in `Core/Breach.cs`. Usage in `Program.cs` |
 | `sound-check/` | Writes the made-in-code sounds and music as .wav files to listen to, and prints their loudness on headphones and on a phone speaker. Usage in `Program.cs` |

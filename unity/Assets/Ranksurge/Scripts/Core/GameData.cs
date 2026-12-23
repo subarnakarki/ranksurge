@@ -270,7 +270,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Burnout Hook", SkillKind.Single, "slash", mult: 1.1, desc: "A flaming hook at one enemy, sometimes setting it alight.", st: new StatusApply(StatusId.Burn, 1, 0.3)),
                     S(K, "Hook and Drift", SkillKind.All, "crimson-arc", mult: 1, cd: 3, desc: "A drifting arc of fire that burns every enemy.", st: new StatusApply(StatusId.Burn, 2)),
-                    S(U, "Final Take", SkillKind.Single, "rampage", mult: 4, desc: "A spinning stunt finish on one enemy that breaks its guard.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Final Take", SkillKind.Single, "meteor-fist", mult: 4, desc: "A spinning stunt finish on one enemy that breaks its guard.", st: new StatusApply(StatusId.DefDown, 2)),
                 },
             },
             ["tavita"] = new HunterData
@@ -479,7 +479,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Bite", SkillKind.Single, "claw", mult: 1.1, desc: "A pick bite at one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.4)),
                     S(K, "Web Drop", SkillKind.Single, "acid", mult: 1.8, cd: 3, desc: "Three stacks of Poison on one enemy.", st: new StatusApply(StatusId.Poison, 3, stacks: 3)),
-                    S(U, "Widow's Descent", SkillKind.Single, "rampage", mult: 3.9, desc: "Two stacks of Poison on one enemy, and lowers its defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
+                    S(U, "Widow's Descent", SkillKind.Single, "meteor-fist", mult: 3.9, desc: "Two stacks of Poison on one enemy, and lowers its defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
                 },
             },
 

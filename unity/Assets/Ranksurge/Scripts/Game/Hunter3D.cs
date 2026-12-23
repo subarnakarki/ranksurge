@@ -155,7 +155,7 @@ namespace Ranksurge.Game
                     height * bodyScale, HunterModels.ChestSway(id));
             }
             if (id == "kai") BuildKaiWeapon(height);
-            else if (HunterModels.TryModeledWeapon(id, out var modeled)) BuildModeledWeaponTip(go.transform, modeled, native * s);
+            else if (HunterModels.TryModeledWeapon(id, out var modeled)) BuildModeledWeaponTip(go.transform, modeled, native * s, rig != null ? rig.weaponTip : Vector3.zero);
             else if (rig != null && GameData.Hunters.TryGetValue(id, out var hd)) BuildWeapon(hd.weapon, height, glow);
             BuildSwingTrail(height, glow);
         }
@@ -412,8 +412,10 @@ namespace Ranksurge.Game
         void Trigger(string name)
         {
             if (_down) return;
-            if (_animator != null && _animator.runtimeAnimatorController != null)
-                _animator.SetTrigger(name);
+            if (_animator == null || _animator.runtimeAnimatorController == null) return;
+            // A move asked for while another is still waiting (quick taps in the Wardrobe) replaces it.
+            foreach (var move in HunterModels.Moves) if (move != name) _animator.ResetTrigger(move);
+            _animator.SetTrigger(name);
         }
 
         public void SetActive(bool on) => Root.gameObject.SetActive(on);

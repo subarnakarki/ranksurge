@@ -16,6 +16,9 @@ namespace Ranksurge.Game
         public Texture2D metallicSmoothness;
         /// <summary>Sharp painted face laid over the base colour by the model's second UV set, or null (tools/models/face_map.py).</summary>
         public Texture2D faceMap;
+        /// <summary>A weapon in the mesh: its registered tip in the weapon bone's own space, worked out from the bind pose
+        /// when the prefab is generated (the pose the tip was measured in). Zero when the hunter holds a prop.</summary>
+        public Vector3 weaponTip;
         public RuntimeAnimatorController controller;
     }
 }

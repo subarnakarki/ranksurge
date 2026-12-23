@@ -139,7 +139,7 @@ def measure(path, idle=None, attack="Attack", fractions=(0, 0.5, 1)):
 
 
 # Models whose basic attack is not their Attack take (MonsterModels.SlotClip).
-BASIC = {"lurker": "Skill1"}
+BASIC = {"lurker": "Skill1", "dockfang": "DoubleCombo"}
 
 
 def row(p, opt):

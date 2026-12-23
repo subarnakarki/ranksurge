@@ -25,15 +25,17 @@ namespace Ranksurge.Game
         /// <summary>
         /// A weapon that is part of the model's mesh (Meshy API batch): no code-built weapon, just a weaponTip
         /// socket at its measured tip on the bone that carries it, for the swing trail and hit effects.
-        /// The prefab is still in its bind pose, feet at the model's origin, facing its own +Z.
+        /// The tip was measured in the bind pose, which is not the pose the prefab stands in, so the prefab carries it in
+        /// the bone's own space (HunterRig.weaponTip). Without that, it is placed as if the two poses were the same.
         /// </summary>
-        void BuildModeledWeaponTip(Transform model, HunterModels.ModeledWeapon weapon, float tall)
+        void BuildModeledWeaponTip(Transform model, HunterModels.ModeledWeapon weapon, float tall, Vector3 onBone)
         {
             var bone = FindDeep(model, weapon.Bone);
             if (bone == null) return;
             var tip = new GameObject("socket-weaponTip").transform;
             tip.SetParent(bone, false);
-            tip.position = ModelPoint(model, weapon.Tip, tall);
+            if (onBone != Vector3.zero) tip.localPosition = onBone;
+            else tip.position = ModelPoint(model, weapon.Tip, tall);
             Sockets["weaponTip"] = tip;
         }
 

@@ -633,6 +633,42 @@ namespace Ranksurge.Tests
             }
         }
 
+        /// <summary>Every monster attack starts where the monster stands: within 0.3 m of its idle, on the ground plane.
+        /// The shared DoubleCombo take used to start 2 to 4 m behind, so the body jumped back before it struck
+        /// (plans/2026-12-23-animation-camera-review.md; fixed in the files by agent-tools/plant_attacks.py).</summary>
+        [Test]
+        public void MonsterAttacksStartWhereTheMonsterStands()
+        {
+            var failures = new List<string>();
+            foreach (var key in MonsterModels.Keys)
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(Resources.Load<GameObject>(MonsterModels.ResourcePath(key)));
+                try
+                {
+                    var heights = BakedHeights(go);
+                    float metres = MonsterModels.HeightFor(key) / (heights.Max() - heights.Min());
+                    var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
+                    // The hips, by any name: the skeleton's topmost bone.
+                    var hips = smr.bones.First(b => b != null && !smr.bones.Contains(b.parent));
+                    Vector3 At(string clip)
+                    {
+                        ClipAt(MonsterModelSetup.Fbx(key), clip).SampleAnimation(go, 0f);
+                        return hips.position;
+                    }
+                    var home = At("Idle");
+                    foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
+                    {
+                        var off = At(MonsterModels.SlotClip(key, slot)) - home;
+                        off.y = 0;
+                        if (off.magnitude * metres > 0.3f)
+                            failures.Add(key + " " + slot + " starts " + (off.magnitude * metres).ToString("0.00") + " m from its idle");
+                    }
+                }
+                finally { Object.DestroyImmediate(go); }
+            }
+            Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
+
         [Test]
         public void MonstersStayGroundedAndArticulated()
         {

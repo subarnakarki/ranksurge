@@ -23,6 +23,17 @@ Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-re
 | 8. Speed and size leftovers | performance 2 to 11 and size 6, 7, 9: the same |
 | 9. Build and CI | code 1 (capture setup, for runs by hand only), 3, 5, 7 to 10; a check that lets documents-only pull requests pass once `main` is protected |
 
+### Group 5 as built
+
+- 14 monsters' attack takes moved in their files so they start where the monster stands (`agent-tools/plant_attacks.py`);
+  poses are untouched. All 28 now start within 0.02 of their height from the idle.
+- Dockfang's basic uses his short lunge instead of the long pounce, which turned him round in mid-air. The review suggested
+  removing the pounce's travel; that would have left the turn on the spot in front of the target.
+- Brigid's shot now braces and kicks her back (body movement 0.05 to 0.09 of her height). Only her Attack take changed.
+- Swing trails: the tip goes through the mesh's bind matrix when the prefab is made. Gap to the weapon, as a share of height:
+  Sera 0.46, Teo 0.36, Silas 0.22 and Ines 0.13 before; 0.014 at most now.
+- Previews, not in-engine: [skill clips](art/review-fixes-2026-12-23/monster-skill-clips.jpg), [Brigid](art/review-fixes-2026-12-23/brigid-attack.jpg).
+
 ## Needs something from the owner first
 
 | Finding | What is needed | Until then |

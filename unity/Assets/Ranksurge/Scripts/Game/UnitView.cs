@@ -197,7 +197,7 @@ namespace Ranksurge.Game
                 _rig = new MonsterModel3D(Root, monsterKey, Glow, height);
                 // Real models face local +Z like the hunters (the Meshy export), not -Z like
                 // the code-built bodies, so they take the hunters' stance call.
-                _rig.Root.rotation = Arena.StanceFacing(feet, IsEnemy, false);
+                _rig.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
@@ -235,7 +235,7 @@ namespace Ranksurge.Game
             Home = feet;
             Root.position = feet;
             if (_hunter != null) _hunter.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
-            if (_rig != null) _rig.Root.rotation = Arena.StanceFacing(feet, IsEnemy, false);
+            if (_rig != null) _rig.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
             if (_model != null) _model.Root.rotation = Arena.StanceFacing(feet, IsEnemy, true);
         }
 
@@ -683,20 +683,26 @@ namespace Ranksurge.Game
         /// <summary>True for a 3D model whose controller has a Victory clip.</summary>
         public bool CanCheer => (_hunter != null && _hunter.CanCheer) || (_rig != null && _rig.CanCheer);
 
-        /// <summary>Turns the 3D hunter from its home facing toward a point, by k (0 home, 1 facing it).</summary>
+        /// <summary>The 3D body that turns with the unit: a hunter's or a monster's, or null.</summary>
+        Transform Turning => _hunter != null ? _hunter.Root : _rig != null ? _rig.Root : null;
+
+        /// <summary>How far in front of its feet a monster strikes, in metres (0 for hunters, who use the common stop).</summary>
+        public float Reach => _rig != null ? MonsterModels.Reach(_rig.Key) * Height : 0f;
+
+        /// <summary>Turns the 3D body from its home facing toward a point, by k (0 home, 1 facing it).</summary>
         public void Face(Vector3 point, float k)
         {
-            if (_hunter == null) return;
+            if (Turning == null) return;
             var d = point - Root.position; d.y = 0;
             var to = d.sqrMagnitude > 0.01f ? Quaternion.LookRotation(d) : _homeFacing;
-            _hunter.Root.rotation = Quaternion.Slerp(_homeFacing, to, Mathf.Clamp01(k));
+            Turning.rotation = Quaternion.Slerp(_homeFacing, to, Mathf.Clamp01(k));
         }
 
         /// <summary>Moves the unit's feet to a point, turning toward <paramref name="faceAt"/> on the way.</summary>
         public IEnumerator StepTo(Vector3 feet, float duration, System.Func<float, float> ease, Vector3? faceAt = null)
         {
             var from = Root.position;
-            float k0 = faceAt.HasValue && _hunter != null ? FacingK(faceAt.Value) : 0f;
+            float k0 = faceAt.HasValue && Turning != null ? FacingK(faceAt.Value) : 0f;
             yield return Tween.Value(duration, k =>
             {
                 if (!Root) return;
@@ -710,22 +716,22 @@ namespace Ranksurge.Game
             var d = point - Root.position; d.y = 0;
             if (d.sqrMagnitude < 0.01f) return 0f;
             float full = Quaternion.Angle(_homeFacing, Quaternion.LookRotation(d));
-            return full < 0.5f ? 1f : 1f - Quaternion.Angle(_hunter.Root.rotation, Quaternion.LookRotation(d)) / full;
+            return full < 0.5f ? 1f : 1f - Quaternion.Angle(Turning.rotation, Quaternion.LookRotation(d)) / full;
         }
 
         /// <summary>Back to the exact home spot and home facing (toward the enemy line).</summary>
         public IEnumerator ReturnHome(float duration)
         {
             var from = Root.position;
-            var turn = _hunter != null ? _hunter.Root.rotation : _homeFacing;
+            var turn = Turning != null ? Turning.rotation : _homeFacing;
             yield return Tween.Value(duration, k =>
             {
                 if (!Root) return;
                 Root.position = Vector3.Lerp(from, Home, k);
-                if (_hunter != null) _hunter.Root.rotation = Quaternion.Slerp(turn, _homeFacing, k);
+                if (Turning != null) Turning.rotation = Quaternion.Slerp(turn, _homeFacing, k);
             }, Ease.OutCubic);
             if (Root) Root.position = Home;
-            if (_hunter != null) _hunter.Root.rotation = _homeFacing;
+            if (Turning != null) Turning.rotation = _homeFacing;
         }
         /// <summary>Seconds until the 3D clip's hit lands, so effects and damage can wait for it.</summary>
         public float SkillImpactDelay(SkillSlot slot) =>

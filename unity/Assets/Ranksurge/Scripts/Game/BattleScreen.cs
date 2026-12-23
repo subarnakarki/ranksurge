@@ -651,7 +651,7 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Effect keys that strike up close: a 3D hunter steps in for these (unless its clip shoots or casts).</summary>
-        public static readonly HashSet<string> MeleeFx = new HashSet<string> { "slash", "crimson-arc", "claw", "punch", "meteor-fist", "slam", "chain", "surge-hook", "star-thrust", "coal-iron", "nine-lives" };
+        public static readonly HashSet<string> MeleeFx = new HashSet<string> { "slash", "crimson-arc", "claw", "punch", "meteor-fist", "slam", "chain", "surge-hook", "star-thrust", "coal-iron", "nine-lives", "topper-nova" };
         /// <summary>Hit-stop on an ordinary skill's contact, in seconds. Lighter and heavier hits are in BattleFeel.</summary>
         public const float HitStop = 0.075f;
         /// <summary>Melee lunge: at most this far, stopping this far short of the target's feet.</summary>
@@ -681,7 +681,7 @@ namespace Ranksurge.Game
             float targetRadius = 0f;
             // The target's whole footprint (a wyrm's wings included), so nobody swings from inside it.
             foreach (var t in targets) if (t is UnitView tv) targetRadius = Mathf.Max(targetRadius, tv.FootRadius);
-            float step = BattleLayout.LungeStep(dist, targetRadius, a.CoreRadius);
+            float step = BattleLayout.LungeStep(dist, targetRadius, a.CoreRadius, a.Reach);
             if (!melee || step < 0.1f)
             {
                 yield return new WaitForSeconds(arrive - lean);

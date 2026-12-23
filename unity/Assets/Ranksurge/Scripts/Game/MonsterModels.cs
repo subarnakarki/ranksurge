@@ -126,16 +126,43 @@ namespace Ranksurge.Game
 
         static readonly string[] BossOrcIdles = { "CombatIdle" };
 
-        /// <summary>The clip in each skill slot. Every monster uses the standard set, except the Canal Lurker: his
-        /// Attack take is a pounce of more than two body lengths, and his basic is a ranged spit, so he roars on the
-        /// spot (plans/2026-12-23-model-tests-and-odette-stance.md).</summary>
+        /// <summary>The clip in each skill slot. Every monster uses the standard set but two, whose Attack take is a pounce
+        /// of several metres that ends facing away: the Canal Lurker's basic is a ranged spit, so he roars on the spot
+        /// (plans/2026-12-23-model-tests-and-odette-stance.md), and the Dockfang Hound mauls with his short lunge, since
+        /// the battle screen already does the dash.</summary>
         public static string SlotClip(string key, SkillSlot slot) =>
-            key == "lurker" && slot == SkillSlot.Basic ? "Skill1" :
-            slot == SkillSlot.Basic ? "Attack" : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";
+            slot == SkillSlot.Basic ? key == "lurker" ? "Skill1" : key == "dockfang" ? "DoubleCombo" : "Attack"
+            : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";
 
-        /// <summary>Measured impact frames (seconds) of the standard slot clips — the same Meshy library
-        /// clips, with the same measured values, as the hunters' shared API rig (HunterModels.Api).</summary>
-        public static float ImpactDelay(SkillSlot slot) =>
-            slot == SkillSlot.Basic ? 1.07f : slot == SkillSlot.Ultimate ? 0.77f : 0.63f;
+        /// <summary>Measured contact times (seconds) of the slot clips: the Meshy library's, as on the hunters' shared API
+        /// rig (HunterModels.Api), and the two four-legged pounces' own (agent-tools/plant_attacks.py).</summary>
+        public static float ImpactDelay(string key, SkillSlot slot)
+        {
+            string clip = SlotClip(key, slot);
+            if (clip == "DoubleCombo") return key == "dockfang" ? 0.4f : key == "lurker" ? 0.5f : 0.63f;
+            return clip == "TripleCombo" ? 0.77f : 1.07f;
+        }
+
+        /// <summary>Seconds a monster stays in an attack after its contact, as the hunters do. Longer, and it threw its
+        /// second punch at nobody while the next fighter was acting.</summary>
+        public const float FollowThrough = 0.8f;
+
+        /// <summary>Normalized time an attack state leaves for Idle.</summary>
+        public static float ExitTime(float contact, float length) => System.Math.Max(0.2f, System.Math.Min((contact + FollowThrough) / length, 0.95f));
+
+        /// <summary>How far in front of its feet each body is when its basic lands, as a share of its height, measured on
+        /// the files (agent-tools/plant_attacks.py prints it). The dash ends this far from the target.</summary>
+        static readonly Dictionary<string, float> Reaches = new Dictionary<string, float>
+        {
+            ["anchorback"] = 0.40f, ["boss-ant"] = 0.54f, ["boss-demon"] = 0.78f, ["boss-drake"] = 0.32f, ["boss-goblin"] = 0.88f,
+            ["boss-golem"] = 0.87f, ["boss-orc"] = 0.82f, ["boss-wolf"] = 0.58f, ["breachmaw"] = 0.50f, ["broodling"] = 0.50f,
+            ["demon"] = 0.57f, ["dockfang"] = 1.32f, ["drake"] = 0.67f, ["emberwing"] = 0.55f, ["goblin"] = 0.73f,
+            ["golem"] = 0.80f, ["hive-soldier"] = 1.07f, ["lurker"] = 1.51f, ["orc"] = 0.75f, ["orrery"] = 0.70f,
+            ["rivetling"] = 0.75f, ["serpent"] = 0.75f, ["shardling"] = 0.33f, ["stallskulk"] = 0.80f, ["strongbox"] = 0.78f,
+            ["whelp"] = 0.56f, ["wolf"] = 1.15f, ["wraith"] = 0.63f,
+        };
+
+        public static float Reach(string key) => key != null && Reaches.TryGetValue(key, out var r) ? r : 0f;
+        public static bool HasReach(string key) => Reaches.ContainsKey(key);
     }
 }

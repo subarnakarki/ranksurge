@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write each hunter's own idles and attacks into their FBX.
 
-  python author_clips.py <hunter> <in.fbx> <out.fbx>
+  python author_clips.py <hunter> <in.fbx> <out.fbx> [only this clip]
   python author_clips.py --grips-cs        C# rows for HunterModels.Grips
   python author_clips.py --check           every hunter has an entry
 
@@ -494,7 +494,7 @@ ROSTER = {
     "coralie": dict(s="harp", a=("pluck", "pluck_wide", "bloom_r"), v=("sway", "hair"), e=0.9, p=5.0),
     "amara": dict(s="lady", a=("spray", "bloom", "bloom"), v=("hair", "sway"), e=0.9, p=4.6, m=0, k=dict(R_hand=(0.10, -0.60, 0.06), R_elbow=(1, 0, -0.55), L_hand=(0.04, -0.46, 0.44), L_elbow=(0.8, -1, -0.2))),
     "calla": dict(s="lady", a=("throw", "throw", "sweep_both"), v=("hair", "look"), e=0.7, p=5.0, k=dict(R_hand=(-0.06, -0.38, 0.40), R_elbow=(0.8, -1, -0.1))),
-    "brigid": dict(s="launcher", a=("blast", "blast_low", "blast3"), v=("roll", "look"), e=1.0, p=4.2),
+    "brigid": dict(s="launcher", a=("blast_big", "blast_low", "blast3"), v=("roll", "look"), e=1.0, p=4.2),
     "nadia": dict(s="lantern", a=("lantern_out", "lantern_low", "lantern_up"), v=("look", "bow"), e=0.6, p=5.4, k=dict(L_hand=(0.05, -0.74, 0.22), L_elbow=(0.8, 0, -1))),
     "juno": dict(s="tech", a=("point_r", "push", "bloom"), v=("look", "open"), e=1.1, p=3.8),
     "mags": dict(s="casual", a=("kick", "kick", "ground_pound"), v=("hop", "roll"), e=1.6, p=3.2, k=dict(R_hand=(0.08, -0.74, 0.30), L_hand=(0.08, -0.74, 0.30), R_elbow=(1, 0, -0.6), L_elbow=(1, 0, -0.6))),
@@ -567,7 +567,11 @@ MOVES.update(
     snap3=lambda g: combo(MOVES["snap"](g), MOVES["snap"](mirrorish(g)), .4),
     snap_up=lambda g: seq(g, (-0.6, {}), (-0.24, dict(hip=(0, -0.1, 0), spine=(0, 14, 0), R_hand=(-0.25, -0.2, 0.42), L_hand=(-0.3, -0.25, 0.42))),
                           (0.0, dict(hip=(0, 0, 0.02), spine=(0, -6, 0), head=(0, -10, 0), R_hand=(-0.20, 0.75, 0.45), L_hand=(-0.22, 0.70, 0.45), R_clav=(14, 0), L_clav=(14, 0))), (0.7, {}), (1.15, None)),
-    blast_low=lambda g: fire_from_hip(g, 2, .36, -.25))
+    blast_low=lambda g: fire_from_hip(g, 2, .36, -.25),
+    # Brigid's foam cannon: she braces low, and the shot shoves her back onto her rear foot with the barrel thrown up.
+    blast_big=lambda g: seq(g, (-0.6, {}), (-0.26, dict(hip=(0, -0.15, 0.09), hipr=(-34, 4, 0), spine=(4, 12, 0), R_hand=(0.02, -0.48, 0.48), R_aim=(-0.50, 0.0, 0.90), R_elbow=(0.9, -0.2, -0.7), L_foot=(0.2, 0.26, 10, 0, 0), R_foot=(0.2, -0.26, 46, 0, 0))),
+                            (0.0, {}), (0.08, dict(hip=(0, -0.10, -0.16), hipr=(-46, -4, 0), spine=(-4, -14, 0), head=(0, -8, 0), R_hand=(0.14, -0.26, 0.16), R_aim=(-0.45, 0.46, 0.76))),
+                            (0.26, dict(hip=(0, -0.12, -0.12), spine=(-2, -8, 0))), (0.62, dict(hip=(0, -0.09, 0.0), spine=(2, 6, 0), R_hand=(0.02, -0.46, 0.38), R_aim=(-0.50, 0.04, 0.90))), (1.15, None)))
 
 
 def mirrorish(g):
@@ -789,7 +793,7 @@ def slots():
     return out
 
 
-def author(h, src, dst):
+def author(h, src, dst, only=None):
     rig = Q.Rig(Q.F.Fbx(src))
     set_shafts(rig, h)
     base = "kai" if h.startswith("kai") else h
@@ -811,16 +815,18 @@ def author(h, src, dst):
              "Idle3": idle(rest, c["p"] * 1.35, c["e"], seed + 3, c["v"][1]),
              "Idle2": idle(rest, c["p"] * 1.35, c["e"], seed + 3, c["v"][1])}
     for name, V in clips.items():
-        if name in rig.curve:
+        if name in rig.curve and only in (None, name):
             rig.write(name, [unvec(v, order) for v in V])
     for (clip, impact, length), move in zip(slots()[h], c["a"]):
+        if only not in (None, clip):
+            continue
         speed = min(1.6, max(1.0, impact / 0.5))
         t = np.arange(int(round(length * Q.FPS)) + 1) / Q.FPS
         move = _mirrored(MOVES[move]) if c.get("M") else MOVES[move]
         V, _ = play(move(guard), (t - impact) / speed, order)
         rig.write(clip, [unvec(v, order) for v in V])
     for clip, keys in (("HitReaction", hit(guard)), ("Victory", victory(base, rest, guard))):
-        if clip in rig.curve:
+        if clip in rig.curve and only in (None, clip):
             n = rig.frames(clip)
             stretch = max(1.0, (n / Q.FPS) / 3.4) if clip == "Victory" else 1.0
             V, _ = play(keys, np.arange(n) / Q.FPS / stretch, order)
@@ -906,4 +912,4 @@ if __name__ == "__main__":
                 ", true" if v.get("flip") else "") for k, v in d.items())
             print('            ["%s"] = new[] { %s },' % (h, row))
     else:
-        author(sys.argv[1], sys.argv[2], sys.argv[3])
+        author(*sys.argv[1:5])
