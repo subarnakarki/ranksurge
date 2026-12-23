@@ -24,15 +24,27 @@ namespace Ranksurge.Core
         }
 
         /// <summary>
+        /// How much of the screen's own sharpness the 3D view is drawn at: full up to 1080 pixels across the short
+        /// side, less above it, so a 1440 pixel phone draws no more than a 1080 one. Text and buttons stay native.
+        /// </summary>
+        public static float RenderScale(int width, int height)
+        {
+            int side = Math.Min(width, height);
+            return side <= MaxRenderWidth ? 1f : Math.Max(0.5f, MaxRenderWidth / (float)side);
+        }
+        public const int MaxRenderWidth = 1080;
+
+        /// <summary>
         /// Moves floating labels so none sits under a fixed control and none covers another.
         /// A label that overlaps a fixed box is pushed out sideways to the box's open side (the side
         /// with more room inside <paramref name="bounds"/>); overlapping labels are pushed apart along
         /// the shorter overlap, half each. Everything stays inside <paramref name="bounds"/>.
-        /// Deterministic, so labels do not jitter while the camera moves.
+        /// Deterministic, so labels do not jitter while the camera moves. Pass the last result as
+        /// <paramref name="into"/> to write into it again instead of making a new array every frame.
         /// </summary>
-        public static Box[] Declutter(IList<Box> labels, IList<Box> fixedBoxes, Box bounds, float gap = 8, int passes = 16)
+        public static Box[] Declutter(IList<Box> labels, IList<Box> fixedBoxes, Box bounds, float gap = 8, int passes = 16, Box[] into = null)
         {
-            var o = new Box[labels.Count];
+            var o = into != null && into.Length == labels.Count ? into : new Box[labels.Count];
             for (int i = 0; i < o.Length; i++) o[i] = labels[i];
             for (int pass = 0; pass < passes; pass++)
             {
@@ -81,11 +93,12 @@ namespace Ranksurge.Core
         /// overlap are pushed apart up and down only, never sideways, so each stays over its own unit.
         /// The plate whose anchor sits higher goes up, the other down, half each; ties go by index.
         /// Every plate is then clamped inside <paramref name="bounds"/> (between the header and the
-        /// skill tray). Deterministic, so plates don't jitter from frame to frame.
+        /// skill tray). Deterministic, so plates don't jitter from frame to frame. Pass the last result as
+        /// <paramref name="into"/> to write into it again.
         /// </summary>
-        public static Box[] SeparateVertical(IList<Box> plates, Box bounds, float gap = 6, int passes = 24)
+        public static Box[] SeparateVertical(IList<Box> plates, Box bounds, float gap = 6, int passes = 24, Box[] into = null)
         {
-            var o = new Box[plates.Count];
+            var o = into != null && into.Length == plates.Count ? into : new Box[plates.Count];
             for (int i = 0; i < o.Length; i++) o[i] = Clamp(plates[i], bounds);
             for (int pass = 0; pass < passes; pass++)
             {

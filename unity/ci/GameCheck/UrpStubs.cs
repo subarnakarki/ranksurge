@@ -27,5 +27,7 @@ namespace UnityEngine.Rendering.Universal
     public class Tonemapping : VolumeComponent { public TonemappingModeParameter mode = new TonemappingModeParameter(); }
     public class ColorAdjustments : VolumeComponent { public ClampedFloatParameter saturation = new ClampedFloatParameter(), contrast = new ClampedFloatParameter(), postExposure = new ClampedFloatParameter(); public ColorParameter colorFilter = new ColorParameter(); }
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing; public AntialiasingMode antialiasing; }
+    public partial class UniversalRenderPipelineAsset { public float renderScale { get; set; } }
+    public class UniversalRenderPipeline { public static UniversalRenderPipelineAsset asset => null; }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) => null; }
 }

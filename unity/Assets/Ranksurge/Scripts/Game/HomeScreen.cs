@@ -518,6 +518,7 @@ namespace Ranksurge.Game
         }
 
         readonly List<ScreenLayout.Box> _pinBoxes = new List<ScreenLayout.Box>();
+        ScreenLayout.Box[] _pinPlaced;
         readonly List<RectTransform> _pinRects = new List<RectTransform>();
         readonly ScreenLayout.Box[] _railBox = new ScreenLayout.Box[1];
 
@@ -546,7 +547,7 @@ namespace Ranksurge.Game
             float railLo = RailBottom - RailButtonH * 0.5f, railHi = Mathf.Max(_railTop, railLo + RailButtonH);
             var rail = new ScreenLayout.Box(w * 0.5f - RailX, -h * 0.5f + (railLo + railHi) * 0.5f, RailW, railHi - railLo);
             _railBox[0] = rail;
-            var placed = ScreenLayout.Declutter(_pinBoxes, _railBox, bounds);
+            var placed = _pinPlaced = ScreenLayout.Declutter(_pinBoxes, _railBox, bounds, into: _pinPlaced);
             for (int i = 0; i < placed.Length; i++) _pinRects[i].anchoredPosition = new Vector2(placed[i].x, placed[i].y);
         }
     }

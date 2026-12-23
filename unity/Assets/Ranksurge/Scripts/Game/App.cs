@@ -57,7 +57,8 @@ namespace Ranksurge.Game
             I = this;
             Missions.Clock = () => LoginCalendar.Today;
             DontDestroyOnLoad(gameObject);
-            Application.targetFrameRate = 60;
+            Application.targetFrameRate = _frameRate = 60;
+            Application.lowMemory += FreeMemory;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             UnityEngine.Screen.orientation = ScreenOrientation.Portrait;
             QualitySettings.vSyncCount = 0;
@@ -100,6 +101,8 @@ namespace Ranksurge.Game
         void StartGame()
         {
             TutorialFlow.Boot(this);
+            // The home square is read while the title shows.
+            if (!Tutorial.Active(Save)) Arena.PreparePlaza();
             Show(Tutorial.Active(Save) ? TutorialFlow.Route() : new TitleScreen());
             CloudSync.Start();
         }
@@ -142,7 +145,9 @@ namespace Ranksurge.Game
             Cam.orthographicSize = WorldWidth / aspect * 0.5f;
             // In 3D the horizontal view stays fixed, so taller phones see more ground and sky, not less width.
             Cam.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(_hFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.1f, aspect)) * Mathf.Rad2Deg;
-            _res = new Vector2Int(UnityEngine.Screen.width, UnityEngine.Screen.height);
+            var res = new Vector2Int(UnityEngine.Screen.width, UnityEngine.Screen.height);
+            if (res != _res) PostFx.FitSharpness(res.x, res.y);
+            _res = res;
         }
 
         /// <summary>Switches the world camera to perspective for a 3D scene. The horizontal field of view is kept on every phone shape.</summary>
@@ -229,6 +234,7 @@ namespace Ranksurge.Game
                 foreach (var s in FindObjectsOfType<CanvasScaler>()) Ui.FitCanvas(s);
                 ApplySafeArea();
             }
+            PaceFrames();
             // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
             CloudSync.Tick();
@@ -237,6 +243,30 @@ namespace Ranksurge.Game
             // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
             // An overlay with its own Back (item details, item list) closes first, top one only.
             if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiFullRoot) || OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
+        }
+
+        int _frameRate;
+        float _lastTouch;
+        /// <summary>Home left alone this long drops to 30 frames a second, so a phone lying on the table stays cool.</summary>
+        public const float IdleSeconds = 20f;
+
+        void PaceFrames()
+        {
+            if (Input.touchCount > 0 || Input.anyKey || !(_screen is HomeScreen)) _lastTouch = Time.unscaledTime;
+            int want = Time.unscaledTime - _lastTouch > IdleSeconds ? 30 : 60;
+            if (want != _frameRate) Application.targetFrameRate = _frameRate = want;
+        }
+
+        int _battles;
+        /// <summary>After this many battles, the portraits, backdrops and models no longer on screen are let go.</summary>
+        const int BattlesPerTidy = 4;
+
+        /// <summary>Lets go of loaded art nobody is showing. It stalls for a moment, so it runs as a screen opens, or when
+        /// Android says memory is short.</summary>
+        static void FreeMemory()
+        {
+            Art.ForgetPainted();
+            Resources.UnloadUnusedAssets();
         }
 
         void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }
@@ -258,6 +288,7 @@ namespace Ranksurge.Game
         public void Show(GameScreen next)
         {
             // Showing the same place again (after a claim, an upgrade...) keeps each list where the player left it.
+            var leaving = _screen;
             var place = _screen?.Place;
             var lists = place != null && next.Place == place ? Scroll.Read(UiRoot) : null;
             StopAllCoroutines();
@@ -277,6 +308,7 @@ namespace Ranksurge.Game
             next.Open(this);
             // A screen may send the player on as it opens; its lists are then not this one's.
             if (lists != null && _screen == next) Scroll.Write(UiRoot, lists);
+            if (leaving is BattleScreen && !(_screen is BattleScreen) && ++_battles % BattlesPerTidy == 0) FreeMemory();
         }
 
         /// <summary>Starts a fresh save (used by Settings).</summary>
@@ -324,7 +356,7 @@ namespace Ranksurge.Game
         {
             var sp = Cam.WorldToScreenPoint(world);
             // The canvas is an overlay in the game; the capture tests draw it through the camera instead.
-            var canvas = rect.GetComponentInParent<Canvas>();
+            var canvas = Canvas;
             var uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, sp, uiCam, out var local);
             pos = local - rect.rect.center;

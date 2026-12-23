@@ -116,6 +116,8 @@ namespace Ranksurge.Game
                 backdrop: _rival != null ? null : Art.StageBackdrop(GameData.Districts[Mathf.Clamp(_district, 0, GameData.Districts.Length - 1)].id, _breach));
             if (PaintedStage) App.Camera3D(Arena.BattleCamPos, Arena.BattlePaintedCamLook, Arena.BattleHFov);
             _hudLayer = Ui.Rect(FullRoot, "hud").Fill();
+            // Plates and pop-ups move every frame: each layer is its own canvas, so the header and the skill tray are left alone.
+            _hudLayer.OwnCanvas(touch: true);
             // A soft dark band at the bottom keeps the skill buttons readable over the arena.
             var shade = Ui.Image(_hudLayer, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "bottom-shade");
             shade.raycastTarget = false;
@@ -129,11 +131,12 @@ namespace Ranksurge.Game
             BuildBossBar();
             BuildSkillPanel();
             // Status pills under, damage numbers over: a pill never hides a number.
-            _pillLayer = Ui.Rect(FullRoot, "pills").Fill();
-            _popLayer = Ui.Rect(FullRoot, "popups").Fill();
-            _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill();
+            _pillLayer = Ui.Rect(FullRoot, "pills").Fill().OwnCanvas();
+            _popLayer = Ui.Rect(FullRoot, "popups").Fill().OwnCanvas();
+            _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill().OwnCanvas();
             App.TimeScale = _speed;
             App.StartCoroutine(Flow());
+            App.StartCoroutine(Fx.Prewarm());
         }
 
         public override Music.Track Song => _rival == null && _prologue == null && _breach == GameData.BreachesPerDistrict - 1 ? Music.Track.Boss : Music.Track.Battle;
@@ -214,6 +217,7 @@ namespace Ranksurge.Game
                 v.Hold.Held += () => { var st = _battle.GetUnit(id); if (st != null && st.alive) { Sfx.Play(Sfx.Click); UnitSheet.Show(st, true); } };
                 v.SetTurnMeter(u.turnMeter, true);
                 v.SetVisible(0);
+                if (v.Boss) Art.BossCutin(v.DefId); // loaded while the battle opens, not as the cut-in starts
                 v.Tint(Color.Lerp(Color.white, _arena.UnitTint, 0.6f));
             }
         }
@@ -1075,9 +1079,13 @@ namespace Ranksurge.Game
             if (targeting)
             {
                 var u = _battle.GetUnit(_active);
-                var sel = u.skills.FirstOrDefault(s => s.id == _selected);
-                kind = sel.kind;
-                picks = sel.picksEnemy;
+                foreach (var s in u.skills)
+                {
+                    if (s.id != _selected) continue;
+                    kind = s.kind;
+                    picks = s.picksEnemy;
+                    break;
+                }
             }
             var cam = App.Cam;
             if (_fitAgain > 0) _fitAgain -= dt;
@@ -1102,6 +1110,7 @@ namespace Ranksurge.Game
         }
 
         readonly List<UnitView> _plateViews = new List<UnitView>();
+        ScreenLayout.Box[] _placed;
         readonly List<ScreenLayout.Box> _plateBoxes = new List<ScreenLayout.Box>();
 
         /// <summary>How far down from the top of the screen the header reaches: the turn bar and buttons,
@@ -1130,12 +1139,12 @@ namespace Ranksurge.Game
                 var e = v.PlateExtent;
                 _plateBoxes.Add(new ScreenLayout.Box(v.PlateTarget.x, v.PlateTarget.y - e.drop, v.PlateSize.x, e.height));
             }
-            var o = ScreenLayout.SeparateVertical(_plateBoxes, bounds);
+            var o = _placed = ScreenLayout.SeparateVertical(_plateBoxes, bounds, into: _placed);
             for (int i = 0; i < shown.Count; i++)
             {
                 var at = new Vector2(o[i].x, o[i].y + shown[i].PlateExtent.drop);
                 shown[i].PlateNudge = at - shown[i].PlateTarget;
-                shown[i].Hud.anchoredPosition = at;
+                UnitView.Move(shown[i].Hud, at);
             }
         }
 
@@ -1201,7 +1210,8 @@ namespace Ranksurge.Game
         // ---------- turn order ----------
 
         /// <summary>The portraits on the turn bar, by unit, so a knock-out can dim its own at once.</summary>
-        readonly List<(string id, Image frame, Image pic, Image badge)> _strip = new List<(string, Image, Image, Image)>();
+        readonly List<TurnSlot> _strip = new List<TurnSlot>();
+        sealed class TurnSlot { public string id; public Image frame, pic, badge, glow; public CanvasGroup badgeFade; }
 
         /// <summary>
         /// Dims and greys a knocked-out unit's portraits on the turn bar the moment it falls; the next
@@ -1212,47 +1222,67 @@ namespace Ranksurge.Game
             foreach (var s in _strip)
             {
                 if (s.id != id) continue;
-                if (s.frame) s.frame.color = new Color(0.35f, 0.35f, 0.38f, 0.6f);
-                if (s.pic) s.pic.color = new Color(0.32f, 0.32f, 0.35f, 0.55f);
-                if (s.badge)
-                {
-                    var g = s.badge.GetComponent<CanvasGroup>();
-                    if (!g) g = s.badge.gameObject.AddComponent<CanvasGroup>();
-                    g.alpha = 0.35f;
-                }
-                var glow = s.frame ? s.frame.transform.Find("glow") : null;
-                if (glow) glow.gameObject.SetActive(false);
+                s.frame.color = new Color(0.35f, 0.35f, 0.38f, 0.6f);
+                s.pic.color = new Color(0.32f, 0.32f, 0.35f, 0.55f);
+                s.badgeFade.alpha = 0.35f;
+                if (s.glow) s.glow.gameObject.SetActive(false);
             }
         }
 
+        /// <summary>
+        /// Fills the turn bar. The portraits are made once and then change what they show; making eight anew each turn cost
+        /// a small stop.
+        /// </summary>
         void RefreshTurnStrip()
         {
-            Ui.Clear(_turnStrip);
-            _strip.Clear();
             var order = _battle.TurnOrder(8);
             float x = 0;
-            for (int i = 0; i < order.Count; i++)
+            int used = 0;
+            foreach (var id in order)
             {
-                if (!_views.TryGetValue(order[i], out var v)) continue;
-                float size = i == 0 ? 120 : 88;
-                var frame = Ui.Image(_turnStrip, Art.Circle, v.IsEnemy ? Palette.HpEnemy : (i == 0 ? Palette.Gold : Palette.Info), "t" + i);
-                frame.rectTransform.At(0, 0.5f, x, i == 0 ? 0 : 10, size, size);
-                var pic = Ui.Image(frame.transform, Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null }), Color.white, "pic");
-                pic.rectTransform.Fill(5, 5, 5, 5);
-                pic.preserveAspect = true;
-                float bs = size * 0.42f;
-                var tb = Icons.TypeBadge(frame.transform, v.Type, "type");
-                tb.rectTransform.AtC(0.5f, 0.5f, size * 0.354f, -size * 0.354f, bs, bs);
-                _strip.Add((v.Id, frame, pic, tb));
-                if (i == 0)
+                if (!_views.TryGetValue(id, out var v)) continue;
+                if (used == _strip.Count) _strip.Add(NewTurnSlot(used));
+                var slot = _strip[used];
+                bool first = used == 0;
+                float size = first ? 120 : 88;
+                slot.id = v.Id;
+                slot.frame.gameObject.SetActive(true);
+                slot.frame.rectTransform.At(0, 0.5f, x, first ? 0 : 10, size, size);
+                slot.frame.color = v.IsEnemy ? Palette.HpEnemy : first ? Palette.Gold : Palette.Info;
+                slot.pic.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null });
+                slot.pic.color = Color.white;
+                Icons.SetTypeBadge(slot.badge, v.Type);
+                slot.badgeFade.alpha = 1;
+                if (slot.glow)
                 {
-                    var glow = Ui.Image(frame.transform, Art.Glow, (v.IsEnemy ? Palette.HpEnemy : Palette.Gold).WithA(0.5f), "glow");
-                    glow.rectTransform.Fill(-40, -40, -40, -40);
-                    glow.transform.SetAsFirstSibling();
+                    slot.glow.gameObject.SetActive(true);
+                    slot.glow.color = (v.IsEnemy ? Palette.HpEnemy : Palette.Gold).WithA(0.5f);
                 }
+                used++;
                 x += size + 14;
             }
+            for (int i = used; i < _strip.Count; i++) { _strip[i].id = null; _strip[i].frame.gameObject.SetActive(false); }
             foreach (var v in _views.Values) if (v.Dead) MarkKnockedOut(v.Id);
+        }
+
+        /// <summary>One portrait on the turn bar. The first is larger and glows: that unit acts now.</summary>
+        TurnSlot NewTurnSlot(int i)
+        {
+            float size = i == 0 ? 120 : 88;
+            var s = new TurnSlot { frame = Ui.Image(_turnStrip, Art.Circle, Palette.Info, "t" + i) };
+            if (i == 0)
+            {
+                s.glow = Ui.Image(s.frame.transform, Art.Glow, Palette.Gold.WithA(0.5f), "glow");
+                s.glow.rectTransform.Fill(-40, -40, -40, -40);
+            }
+            s.pic = Ui.Image(s.frame.transform, Art.Circle, Color.white, "pic");
+            s.pic.rectTransform.Fill(5, 5, 5, 5);
+            s.pic.preserveAspect = true;
+            float bs = size * 0.42f;
+            s.badge = Icons.TypeBadge(s.frame.transform, default, "type");
+            s.badge.rectTransform.AtC(0.5f, 0.5f, size * 0.354f, -size * 0.354f, bs, bs);
+            s.badgeFade = s.badge.gameObject.AddComponent<CanvasGroup>();
+            return s;
         }
 
         // ---------- presentation helpers ----------
@@ -1292,18 +1322,31 @@ namespace Ranksurge.Game
         {
             var pos = PopAt(v, dy);
             _numberAt[v.Id] = Time.unscaledTime;
-            var rt = Ui.Rect(_popLayer, "pop");
-            rt.AtC(0.5f, 0.5f, pos.x + UnityEngine.Random.Range(-30f, 30f), pos.y, 600, 200);
-            var t = Ui.Text(rt, text, size, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3).Shadowed(4, 0.6f);
-            t.rectTransform.Fill();
-            if (label != null)
-            {
-                var l = Ui.Text(rt, label, 26, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
-                l.rectTransform.Strip(true, 10, 40);
-            }
-            var g = rt.gameObject.AddComponent<CanvasGroup>();
-            g.blocksRaycasts = false;
-            App.StartCoroutine(PopupRoutine(rt, g));
+            var pop = _popPool.Count > 0 ? _popPool.Pop() : NewPop();
+            pop.rt.gameObject.SetActive(true);
+            pop.rt.SetAsLastSibling();
+            pop.rt.AtC(0.5f, 0.5f, pos.x + UnityEngine.Random.Range(-30f, 30f), pos.y, 600, 200);
+            pop.number.text = text; pop.number.fontSize = size; pop.number.color = color;
+            pop.label.gameObject.SetActive(label != null);
+            if (label != null) { pop.label.text = label; pop.label.color = color; }
+            pop.group.alpha = 1;
+            App.StartCoroutine(PopupRoutine(pop));
+        }
+
+        /// <summary>A damage number that is used again when it has faded. Every field is set each time one is shown.</summary>
+        sealed class Pop { public RectTransform rt; public Text number, label; public CanvasGroup group; }
+        readonly Stack<Pop> _popPool = new Stack<Pop>();
+
+        Pop NewPop()
+        {
+            var p = new Pop { rt = Ui.Rect(_popLayer, "pop") };
+            p.number = Ui.Text(p.rt, "", 60, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3);
+            p.number.rectTransform.Fill();
+            p.label = Ui.Text(p.rt, "", 26, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+            p.label.rectTransform.Strip(true, 10, 40);
+            p.group = p.rt.gameObject.AddComponent<CanvasGroup>();
+            p.group.blocksRaycasts = false;
+            return p;
         }
 
         /// <summary>
@@ -1357,8 +1400,9 @@ namespace Ranksurge.Game
             if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
 
-        IEnumerator PopupRoutine(RectTransform rt, CanvasGroup g)
+        IEnumerator PopupRoutine(Pop pop)
         {
+            var rt = pop.rt; var g = pop.group;
             var start = rt.anchoredPosition;
             rt.localScale = Vector3.one * 1.6f;
             yield return TextTween(BattleFeel.TextSeconds(BattleFeel.NumberSeconds, App.TimeScale), k =>
@@ -1369,7 +1413,9 @@ namespace Ranksurge.Game
                 rt.localScale = Vector3.one * s;
                 g.alpha = k < 0.6f ? 1 : 1 - (k - 0.6f) / 0.4f;
             });
-            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
+            if (!rt) yield break;
+            rt.gameObject.SetActive(false);
+            _popPool.Push(pop);
         }
 
         void SkillName(UnitView v, string name)

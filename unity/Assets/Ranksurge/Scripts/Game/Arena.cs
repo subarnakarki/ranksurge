@@ -233,7 +233,8 @@ namespace Ranksurge.Game
                 var f = u.Feet;
                 _shadows[n++] = new Vector4(f.x, f.z, u.Height, s);
             }
-            Shader.SetGlobalVectorArray("_ArenaShadow", _shadows);
+            Shader.SetGlobalVectorArray(ShadowId, _shadows);
+            Shader.SetGlobalFloat(ShadowCountId, n);
 
             float t = Time.time;
             foreach (var sp in _spinners)
@@ -242,6 +243,20 @@ namespace Ranksurge.Game
                 sp.t.Rotate(sp.axis, sp.speed * dt, Space.World);
                 if (sp.bob > 0) sp.t.position = sp.home + Vector3.up * Mathf.Sin(t * 0.8f + sp.phase) * sp.bob;
             }
+        }
+
+        static readonly int ShadowId = Shader.PropertyToID("_ArenaShadow"), ShadowCountId = Shader.PropertyToID("_ArenaShadowCount"),
+            PointPosId = Shader.PropertyToID("_ArenaPointPos"), PointColorId = Shader.PropertyToID("_ArenaPointColor"),
+            PointCountId = Shader.PropertyToID("_ArenaPointCount");
+
+        /// <summary>Gives an object a material of its own that is freed with it (destroying the object alone would leave it).</summary>
+        static void OwnMaterial(GameObject go, Material m)
+        {
+            go.GetComponent<Renderer>().sharedMaterial = m;
+            var owner = go.GetComponent<OwnedMaterial>();
+            if (owner == null) owner = go.AddComponent<OwnedMaterial>();
+            else if (owner.Material != null) Object.Destroy(owner.Material);
+            owner.Material = m;
         }
 
         void ApplyGlobals(float t)
@@ -274,8 +289,10 @@ namespace Ranksurge.Game
                 _pointCol[i] = new Vector4(c.r, c.g, c.b, 1);
                 if (l.glow) l.glow.sharedMaterial.SetColor("_Emission", new Color(l.glowColor.r, l.glowColor.g, l.glowColor.b, l.glowColor.a * k));
             }
-            Shader.SetGlobalVectorArray("_ArenaPointPos", _pointPos);
-            Shader.SetGlobalVectorArray("_ArenaPointColor", _pointCol);
+            Shader.SetGlobalVectorArray(PointPosId, _pointPos);
+            Shader.SetGlobalVectorArray(PointColorId, _pointCol);
+            // Lit lamps fill the slots from the first, so the shaders stop there instead of testing all eight per pixel.
+            Shader.SetGlobalFloat(PointCountId, Mathf.Min(_lamps.Count, MaxPoints));
         }
 
         // ---------- sky, skyline, ground ----------
@@ -368,7 +385,7 @@ namespace Ranksurge.Game
                 m.mainTextureScale = new Vector2(Mathf.Round(w / 2.5f), Mathf.Round(h / 3f));
                 m.SetFloat("_EmitMask", 1);
                 m.SetColor("_Emission", new Color(windows.r, windows.g, windows.b, R(0.8f, 1.8f)));
-                b.GetComponent<Renderer>().sharedMaterial = m;
+                OwnMaterial(b, m);
                 if (R(0, 1) < 0.35f)
                 {
                     var beacon = Sphere("beacon", new Vector3(x, h + 0.4f, z), 0.5f);
@@ -903,7 +920,7 @@ namespace Ranksurge.Game
                     m.mainTextureScale = new Vector2(2, Mathf.Round(h / 2.6f));
                     m.SetFloat("_EmitMask", 1);
                     m.SetColor("_Emission", new Color(warm.r, warm.g, warm.b, R(0.5f, 1.3f)));
-                    b.GetComponent<Renderer>().sharedMaterial = m;
+                    OwnMaterial(b, m);
                     Box("roof", new Vector3(x, h + 0.6f, z), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(0, 0, side * 8), woodDark);
                 }
 
@@ -917,7 +934,7 @@ namespace Ranksurge.Game
                 m.mainTextureScale = new Vector2(2, Mathf.Round(h / 2.6f));
                 m.SetFloat("_EmitMask", 1);
                 m.SetColor("_Emission", new Color(warm.r, warm.g, warm.b, R(0.5f, 1.3f)));
-                b.GetComponent<Renderer>().sharedMaterial = m;
+                OwnMaterial(b, m);
                 Box("roof", new Vector3(x, h + 0.6f, -22), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(-8, 0, 0), woodDark);
             }
             Skyline(48, 75, 14, 8, 22, Palette.Hex("#22191C"), warm, 80);
@@ -1239,7 +1256,7 @@ namespace Ranksurge.Game
             }
             var aw = Box("awning", at + new Vector3(0, 3.45f, 0), new Vector3(2.6f, 0.08f, 3.5f), new Vector3(0, 0, side * 16), Color.white);
             var m = new Material(Mat("awning", StripeTex(), awning)) { name = "awning" };
-            aw.GetComponent<Renderer>().sharedMaterial = m;
+            OwnMaterial(aw, m);
             for (int k = 0; k < 3; k++)
                 Crate(at + new Vector3(-side * 0.2f + R(-0.4f, 0.4f), 1.1f, -1 + k * 1.0f), R(0.35f, 0.55f));
             var lantern = Sphere("lantern", at + new Vector3(-side * 1.1f, 2.7f, R(-1, 1)), 0.38f);
@@ -1378,7 +1395,7 @@ namespace Ranksurge.Game
             var m = new Material(r.sharedMaterial) { name = "glow" };
             m.SetColor("_Color", Color.Lerp(m.GetColor("_Color"), color, 0.5f));
             m.SetColor("_Emission", new Color(color.r, color.g, color.b, strength));
-            r.sharedMaterial = m;
+            OwnMaterial(go, m);
         }
 
         void Spin(GameObject go, float speed, float bob) =>

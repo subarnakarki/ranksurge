@@ -42,6 +42,9 @@ Shader "Ranksurge/Hunter"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
+            // Only while a body forms or breaks up (UnitView): a shader that can drop pixels stops the graphics
+            // chip from skipping hidden ones, so everything standing still uses the version without it.
+            #pragma multi_compile_local_fragment _ RS_DISSOLVE
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
@@ -65,6 +68,7 @@ Shader "Ranksurge/Hunter"
             float4 _ArenaFog;
             float4 _ArenaPointPos[8];
             float4 _ArenaPointColor[8];
+            float _ArenaPointCount;     // how many of the eight are lit
 
             struct appdata
             {
@@ -105,6 +109,7 @@ Shader "Ranksurge/Hunter"
             half4 frag (v2f i) : SV_Target
             {
                 float edgeGlow = 0;
+                #ifdef RS_DISSOLVE
                 if (_Dissolve > 0)
                 {
                     float3 cell = floor(i.wpos * 7.0);
@@ -113,30 +118,37 @@ Shader "Ranksurge/Hunter"
                     clip(hn - cut);
                     edgeGlow = saturate(1 - (hn - cut) / 0.12);
                 }
+                #endif
                 // The face is painted at its own, higher resolution; off the face its alpha is 0.
-                half4 face = tex2D(_FaceMap, i.uvFace);
-                face.a *= _UseFace;
-                half3 tex = lerp(tex2D(_MainTex, i.uv).rgb, face.rgb, face.a) * _Color.rgb;
+                half3 tex = tex2D(_MainTex, i.uv).rgb;
+                half faceA = 0;
+                if (_UseFace > 0)
+                {
+                    half4 face = tex2D(_FaceMap, i.uvFace);
+                    faceA = face.a * _UseFace;
+                    tex = lerp(tex, face.rgb, faceA);
+                }
+                tex *= _Color.rgb;
                 float3 n = normalize(i.wnrm);
                 if (_UseMaps > 0)
                 {
                     float3 tn = UnpackNormal(tex2D(_BumpMap, i.uv));
                     float3 nm = normalize(tn.x * normalize(i.wtan) + tn.y * normalize(i.wbit) + tn.z * n);
-                    n = normalize(lerp(n, nm, (0.7 - 0.5 * face.a) * _UseMaps));
+                    n = normalize(lerp(n, nm, (0.7 - 0.5 * faceA) * _UseMaps));
                 }
                 float3 V = normalize(_WorldSpaceCameraPos - i.wpos);
                 // White key light from above the camera, a little to the right: the model reads the
                 // same in every arena and on every screen.
                 float3 camRight = normalize(cross(float3(0, 1, 0), V));
                 float3 L = normalize(V + float3(0, 0.9, 0) - camRight * 0.35);
-                float wrap = saturate(dot(n, L) * 0.6 + 0.4);
-                float3 lit = 0.42 + 0.68 * wrap;
+                half wrap = saturate(dot(n, L) * 0.6 + 0.4);
+                half3 lit = 0.42 + 0.68 * wrap;
                 // Soft sky/ground fill, neutral.
                 lit += (n.y * 0.08);
 
                 // Arena lamps and the rift add a hint of their colour, desaturated and capped.
-                float3 pts = 0;
-                for (int k = 0; k < 8; k++)
+                half3 pts = 0;
+                for (int k = 0; k < min(8, (int)_ArenaPointCount); k++)
                 {
                     float4 p = _ArenaPointPos[k];
                     if (p.w <= 0) continue;
@@ -144,18 +156,18 @@ Shader "Ranksurge/Hunter"
                     float dist = length(d);
                     float att = saturate(1 - dist / p.w);
                     att *= att;
-                    float3 c = _ArenaPointColor[k].rgb;
-                    float lum = dot(c, float3(0.299, 0.587, 0.114));
+                    half3 c = _ArenaPointColor[k].rgb;
+                    half lum = dot(c, float3(0.299, 0.587, 0.114));
                     pts += lerp(lum.xxx, c, 0.35) * att * saturate(dot(n, d / max(dist, 0.001)) * 0.7 + 0.3);
                 }
                 lit += min(pts, 0.25);
 
-                float3 col = tex * lit;
+                half3 col = tex * lit;
                 if (_UseMaps > 0)
                 {
                     half4 ms = tex2D(_MSMap, i.uv);
                     float3 h = normalize(L + V);
-                    float gloss = ms.a;
+                    half gloss = ms.a;
                     col += pow(saturate(dot(n, h)), 8 + gloss * 56) * gloss * 0.22 * lerp(1, tex, ms.r);
                 }
 
@@ -167,7 +179,7 @@ Shader "Ranksurge/Hunter"
                 // Only the bright texels shine: Kai's gold runes glow and the dark steel stays dark.
                 col += tex * _Glow.rgb;
 
-                float rimAmt = min(_Rim.a, 0.35);
+                half rimAmt = min(_Rim.a, 0.35);
                 col += _Rim.rgb * pow(1 - saturate(dot(n, V)), 3.0) * rimAmt * 0.9;
                 col = lerp(col, _Flash.rgb * 1.5, _Flash.a);
                 col += _EdgeColor.rgb * edgeGlow * 3;

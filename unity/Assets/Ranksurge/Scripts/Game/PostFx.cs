@@ -71,6 +71,18 @@ namespace Ranksurge.Game
             Mood(-1);
         }
 
+        /// <summary>
+        /// Caps the 3D view on very sharp phones (ScreenLayout.RenderScale). The interface is drawn over it at full
+        /// sharpness. Not in the editor, where it would change the pipeline asset on disk.
+        /// </summary>
+        public static void FitSharpness(int width, int height)
+        {
+#if !UNITY_EDITOR
+            var urp = UniversalRenderPipeline.asset;
+            if (urp != null) urp.renderScale = Ranksurge.Core.ScreenLayout.RenderScale(width, height);
+#endif
+        }
+
         static ColorAdjustments _color;
         const float RestSaturation = 8f, RestContrast = 6f;
 

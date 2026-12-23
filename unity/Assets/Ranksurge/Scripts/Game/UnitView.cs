@@ -80,6 +80,11 @@ namespace Ranksurge.Game
         public LongPress Hold;
 
         static MaterialPropertyBlock _mpb;
+        static readonly int FlashId = Shader.PropertyToID("_Flash"), RimId = Shader.PropertyToID("_Rim"),
+            DissolveId = Shader.PropertyToID("_Dissolve"), EdgeId = Shader.PropertyToID("_EdgeColor");
+        /// <summary>The look last handed to the renderers, so a unit standing still costs nothing.</summary>
+        (Color flash, Color rim, float dissolve, float gear, int parts) _applied = (default, default, -1, -1, -1);
+        Color _nameTint = Palette.TextMain;
         float _flash, _rim, _dissolve;
         Color _flashColor = Color.white, _rimColor;
         float _phase;
@@ -396,6 +401,15 @@ namespace Ranksurge.Game
             PlaceHud();
         }
 
+        /// <summary>
+        /// Moves a plate only when it has somewhere to go: any write, however small, makes Unity put the whole
+        /// layer together again. A quarter of a UI unit can't be seen.
+        /// </summary>
+        public static void Move(RectTransform rt, Vector2 at)
+        {
+            if ((rt.anchoredPosition - at).sqrMagnitude > 0.0625f) rt.anchoredPosition = at;
+        }
+
         /// <summary>Keeps the name, bars and tap area on the unit as the camera moves.</summary>
         public void PlaceHud()
         {
@@ -413,7 +427,7 @@ namespace Ranksurge.Game
                 PlateTarget = p + new Vector2(0, 30);
                 // The battle screen pushes stacked plates apart after every unit has placed its own
                 // (BattleScreen.SeparatePlates); until then a plate sits on its target.
-                Hud.anchoredPosition = PlateTarget + PlateNudge;
+                Move(Hud, PlateTarget + PlateNudge);
             }
             if (!_hitArea) return;
             var body = Root.position;
@@ -421,8 +435,9 @@ namespace Ranksurge.Game
             {
                 float h = Mathf.Max(60f, head.y - foot.y);
                 var rt = _hitArea.rectTransform;
-                rt.anchoredPosition = (foot + head) * 0.5f;
-                rt.sizeDelta = new Vector2(Mathf.Max(120f, h * 0.6f), h);
+                Move(rt, (foot + head) * 0.5f);
+                var size = new Vector2(Mathf.Max(120f, h * 0.6f), h);
+                if ((rt.sizeDelta - size).sqrMagnitude > 1f) rt.sizeDelta = size;
             }
         }
 
@@ -487,7 +502,7 @@ namespace Ranksurge.Game
         void SetEmphasis(bool on, float dt)
         {
             _plateScale = Mathf.MoveTowards(_plateScale, on ? 1f : BattleLayout.IdlePlateScale, dt * 2.5f);
-            if (Hud) Hud.localScale = new Vector3(_plateScale, _plateScale, 1);
+            if (Hud && Hud.localScale.x != _plateScale) Hud.localScale = new Vector3(_plateScale, _plateScale, 1);
             if (on == _emph) return;
             _emph = on;
             WriteName();
@@ -534,9 +549,17 @@ namespace Ranksurge.Game
 
         public void SetUlt(double charge) { if (_ult) _ult.Set((float)(charge / 100.0), false); }
 
+        readonly List<(StatusId id, int turns)> _chips = new List<(StatusId, int)>();
+
         public void SetStatuses(List<StatusState> statuses)
         {
             if (!_statusRow) return;
+            // Called after every action for every unit: nothing to do when the chips already say this.
+            bool same = statuses.Count == _chips.Count;
+            for (int i = 0; same && i < statuses.Count; i++) same = _chips[i] == (statuses[i].id, statuses[i].turns);
+            if (same) return;
+            _chips.Clear();
+            foreach (var st in statuses) _chips.Add((st.id, st.turns));
             Ui.Clear(_statusRow);
             const float Size = 50, Gap = 6;
             float start = -(statuses.Count * (Size + Gap) - Gap) / 2 + Size / 2;
@@ -619,7 +642,10 @@ namespace Ranksurge.Game
                 float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (targetable ? 8f : 6f));
                 var nc = active ? Color.Lerp(Palette.TextMain, Palette.SurgeGold, 0.6f + 0.4f * pulse)
                     : targetable ? Color.Lerp(Palette.TextMain, Palette.HpEnemy, 0.35f + 0.65f * pulse) : Palette.TextMain;
-                _nameText.color = Color.Lerp(_nameText.color, nc, 1 - Mathf.Exp(-dt * 14f));
+                _nameTint = Color.Lerp(_nameTint, nc, 1 - Mathf.Exp(-dt * 14f));
+                // The letters stay white and the renderer tints them: a new text colour would draw every letter again.
+                _nameText.color = Color.white;
+                _nameText.canvasRenderer.SetColor(_nameTint);
             }
             float rimTarget = (active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
             // No rim glow on 3D hunters at all (Subarna, 2026-12-15: "remove the yellow glow around
@@ -632,9 +658,19 @@ namespace Ranksurge.Game
 
         void Apply()
         {
+            var flash = new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash);
+            var rim = new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim);
+            // Counted, so a part that joins later (a weapon swapped in) gets the look too.
+            int parts = (_model != null ? _model.Renderers.Count + _model.GearRenderers.Count : 0)
+                + (_rig != null ? _rig.Renderers.Count + _rig.PropRenderers.Count : 0)
+                + (_hunter != null ? _hunter.Renderers.Count + _hunter.GearRenderers.Count : 0);
+            var look = (flash, rim, _dissolve, _gearFade, parts);
+            if (look.Equals(_applied)) return;
+            _applied = look;
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             if (HasModel)
             {
+                SetDissolving(_dissolve > 0 || _gearFade > 0);
                 _mpb.Clear();
                 SetFx(_mpb);
                 if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
@@ -646,7 +682,7 @@ namespace Ranksurge.Game
                     if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
                     _gearMpb.Clear();
                     SetFx(_gearMpb);
-                    _gearMpb.SetFloat("_Dissolve", Mathf.Max(_dissolve, _gearFade));
+                    _gearMpb.SetFloat(DissolveId, Mathf.Max(_dissolve, _gearFade));
                     foreach (var r in _model.GearRenderers) if (r) { r.SetPropertyBlock(_gearMpb); r.enabled = _gearFade < 1; }
                 }
                 return;
@@ -666,16 +702,42 @@ namespace Ranksurge.Game
             {
                 if (!r) continue;
                 r.SetPropertyBlock(_mpb);
-                if (!r.sharedMaterial || !r.sharedMaterial.HasProperty("_Dissolve")) r.enabled = _dissolve < 0.5f;
+                if (!r.sharedMaterial || !r.sharedMaterial.HasProperty(DissolveId)) r.enabled = _dissolve < 0.5f;
+            }
+        }
+
+        /// <summary>
+        /// Switches the unit's materials to the shader version that can break up, only while it forms or dies.
+        /// Weapon and block-built materials can be shared between units, so those stay on it: one unit standing up mustn't
+        /// stop another's weapon from breaking up.
+        /// </summary>
+        void SetDissolving(bool on)
+        {
+            if (_model != null) Dissolving(_model.Renderers, on, false);
+            if (_model != null) Dissolving(_model.GearRenderers, on, false);
+            if (_rig != null) Dissolving(_rig.Renderers, on, true);
+            if (_rig != null) Dissolving(_rig.PropRenderers, on, false);
+            if (_hunter != null) Dissolving(_hunter.Renderers, on, true);
+            if (_hunter != null) Dissolving(_hunter.GearRenderers, on, false);
+        }
+
+        static void Dissolving(List<Renderer> parts, bool on, bool own)
+        {
+            foreach (var r in parts)
+            {
+                var m = r ? r.sharedMaterial : null;
+                if (!m) continue;
+                if (on) m.EnableKeyword("RS_DISSOLVE");
+                else if (own) m.DisableKeyword("RS_DISSOLVE");
             }
         }
 
         void SetFx(MaterialPropertyBlock b)
         {
-            b.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
-            b.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
-            b.SetFloat("_Dissolve", _dissolve);
-            b.SetColor("_EdgeColor", Glow.Hdr(2f));
+            b.SetColor(FlashId, new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
+            b.SetColor(RimId, new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
+            b.SetFloat(DissolveId, _dissolve);
+            b.SetColor(EdgeId, Glow.Hdr(2f));
         }
 
         // ---------- reactions ----------

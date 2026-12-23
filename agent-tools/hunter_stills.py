@@ -20,7 +20,9 @@ import measure_models as M
 UNITY = os.path.join(HERE, "../unity/Assets")
 # Worn and slung weapons have no grip in the table: they sit on their bone as Hunter3D.Weapons.cs puts them.
 WORN = {"toma": {"R": dict(pos=(0, 0, 0), q=(0, 0, 0, 1)), "L": dict(pos=(0, 0, 0), q=(0, 0, 0, 1))},
-        "mags": {"Spine2": dict(pos=(0, 0, -.16), q=(0, 0, -.1045, .9945))}}
+        "mags": {"Spine2": dict(pos=(0, 0, -.16), q=(0, 0, -.1045, .9945))},
+        "hollis": {"R": dict(pos=(0, 0, 0), q=(0, 0, 0, 1))},
+        "juno": {s: dict(bone="Spine2", pos=(x, .55, -.05), q=(0, .3827, 0, .9239)) for s, x in (("one", -.45), ("two", .45))}}
 Z_UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
 
 
@@ -69,14 +71,14 @@ def main(out, hunter, prop, *moments, fbx=None):
         G = m.hang(m.pose(clip, [float(at)]))
         P = [m.skin(G)]
         for side, g in grips.items():
-            hand = G[{"R": "RightHand", "L": "LeftHand"}.get(side, side)][0]
+            hand = G[{"R": "RightHand", "L": "LeftHand"}.get(side, g.get("bone", side))][0]
             R = hand[:3, :3] / np.linalg.norm(hand[:3, :3], axis=0)
             u = H / 3.3
             local = np.array(g["pos"]) * u + weapon * u * ([-1, 1, 1] if g.get("flip") else 1) @ quat(*g["q"]).T
             P.append(hand[:3, 3] + local @ R.T)
         tiles.append(cs.tile(np.concatenate(P) @ Z_UP.T * k, (T, UV, tex), floor * k, "%s %s s" % (clip, at), 420))
     sheet = cs.grid(tiles, 2)
-    art = Image.open(os.path.join(UNITY, "Resources/Art", hunter + "-cutin.png")).convert("RGBA")
+    art = Image.open(os.path.join(UNITY, "Resources/Art", ("kai" if hunter == "kai-e" else hunter) + "-cutin.png")).convert("RGBA")
     art.thumbnail((700, sheet.height))
     page = Image.new("RGB", (art.width + sheet.width, sheet.height), (40, 32, 48))
     page.paste(art, (0, 0), art)

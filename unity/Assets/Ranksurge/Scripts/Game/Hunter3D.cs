@@ -256,6 +256,7 @@ namespace Ranksurge.Game
             _tip = 0.92f;
             var darkSteel = Arena.Solid(Palette.Hex("#3A3F47"));
             _runeMat = new Material(Arena.Emissive(Palette.SurgeGold, Palette.SurgeGold, 0.55f));
+            root.gameObject.AddComponent<OwnedMaterial>().Material = _runeMat;
             // The Meshy chain blade for Kai's current rank (plans/2026-12-15-weapon-props.md):
             // the prop is authored at u=1 with the grip at the origin and the tip at +0.92
             // along the hand bone's +Y (re-authored to the reference proportions in

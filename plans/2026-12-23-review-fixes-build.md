@@ -1,7 +1,7 @@
 # Every review finding: the build
 
 Version 1.0, 2026-12-23. The owner asked for every finding from every skill review to be fixed in one new pull request, after
-#212 is merged. Nothing is built yet. Numbers are the finding numbers in each review; the reviews hold the evidence and fixes.
+#212 is merged. All nine groups are built. Numbers are the finding numbers in each review; the reviews hold the evidence and fixes.
 One pull request, one commit per group below, so each part can be reviewed and undone alone.
 
 Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-review.md), [sound](2026-12-23-audio-review.md),
@@ -55,6 +55,21 @@ Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-re
 - Kai's chain moves, and everyone's group slams, start early enough to land on the contact frame (4).
 - A miss shows no spark, thud, shake or freeze; a swing is heard and the target steps aside (9).
 - A cut-in plays in full (1.29 s) the first time a move is used in a battle, then in 0.6 s (11, the review's recommendation).
+
+### Group 8 as built
+
+- **Sharpness:** the 3D view is drawn at most 1080 pixels wide; text and buttons stay native. An untouched Home drops to 30 frames a second after 20 seconds.
+- **Drawing:** dissolving is a shader variant of its own, lamp and shadow loops stop at what the stage has, and lamps skip the plaza's outer
+  town, which none of them reach.
+- **Opening screens:** the plaza is read in the background at start, effects and boss art load before the first strike, and round portraits are cut on
+  the graphics chip. The Hunters list makes the cards in view first.
+- **Battle screen:** the turn bar, damage numbers and plates are reused and only redrawn when they change. In Gear, a tap redraws only what changed.
+- **Memory:** painted art no longer in use is let go after every fourth battle and when the phone says it is short.
+- **Weapons:** 17 props went from 14,000 to 31,500 triangles down to 6,000. Sizes moved by at most 0.34% (Coralie's harp). Eira's glaive stays at
+  16,610: its texture is cut in too many pieces. A test now holds the limit. Previews, not in-engine:
+  [before and after](art/review-fixes-2026-12-23/lighter-weapons.jpg), [in hand](art/review-fixes-2026-12-23/lighter-weapons-in-hand.jpg).
+- **Left, with the reason:** cloth physics (performance 8), unused run and walk clips (size 7), code stripping (size 9), dense hunter bodies, a graphics
+  setting and pipeline warm-up. Each needs a phone measurement first, or could break something only the engine shows.
 
 ## Needs something from the owner first
 

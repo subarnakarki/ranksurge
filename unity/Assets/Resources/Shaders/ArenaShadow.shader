@@ -24,6 +24,7 @@ Shader "Ranksurge/ArenaShadow"
 
             float _Strength;
             float4 _ArenaShadow[8];     // xz feet, z = height of the caster, w = strength
+            float _ArenaShadowCount;    // how many of the eight are cast
             float4 _ArenaShadowDir;     // xy: shadow direction on the ground (unit), z length scale
 
             struct appdata { float4 vertex : POSITION; };
@@ -45,7 +46,7 @@ Shader "Ranksurge/ArenaShadow"
                 float2 sd = _ArenaShadowDir.xy;
                 float2 perp = float2(-sd.y, sd.x);
                 float shade = 0;
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < min(8, (int)_ArenaShadowCount); i++)
                 {
                     float4 s = _ArenaShadow[i];
                     if (s.w <= 0) continue;

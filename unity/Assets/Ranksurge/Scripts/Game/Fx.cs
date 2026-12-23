@@ -100,6 +100,25 @@ namespace Ranksurge.Game
             return ps;
         }
 
+        static bool _warm;
+
+        /// <summary>
+        /// Makes the effect pictures and particle systems a battle can need, one a frame, so the first shield or
+        /// ultimate doesn't stop to draw them. Runs once per game, while the first battle opens.
+        /// </summary>
+        public static IEnumerator Prewarm()
+        {
+            if (_warm) yield break;
+            foreach (Kind k in System.Enum.GetValues(typeof(Kind))) { Emitter(k); yield return null; }
+            var pictures = new System.Func<Object>[]
+            {
+                () => Art.HexTex, () => Art.SpeedLines, () => Art.SlashTex, () => Art.RingTex, () => Art.BeamTex,
+                () => Art.ChainTex, () => Art.BoltTex, () => Art.NoiseTex, () => Art.FadeDownTex,
+            };
+            foreach (var make in pictures) { make(); yield return null; }
+            _warm = true;
+        }
+
         /// <summary>Emits count particles at pos, flying outward in a spread around dirDeg.</summary>
         public static void Burst(Kind kind, Vector3 pos, Color color, int count, float speed, float size, float life,
             float dirDeg = 90, float spreadDeg = 360, float radius = 0.05f, float speedJitter = 0.5f, float spin = 0)

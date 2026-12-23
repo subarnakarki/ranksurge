@@ -56,6 +56,17 @@ namespace Ranksurge.Game
         /// </summary>
         public static void FitCanvas(CanvasScaler s) => s.matchWidthOrHeight = Wide(Screen.width, Screen.height) ? 1f : 0f;
 
+        /// <summary>
+        /// Gives a part of the screen its own canvas, so a change in it doesn't make Unity put the rest together
+        /// again. It keeps its place in the drawing order. Pass touch when something in it can be tapped.
+        /// </summary>
+        public static RectTransform OwnCanvas(this RectTransform rt, bool touch = false)
+        {
+            rt.gameObject.AddComponent<Canvas>();
+            if (touch) rt.gameObject.AddComponent<GraphicRaycaster>();
+            return rt;
+        }
+
         public static void EnsureEventSystem()
         {
             if (EventSystem.current != null) return;

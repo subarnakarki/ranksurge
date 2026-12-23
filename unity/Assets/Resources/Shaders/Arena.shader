@@ -30,6 +30,9 @@ Shader "Ranksurge/Arena"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.0
+            // Only while a body forms or breaks up (UnitView): a shader that can drop pixels stops the graphics
+            // chip from skipping hidden ones, so everything standing still uses the version without it.
+            #pragma multi_compile_local_fragment _ RS_DISSOLVE
             #include "UnityCG.cginc"
 
             sampler2D _MainTex;
@@ -53,7 +56,9 @@ Shader "Ranksurge/Arena"
             float4 _ArenaFog;           // x start, y end, z max amount, w height fade
             float4 _ArenaPointPos[8];   // xyz position, w range
             float4 _ArenaPointColor[8];
+            float _ArenaPointCount;     // how many of the eight are lit
             float4 _ArenaShadow[8];     // xz feet, z = height of the caster, w = strength
+            float _ArenaShadowCount;    // how many of the eight are cast
             float4 _ArenaShadowDir;     // xy: shadow direction on the ground (unit), z length scale
 
             // No vertex colours: Unity's primitive meshes have none.
@@ -84,7 +89,7 @@ Shader "Ranksurge/Arena"
                 float2 sd = _ArenaShadowDir.xy;
                 float2 perp = float2(-sd.y, sd.x);
                 float shade = 0;
-                for (int i = 0; i < 8; i++)
+                for (int i = 0; i < min(8, (int)_ArenaShadowCount); i++)
                 {
                     float4 s = _ArenaShadow[i];
                     if (s.w <= 0) continue;
@@ -106,6 +111,7 @@ Shader "Ranksurge/Arena"
             {
                 // Creatures break apart into glowing blocks when they die (and form from them on arrival).
                 float edgeGlow = 0;
+                #ifdef RS_DISSOLVE
                 if (_Dissolve > 0)
                 {
                     float3 cell = floor(i.wpos * 7.0);
@@ -114,6 +120,7 @@ Shader "Ranksurge/Arena"
                     clip(hn - cut);
                     edgeGlow = saturate(1 - (hn - cut) / 0.12);
                 }
+                #endif
                 half4 raw = tex2D(_MainTex, i.uv);
                 half4 tex = raw * _Color;
                 float3 n = normalize(i.wnrm);
@@ -127,7 +134,7 @@ Shader "Ranksurge/Arena"
                 lit *= lerp(0.55, 1, sunShadow);
 
                 float3 spec = 0;
-                for (int k = 0; k < 8; k++)
+                for (int k = 0; k < min(8, (int)_ArenaPointCount); k++)
                 {
                     float4 p = _ArenaPointPos[k];
                     if (p.w <= 0) continue;
