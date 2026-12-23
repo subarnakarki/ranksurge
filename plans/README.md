@@ -4,6 +4,13 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Balance review](2026-12-23-balance-review.md) | Simulated players finish all 84 stages in about six days; Surge Sigils cannot be spent after the tutorial; Vitality is far ahead; three smaller bugs | 1.0: review, awaiting the owner's picks |
+| [Code and build review](2026-12-23-code-build-review.md) | Why the capture jobs hung, merges not gated on tests, the app version stuck at 1.0, no crash reports, a tap ignored after a hold | 1.0: review, awaiting the owner's picks |
+| [Save safety review](2026-12-23-save-safety-review.md) | An unreadable save starts a new game; date changes freeze energy or repeat rewards; cloud save faults to fix before it is switched on | 1.0: review, awaiting the owner's picks |
+| [Screens review](2026-12-23-ui-ux-review.md) | Success messages wiped at once, Back stacking dialogs, stash taps that equip, 900 crystals on one tap, small tap targets | 1.0: review, awaiting the owner's picks |
+| [Sound review](2026-12-23-audio-review.md) | A near-silent ultimate, clipping when hits stack, music too low for phone speakers, story voices ignoring the sound settings | 1.0: review, awaiting the owner's picks |
+| [Animation and camera review](2026-12-23-animation-camera-review.md) | Monster skill clips that may start metres behind, hits landing before the swing, ultimates that never close in | 1.0: review, awaiting the owner's picks |
+| [Visuals review](2026-12-23-visuals-review.md) | Brand-like marks on Kofi and Mags, weapons appearing without their owner, effects not facing the camera, smeared Kai portraits | 1.0: review, awaiting the owner's picks |
 | [Remove the capture jobs](2026-12-23-remove-capture-jobs.md) | CI no longer runs the twelve screenshot and video jobs; what stays and what is lost | 1.0: built |
 | [Model tests and Odette's stance](2026-12-23-model-tests-and-odette-stance.md) | The eight failing model tests fixed at the cause (hovering hunters, the Canal Lurker's pounce, outdated checks), and Odette standing straight | 1.0: built, waiting on Unity CI |
 | [Battle feel, build size and minion sizes: the build](2026-12-23-battle-feel-and-size-build.md) | Items 2 to 7 of the three reviews (compressed art and textures, background music, performance readout, group hits, knock-outs on the blow, feel settings, hit weight) and five minions scaled below the bosses | 1.0: code written, needs CI, captures, review and Subarna's phone |
