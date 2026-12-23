@@ -1,4 +1,5 @@
 using System.IO;
+using Ranksurge.Core;
 using Ranksurge.Game;
 using UnityEditor;
 using UnityEditor.Build;
@@ -39,9 +40,23 @@ namespace Ranksurge.EditorTools
         [MenuItem("Ranksurge/Set Up Project")]
         public static void Apply()
         {
+            Assets();
+            Player();
+            Scene();
+            AssetDatabase.SaveAssets();
+            Debug.Log("Ranksurge: project set up (URP, bloom profile, portrait Android settings, Main scene).");
+        }
+
+        /// <summary>
+        /// The half that only makes and assigns assets: pipeline, bloom profile, models and weapons. It never touches the
+        /// open scene, so a test's setup may call it. Scene() replaces the open scene, and in a capture run that threw away
+        /// the test runner's own scene, so the test never started (plans/2026-12-23-code-build-review.md, finding 1).
+        /// </summary>
+        public static void Assets()
+        {
             Directory.CreateDirectory(SettingsDir);
-            Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             Directory.CreateDirectory("Assets/Resources");
+            PlayerSettings.colorSpace = ColorSpace.Linear;
 
             var pipeline = Pipeline();
             GraphicsSettings.defaultRenderPipeline = pipeline;
@@ -61,10 +76,7 @@ namespace Ranksurge.EditorTools
             HunterModelSetup.Apply();
             MonsterModelSetup.Apply();
             WeaponPropSetup.Apply();
-            Player();
-            Scene();
             AssetDatabase.SaveAssets();
-            Debug.Log("Ranksurge: project set up (URP, bloom profile, portrait Android settings, Main scene).");
         }
 
         static UniversalRenderPipelineAsset Pipeline()
@@ -161,7 +173,6 @@ namespace Ranksurge.EditorTools
         {
             PlayerSettings.companyName = "Ranksurge";
             PlayerSettings.productName = "Ranksurge";
-            PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.allowedAutorotateToLandscapeLeft = false;
             PlayerSettings.allowedAutorotateToLandscapeRight = false;
@@ -175,7 +186,8 @@ namespace Ranksurge.EditorTools
             PlayerSettings.SplashScreen.showUnityLogo = false;
             PlayerSettings.SplashScreen.backgroundColor = new Color32(14, 16, 40, 255);
             Icons();
-            if (string.IsNullOrEmpty(PlayerSettings.bundleVersion) || PlayerSettings.bundleVersion == "0.1") PlayerSettings.bundleVersion = "0.2.0";
+            // Always set: a fresh project starts at "1.0", so setting it only when empty never applied.
+            PlayerSettings.bundleVersion = GameVersion.Name;
             EditorUserBuildSettings.buildAppBundle = false;
         }
 
@@ -220,6 +232,7 @@ namespace Ranksurge.EditorTools
             if (!File.Exists(ScenePath))
             {
                 // The game builds itself from code (App boots after the scene loads), so the scene stays empty.
+                Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
                 var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
                 EditorSceneManager.SaveScene(scene, ScenePath);
             }

@@ -174,7 +174,8 @@ namespace Ranksurge.Game
                 var json = JsonUtility.ToJson(save);
                 _dirty = false;
                 await Backend.Save(json);
-                SaveStore.WriteQuiet(save);
+                // The player may have started over or loaded a backup during the upload: that one stays.
+                if (App.I.Save == save) SaveStore.WriteQuiet(save);
                 LastSynced = DateTime.Now;
                 Set(State.Synced);
             }

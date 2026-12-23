@@ -1,6 +1,6 @@
 # Every review finding: the build
 
-Version 1.0, 2026-12-23. The owner asked for every finding from every skill review to be fixed in one new pull request, after
+Version 1.1, 2026-12-23. The owner asked for every finding from every skill review to be fixed in one new pull request, after
 #212 is merged. All nine groups are built. Numbers are the finding numbers in each review; the reviews hold the evidence and fixes.
 One pull request, one commit per group below, so each part can be reviewed and undone alone.
 
@@ -71,12 +71,28 @@ Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-re
 - **Left, with the reason:** cloth physics (performance 8), unused run and walk clips (size 7), code stripping (size 9), dense hunter bodies, a graphics
   setting and pipeline warm-up. Each needs a phone measurement first, or could break something only the engine shows.
 
+### Group 9 as built
+
+- **By-hand captures** (code 1): the project setup is split. Captures call only the assets half, which leaves the open scene alone, and stop at once
+  if the scene was replaced. No capture job returns to CI, by the owner's decision. Nobody has run one yet.
+- **Merging** (2): one check, "Ready to merge", always reports. It passes documents-only pull requests in seconds. Require this one when protecting `main`.
+- **Publishing** (3): only `main` replaces `unity-latest`; a hand run on a branch gets its own release. The new file is up before the old one goes, failed Unity
+  tests are named in the notes, and builds on `main` are not cancelled. The label "build" on a pull request makes an APK of it.
+- **Errors** (4, step 1): the last 20 errors stay on the phone, with "Copy" under About in Settings. A screen that fails to open goes to home, or to the title if
+  home is the one that failed. Symbols are kept with each build. A crash service still waits for the owner.
+- **Version** (5): always 0.2.0, from `Core/GameVersion.cs`.
+- **Finished file** (7, 8): `agent-tools/check_android_build.py` runs after every build. Tried on build 543 it found exactly the two known faults, version 1.0 and
+  the older Android target; vibration, 16 KB pages and the signing key are right. A missing key now stops a build on GitHub.
+- **Target** (9): the test APK targets Android 16 too.
+- **Smaller** (10): an upload no longer writes an old save back, actions are pinned, only the publishing job can write, and only `main` saves Unity's library.
+- Every job has a time limit, except the old web client's, which is being retired.
+
 ## Needs something from the owner first
 
 | Finding | What is needed | Until then |
 |---|---|---|
-| code 2 | Billing page checked and `main` protected, by the owner | The CI part is in group 9 |
-| code 4, crash reports | Choice of a service, and its data safety entry | A guard so a broken screen returns home and logs the error |
+| code 2 | Billing page checked, and `main` protected with the check "Ready to merge", by the owner | The CI part is done |
+| code 4, crash reports | Choice of a service, and its data safety entry | Done: errors kept on the phone, and a broken screen returns home |
 | visuals 5 | Nothing more: the owner sent them | Done in group 6 |
 | visuals 6 | Eight repainted monster cards and a wolf card | Backgrounds cleaned; prompts written |
 | visuals 10 | How the unlisted art and models were made | The list of gaps |

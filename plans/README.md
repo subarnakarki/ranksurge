@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.0: being built |
+| [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.1: built, in review |
 | [Cloud save, at a later date](2026-12-23-cloud-save-for-launch.md) | What must be fixed before cloud save is on; backup codes stay until then; what protects paid content | 1.1: later |
 | [Story pacing and mode rewards](2026-12-23-story-pacing-and-mode-rewards.md) | Normal, Medium and Hard finished near days 7, 16 and 30, weekly Ladder rewards, Expeditions that grow past Normal, Surge Sigils that boost any hunter, an endless tower after launch | 2.0: built, tower waits |
 | [Balance review](2026-12-23-balance-review.md) | Simulated players finish all 84 stages in about six days; Surge Sigils cannot be spent after the tutorial; Vitality is far ahead; three smaller bugs | 1.0: review, awaiting the owner's picks |

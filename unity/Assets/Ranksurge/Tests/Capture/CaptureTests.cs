@@ -1767,15 +1767,15 @@ namespace Ranksurge.Tests
 
     /// <summary>
     /// Runs in the editor before play mode starts: batch mode skips ProjectSetup, so the whole project
-    /// setup runs here (ProjectSetup.Apply, called by name to keep this assembly runtime-only).
-    /// It must be the FULL setup, not a cherry-picked subset: ProjectSetup is the only thing that
+    /// setup runs here (ProjectSetup.Assets, called by name to keep this assembly runtime-only).
+    /// It must be ALL the assets, not a cherry-picked subset, and none of the scene or player half: ProjectSetup is the only thing that
     /// creates the URP pipeline asset and assigns it as the default render pipeline, and the repo
     /// carries no ProjectSettings beyond ProjectVersion.txt. Without it the captures render with the
     /// Built-in pipeline, where the weapon props' URP Lit materials have no usable pass and Unity
     /// silently substitutes the magenta error shader — while the hunters and monsters, on the
     /// pipeline-agnostic Ranksurge/Hunter shader, look fine (plans/2026-12-15-prop-shader-fix.md).
-    /// ProjectSetup.Apply itself runs HunterModelSetup, MonsterModelSetup and WeaponPropSetup.
-    /// After Apply, the reduced-cost capture pipeline replaces the production one (still URP):
+    /// ProjectSetup.Assets itself runs HunterModelSetup, MonsterModelSetup and WeaponPropSetup.
+    /// After it, the reduced-cost capture pipeline replaces the production one (still URP):
     /// the production asset's shadows/HDR/bloom cost &gt;= 5 s/frame on the headless llvmpipe
     /// rasterizer, so no capture battery could finish under it (PR #159's measurements).
     /// </summary>
@@ -1786,7 +1786,8 @@ namespace Ranksurge.Tests
 #if UNITY_EDITOR
             var t = System.Type.GetType("Ranksurge.EditorTools.ProjectSetup, Ranksurge.Editor");
             Assert.IsNotNull(t, "ProjectSetup not found");
-            t.GetMethod("Apply", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
+            var open = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            t.GetMethod("Assets", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
             // Swap to the reduced-cost capture pipeline (still URP, so URP Lit props render truly;
             // the production pipeline's shadows/HDR/bloom cost >= 5 s/frame on the headless
             // llvmpipe rasterizer and no capture battery could finish — ProjectSetup.UseCapturePipeline,
@@ -1794,6 +1795,8 @@ namespace Ranksurge.Tests
             t.GetMethod("UseCapturePipeline", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static).Invoke(null, null);
             UnityEditor.AssetDatabase.SaveAssets();
             UnityEditor.AssetDatabase.Refresh();
+            // The test runner's scene must still be open, or play mode starts without the test and hangs until GitHub stops it.
+            Assert.IsTrue(open == UnityEngine.SceneManagement.SceneManager.GetActiveScene(), "the setup replaced the test runner's scene, so no capture would start");
 #endif
         }
     }

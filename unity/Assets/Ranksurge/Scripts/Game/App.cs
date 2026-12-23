@@ -57,6 +57,7 @@ namespace Ranksurge.Game
             I = this;
             Missions.Clock = () => LoginCalendar.Today;
             DontDestroyOnLoad(gameObject);
+            ErrorReport.Init();
             Application.targetFrameRate = _frameRate = 60;
             Application.lowMemory += FreeMemory;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -269,8 +270,8 @@ namespace Ranksurge.Game
             Resources.UnloadUnusedAssets();
         }
 
-        void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }
-        void OnApplicationQuit() { Persist(); CloudSync.Flush(); }
+        void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); ErrorReport.Flush(); } }
+        void OnApplicationQuit() { Persist(); CloudSync.Flush(); ErrorReport.Flush(); }
 
         /// <summary>Writes the save on this phone, and queues an upload to the cloud copy when something changed.</summary>
         public void Persist() { if (Save != null && SaveStore.Write(Save)) CloudSync.MarkDirty(); }
@@ -294,7 +295,9 @@ namespace Ranksurge.Game
             StopAllCoroutines();
             _paused = false;
             TimeScale = 1f;
-            _screen?.Close();
+            // A screen that opened only half may fail to close as well; the next one must still open.
+            try { _screen?.Close(); }
+            catch (Exception e) { Debug.LogException(e); }
             Fx.ClearAll();
             // A bloom pulse stopped half way would leave the whole game too bright.
             PostFx.Reset();
@@ -305,10 +308,28 @@ namespace Ranksurge.Game
             SkyColor(Palette.Ink);
             _screen = next;
             Music.Play(next.Song);
-            next.Open(this);
+            try { next.Open(this); }
+            catch (Exception e) { OpenFailed(next, e); return; }
             // A screen may send the player on as it opens; its lists are then not this one's.
             if (lists != null && _screen == next) Scroll.Write(UiRoot, lists);
             if (leaving is BattleScreen && !(_screen is BattleScreen) && ++_battles % BattlesPerTidy == 0) FreeMemory();
+        }
+
+        float _failedAt = -100f;
+
+        /// <summary>
+        /// A screen broke while opening. Records why, tells the player and goes home instead of leaving a half-built screen.
+        /// If home itself breaks, or it happens again at once, the title is next, and it waits for a tap: this can't loop.
+        /// </summary>
+        void OpenFailed(GameScreen next, Exception e)
+        {
+            Debug.LogException(e);
+            if (_screen != next) return; // it had already sent the player on to a screen that works
+            bool again = Time.unscaledTime - _failedAt < 10f;
+            _failedAt = Time.unscaledTime;
+            Chrome.Toast("That screen couldn't open. Your progress is safe.", Palette.GoldLight);
+            if (Save == null || next is TitleScreen) return;
+            Show(again || next is HomeScreen || TutorialFlow.Active ? (GameScreen)new TitleScreen() : new HomeScreen());
         }
 
         /// <summary>Starts a fresh save (used by Settings).</summary>

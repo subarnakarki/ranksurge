@@ -1,12 +1,19 @@
 name: unity
 
-# Docs-only changes (plans/, Markdown) never start a build: only game code and assets do.
+# Docs-only changes (plans/, Markdown) never start a build: only game code and assets do. On a pull request the workflow
+# still starts, finds nothing to test and reports "Ready to merge" in seconds. That one check is what `main` should require:
+# a required check that never reports would block every documents-only pull request.
+#
+# Put the label "build" on a pull request to get an APK of it as well (the slow part, 20 to 50 minutes).
+#
+# Do not rename or replace this file: the version code of every APK and store bundle is its run number, and a new file
+# starts again at 1, which Play and every phone refuse. If it must happen, add the last number to androidVersionCode.
 on:
   push:
     branches: [main]
-    paths: ['unity/**', '!unity/**/*.md', '.github/workflows/unity.yml']
+    paths: ['unity/**', '!unity/**/*.md', '.github/workflows/unity.yml', 'agent-tools/check_android_build.py']
   pull_request:
-    paths: ['unity/**', '!unity/**/*.md', '.github/workflows/unity.yml']
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
     inputs:
       store:
@@ -14,30 +21,54 @@ on:
         type: boolean
         default: false
 
+# Read only. A job that needs more asks for it itself.
 permissions:
-  contents: write
-  # The test runner posts its results as a check run.
-  checks: write
+  contents: read
 
-# A newer push to the same branch or PR cancels the older run instead of building twice.
+# A newer push to the same pull request cancels the older run. On main a build that has started always finishes, so a busy
+# hour still ends with an APK; the newest push waits its turn.
 concurrency:
   group: unity-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
   # Unity 6.3 LTS. Extended LTS builds (later 6000.0 patches) need an Industry or Enterprise license.
   UNITY_VERSION: 6000.3.30f1
 
+# Actions are pinned to exact commits, because they run beside the licence and the signing keys. The comment is the version.
 jobs:
+  changes:
+    name: Does this touch the game?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      game: ${{ steps.look.outputs.game }}
+    steps:
+      # A pull request is checked out merged into its base, so the first parent is the base.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { fetch-depth: 2 }
+      - id: look
+        run: |
+          game=yes
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --name-only HEAD^1 HEAD > "$RUNNER_TEMP/changed"
+            grep -E '^(unity/|\.github/workflows/unity\.yml$|agent-tools/check_android_build\.py$)' "$RUNNER_TEMP/changed" | grep -qvE '\.md$' || game=no
+          fi
+          echo "game=$game" >> "$GITHUB_OUTPUT"
+          echo "Game files changed: $game"
+
   code:
     # Runs without a Unity license: rules tests plus a compile check of the game code.
     name: C# rules tests and game compile check
+    needs: changes
+    if: needs.changes.outputs.game == 'yes'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with: { dotnet-version: '8.0.x' }
-      - uses: actions/cache@v4
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.nuget/packages
           key: nuget-${{ hashFiles('unity/ci/**/*.csproj') }}
@@ -49,7 +80,10 @@ jobs:
   license:
     # The Unity jobs need UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD repository secrets.
     name: Check for Unity license
+    needs: changes
+    if: needs.changes.outputs.game == 'yes'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       ok: ${{ steps.check.outputs.ok }}
     steps:
@@ -70,15 +104,20 @@ jobs:
     needs: license
     if: needs.license.outputs.ok == 'yes'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # The test runner posts its results as a check run.
+      checks: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # The Unity image is large; the runner's preinstalled SDKs aren't used here. Kept on
       # purpose: image + Library + build output is exactly the disk-full scenario, and
       # saving about a minute is not worth a broken build.
-      - uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
       - id: library
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: unity/Library
           # Rolling cache: the primary key is unique per run, so the save step below always
@@ -91,7 +130,7 @@ jobs:
           restore-keys: |
             Library-test-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**', 'unity/ProjectSettings/**') }}-
             Library-test-${{ env.UNITY_VERSION }}-
-      - uses: game-ci/unity-test-runner@v4
+      - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -103,13 +142,14 @@ jobs:
           testMode: editmode
           githubToken: ${{ secrets.GITHUB_TOKEN }}
       # Save the imported Library even if tests fail, so the next run skips the long first import.
-      # Always save: the key is unique per run, so cache-hit is always 'false' and must not gate this.
-      # But not on cancellation: a run cancelled mid-import must not publish a half-built Library
+      # Only from main: every pull request reads main's copy, and saving one per run pushed the useful
+      # ones out of GitHub's storage limit, so a run now and then imported everything again (5 minutes).
+      # Not on cancellation: a run cancelled mid-import must not publish a half-built Library
       # as the chain head every later run restores from. !cancelled() still allows failed runs.
-      - if: always() && !cancelled()
+      - if: always() && !cancelled() && github.ref == 'refs/heads/main'
         run: sudo chown -R "$(id -u):$(id -g)" unity/Library || true
-      - if: always() && !cancelled()
-        uses: actions/cache/save@v4
+      - if: always() && !cancelled() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: unity/Library
           key: ${{ steps.library.outputs.cache-primary-key }}
@@ -117,20 +157,21 @@ jobs:
   android:
     name: Android APK
     # Unlike the edit-mode tests, this job keeps its `needs` on the C# job on purpose: it
-    # publishes the "latest" APK, and a red C# check should not ship one.
+    # makes the APK that gets published, and a red C# check should not ship one.
     # See plans/2026-12-15-ci-speedup.md.
     needs: [code, license]
-    # No APK on PRs: the full IL2CPP build is the slowest job and PRs already get the
-    # C# checks plus edit-mode tests. APKs build on merge to main and manual dispatch.
-    if: needs.license.outputs.ok == 'yes' && github.event_name != 'pull_request'
+    # No APK on PRs unless they carry the "build" label: the full IL2CPP build is the slowest job and
+    # PRs already get the C# checks plus edit-mode tests. APKs build on merge to main and manual dispatch.
+    if: needs.license.outputs.ok == 'yes' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'build'))
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       # The Unity image carries its own Android SDK, so the runner's copy can go.
-      - uses: jlumbroso/free-disk-space@v1.3.1
+      - uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
       - id: library
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: unity/Library
           # Rolling cache, same scheme as the test Library cache above: unique key per run,
@@ -141,7 +182,7 @@ jobs:
             Library-Android-${{ env.UNITY_VERSION }}-
       # Unity's Gradle runs as root inside the container with its home mounted here.
       - id: gradle
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/_github_home/.gradle
           # Rolling cache like the Library above: a unique key per run (saved every run below),
@@ -151,7 +192,7 @@ jobs:
           restore-keys: |
             gradle-unity-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**') }}-
             gradle-unity-${{ env.UNITY_VERSION }}-
-      - uses: game-ci/unity-builder@v4
+      - uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -162,9 +203,9 @@ jobs:
           customImage: unityci/editor:ubuntu-${{ env.UNITY_VERSION }}-android-4
           targetPlatform: Android
           androidExportType: androidPackage
-          # The test APK targets API 35; only the Play app bundle below needs API 36 (Play's rule from
-          # Aug 31, 2026). BuildScript.BuildAndroid applies this value.
-          androidTargetSdkVersion: AndroidApiLevel35
+          # Android 16, the same as the Play app bundle below, so testers play what will be sold.
+          # BuildScript.BuildAndroid applies this value.
+          androidTargetSdkVersion: AndroidApiLevel36
           buildName: Ranksurge
           buildMethod: Ranksurge.EditorTools.BuildScript.BuildAndroid
           versioning: None
@@ -176,33 +217,96 @@ jobs:
           androidKeyaliasName: ${{ secrets.ANDROID_KEYALIAS_NAME }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYALIAS_PASS }}
       - if: always()
-        run: sudo chown -R "$(id -u):$(id -g)" unity/Library "${{ runner.temp }}/_github_home" || true
-      - if: always() && !cancelled()
-        uses: actions/cache/save@v4
+        run: sudo chown -R "$(id -u):$(id -g)" unity/Library "${{ runner.temp }}/_github_home" build || true
+      - if: always() && !cancelled() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: unity/Library
           key: ${{ steps.library.outputs.cache-primary-key }}
-      - if: always() && !cancelled()
-        uses: actions/cache/save@v4
+      - if: always() && !cancelled() && github.ref == 'refs/heads/main'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/_github_home/.gradle
           key: ${{ steps.gradle.outputs.cache-primary-key }}
       - run: ls -la build/Android
-      - uses: actions/upload-artifact@v4
+      - name: Check the finished APK
+        run: python3 agent-tools/check_android_build.py build/Android/*.apk --version-code "$GITHUB_RUN_NUMBER"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ranksurge-unity-apk
           path: build/Android/*.apk
-      - name: Publish the latest APK as a prerelease
-        if: github.event_name != 'pull_request'
+      # Needed to read a crash inside the engine or the compiled game.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ranksurge-symbols-${{ github.run_number }}
+          path: build/Android/*symbols*.zip
+          retention-days: 30
+          if-no-files-found: warn
+
+  publish:
+    # The public download. main replaces unity-latest; a hand run on another branch gets a release of its own, so testers
+    # never get a side branch by surprise. It waits for the Unity tests and says so in the notes when they failed.
+    name: Publish the APK
+    needs: [editmode, android]
+    if: ${{ !cancelled() && needs.android.result == 'success' && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: ranksurge-unity-apk }
+      - name: Put it on the release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TESTS: ${{ needs.editmode.result }}
         run: |
-          apk=$(ls build/Android/*.apk | head -n1)
-          cp "$apk" Ranksurge.apk
-          gh release delete unity-latest --yes --cleanup-tag || true
-          gh release create unity-latest Ranksurge.apk --prerelease --target "$GITHUB_SHA" \
-            --title "Ranksurge Unity build (latest)" \
-            --notes "Android APK built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}. Install on an Android phone (allow installs from this source)."
+          tag=unity-latest; title="Ranksurge Unity build (latest)"
+          if [ "$GITHUB_REF" != refs/heads/main ]; then
+            tag="unity-branch-$(echo "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._\n-' '-')"; title="Ranksurge Unity build of $GITHUB_REF_NAME"
+          fi
+          notes="Android APK, build $GITHUB_RUN_NUMBER, from ${GITHUB_SHA::7} on $GITHUB_REF_NAME. Install on an Android phone (allow installs from this source)."
+          [ "$TESTS" = success ] || notes="**Unity tests failed** or did not finish on this build ($TESTS). $notes"
+          new="Ranksurge-$GITHUB_RUN_NUMBER.apk"
+          mv "$(ls ./*.apk | head -n1)" "$new"
+          if ! gh release view "$tag" > /dev/null 2>&1; then
+            mv "$new" Ranksurge.apk
+            gh release create "$tag" Ranksurge.apk --prerelease --target "$GITHUB_SHA" --title "$title" --notes "$notes"
+            exit 0
+          fi
+          # The new file goes up first under its own name. Only then does it take the old one's place, so a failed upload
+          # never leaves testers without a download.
+          gh release upload "$tag" "$new" --clobber
+          assets=$(gh api "repos/$GH_REPO/releases/tags/$tag" --jq '.assets[] | "\(.id) \(.name)"')
+          old=$(echo "$assets" | awk '$2 == "Ranksurge.apk" { print $1 }')
+          id=$(echo "$assets" | awk -v n="$new" '$2 == n { print $1 }')
+          if [ -n "$old" ]; then gh api -X DELETE "repos/$GH_REPO/releases/assets/$old"; fi
+          gh api -X PATCH "repos/$GH_REPO/releases/assets/$id" -f name=Ranksurge.apk > /dev/null
+          gh release edit "$tag" --title "$title" --notes "$notes"
+          gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$tag" -f sha="$GITHUB_SHA" -F force=true > /dev/null \
+            || echo "::warning::The tag $tag still points at an older commit; the notes name the right one."
+
+  ready:
+    # Always runs and always reports. Protect main with this check alone.
+    name: Ready to merge
+    needs: [changes, code, license, editmode]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          GAME: ${{ needs.changes.outputs.game }}
+          CODE: ${{ needs.code.result }}
+          EDITMODE: ${{ needs.editmode.result }}
+        run: |
+          echo "look at files: $CHANGES, game changed: $GAME, rules tests: $CODE, Unity tests: $EDITMODE"
+          if [ "$CHANGES" != success ]; then echo "::error::Could not tell what changed."; exit 1; fi
+          if [ "$GAME" = no ]; then echo "Nothing in the game changed."; exit 0; fi
+          if [ "$CODE" != success ]; then echo "::error::The rules tests or the compile check did not pass."; exit 1; fi
+          # "skipped" means the Unity license secrets are missing, so the tests never ran.
+          if [ "$EDITMODE" != success ]; then echo "::error::The Unity edit-mode tests did not pass ($EDITMODE)."; exit 1; fi
 
   store:
     # The Google Play app bundle (.aab), signed with the Play upload key. It only runs when asked for
@@ -214,6 +318,7 @@ jobs:
     needs: [code, license]
     if: needs.license.outputs.ok == 'yes' && github.event_name == 'workflow_dispatch' && inputs.store
     runs-on: ubuntu-latest
+    timeout-minutes: 90
     steps:
       - id: key
         env:
@@ -225,12 +330,12 @@ jobs:
           if [ -n "$KEY" ] && [ -n "$PASS" ] && [ -n "$ALIAS" ] && [ -n "$ALIAS_PASS" ]; then echo "ok=yes" >> "$GITHUB_OUTPUT"
           else echo "ok=no" >> "$GITHUB_OUTPUT"; echo "::warning::The Play upload key secrets are not set, so no app bundle was built. See plans/2026-12-12-release-readiness.md."; fi
       - if: steps.key.outputs.ok == 'yes'
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - if: steps.key.outputs.ok == 'yes'
-        uses: jlumbroso/free-disk-space@v1.3.1
+        uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
         with: { android: true, dotnet: true, haskell: true, large-packages: false, swap-storage: false }
       - if: steps.key.outputs.ok == 'yes'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: unity/Library
           # Same rolling keys as the android job, so this restores its newest rolling save.
@@ -240,7 +345,7 @@ jobs:
             Library-Android-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**', 'unity/ProjectSettings/**') }}-
             Library-Android-${{ env.UNITY_VERSION }}-
       - if: steps.key.outputs.ok == 'yes'
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ${{ runner.temp }}/_github_home/.gradle
           key: gradle-unity-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -248,7 +353,7 @@ jobs:
             gradle-unity-${{ env.UNITY_VERSION }}-${{ hashFiles('unity/Packages/**') }}-
             gradle-unity-${{ env.UNITY_VERSION }}-
       - if: steps.key.outputs.ok == 'yes'
-        uses: game-ci/unity-builder@v4
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00 # v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -270,9 +375,19 @@ jobs:
           androidKeyaliasPass: ${{ secrets.PLAY_UPLOAD_KEYALIAS_PASS }}
       - if: steps.key.outputs.ok == 'yes'
         run: ls -la build/Android
+      - name: Check the finished bundle
+        if: steps.key.outputs.ok == 'yes'
+        run: python3 agent-tools/check_android_build.py build/Android/*.aab --version-code "$GITHUB_RUN_NUMBER"
       - if: steps.key.outputs.ok == 'yes'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ranksurge-play-bundle-${{ github.run_number }}
           path: build/Android/*.aab
           retention-days: 30
+      - if: steps.key.outputs.ok == 'yes'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ranksurge-play-symbols-${{ github.run_number }}
+          path: build/Android/*symbols*.zip
+          retention-days: 90
+          if-no-files-found: warn

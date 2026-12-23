@@ -48,8 +48,8 @@ namespace Ranksurge.Game
             y = HandbookRow(body, y);
             y = TipsAgainRow(body, y);
             y = Section(body, y - 30, "About");
-            var info = Resources.Load<TextAsset>("BuildInfo");
-            string build = info != null ? info.text.Trim() : "Build made in the editor";
+            y = ErrorRow(body, y);
+            string build = ErrorReport.BuildLine;
             var guide = TutorialFlow.FinishedLine(App.Save);
             if (guide != null) build += "\n" + guide;
             var about = Ui.Text(body, $"Ranksurge {Application.version}\n{build}\nAll art, music and sound were made for this game.\n" +
@@ -178,6 +178,18 @@ namespace Ranksurge.Game
                 Ranksurge.Core.Tips.Reset(Save);
                 App.Persist();
                 Chrome.Toast("Tips will show again");
+            }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        float ErrorRow(RectTransform body, float y)
+        {
+            int n = ErrorReport.Count;
+            var row = Row(body, y, "Error report", n == 0 ? "No errors recorded on this phone" : n == 1 ? "1 error kept on this phone" : n + " errors kept on this phone");
+            Ui.Button(row, "Copy", () =>
+            {
+                GUIUtility.systemCopyBuffer = ErrorReport.Text();
+                Chrome.Toast("Error report copied. Paste it in a message to us.");
             }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
         }
