@@ -377,7 +377,7 @@ namespace Ranksurge.Game
             // Jax's furnace-orb staff is a fitted prop in HeldProps (jax-staff); doha's dome
             // shield is the refitted doha-shield prop, equipped by his "dome shield" case on
             // the left forearm as before.
-            ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1551f, 0.6312f, -0.0647f), // in-mesh sledgehammer (QA fix-all props: registered 2026-12-15 so the hollis-sledgehammer prop is no longer layered over it, and the hammer island's foot weights were moved to the hand; re-measured 2026-12-16 on the PR #161 rigidified FBX — the whole island is hand-carried now, so the farthest carried point is the hammer head's true top; farthest point the hand bone carries from the ground origin, the gate's convention)
+            ["hollis"] = new ModeledWeapon("mixamorig:RightHand", 0.1639f, 0.5090f, -0.0506f), // in-mesh sledgehammer, hanging head-down at bind pose: the farthest point his hand carries from the ground origin (the gate's convention). Re-measured 2026-12-23: the old tip was from before his weights were repaired and pointed at his upper arm
             // mina, nadia, odette and pip left this table 2026-12-21 (A-pose remakes,
             // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless,
             // so their generated weapons are fitted props in HeldProps (mina-staff — which
@@ -445,56 +445,10 @@ namespace Ranksurge.Game
         // divided by 100; see plans/2026-12-17-ground-offset-units-fix.md.
         static readonly Dictionary<string, float> GroundOffsets = new Dictionary<string, float>
         {
-            // Anselm's -2.0 entry (batch B, verified 2026-12-15 against his old pack's
-            // +0.0196 in-engine residual) is replaced 2026-12-17 by the regenerated
-            // model's own measurement (plans/2026-12-17-model-regen-14.md): the new
-            // FBX's Idle1 minimum sits -0.0342 of height below its bind minimum in
-            // Blender (the robe hem dips mid-take), so +0.065 m runtime (+6.5 in the
-            // gate's native frame, ~+0.034 of his 190 native height) centres it.
-            // Blender-derived; the CI gate's in-engine reading is the arbiter, as
-            // with every entry in this table. Converted from +6.5 native to metres
-            // 2026-12-17 (plans/2026-12-17-ground-offset-units-fix.md).
-            ["anselm"] = 0.065f,
-            // Ines (2026-12-16, PR #161): dead centre (+0.0004) on the original pack, but
-            // the staff-rigidify re-export shifted her in-engine idle bake to a -0.0347
-            // residual — just outside the +/-0.030 band — while every Blender-side bake
-            // (bind, stored pose, all three idle takes) is bit-identical between the two
-            // files: the Odette-family engine divergence again. +0.05 m runtime is
-            // ~+0.029 of her height (+5.0 in the gate's native frame against her ~170
-            // native height), landing the gate residual near -0.005; Hunter3D applies
-            // the same offset at runtime, so her idle's lowest point rests on the
-            // floor instead of sinking through it. Converted from +5.0 native to
-            // metres 2026-12-17 (plans/2026-12-17-ground-offset-units-fix.md) - at
-            // +5.0 the runtime added five metres and she never appeared in battle.
-            ["ines"] = 0.05f,
-            // Odette (2026-12-16, PR #164): the Odette-family engine divergence in its
-            // purest form. Her FBX is file-side clean (PR #162: clusters == BindPose,
-            // weights clean, Blender-side LBS min -0.0045 m), and the in-engine probe
-            // (OdetteGroundingProbe, plans/2026-12-16-odette-grounding-probe.md) shows
-            // the prefab's own bone transforms + bindposes reproducing the true pose
-            // on CPU (culprit verts at -0.094 native) while Unity's skinned bake drops
-            // a 166-vert mixamorig:RightLeg-dominant subset (worst family verts
-            // 386-446, weights RightLeg 0.645 / RightFoot 0.355) up to 9.33 native
-            // below its CPU positions, pinning her Idle1 minimum at -9.4228 at every
-            // frac. No FBX edit repairs a bake that disagrees with its own inputs, so
-            // the measured offset compensates: +9.42 native zeroes the gate residual
-            // (-0.0496 -> ~0.000, band untouched); Hunter3D applies the same offset at
-            // runtime, so her idle's lowest point rests on the floor instead of
-            // sinking through it.
-            // Replaced 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md):
-            // the +9.42 above compensated the OLD pack's bake-dropped hem subset. Her
-            // regenerated FBX (the royal-purple redesign) measures -0.0478 of height
-            // in Blender (her feather train dips in Idle1), so +0.091 m runtime
-            // (+9.1 in the gate's native frame, ~+0.048 of her 190 native height)
-            // centres it. The new pack's in-engine bake is a different mesh; CI's
-            // gate reading arbitrates, as with every entry here. Converted from +9.1
-            // native to metres the same day (plans/2026-12-17-ground-offset-units-fix.md)
-            // - at +9.1 the runtime added nine metres and she never appeared in battle.
-            // Re-derived 2026-12-21 (A-pose remake, plans/2026-12-21-apose-model-remakes.md):
-            // the remade FBX measures -0.0412 of height in Blender (Idle1 minimum against
-            // its bind minimum, sampled every frame), so +0.078 m runtime centres it by
-            // the same derivation; CI's gate reading arbitrates.
-            ["odette"] = 0.078f,
+            // Empty since 2026-12-23 (plans/2026-12-23-model-tests-and-odette-stance.md). Anselm (0.065), Ines (0.05)
+            // and Odette (0.078) had offsets for clips that sank below their stored pose. The idles written on
+            // 2026-12-22 stand level with it, so the offsets had them hovering 3 to 4% of their height. An entry
+            // belongs here only when agent-tools/measure_models.py and ModelQaTests both show feet off the floor.
             // Silas's -13.88 entry (2026-12-16, PR #164) is removed 2026-12-17 (model
             // regen, plans/2026-12-17-model-regen-14.md): it compensated his OLD FBX's
             // stored-pose bake dropping an origin vert to -13.0905. His regenerated

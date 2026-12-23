@@ -136,7 +136,8 @@ namespace Ranksurge.Tests
 
         // plans/2026-12-14-meshy-api-batch-import.md plus Odette from plans/2026-12-14-leg-fix-regeneration.md
         // and Ines from plans/2026-12-15-review-fixes-game.md:
-        // the 13 regenerated hunters are rig models with their weapon in the mesh.
+        // the 13 regenerated hunters are rig models. Seven were remade weaponless on 2026-12-21
+        // (plans/2026-12-21-apose-model-remakes.md) and hold a fitted prop; the rest carry the weapon in the mesh.
         static readonly string[] ApiBatch = { "sera", "mina", "haru", "pip", "silas", "jax", "dex", "suki", "nadia", "anselm", "bao", "odette", "ines" };
 
         [Test]
@@ -150,8 +151,10 @@ namespace Ranksurge.Tests
                 Assert.AreEqual("Attack", HunterModels.SlotClip(id, SkillSlot.Basic), id);
                 Assert.AreEqual("DoubleCombo", HunterModels.SlotClip(id, SkillSlot.Skill), id);
                 Assert.AreEqual("TripleCombo", HunterModels.SlotClip(id, SkillSlot.Ultimate), id);
-                Assert.IsTrue(HunterModels.TryModeledWeapon(id, out var w), id + " weapon in the mesh");
-                Assert.That(w.Tip.y, Is.InRange(0.05f, 1.05f), id + " tip height");
+                bool inMesh = HunterModels.TryModeledWeapon(id, out var w), held = HunterModels.TryHeldProp(id, out var prop);
+                Assert.IsTrue(inMesh ^ held, id + (held ? " has two weapons" : " has no weapon")); // CLAUDE.md rule 12
+                if (inMesh) Assert.That(w.Tip.y, Is.InRange(0.05f, 1.05f), id + " tip height");
+                else Assert.Greater(prop.Tip, 0f, id + " prop reach");
             }
             foreach (var old in new[] { "Haru", "Narae", "Sera", "Suki", "Ines" })
                 Assert.IsNull(Resources.Load<GameObject>("Models/" + old + "/" + (old == "Narae" ? "mina" : old.ToLowerInvariant())), old + " older model still in Resources");
@@ -159,14 +162,23 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void ModeledWeaponBonesExistInTheirPrefabs()
+        public void WeaponsExistInTheirPrefabs()
         {
             foreach (var id in ApiBatch)
             {
-                Assert.IsTrue(HunterModels.TryModeledWeapon(id, out var w), id);
                 var prefab = Resources.Load<GameObject>(HunterModels.ResourcePath(id));
                 Assert.IsNotNull(prefab, id);
-                Assert.IsNotNull(FindChild(prefab.transform, w.Bone), id + " has no " + w.Bone);
+                if (HunterModels.TryModeledWeapon(id, out var w))
+                {
+                    Assert.IsNotNull(FindChild(prefab.transform, w.Bone), id + " has no " + w.Bone);
+                    continue;
+                }
+                Assert.IsTrue(HunterModels.TryHeldProp(id, out var prop), id + " has no weapon");
+                var weapon = Resources.Load<GameObject>(HunterModels.WeaponPropPath(prop.Name));
+                Assert.IsNotNull(weapon, id + " prop " + prop.Name + " was not generated");
+                Assert.IsNotEmpty(weapon.GetComponentsInChildren<Renderer>(true), prop.Name + " draws nothing");
+                Assert.IsNotNull(FindChild(prefab.transform, "mixamorig:RightHand"), id + " has no right hand");
+                if (prop.Both) Assert.IsNotNull(FindChild(prefab.transform, "mixamorig:LeftHand"), id + " has no left hand");
             }
         }
 
@@ -343,20 +355,9 @@ namespace Ranksurge.Tests
             // measured intent in the units the consumer actually uses.
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("mina"), 1e-4f);
             Assert.AreEqual(1f, HunterModels.BodyScaleOf("sera"), 1e-4f);
-            // Updated 2026-12-17 (PR #166 model regen): anselm's pin moves from
-            // -2.0 to +6.5. The -2.0 above compensated his OLD pack; the
-            // regenerated model's Idle1 hem dip was re-measured at intake
-            // (-0.0342 of height, Blender-side) and +6.5 native centres it —
-            // the in-engine ground gate (ModelQaTests.HuntersStandOnTheGround,
-            // band unchanged) passes with the new value on the PR's CI run.
-            // Corrected 2026-12-17 (plans/2026-12-17-ground-offset-units-fix.md): the
-            // pin moves from +6.5 to +0.065. The +6.5 was denominated in the gate's
-            // native frame, but GroundOffsetOf's runtime consumer (Hunter3D) reads
-            // Renderer.bounds in world metres, so the entry lifted anselm ~12 m
-            // above his slot in the built player (same defect that hid ines and
-            // odette in battle). The table is runtime metres now; the gate converts
-            // x100 at its point of use and its residual is unchanged.
-            Assert.AreEqual(0.065f, HunterModels.GroundOffsetOf("anselm"), 1e-4f);
+            // Anselm's, Ines's and Odette's offsets were for clips replaced on 2026-12-22 and only lifted their feet
+            // off the floor since (plans/2026-12-23-model-tests-and-odette-stance.md). ModelQaTests measures the soles.
+            foreach (var id in new[] { "anselm", "ines", "odette" }) Assert.AreEqual(0f, HunterModels.GroundOffsetOf(id), 1e-4f, id);
             Assert.AreEqual(0f, HunterModels.GroundOffsetOf("sera"), 1e-4f);
             var dex = HunterModels.RigOf("dex");
             Assert.IsFalse(dex.Idles.Contains("Idle1"), "dex idles into the leg-fold clip");

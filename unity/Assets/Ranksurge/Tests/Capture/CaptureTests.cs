@@ -880,9 +880,9 @@ namespace Ranksurge.Tests
                     string mid = boss ? key.Substring(5) : key;
                     float h = MonsterModels.HeightFor(key);
                     var impacts = new Dictionary<string, float>();
-                    foreach (var (name, s) in new[] { ("Attack", SkillSlot.Basic), ("DoubleCombo", SkillSlot.Skill), ("TripleCombo", SkillSlot.Ultimate) })
-                        if (clips.TryGetValue(name, out var c) && c.length > 0.01f)
-                            impacts[name] = Mathf.Clamp(MonsterModels.ImpactDelay(s) / c.length, 0.05f, 0.98f);
+                    foreach (var s in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
+                        if (clips.TryGetValue(MonsterModels.SlotClip(key, s), out var c) && c.length > 0.01f)
+                            impacts[MonsterModels.SlotClip(key, s)] = Mathf.Clamp(MonsterModels.ImpactDelay(s) / c.length, 0.05f, 0.98f);
                     var slot = new GameObject("cov-" + key).transform;
                     slot.SetParent(stage, false);
                     var view = new MonsterModel3D(slot, key, Chrome.UnitColor(mid, false), h);
