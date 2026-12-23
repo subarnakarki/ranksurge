@@ -61,17 +61,25 @@ namespace Ranksurge.Tests
         // before adding it; the residual is then the runtime's own residual. See
         // plans/2026-12-17-ground-offset-units-fix.md.
         const float NativePerMetre = 100f;
-        // AGENTS rule 11: the shared Attack clip dips the roster in motion. Sampled at 55% of the
-        // clip (the stance audit's sample), the current roster reads 0.61-0.87 of idle height;
-        // the band adds headroom both ways and still fails a pose that cannot articulate
-        // (~1.0, the fused-mass read) or collapses (~0.5 and below, the wolf read).
-        const float DipMin = 0.55f, DipMax = 0.92f;
+        // The soles alone, against the floor the game puts the model on. The check above takes the lowest point of
+        // everything, so a hem or a staff tip below the feet hid Ines hovering 3% of her height. Measured
+        // 2026-12-23: within 0.021 for the whole roster (agent-tools/measure_models.py).
+        const float SoleBand = 0.025f;
+        // Every hunter has an attack of their own since 2026-12-22 (tools/models/author_clips.py), all upright, so the
+        // old 0.55-0.92 band for the shared crouching clip is gone. At 55% of the clip the roster reads 0.907-1.071 of
+        // idle height, and the busiest tenth of the body is 0.086-0.38 of the hunter's height from where it stands in
+        // idle. A collapsed pose fails the first; one that never leaves idle fails the second. SwingMin
+        // compares moments of the attack with each other, so a clip frozen in a striking pose fails too: it reads 0, and
+        // the least a hunter moves is Brigid's 0.044. It looks at the busiest 2%, because some attacks swing only an arm.
+        const float AttackMin = 0.80f, AttackMax = 1.15f, AttackMove = 0.05f, SwingMin = 0.03f;
         // A standing foot bone sits at ankle height (~4-8% of span); Ines's folded shins held
         // hers at ~45%, and Pip's truncated mesh has no feet near the ground at all.
         const float FootBand = 0.15f;
         // Modeled-weapon tips were measured on the imported FBX when registered; a dissolved
         // weapon (Kofi's spear class) falls far short of its registered reach.
         const float TipBand = 0.10f;
+        // The registered tip is a point of the weapon itself, so some vertex the weapon's bone carries sits on it.
+        const float OnWeapon = 0.03f;
         // The band every prop's measured tip must land in, around its registered reach.
         const float BladeBand = 0.10f;
         // Kai's rank blades were re-authored to the reference proportions on 2026-12-15
@@ -97,7 +105,8 @@ namespace Ranksurge.Tests
             public string Error;
             public float BindMinY, BindHeight, BindSpanPct;
             public float IdleMinY, IdleMidMinY, IdleSpanPct, IdleSpanFull;
-            public float AttackSpanFull;
+            public float AttackSpanFull, AttackTravel, AttackSwing;
+            public float SoleMinY = float.MaxValue; // over the idle; MaxValue when no vertex belongs to a foot
             public float FootL, FootR;
             public bool HasFootL, HasFootR;
         }
@@ -128,7 +137,7 @@ namespace Ranksurge.Tests
                 MonsterMeasures[key] = MeasureModel(
                     Resources.Load<GameObject>(MonsterModels.ResourcePath(key)),
                     ClipAt(MonsterModelSetup.Fbx(key), idle),
-                    ClipAt(MonsterModelSetup.Fbx(key), "Attack"));
+                    ClipAt(MonsterModelSetup.Fbx(key), MonsterModels.SlotClip(key, SkillSlot.Basic)));
             }
         }
 
@@ -151,16 +160,30 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>All baked vertex heights of the instance's skinned meshes, in instance space.</summary>
-        static List<float> BakedHeights(GameObject go)
+        static List<float> BakedHeights(GameObject go) => BakedPoints(go).Select(p => p.y).ToList();
+
+        /// <summary>For each vertex, in BakedPoints order: does it belong mostly to a foot or toe bone?</summary>
+        static List<bool> Soles(GameObject go)
         {
-            var ys = new List<float>();
+            var on = new List<bool>();
+            foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var foot = smr.bones.Select(b => b != null && (b.name.Contains("Foot") || b.name.Contains("Toe"))).ToArray();
+                foreach (var w in smr.sharedMesh.boneWeights) on.Add(foot[w.boneIndex0]); // the heaviest comes first
+            }
+            return on;
+        }
+
+        static List<Vector3> BakedPoints(GameObject go)
+        {
+            var ys = new List<Vector3>();
             var mesh = new Mesh();
             foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 smr.BakeMesh(mesh);
                 var verts = mesh.vertices;
                 var m = smr.localToWorldMatrix;
-                for (int i = 0; i < verts.Length; i++) ys.Add(m.MultiplyPoint3x4(verts[i]).y);
+                for (int i = 0; i < verts.Length; i++) ys.Add(m.MultiplyPoint3x4(verts[i]));
             }
             Object.DestroyImmediate(mesh);
             return ys;
@@ -191,14 +214,19 @@ namespace Ranksurge.Tests
 
                 // Standing idle: grounding is the worst (lowest) sample, span and feet at mid-clip.
                 m.IdleMinY = float.MaxValue;
+                var soles = Soles(go);
+                List<Vector3> standing = null;
                 foreach (var frac in new[] { 0f, 0.5f, 1f })
                 {
                     idleClip.SampleAnimation(go, frac * idleClip.length);
                     HunterCloth.PoseNow(go);
-                    var ys = BakedHeights(go);
+                    var points = BakedPoints(go);
+                    var ys = points.Select(p => p.y).ToList();
                     m.IdleMinY = Mathf.Min(m.IdleMinY, ys.Min());
+                    for (int i = 0; i < ys.Count; i++) if (soles[i]) m.SoleMinY = Mathf.Min(m.SoleMinY, ys[i]);
                     if (frac == 0.5f)
                     {
+                        standing = points;
                         ys.Sort();
                         m.IdleMidMinY = ys[0];
                         m.IdleSpanFull = ys[ys.Count - 1] - ys[0];
@@ -211,11 +239,23 @@ namespace Ranksurge.Tests
                     }
                 }
 
-                // The shared Attack pose at mid-clip (the stance audit's 55% sample).
+                // The basic attack at 55% of its clip (the stance audit's sample), then how far the body gets from that
+                // pose at other moments of the same clip, so a clip frozen in any pose reads as no swing.
                 attackClip.SampleAnimation(go, 0.55f * attackClip.length);
                 HunterCloth.PoseNow(go);
-                var atk = BakedHeights(go);
-                m.AttackSpanFull = atk.Max() - atk.Min();
+                var struck = BakedPoints(go);
+                m.AttackSpanFull = struck.Max(p => p.y) - struck.Min(p => p.y);
+                var travel = struck.Select((p, i) => Vector3.Distance(p, standing[i])).ToList();
+                travel.Sort();
+                m.AttackTravel = Percentile(travel, 0.90f) / m.BindHeight;
+                foreach (var frac in new[] { 0f, 0.25f, 0.8f })
+                {
+                    attackClip.SampleAnimation(go, frac * attackClip.length);
+                    HunterCloth.PoseNow(go);
+                    var swing = BakedPoints(go).Select((p, i) => Vector3.Distance(p, struck[i])).ToList();
+                    swing.Sort();
+                    m.AttackSwing = Mathf.Max(m.AttackSwing, Percentile(swing, 0.98f) / m.BindHeight);
+                }
                 return m;
             }
             catch (System.Exception e) // fully qualified: a plain "using System" would make Object ambiguous in this file
@@ -282,7 +322,8 @@ namespace Ranksurge.Tests
                 var states = States(ControllerOf(Resources.Load<GameObject>(MonsterModels.ResourcePath(key))));
                 foreach (var name in new[] { "Idle" }.Concat(OneShotStates).Concat(MonsterModels.IdlesFor(key)))
                     Assert.IsTrue(states.ContainsKey(name), key + " controller has no " + name + " state");
-                Assert.AreEqual("Attack", MotionName(states["Basic"]), key + " Basic");
+                // The Canal Lurker spits from where he stands: his Attack take is a long pounce.
+                Assert.AreEqual(key == "lurker" ? "Skill1" : "Attack", MotionName(states["Basic"]), key + " Basic");
                 Assert.AreEqual("DoubleCombo", MotionName(states["Skill"]), key + " Skill");
                 Assert.AreEqual("TripleCombo", MotionName(states["Ultimate"]), key + " Ultimate");
             }
@@ -327,14 +368,32 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void AttacksDipLikeTheSharedClip()
+        public void SolesStandOnTheGround()
         {
+            var failures = new List<string>();
             foreach (var m in HunterModels.RigModels)
             {
                 var q = NeedMeasure(HunterMeasures, m);
-                float dip = q.AttackSpanFull / q.IdleSpanFull;
-                Assert.That(dip, Is.InRange(DipMin, DipMax), m + " attack height ratio " + dip.ToString("0.000"));
+                if (q.SoleMinY == float.MaxValue) { failures.Add(m + " has no vertex on a foot bone"); continue; }
+                float off = ((q.SoleMinY - q.BindMinY) + HunterModels.GroundOffsetOf(m) * NativePerMetre) / q.BindHeight;
+                if (Mathf.Abs(off) > SoleBand) failures.Add(m + " soles stand " + off.ToString("0.000") + " of its height off the ground");
             }
+            Assert.IsEmpty(failures, string.Join("\n", failures));
+        }
+
+        [Test]
+        public void AttacksMoveTheBodyWithoutCollapsing()
+        {
+            var failures = new List<string>();
+            foreach (var m in HunterModels.RigModels)
+            {
+                var q = NeedMeasure(HunterMeasures, m);
+                float tall = q.AttackSpanFull / q.IdleSpanFull;
+                if (tall < AttackMin || tall > AttackMax) failures.Add(m + " attack height ratio " + tall.ToString("0.000"));
+                if (q.AttackTravel < AttackMove) failures.Add(m + " barely moves in its attack: " + q.AttackTravel.ToString("0.000") + " of its height");
+                if (q.AttackSwing < SwingMin) failures.Add(m + " attack is frozen in one pose: " + q.AttackSwing.ToString("0.000") + " of its height");
+            }
+            Assert.IsEmpty(failures, string.Join("\n", failures));
         }
 
         [Test]
@@ -370,29 +429,20 @@ namespace Ranksurge.Tests
                     // origin), so the reach is measured in that same frame: the shared mesh's
                     // raw vertices, with that frame's own floor and height.
                     //
-                    // The authored frame is the file's stored frame, and every pack stores its
-                    // geometry Z-up: up is the stored Z (Anselm's height is his stored Z extent,
-                    // 1.900000), stored Y is front-to-back depth, and the -90 deg X rotation
-                    // that stands the model up in the scene lives on the node transforms,
-                    // which Unity applies to the GameObject, not the verts. A previous version
-                    // of this check read the verts as Y-up — floor and height from v.y — so it
-                    // graded Anselm on his depth (0.987) as his height and his back face as
-                    // his ground: reach 1.384 against a registered 0.696, a hard fail on a
-                    // correct model. In the authored frame his reach is 1.38174 against a
-                    // registered 1.33992 (diff 0.0418, tolerance 0.190), and all 13
-                    // modeled-weapon hunters pass with the registered values (bao/dex diffs
-                    // ~0.0000 — PR #143's re-registrations were measured in this same frame).
-                    // plans/2026-12-15-gate-frame-fixes.md has the full table.
+                    // Which stored axis is up differs by file: most packs are Z-up and Teo's remake is Y-up
+                    // (plans/2026-12-15-gate-frame-fixes.md, plans/2026-12-23-model-tests-and-odette-stance.md), so it
+                    // is read from the skeleton, as the stored axis running from the hips to the head.
                     var renderers = go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+                    int up = UpAxis(renderers);
                     float ground = float.MaxValue, top = float.MinValue;
                     foreach (var smr in renderers)
                         foreach (var v in smr.sharedMesh.vertices)
                         {
-                            ground = Mathf.Min(ground, v.z);
-                            top = Mathf.Max(top, v.z);
+                            ground = Mathf.Min(ground, v[up]);
+                            top = Mathf.Max(top, v[up]);
                         }
                     float height = top - ground;
-                    float reach = 0f;
+                    float reach = 0f, nearest = float.MaxValue;
                     foreach (var smr in renderers)
                     {
                         int boneIndex = -1;
@@ -410,7 +460,9 @@ namespace Ranksurge.Tests
                                 || (bw.boneIndex3 == boneIndex && bw.weight3 >= 0.5f);
                             if (!carries) continue;
                             var p = verts[i];
-                            reach = Mathf.Max(reach, new Vector3(p.x, p.y, p.z - ground).magnitude);
+                            p[up] -= ground;
+                            reach = Mathf.Max(reach, p.magnitude);
+                            nearest = Mathf.Min(nearest, Vector3.Distance(p, StoredPoint(w.Tip * height, up)));
                         }
                     }
                     if (reach <= 0f)
@@ -421,12 +473,32 @@ namespace Ranksurge.Tests
                         if (Mathf.Abs(reach - registered) > TipBand * height)
                             failures.Add(m + " weapon reaches " + reach.ToString("0.000")
                                 + ", registered " + registered.ToString("0.000"));
+                        if (nearest > OnWeapon * height)
+                            failures.Add(m + " registered tip is " + (nearest / height).ToString("0.000") + " of its height away from the weapon");
                     }
                 }
                 finally { Object.DestroyImmediate(go); }
             }
             Assert.IsEmpty(failures, string.Join("\n", failures));
         }
+
+        /// <summary>The stored axis (1 = Y, 2 = Z) that runs from the hips to the head in the bind pose.</summary>
+        static int UpAxis(SkinnedMeshRenderer[] renderers)
+        {
+            foreach (var smr in renderers)
+            {
+                int hips = System.Array.FindIndex(smr.bones, b => b != null && b.name == "mixamorig:Hips");
+                int head = System.Array.FindIndex(smr.bones, b => b != null && b.name == "mixamorig:Head");
+                if (hips < 0 || head < 0) continue;
+                var bind = smr.sharedMesh.bindposes; // mesh to bone, so the inverse's last column is the bone in the mesh
+                Vector3 spine = bind[head].inverse.GetColumn(3) - bind[hips].inverse.GetColumn(3);
+                return Mathf.Abs(spine.y) > Mathf.Abs(spine.z) ? 1 : 2;
+            }
+            return 2;
+        }
+
+        /// <summary>A (right, up, forward) point as the file stores it: forward is -Y in a Z-up file.</summary>
+        static Vector3 StoredPoint(Vector3 p, int up) => up == 1 ? p : new Vector3(p.x, -p.z, p.y);
 
         // Per-prop registered tips for WeaponPropsMeasureAtTheirRegisteredReach: the value
         // bounds.max.y must read for each prop, +/- BladeBand. Source: the verified-lengths
@@ -564,18 +636,23 @@ namespace Ranksurge.Tests
         [Test]
         public void MonstersStayGroundedAndArticulated()
         {
+            var failures = new List<string>();
             foreach (var key in MonsterModels.Keys)
             {
                 var q = NeedMeasure(MonsterMeasures, key);
                 float drift = (q.IdleMinY - q.BindMinY) / q.BindHeight;
-                Assert.That(drift, Is.InRange(-MonsterGroundBand, MonsterGroundBand),
-                    key + " idle sinks/floats " + drift.ToString("0.000") + " of its height");
+                if (Mathf.Abs(drift) > MonsterGroundBand)
+                    failures.Add(key + " idle sinks/floats " + drift.ToString("0.000") + " of its height");
                 float inflation = q.IdleSpanFull / q.BindHeight - 1f;
-                Assert.That(inflation, Is.InRange(-MonsterSpanBand, MonsterSpanBand),
-                    key + " idle span is " + (inflation + 1f).ToString("0.000") + "x its bind span");
+                if (Mathf.Abs(inflation) > MonsterSpanBand)
+                    failures.Add(key + " idle span is " + (inflation + 1f).ToString("0.000") + "x its bind span");
                 float dip = q.AttackSpanFull / q.IdleSpanFull;
-                Assert.That(dip, Is.InRange(0.5f, 1.1f), key + " attack height ratio " + dip.ToString("0.000"));
+                if (dip < 0.5f) failures.Add(key + " attack collapses to " + dip.ToString("0.000") + " of its idle height");
+                // Against the taller of idle and stored stance: Dockfang crouches in idle and stands up to strike.
+                float rise = q.AttackSpanFull / Mathf.Max(q.IdleSpanFull, q.BindHeight);
+                if (rise > 1.1f) failures.Add(key + " attack stretches to " + rise.ToString("0.000") + " of its standing height");
             }
+            Assert.IsEmpty(failures, string.Join("\n", failures));
         }
     }
 }

@@ -718,13 +718,25 @@ namespace Ranksurge.Game
         public float SkillImpactDelay(SkillSlot slot) =>
             _hunter != null ? _hunter.ImpactDelay(slot) : _rig != null ? _rig.ImpactDelay(slot) : 0f;
 
-        /// <summary>The hit reaction: a flash and a shake. An attack's hit (struck) flashes red and throws red sparks;
-        /// burn and poison ticks keep the quick pale flash.</summary>
-        public void Hit(Color by, bool heavy, bool struck = false)
+        /// <summary>Set by a hook just before its hit lands: the next hit pulls the body toward this point instead of
+        /// pushing it away, so only one of the two moves it.</summary>
+        public Vector3? PullToward;
+
+        /// <summary>
+        /// A hit lands: flash, hit clip and a push of <paramref name="knock"/> metres (BattleFeel) that shakes the body.
+        /// An attack's hit (<paramref name="struck"/>) flashes red and throws red sparks, more when <paramref name="heavy"/>;
+        /// burn and poison ticks keep the quick pale flash. The killing hit (<paramref name="last"/>) skips the hit clip
+        /// and leaves the body where it was pushed; Die follows at once.
+        /// </summary>
+        public void Hit(Color by, float knock, bool last = false, bool struck = false, bool heavy = false)
         {
-            _hunter?.PlayHit();
-            _rig?.PlayHit();
-            _flash = struck ? 0.8f : 1f;
+            if (Dead) return;
+            if (!last)
+            {
+                _hunter?.PlayHit();
+                _rig?.PlayHit();
+            }
+            _flash = Mathf.Min(struck ? 0.8f : 1f, FeelSettings.FlashCap);
             _flashColor = struck ? Palette.HpEnemy : Color.Lerp(Color.white, by, 0.2f);
             _flashFade = struck ? StruckFade : QuickFade;
             Apply();
@@ -733,10 +745,12 @@ namespace Ranksurge.Game
                 Fx.Burst(Fx.Kind.Spark, Center, Palette.HpEnemy, heavy ? 20 : 12, heavy ? 8f : 6f, 0.3f, 0.4f);
                 Fx.Burst(Fx.Kind.Glow, Center, Palette.HpEnemy, heavy ? 6 : 3, 2f, 0.5f, 0.4f);
             }
-            var dir = _3d ? (IsEnemy ? Arena.FormationSide * 1.6f : -Arena.FormationSide * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
+            var dir = _3d ? (IsEnemy ? Arena.FormationSide : -Arena.FormationSide) : (IsEnemy ? Vector3.up : Vector3.down);
             // 3D models take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
-            float push = _hunter != null || _rig != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
-            App.I.StartCoroutine(Knock(dir * push));
+            if (_hunter == null && _rig == null) knock *= _3d ? 0.7f : 0.43f;
+            _knock++;    // any shake still running from an earlier hit stops here
+            if (PullToward.HasValue && !last) App.I.StartCoroutine(Pull(PullToward.Value));
+            else App.I.StartCoroutine(last ? Tween.Move(Root, Root.position + dir * knock, 0.18f, Ease.OutQuad) : Knock(dir * knock));
         }
 
         int _knock;
@@ -749,32 +763,55 @@ namespace Ranksurge.Game
             int mine = ++_knock;
             bool staged = Staged;
             var from = Root.position;
-            var rest = staged || Dead ? from : Home;
+            var rest = staged ? from : Home;
+            // The Screen shake setting calms the rattle too: at Off the body is pushed once and eases back.
+            float rattle = FeelSettings.ShakeScale;
             for (float t = 0; t < Seconds; t += Time.deltaTime)
             {
-                // The battle screen has started moving this unit, or a newer hit has landed.
-                if (mine != _knock || Staged != staged) yield break;
+                // The unit is down, the battle screen has started moving it, or a newer hit has landed.
+                if (Dead || mine != _knock || Staged != staged) yield break;
                 float k = t / Seconds, fade = (1 - k) * (1 - k), start = Mathf.Clamp01(t / 0.05f);
-                Root.position = Vector3.Lerp(from, rest + push * (Mathf.Cos(k * Shakes * 2f * Mathf.PI) * fade), start);
+                float swing = Mathf.Lerp(1f, Mathf.Cos(k * Shakes * 2f * Mathf.PI), rattle);
+                Root.position = Vector3.Lerp(from, rest + push * (swing * fade), start);
                 yield return null;
             }
-            if (mine == _knock && Staged == staged) Root.position = rest;
+            if (!Dead && mine == _knock && Staged == staged) Root.position = rest;
         }
 
-        public void Glint(Color c) { _flash = 0.7f; _flashColor = c; _flashFade = QuickFade; Apply(); }
+        /// <summary>Hooked: yanked 0.8 m toward the attacker, held a moment, then back home.</summary>
+        IEnumerator Pull(Vector3 toward)
+        {
+            var from = Root.position;
+            var dir = toward - from; dir.y = 0;
+            yield return Tween.Move(Root, from + dir.normalized * 0.8f, 0.12f, Ease.OutQuad);
+            yield return new WaitForSeconds(0.12f);
+            if (!Dead) yield return Tween.Move(Root, Staged ? from : Home, 0.25f, Ease.OutBack);
+        }
+
+        /// <summary>The body's hit flash fades while it falls (Tick has stopped by then).</summary>
+        IEnumerator FadeFlash()
+        {
+            float from = _flash;
+            yield return Tween.Value(0.17f, k => { _flash = from * (1 - k); Apply(); }, Ease.Linear);
+        }
+
+        public void Glint(Color c) { if (Dead) return; _flash = Mathf.Min(0.7f, FeelSettings.FlashCap); _flashColor = c; _flashFade = QuickFade; Apply(); }
 
         /// <summary>Seconds a 3D hunter's Dead clip plays before the dissolve starts.</summary>
         public const float DeathFall = 1.4f;
 
         public IEnumerator Die()
         {
+            if (Dead) yield break;
             Dead = true;
             Falling = true;
             _hunter?.PlayDeath();
             _rig?.PlayDeath();
             if (_rig != null) App.I.StartCoroutine(SkillFx.Death(_rig, Glow, _height));    // timed to the clip
+            // The focus arc may still be lit, and nothing updates it once the unit is down.
             _arc.enabled = false; _arcA = 0;
-            Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
+            if (_rig != null || _hunter != null) App.I.StartCoroutine(FadeFlash());
+            Sfx.Play(Sfx.Boom, 0.7f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
             // 3D models fall first: a hunter's Dead clip has it down at about 1.3 s (frame 62 of 89 at
             // 1.6x speed), so the dissolve waits until it's on the ground (2026-12-14 playtest).

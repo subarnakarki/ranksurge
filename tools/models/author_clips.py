@@ -116,6 +116,9 @@ RELAX = dict(hip=(0.03, -0.012, 0), hipr=(-10, 0, 2.5), spine=(4, 2, -4),
              L_foot=(0.13, 0.05, 12, 0, 0), R_foot=(0.18, -0.03, 26, 0, 0))
 POISE = dict(hip=(-0.055, -0.014, 0), hipr=(-14, 0, -6), spine=(6, 0, 10), head=(4, 0, 3),
              L_foot=(0.12, 0.17, 12, 0, 0), R_foot=(0.10, -0.05, 24, 0, 0), L_knee=-4)
+# an upright POISE: hips over the feet, hips and shoulders level (Odette, plans/2026-12-23-model-tests-and-odette-stance.md)
+LEVEL = dict(hip=(0, -0.012, 0), hipr=(-6, 0, 0), spine=(3, 0, 0), head=(2, 0, 0),
+             L_foot=(0.12, 0.06, 12, 0, 0), R_foot=(0.12, -0.03, 14, 0, 0), L_knee=0)
 SQUARE = dict(hip=(0, -0.02, 0), spine=(0, 3, 0), L_foot=(0.23, 0.02, 18, 0, 0), R_foot=(0.23, -0.02, 18, 0, 0))
 HANG = dict(hand=(0.22, -0.93, 0.12), elbow=(0.4, 0, -1))
 ONHIP = dict(hand=(0.10, -0.60, 0.06), elbow=(1, 0, -0.55))
@@ -487,7 +490,7 @@ ROSTER = {
     "ezra": dict(s="casual", a=("throw_l", "throw_l", "bloom"), v=("look", "shift"), e=0.9, p=4.4, k=dict(L_hand=(0.16, -0.62, 0.36), L_elbow=(0.8, -0.8, -0.4), R_hand=(0.14, -0.62, 0.08), R_elbow=(1, 0, -0.5))),
     "corvin": dict(s="launcher", a=("blast", "blast3", "blast_up"), v=("look", "shift"), e=0.7, p=4.8),
     "mirelle": dict(s="whip", a=("lash", "beckon", "lash2"), v=("hair", "shift"), e=0.9, p=4.6),
-    "odette": dict(s="fans", a=("sweep_arm", "sweep_both", "fan_flourish"), v=("fan", "hair"), e=0.8, p=4.8, k=dict(R_hand=(0.62, -0.08, 0.10), R_aim=(0.10, 0.98, 0.10), R_elbow=(0.2, -1, -0.1), L_hand=(0.52, -0.66, 0.10), L_aim=(0.80, -0.50, 0.15)), g=dict(R_hand=(0.50, -0.02, 0.32), R_aim=(0.10, 0.98, 0.10), R_elbow=(0.2, -1, -0.1), L_hand=(0.52, -0.40, 0.22), L_aim=(0.55, 0.75, 0.20), L_elbow=(0.2, -1, -0.3))),
+    "odette": dict(s="fans", a=("sweep_arm", "sweep_both", "fan_flourish"), v=("fan", "hair"), e=0.8, p=4.8, k=dict(LEVEL, R_hand=(0.62, -0.08, 0.10), R_aim=(0.10, 0.98, 0.10), R_elbow=(0.2, -1, -0.1), L_hand=(0.52, -0.66, 0.10), L_aim=(0.80, -0.50, 0.15)), g=dict(R_hand=(0.50, -0.02, 0.32), R_aim=(0.10, 0.98, 0.10), R_elbow=(0.2, -1, -0.1), L_hand=(0.52, -0.40, 0.22), L_aim=(0.55, 0.75, 0.20), L_elbow=(0.2, -1, -0.3))),
     "coralie": dict(s="harp", a=("pluck", "pluck_wide", "bloom_r"), v=("sway", "hair"), e=0.9, p=5.0),
     "amara": dict(s="lady", a=("spray", "bloom", "bloom"), v=("hair", "sway"), e=0.9, p=4.6, m=0, k=dict(R_hand=(0.10, -0.60, 0.06), R_elbow=(1, 0, -0.55), L_hand=(0.04, -0.46, 0.44), L_elbow=(0.8, -1, -0.2))),
     "calla": dict(s="lady", a=("throw", "throw", "sweep_both"), v=("hair", "look"), e=0.7, p=5.0, k=dict(R_hand=(-0.06, -0.38, 0.40), R_elbow=(0.8, -1, -0.1))),

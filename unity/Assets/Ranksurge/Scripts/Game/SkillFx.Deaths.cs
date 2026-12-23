@@ -131,7 +131,7 @@ namespace Ranksurge.Game
                     var at = c.Feet ? m.Root.position : c.At ? c.At.position : m.Core;
                     if (c.To <= c.From) { c.Done = true; Fire(c, at, (int)c.Num(0), h); continue; }
                     if (frame > c.To) { c.Done = true; continue; }
-                    if (c.Verb == "shake") { Fx.Shake(c.Num(0) * Time.deltaTime * 30f); continue; }
+                    if (c.Verb == "shake") { Fx.Rumble(c.Num(0) * Time.deltaTime * 30f); continue; }
                     c.Owed += c.Num(0) * Time.deltaTime;
                     int n = (int)c.Owed;
                     c.Owed -= n;
@@ -168,7 +168,7 @@ namespace Ranksurge.Game
                     break;
                 case "pillar": App.I.StartCoroutine(Pillar(at, c.Color, c.Num(0) * h, c.Num(1) * h, c.Num(2))); break;
                 case "dark": App.I.StartCoroutine(Darken(at, c.Num(0), c.Num(1), h)); break;
-                case "shake": Fx.Shake(c.Num(0)); break;
+                case "shake": Fx.Rumble(c.Num(0)); break;
                 case "stop":
                     Sfx.Play(Sfx.Boom, 0.8f, 0.75f);
                     App.I.StartCoroutine(Fx.HitStop(Fx.HitStopMax));

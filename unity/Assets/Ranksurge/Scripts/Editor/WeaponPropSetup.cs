@@ -112,6 +112,9 @@ namespace Ranksurge.EditorTools
     /// <summary>Weapon props are rigid meshes: no animation, no imported materials, game textures.</summary>
     public sealed class WeaponPropImporter : AssetPostprocessor
     {
+        /// <summary>Raised whenever these settings change, so a cached Library re-imports. 1: textures at 1024, ASTC 6x6.</summary>
+        public override uint GetVersion() => 1;
+
         void OnPreprocessModel()
         {
             if (WeaponPropSetup.PropAt(assetPath) == null || !assetPath.EndsWith(".fbx")) return;
@@ -131,8 +134,10 @@ namespace Ranksurge.EditorTools
             var t = (TextureImporter)assetImporter;
             t.mipmapEnabled = true;
             t.wrapMode = TextureWrapMode.Repeat;
-            t.maxTextureSize = 2048;
+            // A hand weapon covers little of the screen. 1024 on every platform, so captures show what the phone shows.
+            t.maxTextureSize = 1024;
             t.textureCompression = TextureImporterCompression.CompressedHQ;
+            ArtImporter.AndroidTexture(t, 1024, TextureImporterFormat.ASTC_6x6);
         }
     }
 }

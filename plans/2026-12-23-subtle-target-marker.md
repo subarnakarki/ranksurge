@@ -1,7 +1,8 @@
 # A subtle marker for the enemy being attacked (2026-12-23)
 
 **Status: no target marker during attacks (owner, 2026-12-23: the star "looks weird", just shake and red effects). Built as in
-"Final direction" at the end; the sections before it are the history. The owner's device verdict is still to come.**
+"Final direction" at the end; the sections before it are the history. Owner's device verdict on build d1714e9, before the merge with main: "It looks really
+good". The merged version (below) has not been on a device yet.**
 
 **Goal.** The owner wants the red circles gone during attacks, but still wants a mark on who is being attacked, kept subtle.
 
@@ -62,3 +63,10 @@ front row, then a slow replay). The fall takes 0.8 s, the longest wind-up `Battl
 - `UnitView.Knock`: a 0.45 s side-to-side shake that dies down on the home spot, in place of the single push. A new hit restarts it.
 - Both sides react the same way, in any row.
 - The gold floor arc stays only under the enemy the player tapped to focus.
+
+### Merged with main's battle feel work (`2026-12-23-battle-feel-and-size-build.md`)
+
+- How far a hit pushes comes from `BattleFeel`, which differs a little from the build the owner tried.
+- The red flash obeys Reduce flashing. Screen shake Half or Off calms the rattle; at Off the body is pushed once and eases back.
+- A killing hit flashes red and pushes the body without the shake, because the fall starts at once. A hook still pulls.
+- The animated previews of the rejected ideas are left out of the repo for size; `agent-tools/mock_target_ideas.py` makes them again.

@@ -22,19 +22,22 @@ task, this file wins unless the owner personally says otherwise.
   an agent creates is added there as a reusable tool: general arguments, a
   usage line at the top, and a row in `agent-tools/README.md`. Check that
   README before writing a new script. Its tools view, measure, screenshot and
-  repair models without Unity; their previews do not replace in-engine
-  screenshots.
+  repair models without Unity; their previews are what a model PR attaches
+  (see Model & asset QA).
 - **Never call a model done or perfected** on the strength of Blender renders,
   filenames, or green CI alone. The owner's device verdict is the final visual
   gate.
 
-## Model & asset QA — screenshots before merge
+## Model & asset QA — previews before merge
 
-**No screenshots, no merge.** Any PR that adds or changes a model, weapon,
-animation, or texture must attach **in-engine (Unity-rendered) screenshots** of
-every changed model: idle and attack poses, front view, at battle scale, next
-to its portrait art. Blender renders do not count — the game breaks models in
-ways only the engine shows (see rule 7).
+**No previews, no merge** (owner rule, 2026-12-23; CI no longer makes in-engine
+pictures). Any PR that adds or changes a model, weapon, animation, or texture
+must attach **rendered previews of the shipped files** for every changed model:
+idle and attack poses, front view, at battle scale, next to its portrait art,
+with its weapon. Say in the PR that they are previews, not in-engine
+screenshots. The game breaks models in ways only the engine shows (see rule 7),
+so the owner's check on a phone is still the final gate, and in-engine
+screenshots are welcome whenever Unity is at hand.
 
 Every rule below exists because it shipped broken once (2026-12-15):
 
@@ -56,7 +59,7 @@ Every rule below exists because it shipped broken once (2026-12-15):
    Ultimate, Hit, and Victory states. Missing clips fail *silently* — Kai
    shipped with no Skill or Ultimate at most ranks. `HunterModelTests` in CI
    is the gate; never weaken a test to make it pass.
-6. **Weapon presence.** Every hunter's weapon must be visible in the captures.
+6. **Weapon presence.** Every hunter's weapon must be visible in the previews.
    In-mesh weapons can dissolve during generation (shipped: Kofi's lightning
    spear, reduced to shards). If the weapon did not survive, build a prop.
 7. **Weapon prop scale.** FBX unit declarations lie: centimetre-declared props
@@ -66,7 +69,7 @@ Every rule below exists because it shipped broken once (2026-12-15):
 8. **Quadrupeds are high-risk.** Meshy's rigger struggles with four-legged
    models: the ant could not be rigged at all, and the wolf collapsed into a
    blob. Quadrupeds need pose renders across *all* clips before import and
-   in-engine captures after.
+   previews of the imported file after.
 9. **In-game registration.** A file in Drive or a folder is not a model in the
    game. Verify the model is registered and actually renders in-engine
    (shipped: Mirelle as a flat 2D card).

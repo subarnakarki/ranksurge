@@ -170,6 +170,8 @@ namespace Ranksurge.EditorTools
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.Android.preferredInstallLocation = AndroidPreferredInstallLocation.Auto;
+            // CPU and GPU times for the hidden performance readout (PerfReadout).
+            PlayerSettings.enableFrameTimingStats = true;
             PlayerSettings.SplashScreen.showUnityLogo = false;
             PlayerSettings.SplashScreen.backgroundColor = new Color32(14, 16, 40, 255);
             Icons();
@@ -256,6 +258,7 @@ namespace Ranksurge.EditorTools
             }
             if (!assetPath.StartsWith("Assets/Resources/Art/")) return;
             var t = (TextureImporter)assetImporter;
+            string name = Path.GetFileNameWithoutExtension(assetPath);
             t.textureType = TextureImporterType.Default;
             t.mipmapEnabled = false;
             t.alphaIsTransparency = true;
@@ -278,8 +281,25 @@ namespace Ranksurge.EditorTools
                 android.textureCompression = TextureImporterCompression.Compressed;
                 t.SetPlatformTextureSettings(android);
             }
+            else if (name.EndsWith("-cutin") || name == "loading-banner" || name.StartsWith("monster-") || name.EndsWith("-boss"))
+                // Their sides are not multiples of 4, so without this they ship uncompressed, 111 MB of it
+                // (plans/2026-12-23-build-size-review.md). 4x4 blocks, because the round portraits enlarge the face.
+                AndroidTexture(t, 2048, TextureImporterFormat.ASTC_4x4);
         }
 
-        public override uint GetVersion() => 3;
+        /// <summary>Sets a texture's size and block format on Android. Shared by the model importers.</summary>
+        public static void AndroidTexture(TextureImporter t, int size, TextureImporterFormat format)
+        {
+            var android = t.GetPlatformTextureSettings("Android");
+            android.overridden = true;
+            android.maxTextureSize = size;
+            android.format = format;
+            android.textureCompression = TextureImporterCompression.Compressed;
+            t.SetPlatformTextureSettings(android);
+        }
+
+        // Raise this whenever the settings above change, or a cached Library keeps the old import.
+        // 4: ASTC 4x4 for cut-ins, the loading banner and the monster and boss paintings.
+        public override uint GetVersion() => 4;
     }
 }

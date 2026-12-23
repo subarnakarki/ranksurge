@@ -1,0 +1,49 @@
+# Every review finding: the build
+
+Version 1.0, 2026-12-23. The owner asked for every finding from every skill review to be fixed in one new pull request, after
+#212 is merged. Nothing is built yet. Numbers are the finding numbers in each review; the reviews hold the evidence and fixes.
+One pull request, one commit per group below, so each part can be reviewed and undone alone.
+
+Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-review.md), [sound](2026-12-23-audio-review.md),
+[animation](2026-12-23-animation-camera-review.md), [visuals](2026-12-23-visuals-review.md), [balance](2026-12-23-balance-review.md),
+[code](2026-12-23-code-build-review.md), and what was left of [feel](2026-12-23-battle-feel-review.md),
+[size](2026-12-23-build-size-review.md) and [performance](2026-12-23-performance-review.md).
+
+## In this pull request
+
+| Group | Findings |
+|---|---|
+| 1. Saves and dates | save 1 to 6; save 12 (unknown content kept, version raised); code 10 (order slip) |
+| 2. Screens | screens 1 to 5 and 7 to 12, tablets and foldables included (10); code 6 (tap after a hold) |
+| 3. Balance | balance 1 to 12, following the [agreed pacing, rewards and sigils](2026-12-23-story-pacing-and-mode-rewards.md) |
+| 4. Sound | sound 1 to 10; feel, Sound section |
+| 5. Animation and camera | animation 1 to 8, Dockfang and Brigid's near-still attack included; swing trails that start away from the weapon |
+| 6. Visuals | visuals 1 to 5, 7 to 9 and small things; card backgrounds in 6 |
+| 7. Battle feel leftovers | feel 4, 5, 8 to 11: whatever #211 did not already do, checked against the code first |
+| 8. Speed and size leftovers | performance 2 to 11 and size 6, 7, 9: the same |
+| 9. Build and CI | code 1 (capture setup, for runs by hand only), 3, 5, 7 to 10; a check that lets documents-only pull requests pass once `main` is protected |
+
+## Needs something from the owner first
+
+| Finding | What is needed | Until then |
+|---|---|---|
+| code 2 | Billing page checked and `main` protected, by the owner | The CI part is in group 9 |
+| code 4, crash reports | Choice of a service, and its data safety entry | A guard so a broken screen returns home and logs the error |
+| visuals 5 | The uncropped Kai paintings, if they exist | A tighter crop |
+| visuals 6 | Eight repainted monster cards and a wolf card | Backgrounds cleaned; prompts written |
+| visuals 10 | How the unlisted art and models were made | The list of gaps |
+
+## Later, by the owner's decision
+
+- Cloud save, save 7 to 11 and screens 6: a later date. Backup codes stay for now; they leave the store build when cloud save ships.
+- Save 13 and 14, purchase records on the server: before the first real-money sale.
+- The endless tower in balance 2, and Play Asset Delivery (size 10): after launch.
+
+Where a review asked the owner a question that is still open, its recommendation is used and named in the pull request.
+
+## Checks
+
+- A finding is ticked only after it is confirmed in the current code. One that turns out wrong is listed as such with the reason.
+- Local gate with 0 errors, new tests for each bug, balance targets in `agent-tools/balance-sim`, Unity tests in CI.
+- Rendered previews for every model, weapon, texture and animation touched. Phone items are listed for the owner.
+- Review by a different agent before merge.

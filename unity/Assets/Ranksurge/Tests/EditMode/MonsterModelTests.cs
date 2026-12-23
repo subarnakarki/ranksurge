@@ -72,7 +72,12 @@ namespace Ranksurge.Tests
         {
             foreach (var key in MonsterModels.Keys)
             {
-                var controller = (UnityEditor.Animations.AnimatorController)Resources.Load<GameObject>(MonsterModels.ResourcePath(key)).GetComponent<MonsterRig>().controller;
+                // The controller comes from its asset: another fixture may have rebuilt it since this prefab was first
+                // loaded, and a loaded prefab can go on holding the deleted one. The file on disk must still name it.
+                string path = MonsterModelSetup.Dir(key) + "/" + key + "-controller.controller";
+                var controller = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
+                Assert.IsNotNull(controller, key + " controller not generated");
+                CollectionAssert.Contains(UnityEditor.AssetDatabase.GetDependencies(MonsterModelSetup.Prefab(key), false), path, key + " prefab does not use its controller");
                 var death = controller.layers[0].stateMachine.anyStateTransitions.First(t => t.destinationState.name == "Death").destinationState;
                 Assert.AreEqual(MonsterModels.DeathSpeed(key), death.speed, key);
                 float over = ((AnimationClip)death.motion).length * 67f / 89f / death.speed;
@@ -116,6 +121,33 @@ namespace Ranksurge.Tests
             {
                 Assert.AreEqual(id, MonsterModels.KeyFor(id, false));
                 Assert.AreEqual(id, MonsterModels.KeyFor(id, true));
+            }
+        }
+
+        /// <summary>
+        /// Minions look smaller than every boss at battle scale: shorter in their longest direction and less bulky
+        /// (Subarna, 2026-12-23; plans/2026-12-23-battle-feel-and-size-build.md). Measured from the real models, the
+        /// way MonsterModel3D sizes them, so a new long-bodied minion fails here until it has a MinionScale.
+        /// </summary>
+        [Test]
+        public void MinionsAreSmallerThanEveryBoss()
+        {
+            var sizes = MonsterModels.Keys.ToDictionary(k => k, k =>
+            {
+                var go = Object.Instantiate(Resources.Load<GameObject>(MonsterModels.ResourcePath(k)));
+                var rs = go.GetComponentsInChildren<Renderer>(true);
+                var b = rs[0].bounds;
+                foreach (var r in rs) b.Encapsulate(r.bounds);
+                Object.DestroyImmediate(go);
+                var s = b.size * (MonsterModels.HeightFor(k) / b.size.y);
+                return (longest: Mathf.Max(s.x, s.y, s.z), bulk: Mathf.Pow(s.x * s.y * s.z, 1f / 3f));
+            });
+            float bossLongest = sizes.Where(p => MonsterModels.IsBossKey(p.Key)).Min(p => p.Value.longest);
+            float bossBulk = sizes.Where(p => MonsterModels.IsBossKey(p.Key)).Min(p => p.Value.bulk);
+            foreach (var p in sizes.Where(p => !MonsterModels.IsBossKey(p.Key)))
+            {
+                Assert.Less(p.Value.longest, bossLongest, p.Key + " is as long as a boss");
+                Assert.Less(p.Value.bulk, bossBulk, p.Key + " is as bulky as a boss");
             }
         }
     }

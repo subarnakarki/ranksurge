@@ -12,6 +12,8 @@ namespace Ranksurge.Game
     public static class PostFx
     {
         public static Bloom Bloom { get; private set; }
+        /// <summary>Bloom when nothing is pulsing.</summary>
+        public const float RestBloom = 1.35f;
 
         public static void Setup(Camera cam)
         {
@@ -37,7 +39,7 @@ namespace Ranksurge.Game
             if (!profile.TryGet(out Bloom bloom)) bloom = profile.Add<Bloom>(true);
             bloom.active = true;
             bloom.threshold.Override(0.95f);
-            bloom.intensity.Override(1.35f);
+            bloom.intensity.Override(RestBloom);
             bloom.scatter.Override(0.72f);
             bloom.highQualityFiltering.Override(false);
             Bloom = bloom;
@@ -57,9 +59,11 @@ namespace Ranksurge.Game
         /// <summary>Briefly pushes bloom up for ultimates and big hits.</summary>
         public static System.Collections.IEnumerator Pulse(float extra, float duration)
         {
-            if (Bloom == null) yield break;
-            float baseI = Bloom.intensity.value;
-            yield return Tween.Value(duration, k => { if (Bloom != null) Bloom.intensity.value = baseI + extra * (1 - k); }, Ease.OutQuad);
+            if (Bloom == null || FeelSettings.ReduceFlashing) yield break;
+            yield return Tween.Value(duration, k => { if (Bloom != null) Bloom.intensity.value = RestBloom + extra * (1 - k); }, Ease.OutQuad);
         }
+
+        /// <summary>Back to resting bloom, when a screen change stops a pulse.</summary>
+        public static void Reset() { if (Bloom != null) Bloom.intensity.value = RestBloom; }
     }
 }

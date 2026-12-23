@@ -73,6 +73,24 @@ namespace Ranksurge.Game
             }
         }
 
+        /// <summary>Seconds before the clip's contact frame that an effect starts, when its own build-up is part of the move.</summary>
+        public static float Lead(string fx) => fx == "tether-storm" ? 0.15f : 0f;
+
+        /// <summary>
+        /// Plays one target's effect on every target, 0.08 s apart, and ends when the last one has.
+        /// Group skills use this so that everyone they hit is seen being hit.
+        /// </summary>
+        static IEnumerator Each(List<IFxUnit> ts, Func<int, IEnumerator> one)
+        {
+            var running = new List<Coroutine>();
+            for (int i = 0; i < ts.Count; i++)
+            {
+                if (i > 0) yield return new WaitForSeconds(0.08f);
+                running.Add(App.I.StartCoroutine(one(i)));
+            }
+            foreach (var r in running) yield return r;
+        }
+
         // ---------- movement ----------
 
         static Vector3 Toward(IFxUnit a, IFxUnit t, float stop) => t.Center + (a.Center - t.Center).normalized * stop;
@@ -138,18 +156,18 @@ namespace Ranksurge.Game
             Fx.Flash(Art.SlashTex, t.Center, Color.Lerp(c, Color.white, 0.3f), 1.8f, 2.6f, 0.22f, UnityEngine.Random.Range(0, 360), 3f);
             Fx.Impact(t.Center, c, hook ? 1.3f : 1f);
             Sfx.Play(hook ? Sfx.HeavyHit : Sfx.Hit, 0.8f);
+            // The target's own hit reaction does the yank (UnitView.Pull), so it does not fight the knock-back.
+            var hooked = hook ? t as UnitView : null;
+            if (hooked != null) hooked.PullToward = from;
             impact(0);
+            if (hooked != null) hooked.PullToward = null;
             if (hook)
             {
-                // Hook and yank: the target is pulled a step toward the attacker, gold sigil flares.
+                // Gold sigil flares as the target is pulled in.
                 Fx.Flash(Art.HexTex, t.Center, c, 1.2f, 2.2f, 0.5f, 0, 2f);
-                var tb = t.Body; var home = tb.position;
-                var pulled = home + (from - home).normalized * 0.8f;
-                App.I.StartCoroutine(Tween.Move(tb, pulled, 0.12f, Ease.OutQuad));
                 Fx.Shake(0.35f);
                 yield return Fx.HitStop(0.07f);
                 yield return new WaitForSeconds(0.12f);
-                App.I.StartCoroutine(Tween.Move(tb, home, 0.25f, Ease.OutBack));
             }
             yield return Tween.Value(0.18f, k => { var p = Vector3.Lerp(t.Center, from, k); if (lr) lr.SetPosition(1, p); if (glow) glow.SetPosition(1, p); }, Ease.InCubic);
             UnityEngine.Object.Destroy(lr.gameObject); UnityEngine.Object.Destroy(glow.gameObject);
@@ -171,7 +189,8 @@ namespace Ranksurge.Game
             // chain rings (XZ plane) plus the lines lashing out to the enemies.
             var rings = new List<LineRenderer>();
             for (int i = 0; i < 2; i++) rings.Add(Fx.Line(Art.ChainTex, Palette.SurgeGold, 0.22f, 25, 3f, true, 3f));
-            float dur = 1.1f, t = 0;
+            // Short enough that the burst lands while Kai is still in the move, not back in idle.
+            float dur = 0.55f, t = 0;
             int hitTick = 0;
             while (t < dur)
             {
@@ -241,10 +260,16 @@ namespace Ranksurge.Game
 
         static IEnumerator Claw(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
-            var t = ts[0];
             var home = a.Body.position;
             yield return Windup(a, 0.14f);
-            yield return DashTo(a, Toward(a, t, 1.3f), 0.13f);
+            var center = Centroid(ts);
+            yield return DashTo(a, center + (a.Center - center).normalized * 1.3f, 0.13f);
+            yield return Each(ts, i => ClawOne(ts[i], c, () => impact(i)));
+            yield return Return(a, home, 0.22f);
+        }
+
+        static IEnumerator ClawOne(IFxUnit t, Color c, Action hit)
+        {
             for (int i = 0; i < 3; i++)
             {
                 var off = new Vector3((i - 1) * 0.35f, 0, 0);
@@ -253,10 +278,9 @@ namespace Ranksurge.Game
             Fx.Burst(Fx.Kind.Spark, t.Center, c, 12, 8f, 0.28f, 0.3f);
             Fx.Impact(t.Center, c, 0.8f);
             Sfx.Play(Sfx.Hit, 0.7f, 0.9f);
-            impact(0);
+            hit();
             Fx.Shake(0.2f);
             yield return new WaitForSeconds(0.1f);
-            yield return Return(a, home, 0.22f);
         }
 
         static IEnumerator Sweep(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact, bool big)
@@ -463,15 +487,19 @@ namespace Ranksurge.Game
 
         static IEnumerator Ice(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact, bool lance)
         {
-            var t = ts[0];
             yield return Charge(a, c, 0.22f);
             Sfx.Play(Sfx.Ice, 0.7f);
+            yield return Each(ts, i => IceOne(a, ts[i], c, () => impact(i), lance));
+        }
+
+        static IEnumerator IceOne(IFxUnit a, IFxUnit t, Color c, Action hit, bool lance)
+        {
             yield return Fx.Projectile(a.Center, t.Center, c, lance ? 1.6f : 1f, lance ? 0.16f : 0.24f, lance ? 0.1f : 0.4f, Fx.Kind.Frost, Art.ShardTex);
             Fx.Impact(t.Center, c, lance ? 1.3f : 1f);
             Fx.Burst(Fx.Kind.Frost, t.Center, Color.Lerp(c, Color.white, 0.4f), lance ? 26 : 14, 6f, 0.35f, 0.7f, 90, 360, 0.3f, 0.5f, 300);
             Fx.Flash(Art.HexTex, t.Center, c, 1.4f, 2.4f, 0.45f, 0, 1.8f);
             Sfx.Play(Sfx.Hit, 0.6f, 1.3f);
-            impact(0);
+            hit();
             Fx.Shake(lance ? 0.45f : 0.25f);
             if (lance) yield return Fx.HitStop(0.06f);
             yield return new WaitForSeconds(0.15f);
@@ -502,10 +530,14 @@ namespace Ranksurge.Game
 
         static IEnumerator Petals(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
-            var t = ts[0];
-            var pink = Palette.Hex("#FDA4AF");
             yield return Windup(a, 0.18f);
             Sfx.Play(Sfx.Whoosh, 0.6f, 1.3f);
+            yield return Each(ts, i => PetalsOne(a, ts[i], c, () => impact(i)));
+        }
+
+        static IEnumerator PetalsOne(IFxUnit a, IFxUnit t, Color c, Action hit)
+        {
+            var pink = Palette.Hex("#FDA4AF");
             for (int i = 0; i < 8; i++)
             {
                 Fx.Burst(Fx.Kind.Petal, Vector3.Lerp(a.Center, t.Center, i / 8f), pink, 4, 2.5f, 0.35f, 0.7f, 0, 360, 0.4f, 0.5f, 360);
@@ -516,15 +548,19 @@ namespace Ranksurge.Game
             Fx.Burst(Fx.Kind.Petal, t.Center, pink, 20, 5f, 0.35f, 0.9f, 90, 360, 0.3f, 0.5f, 420);
             Fx.Impact(t.Center, c);
             Sfx.Play(Sfx.Slash, 0.8f, 1.2f);
-            impact(0);
+            hit();
             yield return new WaitForSeconds(0.15f);
         }
 
         static IEnumerator Spirit(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
-            var t = ts[0];
             yield return Charge(a, c, 0.22f);
             Sfx.Play(Sfx.Whoosh, 0.6f, 0.8f);
+            yield return Each(ts, i => SpiritOne(a, ts[i], c, () => impact(i)));
+        }
+
+        static IEnumerator SpiritOne(IFxUnit a, IFxUnit t, Color c, Action hit)
+        {
             var wisps = new List<Coroutine>();
             for (int i = 0; i < 3; i++)
             {
@@ -534,20 +570,24 @@ namespace Ranksurge.Game
             yield return new WaitForSeconds(0.42f);
             Fx.Impact(t.Center, c, 1.1f);
             Sfx.Play(Sfx.Hit, 0.7f, 0.8f);
-            impact(0);
+            hit();
             yield return new WaitForSeconds(0.1f);
         }
 
         static IEnumerator Acid(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
-            var t = ts[0];
             yield return Windup(a, 0.2f);
+            yield return Each(ts, i => AcidOne(a, ts[i], c, () => impact(i)));
+        }
+
+        static IEnumerator AcidOne(IFxUnit a, IFxUnit t, Color c, Action hit)
+        {
             yield return Fx.Projectile(a.Center, t.Center, c, 0.9f, 0.32f, 1.2f, Fx.Kind.Glow);
             Fx.Burst(Fx.Kind.Glow, t.Center, c, 20, 4f, 0.45f, 0.7f, -90, 220, 0.3f);
             Fx.Burst(Fx.Kind.Smoke, t.Center, c.WithA(0.45f), 6, 1f, 1.1f, 0.9f, 90, 120, 0.3f);
             Fx.Impact(t.Center, c, 0.8f);
             Sfx.Play(Sfx.Fire, 0.5f, 1.5f);
-            impact(0);
+            hit();
             yield return new WaitForSeconds(0.15f);
         }
 

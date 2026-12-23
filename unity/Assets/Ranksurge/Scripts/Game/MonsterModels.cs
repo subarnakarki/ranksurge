@@ -62,6 +62,13 @@ namespace Ranksurge.Game
             return Models.Contains("boss-" + id) ? "boss-" + id : null;
         }
 
+        /// <summary>How tall the model with this key stands in battle (BattleLayout), for captures and size checks.</summary>
+        public static float HeightFor(string key)
+        {
+            string id = key == "hive-soldier" ? "ant" : IsBossKey(key) ? key.Substring(5) : key;
+            return BattleLayout.HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Monster, boss = IsBossKey(key), defId = id });
+        }
+
         public static string ResourcePath(string key) => "Models/Monsters/" + key;
 
         /// <summary>A weapon prop a boss model carries: the prop's name (a Models/Weapons source, set
@@ -119,8 +126,11 @@ namespace Ranksurge.Game
 
         static readonly string[] BossOrcIdles = { "CombatIdle" };
 
-        /// <summary>The clip in each skill slot; every monster uses the standard set.</summary>
-        public static string SlotClip(SkillSlot slot) =>
+        /// <summary>The clip in each skill slot. Every monster uses the standard set, except the Canal Lurker: his
+        /// Attack take is a pounce of more than two body lengths, and his basic is a ranged spit, so he roars on the
+        /// spot (plans/2026-12-23-model-tests-and-odette-stance.md).</summary>
+        public static string SlotClip(string key, SkillSlot slot) =>
+            key == "lurker" && slot == SkillSlot.Basic ? "Skill1" :
             slot == SkillSlot.Basic ? "Attack" : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";
 
         /// <summary>Measured impact frames (seconds) of the standard slot clips — the same Meshy library
