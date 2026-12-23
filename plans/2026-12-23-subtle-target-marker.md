@@ -49,3 +49,6 @@ Five more directions, asked for by the owner, in `plans/art/target-marker/more-i
 - 6. Broken crown: gold slivers circle the head, tighten, and drive down on the hit.
 - 7. Gold veins: gold spreads through the target's body and blazes on the hit.
 - 8. Night sky: the body fills with stars from the feet up and bursts on the hit.
+
+The owner asked to see 5 in motion: `plans/art/target-marker/falling-star/falling-star.mp4` (painted over the screenshot; back row,
+front row, then a slow replay). The fall takes 0.8 s, the longest wind-up `BattleScreen` allows; shorter attacks need a faster fall.
