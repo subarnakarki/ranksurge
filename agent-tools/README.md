@@ -17,6 +17,8 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `check_custom_monster.py <stills-dir> <fbx>...` | Checks a rigged monster (takes, joints, stretch, grounding, loops, `ModelQaTests` bands) and draws every take, front and side |
 | `author_deaths.py [--stills dir] [--out dir] <fbx>...` | Writes a monster's own Dead take into its FBX and leaves every other take alone. The choreography is in `monster_deaths.py` |
 | `cut_card_art.py <out-dir> <name>=<preview>...` | Cuts `monster-<name>.png` card art out of a preview picture |
+| `open_voices.py <character> <out-dir> [takes]` | Designs a cutscene voice from words with Qwen3-TTS (open source, CPU). Characters are in `cutscenes/voices.json` |
+| `open_shots.py <out-dir> [shot-id ...]` | Animates first frames with Wan 2.2 (open source) on a free Hugging Face Space. Shots are in `cutscenes/shots.json`; needs `HF_TOKEN` |
 | `contact-sheet.py <out.png> <columns> <image>...` | Tiles images into one sheet |
 | `repaint_rivetling.py <grey.jpg> <out.jpg>` | Repainted the Rivetling's grey texture to blue steel (already applied, 2026-12-22) |
 | `make_strongbox_shield.py <out-dir>` | Generates the Strongbox Brute's shield prop and texture |

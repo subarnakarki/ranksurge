@@ -1,0 +1,71 @@
+# Cutscene voices and shots from open models: Qwen3-TTS on the runner, Wan 2.2 on a free Hugging Face Space.
+# Needs the repository secret HF_TOKEN (a Read token) for the shots. Results go to the cutscene-tests branch.
+name: open-cutscenes
+
+on:
+  push:
+    branches: [claude/open-cutscenes]
+    paths: ['agent-tools/open_*.py', 'agent-tools/cutscenes/**', '.github/workflows/open-cutscenes.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-cutscenes
+  cancel-in-progress: false
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install gradio_client
+      - run: python agent-tools/open_shots.py out 2>&1 | tee shots-log.txt; mkdir -p out; cp shots-log.txt out/; exit ${PIPESTATUS[0]}
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: shots, path: out }
+
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        who: [kai, sera, narrator, narae, gunho, veyra, goblin-warlord, hive-knight, crimson-warlord, rift-sovereign]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: sudo apt-get update -q && sudo apt-get install -yq sox libsndfile1
+      - run: pip install torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install qwen-tts soundfile
+      - run: mkdir -p out; python agent-tools/open_voices.py ${{ matrix.who }} out 3 2>&1 | tee out/log-${{ matrix.who }}.txt; exit ${PIPESTATUS[0]}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'voice-${{ matrix.who }}', path: out }
+
+  publish:
+    needs: [shots, voices]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: got, merge-multiple: true }
+      - name: Publish to the cutscene-tests branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          GOT="$PWD/got"; cd "$(mktemp -d)"; git init -q
+          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
+          git config http.https://github.com/.extraheader "AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          if git fetch -q --depth 1 origin cutscene-tests; then git checkout -q -b cutscene-tests FETCH_HEAD; else git checkout -q --orphan cutscene-tests; fi
+          mkdir -p "open/$GITHUB_RUN_NUMBER"; cp -r "$GOT/." "open/$GITHUB_RUN_NUMBER/"
+          git add -A; git commit -qm "open cutscenes run $GITHUB_RUN_NUMBER"; git push -q origin cutscene-tests

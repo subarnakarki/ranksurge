@@ -1,0 +1,21 @@
+{
+  "space": "zerogpu-aoti/wan2-2-fp8da-aoti-faster",
+  "shots": [
+    {
+      "id": "shot-12a",
+      "frame": "frames/shot-12a.jpg",
+      "seconds": 5,
+      "steps": 6,
+      "seed": 12,
+      "prompt": "The breach behind the young hunter explodes with golden light and the shockwave makes him stagger and brace, scarf and jacket whipping. He looks down in shock as the chain on his wrist comes alive, uncoils like a snake and turns to glowing molten gold. He clenches his jaw, swings his arm forward and the golden chain shoots out past the camera. Fluid hand-drawn anime action, strong poses, dark painterly style, dramatic rim light, rain and embers. The character's face, hair, outfit and weapon stay exactly the same."
+    },
+    {
+      "id": "shot-12b",
+      "frame": "frames/shot-12b.jpg",
+      "seconds": 5,
+      "steps": 6,
+      "seed": 12,
+      "prompt": "The goblin snarls and lunges forward with its club raised. Glowing golden chains whip in from the lower left and wrap tightly around its arms and body. It thrashes and screams, straining against the chains, then its body turns into golden light and bursts into glowing sparks that are pulled away to the lower left. Fluid hand-drawn anime action, strong poses, dark painterly style, dramatic rim light, rain and embers. The character's face, hair, outfit and weapon stay exactly the same."
+    }
+  ]
+}

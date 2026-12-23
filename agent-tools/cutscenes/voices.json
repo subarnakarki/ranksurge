@@ -1,0 +1,42 @@
+{
+  "narrator": {
+    "voice": "Male, in his 60s, light British accent. Deep gravelly baritone, an epic dark fantasy anime narrator. Weary survivor telling a legend: haunted, restrained and proud. Slow and deliberate, almost whispering at first, then swelling with weight on the last words, with long dramatic pauses.",
+    "text": "Ten years ago, the sky over Kaelport split open. We called it... the Surge."
+  },
+  "kai": {
+    "voice": "Male, 19 years old, American accent, bright slightly raspy tenor. Underdog shonen anime hero with an expressive anime dub delivery: cocky, nervous and stubborn. Quick and dry, a small breath before the joke, his voice cracks a little when scared and drops low and steady when he decides to fight.",
+    "text": "Most. Not all! Heh... then it's hungry. So am I."
+  },
+  "sera": {
+    "voice": "Female, 23 years old, American accent, cool clear mezzo with a sharp edge. Fierce ace swordswoman and guild captain in an anime dub: confident, teasing, commanding. Crisp, clipped and fast, with a smirk underneath.",
+    "text": "You're the E rank who keeps signing up for the Old Market? That breach eats hunters. Stay behind me, rookie. And try not to die."
+  },
+  "narae": {
+    "voice": "Female, 22 years old, very light Korean accent, soft airy high voice, close and breathy. Gentle anime healer with quiet steel: tender, observant, playful. Unhurried and melodic, smiling at the end of each line.",
+    "text": "Narae Seol. I patch people up. Try not to need me too often, okay?"
+  },
+  "gunho": {
+    "voice": "Male, late 30s, light Korean accent, very deep wide chest bass with a slow rumble. Gentle giant shield bearer in an anime: calm, loyal and kind. Speaks in short blocks with a full stop after each one, soft and slightly shy.",
+    "text": "Gunho Pyo. Tank. Welcome. They're connected. All of them."
+  },
+  "veyra": {
+    "voice": "Androgynous ageless adult, soft refined accent, silky breathy mid-pitched voice, almost singing. Elegant fallen angel anime villain: serene, affectionate and cruel. Very slow, every kind word sounds like a threat, sentences end on a falling whisper.",
+    "text": "Sera... you kept the lantern lit. How sweet. Bring the boy to the Rift Core, and you'll see it too."
+  },
+  "goblin-warlord": {
+    "voice": "Male, in his 50s, rough cockney accent, thick nasal wet growl. Greedy goblin crime king monster: gloating, vicious, amused. Rolls his words around like food, laughs through his teeth, then barks the last word.",
+    "text": "Heh heh heh... little hunter. Your bones will make a fine crown!"
+  },
+  "hive-knight": {
+    "voice": "Ageless female, thin dry hissing alto with clicking consonants. Insect knight speaking for a hive: devoted, cold and inhuman. Perfectly even rhythm like a prayer, stretching every S sound.",
+    "text": "The hive guards the path. The path belongs to her."
+  },
+  "crimson-warlord": {
+    "voice": "Male, in his 40s, faint Scandinavian accent, huge roaring bass baritone with torn shouted edges. Orc warlord addressing an army: furious, proud, bloodthirsty. Starts low and heavy, builds with every word and finishes in a battle cry.",
+    "text": "Guilds. Association. Hunters. All of you... ALL of you... bleed the same colour!"
+  },
+  "rift-sovereign": {
+    "voice": "Ancient male, old-fashioned royal British accent, hollow resonant bass as if from the bottom of a well. Demon king who remembers everything: bored, superior, menacing. Very slow, precise and polite, a long silence before the final phrase.",
+    "text": "I remember the first door. I remember... who opened it."
+  }
+}
