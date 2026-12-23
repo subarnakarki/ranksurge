@@ -789,8 +789,14 @@ namespace Ranksurge.Game
             {
                 actor.Staged = true;
                 float arrive = Mathf.Clamp(windup, melee ? LungeMinTime : 0.05f, 0.8f);
-                if (!melee) arrive = Mathf.Max(0.05f, arrive - SkillFx.Lead(skill.fx));
-                yield return Lunge(actor, targetViews, melee, arrive);
+                float lead = BattleFeel.Lead(skill.fx, skill.kind);
+                if (melee && lead > 0)
+                {
+                    // The effect starts while the lunge is still arriving; the lunge is over long before the effect is.
+                    App.StartCoroutine(Lunge(actor, targetViews, true, arrive));
+                    yield return new WaitForSeconds(Mathf.Max(0.05f, arrive - lead));
+                }
+                else yield return Lunge(actor, targetViews, melee, Mathf.Max(0.05f, arrive - lead));
             }
             else if (windup > 0.05f) yield return new WaitForSeconds(Mathf.Min(windup, 0.8f));
             if (targetViews.Count > 0)
@@ -798,7 +804,11 @@ namespace Ranksurge.Game
                 SkillFx.Field = () => _views.Values.Where(v => !v.Dead).Cast<IFxUnit>();
                 Action<int> hit = ApplyFor;
                 if (ult && !actor.IsEnemy) hit = SkillFx.WithLayer(actor.DefId, targetViews, actor.Glow, hit);
+                var swings = pending.Where(e => e.type == EventType.Damage).ToList();
+                Fx.Misses(targetViews.OfType<UnitView>().Where(v => swings.Any(e => e.targetId == v.Id) && swings.All(e => e.targetId != v.Id || e.miss)),
+                    swings.Count > 0 && swings.All(e => e.miss));
                 yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, hit);
+                Fx.Misses();
             }
             if (staged)
             {
@@ -850,6 +860,7 @@ namespace Ranksurge.Game
                     if (e.miss)
                     {
                         Popup(v, "Miss", Palette.Hex(UnitView.StatusHex(StatusId.Blind)), 52);
+                        v.Dodge();
                         break;
                     }
                     v.Hit(actor.Glow, knock, last);
@@ -1405,8 +1416,13 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Full-width cut-in for ultimates and boss moves: speed lines, the character sliding in, the move's name.</summary>
+        /// <summary>Moves whose cut-in has been shown in full in this battle.</summary>
+        readonly HashSet<(string move, bool enemy)> _cutinsSeen = new HashSet<(string, bool)>();
+
         IEnumerator Cutin(Sprite art, string name, string tag, Color color, bool enemy, bool awakened = false)
         {
+            var time = BattleFeel.Cutin(_cutinsSeen.Add((name, enemy)));
+            float total = time.open + time.hold + time.close;
             var rt = Ui.Rect(_cutinLayer, "cutin");
             rt.AtC(0.5f, 0.5f, 0, enemy ? 380 : -60, 1400, 640);
             rt.localRotation = Quaternion.Euler(0, 0, enemy ? 4 : -4);
@@ -1446,11 +1462,11 @@ namespace Ranksurge.Game
             g.alpha = 0;
             Sfx.Play(Sfx.Ult, 0.8f, enemy ? 0.7f : 1f);
             Music.Dip(this, 0.5f);
-            App.StartCoroutine(PostFx.Pulse(2.5f, 0.9f));
+            App.StartCoroutine(PostFx.Pulse(2.5f, total * 0.7f));
             float t = 0;
-            yield return Tween.Value(0.18f, k => { if (!rt) return; g.alpha = k; rt.localScale = new Vector3(1, k, 1); }, Ease.OutCubic);
-            App.StartCoroutine(Tween.Value(0.28f, k => { if (pic) pic.rectTransform.anchoredPosition = Vector2.LerpUnclamped(picStart, picEnd, k); }, Ease.OutBack));
-            while (t < 0.95f)
+            yield return Tween.Value(time.open, k => { if (!rt) return; g.alpha = k; rt.localScale = new Vector3(1, k, 1); }, Ease.OutCubic);
+            App.StartCoroutine(Tween.Value(Mathf.Min(0.28f, time.hold * 0.6f), k => { if (pic) pic.rectTransform.anchoredPosition = Vector2.LerpUnclamped(picStart, picEnd, k); }, Ease.OutBack));
+            while (t < time.hold)
             {
                 t += Time.deltaTime;
                 if (lines && !FeelSettings.ReduceFlashing) lines.rectTransform.anchoredPosition = new Vector2((enemy ? 1 : -1) * ((t * 2400f) % 300f), 0);
@@ -1459,7 +1475,7 @@ namespace Ranksurge.Game
             }
             Fx.Shake(0.2f);
             Music.Release(this);
-            yield return Tween.Value(0.16f, k => { if (!rt) return; g.alpha = 1 - k; rt.localScale = new Vector3(1 + k * 0.2f, 1 - k, 1); }, Ease.InQuad);
+            yield return Tween.Value(time.close, k => { if (!rt) return; g.alpha = 1 - k; rt.localScale = new Vector3(1 + k * 0.2f, 1 - k, 1); }, Ease.InQuad);
             if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
 

@@ -49,6 +49,13 @@ Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-re
 - Previews, not in-engine: [textures](art/review-fixes-2026-12-23/texture-repairs.jpg), and before above after for [Kai](art/review-fixes-2026-12-23/kai-portraits.jpg)
   and the [cards](art/review-fixes-2026-12-23/monster-cards.jpg). Weapon light, weather, layers and rings can only be judged on a phone.
 
+### Group 7 as built
+
+- Findings 5, 8 and 10 were already done in #211. Ezra's basic was the one left from 8: his throw now knocks the target instead of pulling it.
+- Kai's chain moves, and everyone's group slams, start early enough to land on the contact frame (4).
+- A miss shows no spark, thud, shake or freeze; a swing is heard and the target steps aside (9).
+- A cut-in plays in full (1.29 s) the first time a move is used in a battle, then in 0.6 s (11, the review's recommendation).
+
 ## Needs something from the owner first
 
 | Finding | What is needed | Until then |

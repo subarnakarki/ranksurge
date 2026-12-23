@@ -53,6 +53,32 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ChainsAndGroupSlamsLandOnTheContactFrame()
+        {
+            Assert.AreEqual(BattleFeel.ChainFlight, BattleFeel.Lead("chain", SkillKind.Single));
+            Assert.AreEqual(BattleFeel.ChainFlight, BattleFeel.Lead("surge-hook", SkillKind.Single));
+            Assert.AreEqual(BattleFeel.QuakeSpread, BattleFeel.Lead("slam", SkillKind.All));
+            Assert.AreEqual(0f, BattleFeel.Lead("slam", SkillKind.Single), "a single slam has no build-up");
+            Assert.AreEqual(0f, BattleFeel.Lead("slash", SkillKind.Single));
+        }
+
+        [Test]
+        public void OnlyAHookPullsItsTarget()
+        {
+            foreach (var h in GameData.Hunters.Values)
+                foreach (var s in h.skills.Where(s => s.fx == "surge-hook"))
+                    Assert.IsFalse(s.ranged, h.id + ": a throw knocks its target back, it does not pull");
+        }
+
+        [Test]
+        public void ARepeatedCutInIsShorter()
+        {
+            var full = BattleFeel.Cutin(true); var again = BattleFeel.Cutin(false);
+            Assert.AreEqual(1.29f, full.open + full.hold + full.close, 0.001f);
+            Assert.AreEqual(0.6f, again.open + again.hold + again.close, 0.001f);
+        }
+
+        [Test]
         public void FrameStatsFindTheSlowFrames()
         {
             var s = new FrameStats(200);

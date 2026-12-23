@@ -293,9 +293,23 @@ namespace Ranksurge.Game
             if (hot) Object.Destroy(hot.gameObject);
         }
 
+        static readonly List<IFxUnit> _missed = new List<IFxUnit>();
+
+        /// <summary>True while an action that misses everyone is playing: nothing lands, so nothing shakes, freezes or thuds.</summary>
+        public static bool Whiff { get; private set; }
+
+        /// <summary>Names the targets the playing action misses, so its effect shows no contact on them. Pass nothing once it is over.</summary>
+        public static void Misses(IEnumerable<IFxUnit> missed = null, bool all = false)
+        {
+            _missed.Clear();
+            if (missed != null) _missed.AddRange(missed);
+            Whiff = all;
+        }
+
         /// <summary>Standard hit: flash, sparks and a ring at the target.</summary>
         public static void Impact(Vector3 p, Color color, float power = 1f)
         {
+            foreach (var m in _missed) if ((m.Center - p).sqrMagnitude < 0.36f) return;
             // Both start near full size: the hit-stop holds the first frame, so that is the one people see.
             Flash(Art.GlowTex, p, color, 1.6f * power, 2.6f * power, 0.28f, 0, 3f);
             Flash(Art.RingTex, p, color, 1.2f * power, 2.8f * power, 0.35f, 0, 2.5f);
@@ -308,7 +322,7 @@ namespace Ranksurge.Game
         static float _trauma;
         /// <summary>Shakes the camera at least this hard. Hits close together take the strongest instead of adding up,
         /// so 3x speed does not shake harder than 1x.</summary>
-        public static void Shake(float amount) { _trauma = Mathf.Clamp(amount, _trauma, 1.2f); }
+        public static void Shake(float amount) { if (!Whiff) _trauma = Mathf.Clamp(amount, _trauma, 1.2f); }
         /// <summary>Adds to the shake: the long rumbles of the death cues are built from small steps.</summary>
         public static void Rumble(float amount) { _trauma = Mathf.Min(1.2f, _trauma + amount); }
 
@@ -333,6 +347,7 @@ namespace Ranksurge.Game
         /// </summary>
         public static IEnumerator HitStop(float seconds)
         {
+            if (Whiff) yield break;
             float end = Time.realtimeSinceStartup + Mathf.Clamp(seconds, HitStopMin, HitStopMax);
             if (end > _stopUntil) _stopUntil = end;
             Time.timeScale = 0.03f;
@@ -342,6 +357,7 @@ namespace Ranksurge.Game
 
         public static void ClearAll()
         {
+            Misses();
             foreach (var ps in _emitters.Values) if (ps) ps.Clear();
             if (_root == null) return;
             for (int i = _root.childCount - 1; i >= 0; i--)

@@ -42,6 +42,28 @@ namespace Ranksurge.Core
             return w;
         }
 
+        /// <summary>
+        /// Seconds before the clip's contact frame that an effect starts, when its own build-up is part of the move: the
+        /// chain is thrown during the swing, so it lands on the contact frame and not after it.
+        /// </summary>
+        public static float Lead(string fx, SkillKind kind)
+        {
+            switch (fx)
+            {
+                case "chain": case "surge-hook": return ChainFlight;
+                case "slam": return kind == SkillKind.All ? QuakeSpread : 0f;
+                case "tether-storm": return 0.15f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>Seconds a thrown chain needs to reach its target, and a ground slam's wave to reach the group.</summary>
+        public const float ChainFlight = 0.16f, QuakeSpread = 0.15f;
+
+        /// <summary>How long a cut-in takes to open, hold and close: in full the first time a unit uses a move in a
+        /// battle, then short.</summary>
+        public static (float open, float hold, float close) Cutin(bool first) => first ? (0.18f, 0.95f, 0.16f) : (0.12f, 0.36f, 0.12f);
+
         /// <summary>Seconds after the attacker is home before the next turn, while a regular unit is still falling.</summary>
         public const float KnockOutGap = 0.5f;
 

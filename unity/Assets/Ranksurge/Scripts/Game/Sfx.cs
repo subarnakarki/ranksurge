@@ -73,6 +73,8 @@ namespace Ranksurge.Game
         public static void Play(AudioClip clip, float volume = 1f, float pitch = 1f)
         {
             float level = Volumes.Effects;
+            // Nothing was touched: a swing through the air instead of the thud.
+            if (Fx.Whiff && clip != null && (clip == Hit || clip == HeavyHit)) { clip = Whoosh; volume = 0.5f; pitch = 1f; }
             if (level <= 0 || clip == null || _pool == null) return;
             float now = Time.unscaledTime;
             if (_last.TryGetValue(clip, out float at) && now - at < SameMoment && now >= at) return;

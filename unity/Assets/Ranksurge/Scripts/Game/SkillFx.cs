@@ -73,9 +73,6 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>Seconds before the clip's contact frame that an effect starts, when its own build-up is part of the move.</summary>
-        public static float Lead(string fx) => fx == "tether-storm" ? 0.15f : 0f;
-
         /// <summary>
         /// Plays one target's effect on every target, 0.08 s apart, and ends when the last one has.
         /// Group skills use this so that everyone they hit is seen being hit.
@@ -149,10 +146,12 @@ namespace Ranksurge.Game
             var t = ts[0];
             yield return Windup(a);
             Sfx.Play(Sfx.Chain, 0.8f);
-            var from = a.Center + Vector3.up * (a.IsEnemy ? -0.3f : 0.4f);
+            // Thrown while the attacker is still lunging, so the near end stays with the body.
+            var lift = Vector3.up * (a.IsEnemy ? -0.3f : 0.4f);
+            var from = a.Center + lift;
             var lr = Fx.Line(Art.ChainTex, c, 0.32f, 2, 2.6f, true, 3f);
             var glow = Fx.Line(Art.BeamTex, c, 0.7f, 2, 1.4f);
-            yield return Tween.Value(0.16f, k => { var p = Vector3.Lerp(from, t.Center, k); lr.SetPosition(0, from); lr.SetPosition(1, p); glow.SetPosition(0, from); glow.SetPosition(1, p); }, Ease.OutCubic);
+            yield return Tween.Value(BattleFeel.ChainFlight, k => { from = a.Center + lift; var p = Vector3.Lerp(from, t.Center, k); lr.SetPosition(0, from); lr.SetPosition(1, p); glow.SetPosition(0, from); glow.SetPosition(1, p); }, Ease.OutCubic);
             Fx.Flash(Art.SlashTex, t.Center, Color.Lerp(c, Color.white, 0.3f), 1.8f, 2.6f, 0.22f, UnityEngine.Random.Range(0, 360), 3f);
             Fx.Impact(t.Center, c, hook ? 1.3f : 1f);
             Sfx.Play(hook ? Sfx.HeavyHit : Sfx.Hit, 0.8f);
@@ -336,7 +335,7 @@ namespace Ranksurge.Game
             Sfx.Play(Sfx.Boom, 0.9f);
             Fx.Shake(0.8f);
             Fx.GroundRing(a.Feet, c, 1f, 9f, 0.6f, 2.2f);
-            yield return new WaitForSeconds(0.15f);
+            yield return new WaitForSeconds(BattleFeel.QuakeSpread);
             for (int i = 0; i < ts.Count; i++)
             {
                 Fx.Burst(Fx.Kind.Debris, ts[i].Feet, c, 10, 5f, 0.25f, 0.8f, 90, 120, 0.4f, 0.5f, 300);

@@ -775,6 +775,19 @@ namespace Ranksurge.Game
             else App.I.StartCoroutine(last ? Tween.Move(Root, Root.position + dir * knock, 0.18f, Ease.OutQuad) : Knock(dir * knock));
         }
 
+        /// <summary>The attack goes past: a quick step aside and back.</summary>
+        public void Dodge()
+        {
+            if (Dead || Staged) return;
+            var side = _3d ? Vector3.Cross(Vector3.up, Arena.FormationSide).normalized : Vector3.right;
+            App.I.StartCoroutine(Step());
+            IEnumerator Step()
+            {
+                yield return Tween.Move(Root, Home + side * (_3d ? 0.4f : 0.2f), 0.08f, Ease.OutQuad);
+                if (!Dead) yield return Tween.Move(Root, Home, 0.12f, Ease.OutCubic);
+            }
+        }
+
         IEnumerator Knock(Vector3 offset)
         {
             // Knocks always settle back on the home spot (two knocks in a row used to drift),

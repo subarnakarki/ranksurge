@@ -356,7 +356,7 @@ namespace Ranksurge.Core
                 title = "Gravity Arc", lore = "The Rift Core lab intern who was standing inside the first Surge, and walked out with gravity on a string.", look = "Light skin with freckles, pale gold eyes that glow faintly, distracted, curious expression, messy silver-white hair.",
                 skills = new[]
                 {
-                    S(B, "Arc Toss", SkillKind.Single, "surge-hook", mult: 1, ranged: true, desc: "A bending boomerang throw at one enemy."),
+                    S(B, "Arc Toss", SkillKind.Single, "chain", mult: 1, ranged: true, desc: "A bending boomerang throw at one enemy."),
                     S(K, "Gravity Well", SkillKind.All, "tether-storm", mult: 1, cd: 3, desc: "A gravity well over every enemy that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.5)),
                     S(U, "Event Horizon", SkillKind.All, "tether-storm", mult: 2.4, desc: "Crushes every enemy: stuns them and lowers their defense.", st: new[] { new StatusApply(StatusId.Stun, 1), new StatusApply(StatusId.DefDown, 2) }),
                 },
