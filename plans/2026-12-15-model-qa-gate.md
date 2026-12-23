@@ -8,6 +8,10 @@ fraction the runtime's bounds normalization actually renders (see
 Calibration), the attack-dip band is set from the roster's 55%-sample range,
 and the monster pose bands are recorded.
 
+> **Since 2026-12-23** CI no longer runs captures (`capture.yml` is gone, see
+> [the plan](2026-12-23-remove-capture-jobs.md)). A model PR attaches rendered previews instead. `ModelQaShots` can still be
+> run by hand from a Unity editor (Test Runner, Play Mode); its sheets land in `capture/model-qa/`.
+
 ## Why this exists
 
 Every model defect found on 2026-12-15 was caught by Subarna's phone, not by
@@ -181,21 +185,18 @@ vs CI 0.968; Haru 0.8295 vs CI 0.829), so the readings below are settled.
   Recommend folding the unit conversion into PR #143 or a follow-up;
   this branch does not touch `HunterModels.cs`.
 
-### In-engine screenshots — `ModelQaShots` (capture workflow)
+### In-engine screenshots — `ModelQaShots` (run by hand since 2026-12-23)
 
-`CaptureTests` gains a `ModelQaShots` play-mode test (category `Capture`, so
-the existing `capture.yml` job runs it): for **every** hunter rig model
+`CaptureTests` gains a `ModelQaShots` play-mode test (category `Capture`,
+run by hand from a Unity editor; CI ran it until 2026-12-23): for **every** hunter rig model
 (Kai at all six ranks), every monster, and every weapon prop, it renders —
 through the game's own view classes (`Hunter3D` / `MonsterModel3D` at
 `BattleScreen` heights, front view, battle framing) — an idle frame and the
 Basic attack at its impact frame, and composites each pair side by side with
 the model's portrait art (`Art` names: `<id>-cutin`, `kai-<rank>-cutin`,
 `monster-<id>` / `<id>-boss`). Output goes to `capture/model-qa/<id>.jpg`
-plus a `model-qa.txt` index; `capture.yml` publishes the folder to the
-captures branch with the other artifacts and now also triggers on monster
-model and weapon prop changes. A model PR author attaches the changed
-models' sheets to the PR (or links the captures-branch copies) — see the
-checklist. Rendering *all* models every run is deliberate: it removes the
+plus a `model-qa.txt` index. The sheets are optional extra evidence on a
+model PR; the checklist below says what is required. Rendering *all* models every run is deliberate: it removes the
 "which models changed" bookkeeping, and the full set doubles as the
 regression record.
 
@@ -207,16 +208,16 @@ model PR is mergeable only when:
 1. The CI `editmode` job is green — `ModelQaTests` included. A red QA check
    is a finding to fix in the model or the registration, never a test to
    weaken (rule 5).
-2. In-engine screenshots of every changed model (idle + attack, front view,
-   battle scale, beside its portrait art) are attached to the PR or linked
-   from the captures branch — **no screenshots, no merge** (Subarna's rule,
-   2026-12-15).
+2. Rendered previews of the shipped files for every changed model (idle +
+   attack, front view, battle scale, with its weapon, beside its portrait art)
+   are attached to the PR and labelled as previews — **no previews, no merge**
+   (Subarna's rule, 2026-12-23; it replaced in-engine screenshots).
 3. The reviewer confirms identity by game ID against the portrait art
-   (rule 1) and anatomy in both poses (rule 2) from those screenshots.
+   (rule 1) and anatomy in both poses (rule 2) from those previews.
 4. Quadrupeds (rule 8) additionally show pose renders across *all* clips
-   before import and the in-engine captures after.
+   before import and previews of the imported file after.
 5. Subarna's device verdict remains the final visual gate; green checks and
-   screenshots do not call a model done.
+   previews do not call a model done.
 
 ## Retroactive sweep
 

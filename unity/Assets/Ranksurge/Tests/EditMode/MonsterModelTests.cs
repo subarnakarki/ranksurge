@@ -72,7 +72,12 @@ namespace Ranksurge.Tests
         {
             foreach (var key in MonsterModels.Keys)
             {
-                var controller = (UnityEditor.Animations.AnimatorController)Resources.Load<GameObject>(MonsterModels.ResourcePath(key)).GetComponent<MonsterRig>().controller;
+                // The controller comes from its asset: another fixture may have rebuilt it since this prefab was first
+                // loaded, and a loaded prefab can go on holding the deleted one. The file on disk must still name it.
+                string path = MonsterModelSetup.Dir(key) + "/" + key + "-controller.controller";
+                var controller = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(path);
+                Assert.IsNotNull(controller, key + " controller not generated");
+                CollectionAssert.Contains(UnityEditor.AssetDatabase.GetDependencies(MonsterModelSetup.Prefab(key), false), path, key + " prefab does not use its controller");
                 var death = controller.layers[0].stateMachine.anyStateTransitions.First(t => t.destinationState.name == "Death").destinationState;
                 Assert.AreEqual(MonsterModels.DeathSpeed(key), death.speed, key);
                 float over = ((AnimationClip)death.motion).length * 67f / 89f / death.speed;

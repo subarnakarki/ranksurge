@@ -126,8 +126,11 @@ namespace Ranksurge.Game
 
         static readonly string[] BossOrcIdles = { "CombatIdle" };
 
-        /// <summary>The clip in each skill slot; every monster uses the standard set.</summary>
-        public static string SlotClip(SkillSlot slot) =>
+        /// <summary>The clip in each skill slot. Every monster uses the standard set, except the Canal Lurker: his
+        /// Attack take is a pounce of more than two body lengths, and his basic is a ranged spit, so he roars on the
+        /// spot (plans/2026-12-23-model-tests-and-odette-stance.md).</summary>
+        public static string SlotClip(string key, SkillSlot slot) =>
+            key == "lurker" && slot == SkillSlot.Basic ? "Skill1" :
             slot == SkillSlot.Basic ? "Attack" : slot == SkillSlot.Ultimate ? "TripleCombo" : "DoubleCombo";
 
         /// <summary>Measured impact frames (seconds) of the standard slot clips — the same Meshy library
