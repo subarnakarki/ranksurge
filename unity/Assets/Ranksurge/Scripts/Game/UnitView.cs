@@ -22,9 +22,7 @@ namespace Ranksurge.Game
         public string Name;
         public readonly Transform Root;
         readonly Transform _bodyTr;
-        readonly SpriteRenderer _body, _shadow, _ring;
-        /// <summary>The target ring's soft upward glow, a billboard standing on the ring.</summary>
-        readonly SpriteRenderer _ringGlow;
+        readonly SpriteRenderer _body, _shadow, _arc;
         readonly float _height;
         /// <summary>The back-row size (BattleLayout.BackRowScale) or 1; the whole unit is scaled by it.</summary>
         float _depthScale = 1f;
@@ -124,30 +122,22 @@ namespace Ranksurge.Game
                 shadowGo.transform.localScale = new Vector3(height * 0.5f, height * 0.36f, 1);
             }
 
-            var ringGo = new GameObject("ring");
-            ringGo.transform.SetParent(Root, false);
-            _ring = ringGo.AddComponent<SpriteRenderer>();
-            _ring.sprite = Art.S(Art.RingTex);
-            _ring.sharedMaterial = Art.Additive;
-            _ring.color = Palette.Gold.WithA(0);
-            _ring.sortingOrder = order - 1;
-            // No placement ring under every unit (Subarna, 2026-12-15, plans/2026-12-15-battle-floor-fit.md).
-            // The ring is now the target reticle: it shows only under the focused enemy and under an
-            // attack's targets (plans/2026-12-21-universal-battle-layout.md), with a faint upward glow.
-            _ring.enabled = false;
-            var liftGo = new GameObject("ring-glow");
-            liftGo.transform.SetParent(Root, false);
-            _ringGlow = liftGo.AddComponent<SpriteRenderer>();
-            _ringGlow.sprite = Art.Glow;
-            _ringGlow.sharedMaterial = Art.Additive;
-            _ringGlow.sortingOrder = order - 1;
-            _ringGlow.enabled = false;
-            ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
+            // The target mark: one thin pale-gold arc on the floor in front of the feet, under the focused
+            // enemy and an attack's targets only (plans/2026-12-23-subtle-target-marker.md).
+            var arcGo = new GameObject("target-arc");
+            arcGo.transform.SetParent(Root, false);
+            _arc = arcGo.AddComponent<SpriteRenderer>();
+            _arc.sprite = Art.S(Art.TargetArcTex);
+            _arc.sharedMaterial = Art.Additive;
+            _arc.color = ArcColor.WithA(0);
+            _arc.sortingOrder = order - 1;
+            _arc.enabled = false;
+            arcGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
             if (_3d)
             {
-                ringGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                ringGo.transform.localPosition = Vector3.up * 0.05f;
-                ringGo.transform.localScale = new Vector3(height * 0.62f, height * 0.62f, 1);
+                arcGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                arcGo.transform.localPosition = Vector3.up * 0.05f;
+                arcGo.transform.localScale = new Vector3(height * 0.62f, height * 0.62f, 1);
             }
 
             var bodyGo = new GameObject("body");
@@ -239,7 +229,7 @@ namespace Ranksurge.Game
             if (_model != null) _model.Root.rotation = Arena.StanceFacing(feet, IsEnemy, true);
         }
 
-        /// <summary>Draws the whole unit (model, shadow, ring) at this size: BattleLayout.BackRowScale for the back row.</summary>
+        /// <summary>Draws the whole unit (model, shadow, target arc) at this size: BattleLayout.BackRowScale for the back row.</summary>
         public void SetDepthScale(float k)
         {
             _depthScale = Mathf.Max(0.1f, k);
@@ -300,47 +290,48 @@ namespace Ranksurge.Game
         /// <summary>The core radius used for packing and framing.</summary>
         public float CoreRadius => BattleLayout.CoreRadius(FootRadius, Height);
 
-        /// <summary>Sizes the soft contact shadow and the target ring to the footprint (radius in world units).</summary>
+        /// <summary>Sizes the soft contact shadow to the footprint (radius in world units), and the target arc to the
+        /// body alone: wings and robes would sweep it under the neighbours' feet.</summary>
         public void FitFootprint(float radius)
         {
             float k = 1f / _depthScale;
             if (_3d)
             {
                 _shadow.transform.localScale = new Vector3(radius * 2.4f, radius * 1.9f, 1) * k;
-                _ring.transform.localScale = new Vector3(radius * 2.5f, radius * 2.5f, 1) * k;
+                float arc = CoreRadius * ArcReach * 2f / Art.TargetArcEdge;
+                _arc.transform.localScale = new Vector3(arc, arc, 1) * k;
             }
-            _ringRadius = radius;
         }
-        float _ringRadius = 1f;
 
-        /// <summary>Sprite draw order (painted card, shadow, ring), set from where the feet sit on screen: lower feet draw in front.</summary>
+        /// <summary>Sprite draw order (painted card, shadow, target arc), set from where the feet sit on screen: lower feet draw in front.</summary>
         public void SetSortOrder(int order)
         {
             _body.sortingOrder = order;
             _shadow.sortingOrder = order - 2;
-            _ring.sortingOrder = order - 1;
-            _ringGlow.sortingOrder = order - 1;
+            _arc.sortingOrder = order - 1;
         }
 
-        void TickRing(float dt, float t)
+        static readonly Color ArcColor = Color.Lerp(Palette.Gold, Color.white, 0.45f);
+        /// <summary>The arc's radius over the body's core radius: just clear of the feet.</summary>
+        const float ArcReach = 1.15f;
+        const float ArcFadeIn = 0.12f, ArcFadeOut = 0.35f;
+        float _arcA;
+
+        void TickArc(float dt)
         {
-            _ringFlash = Mathf.Max(0, _ringFlash - dt);
-            bool on = (_focused || _ringFlash > 0) && !Dead && _vis > 0.5f;
-            _ring.enabled = on;
-            _ringGlow.enabled = on;
-            if (!on) return;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 5f);
-            var c = _focused ? Palette.Gold : Palette.HpEnemy;
-            _ring.color = c.WithA(0.75f + 0.25f * pulse);
+            _arcHold = Mathf.Max(0, _arcHold - dt);
+            bool on = (_focused || _arcHold > 0) && !Dead && _vis > 0.5f;
+            _arcA = Mathf.MoveTowards(_arcA, on ? 1f : 0f, dt / (on ? ArcFadeIn : ArcFadeOut));
+            _arc.enabled = _arcA > 0;
+            if (!_arc.enabled) return;
+            _arc.color = ArcColor.WithA(0.75f * _arcA);
             if (_3d && App.I != null)
             {
-                // A faint column of light standing on the ring, always facing the camera.
-                var cam = App.I.Cam.transform;
-                _ringGlow.transform.rotation = cam.rotation;
-                _ringGlow.transform.position = Root.position + Vector3.up * (_ringRadius * 0.45f * _depthScale);
-                _ringGlow.transform.localScale = new Vector3(_ringRadius * 2.2f, _ringRadius * 1.2f, 1) / _depthScale;
+                // Flat on the floor, its curve on the camera's side of the feet.
+                var away = Root.position - App.I.Cam.transform.position;
+                away.y = 0;
+                if (away.sqrMagnitude > 1e-4f) _arc.transform.rotation = Quaternion.LookRotation(Vector3.down, away);
             }
-            _ringGlow.color = c.WithA(0.18f + 0.1f * pulse);
         }
 
         // ---------- HUD ----------
@@ -384,7 +375,7 @@ namespace Ranksurge.Game
             // One icon per status under the bars, each with the turns it has left.
             _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
-            // The focus target is marked by the ground ring under its feet (SetFocused), not a tag
+            // The focus target is marked by the arc at its feet (SetFocused), not a tag
             // over the plate (plans/2026-12-21-universal-battle-layout.md).
 
             // Invisible tap area over the body, for picking targets.
@@ -425,13 +416,13 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>Shows or hides the FOCUS tag over this unit.</summary>
+        /// <summary>Shows or hides the target arc that marks the focused enemy.</summary>
         public void SetFocused(bool on) { _focused = on && !Dead; }
         bool _focused;
-        float _ringFlash;
+        float _arcHold;
 
-        /// <summary>Shows the ground ring under this unit for a moment (the target of an attack).</summary>
-        public void FlashTarget(float seconds) { if (!Dead) _ringFlash = Mathf.Max(_ringFlash, seconds); }
+        /// <summary>Shows the target arc under this unit for a moment (the target of an attack).</summary>
+        public void FlashTarget(float seconds) { if (!Dead) _arcHold = Mathf.Max(_arcHold, seconds); }
 
         // ---------- plates: idle size, Lv, the boss card, separation ----------
 
@@ -608,7 +599,7 @@ namespace Ranksurge.Game
             if (IsHunter) SkillFx.Aura(DefId, this, dt, ref _auraTimer);
             SetEmphasis(active || targetable || _focused, dt);
             PlaceHud();
-            TickRing(dt, t);
+            TickArc(dt);
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
             _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
             // The turn and the targets show on the name, not as a ring on the floor: the acting unit's
@@ -763,7 +754,7 @@ namespace Ranksurge.Game
             _hunter?.PlayDeath();
             _rig?.PlayDeath();
             if (_rig != null) App.I.StartCoroutine(SkillFx.Death(_rig, Glow, _height));    // timed to the clip
-            _ring.color = Color.clear;
+            _arc.enabled = false; _arcA = 0;
             Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
             // 3D models fall first: a hunter's Dead clip has it down at about 1.3 s (frame 62 of 89 at
