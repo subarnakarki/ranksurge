@@ -1,0 +1,3 @@
+Loaded as API: https://zerogpu-aoti-wan2-2-fp8da-aoti-faster.hf.space
+shot-12a done in 61s
+shot-12b done in 57s
