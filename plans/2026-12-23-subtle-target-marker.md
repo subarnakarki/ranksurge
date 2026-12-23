@@ -41,3 +41,11 @@ Animated previews in `plans/art/target-marker/new-ideas/`, on the back-row reape
 - 1. Eclipse (recommended): a small black sun over the head. Its gold corona closes as the blow winds up and flares when it lands.
 - 2. Thread: light from the attacker to the target, slack, then taut; it snaps on the hit.
 - 3. Fracture: the air behind the target cracks like glass and bursts on the hit.
+
+Five more directions, asked for by the owner, in `plans/art/target-marker/more-ideas/` (mocks only):
+
+- 4. Moths: moths of light fly in, settle on the head, and scatter on the hit.
+- 5. Falling star (recommended of these five): one star falls and arrives exactly when the blow does.
+- 6. Broken crown: gold slivers circle the head, tighten, and drive down on the hit.
+- 7. Gold veins: gold spreads through the target's body and blazes on the hit.
+- 8. Night sky: the body fills with stars from the feet up and bursts on the hit.
