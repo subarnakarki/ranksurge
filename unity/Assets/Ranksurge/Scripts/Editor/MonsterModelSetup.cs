@@ -227,8 +227,11 @@ namespace Ranksurge.EditorTools
             var rt = (TextureImporter)assetImporter;
             rt.mipmapEnabled = true;
             rt.wrapMode = TextureWrapMode.Repeat;
-            rt.maxTextureSize = 2048;
+            // 1024 on every platform, so captures show what the phone shows.
+            bool detail = assetPath.EndsWith(key + "-normal.png") || assetPath.EndsWith(key + "-metallic-smoothness.png");
+            rt.maxTextureSize = detail ? 512 : 1024;
             rt.textureCompression = TextureImporterCompression.CompressedHQ;
+            if (!detail) ArtImporter.AndroidTexture(rt, 1024, TextureImporterFormat.ASTC_6x6);
             if (assetPath.EndsWith(key + "-normal.png")) rt.textureType = TextureImporterType.NormalMap;
             else if (assetPath.EndsWith(key + "-metallic-smoothness.png")) rt.sRGBTexture = false;
         }
