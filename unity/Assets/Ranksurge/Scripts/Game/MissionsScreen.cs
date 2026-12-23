@@ -65,8 +65,8 @@ namespace Ranksurge.Game
             y += 60;
 
             // The breach quest pays out by itself after the third win of the day.
-            int clears = Save.daily != null && Save.daily.day == today ? Save.daily.clears : 0;
-            bool questDone = Save.daily != null && Save.daily.day == today && Save.daily.claimed;
+            int clears = Save.daily != null && !CalendarDay.IsNew(Save.daily.day, today) ? Save.daily.clears : 0;
+            bool questDone = Save.daily != null && !CalendarDay.IsNew(Save.daily.day, today) && Save.daily.claimed;
             y = Row(c, y, "Clear 3 breaches <size=24><color=#B9B2A6>(paid on the spot)</color></size>", Math.Min(clears, Breach.DailyQuestBreaches), Breach.DailyQuestBreaches,
                 Reward(Breach.DailyQuestCrystals, 0), questDone ? "Paid" : null, false, questDone, null);
 

@@ -14,6 +14,8 @@ namespace Ranksurge.Core
         public int dailyClaimed;
         public bool chestClaimed;
         public long achievementsClaimed;
+        /// <summary>Rewards from an earlier day's finished missions, already paid, waiting to be shown once.</summary>
+        public int lateCrystals, lateGold, lateRefills;
     }
 
     /// <summary>
@@ -73,11 +75,40 @@ namespace Ranksurge.Core
             if (s.missions == null) s.missions = new MissionState();
             var m = s.missions;
             if (m.counts == null || m.counts.Length != Dailies.Length) m.counts = new int[Dailies.Length];
-            if (today != null && m.day != today)
+            if (today != null && CalendarDay.IsNew(m.day, today))
             {
+                PayFinished(s, m);
                 m.day = today; m.counts = new int[Dailies.Length]; m.dailyClaimed = 0; m.chestClaimed = false;
             }
             return m;
+        }
+
+        /// <summary>Pays missions that were finished but not claimed when the day changed, and the chest if all were done.</summary>
+        static void PayFinished(PlayerSave s, MissionState m)
+        {
+            if (string.IsNullOrEmpty(m.day)) return;
+            int crystals = 0, gold = 0, refills = 0, done = 0;
+            for (int i = 0; i < Dailies.Length; i++)
+            {
+                bool claimed = (m.dailyClaimed & (1 << i)) != 0;
+                if (!claimed && m.counts[i] < Dailies[i].target) continue;
+                done++;
+                if (!claimed) { crystals += Dailies[i].crystals; gold += Dailies[i].gold; }
+            }
+            if (done == Dailies.Length && !m.chestClaimed) { crystals += ChestCrystals; refills = 1; }
+            if (crystals == 0 && gold == 0 && refills == 0) return;
+            s.crystals += crystals; s.gold += gold;
+            if (refills > 0) Energy.GiveFreeRefill(s, refills);
+            m.lateCrystals += crystals; m.lateGold += gold; m.lateRefills += refills;
+        }
+
+        /// <summary>What was paid for earlier days since the last look, once. All zero when there is nothing to show.</summary>
+        public static (int crystals, int gold, int refills) TakeLate(PlayerSave s, string today)
+        {
+            var m = State(s, today);
+            var r = (m.lateCrystals, m.lateGold, m.lateRefills);
+            m.lateCrystals = m.lateGold = m.lateRefills = 0;
+            return r;
         }
 
         /// <summary>Counts an action toward today's missions. Does nothing when no day is known.</summary>

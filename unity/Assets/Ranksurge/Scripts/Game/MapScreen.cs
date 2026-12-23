@@ -161,8 +161,8 @@ namespace Ranksurge.Game
             rank.rectTransform.At(0, 0.5f, 14, 0, 100, StripPanelH - 16);
             rank.lineSpacing = 0.8f;
             string today = DateTime.Now.ToString("yyyy-MM-dd");
-            int clears = Save.daily.day == today ? Save.daily.clears : 0;
-            bool claimed = Save.daily.day == today && Save.daily.claimed;
+            int clears = !CalendarDay.IsNew(Save.daily.day, today) ? Save.daily.clears : 0;
+            bool claimed = !CalendarDay.IsNew(Save.daily.day, today) && Save.daily.claimed;
             var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}  <color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
                 24, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.LowerLeft, true);
             q.rectTransform.At(0, 0.5f, 124, 24, 380, 40); // above the centre line

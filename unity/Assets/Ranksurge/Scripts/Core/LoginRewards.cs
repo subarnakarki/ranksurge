@@ -33,7 +33,7 @@ namespace Ranksurge.Core
         /// <summary>Which day of the calendar (0 to 6) the next claim is.</summary>
         public static int NextDay(PlayerSave s) => (s.login?.claimed ?? 0) % Cycle.Length;
 
-        public static bool CanClaim(PlayerSave s, string today) => s.login == null || s.login.lastDay != today;
+        public static bool CanClaim(PlayerSave s, string today) => s.login == null || CalendarDay.IsNew(s.login.lastDay, today);
 
         public static Reward Claim(PlayerSave s, string today)
         {

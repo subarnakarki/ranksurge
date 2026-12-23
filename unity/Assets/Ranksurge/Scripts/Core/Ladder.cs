@@ -103,7 +103,7 @@ namespace Ranksurge.Core
         public static LadderState State(PlayerSave s, string today)
         {
             var l = s.ladder ?? (s.ladder = new LadderState());
-            if (today != null && l.day != today) { l.day = today; l.tickets = TicketsPerDay; l.bought = 0; }
+            if (today != null && CalendarDay.IsNew(l.day, today)) { l.day = today; l.tickets = TicketsPerDay; l.bought = 0; }
             return l;
         }
 

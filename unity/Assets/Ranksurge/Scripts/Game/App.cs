@@ -70,7 +70,8 @@ namespace Ranksurge.Game
             Sfx.Init(gameObject);
             Music.Init(gameObject);
             PerfReadout.Init(gameObject);
-            Save = SaveStore.Load();
+            var stored = SaveStore.Load(out var save);
+            Save = save;
             Art.LookOf = id =>
             {
                 var look = Skins.LookOf(Save, id);
@@ -81,10 +82,27 @@ namespace Ranksurge.Game
             };
             // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
             HunterModels.KaiRank = () => Save?.kai != null ? GameData.RankOf(Save.kai.level) : "E";
-            // A new install drops straight into the guided first 10 minutes (the prologue cutscene); everyone else gets the title.
+            // A save that can't be read is never replaced on its own: the player chooses. Until then there is no save,
+            // so nothing is written and nothing syncs.
+            if (stored == SaveState.Unreadable || stored == SaveState.TooNew) { Show(new SaveTroubleScreen(stored)); return; }
+            StartGame();
+        }
+
+        /// <summary>Opens the game on the loaded save. A new install drops straight into the guided first 10 minutes
+        /// (the prologue cutscene); everyone else gets the title.</summary>
+        void StartGame()
+        {
             TutorialFlow.Boot(this);
             Show(Tutorial.Active(Save) ? TutorialFlow.Route() : new TitleScreen());
             CloudSync.Start();
+        }
+
+        /// <summary>The player's choice on the save trouble screen: a rescued save, or null for a new game.</summary>
+        public void Recover(PlayerSave rescued)
+        {
+            Save = rescued ?? Progression.NewSave(storyStart: true);
+            Persist();
+            StartGame();
         }
 
         void SetupCamera()
@@ -303,7 +321,7 @@ namespace Ranksurge.Game
         public virtual void TutorialBack() { }
     }
 
-    /// <summary>Stores the save in PlayerPrefs as JSON. A broken save is kept aside and a new one started.</summary>
+    /// <summary>Stores the save in PlayerPrefs as JSON. A save that can't be read is kept aside and the player is asked.</summary>
     public static class SaveStore
     {
         /// <summary>The PlayerPrefs key that holds the save (the capture test puts the old one back afterwards).</summary>
@@ -321,26 +339,27 @@ namespace Ranksurge.Game
             }
         }
 
-        public static PlayerSave Load()
+        static readonly SaveVault Vault = new SaveVault(Key, k => PlayerPrefs.GetString(k, ""),
+            (k, v) => { if (v == "") PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, v); PlayerPrefs.Save(); },
+            JsonUtility.FromJson<PlayerSave>);
+
+        /// <summary>
+        /// Loads the stored save, or makes a new one on a first start. When there is a save that can't be used, the result
+        /// says why, <paramref name="save"/> is null and nothing stored is overwritten (see SaveVault).
+        /// </summary>
+        public static SaveState Load(out PlayerSave save)
         {
-            var json = PlayerPrefs.GetString(Key, "");
-            if (!string.IsNullOrEmpty(json))
-            {
-                try
-                {
-                    var s = JsonUtility.FromJson<PlayerSave>(json);
-                    if (s != null) { Progression.Migrate(s); Progression.Validate(s); Write(s); return s; }
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning("Save could not be read, starting fresh: " + e.Message);
-                    PlayerPrefs.SetString(Key + ".broken", json);
-                }
-            }
-            var fresh = Progression.NewSave(storyStart: true);
-            Write(fresh);
-            return fresh;
+            var state = Vault.Load(out save);
+            if (state == SaveState.Unreadable || state == SaveState.TooNew) { Debug.LogWarning("Save not loaded: " + state); return state; }
+            if (state == SaveState.None) save = Progression.NewSave(storyStart: true);
+            // Outside the reading: a phone that can't write now must not make a good save look broken.
+            try { Write(save); }
+            catch (Exception e) { Debug.LogWarning("Save could not be written: " + e.Message); }
+            return state;
         }
+
+        /// <summary>The save from the last launch that worked, or null.</summary>
+        public static PlayerSave LastGood() => Vault.LastGood();
 
         /// <summary>Writes the save if it changed since the last write, stamping a new revision. True when it changed.</summary>
         public static bool Write(PlayerSave s)
@@ -355,30 +374,15 @@ namespace Ranksurge.Game
         public static string ToCode(PlayerSave s) => SaveCode.Encode(JsonUtility.ToJson(s));
 
         /// <summary>Reads a backup code into a save. Throws RulesException when the code or the save in it is bad.</summary>
-        public static PlayerSave FromCode(string code) => Parse(SaveCode.Decode(code));
+        public static PlayerSave FromCode(string code) => Vault.Read(SaveCode.Decode(code));
 
         /// <summary>True when an earlier save could not be read and was kept aside.</summary>
-        public static bool HasBroken => !string.IsNullOrEmpty(PlayerPrefs.GetString(Key + ".broken", ""));
+        public static bool HasBroken => Vault.HasBroken;
 
         /// <summary>The save that was kept aside, if it can be read now (a newer version may know how). Null if not.</summary>
-        public static PlayerSave ReadBroken()
-        {
-            try { return Parse(PlayerPrefs.GetString(Key + ".broken", "")); }
-            catch (Exception e) { Debug.LogWarning("Kept-aside save still can't be read: " + e.Message); return null; }
-        }
+        public static PlayerSave ReadBroken() => Vault.ReadBroken();
 
-        public static void ClearBroken() { PlayerPrefs.DeleteKey(Key + ".broken"); PlayerPrefs.Save(); }
-
-        static PlayerSave Parse(string json)
-        {
-            PlayerSave s;
-            try { s = JsonUtility.FromJson<PlayerSave>(json); }
-            catch (Exception) { throw new RulesException("That save couldn't be read"); }
-            if (s == null || s.kai == null) throw new RulesException("That save couldn't be read");
-            Progression.Migrate(s);
-            Progression.Validate(s);
-            return s;
-        }
+        public static void ClearBroken() => Vault.ClearBroken();
 
         /// <summary>Writes the save as it is, with no new revision (after a sync).</summary>
         public static void WriteQuiet(PlayerSave s)

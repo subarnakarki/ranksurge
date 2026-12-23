@@ -103,9 +103,13 @@ namespace Ranksurge.Core
             return t;
         }
 
-        /// <summary>Seconds until the trip is back, never more than its length (a clock set back doesn't add time).</summary>
-        public static long SecondsLeft(ExpeditionTrip t, long now) =>
-            Math.Max(0, Math.Min(t.end - now, t.hours * 3600L));
+        /// <summary>Seconds until the trip is back. A trip that starts in the future (the clock was ahead and has been set
+        /// right) starts again from now, so it never takes longer than its own length.</summary>
+        public static long SecondsLeft(ExpeditionTrip t, long now)
+        {
+            if (now < t.start) { t.start = now; t.end = now + t.hours * 3600L; }
+            return Math.Max(0, Math.Min(t.end - now, t.hours * 3600L));
+        }
 
         public static bool Done(ExpeditionTrip t, long now) => SecondsLeft(t, now) == 0;
 

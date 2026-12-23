@@ -45,14 +45,14 @@ namespace Ranksurge.Core
             s.crystals += BonusCrystals;
         }
 
-        public static bool CanClaim(PlayerSave s, string today, long now) => Active(s, now) && !string.IsNullOrEmpty(today) && Of(s).lastClaimDay != today;
+        public static bool CanClaim(PlayerSave s, string today, long now) => Active(s, now) && !string.IsNullOrEmpty(today) && CalendarDay.IsNew(Of(s).lastClaimDay, today);
 
         /// <summary>Today's 100 crystals and free refill.</summary>
         public static void Claim(PlayerSave s, string today, long now)
         {
             if (!Active(s, now)) throw new RulesException("No monthly pass");
             if (string.IsNullOrEmpty(today)) throw new RulesException("No date");
-            if (Of(s).lastClaimDay == today) throw new RulesException("Today's pass reward is already claimed");
+            if (!CalendarDay.IsNew(Of(s).lastClaimDay, today)) throw new RulesException("Today's pass reward is already claimed");
             Of(s).lastClaimDay = today;
             s.crystals += DailyCrystals;
             Energy.GiveFreeRefill(s, DailyRefills);

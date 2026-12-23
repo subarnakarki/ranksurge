@@ -55,7 +55,8 @@ namespace Ranksurge.Core
     [Serializable]
     public sealed class PlayerSave
     {
-        public const int Version = 2;
+        /// <summary>Goes up whenever a field or a piece of content is added, so an older game refuses the save instead of dropping what it doesn't know.</summary>
+        public const int Version = 3;
         public int version = Version;
         public KaiProgress kai = new KaiProgress();
         public List<HunterProgress> hunters = new List<HunterProgress>();
@@ -124,6 +125,8 @@ namespace Ranksurge.Core
         public int sigils;
         /// <summary>S-rank tickets: each recruits one random S-rank hunter (Progression.UseSTicket).</summary>
         public int sTickets;
+        /// <summary>Content this version doesn't know, kept until one does (see SaveParking).</summary>
+        public ParkedContent parked = new ParkedContent();
 
         public HunterProgress Hunter(string id) => hunters.FirstOrDefault(h => h.id == id);
         public EchoProgress EchoOf(string id) => echoes.FirstOrDefault(h => h.id == id);
@@ -414,7 +417,7 @@ namespace Ranksurge.Core
 
             if (today != null)
             {
-                if (s.daily.day != today) s.daily = new DailyState { day = today };
+                if (CalendarDay.IsNew(s.daily.day, today)) s.daily = new DailyState { day = today };
                 s.daily.clears++;
                 if (s.daily.clears >= Breach.DailyQuestBreaches && !s.daily.claimed)
                 {
@@ -530,6 +533,20 @@ namespace Ranksurge.Core
 
         /// <summary>True when the next bind try for this boss is its first, which always binds.</summary>
         public static bool FirstBindTry(PlayerSave s, string bossMonsterId) => s.bindTried == null || !s.bindTried.Contains(bossMonsterId);
+
+        /// <summary>Binds the Echo of every beaten boss that never had its first try (the game was closed on the result screen).
+        /// The first try always works, as the story says. Returns the districts bound just now.</summary>
+        public static List<int> BindMissed(PlayerSave s, Rng rng)
+        {
+            var bound = new List<int>();
+            for (int d = 0; d < GameData.Districts.Length; d++)
+            {
+                var boss = GameData.Districts[d].bossMonsterId;
+                if (s.cleared < Index(d, GameData.BreachesPerDistrict - 1) + 1 || s.EchoOf(boss) != null || !FirstBindTry(s, boss)) continue;
+                if (BindEcho(s, d, rng)) bound.Add(d);
+            }
+            return bound;
+        }
 
         // ---------- progression actions ----------
 
@@ -880,6 +897,7 @@ namespace Ranksurge.Core
             // Version 2 adds the guided tutorial. Players with a save from before it skip the tutorial.
             if (s.version == 1) { s.tutorialStep = (int)TutorialStep.Done; s.version = 2; }
             s.version = PlayerSave.Version;
+            SaveParking.Sort(s);
             s.tutorialStep = Math.Max(0, Math.Min((int)TutorialStep.Done, s.tutorialStep));
             s.tutorialPulls = (s.tutorialPulls ?? new List<string>()).Where(id => GameData.Hunters.ContainsKey(id ?? "")).ToList();
             s.analytics = (s.analytics ?? new List<AnalyticsEvent>()).Where(e => e != null && !string.IsNullOrEmpty(e.name)).GroupBy(e => e.name).Select(g => g.First()).ToList();
@@ -933,7 +951,6 @@ namespace Ranksurge.Core
             if (s.shards < 0) s.shards = 0;
             if (s.skillBooks < 0) s.skillBooks = 0;
             foreach (var e in s.echoes) if (e.skillLevels == null || e.skillLevels.Length != 3) e.skillLevels = new[] { 1, 1, 1 };
-            s.inventory = s.inventory ?? new List<GearItem>();
             s.daily = s.daily ?? new DailyState();
             s.stats = s.stats ?? new SaveStats();
             s.unseen = (s.unseen ?? new List<string>()).Where(k => s.Hunter(k) != null).Distinct().ToList();
@@ -947,6 +964,7 @@ namespace Ranksurge.Core
                 if (team[i] != "" && (!Owns(s, team[i]) || !seen.Add(team[i]))) team[i] = "";
             if (team.All(k => k == "")) team[0] = "kai";
             s.team = team;
+            SaveParking.FreeGear(s);
         }
 
         /// <summary>Validates a loaded save; throws on anything it can't trust so the client can start fresh.</summary>

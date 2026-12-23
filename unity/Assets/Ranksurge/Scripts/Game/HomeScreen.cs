@@ -106,6 +106,25 @@ namespace Ranksurge.Game
             WhatNext(claim);
             Chrome.BottomNav(Root, Chrome.Tab.Home);
             Greet();
+            CatchUp();
+        }
+
+        /// <summary>Things the player earned but missed: a first Echo bind when the game was closed on the result screen,
+        /// and finished missions paid when the day changed.</summary>
+        void CatchUp()
+        {
+            if (Tutorial.Active(Save)) return;
+            var lines = Progression.BindMissed(Save, new Rng(DateTime.Now.Ticks & 0x7fffffff))
+                .Select(d => $"{GameData.Districts[d].bossName}'s echo joined your hunters").ToList();
+            var late = Missions.TakeLate(Save, LoginCalendar.Today);
+            var pay = new List<string>();
+            if (late.crystals > 0) pay.Add($"{late.crystals} crystals");
+            if (late.gold > 0) pay.Add($"{late.gold:N0} gold");
+            if (late.refills > 0) pay.Add(late.refills > 1 ? $"{late.refills} energy refills" : "an energy refill");
+            if (pay.Count > 0) lines.Add("Yesterday's missions: " + string.Join(", ", pay));
+            if (lines.Count == 0) return;
+            App.Persist();
+            Chrome.Toast(string.Join("\n", lines.Take(3)), Palette.Gold);
         }
 
         public override void Back() => App.Show(new TitleScreen());
