@@ -202,7 +202,7 @@ namespace Ranksurge.Game
                 dt.rectTransform.AtC(1, 1, -6, -6, 22, 22);
                 dt.gameObject.AddComponent<Pulse>();
             }
-            disc.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
+            disc.Tappable(open);
             x -= 136;
             return b;
         }
@@ -341,7 +341,7 @@ namespace Ranksurge.Game
             }
 
             // Rewards
-            var rw = Breach.Rewards(level, !Progression.IsBreachCleared(_s, _d, _b, _t), _t == Difficulty.Normal);
+            var rw = Breach.Rewards(Difficulties.RewardLevel(_d, _b, _t), !Progression.IsBreachCleared(_s, _d, _b, _t), _t == Difficulty.Normal);
             string crystalsPart = rw.crystals > 0 ? $"<color=#7DD3FC>◆ {rw.crystals}</color>   " : "";
             // Sealing a tier pays a one-time crystal bonus; say so on the sheet that starts the fight.
             bool sealsTier = _t != Difficulty.Normal && _d == GameData.Districts.Length - 1 && _b == GameData.BreachesPerDistrict - 1
@@ -355,7 +355,7 @@ namespace Ranksurge.Game
             energyLine.rectTransform.Strip(true, -320, 50, 50);
 
             // Team
-            var teamLabel = Ui.Text(panel.transform, $"Your team · power {Progression.TeamPower(_s):N0}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true);
+            var teamLabel = Ui.Text(panel.transform, TeamLine(), 32, Palette.TextDim, TextAnchor.MiddleLeft, true);
             teamLabel.rectTransform.Strip(true, -460, 50, 50);
             var team = Ui.Rect(panel.transform, "team").Strip(true, -520, 170, 50);
             for (int i = 0; i < _s.team.Count; i++)
@@ -412,6 +412,14 @@ namespace Ranksurge.Game
             else fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
             App.I.StartCoroutine(Tween.Value(0.25f, x => { if (panel) panel.rectTransform.anchoredPosition = new Vector2(0, Mathf.Lerp(-600, 0, x)); }, Ease.OutCubic));
         }
+        /// <summary>The team's Power beside what this district asks for: red when well short, amber when a little short.</summary>
+        string TeamLine()
+        {
+            int have = Progression.TeamPower(_s), need = Breach.PowerFor(_d, _t);
+            string color = have >= need ? "#4ADE80" : have >= need * 0.85f ? "#FACC15" : "#F87171";
+            return need == 0 ? $"Your team · power {have:N0}" : $"Your team · power <color={color}>{have:N0}</color> · suggested {need:N0}";
+        }
+
         /// <summary>
         /// Checks the stash has room for what the chain could drop, then runs it. When it might not, the player
         /// can bulk salvage first or go ahead with the extras turned into gold.

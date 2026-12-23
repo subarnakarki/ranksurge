@@ -5,7 +5,7 @@ namespace Ranksurge.Core
 {
     /// <summary>
     /// Echo ranks 1 to 5. A bound Echo starts at rank 1. Echo shards, earned by beating its boss again and from the
-    /// Shard Shop, raise the rank; each rank adds stats and level room, and rank 5 (sworn) strengthens its ultimate.
+    /// Shard Shop, raise the rank; each rank adds stats and level room, and rank 5 (sworn) strengthens its strongest move.
     /// </summary>
     public static class EchoRank
     {
@@ -18,8 +18,8 @@ namespace Ranksurge.Core
         public static readonly int[] Cost = { 10, 20, 35, 50 };
         static readonly int[] Caps = { 40, 55, 70, 85, Breach.HunterLevelCap };
         public static readonly string[] Names = { "Bound", "Awakening", "Armoured", "Crowned", "Sworn" };
-        /// <summary>The sworn Echo's ultimate hits this much harder.</summary>
-        public const double SwornUltMult = 1.2;
+        /// <summary>The sworn Echo's strongest move is this much stronger (Battle.StrongestMove).</summary>
+        public const double SwornMult = 1.2;
 
         public static int Clamp(int tier) => Math.Max(1, Math.Min(MaxTier, tier));
         public static double StatMult(int tier) => 1 + 0.07 * (Clamp(tier) - 1);
@@ -36,7 +36,7 @@ namespace Ranksurge.Core
                 (2, $"Its gear returns, faded. +7% stats, level cap {Caps[1]}", t >= 2),
                 (3, $"Gear solid again, with an aura. +14% stats, level cap {Caps[2]}", t >= 3),
                 (4, $"A rune circle and rising sparks. +21% stats, level cap {Caps[3]}", t >= 4),
-                (5, $"Sworn: a halo and a 20% stronger ultimate. +28% stats, level cap {Caps[4]}", t >= 5),
+                (5, $"Sworn: a halo, and its strongest move is 20% stronger. +28% stats, level cap {Caps[4]}", t >= 5),
             };
         }
 

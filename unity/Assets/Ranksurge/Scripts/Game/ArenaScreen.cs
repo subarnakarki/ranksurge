@@ -33,7 +33,7 @@ namespace Ranksurge.Game
             var l = Ladder.State(Save, today);
             Header(l);
             var view = Scroll.Make(Root, "rivals", 0, 180, 0, 560);
-            float y = 10;
+            float y = Weekly(view.content, l, today, 10);
             foreach (var r in Ladder.Rivals(Save, today)) y = RivalCard(view.content, y, r, l.tickets > 0, today);
             var note = Ui.Text(view.content, "New rivals after every fight. Tickets refill each day.", 28, Palette.TextDim, TextAnchor.MiddleCenter);
             note.rectTransform.Strip(true, -y, 50, 30);
@@ -55,6 +55,31 @@ namespace Ranksurge.Game
             bar.Set(Mathf.Clamp01(Save.cleared / (float)need), true);
             var c = Ui.Text(p.transform, $"{Mathf.Min(Save.cleared, need)} / {need}", 30, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             c.rectTransform.AtC(0.5f, 0, 0, 60, 300, 50);
+        }
+
+        /// <summary>The weekly rank reward: what this rank pays on Monday, and the button when one is waiting.</summary>
+        float Weekly(RectTransform c, LadderState l, string today, float y)
+        {
+            var p = Ui.Panel(c, Palette.NavyDeep.WithA(0.6f), "weekly");
+            p.rectTransform.Strip(true, -y, 130, 30);
+            bool ready = l.rewardCrystals > 0;
+            string text = ready ? $"Your {l.rewardTier} reward is ready"
+                : $"Weekly reward at {Ladder.Tier(l.points)}: <color=#7DD3FC>◆ {Ladder.WeeklyReward(l.points)}</color>\n<size=26><color=#A7ADC4>{(l.weekFights > 0 ? "Paid when the week ends on Monday." : "Fight once this week to earn it.")}</color></size>";
+            var t = Ui.Text(p.transform, text, 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
+            t.rectTransform.Fill(40, 0, ready ? 380 : 40, 0);
+            if (ready)
+            {
+                var b = Ui.Button(p.transform, $"Claim ◆ {l.rewardCrystals}", () =>
+                {
+                    int got = Ladder.ClaimWeekly(Save, today);
+                    if (got == 0) return;
+                    Sfx.Play(Sfx.Coin);
+                    Chrome.Toast($"+{got} crystals", Palette.Gold);
+                    App.Show(new ArenaScreen());
+                }, Ui.Style.Primary, 34);
+                b.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 330, 100);
+            }
+            return y + 150;
         }
 
         void Header(LadderState l)

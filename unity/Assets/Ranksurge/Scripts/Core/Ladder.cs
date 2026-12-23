@@ -13,6 +13,12 @@ namespace Ranksurge.Core
         public int points, best, fights, wins;
         /// <summary>Extra tickets bought today with crystals.</summary>
         public int bought;
+        /// <summary>The Monday of the week weekFights belongs to, and the fights in it.</summary>
+        public string week = "";
+        public int weekFights;
+        /// <summary>Weekly rank reward waiting to be claimed: the crystals, and the rank that earned them.</summary>
+        public int rewardCrystals;
+        public string rewardTier = "";
     }
 
     public enum RivalLevel { Easy, Even, Hard }
@@ -78,6 +84,39 @@ namespace Ranksurge.Core
         public static readonly (string name, int min)[] Tiers =
             { ("Bronze", 0), ("Silver", 100), ("Gold", 300), ("Platinum", 600), ("Surge", 1000) };
 
+        /// <summary>Crystals for each rank (Tiers), paid once a week for the rank held when the week ends.</summary>
+        public static readonly int[] WeeklyCrystals = { 30, 60, 100, 150, 200 };
+
+        public static int WeeklyReward(int points)
+        {
+            int c = 0;
+            for (int i = 0; i < Tiers.Length; i++) if (points >= Tiers[i].min) c = WeeklyCrystals[i];
+            return c;
+        }
+
+        /// <summary>Closes the last week once a later one starts. A week without a fight pays nothing. A reward nobody
+        /// claimed is kept: the new one is added to it.</summary>
+        static void TurnWeek(LadderState l, string today)
+        {
+            var week = CalendarDay.WeekOf(today);
+            if (string.IsNullOrEmpty(l.week)) { l.week = week; return; }
+            if (!CalendarDay.IsNew(l.week, week, 7)) return; // a clock set back into last week is still this week
+            if (l.weekFights > 0) { l.rewardCrystals += WeeklyReward(l.points); l.rewardTier = Tier(l.points); }
+            l.week = week;
+            l.weekFights = 0;
+        }
+
+        /// <summary>Pays the waiting weekly reward and returns it (0 when there is none).</summary>
+        public static int ClaimWeekly(PlayerSave s, string today)
+        {
+            var l = State(s, today);
+            int c = l.rewardCrystals;
+            s.crystals += c;
+            l.rewardCrystals = 0;
+            l.rewardTier = "";
+            return c;
+        }
+
         public static string Tier(int points)
         {
             string t = Tiers[0].name;
@@ -95,6 +134,13 @@ namespace Ranksurge.Core
         /// <summary>Rival power as a share of the player's team power (tuned with simulated fights).</summary>
         public const double EasyShare = 0.75, EvenShare = 0.95, HardShare = 1.15;
 
+        /// <summary>
+        /// Rivals carry a larger share against higher teams. Four grown hunters who heal and shield each other are worth
+        /// far more than their Power says, so without this every fight from level 16 on was won (agent-tools/balance-sim ladder).
+        /// </summary>
+        public static double GrowthShare(double teamLevel) =>
+            1 + 0.025 * Math.Max(0, Math.Min(10, teamLevel - 6)) + 0.007 * Math.Max(0, Math.Min(50, teamLevel - 16));
+
         static double Power(StatBlock b) => JsMath.Round(b.hp) / 10 + JsMath.Round(b.atk) * 2 + JsMath.Round(b.def);
 
         public static bool Unlocked(PlayerSave s) => s.cleared >= UnlockCleared;
@@ -103,6 +149,7 @@ namespace Ranksurge.Core
         public static LadderState State(PlayerSave s, string today)
         {
             var l = s.ladder ?? (s.ladder = new LadderState());
+            if (!string.IsNullOrEmpty(today)) TurnWeek(l, today);
             if (today != null && CalendarDay.IsNew(l.day, today)) { l.day = today; l.tickets = TicketsPerDay; l.bought = 0; }
             return l;
         }
@@ -130,9 +177,11 @@ namespace Ranksurge.Core
             var bonusSum = defs.Aggregate(new StatBlock(), (a, d) => a + d.bonus);
             double Share(double bonus, double b) => b > 0 ? bonus / b : 0;
             double hpS = Share(bonusSum.hp, baseSum.hp), atkS = Share(bonusSum.atk, baseSum.atk), defS = Share(bonusSum.def, baseSum.def);
+            // Power counts neither speed nor critical chance, so rivals get the team's average gear bonus for both.
+            double spdB = bonusSum.spd / keys.Count, critB = bonusSum.crit / keys.Count;
 
             // Each rival guild is scaled to a set share of the team's power: three of them against four.
-            double target = (lv == RivalLevel.Easy ? EasyShare : lv == RivalLevel.Even ? EvenShare : HardShare) * Progression.TeamPower(s);
+            double target = (lv == RivalLevel.Easy ? EasyShare : lv == RivalLevel.Even ? EvenShare : HardShare) * GrowthShare(level) * Progression.TeamPower(s);
             int rl = Math.Max(1, Math.Min(Breach.HunterLevelCap, level + (lv == RivalLevel.Hard ? 2 : lv == RivalLevel.Easy ? -2 : 0)));
             int skill = Math.Max(1, (int)Math.Round(defs.Average(d => d.skillLevels?.Average() ?? 1)));
 
@@ -145,7 +194,7 @@ namespace Ranksurge.Core
             for (int i = 0; i < pool.Count; i++)
             {
                 var b = stats[i]; var g = geared[i];
-                var bonus = new StatBlock(g.hp * f - b.hp, g.atk * f - b.atk, g.def * f - b.def, 0, 0);
+                var bonus = new StatBlock(g.hp * f - b.hp, g.atk * f - b.atk, g.def * f - b.def, spdB, critB);
                 rival.team.Add(new UnitDef { kind = UnitKind.Hunter, id = pool[i], level = rl, stars = stars, skillLevels = new[] { skill, skill, skill }, bonus = bonus });
                 rival.power += (int)Power(b + bonus);
             }
@@ -179,6 +228,7 @@ namespace Ranksurge.Core
             var o = new LadderOutcome { won = winner == Side.Ally, pointsBefore = l.points, tierBefore = Tier(l.points) };
             l.tickets--;
             l.fights++;
+            l.weekFights++;
             s.stats.battles++;
             if (o.won)
             {

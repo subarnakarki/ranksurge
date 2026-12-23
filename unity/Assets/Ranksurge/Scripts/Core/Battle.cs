@@ -17,6 +17,8 @@ namespace Ranksurge.Core
             public const double MeterRate = 0.05;
             public const double StartMeterMax = 40;
             public const double UltStart = 30, UltPerAction = 22, UltPerHit = 5;
+            /// <summary>Critical chance over 100% raises critical damage by this share of the extra.</summary>
+            public const double CritOverflow = 0.5;
             public const double DamageBase = 1.8, CritMult = 1.6, VarianceMin = 0.92, VarianceSpread = 0.16, DefFactor = 0.8;
             public const double HealAtkShare = 0.2;
             public const double ShieldCap = 0.4, HealShieldCap = 0.6;
@@ -53,7 +55,7 @@ namespace Ranksurge.Core
             public static Options Classic => new Options { StatusEffects = false, Affinities = false };
         }
 
-        sealed class Status { public StatusId id; public int turns; public int stacks = 1; }
+        sealed class Status { public StatusId id; public int turns; public int stacks = 1; public double power; }
 
         sealed class Unit
         {
@@ -74,6 +76,8 @@ namespace Ranksurge.Core
             public int[] cd;
             public List<Status> statuses = new List<Status>();
             public bool Has(StatusId s) => statuses.Any(x => x.id == s);
+            /// <summary>The Attack up on this unit, as a share of its attack.</summary>
+            public double AtkUp { get { var up = statuses.FirstOrDefault(x => x.id == StatusId.AtkUp); return up == null ? 0 : Math.Max(Rules.AtkUp, up.power); } }
             /// <summary>4-piece set effects this unit's gear unlocks.</summary>
             public List<SetEffect> effects = new List<SetEffect>();
             public bool Has(SetEffect e) => effects.Contains(e);
@@ -161,6 +165,20 @@ namespace Ranksurge.Core
             return def.nameOverride ?? m.name;
         }
 
+        /// <summary>What a critical hit multiplies damage by. Chance beyond 100% isn't lost: half of it becomes damage.</summary>
+        public static double CritDamage(double critChance) => Rules.CritMult + Math.Max(0, critChance - 1) * Rules.CritOverflow;
+
+        /// <summary>A skill that only strengthens allies: no damage, no healing, no shield. Its levels raise the Attack up it gives.</summary>
+        internal static bool IsPureBuff(SkillDef sk) =>
+            sk.mult == 0 && sk.value == 0 && sk.shieldValue == 0 && sk.statuses.Any(x => x.id == StatusId.AtkUp && x.onAllies);
+
+        static StatusApply[] GrownBuffs(SkillDef sk, double k) =>
+            sk.statuses.Select(x => { if (x.id == StatusId.AtkUp) x.power = Rules.AtkUp * k; return x; }).ToArray();
+
+        /// <summary>The move that does the most: damage counts double when it hits every enemy.</summary>
+        internal static SkillDef StrongestMove(List<SkillDef> skills) =>
+            skills.OrderByDescending(x => Math.Max(x.value, x.mult * Math.Max(1, x.hits) * (x.kind == SkillKind.All ? 2 : 1))).First();
+
         Unit MakeUnit(UnitDef def, Side side, int index, double atkBonus, bool halfHealth)
         {
             var raw = StatsFor(def);
@@ -183,11 +201,12 @@ namespace Ranksurge.Core
                 if (perks.Contains(ForgePerk.Cleave) && sk.slot == SkillSlot.Basic)
                     sk.statuses = sk.statuses.Append(new StatusApply { id = StatusId.Burn, turns = EchoForge.BurnTurns, chance = EchoForge.BurnChance }).ToArray();
                 if (perks.Contains(ForgePerk.Howl) && sk.slot == SkillSlot.Skill && sk.kind != SkillKind.Heal && (sk.kind != SkillKind.Shield || sk.mult != 0))
-                    sk.push *= EchoForge.HowlPushMult;
+                    sk.push = sk.push > 0 ? sk.push * EchoForge.HowlPushMult : EchoForge.HowlPush;
                 if (perks.Contains(ForgePerk.Rally) && sk.slot == SkillSlot.Ultimate)
                     sk.statuses = sk.statuses.Append(new StatusApply { id = StatusId.AtkUp, turns = EchoForge.RallyTurns, chance = 1, onAllies = true }).ToArray();
             }
             var lvls = new int[skills.Count];
+            var strongest = def.kind == UnitKind.Echo && def.stars >= EchoRank.MaxTier ? StrongestMove(skills) : null;
             for (int i = 0; i < skills.Count; i++)
             {
                 var sk = skills[i];
@@ -195,9 +214,11 @@ namespace Ranksurge.Core
                 int li = sk.slot >= SkillSlot.Inherit1 ? (int)SkillSlot.Skill : (int)sk.slot;
                 int lv = levels != null && levels.Length > li ? levels[li] : 1;
                 double k = 1 + Rules.SkillLevelBonus * (lv - 1);
-                if (def.kind == UnitKind.Echo && def.stars >= EchoRank.MaxTier && sk.slot == SkillSlot.Ultimate) k *= EchoRank.SwornUltMult;
+                if (sk == strongest) k *= EchoRank.SwornMult;
+                if (IsPureBuff(sk)) sk.statuses = GrownBuffs(sk, k);
                 sk.mult = sk.mult != 0 ? sk.mult * k : 0;
                 sk.value = sk.value != 0 ? sk.value * k : 0;
+                sk.shieldValue *= k;
                 lvls[i] = lv;
             }
             double maxHp = JsMath.Round(hp);
@@ -360,8 +381,8 @@ namespace Ranksurge.Core
             }
         }
 
-        /// <summary>The order the built-in AI tries skills in: ultimate, Relic, Kai's inherited skills (newest first), then the skill.</summary>
-        public static readonly SkillSlot[] AutoOrder = { SkillSlot.Ultimate, SkillSlot.Relic, SkillSlot.Inherit4, SkillSlot.Inherit3, SkillSlot.Inherit2, SkillSlot.Inherit1, SkillSlot.Skill };
+        /// <summary>The order the built-in AI tries skills in: ultimate, Kai's inherited skills (newest first), the Relic, then the skill.</summary>
+        public static readonly SkillSlot[] AutoOrder = { SkillSlot.Ultimate, SkillSlot.Inherit4, SkillSlot.Inherit3, SkillSlot.Inherit2, SkillSlot.Inherit1, SkillSlot.Relic, SkillSlot.Skill };
 
         /// <summary>The action the built-in AI would take for this unit now (Auto and enemies).</summary>
         public BattleAction AutoAction(string actorId)
@@ -414,7 +435,7 @@ namespace Ranksurge.Core
             });
 
             _resolving = s;
-            double atk = a.atk * (Opts.StatusEffects && a.Has(StatusId.AtkUp) ? 1 + Rules.AtkUp : 1);
+            double atk = a.atk * (Opts.StatusEffects ? 1 + a.AtkUp : 1);
             var hitUnits = new List<Unit>();
             bool surged = false;
             void GainMeter(Unit u, double amount)
@@ -445,7 +466,7 @@ namespace Ranksurge.Core
                 double typeMult = matchup > 0 ? Affinities.StrongMult : matchup < 0 ? Affinities.WeakMult : 1;
                 double exec = (a.Has(SetEffect.Execute) && t.hp / t.maxHp < GearSets.ExecuteBelow ? GearSets.ExecuteMult : 1)
                     * (a.HasPassive(KaiKit.Hunger) && t.hp / t.maxHp < KaiKit.HungerBelow ? KaiKit.HungerMult : 1);
-                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? Rules.CritMult : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * MarkMult(t) * MarkedBonus(t) * (100 / (100 + tdef * Rules.DefFactor)));
+                double d = JsMath.Round(Rules.DamageBase * atk * mult * (crit ? CritDamage(a.crit) : 1) * variance * typeMult * exec * (t.Has(ForgePerk.Chitin) ? EchoForge.ChitinTaken : 1) * (t.Partner(DuoEffect.GuardLink) != null ? Resonance.GuardLinkTaken : 1) * MarkMult(t) * MarkedBonus(t) * (100 / (100 + tdef * Rules.DefFactor)));
                 double absorbed = Math.Min(t.shield, d);
                 t.shield -= absorbed;
                 t.hp = Math.Max(Floor(t), t.hp - (d - absorbed));
@@ -594,13 +615,14 @@ namespace Ranksurge.Core
                         if (existing != null)
                         {
                             existing.turns = Math.Max(existing.turns, turns);
+                            existing.power = Math.Max(existing.power, st.power);
                             if (st.id == StatusId.Poison) existing.stacks = Math.Min(Rules.PoisonMaxStacks, existing.stacks + add);
                             stacks = existing.stacks;
                         }
                         else
                         {
                             stacks = st.id == StatusId.Poison ? Math.Min(Rules.PoisonMaxStacks, add) : 1;
-                            t.statuses.Add(new Status { id = st.id, turns = turns, stacks = stacks });
+                            t.statuses.Add(new Status { id = st.id, turns = turns, stacks = stacks, power = st.power });
                         }
                         ev.Add(new BattleEvent { type = EventType.StatusAdded, unitId = t.id, sourceId = a.id, status = st.id, turns = st.turns, stacks = stacks });
                     }
@@ -674,7 +696,7 @@ namespace Ranksurge.Core
                 id = u.id, name = u.name, side = u.side, kind = u.kind, defId = u.defId, boss = u.boss, level = u.level,
                 hp = u.hp, maxHp = (int)u.maxHp, shield = u.shield, atk = (int)u.atk, def = (int)u.def, spd = u.spd, crit = u.crit,
                 turnMeter = Math.Min(1, u.tm / 100), ultCharge = u.usesCharge ? u.ug / 100 : 0, alive = u.hp > 0,
-                affinity = u.affinity, guard = u.guard, stars = u.stars,
+                affinity = u.affinity, guard = u.guard, stars = u.stars, atkUp = u.AtkUp,
             };
             for (int i = 0; i < u.skills.Count; i++)
             {

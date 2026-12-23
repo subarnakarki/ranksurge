@@ -60,6 +60,8 @@ namespace Ranksurge.Core
                 string what = sk.kind == SkillKind.Shield ? "Shield" : "Heal";
                 list.Add(new StatChange(what, Pct(sk.value * k0) + " max HP", Pct(sk.value * k1) + " max HP"));
             }
+            if (sk.shieldValue != 0) list.Add(new StatChange("Shield", Pct(sk.shieldValue * k0) + " max HP", Pct(sk.shieldValue * k1) + " max HP"));
+            if (Battle.IsPureBuff(sk)) list.Add(new StatChange("Attack up", Pct(Battle.Rules.AtkUp * k0), Pct(Battle.Rules.AtkUp * k1)));
             return list;
         }
 
@@ -69,11 +71,9 @@ namespace Ranksurge.Core
             var list = new List<StatChange>();
             if (key == "kai") return list;
             int lv = Progression.LevelOf(s, key);
-            if (lv >= Breach.HunterLevelCap) return list;
+            if (lv >= Progression.LevelCapOf(s, key)) return list;
             var now = Progression.TotalStats(s, key);
-            StatBlock nextBase = key.StartsWith("echo:")
-                ? GameData.MonsterStats(key.Substring(5), lv + 1, echo: true)
-                : GameData.HunterStats(key, lv + 1, Progression.StarsOf(s, key));
+            var nextBase = Progression.BaseStats(s, key, lv + 1);
             var next = nextBase + Gear.GearBonus(nextBase, Progression.GearOf(s, key));
             list.Add(new StatChange("HP", N(now.hp), N(next.hp)));
             list.Add(new StatChange("ATK", N(now.atk), N(next.atk)));

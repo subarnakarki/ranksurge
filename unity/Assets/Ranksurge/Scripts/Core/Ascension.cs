@@ -116,6 +116,9 @@ namespace Ranksurge.Core
             return list;
         }
 
+        /// <summary>The level of a bought piece: the next Normal breach, or the hardest breach cleared on Medium or Hard.</summary>
+        public static int CrateLevel(PlayerSave s) => Math.Max(Math.Min(s.cleared + 1, Difficulties.Total), Difficulties.BestLevel(s));
+
         public static ShopResult Buy(PlayerSave s, string offerId, string hunterId = null, Rng rng = null, string today = null, long now = 0)
         {
             var o = Offer(offerId);
@@ -162,7 +165,7 @@ namespace Ranksurge.Core
                     if (Progression.StashFree(s) == 0) throw new RulesException("Your stash is full. Salvage some gear first");
                     Pay(s, o);
                     rng = rng ?? new Rng(DateTime.UtcNow.Ticks);
-                    int level = Math.Max(1, Math.Min(s.cleared + 1, GameData.Districts.Length * GameData.BreachesPerDistrict));
+                    int level = CrateLevel(s);
                     var item = Gear.RollItem(rng, level, minRarity: 2);
                     s.inventory.Add(item);
                     r.item = item;

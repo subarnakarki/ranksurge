@@ -10,7 +10,7 @@ namespace Ranksurge.Core
         public int hours;
         /// <summary>Unix seconds when the trip left and when it comes back.</summary>
         public long start, end;
-        /// <summary>The reward level, fixed when the trip leaves (breaches cleared then).</summary>
+        /// <summary>The reward level, fixed when the trip leaves (the hardest breach cleared then).</summary>
         public int level;
     }
 
@@ -56,8 +56,8 @@ namespace Ranksurge.Core
         public static List<string> Bench(PlayerSave s) =>
             s.hunters.Select(h => h.id).Where(id => !s.team.Contains(id) && !Away(s, id)).ToList();
 
-        public static int Level(PlayerSave s) =>
-            Math.Max(1, Math.Min(s.cleared, GameData.Districts.Length * GameData.BreachesPerDistrict));
+        /// <summary>What trips pay by: the hardest breach cleared, on any difficulty.</summary>
+        public static int Level(PlayerSave s) => Math.Max(1, Difficulties.BestLevel(s));
 
         /// <summary>What a trip of this length pays at this level, before it leaves. The core type follows the hunter's type.</summary>
         public static ExpeditionReward Preview(string hunterId, int hours, int level) => new ExpeditionReward

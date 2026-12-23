@@ -14,14 +14,18 @@ namespace Ranksurge.Core
         public const int BackLimit = 2;
 
         /// <summary>True when today is a new day compared with the stored one.</summary>
-        public static bool IsNew(string stored, string today)
+        public static bool IsNew(string stored, string today, int backLimit = BackLimit)
         {
             if (string.IsNullOrEmpty(stored)) return true;
             if (stored == today) return false;
             if (!Read(stored, out var a) || !Read(today, out var b)) return true;
             double days = (b - a).TotalDays;
-            return days > 0 || days < -BackLimit;
+            return days > 0 || days < -backLimit;
         }
+
+        /// <summary>The Monday of a day's week as "yyyy-MM-dd", or the text itself when it isn't a date.</summary>
+        public static string WeekOf(string day) =>
+            Read(day, out var d) ? d.AddDays(-(((int)d.DayOfWeek + 6) % 7)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : day;
 
         static bool Read(string day, out DateTime d) =>
             DateTime.TryParseExact(day, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d);

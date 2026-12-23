@@ -8,7 +8,7 @@ public class Journey
     public static readonly JsonSerializerOptions J = new JsonSerializerOptions { IncludeFields = true };
     public static PlayerSave Copy(PlayerSave s) => JsonSerializer.Deserialize<PlayerSave>(JsonSerializer.Serialize(s, J), J);
     public PlayerSave S; public Rng R; public Clear[] Clears = new Clear[84]; public int Next; public int Days;
-    public List<string> Ledger = new List<string>();
+    public List<string> Ledger = new List<string>(); public bool keepDays; public List<PlayerSave> DaySaves = new List<PlayerSave>();
     public long t0 = 1_700_000_000; public int pulls, sCount; public double crystalsIn, goldIn, goldSpent, energySpent; public Dictionary<string,double> crystalBy = new();
     public int firstSigilKai = -1; public int lossesStory;
     public bool keepSaves; public int probe = 40; public bool pushOnlyIfLikely; public Func<Battle,string,BattleAction?> choose;
@@ -33,7 +33,7 @@ public class Journey
             while(S.sTickets>0) Progression.UseSTicket(S,R);
             int sessions = 2;
             for (int k=0;k<sessions;k++) { long tn = now + (k==0? 8:20)*3600L; Session(day,k,tn,k==sessions-1); }
-            // end of day: missions and chest
+            if(keepDays) DaySaves.Add(Copy(S));
             Ledger.Add($"{day},{Next},{S.kai.level},{TeamLevel():0.0},{Progression.TeamPower(S)},{S.gold},{S.crystals},{pulls},{S.evolveStones},{S.skillBooks},{S.cores.Sum()},{S.shards},{S.hunters.Count},{S.sigils},{S.hunters.Max(h=>h.stars)},{S.inventory.Count}");
         }
     }

@@ -5,9 +5,13 @@ using System.Linq;
 namespace Ranksurge.Core
 {
     [Serializable] public sealed class KaiProgress { public int level = 1, xp, unspentPoints; public StatPoints statPoints; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, or a skin id (see Skins).</summary>
-        public string look = ""; }
+        public string look = "";
+        public SigilCount sigils = new SigilCount();
+        /// <summary>Free resets of the stat points. Every player gets one: the points were rebalanced in 2.2.</summary>
+        public int statResets = 1; }
     [Serializable] public sealed class HunterProgress { public string id; public int level = 1, xp, stars = 1; public int[] skillLevels = { 1, 1, 1 }; /// <summary>"" for the base look, "awakened" at 6 stars, or a skin id (see Skins).</summary>
-        public string look = ""; }
+        public string look = "";
+        public SigilCount sigils = new SigilCount(); }
     [Serializable] public sealed class EchoProgress { public string id; public int level = 1, xp; public string rank; /// <summary>Echo rank 1 to 5 and the Echo shards saved toward the next.</summary>
     public int tier = 1, shards; public int[] skillLevels = { 1, 1, 1 }; }
     [Serializable] public sealed class DailyState { public string day = ""; public int clears; public bool claimed; }
@@ -121,8 +125,10 @@ namespace Ranksurge.Core
         public long installedAt;
         /// <summary>Analytics events already logged once (see Analytics), with seconds since install.</summary>
         public List<AnalyticsEvent> analytics = new List<AnalyticsEvent>();
-        /// <summary>Surge Sigils, spent with gold to rank Kai up (Progression.KaiRankUp).</summary>
+        /// <summary>Surge Sigils to place on hunters (see Sigils). The tutorial spends the first on Kai's rank-up.</summary>
         public int sigils;
+        /// <summary>Sigil refunds used so far (Sigils.FreeRefunds in all).</summary>
+        public int sigilRefunds;
         /// <summary>S-rank tickets: each recruits one random S-rank hunter (Progression.UseSTicket).</summary>
         public int sTickets;
         /// <summary>Content this version doesn't know, kept until one does (see SaveParking).</summary>
@@ -232,12 +238,18 @@ namespace Ranksurge.Core
         static HunterProgress Hunter(PlayerSave s, string key) => s.Hunter(key) ?? throw new RulesException("Not owned: " + key);
         static EchoProgress Echo(PlayerSave s, string key) => s.EchoOf(key.Substring(5)) ?? throw new RulesException("Not owned: " + key);
 
-        public static StatBlock BaseStats(PlayerSave s, string key)
+        /// <summary>A unit's own stats with its Surge Sigils, before gear.</summary>
+        public static StatBlock BaseStats(PlayerSave s, string key) => BaseStats(s, key, LevelOf(s, key));
+
+        /// <summary>The same at another level, for the training preview.</summary>
+        public static StatBlock BaseStats(PlayerSave s, string key, int level) => Sigils.Apply(s, key, OwnStats(s, key, level));
+
+        /// <summary>Stats from level, stars, rank and stat points alone: what the battle works out by itself.</summary>
+        internal static StatBlock OwnStats(PlayerSave s, string key, int level)
         {
-            if (key == "kai") return GameData.HunterStats("kai", s.kai.level, 1, s.kai.statPoints);
-            if (key.StartsWith("echo:")) { var ep = Echo(s, key); return GameData.MonsterStats(ep.id, ep.level, echo: true, echoTier: ep.tier); }
-            var h = Hunter(s, key);
-            return GameData.HunterStats(key, h.level, h.stars);
+            if (key == "kai") return GameData.HunterStats("kai", level, 1, s.kai.statPoints);
+            if (key.StartsWith("echo:")) { var ep = Echo(s, key); return GameData.MonsterStats(ep.id, level, echo: true, echoTier: ep.tier); }
+            return GameData.HunterStats(key, level, Hunter(s, key).stars);
         }
 
         public static IEnumerable<GearItem> GearOf(PlayerSave s, string key) => s.inventory.Where(g => g.equippedBy == key);
@@ -259,7 +271,8 @@ namespace Ranksurge.Core
 
         static UnitDef BareDefOf(PlayerSave s, string key)
         {
-            var bonus = Gear.GearBonus(BaseStats(s, key), GearOf(s, key));
+            // Sigils and gear both come on top of the stats the battle works out by itself.
+            var bonus = TotalStats(s, key) - OwnStats(s, key, LevelOf(s, key));
             if (key == "kai")
             {
                 var kai = new UnitDef { kind = UnitKind.Hunter, id = "kai", level = s.kai.level, statPoints = s.kai.statPoints, skillLevels = (int[])s.kai.skillLevels.Clone(), bonus = bonus };
@@ -322,7 +335,7 @@ namespace Ranksurge.Core
 
             s.stats.wins++;
             // Gold, XP, gear and gear growth use the tier's level; first-clear crystals pay on Normal only.
-            int idx = Index(district, breach), L = Difficulties.Level(district, breach, tier);
+            int idx = Index(district, breach), L = Difficulties.RewardLevel(district, breach, tier);
             bool firstClear = idx == Difficulties.Cleared(s, tier);
             var rw = Breach.Rewards(L, firstClear, tier == Difficulty.Normal);
             s.crystals += rw.crystals;
@@ -387,10 +400,8 @@ namespace Ranksurge.Core
             {
                 o.stones = GearGrowth.StonesPerBossWin + (firstClear ? 1 : 0);
                 s.evolveStones += o.stones;
-                // Surge Sigils: the tiers' unique reward. A boss first clear on Medium or Hard pays 1,
-                // so the 14 tier bosses plus the tutorial's 1 exactly cover the 15 the E-to-S rank path
-                // costs (see KaiRankUpCost). Before this, sigils had no source past the tutorial and
-                // Kai could never rank up (2026-12-15 review).
+                // Surge Sigils: the tiers' own reward, one for each boss's first clear on Medium or Hard, 14 in
+                // all. They go on hunters (see Sigils).
                 if (firstClear && tier != Difficulty.Normal) { o.sigils = 1; s.sigils += 1; }
             }
 
@@ -570,6 +581,19 @@ namespace Ranksurge.Core
             else throw new RulesException("Unknown stat: " + stat);
             s.kai.statPoints = p;
             s.kai.unspentPoints -= count;
+        }
+
+        /// <summary>Gives back every spent stat point, once for free. Returns how many.</summary>
+        public static int ResetStatPoints(PlayerSave s)
+        {
+            var p = s.kai.statPoints;
+            int n = p.str + p.vit + p.agi;
+            if (s.kai.statResets <= 0) throw new RulesException("The free reset is used");
+            if (n == 0) throw new RulesException("No points to take back");
+            s.kai.statResets--;
+            s.kai.statPoints = new StatPoints();
+            s.kai.unspentPoints += n;
+            return n;
         }
 
         public static int TrainCost(PlayerSave s, string key)
@@ -902,6 +926,8 @@ namespace Ranksurge.Core
             s.tutorialPulls = (s.tutorialPulls ?? new List<string>()).Where(id => GameData.Hunters.ContainsKey(id ?? "")).ToList();
             s.analytics = (s.analytics ?? new List<AnalyticsEvent>()).Where(e => e != null && !string.IsNullOrEmpty(e.name)).GroupBy(e => e.name).Select(g => g.First()).ToList();
             if (s.sigils < 0) s.sigils = 0;
+            if (s.kai.statResets < 0) s.kai.statResets = 0;
+            Sigils.Migrate(s);
             if (s.sTickets < 0) s.sTickets = 0;
 
             s.kai = s.kai ?? new KaiProgress();

@@ -20,11 +20,30 @@ namespace Ranksurge.Core
         /// crystal total stays at the approved 18,816 plus at most two of these bonuses.</summary>
         public const int TierCompletionCrystals = 900;
 
-        /// <summary>Monster levels added on top of the Normal breach level: +10 on Medium, +20 on Hard.</summary>
-        public static int LevelOffset(Difficulty t) => t == Difficulty.Hard ? 20 : t == Difficulty.Medium ? 10 : 0;
+        /// <summary>Monster levels added on top of the Normal breach level. Each tier starts where the one before it ended.</summary>
+        public static int LevelOffset(Difficulty t) => t == Difficulty.Hard ? 56 : t == Difficulty.Medium ? 28 : 0;
 
         /// <summary>The level a breach fights at on this tier.</summary>
         public static int Level(int district, int breach, Difficulty t) => GameData.BreachLevel(district, breach) + LevelOffset(t);
+
+        /// <summary>
+        /// The level a breach pays at: gold, XP, gear and crates. Medium and Hard pay 10 and 20 levels above Normal while
+        /// their monsters stand much higher: when the pay rose as fast as the monsters, better drops cancelled every
+        /// extra level and the whole story was over in six days (plans/2026-12-23-balance-review.md, finding 1).
+        /// </summary>
+        public static int RewardLevel(int district, int breach, Difficulty t) => GameData.BreachLevel(district, breach) + 10 * (int)t;
+
+        /// <summary>The reward level of the best-paying breach cleared on any tier, 0 before the first.</summary>
+        public static int BestLevel(PlayerSave s)
+        {
+            int best = 0;
+            foreach (var t in All)
+            {
+                int i = Math.Min(Cleared(s, t), Total) - 1;
+                if (i >= 0) best = Math.Max(best, RewardLevel(i / GameData.BreachesPerDistrict, i % GameData.BreachesPerDistrict, t));
+            }
+            return best;
+        }
 
         public static int Total => GameData.Districts.Length * GameData.BreachesPerDistrict;
 
