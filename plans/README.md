@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Remove the capture jobs](2026-12-23-remove-capture-jobs.md) | CI no longer runs the twelve screenshot and video jobs; what stays and what is lost | 1.0: built |
 | [Model tests and Odette's stance](2026-12-23-model-tests-and-odette-stance.md) | The eight failing model tests fixed at the cause (hovering hunters, the Canal Lurker's pounce, outdated checks), and Odette standing straight | 1.0: built, waiting on Unity CI |
 | [Battle feel, build size and minion sizes: the build](2026-12-23-battle-feel-and-size-build.md) | Items 2 to 7 of the three reviews (compressed art and textures, background music, performance readout, group hits, knock-outs on the blow, feel settings, hit weight) and five minions scaled below the bosses | 1.0: code written, needs CI, captures, review and Subarna's phone |
 | [Build size review](2026-12-23-build-size-review.md) | What makes the 547 MB Android build large and how to get it to about 300 to 340 MB: compressed portraits, smaller model textures, lighter weapon meshes, and Play Asset Delivery | 1.0: review; first picks are in the [build](2026-12-23-battle-feel-and-size-build.md) |
