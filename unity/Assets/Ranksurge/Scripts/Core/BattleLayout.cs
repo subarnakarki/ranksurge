@@ -73,12 +73,25 @@ namespace Ranksurge.Core
         /// bigger (Subarna, 2026-12-21: "the final dragon boss should be bigger").</summary>
         public static readonly Dictionary<string, float> BossScale = new Dictionary<string, float> { ["drake"] = 1.3f };
 
+        /// <summary>Minions drawn smaller than the ordinary monster height. Height alone made long, four-legged
+        /// bodies huge: the wolf minion was longer than the wolf boss (Subarna, 2026-12-23: minions "smaller than
+        /// the bosses"). With these, every minion is less bulky than any boss; the measurements are in
+        /// plans/2026-12-23-battle-feel-and-size-build.md. "ant" is the Hive Soldier.</summary>
+        public static readonly Dictionary<string, float> MinionScale = new Dictionary<string, float>
+        {
+            ["wolf"] = 0.60f, ["ant"] = 0.65f, ["lurker"] = 0.75f, ["drake"] = 0.80f, ["golem"] = 0.90f,
+        };
+
+        /// <summary>How tall an ordinary (not boss) monster stands, by its GameData id.</summary>
+        public static float MinionHeight(string id) => EnemyHeight * (MinionScale.TryGetValue(id ?? "", out var k) ? k : 1f);
+
         /// <summary>How tall a unit stands in the arena, before any back-row scaling.</summary>
         public static float HeightOf(UnitState u)
         {
             if (u.side == Side.Ally) return AllyHeight;
             if (u.boss) return BossHeight * (BossScale.TryGetValue(u.defId ?? "", out var k) ? k : 1f);
-            return u.kind == UnitKind.Echo ? EchoHeight : EnemyHeight;
+            if (u.kind == UnitKind.Echo) return EchoHeight;
+            return u.kind == UnitKind.Hunter ? EnemyHeight : MinionHeight(u.defId);
         }
 
         // ---------- allies: role-based slots ----------

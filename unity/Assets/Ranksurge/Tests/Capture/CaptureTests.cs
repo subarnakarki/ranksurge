@@ -509,7 +509,7 @@ namespace Ranksurge.Tests
                 {
                     bool boss = key.StartsWith("boss-");
                     string mid = boss ? key.Substring(5) : key;
-                    float h = boss ? 5.3f : BattleScreen.EnemyHeight;
+                    float h = MonsterModels.HeightFor(key);
                     var slot = new GameObject("qa-" + key).transform;
                     slot.SetParent(stage, false);
                     var view = new MonsterModel3D(slot, key, Chrome.UnitColor(mid, false), h);
@@ -878,7 +878,7 @@ namespace Ranksurge.Tests
                     var clips = clipSets[key];
                     bool boss = key.StartsWith("boss-");
                     string mid = boss ? key.Substring(5) : key;
-                    float h = boss ? 5.3f : BattleScreen.EnemyHeight;
+                    float h = MonsterModels.HeightFor(key);
                     var impacts = new Dictionary<string, float>();
                     foreach (var (name, s) in new[] { ("Attack", SkillSlot.Basic), ("DoubleCombo", SkillSlot.Skill), ("TripleCombo", SkillSlot.Ultimate) })
                         if (clips.TryGetValue(name, out var c) && c.length > 0.01f)
