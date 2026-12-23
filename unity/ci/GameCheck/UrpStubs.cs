@@ -25,7 +25,7 @@ namespace UnityEngine.Rendering.Universal
     public class Bloom : VolumeComponent { public MinFloatParameter threshold = new MinFloatParameter(), intensity = new MinFloatParameter(); public ClampedFloatParameter scatter = new ClampedFloatParameter(); public BoolParameter highQualityFiltering = new BoolParameter(); }
     public class Vignette : VolumeComponent { public ClampedFloatParameter intensity = new ClampedFloatParameter(), smoothness = new ClampedFloatParameter(); public ColorParameter color = new ColorParameter(); }
     public class Tonemapping : VolumeComponent { public TonemappingModeParameter mode = new TonemappingModeParameter(); }
-    public class ColorAdjustments : VolumeComponent { public ClampedFloatParameter saturation = new ClampedFloatParameter(), contrast = new ClampedFloatParameter(), postExposure = new ClampedFloatParameter(); }
+    public class ColorAdjustments : VolumeComponent { public ClampedFloatParameter saturation = new ClampedFloatParameter(), contrast = new ClampedFloatParameter(), postExposure = new ClampedFloatParameter(); public ColorParameter colorFilter = new ColorParameter(); }
     public class UniversalAdditionalCameraData : MonoBehaviour { public bool renderPostProcessing; public AntialiasingMode antialiasing; }
     public static class CameraExtensions { public static UniversalAdditionalCameraData GetUniversalAdditionalCameraData(this Camera c) => null; }
 }

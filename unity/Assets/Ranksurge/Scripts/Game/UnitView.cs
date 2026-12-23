@@ -639,9 +639,8 @@ namespace Ranksurge.Game
                 SetFx(_mpb);
                 if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
                 if (_rig != null) foreach (var r in _rig.Renderers) if (r) r.SetPropertyBlock(_mpb);
-                // Boss props can't dissolve (URP Lit), so they appear once the body is half formed.
-                if (_rig != null) foreach (var r in _rig.PropRenderers) if (r) r.enabled = _dissolve < 0.5f;
-                if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); foreach (var r in _hunter.GearRenderers) if (r) r.SetPropertyBlock(_mpb); }
+                if (_rig != null) ApplyGear(_rig.PropRenderers);
+                if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); ApplyGear(_hunter.GearRenderers); }
                 if (_gearFade > 0 && _model != null && _model.GearRenderers.Count > 0)
                 {
                     if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
@@ -655,6 +654,20 @@ namespace Ranksurge.Game
             _body.GetPropertyBlock(_mpb);
             SetFx(_mpb);
             _body.SetPropertyBlock(_mpb);
+        }
+
+        /// <summary>
+        /// Weapons dissolve with their owner. A part whose shader can't (Kai's plain chain links, a missing
+        /// prop's stand-in) appears and goes when the body is half formed, so nothing hangs in the air alone.
+        /// </summary>
+        void ApplyGear(List<Renderer> gear)
+        {
+            foreach (var r in gear)
+            {
+                if (!r) continue;
+                r.SetPropertyBlock(_mpb);
+                if (!r.sharedMaterial || !r.sharedMaterial.HasProperty("_Dissolve")) r.enabled = _dissolve < 0.5f;
+            }
         }
 
         void SetFx(MaterialPropertyBlock b)

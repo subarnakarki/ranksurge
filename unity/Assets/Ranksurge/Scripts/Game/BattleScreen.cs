@@ -796,7 +796,9 @@ namespace Ranksurge.Game
             if (targetViews.Count > 0)
             {
                 SkillFx.Field = () => _views.Values.Where(v => !v.Dead).Cast<IFxUnit>();
-                yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, ApplyFor);
+                Action<int> hit = ApplyFor;
+                if (ult && !actor.IsEnemy) hit = SkillFx.WithLayer(actor.DefId, targetViews, actor.Glow, hit);
+                yield return SkillFx.Play(skill.fx, skill.kind, ult, actor, targetViews, actor.Glow, hit);
             }
             if (staged)
             {

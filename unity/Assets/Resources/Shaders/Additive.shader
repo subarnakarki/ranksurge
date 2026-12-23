@@ -7,13 +7,15 @@ Shader "Ranksurge/Additive"
         _MainTex ("Texture", 2D) = "white" {}
         _Color ("Tint", Color) = (1,1,1,1)
         _Intensity ("Intensity", Float) = 1
+        // Always (8) for effects in the air; less-or-equal (4) for rings on the ground, so feet stand on them.
+        [Enum(UnityEngine.Rendering.CompareFunction)] _ZTest ("Depth test", Float) = 8
     }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" "PreviewType"="Plane" }
         Blend SrcAlpha One
         ZWrite Off
-        ZTest Always
+        ZTest [_ZTest]
         Cull Off
         Pass
         {

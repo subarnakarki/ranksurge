@@ -18,6 +18,9 @@ import fbx_actor
 import measure_models as M
 
 UNITY = os.path.join(HERE, "../unity/Assets")
+# Worn and slung weapons have no grip in the table: they sit on their bone as Hunter3D.Weapons.cs puts them.
+WORN = {"toma": {"R": dict(pos=(0, 0, 0), q=(0, 0, 0, 1)), "L": dict(pos=(0, 0, 0), q=(0, 0, 0, 1))},
+        "mags": {"Spine2": dict(pos=(0, 0, -.16), q=(0, 0, -.1045, .9945))}}
 Z_UP = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)
 
 
@@ -55,7 +58,7 @@ def main(out, hunter, prop, *moments, fbx=None):
                 poly = []
         corner = np.array(corner)
         tri = np.where(idx < 0, ~idx, idx)[corner]
-        grips = json.loads(subprocess.run([sys.executable, os.path.join(HERE, "../tools/models/author_clips.py"), "--grips-json"],
+        grips = WORN.get(hunter) or json.loads(subprocess.run([sys.executable, os.path.join(HERE, "../tools/models/author_clips.py"), "--grips-json"],
                                           capture_output=True, text=True, check=True).stdout)[hunter]
         UV = np.concatenate([UV * [.5, 1]] + [uv[ui[corner]] % 1 * [.5, 1] + [.5, 0]] * len(grips))
         T = np.concatenate([T] + [tri + len(stored) + i * len(weapon) for i in range(len(grips))])
@@ -66,7 +69,7 @@ def main(out, hunter, prop, *moments, fbx=None):
         G = m.hang(m.pose(clip, [float(at)]))
         P = [m.skin(G)]
         for side, g in grips.items():
-            hand = G["RightHand" if side == "R" else "LeftHand"][0]
+            hand = G[{"R": "RightHand", "L": "LeftHand"}.get(side, side)][0]
             R = hand[:3, :3] / np.linalg.norm(hand[:3, :3], axis=0)
             u = H / 3.3
             local = np.array(g["pos"]) * u + weapon * u * ([-1, 1, 1] if g.get("flip") else 1) @ quat(*g["q"]).T

@@ -34,13 +34,28 @@ Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-re
   Sera 0.46, Teo 0.36, Silas 0.22 and Ines 0.13 before; 0.014 at most now.
 - Previews, not in-engine: [skill clips](art/review-fixes-2026-12-23/monster-skill-clips.jpg), [Brigid](art/review-fixes-2026-12-23/brigid-attack.jpg).
 
+### Group 6 as built
+
+- **Marks and texture flaws:** Kofi's tick and Mags's shoe stripes are gone. The wolf boss's white cheek, Diego's smudges, Calla's speck and the
+  Lurker's brown paws are painted out. Bao's and Toma's jackets had lost their sides where the arms were cut free; the cloth now goes round with a straight hem.
+- **Weapons** use the hunters' own shader, so they are lit alike, and appear and dissolve with their owner. Kai's blade has a gold glow.
+- **Effects** face the camera; rings lie on the ground. They look about 1.4 times wider than before as a result.
+- **Ultimates:** each hunter's has a layer of its own (shape, motion, colour) over the shared strike; timing is unchanged.
+- **Stages:** light weather and mist per district, a colour push, corrected Harbor 7 and Skyline lamps, a fade over the mirrored floor.
+- **Portraits:** the E card is the owner's whole painting. The other five sent paintings end at the same edge or show another outfit, so the shipped ones
+  keep their art and the smeared strip is filled.
+- **Cards:** leftover background cleared from eight. [Prompts](art/monster-card-repaint-prompts.md) for the eight plain ones and a wolf are ready for the owner.
+- **Records:** gaps listed in [sources](art/sources.md), with the store's AI declaration step. The three rule files gain a check for brand marks.
+- Previews, not in-engine: [textures](art/review-fixes-2026-12-23/texture-repairs.jpg), and before above after for [Kai](art/review-fixes-2026-12-23/kai-portraits.jpg)
+  and the [cards](art/review-fixes-2026-12-23/monster-cards.jpg). Weapon light, weather, layers and rings can only be judged on a phone.
+
 ## Needs something from the owner first
 
 | Finding | What is needed | Until then |
 |---|---|---|
 | code 2 | Billing page checked and `main` protected, by the owner | The CI part is in group 9 |
 | code 4, crash reports | Choice of a service, and its data safety entry | A guard so a broken screen returns home and logs the error |
-| visuals 5 | The uncropped Kai paintings, if they exist | A tighter crop |
+| visuals 5 | Nothing more: the owner sent them | Done in group 6 |
 | visuals 6 | Eight repainted monster cards and a wolf card | Backgrounds cleaned; prompts written |
 | visuals 10 | How the unlisted art and models were made | The list of gaps |
 

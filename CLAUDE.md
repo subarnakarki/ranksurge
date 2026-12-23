@@ -88,6 +88,10 @@ Every rule below exists because it shipped broken once (2026-12-15):
     skipped WeaponPropSetup, every capture rendered Kai's procedural fallback
     blade and sphere chain, so review screenshots showed a weapon the game
     never shipped (2026-12-15).
+13. **No real brand marks.** Generated clothes and shoes can carry marks that
+    look like a real company's. Zoom in on chest, sleeves, shoes and caps in
+    the texture and the portrait, and paint out ticks, stripe sets, logos and
+    lettering (shipped: Kofi's tick, Mags's shoe stripes).
 
 ## Art & generation
 

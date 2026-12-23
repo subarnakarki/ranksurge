@@ -2,7 +2,7 @@
 // Replaces the arena shader on hunter bodies, which tinted them with the warm arena sun, lamp
 // and rift colours and a strong rim (the "gold wash", 2026-12-13). Here the key light is white
 // and fixed relative to the camera, the ambient is neutral grey, arena point lights add only a
-// little desaturated colour, and the rim is capped. The body never emits; only weapon parts glow.
+// little desaturated colour, and the rim is capped. The body never emits; only weapons glow (_Glow).
 // Keeps the arena shader's _Flash, _Rim and _Dissolve so UnitView's hit flash, rim and death
 // dissolve work unchanged. Plain CG with no LightMode tag, like the other Ranksurge shaders.
 //
@@ -23,6 +23,8 @@ Shader "Ranksurge/Hunter"
         _Rim ("Rim light (rgb colour, a amount)", Color) = (1,1,1,0)
         _Dissolve ("Dissolve", Range(0,1)) = 0
         _EdgeColor ("Dissolve edge", Color) = (1,0.7,0.2,1)
+        _Glow ("Weapon glow: the base colour shines by this much (black for bodies)", Color) = (0,0,0,1)
+        _Gloss ("Highlight for weapons without a metal map", Range(0,1)) = 0
         _Sway ("Sway amount (0 for models without a mask)", Range(0,1)) = 0
         _SwayChest ("Chest offset", Vector) = (0,0,0,0)
         _SwayHair ("Hair offset", Vector) = (0,0,0,0)
@@ -54,6 +56,8 @@ Shader "Ranksurge/Hunter"
             fixed4 _Rim;
             float _Dissolve;
             fixed4 _EdgeColor;
+            half4 _Glow;
+            float _Gloss;
             float _Sway;
             float4 _SwayChest, _SwayHair, _SwayCloth;
 
@@ -121,7 +125,7 @@ Shader "Ranksurge/Hunter"
                     n = normalize(lerp(n, nm, (0.7 - 0.5 * face.a) * _UseMaps));
                 }
                 float3 V = normalize(_WorldSpaceCameraPos - i.wpos);
-                // White key light from above the camera, a little to the left: the model reads the
+                // White key light from above the camera, a little to the right: the model reads the
                 // same in every arena and on every screen.
                 float3 camRight = normalize(cross(float3(0, 1, 0), V));
                 float3 L = normalize(V + float3(0, 0.9, 0) - camRight * 0.35);
@@ -154,6 +158,14 @@ Shader "Ranksurge/Hunter"
                     float gloss = ms.a;
                     col += pow(saturate(dot(n, h)), 8 + gloss * 56) * gloss * 0.22 * lerp(1, tex, ms.r);
                 }
+
+                else if (_Gloss > 0)
+                {
+                    float3 h = normalize(L + V);
+                    col += pow(saturate(dot(n, h)), 24) * _Gloss * lerp(0.5, tex, 0.5);
+                }
+                // Only the bright texels shine: Kai's gold runes glow and the dark steel stays dark.
+                col += tex * _Glow.rgb;
 
                 float rimAmt = min(_Rim.a, 0.35);
                 col += _Rim.rgb * pow(1 - saturate(dot(n, V)), 3.0) * rimAmt * 0.9;

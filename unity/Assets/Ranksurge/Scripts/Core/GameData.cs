@@ -191,7 +191,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.3)),
                     S(K, "Static Step", SkillKind.Single, "volt", mult: 1.9, push: 25, cd: 3, desc: "Blinks through one enemy and knocks back its turn meter by 25%."),
-                    S(U, "Raijin Dance", SkillKind.Single, "petals", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
+                    S(U, "Raijin Dance", SkillKind.Single, "arc-storm", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
                 },
             },
             ["ines"] = new HunterData

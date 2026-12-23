@@ -18,6 +18,10 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `author_deaths.py [--stills dir] [--out dir] <fbx>...` | Writes a monster's own Dead take into its FBX and leaves every other take alone. The choreography is in `monster_deaths.py` |
 | `hunter_stills.py <out.png> <hunter> <prop\|-> <Clip@seconds>...` | Draws a hunter's clips with the weapon in hand, beside the portrait: the previews a model PR needs |
 | `plant_attacks.py [--check] [--stills dir] <fbx>...` | Shifts a monster's attack takes so they start where its idle stands, and prints contact positions and reach |
+| `model_view.py <Hunters\|Monsters>/<id> <out.png> <yaw>[,<yaw>...]` | Close-ups of a model from any side, with any texture; `pick` finds where a spot on the body sits in the texture |
+| `touch_up_texture.py <in.jpg> <out.jpg> <change>...` | Paints out spots, stripes and brand-like marks in a texture |
+| `patch_jacket_sides.py <bao\|toma> [out.jpg]` | Closes the torn sides of a jacket by position on the body (already applied, 2026-12-23) |
+| `clear_card_grey.py` | Clears background left between the limbs of a monster card and turns painted ground into a soft shadow. Usage at the top |
 | `cut_card_art.py <out-dir> <name>=<preview>...` | Cuts `monster-<name>.png` card art out of a preview picture |
 | `balance-sim/` | Plays whole accounts and test battles on the real rules: days to finish, win rates, hunter and upgrade value; `calibrate` prints the story strength table in `Core/Breach.cs`. Usage in `Program.cs` |
 | `sound-check/` | Writes the made-in-code sounds and music as .wav files to listen to, and prints their loudness on headphones and on a phone speaker. Usage in `Program.cs` |

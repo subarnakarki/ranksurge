@@ -196,6 +196,8 @@ namespace Ranksurge.Game
             if (Painted)
             {
                 BuildPainted(backdrop);
+                ArenaWeather.Build(_root, district);
+                PostFx.Mood(Mathf.Clamp(district, 0, 6));
                 ApplyGlobals(0);
                 return;
             }
@@ -246,6 +248,8 @@ namespace Ranksurge.Game
         {
             var th = _theme;
             Shader.SetGlobalVector("_ArenaSunDir", th.sunDir.normalized);
+            // SetGlobalColor passes these as they are, without the change to linear colour that a material's
+            // colour gets. Every district was tuned to that, so don't "correct" it here.
             Shader.SetGlobalColor("_ArenaSunColor", th.sun);
             Shader.SetGlobalColor("_ArenaSkyColor", th.ambientSky);
             Shader.SetGlobalColor("_ArenaGroundColor", th.ambientGround);
@@ -325,10 +329,11 @@ namespace Ranksurge.Game
 
             // No battle circle: Subarna asked for no glowing rings on the floor (2026-12-15).
 
+            var lamp = _theme.lamp.a > 0 ? _theme.lamp : _theme.rift;
             // The breach light from above and two side lamps, so the fighters keep their district light.
-            _lamps.Add(new Lamp { pos = new Vector3(_theme.riftX * 0.4f, 26, 50), range = 95, color = _theme.rift * 0.55f, pulse = 1.3f, phase = 0.5f });
-            _lamps.Add(new Lamp { pos = new Vector3(-7, 5, AllyZ + 2), range = 16, color = _theme.rift * 0.35f, flicker = 0.05f, phase = 1.7f });
-            _lamps.Add(new Lamp { pos = new Vector3(7, 5, EnemyZ - 2), range = 16, color = _theme.rift * 0.35f, flicker = 0.05f, phase = 3.1f });
+            _lamps.Add(new Lamp { pos = new Vector3(_theme.riftX * 0.4f, 26, 50), range = 95, color = lamp * 0.55f, pulse = 1.3f, phase = 0.5f });
+            _lamps.Add(new Lamp { pos = new Vector3(-7, 5, AllyZ + 2), range = 16, color = lamp * 0.35f, flicker = 0.05f, phase = 1.7f });
+            _lamps.Add(new Lamp { pos = new Vector3(7, 5, EnemyZ - 2), range = 16, color = lamp * 0.35f, flicker = 0.05f, phase = 3.1f });
         }
 
         void BuildGround(float farZ)
@@ -1729,6 +1734,8 @@ namespace Ranksurge.Game
             public GroundKind ground;
             public float tileSize, wet;
             public Color groundTint, groundGlow;
+            /// <summary>Lamp colour in front of the district's paintings, where it isn't the rift's.</summary>
+            public Color lamp;
             public Color fog, skyTop, skyHorizon, rift, sun, ambientSky, ambientGround, unitTint;
             public Vector3 sunDir;
             public float fogStart, fogEnd, fogMax;
@@ -1785,7 +1792,7 @@ namespace Ranksurge.Game
                     {
                         key = "harbor", ground = GroundKind.Concrete, tileSize = 8, wet = 0.75f,
                         groundTint = Palette.Hex("#8E99A4"), fog = Palette.Hex("#13202C"), skyTop = Palette.Hex("#060B14"), skyHorizon = Palette.Hex("#1E3448"),
-                        rift = Palette.Hex("#7DD3FC"), sun = Palette.Hex("#7FA8D6") * 0.9f, ambientSky = Palette.Hex("#2A3A50"), ambientGround = Palette.Hex("#121A22"),
+                        rift = Palette.Hex("#7DD3FC"), lamp = Palette.Hex("#FFA25C"), sun = Palette.Hex("#7FA8D6") * 0.9f, ambientSky = Palette.Hex("#2A3A50"), ambientGround = Palette.Hex("#121A22"),
                         unitTint = Palette.Hex("#E6F2FF"), sunDir = new Vector3(-0.3f, -0.7f, -0.6f), fogStart = 16, fogEnd = 85, fogMax = 0.85f, riftX = -18, riftTilt = -10,
                     };
                     case 2: return new Theme
@@ -1799,7 +1806,7 @@ namespace Ranksurge.Game
                     {
                         key = "skyline", ground = GroundKind.Concrete, tileSize = 6, wet = 0.15f,
                         groundTint = Palette.Hex("#A5ACB5"), fog = Palette.Hex("#2B3348"), skyTop = Palette.Hex("#0D1022"), skyHorizon = Palette.Hex("#5A4A78"),
-                        rift = Palette.Hex("#CBD5E1"), sun = Palette.Hex("#C8C2E8"), ambientSky = Palette.Hex("#3F4766"), ambientGround = Palette.Hex("#1F2230"),
+                        rift = Palette.Hex("#CBD5E1"), lamp = Palette.Hex("#6FA0FF"), sun = Palette.Hex("#C8C2E8"), ambientSky = Palette.Hex("#3F4766"), ambientGround = Palette.Hex("#1F2230"),
                         unitTint = Palette.Hex("#F3F0FF"), sunDir = new Vector3(0.45f, -0.6f, -0.65f), fogStart = 20, fogEnd = 110, fogMax = 0.8f, riftX = 20, riftTilt = 18,
                     };
                     case 4: return new Theme
@@ -1899,6 +1906,18 @@ namespace Ranksurge.Game
             m.flipY = true;
             m.sortingOrder = _sr.sortingOrder;
             m.sharedMaterial = _sr.sharedMaterial;
+            // The copy is upside down, so lamps and doorways would stand on their heads: a short dark fade
+            // from the painting's last strip of floor covers it.
+            var fade = new GameObject("backdrop-fade");
+            fade.transform.SetParent(transform, false);
+            var f = fade.AddComponent<SpriteRenderer>();
+            f.sprite = Art.S(Art.FadeDownTex);
+            f.color = new Color(0.02f, 0.02f, 0.04f, 0.85f);
+            f.sortingOrder = _sr.sortingOrder + 1;
+            var fb = f.sprite.bounds.size;
+            const float above = 0.03f, tall = 0.3f;
+            fade.transform.localScale = new Vector3(b.size.x * 1.02f / fb.x, b.size.y * tall / fb.y, 1);
+            fade.transform.localPosition = new Vector3(0, -b.size.y * (0.5f + tall * 0.5f - above), 0);
         }
 
         /// <summary>

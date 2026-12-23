@@ -106,11 +106,12 @@ namespace Ranksurge.Game
         {
             var ps = Emitter(kind);
             var ep = new ParticleSystem.EmitParams();
+            var facing = Facing;
             for (int i = 0; i < count; i++)
             {
                 float ang = (dirDeg + Random.Range(-spreadDeg, spreadDeg) * 0.5f) * Mathf.Deg2Rad;
-                var dir = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0);
-                var off = (Vector3)(Random.insideUnitCircle * radius);
+                var dir = facing * new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0);
+                var off = facing * (Vector3)(Random.insideUnitCircle * radius);
                 ep.position = pos + off;
                 ep.velocity = dir * speed * Random.Range(1 - speedJitter, 1 + speedJitter);
                 ep.startSize = size * Random.Range(0.6f, 1.3f);
@@ -130,6 +131,27 @@ namespace Ranksurge.Game
             var sr = GlowSprite(tex, pos, color, fromScale, rotation, intensity, order);
             App.I.StartCoroutine(FlashRoutine(sr, fromScale, toScale, duration, ease ?? Ease.OutCubic, holdAlpha));
             return sr;
+        }
+
+        /// <summary>
+        /// A ring (or other mark) lying on the ground at a fighter's feet, under the fighters. The same size
+        /// spreads wider on screen lying down than it did standing up, so it is drawn a little smaller.
+        /// </summary>
+        public static SpriteRenderer GroundRing(Vector3 feet, Color color, float fromScale, float toScale, float duration,
+            float intensity = 2.5f, Texture2D tex = null, float roll = 0)
+        {
+            var sr = Flash(tex != null ? tex : Art.RingTex, feet + Vector3.up * 0.04f, color, fromScale * GroundScale, toScale * GroundScale, duration, 0, intensity, OrderBack);
+            sr.transform.rotation = Quaternion.Euler(90, roll, 0);
+            sr.sharedMaterial = Art.AdditiveGround;
+            return sr;
+        }
+        public const float GroundScale = 0.85f;
+
+        /// <summary>The way the camera looks: effect sprites and bursts are drawn flat to it. The battle camera
+        /// looks across the field at 45 degrees, so anything drawn in the world's X/Y plane is squeezed to 0.7 of its width.</summary>
+        static Quaternion Facing
+        {
+            get { var cam = App.I != null ? App.I.Cam : null; return cam != null ? cam.transform.rotation : Quaternion.identity; }
         }
 
         // Reduce flashing: where and when effects flashed in the last second.
@@ -172,7 +194,7 @@ namespace Ranksurge.Game
             go.transform.SetParent(Root, false);
             go.transform.position = pos;
             go.transform.localScale = new Vector3(scale, scale, 1);
-            go.transform.rotation = Quaternion.Euler(0, 0, rotation);
+            go.transform.rotation = Facing * Quaternion.Euler(0, 0, rotation);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Art.S(tex);
             sr.sharedMaterial = Art.Additive;
@@ -222,7 +244,7 @@ namespace Ranksurge.Game
             var pts = new Vector3[segments + 1];
             while (t < duration)
             {
-                var perp = Vector3.Cross(b - a, Vector3.forward).normalized;
+                var perp = Vector3.Cross(b - a, Facing * Vector3.forward).normalized;
                 for (int i = 0; i <= segments; i++)
                 {
                     float k = i / (float)segments;
@@ -255,7 +277,13 @@ namespace Ranksurge.Game
                 if (core) core.transform.position = p;
                 if (hot) hot.transform.position = p;
                 var dir = p - prev;
-                if (core && dir.sqrMagnitude > 0.0001f && !spinHead) core.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                if (core && dir.sqrMagnitude > 0.0001f && !spinHead)
+                {
+                    // The head points along its path as the camera sees it.
+                    var facing = Facing;
+                    var seen = Quaternion.Inverse(facing) * dir;
+                    core.transform.rotation = facing * Quaternion.Euler(0, 0, Mathf.Atan2(seen.y, seen.x) * Mathf.Rad2Deg);
+                }
                 if (core && spinHead) core.transform.Rotate(0, 0, 900 * Time.deltaTime);
                 Burst(trail, p, color, 2, 0.6f, size * 0.45f, 0.35f, 0, 360, size * 0.2f);
                 prev = p;
