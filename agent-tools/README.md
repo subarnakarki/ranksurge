@@ -21,6 +21,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `repaint_rivetling.py <grey.jpg> <out.jpg>` | Repainted the Rivetling's grey texture to blue steel (already applied, 2026-12-22) |
 | `make_strongbox_shield.py <out-dir>` | Generates the Strongbox Brute's shield prop and texture |
 | `mock_target_marker.py <screenshot> <config.json> <out-dir>` | Paints target-marker mocks over a battle screenshot. Example config: `plans/art/target-marker/config.json` |
+| `mock_target_ideas.py <screenshot> <config.json> <out-dir>` | Animates target-marker ideas over a battle screenshot (GIFs and stills). Example config: `plans/art/target-marker/new-ideas/config.json` |
 
 Libraries: `creature_rig.py` (skeleton, weights, clips, two-bone feet), `custom_rigs.py` (the eight hand rigs), `creature_stills.py`
 (textured stills without Blender), `fbx_raw.py` (reads and writes binary FBX without loss), `fbx_actor.py` (poses an FBX and

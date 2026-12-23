@@ -1,6 +1,7 @@
 # A subtle marker for the enemy being attacked (2026-12-23)
 
-**Status: the owner picked A, the floor arc (2026-12-23). Built; the device verdict is still to come.**
+**Status: the owner picked A, the floor arc (2026-12-23). Built, and tried on the owner's phone: it looks good, but on back-row monsters it is hidden by whoever stands in front. The owner asked for something new, perhaps
+at the head. Mocks below; waiting for a pick, no new game code.**
 
 **Goal.** The owner wants the red circles gone during attacks, but still wants a mark on who is being attacked, kept subtle.
 
@@ -32,3 +33,11 @@ reaper behind the hit sparks and the owner said the options all looked the same.
 were read (roster, home, battle-video, battle-layout) the test never logged its first line. Run 50061201678 (2026-12-17) stopped
 at the same point until the 6-hour limit, so this predates the arc. The cause is not known. The arc still needs an in-engine
 picture (focus and attack) or the owner's device check before merge.
+
+## Round three: marks that work in the back row (mocks only)
+
+Animated previews in `plans/art/target-marker/new-ideas/`, on the back-row reaper:
+
+- 1. Eclipse (recommended): a small black sun over the head. Its gold corona closes as the blow winds up and flares when it lands.
+- 2. Thread: light from the attacker to the target, slack, then taut; it snaps on the hit.
+- 3. Fracture: the air behind the target cracks like glass and bursts on the hit.
