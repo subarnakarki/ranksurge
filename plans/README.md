@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Game development agent skills](2026-12-23-gamedev-agent-skills.md) | The 83-skill awesome-gamedev-agent-skills pack installed in the repository for every agent, with its source commit pinned; no game code or assets change | 1.0: installed on a branch, waiting on a PR and review |
+| [Game development agent skills](2026-12-23-gamedev-agent-skills.md) | 15 skills from the awesome-gamedev-agent-skills pack that fit this Unity game, installed in the repository for every agent with the source commit pinned; no game code or assets change | 1.0: installed on a branch, waiting on a PR and review |
 | [Boss cut-in scenes](2026-12-21-boss-cutin-scenes.md) | The six approved boss designs from the portrait finals get painted district scene backgrounds as their cut-ins at 717×956; Goblin Warlord's cut-in already has a scene and is untouched | 1.0: in PR, merged on Subarna's waived gates; waiting on his device check |
 | [Boss portrait finals](2026-12-21-boss-portrait-finals.md) | The six regenerated boss portraits from the 2026-12-18 audit (wolf, ant, golem, orc, demon, drake) replace the boss cut-ins at 717×956; Goblin Warlord kept, battle art untouched | 1.0: in PR, waiting on Subarna to merge |
 | [A district's own minions](2026-12-21-district-minions.md) | Each existing monster stays in its boss's district only, and every district gets 3 new minions of its own: 21 designs with types spread across all eight, all two-legged so they rig, and one Gemini prompt each ([prompts](art/minion-prompts.md)) | 1.0: waiting on Subarna's Gemini paintings; nothing in the game changes yet |
