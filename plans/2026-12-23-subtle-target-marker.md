@@ -26,5 +26,9 @@ reaper behind the hit sparks and the owner said the options all looked the same.
 - The focused enemy uses the same arc and keeps it while focused, replacing the big gold ring.
 - Skill effects that use `Art.RingTex` as a shockwave are unchanged.
 
-**Checks.** `GameCheck`, `CoreTests` and `UgsCheck` build with 0 errors; the `battle-layout` capture shows the focus arc and
-`battle-video` the attack arc, in-engine.
+**Checks.** `GameCheck`, `CoreTests` and `UgsCheck` build with 0 errors; 220 core tests pass.
+
+**Not yet seen in-engine.** Capture run 217 was cancelled after about 40 minutes with no pictures: in the four jobs whose logs
+were read (roster, home, battle-video, battle-layout) the test never logged its first line. Run 50061201678 (2026-12-17) stopped
+at the same point until the 6-hour limit, so this predates the arc. The cause is not known. The arc still needs an in-engine
+picture (focus and attack) or the owner's device check before merge.
