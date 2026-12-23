@@ -92,7 +92,7 @@ namespace Ranksurge.Game
                     $"Spend {Ladder.ExtraTicketCrystals} crystals on one more arena ticket? {Ladder.ExtraTicketsLeft(Save, today)} of {Ladder.ExtraTicketsPerDay} left today.", "Buy",
                     () => { if (Chrome.Try(() => Ladder.BuyTicket(Save, today))) App.Show(new ArenaScreen()); }), Ui.Style.Primary, 30);
                 buy.GetComponent<RectTransform>().At(1, 0, -30, 22, 340, 76);
-                buy.SetEnabled(Ladder.BuyTicketBlock(Save, today) == null);
+                buy.SetEnabled(Ladder.BuyTicketBlock(Save, today) == null, Ladder.BuyTicketBlock(Save, today));
             }
             if (!canBuy)
             {
@@ -134,7 +134,7 @@ namespace Ranksurge.Game
 
             var fight = Ui.Button(card.transform, "Fight", () => App.Show(new BattleScreen(r)), r.level == RivalLevel.Hard ? Ui.Style.Danger : Ui.Style.Primary, 38);
             fight.GetComponent<RectTransform>().At(1, 0, -30, 40, 200, 110);
-            Ui.SetEnabled(fight, canFight);
+            Ui.SetEnabled(fight, canFight, "No arena tickets left today");
             return y + 350;
         }
     }
@@ -184,6 +184,7 @@ namespace Ranksurge.Game
             var map = Ui.Button(row, "Map", () => App.I.Show(new MapScreen()), Ui.Style.Secondary, 40);
             var mrt = map.GetComponent<RectTransform>(); mrt.anchorMin = new Vector2(0, 0); mrt.anchorMax = new Vector2(0.48f, 1); mrt.offsetMin = mrt.offsetMax = Vector2.zero;
             var again = Ui.Button(row, "Arena", () => App.I.Show(new ArenaScreen()), Ui.Style.Primary, 40);
+            OverlayBack.Set(shade.gameObject, () => App.I.Show(new ArenaScreen()));
             var art = again.GetComponent<RectTransform>(); art.anchorMin = new Vector2(0.52f, 0); art.anchorMax = new Vector2(1, 1); art.offsetMin = art.offsetMax = Vector2.zero;
 
             p.transform.localScale = Vector3.one * 0.85f;

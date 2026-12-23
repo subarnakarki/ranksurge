@@ -242,7 +242,7 @@ namespace Ranksurge.Game
         {
             Chrome.Dialog(title,
                 $"It has {SaveSync.Describe(next)}.\nYou have {SaveSync.Describe(Save)}.\n\nIt replaces the game on this phone and in your cloud save. Copy a backup code of this game first if you might want it back.",
-                "Load", () =>
+                "Load", style: Ui.Style.Danger, ok: () =>
                 {
                     App.ImportSave(next);
                     after?.Invoke();
@@ -253,7 +253,8 @@ namespace Ranksurge.Game
         float ResetRow(RectTransform body, float y)
         {
             var row = Row(body, y, "Start a new game", "Erases hunters, gear and progress, here and in the cloud");
-            Ui.Button(row, "Erase", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save. It can't be undone.", "Erase", () =>
+            Ui.Button(row, "Erase", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save. It can't be undone." +
+                "\n\nCopy a backup code first (above) if you might want this game back.", "Erase", style: Ui.Style.Danger, ok: () =>
             {
                 App.ResetSave();
                 Chrome.Toast("New game started");

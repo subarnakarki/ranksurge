@@ -64,10 +64,10 @@ namespace Ranksurge.Game
 
             var one = Ui.Button(panel.transform, $"Call ×1\n<size=30>◆ {Recruit.CostSingle}</size>", () => Call(1), Ui.Style.Secondary, 40);
             one.GetComponent<RectTransform>().At(0, 0, 30, 40, 470, 220);
-            one.SetEnabled(Save.crystals >= Recruit.CostSingle);
-            var ten = Ui.Button(panel.transform, $"Call ×10\n<size=30>◆ {Recruit.CostTen}  (save 10%)</size>", () => Call(10), Ui.Style.Primary, 40);
+            one.SetEnabled(Save.crystals >= Recruit.CostSingle, Short(Recruit.CostSingle));
+            var ten = Ui.Button(panel.transform, $"Call ×10\n<size=30>◆ {Recruit.CostTen}  (save 10%)</size>", () => AskTen(() => Call(10)), Ui.Style.Primary, 40);
             ten.GetComponent<RectTransform>().At(1, 0, -30, 40, 470, 220);
-            ten.SetEnabled(Save.crystals >= Recruit.CostTen);
+            ten.SetEnabled(Save.crystals >= Recruit.CostTen, Short(Recruit.CostTen));
             if (Save.crystals < Recruit.CostSingle)
             {
                 var need = Ui.Text(panel.transform, "Clear breaches and the daily quest to earn crystals.", 26, Palette.Hex("#FCA5A5"), TextAnchor.MiddleCenter, true);
@@ -76,7 +76,8 @@ namespace Ranksurge.Game
             if (Save.sTickets > 0)
             {
                 // Day 7 of the login calendar gives an S-rank ticket: one guaranteed S-rank hunter.
-                var ticket = Ui.Button(Root, $"Use S-rank ticket ({Save.sTickets})", UseTicket, Ui.Style.Primary, 36);
+                var ticket = Ui.Button(Root, $"Use S-rank ticket ({Save.sTickets})", () => Chrome.Dialog("Use the S-rank ticket?",
+                    $"It calls one S-rank hunter. You have {Save.sTickets}.", "Use it", UseTicket), Ui.Style.Primary, 36);
                 ticket.GetComponent<RectTransform>().Strip(false, 920, 120, 30);
                 TutorialFlow.IconLeft(ticket, Icons.Currency("s-ticket"));
             }
@@ -86,7 +87,39 @@ namespace Ranksurge.Game
                 "New hunters wait for you in Hunters.", top: true);
         }
 
-        public override void Back() => App.Show(new HomeScreen());
+        /// <summary>During a reveal, Back does what a tap does: shows every card, then leaves by Continue.</summary>
+        public override void Back()
+        {
+            if (!_busy) { App.Show(new HomeScreen()); return; }
+            if (!_skip) _skip = true;
+            else if (_exits && _exits.interactable) App.Show(new RecruitScreen());
+        }
+
+        CanvasGroup _exits;
+
+        string Short(int cost) => $"Needs {cost - Save.crystals:N0} more crystals";
+
+        const string AskKey = "rs.summon.ask-off";
+
+        /// <summary>Asks before a call of ten, unless the player turned the question off for today.</summary>
+        void AskTen(Action go)
+        {
+            if (_busy) return;
+            if (Save.crystals < Recruit.CostTen || PlayerPrefs.GetString(AskKey, "") == LoginCalendar.Today) { go(); return; }
+            bool quiet = false;
+            var panel = Chrome.Dialog("Call ten hunters?", $"This spends {Recruit.CostTen} crystals. You'll have {Save.crystals - Recruit.CostTen:N0} left.\n\n\n", "Call ×10", () =>
+            {
+                if (quiet) { PlayerPrefs.SetString(AskKey, LoginCalendar.Today); PlayerPrefs.Save(); }
+                go();
+            });
+            Button box = null;
+            box = Ui.Button(panel, "Don't ask again today", () =>
+            {
+                quiet = !quiet;
+                box.SetLabel((quiet ? "✓  " : "") + "Don't ask again today");
+            }, Ui.Style.Ghost, 32);
+            box.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 215, 560, 90);
+        }
 
         /// <summary>The free pull: rolled once and saved before the reveal, so a relaunch replays the same cards.</summary>
         void BuildTutorial()
@@ -134,6 +167,7 @@ namespace Ranksurge.Game
         }
 
         // The reveal's cards are laid out on a fixed 1040 x 1200 stage, scaled to fit above the exit row.
+        public const float ExitWait = 0.4f;
         const float StageW = 1040, StageH = 1200, ExitRow = 200;
 
         /// <param name="repeat">The crystal call size that produced these results (1 or 10), offered
@@ -179,6 +213,7 @@ namespace Ranksurge.Game
             var exits = Ui.Rect(safe, "exits");
             exits.Strip(false, 0, ExitRow, 0);
             var exitGroup = exits.gameObject.AddComponent<CanvasGroup>();
+            _exits = exitGroup;
             exitGroup.alpha = 0; exitGroup.interactable = false; exitGroup.blocksRaycasts = false;
             if (_tutorial)
             {
@@ -191,15 +226,17 @@ namespace Ranksurge.Game
             {
                 // The same call again without going back to the gate (Subarna, 2026-12-15).
                 int cost = repeat == 10 ? Recruit.CostTen : Recruit.CostSingle;
-                var again = Ui.Button(exits, $"Again ×{repeat}  ◆ {cost}", () =>
+                void Repeat()
                 {
                     _busy = false;
                     if (_revealCo != null) App.I.StopCoroutine(_revealCo);
                     UnityEngine.Object.Destroy(shade.gameObject);
                     Call(repeat);
-                }, Ui.Style.Primary, 36);
+                }
+                void AskAgain() { _busy = false; AskTen(Repeat); _busy = true; }
+                var again = Ui.Button(exits, $"Again ×{repeat}  ◆ {cost}", repeat == 10 ? (Action)AskAgain : Repeat, Ui.Style.Primary, 36);
                 again.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -360, 0, 330, 120);
-                again.SetEnabled(Save.crystals >= cost);
+                again.SetEnabled(Save.crystals >= cost, Short(cost));
                 var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Secondary, 36);
                 ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 330, 120);
                 var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
@@ -258,9 +295,11 @@ namespace Ranksurge.Game
         static IEnumerator ShowExits(CanvasGroup g, float after)
         {
             if (after > 0) yield return Tween.WaitReal(after);
-            if (!g || g.interactable) yield break;
-            g.interactable = true; g.blocksRaycasts = true;
-            yield return Tween.Value(0.25f, k => { if (g) g.alpha = k; });
+            if (!g || g.alpha > 0) yield break;
+            // Players tap fast to skip the reveal, so the buttons only work once they have been on screen a moment.
+            yield return Tween.Value(0.25f, k => { if (g) g.alpha = Mathf.Max(0.01f, k); });
+            yield return Tween.WaitReal(ExitWait);
+            if (g) { g.interactable = true; g.blocksRaycasts = true; }
         }
 
         /// <summary>Waits, unless the player has tapped to skip the reveal.</summary>

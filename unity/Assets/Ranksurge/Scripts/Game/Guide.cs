@@ -55,18 +55,16 @@ namespace Ranksurge.Game
             Tips.Mark(App.I.Save, tip.id);
             App.I.Persist();
             var body = tip.body + (string.IsNullOrEmpty(tip.where) ? "" : $"\n<color=#F2C86B>Find it:</color> {tip.where}");
-            Show(tip.title, body, null, top, done, 520, 30);
+            Show(tip.title, body, null, top, done, 30);
         }
 
-        public static void Show(string title, string body, RectTransform focus, bool top, Action done, float height = 380, int bodySize = 32)
+        public static void Show(string title, string body, RectTransform focus, bool top, Action done, int bodySize = 32)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.5f), "guide");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.5f), "guide");
 
             var card = Ui.Panel(shade.transform, new Color(0.06f, 0.06f, 0.08f, 0.96f), "card");
-            card.rectTransform.AtC(0.5f, top ? 1 : 0, 0, top ? -420 - (height - 380) / 2 : 560 + (height - 380) / 2, 960, height);
+            card.rectTransform.AtC(0.5f, top ? 1 : 0, 0, 0, 960, 380);
             var edge = Ui.Image(card.transform, Art.Pixel, Palette.Gold, "edge");
             edge.rectTransform.Strip(true, 0, 6);
 
@@ -77,10 +75,13 @@ namespace Ranksurge.Game
             var tb = Icons.TypeBadgeFor(card.transform, "kai");
             if (tb) tb.rectTransform.AtC(0, 1, 149, -159, 46, 46);
             var t = Ui.Text(card.transform, title, 40, Palette.GoldLight, TextAnchor.UpperLeft, true).Shadowed();
-            t.rectTransform.Fill(200, 250, 30, 40);
+            t.rectTransform.At(0, 1, 200, -40, 730, 56);
             var b = Ui.Text(card.transform, body, bodySize, Palette.TextMain, TextAnchor.UpperLeft);
             b.rectTransform.Fill(200, 120, 30, 100);
             b.lineSpacing = 1.05f;
+            // As tall as its text: title, words, then the button with room above it.
+            float height = Mathf.Max(380, 100 + b.preferredHeight + 150);
+            card.rectTransform.AtC(0.5f, top ? 1 : 0, 0, top ? -230 - height / 2 : 370 + height / 2, 960, height);
 
             void Close()
             {
@@ -88,6 +89,7 @@ namespace Ranksurge.Game
                 if (focus) Ring(focus);
                 done?.Invoke();
             }
+            OverlayBack.Set(shade.gameObject, Close);
             var ok = Ui.Button(card.transform, "Got it", Close, Ui.Style.Primary, 36);
             ok.GetComponent<RectTransform>().At(1, 0, -30, 26, 260, 90);
 
@@ -126,9 +128,7 @@ namespace Ranksurge.Game
         {
             var save = App.I.Save;
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "login");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.75f), "login");
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 40, 1000, 1040);
             var frame = Ui.Image(panel.transform, Art.GlassEdge, Palette.Gold.WithA(0.6f), "frame");
@@ -195,6 +195,7 @@ namespace Ranksurge.Game
             }
 
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); closed?.Invoke(); }
+            OverlayBack.Set(shade.gameObject, Close);
             if (ready)
             {
                 var claim = Ui.Button(panel.transform, $"Claim day {next + 1}", () =>

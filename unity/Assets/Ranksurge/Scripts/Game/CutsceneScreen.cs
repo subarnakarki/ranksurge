@@ -267,7 +267,7 @@ namespace Ranksurge.Game
         /// <summary>The night of the Surge: a dark sky over the Kaelport skyline, with a gold crack that can open across it.</summary>
         void BuildSky()
         {
-            float hh = App.I.HalfHeight, w = App.WorldWidth;
+            float hh = App.I.HalfHeight, w = App.I.VisibleWidth;
             var sky = new GameObject("sky").AddComponent<SpriteRenderer>();
             sky.transform.SetParent(_set, false);
             sky.sprite = Art.GradientV;

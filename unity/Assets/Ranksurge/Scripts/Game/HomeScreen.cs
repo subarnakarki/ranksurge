@@ -107,6 +107,7 @@ namespace Ranksurge.Game
             Chrome.BottomNav(Root, Chrome.Tab.Home);
             Greet();
             CatchUp();
+            CloudSync.Visit();
         }
 
         /// <summary>Things the player earned but missed: a first Echo bind when the game was closed on the result screen,
@@ -127,7 +128,7 @@ namespace Ranksurge.Game
             Chrome.Toast(string.Join("\n", lines.Take(3)), Palette.Gold);
         }
 
-        public override void Back() => App.Show(new TitleScreen());
+        public override void Back() => Chrome.LeaveGame();
 
         static string DistrictsLine(int cleared) => cleared <= 0 ? "Sera's guild"
             : cleared >= GameData.Districts.Length ? "Kaelport is safe"
@@ -285,9 +286,9 @@ namespace Ranksurge.Game
         void Card(string key)
         {
             CloseCard();
-            var shade = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "card-shade");
-            shade.rectTransform.Fill();
+            var shade = Popup.Shade(Root, new Color(0, 0, 0, 0), "card-shade");
             shade.Tappable(DismissCard);
+            OverlayBack.Set(shade.gameObject, DismissCard);
             _card = shade.rectTransform;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "hunter-card");
             panel.rectTransform.AtC(0.5f, 0, 0, 640, 860, 330);
@@ -366,7 +367,7 @@ namespace Ranksurge.Game
             RailButton("sys-daily", "Daily", () => LoginCalendar.Open(), ready, ref y);
             RailButton("sys-shard-shop", "Shop", () => App.Show(new ShardShopScreen()), false, ref y);
             RailButton("sys-handbook", "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), false, ref y);
-            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), false, ref y);
+            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), CloudSync.Status == CloudSync.State.Waiting, ref y);
         }
 
         void RailButton(string icon, string label, Action open, bool dot, ref float y)
@@ -461,7 +462,7 @@ namespace Ranksurge.Game
         void Greet()
         {
             if (Guide.Once(Guide.HomeIntro, "Welcome to the Lantern House",
-                "This is your guild's home. Drag to turn all the way around the square, drag up or down to tilt, and pinch to zoom right in on your team. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter to step closer and see their card. The big button takes you to the next breach.",
+                "This is your guild's home. Drag to look around, and tap a pin to go somewhere.",
                 _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
             if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;

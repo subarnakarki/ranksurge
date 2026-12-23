@@ -146,9 +146,9 @@ namespace Ranksurge.Game
         {
             if (_over) return;
             if (_rival != null)
-                Chrome.Dialog("Leave the arena?", "You will leave this fight. Your ticket is kept.", "Leave", () => App.Show(new ArenaScreen()));
+                PauseSheet.Open("Leave", "Leaving ends this fight. Your ticket is kept.", () => App.Show(new ArenaScreen()));
             else
-                Chrome.Dialog("Retreat?", "You will leave this breach. Nothing is lost, but nothing is won.", "Retreat", () => App.Show(new MapScreen(_district)));
+                PauseSheet.Open("Retreat", "Retreating loses nothing, but wins nothing.", () => App.Show(new MapScreen(_district)));
         }
 
         // ---------- layout ----------
@@ -267,13 +267,13 @@ namespace Ranksurge.Game
             {
                 // The guided prologue fight doesn't use up a showing; the player isn't free to try it there.
                 if (_prologue == null && !TutorialFlow.Active) PlayerPrefs.SetInt(StatsHintKey, hintSeen + 1);
-                var hint = Ui.Text(top, "Hold a unit for its full stats", 22, Palette.TextMain.WithA(0.92f), TextAnchor.MiddleCenter);
+                var hint = Ui.Text(top, "Hold a unit for its full stats", 26, Palette.TextMain.WithA(0.92f), TextAnchor.MiddleCenter);
                 hint.horizontalOverflow = HorizontalWrapMode.Overflow;
                 float hw = hint.preferredWidth + 36f;
                 var pill = Ui.Image(top, Art.Pill, Palette.NavyDeep.WithA(0.72f), "hint-pill");
                 pill.type = Image.Type.Sliced;
                 pill.raycastTarget = false;
-                pill.rectTransform.At(1, 1, -24, -232, hw, 34);
+                pill.rectTransform.At(1, 1, -24, -232, hw, 42);
                 hint.transform.SetParent(pill.transform, false);
                 hint.rectTransform.Fill();
                 hint.raycastTarget = false;
@@ -451,8 +451,9 @@ namespace Ranksurge.Game
             _activeTypeBadge.rectTransform.AtC(0, 0, 141, 219, 52, 52);
             _activeName = Ui.Text(_skillPanel, "", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
             _activeName.rectTransform.At(0, 0, 175, 270, 360, 50);
-            _skillDesc = Ui.Text(_skillPanel, "", 26, Palette.TextMain, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
-            _skillDesc.rectTransform.At(0, 0, 175, 120, 330, 140);
+            _skillDesc = Ui.Text(_skillPanel, "", 28, Palette.TextMain, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
+            _skillDesc.resizeTextForBestFit = true; _skillDesc.resizeTextMinSize = 24; _skillDesc.resizeTextMaxSize = 28;
+            _skillDesc.rectTransform.At(0, 0, 175, 108, 340, 156);
             _hint = Ui.Text(_skillPanel, "", 28, Palette.Gold, TextAnchor.MiddleLeft, true).Shadowed();
             _hint.rectTransform.At(0, 0, 30, 50, 500, 50);
 
@@ -497,6 +498,7 @@ namespace Ranksurge.Game
             if (!reading) yield return BattleTip(Tips.TurnBar);
             while (_battle.Outcome == null)
             {
+                while (App.Paused) yield return null;
                 if (_skip) { yield return SkipToEnd(); break; }
                 if (_statusSeen) { _statusSeen = false; yield return BattleTip(Tips.Statuses); }
                 var start = new List<BattleEvent>();

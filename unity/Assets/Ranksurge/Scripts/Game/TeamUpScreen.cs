@@ -140,7 +140,7 @@ namespace Ranksurge.Game
             brt.AtC(0.5f, 0, 0, 380, 620, 140);
             TutorialFlow.IconLeft(btn, Icons.System("rank-up"), 80);
             bool guided = Tutorial.Step(Save) == TutorialStep.RankUp;
-            btn.SetEnabled(guided || Progression.KaiRankUpBlock(Save) == null);
+            btn.SetEnabled(guided || Progression.KaiRankUpBlock(Save) == null, Progression.KaiRankUpBlock(Save));
 
             if (guided)
                 TutorialPrompt.Show("kai", "Stage 1 paid out a Surge Sigil. That's enough to make D rank. Tap Rank up Kai.", brt,

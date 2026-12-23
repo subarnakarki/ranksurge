@@ -145,6 +145,21 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ClaimAllPaysTheSameAsOneByOne()
+        {
+            var s = Progression.NewSave(crystals: 0);
+            for (int i = 0; i < Missions.Dailies.Length; i++) Missions.Track(s, Missions.Dailies[i].kind, Missions.Dailies[i].target, Mon);
+            Missions.ClaimDaily(s, 0, Mon);
+            var paid = Missions.ClaimAllDaily(s, Mon);
+            Assert.AreEqual(Missions.Dailies.Skip(1).Sum(d => d.crystals) + Missions.ChestCrystals, paid.crystals);
+            Assert.AreEqual(1, paid.refills);
+            Assert.AreEqual((0, 0, 0), Missions.ClaimAllDaily(s, Mon));
+            Assert.AreEqual(0, Missions.Claimable(s, Mon) - Enumerable.Range(0, Missions.Achievements.Length).Count(i => Missions.AchievementDone(s, i) && !Missions.AchievementClaimed(s, i)));
+            Missions.ClaimAllAchievements(s);
+            Assert.AreEqual(0, Missions.Claimable(s, Mon));
+        }
+
+        [Test]
         public void ABossBeatenWithoutABindTryIsBoundLater()
         {
             var s = Progression.NewSave(); s.cleared = 8;

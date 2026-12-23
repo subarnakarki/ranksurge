@@ -39,9 +39,7 @@ namespace Ranksurge.Game
         static void Show(string title, string intro, string colA, string colB, StatBlock a, StatBlock b, string okLabel, Action ok, string key = null)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "stat-sheet");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.75f), "stat-sheet");
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
 
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");

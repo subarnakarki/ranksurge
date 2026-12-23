@@ -15,8 +15,7 @@ namespace Ranksurge.Game
         public static void Show(UnitState u, bool showAlliesUlt)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.72f), "unit-sheet");
-            shade.rectTransform.Fill();
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.72f), "unit-sheet");
             shade.Tappable(() => Object.Destroy(shade.gameObject));
 
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");

@@ -66,7 +66,8 @@ namespace Ranksurge.Game
             _next = Time.unscaledTime + 1;
             long now = Energy.Now();
             foreach (var (trip, line) in _timers) if (line != null) line.text = TimeLine(trip, now);
-            if (Expeditions.ReadyCount(Save, now) != _ready) App.Show(new ExpeditionsScreen());
+            // Not under an open popup: the card saying what came back must stay until it is read.
+            if (Expeditions.ReadyCount(Save, now) != _ready && !Root.GetComponentInChildren<OverlayBack>()) App.Show(new ExpeditionsScreen());
         }
 
         static RectTransform Row(RectTransform content, string name, float y, float h, Color color)
@@ -130,7 +131,7 @@ namespace Ranksurge.Game
                 int hrs = hours;
                 var b = Ui.Button(row, $"{hrs} h", () => AskSend(id, hrs), Ui.Style.Primary, 32);
                 b.GetComponent<RectTransform>().At(0, 0, x, 18, 150, 76);
-                b.SetEnabled(!full);
+                b.SetEnabled(!full, "Every trip slot is in use. Collect one first.");
                 x += 170;
             }
             return y + 220;
@@ -204,12 +205,12 @@ namespace Ranksurge.Game
                 coreCount = got.Count == 1 ? got[0].coreCount : 0, coreType = got[0].coreType,
             };
             int cores = got.Sum(r => r.coreCount);
-            string line = got.Count == 1 ? $"{GameData.UnitName(got[0].hunterId)} is back: {RewardLine(sum)}"
-                : $"{got.Count} hunters are back: {RewardLine(sum)}{(cores > 0 ? $" · {cores} cores" : "")}";
-            var leveled = got.Where(r => r.leveledUp).Select(r => GameData.UnitName(r.hunterId)).ToList();
-            if (leveled.Count > 0) line += $". Level up: {string.Join(", ", leveled)}";
-            Chrome.Toast(line, Palette.Gold);
             App.Show(new ExpeditionsScreen());
+            // They waited hours for this: a card that stays until it is read, not a passing message.
+            var rows = new List<string>();
+            foreach (var r in got) rows.Add($"<color=#F2C86B>{GameData.UnitName(r.hunterId)}</color>{(r.leveledUp ? "  <color=#4ADE80>Level up</color>" : "")}\n<size=30>{RewardLine(r)}</size>");
+            if (got.Count > 1) rows.Add($"<color=#F2C86B>In all</color>\n<size=30>{RewardLine(sum)}{(cores > 0 ? $" · {cores} cores" : "")}</size>");
+            Chrome.Dialog(got.Count == 1 ? "Back from the trip" : $"{got.Count} hunters are back", string.Join("\n\n", rows), "Great", null, null);
         }
     }
 }

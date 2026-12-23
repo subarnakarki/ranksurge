@@ -352,7 +352,7 @@ namespace Ranksurge.Game
             float w = Boss ? 300 : 150;
             Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
 
-            _nameText = Ui.Text(Hud, "", 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
+            _nameText = Ui.Text(Hud, "", 28, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
             // The type icon sits immediately before the name text (SetName measures the text and
             // parks the badge at its left edge). A def with no AffinityOf entry gets no badge.
@@ -363,14 +363,15 @@ namespace Ranksurge.Game
             }
             // Long names ("Lv 13 Hive Soldier") wrapped onto the HP bar; keep them on one line.
             _nameText.verticalOverflow = VerticalWrapMode.Truncate;
-            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 16; _nameText.resizeTextMaxSize = 26;
+            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 20; _nameText.resizeTextMaxSize = 28;
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, Palette.NavyDeep.WithA(0.8f), true);
-            _hp.GetComponent<RectTransform>().Strip(true, -34, 26);
+            _hp.GetComponent<RectTransform>().Strip(true, -34, 30);
             // Health as numbers on the bar.
-            _hpText = Ui.Text(_hp.transform, "", 19, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
+            _hpText = Ui.Text(_hp.transform, "", 24, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
             _hpText.rectTransform.Fill();
+            _hpText.resizeTextForBestFit = true; _hpText.resizeTextMinSize = 18; _hpText.resizeTextMaxSize = 24;
             _hpText.raycastTarget = false;
-            float y = -62;
+            float y = -66;
             if (showUlt)
             {
                 _ult = Bar.Make(Hud, Palette.Gold, Palette.NavyDeep.WithA(0.75f));

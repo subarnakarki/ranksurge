@@ -10,6 +10,7 @@ namespace Ranksurge.Game
     public sealed class MissionsScreen : GameScreen
     {
         static int _tab;
+        public override string Place => base.Place + _tab;
 
         protected override void Build()
         {
@@ -63,6 +64,7 @@ namespace Ranksurge.Game
             var reset = Ui.Text(c, $"New missions in {(int)left.TotalHours}h {left.Minutes}m", 28, Palette.TextDim, TextAnchor.MiddleLeft, true);
             reset.rectTransform.Strip(true, -y, 50, 34);
             y += 60;
+            y = ClaimAll(c, y, DailyWaiting(today), () => Missions.ClaimAllDaily(Save, today));
 
             // The breach quest pays out by itself after the third win of the day.
             int clears = Save.daily != null && !CalendarDay.IsNew(Save.daily.day, today) ? Save.daily.clears : 0;
@@ -94,12 +96,26 @@ namespace Ranksurge.Game
             t.rectTransform.Fill(190, 10, 280, 10);
             var b = Ui.Button(box.transform, chest ? "Opened" : "Open", () => Claim(() => Missions.ClaimChest(Save, today), Reward(Missions.ChestCrystals, 0) + " + an energy refill"), Ui.Style.Primary, 30);
             b.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 230, 84);
-            b.SetEnabled(all && !chest);
+            b.SetEnabled(all && !chest, chest ? null : "Claim every daily mission first");
             return y + 200;
+        }
+
+        /// <summary>One button for everything ready, once there is more than one.</summary>
+        float ClaimAll(RectTransform c, float y, int waiting, Func<(int crystals, int gold, int refills)> claim)
+        {
+            if (waiting < 2) return y;
+            var b = Ui.Button(c, $"Claim all  ({waiting})", () =>
+            {
+                (int crystals, int gold, int refills) got = default;
+                Claim(() => got = claim(), () => Reward(got.crystals, got.gold) + (got.refills > 0 ? " + an energy refill" : ""));
+            }, Ui.Style.Primary, 36);
+            b.GetComponent<RectTransform>().Strip(true, -y, 110, 30);
+            return y + 130;
         }
 
         float AchievementList(RectTransform c, float y)
         {
+            y = ClaimAll(c, y, AchievementsWaiting(), () => Missions.ClaimAllAchievements(Save));
             var order = Enumerable.Range(0, Missions.Achievements.Length)
                 .OrderBy(i => Missions.AchievementClaimed(Save, i) ? 2 : Missions.AchievementDone(Save, i) ? 0 : 1)
                 .ThenByDescending(i => Missions.AchievementProgress(Save, i) / (float)Missions.Achievements[i].target);
@@ -142,11 +158,13 @@ namespace Ranksurge.Game
             return y + 166;
         }
 
-        void Claim(Action act, string reward)
+        void Claim(Action act, string reward) => Claim(act, () => reward);
+
+        void Claim(Action act, Func<string> reward)
         {
             if (!Chrome.Try(act)) return;
             Sfx.Play(Sfx.Coin, 0.7f);
-            Chrome.Toast("Claimed " + reward, Palette.Gold);
+            Chrome.Toast("Claimed " + reward(), Palette.Gold);
             App.Show(this);
         }
     }

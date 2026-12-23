@@ -27,7 +27,14 @@ namespace Ranksurge.Game
 
         float _timeScale = 1f;
         /// <summary>Battle speed (1 or 2). Hit-stop dips below it briefly and returns here.</summary>
-        public float TimeScale { get => _timeScale; set { _timeScale = value; Time.timeScale = value; } }
+        public float TimeScale { get => _timeScale; set { _timeScale = value; ApplyTime(); } }
+
+        bool _paused;
+        /// <summary>Stops game time (the battle's pause sheet) without losing the battle speed.</summary>
+        public bool Paused { get => _paused; set { _paused = value; ApplyTime(); } }
+
+        /// <summary>The one place game time is set: hit-stop, battle speed and pause all end here.</summary>
+        public void ApplyTime() => Time.timeScale = _paused ? 0f : _timeScale;
 
         GameScreen _screen;
         Rect _safe;
@@ -130,7 +137,8 @@ namespace Ranksurge.Game
 
         void FitCamera()
         {
-            float aspect = (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height);
+            // Squatter than 9:16 (tablets, open foldables): keep the 9:16 height and show more at the sides, like the canvas.
+            float aspect = Mathf.Min((float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height), Ui.Reference.x / Ui.Reference.y);
             Cam.orthographicSize = WorldWidth / aspect * 0.5f;
             // In 3D the horizontal view stays fixed, so taller phones see more ground and sky, not less width.
             Cam.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(_hFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.1f, aspect)) * Mathf.Rad2Deg;
@@ -181,6 +189,9 @@ namespace Ranksurge.Game
         /// <summary>Half the visible world height (9.6 on a 9:16 phone, more on taller phones).</summary>
         public float HalfHeight => Cam.orthographicSize;
 
+        /// <summary>The visible world width: WorldWidth on phones, more on a tablet. For art that must reach the edges.</summary>
+        public float VisibleWidth => Cam.orthographicSize * 2f * Mathf.Max(0.1f, (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height));
+
         Canvas MakeUi()
         {
             var canvas = Ui.MakeCanvas("Canvas", 10);
@@ -197,15 +208,27 @@ namespace Ranksurge.Game
             var sa = UnityEngine.Screen.safeArea;
             _safe = sa;
             float w = Mathf.Max(1, UnityEngine.Screen.width), h = Mathf.Max(1, UnityEngine.Screen.height);
-            UiRoot.anchorMin = new Vector2(sa.xMin / w, sa.yMin / h);
-            UiRoot.anchorMax = new Vector2(sa.xMax / w, sa.yMax / h);
+            float x0 = sa.xMin, x1 = sa.xMax;
+            if (Ui.Wide(w, h))
+            {
+                // A 1080 wide column in the middle of the safe area.
+                float column = Mathf.Min(sa.width, Ui.Reference.x * h / Ui.Reference.y), mid = (x0 + x1) / 2;
+                x0 = mid - column / 2; x1 = mid + column / 2;
+            }
+            UiRoot.anchorMin = new Vector2(x0 / w, sa.yMin / h);
+            UiRoot.anchorMax = new Vector2(x1 / w, sa.yMax / h);
             UiRoot.offsetMin = UiRoot.offsetMax = Vector2.zero;
         }
 
         void Update()
         {
             if (UnityEngine.Screen.safeArea != _safe) ApplySafeArea();
-            if (UnityEngine.Screen.width != _res.x || UnityEngine.Screen.height != _res.y) FitCamera();
+            if (UnityEngine.Screen.width != _res.x || UnityEngine.Screen.height != _res.y)
+            {
+                FitCamera();
+                foreach (var s in FindObjectsOfType<CanvasScaler>()) Ui.FitCanvas(s);
+                ApplySafeArea();
+            }
             // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
             CloudSync.Tick();
@@ -213,7 +236,7 @@ namespace Ranksurge.Game
             Cam.transform.SetPositionAndRotation(_camHome + _camRot * Shake, _camRot);
             // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
             // An overlay with its own Back (item details, item list) closes first, top one only.
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiFullRoot) || OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
         }
 
         void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }
@@ -234,7 +257,11 @@ namespace Ranksurge.Game
         /// <summary>Replaces the current screen. Clears world objects, effects and UI of the old one.</summary>
         public void Show(GameScreen next)
         {
+            // Showing the same place again (after a claim, an upgrade...) keeps each list where the player left it.
+            var place = _screen?.Place;
+            var lists = place != null && next.Place == place ? Scroll.Read(UiRoot) : null;
             StopAllCoroutines();
+            _paused = false;
             TimeScale = 1f;
             _screen?.Close();
             Fx.ClearAll();
@@ -248,6 +275,8 @@ namespace Ranksurge.Game
             _screen = next;
             Music.Play(next is BattleScreen ? Music.Track.Battle : Music.Track.City);
             next.Open(this);
+            // A screen may send the player on as it opens; its lists are then not this one's.
+            if (lists != null && _screen == next) Scroll.Write(UiRoot, lists);
         }
 
         /// <summary>Starts a fresh save (used by Settings).</summary>
@@ -313,6 +342,8 @@ namespace Ranksurge.Game
         protected PlayerSave Save => App.Save;
 
         public void Open(App app) { App = app; Build(); }
+        /// <summary>Names what is on screen. Showing the same place again keeps its lists where they were.</summary>
+        public virtual string Place => GetType().Name;
         protected abstract void Build();
         public virtual void Tick(float dt) { }
         public virtual void Close() { }

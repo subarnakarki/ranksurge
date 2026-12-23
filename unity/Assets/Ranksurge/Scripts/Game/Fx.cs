@@ -309,7 +309,7 @@ namespace Ranksurge.Game
             if (end > _stopUntil) _stopUntil = end;
             Time.timeScale = 0.03f;
             while (Time.realtimeSinceStartup < end) yield return null;
-            if (Time.realtimeSinceStartup >= _stopUntil) Time.timeScale = App.I.TimeScale;
+            if (Time.realtimeSinceStartup >= _stopUntil) App.I.ApplyTime();
         }
 
         public static void ClearAll()

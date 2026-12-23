@@ -161,6 +161,23 @@ namespace Ranksurge.Core
             s.crystals += Achievements[i].crystals; s.gold += Achievements[i].gold;
         }
 
+        /// <summary>Claims every finished daily mission, and the chest once they are all claimed. Returns what it paid.</summary>
+        public static (int crystals, int gold, int refills) ClaimAllDaily(PlayerSave s, string today)
+        {
+            int c = s.crystals, g = s.gold, refills = 0;
+            for (int i = 0; i < Dailies.Length; i++) if (DailyDone(s, i, today) && !DailyClaimed(s, i, today)) ClaimDaily(s, i, today);
+            if (AllDailiesClaimed(s, today) && !ChestClaimed(s, today)) { ClaimChest(s, today); refills = 1; }
+            return (s.crystals - c, s.gold - g, refills);
+        }
+
+        /// <summary>Claims every finished achievement. Returns what it paid.</summary>
+        public static (int crystals, int gold, int refills) ClaimAllAchievements(PlayerSave s)
+        {
+            int c = s.crystals, g = s.gold;
+            for (int i = 0; i < Achievements.Length; i++) if (AchievementDone(s, i) && !AchievementClaimed(s, i)) ClaimAchievement(s, i);
+            return (s.crystals - c, s.gold - g, 0);
+        }
+
         /// <summary>How many rewards wait to be claimed (for the badge on the Missions tab).</summary>
         public static int Claimable(PlayerSave s, string today)
         {

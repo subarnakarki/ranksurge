@@ -144,6 +144,7 @@ namespace Ranksurge.Game
             }
             var map = Ui.Button(next, "Map", () => Leave(() => App.I.Show(new MapScreen(_district))), Ui.Style.Secondary, 40);
             map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, won ? 250 : 380, 120);
+            OverlayBack.Set(shade.gameObject, () => { if (map) map.onClick.Invoke(); });
             if (won)
             {
                 // Redo the same breach from here (Subarna, 2026-12-15), through the map's energy gate.

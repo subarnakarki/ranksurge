@@ -298,9 +298,7 @@ namespace Ranksurge.Game
 
         public void Open()
         {
-            var shade = Ui.Image(_root, Art.Pixel, Palette.NavyDeep.WithA(0.7f), "sheet");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(_root, Palette.NavyDeep.WithA(0.7f), "sheet");
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
             shade.Tappable(Close);
 

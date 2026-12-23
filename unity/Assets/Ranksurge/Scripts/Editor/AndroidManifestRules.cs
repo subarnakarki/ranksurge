@@ -6,12 +6,15 @@ using UnityEngine;
 namespace Ranksurge.EditorTools
 {
     /// <summary>
-    /// Says on purpose that Android may back up the save: cloud backup and phone-to-phone transfer, for the app's
+    /// Android settings the game needs and Unity's defaults leave to chance.
+    /// Game category: a game keeps its upright layout on tablets and foldables.
+    /// Back: Android 16 stops sending the Back key the game listens for, unless the app opts out of the new gesture.
+    /// Backup: says on purpose that Android may back up the save: cloud backup and phone-to-phone transfer, for the app's
     /// preferences only (that is where the save lives). Without this it depends on defaults nobody chose.
     /// Android restores it when the player signs in on a new phone, if they have backup on.
     /// See plans/2026-12-23-save-safety-review.md, finding 2.
     /// </summary>
-    public sealed class AndroidBackup : IPostGenerateGradleAndroidProject
+    public sealed class AndroidManifestRules : IPostGenerateGradleAndroidProject
     {
         const string Ns = "http://schemas.android.com/apk/res/android";
         const string Rules = "ranksurge_backup_rules", OldRules = "ranksurge_backup_rules_old";
@@ -38,8 +41,11 @@ namespace Ranksurge.EditorTools
             app.SetAttribute("allowBackup", Ns, "true");
             app.SetAttribute("dataExtractionRules", Ns, "@xml/" + Rules);
             app.SetAttribute("fullBackupContent", Ns, "@xml/" + OldRules);
+            app.SetAttribute("appCategory", Ns, "game");
+            app.SetAttribute("enableOnBackInvokedCallback", Ns, "false");
+            foreach (XmlElement activity in app.SelectNodes("activity")) activity.SetAttribute("enableOnBackInvokedCallback", Ns, "false");
             doc.Save(file);
-            Debug.Log("Ranksurge build: save backup rules set in " + file);
+            Debug.Log("Ranksurge build: backup, game category and Back rules set in " + file);
         }
     }
 }
