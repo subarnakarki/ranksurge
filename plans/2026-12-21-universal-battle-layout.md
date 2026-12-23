@@ -43,7 +43,7 @@ All numbers live in `Core/BattleLayout.cs` (engine-free, tested with dotnet); th
 
 ### 3. Target ring, type badges, HUD
 
-- **Ground target ring:** a glowing ring flat under the focused enemy's feet with a faint upward glow, and briefly under each target an attack is aimed at. It replaces the Focus tag above the plate.
+- **Ground target ring:** a glowing ring flat under the focused enemy's feet with a faint upward glow, and briefly under each target an attack is aimed at. It replaces the Focus tag above the plate. *(Superseded 2026-12-23: attacks draw nothing on the floor and the focused enemy gets a thin gold arc, see [the plan](2026-12-23-subtle-target-marker.md).)*
 - **Type badges:** the shared `Icons.TypeBadge` (already on the turn bar, nameplates, skill-tray portrait and Hunters cards, plans/2026-12-21-type-ui.md) gains an outer glow in the type's colour. A sheet of all eight at phone scale is part of the capture.
 - **Boss plate:** while the boss card is up, the boss's own overhead name and HP bar hide (statuses stay).
 - **Overhead plates:** idle plates are drawn at **85%** and show the name without "Lv"; the acting unit, targetable enemies and the focus show full size with the level. Plates are clamped between the header and the skill tray and pushed apart vertically every frame (`ScreenLayout.SeparateVertical`), so none stack.

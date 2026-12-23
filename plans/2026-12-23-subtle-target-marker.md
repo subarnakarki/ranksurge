@@ -69,4 +69,6 @@ front row, then a slow replay). The fall takes 0.8 s, the longest wind-up `Battl
 - How far a hit pushes comes from `BattleFeel`, which differs a little from the build the owner tried.
 - The red flash obeys Reduce flashing. Screen shake Half or Off calms the rattle; at Off the body is pushed once and eases back.
 - A killing hit flashes red and pushes the body without the shake, because the fall starts at once. A hook still pulls.
-- The animated previews of the rejected ideas are left out of the repo for size; `agent-tools/mock_target_ideas.py` makes them again.
+- The animated previews of the rejected ideas are left out of the repo for size; `agent-tools/mock_target_ideas.py` makes them
+  again, but it needs the owner's battle screenshot, which is not in the repo.
+- A unit killed by an attack dissolves with a faint red tint, because the dissolve reuses the hit's colour (as in the build the owner tried).

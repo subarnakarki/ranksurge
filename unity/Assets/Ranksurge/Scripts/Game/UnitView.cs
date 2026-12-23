@@ -755,7 +755,8 @@ namespace Ranksurge.Game
 
         int _knock;
 
-        /// <summary>Knocks the unit back, then rattles it side to side until it settles on its home spot.</summary>
+        /// <summary>Rattles the unit side to side along the push until it settles on its home spot. The quick ramp-in hides
+        /// most of the first swing, so the first big move is toward the attacker (the owner liked this look, 2026-12-23).</summary>
         IEnumerator Knock(Vector3 push)
         {
             const float Seconds = 0.45f, Shakes = 5f;
