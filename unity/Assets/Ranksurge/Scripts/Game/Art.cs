@@ -191,6 +191,18 @@ namespace Ranksurge.Game
         public static Texture2D GlowTex => CachedTex("glow", () => Alpha(128, 128, (x, y) => { float r = Len(x, y); return Mathf.Pow(Mathf.Clamp01(1 - r), 2.2f); }));
         public static Texture2D SoftDotTex => CachedTex("softdot", () => Alpha(64, 64, (x, y) => Mathf.SmoothStep(1, 0, Mathf.InverseLerp(0.55f, 1f, Len(x, y)))));
         public static Texture2D RingTex => CachedTex("ring", () => Alpha(256, 256, (x, y) => { float r = Len(x, y); return Mathf.Exp(-Mathf.Pow((r - 0.82f) / 0.07f, 2)); }));
+        /// <summary>The target mark: a thin crescent along the front (lower) half of a circle, thickest in the
+        /// middle and tapering to nothing at the sides, with a faint halo. Its outer edge is at TargetArcEdge.</summary>
+        public static Texture2D TargetArcTex => CachedTex("target-arc", () => Alpha(256, 256, (x, y) =>
+        {
+            float r = Len(x, y);
+            if (y >= 0 || r < 0.01f) return 0;
+            float front = -y / r, width = 0.13f * front, mid = TargetArcEdge - width * 0.5f;
+            float line = Mathf.Clamp01((width * 0.5f - Mathf.Abs(r - mid)) / 0.02f + 0.5f) * Mathf.Clamp01(front * 5f);
+            float halo = 0.22f * front * Mathf.Exp(-Mathf.Pow((r - mid) / 0.09f, 2));
+            return Mathf.Max(line, halo) * Mathf.Clamp01((1 - r) * 12f);
+        }));
+        public const float TargetArcEdge = 0.84f;
         public static Texture2D SparkTex => CachedTex("spark", () => Alpha(128, 32, (x, y) => Mathf.Exp(-y * y * 9f) * Mathf.Pow(Mathf.Clamp01(1 - Mathf.Abs(x)), 1.5f)));
         public static Texture2D BeamTex => CachedTex("beam", () => Alpha(32, 64, (x, y) => Mathf.Exp(-y * y * 6f) + 0.6f * Mathf.Exp(-y * y * 60f)));
         public static Texture2D ShardTex => CachedTex("shard", () => Alpha(64, 64, (x, y) => Mathf.Clamp01((1 - (Mathf.Abs(x) * 2.2f + Mathf.Abs(y))) * 4f)));

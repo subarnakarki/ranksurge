@@ -22,9 +22,7 @@ namespace Ranksurge.Game
         public string Name;
         public readonly Transform Root;
         readonly Transform _bodyTr;
-        readonly SpriteRenderer _body, _shadow, _ring;
-        /// <summary>The target ring's soft upward glow, a billboard standing on the ring.</summary>
-        readonly SpriteRenderer _ringGlow;
+        readonly SpriteRenderer _body, _shadow, _arc;
         readonly float _height;
         /// <summary>The back-row size (BattleLayout.BackRowScale) or 1; the whole unit is scaled by it.</summary>
         float _depthScale = 1f;
@@ -87,6 +85,8 @@ namespace Ranksurge.Game
         Color _nameTint = Palette.TextMain;
         float _flash, _rim, _dissolve;
         Color _flashColor = Color.white, _rimColor;
+        const float QuickFade = 6f, StruckFade = 2.6f;
+        float _flashFade = QuickFade;
         float _phase;
 
         public Vector3 Center => Root.position + Vector3.up * Height * 0.48f;
@@ -129,30 +129,22 @@ namespace Ranksurge.Game
                 shadowGo.transform.localScale = new Vector3(height * 0.5f, height * 0.36f, 1);
             }
 
-            var ringGo = new GameObject("ring");
-            ringGo.transform.SetParent(Root, false);
-            _ring = ringGo.AddComponent<SpriteRenderer>();
-            _ring.sprite = Art.S(Art.RingTex);
-            _ring.sharedMaterial = Art.Additive;
-            _ring.color = Palette.Gold.WithA(0);
-            _ring.sortingOrder = order - 1;
-            // No placement ring under every unit (Subarna, 2026-12-15, plans/2026-12-15-battle-floor-fit.md).
-            // The ring is now the target reticle: it shows only under the focused enemy and under an
-            // attack's targets (plans/2026-12-21-universal-battle-layout.md), with a faint upward glow.
-            _ring.enabled = false;
-            var liftGo = new GameObject("ring-glow");
-            liftGo.transform.SetParent(Root, false);
-            _ringGlow = liftGo.AddComponent<SpriteRenderer>();
-            _ringGlow.sprite = Art.Glow;
-            _ringGlow.sharedMaterial = Art.Additive;
-            _ringGlow.sortingOrder = order - 1;
-            _ringGlow.enabled = false;
-            ringGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
+            // The focus mark: one thin pale-gold arc on the floor in front of the feet, under the enemy the
+            // player tapped. Attacks draw no mark: the hit itself shows it (plans/2026-12-23-subtle-target-marker.md).
+            var arcGo = new GameObject("target-arc");
+            arcGo.transform.SetParent(Root, false);
+            _arc = arcGo.AddComponent<SpriteRenderer>();
+            _arc.sprite = Art.S(Art.TargetArcTex);
+            _arc.sharedMaterial = Art.Additive;
+            _arc.color = ArcColor.WithA(0);
+            _arc.sortingOrder = order - 1;
+            _arc.enabled = false;
+            arcGo.transform.localScale = new Vector3(height * 0.8f, height * 0.24f, 1);
             if (_3d)
             {
-                ringGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                ringGo.transform.localPosition = Vector3.up * 0.05f;
-                ringGo.transform.localScale = new Vector3(height * 0.62f, height * 0.62f, 1);
+                arcGo.transform.localRotation = Quaternion.Euler(90, 0, 0);
+                arcGo.transform.localPosition = Vector3.up * 0.05f;
+                arcGo.transform.localScale = new Vector3(height * 0.62f, height * 0.62f, 1);
             }
 
             var bodyGo = new GameObject("body");
@@ -244,7 +236,7 @@ namespace Ranksurge.Game
             if (_model != null) _model.Root.rotation = Arena.StanceFacing(feet, IsEnemy, true);
         }
 
-        /// <summary>Draws the whole unit (model, shadow, ring) at this size: BattleLayout.BackRowScale for the back row.</summary>
+        /// <summary>Draws the whole unit (model, shadow, target arc) at this size: BattleLayout.BackRowScale for the back row.</summary>
         public void SetDepthScale(float k)
         {
             _depthScale = Mathf.Max(0.1f, k);
@@ -305,47 +297,47 @@ namespace Ranksurge.Game
         /// <summary>The core radius used for packing and framing.</summary>
         public float CoreRadius => BattleLayout.CoreRadius(FootRadius, Height);
 
-        /// <summary>Sizes the soft contact shadow and the target ring to the footprint (radius in world units).</summary>
+        /// <summary>Sizes the soft contact shadow to the footprint (radius in world units), and the target arc to the
+        /// body alone: wings and robes would sweep it under the neighbours' feet.</summary>
         public void FitFootprint(float radius)
         {
             float k = 1f / _depthScale;
             if (_3d)
             {
                 _shadow.transform.localScale = new Vector3(radius * 2.4f, radius * 1.9f, 1) * k;
-                _ring.transform.localScale = new Vector3(radius * 2.5f, radius * 2.5f, 1) * k;
+                float arc = CoreRadius * ArcReach * 2f / Art.TargetArcEdge;
+                _arc.transform.localScale = new Vector3(arc, arc, 1) * k;
             }
-            _ringRadius = radius;
         }
-        float _ringRadius = 1f;
 
-        /// <summary>Sprite draw order (painted card, shadow, ring), set from where the feet sit on screen: lower feet draw in front.</summary>
+        /// <summary>Sprite draw order (painted card, shadow, target arc), set from where the feet sit on screen: lower feet draw in front.</summary>
         public void SetSortOrder(int order)
         {
             _body.sortingOrder = order;
             _shadow.sortingOrder = order - 2;
-            _ring.sortingOrder = order - 1;
-            _ringGlow.sortingOrder = order - 1;
+            _arc.sortingOrder = order - 1;
         }
 
-        void TickRing(float dt, float t)
+        static readonly Color ArcColor = Color.Lerp(Palette.Gold, Color.white, 0.45f);
+        /// <summary>The arc's radius over the body's core radius: just clear of the feet.</summary>
+        const float ArcReach = 1.15f;
+        const float ArcFadeIn = 0.12f, ArcFadeOut = 0.35f;
+        float _arcA;
+
+        void TickArc(float dt)
         {
-            _ringFlash = Mathf.Max(0, _ringFlash - dt);
-            bool on = (_focused || _ringFlash > 0) && !Dead && _vis > 0.5f;
-            _ring.enabled = on;
-            _ringGlow.enabled = on;
-            if (!on) return;
-            float pulse = 0.5f + 0.5f * Mathf.Sin(t * 5f);
-            var c = _focused ? Palette.Gold : Palette.HpEnemy;
-            _ring.color = c.WithA(0.75f + 0.25f * pulse);
+            bool on = _focused && !Dead && _vis > 0.5f;
+            _arcA = Mathf.MoveTowards(_arcA, on ? 1f : 0f, dt / (on ? ArcFadeIn : ArcFadeOut));
+            _arc.enabled = _arcA > 0;
+            if (!_arc.enabled) return;
+            _arc.color = ArcColor.WithA(0.75f * _arcA);
             if (_3d && App.I != null)
             {
-                // A faint column of light standing on the ring, always facing the camera.
-                var cam = App.I.Cam.transform;
-                _ringGlow.transform.rotation = cam.rotation;
-                _ringGlow.transform.position = Root.position + Vector3.up * (_ringRadius * 0.45f * _depthScale);
-                _ringGlow.transform.localScale = new Vector3(_ringRadius * 2.2f, _ringRadius * 1.2f, 1) / _depthScale;
+                // Flat on the floor, its curve on the camera's side of the feet.
+                var away = Root.position - App.I.Cam.transform.position;
+                away.y = 0;
+                if (away.sqrMagnitude > 1e-4f) _arc.transform.rotation = Quaternion.LookRotation(Vector3.down, away);
             }
-            _ringGlow.color = c.WithA(0.18f + 0.1f * pulse);
         }
 
         // ---------- HUD ----------
@@ -390,7 +382,7 @@ namespace Ranksurge.Game
             // One icon per status under the bars, each with the turns it has left.
             _statusRow = Ui.Rect(Hud, "statuses").Strip(true, y, 50);
 
-            // The focus target is marked by the ground ring under its feet (SetFocused), not a tag
+            // The focus target is marked by the arc at its feet (SetFocused), not a tag
             // over the plate (plans/2026-12-21-universal-battle-layout.md).
 
             // Invisible tap area over the body, for picking targets.
@@ -441,13 +433,9 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>Shows or hides the FOCUS tag over this unit.</summary>
+        /// <summary>Shows or hides the target arc that marks the focused enemy.</summary>
         public void SetFocused(bool on) { _focused = on && !Dead; }
         bool _focused;
-        float _ringFlash;
-
-        /// <summary>Shows the ground ring under this unit for a moment (the target of an attack).</summary>
-        public void FlashTarget(float seconds) { if (!Dead) _ringFlash = Mathf.Max(_ringFlash, seconds); }
 
         // ---------- plates: idle size, Lv, the boss card, separation ----------
 
@@ -632,9 +620,9 @@ namespace Ranksurge.Game
             if (IsHunter) SkillFx.Aura(DefId, this, dt, ref _auraTimer);
             SetEmphasis(active || targetable || _focused, dt);
             PlaceHud();
-            TickRing(dt, t);
+            TickArc(dt);
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
-            _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
+            _flash = Mathf.MoveTowards(_flash, 0, dt * _flashFade);
             // The turn and the targets show on the name, not as a ring on the floor: the acting unit's
             // name glows gold, targetable enemies' names pulse red.
             if (_nameText)
@@ -817,10 +805,12 @@ namespace Ranksurge.Game
         public Vector3? PullToward;
 
         /// <summary>
-        /// A hit lands: flash, hit clip and a push of <paramref name="knock"/> metres (BattleFeel). The killing hit
-        /// (<paramref name="last"/>) skips the hit clip and leaves the body where it was pushed; Die follows at once.
+        /// A hit lands: flash, hit clip and a push of <paramref name="knock"/> metres (BattleFeel) that shakes the body.
+        /// An attack's hit (<paramref name="struck"/>) flashes red and throws red sparks, more when <paramref name="heavy"/>;
+        /// burn and poison ticks keep the quick pale flash. The killing hit (<paramref name="last"/>) skips the hit clip
+        /// and leaves the body where it was pushed; Die follows at once.
         /// </summary>
-        public void Hit(Color by, float knock, bool last = false)
+        public void Hit(Color by, float knock, bool last = false, bool struck = false, bool heavy = false)
         {
             if (Dead) return;
             if (!last)
@@ -828,11 +818,19 @@ namespace Ranksurge.Game
                 _hunter?.PlayHit();
                 _rig?.PlayHit();
             }
-            _flash = FeelSettings.FlashCap; _flashColor = Color.Lerp(Color.white, by, 0.2f);
+            _flash = Mathf.Min(struck ? 0.8f : 1f, FeelSettings.FlashCap);
+            _flashColor = struck ? Palette.HpEnemy : Color.Lerp(Color.white, by, 0.2f);
+            _flashFade = struck ? StruckFade : QuickFade;
             Apply();
+            if (struck)
+            {
+                Fx.Burst(Fx.Kind.Spark, Center, Palette.HpEnemy, heavy ? 20 : 12, heavy ? 8f : 6f, 0.3f, 0.4f);
+                Fx.Burst(Fx.Kind.Glow, Center, Palette.HpEnemy, heavy ? 6 : 3, 2f, 0.5f, 0.4f);
+            }
             var dir = _3d ? (IsEnemy ? Arena.FormationSide : -Arena.FormationSide) : (IsEnemy ? Vector3.up : Vector3.down);
             // 3D models take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
             if (_hunter == null && _rig == null) knock *= _3d ? 0.7f : 0.43f;
+            _knock++;    // any shake still running from an earlier hit stops here
             if (PullToward.HasValue && !last) App.I.StartCoroutine(Pull(PullToward.Value));
             else App.I.StartCoroutine(last ? Tween.Move(Root, Root.position + dir * knock, 0.18f, Ease.OutQuad) : Knock(dir * knock));
         }
@@ -842,21 +840,39 @@ namespace Ranksurge.Game
         {
             if (Dead || Staged) return;
             var side = _3d ? Vector3.Cross(Vector3.up, Arena.FormationSide).normalized : Vector3.right;
+            int mine = ++_knock; // a shake still running stops, and a hit during the step takes over
             App.I.StartCoroutine(Step());
             IEnumerator Step()
             {
                 yield return Tween.Move(Root, Home + side * (_3d ? 0.4f : 0.2f), 0.08f, Ease.OutQuad);
-                if (!Dead) yield return Tween.Move(Root, Home, 0.12f, Ease.OutCubic);
+                if (!Dead && mine == _knock) yield return Tween.Move(Root, Home, 0.12f, Ease.OutCubic);
             }
         }
 
-        IEnumerator Knock(Vector3 offset)
+        int _knock;
+
+        /// <summary>Rattles the unit side to side along the push until it settles on its home spot. The quick ramp-in hides
+        /// most of the first swing, so the first big move is toward the attacker (the owner liked this look, 2026-12-23).</summary>
+        IEnumerator Knock(Vector3 push)
         {
-            // Knocks always settle back on the home spot (two knocks in a row used to drift),
-            // unless the battle screen is moving this unit right now.
+            const float Seconds = 0.45f, Shakes = 5f;
+            // The newest hit owns the body, so fast multi-hits restart the shake and never drift.
+            int mine = ++_knock;
+            bool staged = Staged;
             var from = Root.position;
-            yield return Tween.Move(Root, from + offset, 0.07f, Ease.OutQuad);
-            if (!Dead) yield return Tween.Move(Root, Staged ? from : Home, 0.3f, Ease.OutBack);
+            var rest = staged ? from : Home;
+            // The Screen shake setting calms the rattle too: at Off the body is pushed once and eases back.
+            float rattle = FeelSettings.ShakeScale;
+            for (float t = 0; t < Seconds; t += Time.deltaTime)
+            {
+                // The unit is down, the battle screen has started moving it, or a newer hit has landed.
+                if (Dead || mine != _knock || Staged != staged) yield break;
+                float k = t / Seconds, fade = (1 - k) * (1 - k), start = Mathf.Clamp01(t / 0.05f);
+                float swing = Mathf.Lerp(1f, Mathf.Cos(k * Shakes * 2f * Mathf.PI), rattle);
+                Root.position = Vector3.Lerp(from, rest + push * (swing * fade), start);
+                yield return null;
+            }
+            if (!Dead && mine == _knock && Staged == staged) Root.position = rest;
         }
 
         /// <summary>Hooked: yanked 0.8 m toward the attacker, held a moment, then back home.</summary>
@@ -876,7 +892,7 @@ namespace Ranksurge.Game
             yield return Tween.Value(0.17f, k => { _flash = from * (1 - k); Apply(); }, Ease.Linear);
         }
 
-        public void Glint(Color c) { if (Dead) return; _flash = Mathf.Min(0.7f, FeelSettings.FlashCap); _flashColor = c; Apply(); }
+        public void Glint(Color c) { if (Dead) return; _flash = Mathf.Min(0.7f, FeelSettings.FlashCap); _flashColor = c; _flashFade = QuickFade; Apply(); }
 
         /// <summary>Seconds a 3D hunter's Dead clip plays before the dissolve starts.</summary>
         public const float DeathFall = 1.4f;
@@ -889,8 +905,8 @@ namespace Ranksurge.Game
             _hunter?.PlayDeath();
             _rig?.PlayDeath();
             if (_rig != null) App.I.StartCoroutine(SkillFx.Death(_rig, Glow, _height));    // timed to the clip
-            // A target ring may still be lit from the blow, and nothing updates it once the unit is down.
-            _ring.enabled = _ringGlow.enabled = false;
+            // The focus arc may still be lit, and nothing updates it once the unit is down.
+            _arc.enabled = false; _arcA = 0;
             if (_rig != null || _hunter != null) App.I.StartCoroutine(FadeFlash());
             if (IsEnemy) Sfx.Play(Sfx.Boom, 0.7f, 1.3f); else Sfx.Play(Sfx.Fallen, 0.7f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
