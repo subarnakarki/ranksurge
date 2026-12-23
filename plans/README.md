@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Story pacing and mode rewards](2026-12-23-story-pacing-and-mode-rewards.md) | Normal, Medium and Hard finished near days 7, 16 and 30, weekly Ladder rewards, Expeditions that grow past Normal, an endless tower after launch | 1.0: agreed, not built |
 | [Balance review](2026-12-23-balance-review.md) | Simulated players finish all 84 stages in about six days; Surge Sigils cannot be spent after the tutorial; Vitality is far ahead; three smaller bugs | 1.0: review, awaiting the owner's picks |
 | [Code and build review](2026-12-23-code-build-review.md) | Why the capture jobs hung, merges not gated on tests, the app version stuck at 1.0, no crash reports, a tap ignored after a hold | 1.0: review, awaiting the owner's picks |
 | [Save safety review](2026-12-23-save-safety-review.md) | An unreadable save starts a new game; date changes freeze energy or repeat rewards; cloud save faults to fix before it is switched on | 1.0: review, awaiting the owner's picks |
