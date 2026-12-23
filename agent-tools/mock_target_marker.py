@@ -4,8 +4,9 @@
 Usage: mock_target_marker.py <screenshot> <config.json> <out-dir>
 Needs: pip install numpy pillow opencv-python-headless
 Config, in screenshot pixels: ring [cx,cy,rx,ry] (the drawn red ring to take out), feet [cx,cy,rx,ry] (the target's
-footprint), head [x,y] (chevron tip), body [[x,y],...] (traced outline of the target), crop [x0,y0,x1,y1].
-Writes sheet.jpg (close-ups) and screens.jpg (full screens).
+footprint), head [x,y] (chevron tip), body [[x,y],...] (traced outline of the target), crop [x0,y0,x1,y1],
+field [y0,y1] (the battlefield's rows, which the spotlight dims).
+Writes sheet.jpg (all close-ups) and one large close-up per option.
 """
 import json, sys
 import cv2
@@ -16,7 +17,7 @@ TINT = np.array([255, 226, 168], np.float32)  # pale warm gold
 SS = 4  # supersampling
 
 
-def remove_ring(im, ring):
+def remove_ring(im, ring, body):
     """Unmixes additive red: chroma (R-G) under the ring is filled in from beside it, detail stays."""
     h, w = im.shape[:2]
     cx, cy, rx, ry = ring
@@ -26,7 +27,7 @@ def remove_ring(im, ring):
     f = im.astype(np.float32)
     rg = f[..., 0] - f[..., 1]
     base = cv2.inpaint(np.clip(rg + 128, 0, 255).astype(np.uint8), mask, 9, cv2.INPAINT_TELEA).astype(np.float32) - 128
-    base = np.minimum(cv2.GaussianBlur(base, (0, 0), 5), 11)  # stone and armour are near neutral
+    base = np.minimum(cv2.GaussianBlur(base, (0, 0), 5), 11 + 13 * body)  # stone is near neutral, the target a little warmer
     add = np.clip(rg - base, 0, None) / (1 - 0.23) * cv2.GaussianBlur(mask, (0, 0), 6) / 255
     return np.clip(f - add[..., None] * np.array([1, 0.23, 0.23]), 0, 255)
 
@@ -53,33 +54,38 @@ def ellipse_pts(feet, a0, a1, k=1.0, n=80):
 
 
 def arc(im, cfg, body):
+    """A tapered curve on the floor in front of the feet."""
     c, d = canvas(im.shape)
-    outer = ellipse_pts(cfg["feet"], 5, 175)
-    cx, cy, rx, ry = cfg["feet"]
-    inner = [(x, y - 5 * np.sin(np.pi * i / 79)) for i, (x, y) in enumerate(outer)]
+    outer = ellipse_pts(cfg["feet"], 0, 180)
+    inner = [(x, y - 9 * np.sin(np.pi * i / 79)) for i, (x, y) in enumerate(outer)]
     d.polygon([(x * SS, y * SS) for x, y in outer + inner[::-1]], fill=255)
-    return glow(im, down(c, im.shape) * (1 - body), 7, 0.6)
-
-
-def ticks(im, cfg, body):
-    c, d = canvas(im.shape)
-    for mid in (35, 145, 215, 325):
-        d.line([(x * SS, y * SS) for x, y in ellipse_pts(cfg["feet"], mid - 13, mid + 13, 1.08)], fill=255, width=4 * SS)
-    return glow(im, down(c, im.shape) * (1 - body), 6, 0.65)
+    return glow(im, down(c, im.shape) * (1 - body), 9, 0.75)
 
 
 def chevron(im, cfg, body):
+    """A small solid pointer above the head."""
     c, d = canvas(im.shape)
     x, y = cfg["head"]
-    d.line([((x - 15) * SS, (y - 13) * SS), (x * SS, y * SS), ((x + 15) * SS, (y - 13) * SS)], fill=255, width=5 * SS, joint="curve")
-    dark = cv2.GaussianBlur(down(c, im.shape), (0, 0), 5)[..., None]
-    return glow(im * (1 - 0.6 * np.clip(dark * 2, 0, 1)), down(c, im.shape), 5, 0.85)
+    d.polygon([(px * SS, py * SS) for px, py in ((x - 24, y - 26), (x, y - 17), (x + 24, y - 26), (x, y))], fill=255)
+    a = down(c, im.shape)
+    shade = np.clip(cv2.GaussianBlur(a, (0, 0), 5) * 1.6, 0, 1)[..., None]
+    im = im * (1 - 0.7 * shade)
+    return im * (1 - a[..., None]) + np.array([255, 205, 110]) * a[..., None]
 
 
-def rim(im, cfg, body):
-    inside = np.clip(body - cv2.GaussianBlur(body, (0, 0), 4), 0, 1) * 2
-    outside = cv2.GaussianBlur(body, (0, 0), 4) * (1 - body) * 1.1
-    return glow(im, np.clip(inside + outside, 0, 1), 5, 0.75)
+def outline(im, cfg, body):
+    """A thin light line around the body, nothing on the floor."""
+    edge = np.clip(cv2.dilate(body, np.ones((7, 7))) - body, 0, 1)
+    return glow(im, cv2.GaussianBlur(edge, (0, 0), 0.8), 7, 0.85)
+
+
+def spotlight(im, cfg, body):
+    """No mark at all: everything but the target dims."""
+    y0, y1 = cfg["field"]
+    y = np.arange(im.shape[0], dtype=np.float32)
+    rows = np.clip((y - y0) / 120, 0, 1) * np.clip((y1 - y) / 120, 0, 1)
+    keep = np.clip(body + 0.5 * cv2.GaussianBlur(body, (0, 0), 22), 0, 1)
+    return im * (1 - 0.55 * rows[:, None] * (1 - keep))[..., None]
 
 
 def body_mask(im, cfg):
@@ -104,13 +110,19 @@ def main():
     if len(sys.argv) != 4:
         sys.exit(__doc__)
     src, cfg, out = np.asarray(Image.open(sys.argv[1]).convert("RGB")), json.load(open(sys.argv[2])), sys.argv[3]
-    clean = remove_ring(src, cfg["ring"])
-    body = body_mask(clean, cfg)
-    shots = [("Now", src), ("No marker", clean), ("A  Floor arc", arc(clean, cfg, body)), ("B  Floor ticks", ticks(clean, cfg, body)),
-             ("C  Chevron", chevron(clean, cfg, body)), ("D  Rim light", rim(clean, cfg, body))]
-    shots = [(n, Image.fromarray(np.clip(s, 0, 255).astype(np.uint8))) for n, s in shots]
-    sheet([(n, s.crop(cfg["crop"])) for n, s in shots], 2, f"{out}/sheet.jpg")
-    sheet([(n, s.resize((s.width * 3 // 5, s.height * 3 // 5), Image.LANCZOS)) for n, s in shots[2:]], 2, f"{out}/screens.jpg")
+    body = body_mask(src, cfg)
+    clean = remove_ring(src, cfg["ring"], body)
+    shots = [("Now", src), ("No marker", clean)] + [
+        (name, f(clean, cfg, body)) for name, f in
+        (("A  Floor arc", arc), ("B  Pointer", chevron), ("C  Outline", outline), ("D  Spotlight", spotlight))]
+    cells = []
+    for name, s in shots:
+        im = Image.fromarray(np.clip(s, 0, 255).astype(np.uint8)).crop(cfg["crop"])
+        cells.append((name, im))
+        if name[1] == " ":
+            big = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+            sheet([(name, big)], 1, f"{out}/{name.lower().replace('  ', '-').replace(' ', '-')}.jpg")
+    sheet(cells, 2, f"{out}/sheet.jpg")
 
 
 if __name__ == "__main__":
