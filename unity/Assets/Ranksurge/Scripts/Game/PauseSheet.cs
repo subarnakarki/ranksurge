@@ -40,12 +40,12 @@ namespace Ranksurge.Game
             {
                 var pct = Ui.Text(row, Percent(get()), 36, Palette.GoldLight, TextAnchor.MiddleCenter, true);
                 pct.rectTransform.At(1, 0.5f, -138, 0, 140, 70);
-                void Step(float d) { set(Mathf.Round((get() + d) * 10) / 10f); pct.text = Percent(get()); Sfx.Play(Sfx.Click); }
+                void Step(float d) { set(Mathf.Round((get() + d) * 10) / 10f); pct.text = Percent(get()); }
                 Ui.Button(row, "−", () => Step(-0.1f), Ui.Style.Secondary, 52).GetComponent<RectTransform>().At(1, 0.5f, -290, 0, 110, 96);
                 Ui.Button(row, "+", () => Step(0.1f), Ui.Style.Secondary, 52).GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 110, 96);
             });
-            Level("Music", () => Music.Volume, v => Music.Volume = v);
-            Choice("Sound effects", Sfx.Muted ? "Off" : "On", !Sfx.Muted, () => Sfx.SetMuted(!Sfx.Muted));
+            Level("Music", () => Volumes.Music, v => Volumes.Music = v);
+            Level("Sound effects", () => Volumes.Effects, v => Volumes.Effects = v);
             Choice("Screen shake", FeelSettings.ShakeName, FeelSettings.Shake > 0, () => FeelSettings.Shake = (FeelSettings.Shake + 2) % 3);
             Choice("Reduce flashing", FeelSettings.ReduceFlashing ? "On" : "Off", FeelSettings.ReduceFlashing, () => FeelSettings.ReduceFlashing = !FeelSettings.ReduceFlashing);
             Choice("Vibration", FeelSettings.Vibration ? "On" : "Off", FeelSettings.Vibration, () => FeelSettings.Vibration = !FeelSettings.Vibration);

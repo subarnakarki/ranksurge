@@ -410,7 +410,7 @@ namespace Ranksurge.Game
         {
             if (_skip) { card.localScale = Vector3.one; yield break; }
             card.localScale = Vector3.zero;
-            if (r.rank >= HunterRank.A) Sfx.Play(Sfx.Ult, 0.6f, r.rank == HunterRank.S ? 0.8f : 1.1f);
+            if (r.rank >= HunterRank.A) Sfx.Play(Sfx.Ult, 0.3f, r.rank == HunterRank.S ? 0.8f : 1.1f);
             else Sfx.Play(Sfx.Click, 0.6f, 1.2f);
             yield return Tween.Scale(card, Vector3.one, dur * 0.4f, Ease.OutBack, true);
             if (_skip) card.localScale = Vector3.one;

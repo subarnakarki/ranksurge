@@ -798,7 +798,7 @@ namespace Ranksurge.Game
             // A target ring may still be lit from the blow, and nothing updates it once the unit is down.
             _ring.enabled = _ringGlow.enabled = false;
             if (_rig != null || _hunter != null) App.I.StartCoroutine(FadeFlash());
-            Sfx.Play(Sfx.Boom, 0.7f, 1.3f);
+            if (IsEnemy) Sfx.Play(Sfx.Boom, 0.7f, 1.3f); else Sfx.Play(Sfx.Fallen, 0.7f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
             // 3D models fall first: a hunter's Dead clip has it down at about 1.3 s (frame 62 of 89 at
             // 1.6x speed), so the dissolve waits until it's on the ground (2026-12-14 playtest).

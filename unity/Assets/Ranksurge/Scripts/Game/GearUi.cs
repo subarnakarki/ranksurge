@@ -319,7 +319,7 @@ namespace Ranksurge.Game
                 {
                     if (Chrome.Try(() => GearGrowth.Evolve(_s, it.id, new Rng(DateTime.UtcNow.Ticks & 0x7fffffff))))
                     {
-                        Sfx.Play(Sfx.Ult, 0.6f, 1.1f);
+                        Sfx.Play(Sfx.Ult, 0.3f, 1.1f);
                         Chrome.Toast($"{it.name} evolved: {GearGrowth.StageNames[it.stage]}", Palette.Gold);
                         Refresh();
                     }
@@ -377,7 +377,6 @@ namespace Ranksurge.Game
             var lk = Ui.Button(p.transform, it.locked ? "Locked" : "Lock", () =>
             {
                 bool now = Progression.ToggleLock(_s, item.id);
-                Sfx.Play(Sfx.Click);
                 Chrome.Toast(now ? $"{item.name} is locked: it can't be salvaged" : $"{item.name} unlocked");
                 Refresh();
             }, it.locked ? Ui.Style.Primary : Ui.Style.Secondary, 24);

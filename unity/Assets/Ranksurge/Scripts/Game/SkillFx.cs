@@ -183,7 +183,7 @@ namespace Ranksurge.Game
             var lines = new List<LineRenderer>();
             for (int i = 0; i < 6; i++) lines.Add(Fx.Line(Art.ChainTex, c, 0.28f, 2, 3f, true, 3f));
             Sfx.Play(Sfx.Chain, 1f);
-            Sfx.Play(Sfx.Ult, 0.6f);
+            Sfx.Play(Sfx.Ult, 0.42f);
             var vortex = Fx.GlowSprite(Art.RingTex, center, c, 1f, 0, 3f);
             // 360-degree chain vortex around Kai himself: two counter-rotating horizontal
             // chain rings (XZ plane) plus the lines lashing out to the enemies.
@@ -351,7 +351,7 @@ namespace Ranksurge.Game
         {
             // The boss roars: red pulse, then shockwaves roll over the whole team.
             var b = Still(a) ? null : a.Body; var s = a.Body.localScale;
-            Sfx.Play(Sfx.Ult, 0.7f, 0.6f);
+            Sfx.Play(Sfx.Ult, 0.49f, 0.6f);
             Fx.Flash(Art.GlowTex, a.Center, Palette.Ember, 2f, 7f, 0.5f, 0, 2.5f);
             yield return Tween.Value(0.35f, k => { if (b) b.localScale = s * (1 + 0.12f * Mathf.Sin(k * Mathf.PI)); }, Ease.Linear);
             Fx.Shake(0.6f);
@@ -421,7 +421,7 @@ namespace Ranksurge.Game
             yield return Charge(a, c, 0.4f);
             var home = a.Body.position;
             yield return MoveBody(a, home + Vector3.up * 0.8f, 0.2f, Ease.OutCubic);
-            Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
+            Sfx.Play(Sfx.Ult, 0.35f, 1.2f);
             // Lightning leaps from the caster to each enemy in turn, then all of them burst.
             var prev = a.Center;
             for (int i = 0; i < ts.Count; i++)
@@ -612,7 +612,7 @@ namespace Ranksurge.Game
         static IEnumerator Verdict(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
             yield return Charge(a, c, 0.45f);
-            Sfx.Play(Sfx.Ult, 0.6f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.42f, 1.3f);
             var pillars = new List<LineRenderer>();
             foreach (var t in ts)
             {

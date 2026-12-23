@@ -181,7 +181,7 @@ namespace Ranksurge.Game
             if (_model == null) return;
             _model.PlaySkill(slot);
             _energy = slot == SkillSlot.Ultimate ? 1f : 0.5f;
-            Sfx.Play(slot == SkillSlot.Ultimate ? Sfx.Ult : Sfx.Reveal, 0.5f, 1.1f);
+            Sfx.Play(slot == SkillSlot.Ultimate ? Sfx.Ult : Sfx.Reveal, slot == SkillSlot.Ultimate ? 0.25f : 0.5f, 1.1f);
         }
 
         void Buy()
@@ -191,7 +191,7 @@ namespace Ranksurge.Game
             {
                 if (!Chrome.Try(() => Skins.Buy(Save, k.id))) return;
                 App.Persist();
-                Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
+                Sfx.Play(Sfx.Ult, 0.25f, 1.2f);
                 Chrome.Dialog(k.name, $"{k.name} is yours. Wear it now?", "Wear it", Wear, "Later", () => App.Show(this), closed: () => App.Show(this));
             });
         }

@@ -1,0 +1,15 @@
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/bin/Release/net8.0/sound-check
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/bin/Release/net8.0/sound-check.deps.json
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/bin/Release/net8.0/sound-check.runtimeconfig.json
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/bin/Release/net8.0/sound-check.dll
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/bin/Release/net8.0/sound-check.pdb
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.GeneratedMSBuildEditorConfig.editorconfig
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.AssemblyInfoInputs.cache
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.AssemblyInfo.cs
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.csproj.CoreCompileInputs.cache
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.sourcelink.json
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.dll
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/refint/sound-check.dll
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.pdb
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/sound-check.genruntimeconfig.cache
+/tmp/claude-0/s/706603002380/scratchpad/wt/agent-tools/sound-check/obj/Release/net8.0/ref/sound-check.dll

@@ -273,7 +273,7 @@ namespace Ranksurge.Game
             if (_persp) Camera2D();
             SkyColor(Palette.Ink);
             _screen = next;
-            Music.Play(next is BattleScreen ? Music.Track.Battle : Music.Track.City);
+            Music.Play(next.Song);
             next.Open(this);
             // A screen may send the player on as it opens; its lists are then not this one's.
             if (lists != null && _screen == next) Scroll.Write(UiRoot, lists);
@@ -344,6 +344,8 @@ namespace Ranksurge.Game
         public void Open(App app) { App = app; Build(); }
         /// <summary>Names what is on screen. Showing the same place again keeps its lists where they were.</summary>
         public virtual string Place => GetType().Name;
+        /// <summary>The music for this screen.</summary>
+        public virtual Music.Track Song => Music.Track.City;
         protected abstract void Build();
         public virtual void Tick(float dt) { }
         public virtual void Close() { }

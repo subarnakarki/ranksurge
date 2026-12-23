@@ -1,32 +1,58 @@
-using System;
+using System.Collections.Generic;
+using System.Linq;
+using Ranksurge.Core;
 using UnityEngine;
 
 namespace Ranksurge.Game
 {
+    /// <summary>The three volume settings, kept on this device. Stored as shown in Settings, squared when used so each step sounds the same size.</summary>
+    public static class Volumes
+    {
+        public static float Music { get => Get("vol-music"); set => Set("vol-music", value); }
+        public static float Effects { get => Get("vol-effects"); set => Set("vol-effects", value); }
+        public static float Voices { get => Get("vol-voices"); set => Set("vol-voices", value); }
+
+        static readonly Dictionary<string, float> _values = new Dictionary<string, float>();
+
+        static float Get(string key)
+        {
+            if (_values.TryGetValue(key, out var v)) return v;
+            // Before 2026-12-23 music was used as stored (55% at first) and effects were only on or off.
+            float first = key == "vol-music" ? Mathf.Round(Mathf.Sqrt(PlayerPrefs.GetFloat("music-volume", 0.55f)) * 10) / 10
+                : key == "vol-effects" ? PlayerPrefs.GetInt("sfx-muted", 0) == 1 ? 0 : 1 : 1;
+            return _values[key] = Mathf.Clamp01(PlayerPrefs.GetFloat(key, first));
+        }
+
+        static void Set(string key, float value)
+        {
+            _values[key] = value = Mathf.Clamp01(value);
+            PlayerPrefs.SetFloat(key, value);
+            PlayerPrefs.Save();
+        }
+    }
+
     /// <summary>
-    /// Sound effects synthesised at startup (no audio files): noise bursts, tones and sweeps shaped
-    /// with envelopes. Placeholder quality, but every hit and skill has a sound.
+    /// Plays the sound effects, which Core/Synth makes at startup (no audio files). Everything passes one limiter on the
+    /// camera's listener, so hits landing together don't crackle.
     /// </summary>
     public static class Sfx
     {
-        const int Rate = 44100;
+        /// <summary>Room left for several sounds at once: 3 dB under full.</summary>
+        const float Headroom = 0.7f;
+        /// <summary>The same sound started again this soon is the same moment: play it once.</summary>
+        const float SameMoment = 0.04f;
+
         static AudioSource[] _pool;
         static int _next;
-        public static bool Muted;
+        static readonly Dictionary<AudioClip, float> _last = new Dictionary<AudioClip, float>();
+        static readonly Dictionary<AudioClip, AudioClip[]> _takes = new Dictionary<AudioClip, AudioClip[]>();
+        static readonly Dictionary<AudioClip, int> _lastTake = new Dictionary<AudioClip, int>();
 
         public static AudioClip Click, Hit, HeavyHit, Slash, Zap, Fire, Ice, Heal, Shield, Chain, Whoosh, Ult, Victory, Defeat, Reveal, RevealBig, Coin, Boom, Stun;
-
-        /// <summary>Turns sound effects on or off and remembers the choice on this device.</summary>
-        public static void SetMuted(bool muted)
-        {
-            Muted = muted;
-            PlayerPrefs.SetInt("sfx-muted", muted ? 1 : 0);
-            PlayerPrefs.Save();
-        }
+        public static AudioClip Crit, Soak, Good, Bad, Poison, Turn, Ready, Fallen;
 
         public static void Init(GameObject host)
         {
-            Muted = PlayerPrefs.GetInt("sfx-muted", 0) == 1;
             _pool = new AudioSource[10];
             for (int i = 0; i < _pool.Length; i++)
             {
@@ -35,53 +61,79 @@ namespace Ranksurge.Game
                 s.spatialBlend = 0;
                 _pool[i] = s;
             }
-            var rnd = new System.Random(9);
-            float N() => (float)(rnd.NextDouble() * 2 - 1);
-
-            Click = Make("click", 0.05f, t => Mathf.Sin(t * 2 * Mathf.PI * 1800) * Env(t, 0.002f, 0.04f) * 0.4f);
-            Hit = Make("hit", 0.18f, t => (N() * 0.7f + Mathf.Sin(t * 2 * Mathf.PI * Mathf.Lerp(180, 60, t / 0.18f))) * Env(t, 0.001f, 0.16f) * 0.6f);
-            HeavyHit = Make("heavy", 0.4f, t => (N() * 0.6f * Env(t, 0.001f, 0.12f) + Mathf.Sin(t * 2 * Mathf.PI * Mathf.Lerp(120, 38, t / 0.4f)) * Env(t, 0.002f, 0.38f)) * 0.8f);
-            Slash = Make("slash", 0.22f, t => BandNoise(N, t, 0.22f) * Env(t, 0.01f, 0.2f) * 0.55f);
-            Whoosh = Make("whoosh", 0.3f, t => BandNoise(N, t, 0.3f) * Mathf.Sin(Mathf.PI * t / 0.3f) * 0.35f);
-            Zap = Make("zap", 0.35f, t => Mathf.Sign(Mathf.Sin(t * 2 * Mathf.PI * (900 + 400 * Mathf.Sin(t * 90)))) * Env(t, 0.002f, 0.33f) * 0.22f + N() * 0.15f * Env(t, 0.001f, 0.1f));
-            Fire = Make("fire", 0.5f, t => N() * (0.5f + 0.5f * Mathf.Sin(t * 40)) * Env(t, 0.03f, 0.45f) * 0.45f);
-            Ice = Make("ice", 0.45f, t => (Mathf.Sin(t * 2 * Mathf.PI * 2400) * 0.4f + Mathf.Sin(t * 2 * Mathf.PI * 3100) * 0.3f + N() * 0.2f) * Env(t, 0.001f, 0.4f) * 0.4f);
-            Heal = Make("heal", 0.7f, t => (Mathf.Sin(t * 2 * Mathf.PI * 660) + Mathf.Sin(t * 2 * Mathf.PI * 990) * 0.6f + Mathf.Sin(t * 2 * Mathf.PI * 1320) * 0.3f) * Env(t, 0.02f, 0.65f) * 0.22f);
-            Shield = Make("shield", 0.5f, t => (Mathf.Sin(t * 2 * Mathf.PI * 440) * Mathf.Sin(t * 2 * Mathf.PI * 7)) * Env(t, 0.01f, 0.45f) * 0.4f);
-            Chain = Make("chain", 0.35f, t => (Mathf.Sin(t * 2 * Mathf.PI * 2200) * Mathf.Abs(Mathf.Sin(t * 120)) + N() * 0.3f) * Env(t, 0.002f, 0.32f) * 0.35f);
-            Ult = Make("ult", 1.0f, t => (Mathf.Sin(t * 2 * Mathf.PI * Mathf.Lerp(110, 440, t)) * 0.5f + BandNoise(N, t, 1f) * 0.4f) * Mathf.Clamp01(t * 2) * Env(t, 0.01f, 0.98f) * 0.5f);
-            Boom = Make("boom", 0.8f, t => (N() * Env(t, 0.001f, 0.5f) * 0.7f + Mathf.Sin(t * 2 * Mathf.PI * Mathf.Lerp(90, 30, t)) * Env(t, 0.001f, 0.78f)) * 0.8f);
-            Stun = Make("stun", 0.5f, t => Mathf.Sin(t * 2 * Mathf.PI * (1200 + 300 * Mathf.Sin(t * 50))) * Env(t, 0.005f, 0.45f) * 0.2f);
-            Coin = Make("coin", 0.35f, t => (t < 0.08f ? Mathf.Sin(t * 2 * Mathf.PI * 1568) : Mathf.Sin(t * 2 * Mathf.PI * 2093)) * Env(t, 0.002f, 0.33f) * 0.3f);
-            Reveal = Make("reveal", 0.6f, t => Mathf.Sin(t * 2 * Mathf.PI * Mathf.Lerp(300, 900, t / 0.6f)) * Env(t, 0.01f, 0.55f) * 0.3f);
-            RevealBig = Make("reveal-big", 1.4f, t => (Chord(t, 523, 659, 784) + Chord(t, 1046, 1318, 1568) * 0.4f * Mathf.Clamp01(t * 3)) * Env(t, 0.01f, 1.35f) * 0.2f + N() * 0.12f * Env(t, 0.001f, 0.3f));
-            Victory = Make("victory", 1.6f, t => (t < 0.2f ? Chord(t, 523, 659, 784) : t < 0.4f ? Chord(t, 587, 740, 880) : Chord(t, 659, 831, 988)) * Env(t, 0.01f, 1.55f) * 0.22f);
-            Defeat = Make("defeat", 1.4f, t => Chord(t, Mathf.Lerp(330, 220, t / 1.4f), Mathf.Lerp(392, 262, t / 1.4f), Mathf.Lerp(466, 311, t / 1.4f)) * Env(t, 0.02f, 1.35f) * 0.2f);
+            Click = Make("click"); Hit = Make("hit"); HeavyHit = Make("heavy"); Slash = Make("slash"); Zap = Make("zap"); Fire = Make("fire");
+            Ice = Make("ice"); Heal = Make("heal"); Shield = Make("shield"); Chain = Make("chain"); Whoosh = Make("whoosh"); Ult = Make("ult");
+            Victory = Make("victory"); Defeat = Make("defeat"); Reveal = Make("reveal"); RevealBig = Make("reveal-big"); Coin = Make("coin");
+            Boom = Make("boom"); Stun = Make("stun"); Crit = Make("crit"); Soak = Make("soak"); Good = Make("good"); Bad = Make("bad");
+            Poison = Make("poison"); Turn = Make("turn"); Ready = Make("ready"); Fallen = Make("fallen");
+            var ears = Object.FindObjectOfType<AudioListener>();
+            if (ears && !ears.GetComponent<MixLimiter>()) ears.gameObject.AddComponent<MixLimiter>();
         }
 
         public static void Play(AudioClip clip, float volume = 1f, float pitch = 1f)
         {
-            if (Muted || clip == null || _pool == null) return;
+            float level = Volumes.Effects;
+            if (level <= 0 || clip == null || _pool == null) return;
+            float now = Time.unscaledTime;
+            if (_last.TryGetValue(clip, out float at) && now - at < SameMoment && now >= at) return;
+            _last[clip] = now;
             var s = _pool[_next];
             _next = (_next + 1) % _pool.Length;
-            s.pitch = pitch * UnityEngine.Random.Range(0.96f, 1.04f);
-            s.PlayOneShot(clip, volume);
+            s.pitch = pitch * Random.Range(0.96f, 1.04f);
+            s.PlayOneShot(Take(clip), volume * Headroom * level * level * Random.Range(0.92f, 1.08f));
         }
 
-        static AudioClip Make(string name, float seconds, Func<float, float> f)
+        /// <summary>Another version of a sound that repeats all the time, never the one just heard.</summary>
+        static AudioClip Take(AudioClip clip)
         {
-            int n = Mathf.CeilToInt(seconds * Rate);
-            var data = new float[n];
-            for (int i = 0; i < n; i++) data[i] = Mathf.Clamp(f(i / (float)Rate), -1, 1);
-            var clip = AudioClip.Create(name, n, 1, Rate, false);
+            if (!_takes.TryGetValue(clip, out var all)) return clip;
+            _lastTake.TryGetValue(clip, out int was);
+            int i = (was + Random.Range(1, all.Length)) % all.Length;
+            _lastTake[clip] = i;
+            return all[i];
+        }
+
+        static AudioClip Make(string name)
+        {
+            var first = Clip(name, 0);
+            if (Synth.Repeated.Contains(name)) _takes[first] = Enumerable.Range(0, Synth.Takes).Select(i => i == 0 ? first : Clip(name, i)).ToArray();
+            return first;
+        }
+
+        static AudioClip Clip(string name, int take)
+        {
+            var data = Synth.Make(name, take);
+            var clip = AudioClip.Create(name + (take > 0 ? "-" + take : ""), data.Length, 1, Synth.Rate, false);
             clip.SetData(data, 0);
             return clip;
         }
+    }
 
-        static float Env(float t, float attack, float decay) => t < attack ? t / attack : Mathf.Exp(-(t - attack) / (decay * 0.3f));
-        static float Chord(float t, float a, float b, float c) => Mathf.Sin(t * 2 * Mathf.PI * a) + Mathf.Sin(t * 2 * Mathf.PI * b) + Mathf.Sin(t * 2 * Mathf.PI * c);
+    /// <summary>The limiter on the whole mix. Unity runs OnAudioFilterRead on the audio thread, so nothing is allocated there after the first block.</summary>
+    [RequireComponent(typeof(AudioListener))]
+    public sealed class MixLimiter : MonoBehaviour
+    {
+        volatile int _rate;
+        int _madeFor;
+        Limiter _limiter;
 
-        // Cheap filtered noise: noise multiplied by a fast sine gives a band-limited hiss.
-        static float BandNoise(Func<float> n, float t, float len) => n() * Mathf.Sin(t * 2 * Mathf.PI * Mathf.Lerp(3000, 600, t / len));
+        void Awake()
+        {
+            _rate = AudioSettings.outputSampleRate;
+            AudioSettings.OnAudioConfigurationChanged += Changed;
+        }
+
+        void OnDestroy() => AudioSettings.OnAudioConfigurationChanged -= Changed;
+
+        // Headphones or Bluetooth can change the output rate.
+        void Changed(bool deviceWasChanged) => _rate = AudioSettings.outputSampleRate;
+
+        void OnAudioFilterRead(float[] data, int channels)
+        {
+            int rate = _rate;
+            if (rate <= 0) return;
+            if (_limiter == null || _limiter.Channels != channels || _madeFor != rate) { _limiter = new Limiter(rate, channels); _madeFor = rate; }
+            _limiter.Process(data);
+        }
     }
 }

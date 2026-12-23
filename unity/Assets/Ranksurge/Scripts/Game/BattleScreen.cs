@@ -136,6 +136,8 @@ namespace Ranksurge.Game
             App.StartCoroutine(Flow());
         }
 
+        public override Music.Track Song => _rival == null && _prologue == null && _breach == GameData.BreachesPerDistrict - 1 ? Music.Track.Boss : Music.Track.Battle;
+
         public override void Close()
         {
             CameraBackdrop.Live = null;
@@ -514,6 +516,7 @@ namespace Ranksurge.Game
                 {
                     _required = _prologue?.Required(u);
                     ShowSkills(u, true);
+                    Sfx.Play(Sfx.Turn, 0.7f);
                     _chosen = null;
                     if (_required.HasValue) yield return GuidedCast(u, _required.Value);
                     else if (_prologue != null && TutorialFlow.AutoPlay) App.StartCoroutine(AutoPick(actor, null));
@@ -617,7 +620,7 @@ namespace Ranksurge.Game
                         bool psn = e.status == StatusId.Poison;
                         var tc = Palette.Hex(UnitView.StatusHex(psn ? StatusId.Poison : StatusId.Burn));
                         Fx.Burst(Fx.Kind.Ember, v.Center, tc, 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
-                        Sfx.Play(Sfx.Fire, 0.5f);
+                        Sfx.Play(psn ? Sfx.Poison : Sfx.Fire, 0.5f);
                         v.Hit(tc, BattleFeel.Basic.Knock);
                         Popup(v, "-" + e.amount, tc, 52);
                         StatusPopup(v, psn ? StatusId.Poison : StatusId.Burn, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn", $"-{e.amount} health");
@@ -688,8 +691,13 @@ namespace Ranksurge.Game
             yield return a.StepTo(a.Home + dir * step, arrive - lean, Ease.InCubic, aim);
         }
 
+        bool _goodHeard, _badHeard;
+        /// <summary>Hunters whose ultimate has already been announced as ready.</summary>
+        readonly HashSet<string> _ultReady = new HashSet<string>();
+
         IEnumerator Animate(List<BattleEvent> events)
         {
+            _goodHeard = _badHeard = false;
             int si = events.FindIndex(e => e.type == EventType.Skill);
             if (si < 0) yield break;
             var skill = events[si];
@@ -848,7 +856,7 @@ namespace Ranksurge.Game
                     {
                         Popup(v, e.amount.ToString("N0"), Palette.Crit, 78, typeLabel == null ? "Critical" : "Critical  " + typeLabel);
                         Fx.Flash(Art.SparkTex, v.Center, Palette.Crit, 3f, 4.5f, 0.2f, 35, 3.5f);
-                        Sfx.Play(Sfx.HeavyHit, 0.6f, 1.2f);
+                        Sfx.Play(Sfx.Crit, 0.9f);
                     }
                     else if (e.matchup > 0)
                     {
@@ -857,6 +865,7 @@ namespace Ranksurge.Game
                     }
                     else if (e.matchup < 0) Popup(v, e.amount.ToString("N0"), Palette.Hex("#A8A29E"), 48, "Weak");
                     else Popup(v, e.amount.ToString("N0"), Color.white, 58);
+                    if (e.absorbed > 0) Sfx.Play(Sfx.Soak, 0.8f);
                     if (e.absorbed > 0) Popup(v, "-" + Math.Round(e.absorbed), Palette.Shield, 34, null, 60);
                     SyncHp(v, e.hp, e.shield);
                     break;
@@ -882,6 +891,10 @@ namespace Ranksurge.Game
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
                     StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}");
+                    // One rising or falling tone for each kind an action adds, however many it hits.
+                    bool good = UnitView.IsBuff(e.status);
+                    if (good ? !_goodHeard : !_badHeard) Sfx.Play(good ? Sfx.Good : Sfx.Bad, 0.7f);
+                    if (good) _goodHeard = true; else _badHeard = true;
                     if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                     if (e.status == StatusId.Charm) Fx.Burst(Fx.Kind.Ember, v.Top, Palette.Hex("#F472B6"), 14, 2.5f, 0.2f, 0.9f, 90, 60, 0.8f);
                     if (e.status == StatusId.Poison) Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#84CC16"), 16, 2.5f, 0.2f, 0.9f, 90, 40, 0.8f);
@@ -915,6 +928,8 @@ namespace Ranksurge.Game
                 if (!_views.TryGetValue(u.id, out var v) || v.Dead) continue;
                 v.SetHp(u.hp, u.shield, u.maxHp);
                 v.SetUlt(u.ultCharge);
+                if (u.ultCharge < 1) _ultReady.Remove(u.id);
+                else if (u.side == Side.Ally && _ultReady.Add(u.id)) Sfx.Play(Sfx.Ready, 0.6f);
                 v.SetTurnMeter(u.turnMeter);
                 v.SetStatuses(u.statuses);
             }
@@ -1428,6 +1443,7 @@ namespace Ranksurge.Game
             pic.rectTransform.anchoredPosition = picStart;
             g.alpha = 0;
             Sfx.Play(Sfx.Ult, 0.8f, enemy ? 0.7f : 1f);
+            Music.Dip(this, 0.5f);
             App.StartCoroutine(PostFx.Pulse(2.5f, 0.9f));
             float t = 0;
             yield return Tween.Value(0.18f, k => { if (!rt) return; g.alpha = k; rt.localScale = new Vector3(1, k, 1); }, Ease.OutCubic);
@@ -1440,6 +1456,7 @@ namespace Ranksurge.Game
                 yield return null;
             }
             Fx.Shake(0.2f);
+            Music.Release(this);
             yield return Tween.Value(0.16f, k => { if (!rt) return; g.alpha = 1 - k; rt.localScale = new Vector3(1 + k * 0.2f, 1 - k, 1); }, Ease.InQuad);
             if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
@@ -1449,6 +1466,8 @@ namespace Ranksurge.Game
         IEnumerator Finish()
         {
             _over = true;
+            Music.Release(this);
+            Music.Hush();
             HideSkills();
             var winner = _battle.Outcome ?? Side.Enemy;
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
@@ -1488,6 +1507,8 @@ namespace Ranksurge.Game
                 }
             }
             else Sfx.Play(Sfx.Defeat, 0.9f);
+            // The tune plays alone, then the calm loop comes in under the results.
+            Music.AfterBattle(App, winner == Side.Ally ? 1.6f : 1.4f);
             if (cheer) yield return new WaitForSeconds(VictoryHold);
             if (_prologue != null)
                 TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left a free summon behind. Let's see who answers."

@@ -352,7 +352,7 @@ namespace Ranksurge.Game
             }
             if (open != null)
             {
-                Action go = () => { Sfx.Play(Sfx.Click, 0.6f); open(); };
+                Action go = open;
                 disc.Tappable(go);
                 label.Tappable(go);
             }
@@ -389,7 +389,7 @@ namespace Ranksurge.Game
                 d.rectTransform.AtC(1, 1, -8, -8, 24, 24);
                 d.gameObject.AddComponent<Pulse>();
             }
-            disc.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
+            disc.Tappable(open);
             _railTop = y + RailButtonH * 0.5f;
             y += RailStep;
         }
@@ -447,7 +447,6 @@ namespace Ranksurge.Game
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 28;
             pill.Tappable(() =>
             {
-                Sfx.Play(Sfx.Click, 0.6f);
                 switch (next.where)
                 {
                     case Nudges.Where.Daily: LoginCalendar.Open(); break;

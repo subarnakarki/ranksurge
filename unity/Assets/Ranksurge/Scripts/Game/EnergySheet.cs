@@ -87,7 +87,7 @@ namespace Ranksurge.Game
             int got = 0;
             if (!Chrome.Try(() => got = Energy.Refill(s, today, Energy.Now(), free))) return;
             close();
-            Sfx.Play(Sfx.Ult, 0.5f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.25f, 1.3f);
             Chrome.Toast($"+{got} energy", Palette.Gold);
             done?.Invoke();
         }

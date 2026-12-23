@@ -160,7 +160,6 @@ namespace Ranksurge.Game
                 $"A {hours} hour trip. They'll bring back {RewardLine(r)}.\n\nThey can't join the team until they're back.", "Send", () =>
                 {
                     if (!Chrome.Try(() => Expeditions.Start(Save, id, hours, Energy.Now()))) return;
-                    Sfx.Play(Sfx.Click, 0.6f);
                     App.Persist();
                     Chrome.Toast($"{GameData.UnitName(id)} set out for {hours} hours", Palette.Gold);
                     App.Show(new ExpeditionsScreen());
@@ -197,7 +196,7 @@ namespace Ranksurge.Game
         void Done(List<ExpeditionReward> got)
         {
             if (got == null || got.Count == 0) return;
-            Sfx.Play(Sfx.Ult, 0.5f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.25f, 1.3f);
             App.Persist();
             var sum = new ExpeditionReward
             {

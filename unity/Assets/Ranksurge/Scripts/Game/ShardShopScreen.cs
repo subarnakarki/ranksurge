@@ -144,7 +144,7 @@ namespace Ranksurge.Game
         {
             ShopResult r = default;
             if (!Chrome.Try(() => r = ShardShop.Buy(Save, o.id, hunterId, null, LoginCalendar.Today))) return;
-            Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
+            Sfx.Play(Sfx.Ult, 0.25f, 1.2f);
             string msg = o.kind switch
             {
                 OfferKind.SkillBook => $"Skill book added. You have {Save.skillBooks}.",

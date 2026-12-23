@@ -156,7 +156,7 @@ namespace Ranksurge.Game
             // The field darkens to the longest night, then a gold dawn breaks behind the allies.
             App.I.StartCoroutine(FieldTint(new Color(0.15f, 0.18f, 0.45f), 0.55f, 1.3f, 0.6f));
             yield return Charge(a, Candle, 0.45f);
-            Sfx.Play(Sfx.Ult, 0.7f, 0.9f);
+            Sfx.Play(Sfx.Ult, 0.49f, 0.9f);
             var center = ts.Count > 0 ? Centroid(ts) : a.Center;
             var sun = center + Vector3.up * 3.5f;
             Fx.Flash(Art.GlowTex, sun, Dawn, 2f, 14f, 1.4f, 0, 2.6f, Fx.OrderBack, Ease.OutCubic, 0.5f);
@@ -228,7 +228,7 @@ namespace Ranksurge.Game
         static IEnumerator TwelveNights(IFxUnit a, List<IFxUnit> ts, Action<int> impact)
         {
             yield return Charge(a, Indigo, 0.3f);
-            Sfx.Play(Sfx.Ult, 0.45f, 1.4f);
+            Sfx.Play(Sfx.Ult, 0.32f, 1.4f);
             // Twelve indigo candles light in a row over the enemies, then each one strikes down.
             var center = Centroid(ts);
             var marks = new List<Vector3>();
@@ -263,7 +263,7 @@ namespace Ranksurge.Game
             // enemy wind into it, and it slams shut.
             App.I.StartCoroutine(FieldTint(new Color(0.12f, 0.08f, 0.35f), 0.7f, 1.6f, 0.7f));
             yield return Charge(a, Indigo, 0.5f);
-            Sfx.Play(Sfx.Ult, 0.75f, 0.75f);
+            Sfx.Play(Sfx.Ult, 0.52f, 0.75f);
             var center = Centroid(ts);
             var eclipse = center + Vector3.up * 3.2f;
             Fx.Burst(Fx.Kind.Smoke, eclipse, new Color(0.05f, 0.03f, 0.12f, 0.9f), 18, 1.2f, 1.6f, 1.6f, 90, 360, 0.6f);
@@ -342,7 +342,7 @@ namespace Ranksurge.Game
             var home = a.Body.position;
             yield return Charge(a, c, 0.35f);
             // A lightning sleigh run: he streaks across the whole enemy line, leaving a crackling trail.
-            Sfx.Play(Sfx.Ult, 0.6f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.42f, 1.3f);
             var order = ts.OrderBy(t => t.Center.x).ToList();
             var prev = a.Center;
             for (int i = 0; i < order.Count; i++)
@@ -457,7 +457,7 @@ namespace Ranksurge.Game
             var center = Centroid(ts);
             var beam = Fx.Line(Art.BeamTex, Color.Lerp(c, Color.white, 0.4f), 0.2f, 2, 3.2f);
             beam.SetPosition(0, a.Center); beam.SetPosition(1, center);
-            Sfx.Play(Sfx.Ult, 0.5f, 1.4f);
+            Sfx.Play(Sfx.Ult, 0.35f, 1.4f);
             yield return Tween.Value(0.2f, k => { if (beam) beam.widthMultiplier = Mathf.Lerp(0.2f, 3f, k); }, Ease.OutExpo);
             for (int i = 0; i < ts.Count; i++)
             {
