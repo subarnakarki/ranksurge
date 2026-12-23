@@ -770,9 +770,6 @@ namespace Ranksurge.Game
             bool melee = staged && targetViews[0].IsEnemy != actor.IsEnemy && MeleeFx.Contains(skill.fx) && !actor.RangedClip(slot);
             actor.PlaySkillAnim(slot, melee);
             FocusOn(actor, targetViews, ult);
-            // The ground ring marks who the team's attack is aimed at.
-            if (!actor.IsEnemy)
-                foreach (var tv in targetViews.OfType<UnitView>()) if (tv.IsEnemy) tv.FlashTarget(1.2f);
             // 3D models: let the swing, shot or cast reach its impact frame before effects and damage.
             float windup = actor.SkillImpactDelay(slot);
             if (staged)
@@ -840,7 +837,7 @@ namespace Ranksurge.Game
                         Popup(v, "Miss", Palette.Hex(UnitView.StatusHex(StatusId.Blind)), 52);
                         break;
                     }
-                    v.Hit(actor.Glow, knock, last);
+                    v.Hit(actor.Glow, knock, last, struck: true, heavy: e.crit);
                     string typeLabel = e.matchup > 0 ? "Strong" : e.matchup < 0 ? "Weak" : null;
                     if (e.crit)
                     {

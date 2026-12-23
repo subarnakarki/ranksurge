@@ -1293,7 +1293,7 @@ namespace Ranksurge.Tests
         /// layout/: the five acceptance cases. Harbor 7 2-2 (a standard three-enemy wave), Harbor 7
         /// 2-4 (a solo giant boss, with one ally knocked out so the turn bar shows it), Hollow Sun
         /// 7-4 on Medium (the Eclipse Wyrm and its two adds, with an add marked as the focus so the
-        /// target ring shows), the same fights on narrow (3:4) and tall (9:19.5, 9:21) phones, and
+        /// target arc shows), the same fights on narrow (3:4) and tall (9:19.5, 9:21) phones, and
         /// the longest hunter names with all eight type badges (a battle, the Hunters screen and a
         /// badge sheet). Each shot is a JPG named for its case and aspect.
         /// </summary>

@@ -1,3 +1,4 @@
 bpy
 numpy
 pillow
+opencv-python-headless
