@@ -66,7 +66,7 @@ namespace Ranksurge.Game
         bool _awaiting;
         bool _over;
 
-        RectTransform _hudLayer, _popLayer, _turnStrip, _skillPanel, _cutinLayer;
+        RectTransform _hudLayer, _pillLayer, _popLayer, _turnStrip, _skillPanel, _cutinLayer;
         SkillButton[] _skillButtons;
         Text _hint, _activeName, _skillDesc;
         Image _activePortrait, _activeTypeBadge;
@@ -128,6 +128,8 @@ namespace Ranksurge.Game
             BuildTop();
             BuildBossBar();
             BuildSkillPanel();
+            // Status pills under, damage numbers over: a pill never hides a number.
+            _pillLayer = Ui.Rect(FullRoot, "pills").Fill();
             _popLayer = Ui.Rect(FullRoot, "popups").Fill();
             _cutinLayer = Ui.Rect(FullRoot, "cutins").Fill();
             App.TimeScale = _speed;
@@ -614,9 +616,9 @@ namespace Ranksurge.Game
                         var tc = Palette.Hex(UnitView.StatusHex(psn ? StatusId.Poison : StatusId.Burn));
                         Fx.Burst(Fx.Kind.Ember, v.Center, tc, 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
                         Sfx.Play(Sfx.Fire, 0.5f);
-                        v.Hit(tc, false);
+                        v.Hit(tc, BattleFeel.Basic.Knock);
                         Popup(v, "-" + e.amount, tc, 52);
-                        StatusPopup(v, psn ? StatusId.Poison : StatusId.Burn, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn", $"-{e.amount} health", 150);
+                        StatusPopup(v, psn ? StatusId.Poison : StatusId.Burn, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn", $"-{e.amount} health");
                         SyncHp(v, e.hp, e.shield);
                         yield return new WaitForSeconds(0.45f);
                         break;
@@ -624,19 +626,19 @@ namespace Ranksurge.Game
                     case EventType.Stunned:
                     {
                         bool charm = e.status == StatusId.Charm;
-                        StatusPopup(v, charm ? StatusId.Charm : StatusId.Stun, charm ? "Charmed" : "Stunned", "turn skipped", 90);
+                        StatusPopup(v, charm ? StatusId.Charm : StatusId.Stun, charm ? "Charmed" : "Stunned", "turn skipped");
                         Fx.Flash(Art.RingTex, v.Top, Palette.Hex(UnitView.StatusHex(charm ? StatusId.Charm : StatusId.Stun)), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                         Sfx.Play(Sfx.Stun, 0.6f);
                         yield return new WaitForSeconds(0.55f);
                         break;
                     }
                     case EventType.StatusExpired:
-                        StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
+                        StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", true);
                         RefreshStatuses(v);
                         break;
                     case EventType.Death:
-                        MarkKnockedOut(v.Id);
-                        yield return v.Die();
+                        KnockOut(v);
+                        yield return HoldForFall(v);
                         break;
                 }
             }
@@ -645,7 +647,7 @@ namespace Ranksurge.Game
 
         /// <summary>Effect keys that strike up close: a 3D hunter steps in for these (unless its clip shoots or casts).</summary>
         public static readonly HashSet<string> MeleeFx = new HashSet<string> { "slash", "crimson-arc", "claw", "punch", "meteor-fist", "slam", "chain", "surge-hook", "star-thrust", "coal-iron", "nine-lives" };
-        /// <summary>Hit-stop on a normal contact, in seconds; crits and ultimates use Fx.HitStopMax.</summary>
+        /// <summary>Hit-stop on an ordinary skill's contact, in seconds. Lighter and heavier hits are in BattleFeel.</summary>
         public const float HitStop = 0.075f;
         /// <summary>Melee lunge: at most this far, stopping this far short of the target's feet.</summary>
         public const float LungeMax = BattleLayout.LungeMax, LungeStop = BattleLayout.LungeStopMin;
@@ -707,27 +709,58 @@ namespace Ranksurge.Game
             var pending = events.Skip(si + 1).Where(e => e.type != EventType.End).ToList();
             var applied = new HashSet<BattleEvent>();
             var targetViews = skill.targetIds.Where(_views.ContainsKey).Select(id => (IFxUnit)_views[id]).ToList();
-            var deaths = new List<UnitView>();
-            bool stopped = false;
+            // Who this action knocks out. Taken from the rules' Death events, not from health, so a unit that
+            // can't die (the prologue's) never falls.
+            var dying = new HashSet<string>(pending.Where(e => e.type == EventType.Death).Select(e => e.unitId));
+            var fallen = new List<UnitView>();
+            float stopped = 0;
+            bool buzzed = false;
+
+            BattleFeel.Weight WeightOf(BattleEvent e) =>
+                BattleFeel.Of(skill.skill == SkillSlot.Basic && !ult, e.matchup > 0, e.crit, ult, dying.Contains(e.targetId));
+
+            void Fall(string id)
+            {
+                if (!_views.TryGetValue(id, out var v) || v.Dead) return;
+                KnockOut(v);
+                fallen.Add(v);
+            }
 
             void ApplyFor(int i)
             {
                 if (i < 0 || i >= skill.targetIds.Count) return;
                 string id = skill.targetIds[i];
+                // The attacker can be among its own targets; it falls after it is home, not in mid-swing.
+                bool falls = dying.Contains(id) && id != actor.Id;
+                var last = falls ? pending.LastOrDefault(e => e.type == EventType.Damage && e.targetId == id && !e.miss) : null;
                 foreach (var e in pending)
                 {
                     if (applied.Contains(e)) continue;
                     bool mine = e.targetId == id || (e.unitId == id && e.type != EventType.Death);
                     if (!mine) continue;
                     applied.Add(e);
-                    ApplyEvent(e, actor, deaths);
-                    // Hit-stop: the whole field freezes for a moment on the first contact of the action.
-                    if (e.type == EventType.Damage && !e.miss && !stopped)
+                    bool landed = e.type == EventType.Damage && !e.miss;
+                    var w = landed ? WeightOf(e) : default;
+                    ApplyEvent(e, actor, w.Knock, last != null && e == last);
+                    if (!landed) continue;
+                    Fx.Shake(w.Shake);
+                    // Hit-stop: the whole field freezes for a moment on the first contact of the action, and again
+                    // only for a stronger hit after it.
+                    if (w.Stop > stopped)
                     {
-                        stopped = true;
-                        App.StartCoroutine(Fx.HitStop(e.crit || ult ? Fx.HitStopMax : HitStop));
+                        stopped = w.Stop;
+                        App.StartCoroutine(Fx.HitStop(w.Stop));
+                    }
+                    if (!buzzed)
+                    {
+                        // One vibration for the whole action, as strong as its strongest hit. On Auto, only big moments.
+                        buzzed = true;
+                        var buzz = pending.Where(x => x.type == EventType.Damage && !x.miss).Max(x => WeightOf(x).Buzz);
+                        if (!_auto || buzz >= Buzz.Medium) Haptics.Play(buzz);
                     }
                 }
+                // The body starts to fall on the blow that felled it.
+                if (falls) Fall(id);
             }
 
             var slot = ult ? SkillSlot.Ultimate : skill.skill;
@@ -746,6 +779,7 @@ namespace Ranksurge.Game
             {
                 actor.Staged = true;
                 float arrive = Mathf.Clamp(windup, melee ? LungeMinTime : 0.05f, 0.8f);
+                if (!melee) arrive = Mathf.Max(0.05f, arrive - SkillFx.Lead(skill.fx));
                 yield return Lunge(actor, targetViews, melee, arrive);
             }
             else if (windup > 0.05f) yield return new WaitForSeconds(Mathf.Min(windup, 0.8f));
@@ -765,22 +799,36 @@ namespace Ranksurge.Game
             {
                 if (applied.Contains(e) || e.type == EventType.Death) continue;
                 applied.Add(e);
-                ApplyEvent(e, actor, deaths);
+                ApplyEvent(e, actor, BattleFeel.Basic.Knock, false);
                 if (e.type == EventType.StatusAdded) yield return new WaitForSeconds(0.12f);
             }
-            foreach (var e in pending.Where(x => x.type == EventType.Death))
-                if (_views.TryGetValue(e.unitId, out var dv) && !deaths.Contains(dv)) deaths.Add(dv);
-            if (deaths.Count > 0)
-            {
-                yield return new WaitForSeconds(0.15f);
-                var running = deaths.Select(d => { MarkKnockedOut(d.Id); return d.Die(); }).ToArray();
-                yield return Tween.All(running);
-            }
+            // Anyone still standing that the rules have down: the attacker itself, or a target its effect never touched.
+            foreach (var id in dying) Fall(id);
+            if (fallen.Count > 0) yield return HoldForFall(fallen.ToArray());
             ResetFocus();
+            yield return new WaitForSeconds(fallen.Count > 0 ? 0f : 0.2f);
+        }
+
+        /// <summary>Starts a unit's fall and greys it out in the turn strip.</summary>
+        void KnockOut(UnitView v)
+        {
+            MarkKnockedOut(v.Id);
+            App.StartCoroutine(v.Die());
+        }
+
+        /// <summary>
+        /// Regular units finish falling while the next turn starts. A boss, and whoever ends the battle, gets the
+        /// field to itself until it is gone.
+        /// </summary>
+        IEnumerator HoldForFall(params UnitView[] fallen)
+        {
+            yield return new WaitForSeconds(BattleFeel.KnockOutGap);
+            if (_battle.Outcome == null && !fallen.Any(v => v.Boss)) yield break;
+            while (fallen.Any(v => v.Falling)) yield return null;
             yield return new WaitForSeconds(0.2f);
         }
 
-        void ApplyEvent(BattleEvent e, UnitView actor, List<UnitView> deaths)
+        void ApplyEvent(BattleEvent e, UnitView actor, float knock, bool last)
         {
             UnitView v;
             switch (e.type)
@@ -792,7 +840,7 @@ namespace Ranksurge.Game
                         Popup(v, "Miss", Palette.Hex(UnitView.StatusHex(StatusId.Blind)), 52);
                         break;
                     }
-                    v.Hit(actor.Glow, e.crit);
+                    v.Hit(actor.Glow, knock, last);
                     string typeLabel = e.matchup > 0 ? "Strong" : e.matchup < 0 ? "Weak" : null;
                     if (e.crit)
                     {
@@ -831,7 +879,7 @@ namespace Ranksurge.Game
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}", 90);
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}");
                     if (e.status == StatusId.Stun) Fx.Flash(Art.RingTex, v.Top, Palette.Hex("#93C5FD"), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                     if (e.status == StatusId.Charm) Fx.Burst(Fx.Kind.Ember, v.Top, Palette.Hex("#F472B6"), 14, 2.5f, 0.2f, 0.9f, 90, 60, 0.8f);
                     if (e.status == StatusId.Poison) Fx.Burst(Fx.Kind.Ember, v.Center, Palette.Hex("#84CC16"), 16, 2.5f, 0.2f, 0.9f, 90, 40, 0.8f);
@@ -843,11 +891,8 @@ namespace Ranksurge.Game
                     break;
                 case EventType.StatusExpired:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", 90, true);
+                    StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", true);
                     RefreshStatuses(v);
-                    break;
-                case EventType.Death:
-                    if (_views.TryGetValue(e.unitId, out v) && !deaths.Contains(v)) deaths.Add(v);
                     break;
             }
         }
@@ -1188,13 +1233,35 @@ namespace Ranksurge.Game
         {
             App.WorldToRect(v.Top + Vector3.up * 0.2f, _popLayer, out var pos);
             pos.y += dy + 20f;
-            pos.y = Mathf.Min(pos.y, _popLayer.rect.height * 0.5f - HeaderReserve - 60f);
+            pos.y = Mathf.Min(pos.y, PopCeiling);
             return pos;
+        }
+
+        /// <summary>The highest combat text may start, just under the header.</summary>
+        float PopCeiling => _popLayer.rect.height * 0.5f - HeaderReserve - 60f;
+
+        /// <summary>When each unit's last number popped, and the pills still up over it.</summary>
+        readonly Dictionary<string, float> _numberAt = new Dictionary<string, float>();
+        readonly Dictionary<string, RectTransform[]> _pills = new Dictionary<string, RectTransform[]>();
+
+        /// <summary>
+        /// Combat text runs on real time, so a hit-stop does not freeze it and 3x does not cut it to a blink
+        /// (BattleFeel.TextSeconds). A capture that steps the game's clock steps the text with it.
+        /// </summary>
+        static IEnumerator TextTween(float seconds, Action<float> step)
+        {
+            for (float t = 0; ; t += Time.captureDeltaTime > 0 ? Time.captureDeltaTime : Mathf.Min(Time.unscaledDeltaTime, 0.1f))
+            {
+                step(Mathf.Clamp01(t / seconds));
+                if (t >= seconds) yield break;
+                yield return null;
+            }
         }
 
         void Popup(UnitView v, string text, Color color, int size, string label = null, float dy = 0)
         {
             var pos = PopAt(v, dy);
+            _numberAt[v.Id] = Time.unscaledTime;
             var rt = Ui.Rect(_popLayer, "pop");
             rt.AtC(0.5f, 0.5f, pos.x + UnityEngine.Random.Range(-30f, 30f), pos.y, 600, 200);
             var t = Ui.Text(rt, text, size, color, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3).Shadowed(4, 0.6f);
@@ -1213,11 +1280,16 @@ namespace Ranksurge.Game
         /// A pill with the status icon, its name and what it does, so the player sees which effect landed, ticked
         /// or ended. Buffs get a green edge, debuffs red; an ending effect is dimmed.
         /// </summary>
-        void StatusPopup(UnitView v, StatusId id, string title, string detail, float dy, bool ended = false)
+        void StatusPopup(UnitView v, StatusId id, string title, string detail, bool ended = false)
         {
-            var pos = PopAt(v, dy * 0.5f);
+            // Each pill takes the first free place over its unit, 104 px apart. Where the header leaves no room
+            // above, they go under the number instead.
+            if (!_pills.TryGetValue(v.Id, out var up)) _pills[v.Id] = up = new RectTransform[4];
+            int place = Mathf.Max(0, Array.FindIndex(up, x => !x));
+            var pos = PopAt(v, 0);
+            pos.y += pos.y + 45f + place * 104f <= PopCeiling ? 45f + place * 104f : -150f - place * 104f;
             var color = Palette.Hex(UnitView.StatusHex(id));
-            var rt = Ui.Rect(_popLayer, "status-pop");
+            var rt = up[place] = Ui.Rect(_pillLayer, "status-pop");
             rt.AtC(0.5f, 0.5f, pos.x, pos.y, 470, 96);
             var bg = Ui.Panel(rt, new Color(0.05f, 0.045f, 0.07f, ended ? 0.7f : 0.88f), "bg");
             bg.rectTransform.Fill();
@@ -1234,35 +1306,39 @@ namespace Ranksurge.Game
             foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
-            App.StartCoroutine(StatusPopupRoutine(rt, g, ended));
+            // The number reads first.
+            float wait = _numberAt.TryGetValue(v.Id, out var at) ? Mathf.Clamp(at + BattleFeel.PillDelay - Time.unscaledTime, 0, BattleFeel.PillDelay) : 0;
+            App.StartCoroutine(StatusPopupRoutine(rt, g, ended, wait));
         }
 
-        static IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, bool ended)
+        IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, bool ended, float wait)
         {
             var start = rt.anchoredPosition;
-            yield return Tween.Value(ended ? 1.1f : 1.5f, k =>
+            g.alpha = 0;
+            if (wait > 0) yield return TextTween(wait, _ => { });
+            yield return TextTween(BattleFeel.TextSeconds(ended ? BattleFeel.PillEndedSeconds : BattleFeel.PillSeconds, App.TimeScale), k =>
             {
                 if (!rt) return;
                 // pops in, holds long enough to read, then drifts up and fades
                 rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(ended ? 0.8f : 1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
                 rt.anchoredPosition = start + Vector2.up * (k > 0.65f ? (k - 0.65f) / 0.35f * 60f : 0);
                 g.alpha = k < 0.08f ? k / 0.08f : k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
-            }, Ease.Linear);
+            });
             if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
 
-        static IEnumerator PopupRoutine(RectTransform rt, CanvasGroup g)
+        IEnumerator PopupRoutine(RectTransform rt, CanvasGroup g)
         {
             var start = rt.anchoredPosition;
             rt.localScale = Vector3.one * 1.6f;
-            yield return Tween.Value(0.9f, k =>
+            yield return TextTween(BattleFeel.TextSeconds(BattleFeel.NumberSeconds, App.TimeScale), k =>
             {
                 if (!rt) return;
-                rt.anchoredPosition = start + Vector2.up * (Ease.OutCubic(k) * 110f);
+                rt.anchoredPosition = start + Vector2.up * (Ease.OutCubic(k) * 150f);
                 float s = k < 0.15f ? Mathf.Lerp(1.6f, 1f, k / 0.15f) : 1f;
                 rt.localScale = Vector3.one * s;
                 g.alpha = k < 0.6f ? 1 : 1 - (k - 0.6f) / 0.4f;
-            }, Ease.Linear);
+            });
             if (rt) UnityEngine.Object.Destroy(rt.gameObject);
         }
 
@@ -1357,7 +1433,7 @@ namespace Ranksurge.Game
             while (t < 0.95f)
             {
                 t += Time.deltaTime;
-                if (lines) lines.rectTransform.anchoredPosition = new Vector2((enemy ? 1 : -1) * ((t * 2400f) % 300f), 0);
+                if (lines && !FeelSettings.ReduceFlashing) lines.rectTransform.anchoredPosition = new Vector2((enemy ? 1 : -1) * ((t * 2400f) % 300f), 0);
                 if (pic) pic.rectTransform.anchoredPosition += new Vector2(enemy ? -18 : 18, 0) * Time.deltaTime;
                 yield return null;
             }

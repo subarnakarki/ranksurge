@@ -730,16 +730,29 @@ namespace Ranksurge.Game
         public float SkillImpactDelay(SkillSlot slot) =>
             _hunter != null ? _hunter.ImpactDelay(slot) : _rig != null ? _rig.ImpactDelay(slot) : 0f;
 
-        public void Hit(Color by, bool heavy)
+        /// <summary>Set by a hook just before its hit lands: the next hit pulls the body toward this point instead of
+        /// pushing it away, so only one of the two moves it.</summary>
+        public Vector3? PullToward;
+
+        /// <summary>
+        /// A hit lands: flash, hit clip and a push of <paramref name="knock"/> metres (BattleFeel). The killing hit
+        /// (<paramref name="last"/>) skips the hit clip and leaves the body where it was pushed; Die follows at once.
+        /// </summary>
+        public void Hit(Color by, float knock, bool last = false)
         {
-            _hunter?.PlayHit();
-            _rig?.PlayHit();
-            _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
+            if (Dead) return;
+            if (!last)
+            {
+                _hunter?.PlayHit();
+                _rig?.PlayHit();
+            }
+            _flash = FeelSettings.FlashCap; _flashColor = Color.Lerp(Color.white, by, 0.2f);
             Apply();
-            var dir = _3d ? (IsEnemy ? Arena.FormationSide * 1.6f : -Arena.FormationSide * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
+            var dir = _3d ? (IsEnemy ? Arena.FormationSide : -Arena.FormationSide) : (IsEnemy ? Vector3.up : Vector3.down);
             // 3D models take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
-            float push = _hunter != null || _rig != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
-            App.I.StartCoroutine(Knock(dir * push));
+            if (_hunter == null && _rig == null) knock *= _3d ? 0.7f : 0.43f;
+            if (PullToward.HasValue && !last) App.I.StartCoroutine(Pull(PullToward.Value));
+            else App.I.StartCoroutine(last ? Tween.Move(Root, Root.position + dir * knock, 0.18f, Ease.OutQuad) : Knock(dir * knock));
         }
 
         IEnumerator Knock(Vector3 offset)
@@ -748,23 +761,43 @@ namespace Ranksurge.Game
             // unless the battle screen is moving this unit right now.
             var from = Root.position;
             yield return Tween.Move(Root, from + offset, 0.07f, Ease.OutQuad);
-            yield return Tween.Move(Root, Staged || Dead ? from : Home, 0.3f, Ease.OutBack);
+            if (!Dead) yield return Tween.Move(Root, Staged ? from : Home, 0.3f, Ease.OutBack);
         }
 
-        public void Glint(Color c) { _flash = 0.7f; _flashColor = c; Apply(); }
+        /// <summary>Hooked: yanked 0.8 m toward the attacker, held a moment, then back home.</summary>
+        IEnumerator Pull(Vector3 toward)
+        {
+            var from = Root.position;
+            var dir = toward - from; dir.y = 0;
+            yield return Tween.Move(Root, from + dir.normalized * 0.8f, 0.12f, Ease.OutQuad);
+            yield return new WaitForSeconds(0.12f);
+            if (!Dead) yield return Tween.Move(Root, Staged ? from : Home, 0.25f, Ease.OutBack);
+        }
+
+        /// <summary>The body's hit flash fades while it falls (Tick has stopped by then).</summary>
+        IEnumerator FadeFlash()
+        {
+            float from = _flash;
+            yield return Tween.Value(0.17f, k => { _flash = from * (1 - k); Apply(); }, Ease.Linear);
+        }
+
+        public void Glint(Color c) { if (Dead) return; _flash = Mathf.Min(0.7f, FeelSettings.FlashCap); _flashColor = c; Apply(); }
 
         /// <summary>Seconds a 3D hunter's Dead clip plays before the dissolve starts.</summary>
         public const float DeathFall = 1.4f;
 
         public IEnumerator Die()
         {
+            if (Dead) yield break;
             Dead = true;
             Falling = true;
             _hunter?.PlayDeath();
             _rig?.PlayDeath();
             if (_rig != null) App.I.StartCoroutine(SkillFx.Death(_rig, Glow, _height));    // timed to the clip
-            _ring.color = Color.clear;
-            Sfx.Play(Sfx.Boom, 0.4f, 1.3f);
+            // A target ring may still be lit from the blow, and nothing updates it once the unit is down.
+            _ring.enabled = _ringGlow.enabled = false;
+            if (_rig != null || _hunter != null) App.I.StartCoroutine(FadeFlash());
+            Sfx.Play(Sfx.Boom, 0.7f, 1.3f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
             // 3D models fall first: a hunter's Dead clip has it down at about 1.3 s (frame 62 of 89 at
             // 1.6x speed), so the dissolve waits until it's on the ground (2026-12-14 playtest).
