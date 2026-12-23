@@ -1,7 +1,7 @@
-# Story pacing, Ladder and Expedition rewards
+# Story pacing, Ladder and Expedition rewards, Surge Sigils
 
-Version 1.0, 2026-12-23. The owner agreed the targets below. Nothing is built yet, and no setting has been tested.
-Evidence: findings 1 and 2 of the [balance review](2026-12-23-balance-review.md).
+Version 1.1, 2026-12-23. 1.1: what Surge Sigils buy. The owner agreed the targets below. Nothing is built yet, and no setting has been tested.
+Evidence: findings 1 to 3 of the [balance review](2026-12-23-balance-review.md).
 
 ## Targets
 
@@ -24,9 +24,15 @@ Boss stages: won on the first try about 7 times in 10 (10 in 10 today).
    Bronze to Surge (`Core/Ladder.cs`).
 3. **Expeditions.** Rewards stop growing after Normal, because `Expeditions.Level` counts Normal clears only. Let Medium and
    Hard clears raise them.
-4. **After launch:** an endless tower that opens after Normal, with a one-time reward per floor.
+4. **Surge Sigils.** Today nothing after the tutorial spends them (`Core/Save.cs:391`), and the story never ties them to Kai.
+   - Each sigil gives one owned hunter, Kai included, a permanent +1% attack or +1% health, whichever the player picks.
+   - At most 5 sigils on one hunter.
+   - Two free refunds for each player in total. A refund returns every sigil on one hunter. There are no more after the second.
+   - The tutorial's first Kai rank-up stays as it is. Sigils players already hold are kept.
+   - Check the 5-sigil limit in the simulator with item 1. The save gains new fields, so old saves must load unchanged.
+5. **After launch:** an endless tower that opens after Normal, with a one-time reward per floor.
 
 ## Rules
 
 - Players keep every stage they have cleared. Weaker gear changes existing accounts, so the release note says so.
-- Check crystal income after items 2 and 3 with the simulator: more rewards must not undo the pacing.
+- Check crystal income after items 2 to 4 with the simulator: more rewards must not undo the pacing.
