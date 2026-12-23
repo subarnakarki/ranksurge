@@ -18,6 +18,7 @@ namespace Ranksurge.Tests
         {
             // The repo carries the FBX files and textures; controllers and rig prefabs are generated.
             HunterModelSetup.Apply();
+            WeaponPropSetup.Apply(); // the held weapons, so these tests don't depend on another fixture having run
         }
 
         [Test]

@@ -8,6 +8,10 @@ fraction the runtime's bounds normalization actually renders (see
 Calibration), the attack-dip band is set from the roster's 55%-sample range,
 and the monster pose bands are recorded.
 
+> **Since 2026-12-23** CI no longer runs captures (`capture.yml` is gone, see
+> [the plan](2026-12-23-remove-capture-jobs.md)). A model PR attaches rendered previews instead. `ModelQaShots` can still be
+> run by hand from a Unity editor (Test Runner, Play Mode); its sheets land in `capture/model-qa/`.
+
 ## Why this exists
 
 Every model defect found on 2026-12-15 was caught by Subarna's phone, not by

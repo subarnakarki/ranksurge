@@ -138,13 +138,17 @@ def measure(path, idle=None, attack="Attack", fractions=(0, 0.5, 1)):
     return out
 
 
+# Models whose basic attack is not their Attack take (MonsterModels.SlotClip).
+BASIC = {"lurker": "Skill1"}
+
+
 def row(p, opt):
     """One model's line, measured in a process of its own so the roster runs side by side."""
     if "--one" not in opt:
         cmd = [sys.executable, os.path.abspath(__file__), p, "--one", "1"] + [x for kv in opt.items() for x in kv]
         done = subprocess.run(cmd, capture_output=True, text=True, env=dict(os.environ, OPENBLAS_NUM_THREADS="1"))
         return done.stdout.strip() or p + " could not be measured: " + done.stderr.strip()[-200:]
-    r = measure(p, attack=opt.get("--clip", "Attack"), fractions=[float(v) for v in opt.get("--fractions", "0,0.5,1").split(",")])
+    r = measure(p, attack=opt.get("--clip", BASIC.get(os.path.basename(p)[:-4], "Attack")), fractions=[float(v) for v in opt.get("--fractions", "0,0.5,1").split(",")])
     return "%-14s %-10s %+7.4f %+7.4f %7.3f %7.3f %6.3f %+6.1f %+6.1f" % (os.path.basename(p)[:-4], r["idle"], r["ground"], r["feet"],
                                                                       r["attack"], r["move"], r["busy"], r["side"], r["front"])
 

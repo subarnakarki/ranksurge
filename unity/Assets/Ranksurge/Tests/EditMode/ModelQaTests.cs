@@ -68,8 +68,10 @@ namespace Ranksurge.Tests
         // Every hunter has an attack of their own since 2026-12-22 (tools/models/author_clips.py), all upright, so the
         // old 0.55-0.92 band for the shared crouching clip is gone. At 55% of the clip the roster reads 0.907-1.071 of
         // idle height, and the busiest tenth of the body is 0.086-0.38 of the hunter's height from where it stands in
-        // idle. A collapsed pose fails the first; a frozen or fused one, which only breathes, fails the second.
-        const float AttackMin = 0.80f, AttackMax = 1.15f, AttackMove = 0.05f;
+        // idle. A collapsed pose fails the first; one that never leaves idle fails the second. SwingMin
+        // compares moments of the attack with each other, so a clip frozen in a striking pose fails too: it reads 0, and
+        // the least a hunter moves is Brigid's 0.044. It looks at the busiest 2%, because some attacks swing only an arm.
+        const float AttackMin = 0.80f, AttackMax = 1.15f, AttackMove = 0.05f, SwingMin = 0.03f;
         // A standing foot bone sits at ankle height (~4-8% of span); Ines's folded shins held
         // hers at ~45%, and Pip's truncated mesh has no feet near the ground at all.
         const float FootBand = 0.15f;
@@ -103,7 +105,7 @@ namespace Ranksurge.Tests
             public string Error;
             public float BindMinY, BindHeight, BindSpanPct;
             public float IdleMinY, IdleMidMinY, IdleSpanPct, IdleSpanFull;
-            public float AttackSpanFull, AttackTravel;
+            public float AttackSpanFull, AttackTravel, AttackSwing;
             public float SoleMinY = float.MaxValue; // over the idle; MaxValue when no vertex belongs to a foot
             public float FootL, FootR;
             public bool HasFootL, HasFootR;
@@ -237,7 +239,8 @@ namespace Ranksurge.Tests
                     }
                 }
 
-                // The basic attack at 55% of its clip (the stance audit's sample).
+                // The basic attack at 55% of its clip (the stance audit's sample), then how far the body gets from that
+                // pose at other moments of the same clip, so a clip frozen in any pose reads as no swing.
                 attackClip.SampleAnimation(go, 0.55f * attackClip.length);
                 HunterCloth.PoseNow(go);
                 var struck = BakedPoints(go);
@@ -245,6 +248,14 @@ namespace Ranksurge.Tests
                 var travel = struck.Select((p, i) => Vector3.Distance(p, standing[i])).ToList();
                 travel.Sort();
                 m.AttackTravel = Percentile(travel, 0.90f) / m.BindHeight;
+                foreach (var frac in new[] { 0f, 0.25f, 0.8f })
+                {
+                    attackClip.SampleAnimation(go, frac * attackClip.length);
+                    HunterCloth.PoseNow(go);
+                    var swing = BakedPoints(go).Select((p, i) => Vector3.Distance(p, struck[i])).ToList();
+                    swing.Sort();
+                    m.AttackSwing = Mathf.Max(m.AttackSwing, Percentile(swing, 0.98f) / m.BindHeight);
+                }
                 return m;
             }
             catch (System.Exception e) // fully qualified: a plain "using System" would make Object ambiguous in this file
@@ -380,6 +391,7 @@ namespace Ranksurge.Tests
                 float tall = q.AttackSpanFull / q.IdleSpanFull;
                 if (tall < AttackMin || tall > AttackMax) failures.Add(m + " attack height ratio " + tall.ToString("0.000"));
                 if (q.AttackTravel < AttackMove) failures.Add(m + " barely moves in its attack: " + q.AttackTravel.ToString("0.000") + " of its height");
+                if (q.AttackSwing < SwingMin) failures.Add(m + " attack is frozen in one pose: " + q.AttackSwing.ToString("0.000") + " of its height");
             }
             Assert.IsEmpty(failures, string.Join("\n", failures));
         }

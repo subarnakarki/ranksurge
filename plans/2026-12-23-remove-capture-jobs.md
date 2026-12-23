@@ -1,6 +1,6 @@
 # Remove the capture jobs from CI
 
-Version 1.0, 2026-12-23. Asked for by the owner: "Let's remove all capture jobs in CI. They take too long and are not helping."
+Version 1.1, 2026-12-23. 1.1: the owner replaced the in-engine screenshot rule. Asked for by the owner: "Let's remove all capture jobs in CI. They take too long and are not helping."
 
 ## Change
 
@@ -17,5 +17,13 @@ Version 1.0, 2026-12-23. Asked for by the owner: "Let's remove all capture jobs 
 
 - CI no longer makes in-engine pictures. The capture tests' own checks (battle layout, the tutorial played start to finish,
   clip deformation) no longer run on pull requests either.
-- CLAUDE.md, AGENTS.md, GEMINI.md and the pull request template still ask for in-engine screenshots before a merge. Those are
-  the owner's rules, so they are unchanged here until the owner decides what replaces that step.
+
+## The screenshot rule
+
+The owner agreed the same day that a model pull request attaches rendered previews of the shipped files, and that the
+owner's check on a phone stays the final gate. CLAUDE.md, AGENTS.md, GEMINI.md and the pull request template say so now.
+
+## If captures are wanted again
+
+They may have been stuck rather than slow: the setup seems to replace the test's own scene, so nothing starts
+(finding 1 of the [code and build review](2026-12-23-code-build-review.md)). Not proven yet.

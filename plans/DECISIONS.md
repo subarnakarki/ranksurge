@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-23: A model PR attaches rendered previews instead of in-engine screenshots, and Subarna's phone check stays the final gate. Subarna answered "Yes" to changing the rule. See plans/2026-12-23-remove-capture-jobs.md.
 - 2026-12-23: All capture jobs leave CI, per Subarna ("Let's remove all capture jobs in CI. They take too long and are not helping."). See plans/2026-12-23-remove-capture-jobs.md.
 - 2026-12-19: Lantern Plaza: no Meshy (Subarna: "Skip Meshy"). The Unity build bakes the Blender lighting into atlases and ships the square as a binary mesh with a painted sky ring (plan 1.4).
 - 2026-12-19: Lantern Plaza renders use Kai's fixed model (plan 1.3). The fix left holes in his jacket hem, flagged for the hunter model fixes.
