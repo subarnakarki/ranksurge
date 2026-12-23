@@ -405,9 +405,10 @@ namespace Ranksurge.EditorTools
         /// <summary>
         /// Raised whenever the import settings below change, so Unity re-imports the hunter models
         /// even from a cached Library. 2: root turn and attack steps kept out (2026-12-14 polish pass).
-        /// 3: painted face textures clamp at their edges.
+        /// 3: painted face textures clamp at their edges. 4: base maps ASTC 8x8, metallic and normal maps at 512
+        /// (plans/2026-12-23-battle-feel-and-size-build.md).
         /// </summary>
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
         void OnPreprocessModel()
         {
@@ -475,6 +476,7 @@ namespace Ranksurge.EditorTools
                 rt.wrapMode = TextureWrapMode.Repeat;
                 rt.maxTextureSize = 2048;
                 rt.textureCompression = TextureImporterCompression.CompressedHQ;
+                ShipSize(rt, rigModel);
                 if (assetPath.EndsWith(rigModel + "-normal.png")) rt.textureType = TextureImporterType.NormalMap;
                 else if (assetPath.EndsWith(rigModel + "-metallic-smoothness.png")) rt.sRGBTexture = false;
                 else if (assetPath.EndsWith(rigModel + "-face.png")) rt.wrapMode = TextureWrapMode.Clamp;
@@ -487,10 +489,22 @@ namespace Ranksurge.EditorTools
             t.wrapMode = TextureWrapMode.Repeat;
             t.maxTextureSize = 2048;
             t.textureCompression = TextureImporterCompression.CompressedHQ;
+            ShipSize(t, id);
             if (assetPath.EndsWith(id + "-normal.png"))
                 t.textureType = TextureImporterType.NormalMap;
             else if (assetPath.EndsWith(id + "-metallic-smoothness.png"))
                 t.sRGBTexture = false;
+        }
+
+        /// <summary>
+        /// Base and face maps keep their full 2048 in lighter 8x8 blocks (6x6 at 2048 would make the app larger,
+        /// not smaller). Metallic and normal maps are nearly flat, so they ship at 512 on every platform, which
+        /// lets captures show the same detail as the phone.
+        /// </summary>
+        void ShipSize(TextureImporter t, string model)
+        {
+            if (assetPath.EndsWith(model + "-normal.png") || assetPath.EndsWith(model + "-metallic-smoothness.png")) t.maxTextureSize = 512;
+            else ArtImporter.AndroidTexture(t, 2048, TextureImporterFormat.ASTC_8x8);
         }
     }
 }

@@ -1,10 +1,11 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// Two original music loops synthesised at startup (no audio files): a calm city theme for menus and the
+    /// Two original music loops synthesised at startup on a background thread (no audio files): a calm city theme for menus and the
     /// map, and a driving theme for battles. Notes wrap around the end of the buffer so each loop is seamless.
     /// Switching screens crossfades between them.
     /// </summary>
@@ -16,6 +17,7 @@ namespace Ranksurge.Game
         static Music _i;
         AudioSource _a, _b;
         AudioClip _city, _battle;
+        Task<float[]> _cityNotes, _battleNotes;
         Track _want = Track.None, _playing = Track.None;
 
         public static float Volume
@@ -33,15 +35,20 @@ namespace Ranksurge.Game
             _i._a = host.AddComponent<AudioSource>();
             _i._b = host.AddComponent<AudioSource>();
             foreach (var s in new[] { _i._a, _i._b }) { s.loop = true; s.playOnAwake = false; s.spatialBlend = 0; s.volume = 0; }
+            // Tens of millions of sine calls: on the main thread this froze the first screen and the first battle.
+            // The battle loop follows the city one, so it is ready long before the first fight and uses one core.
+            _i._cityNotes = Task.Run(CityNotes);
+            _i._battleNotes = _i._cityNotes.ContinueWith(_ => BattleNotes(), TaskScheduler.Default);
         }
 
         public static void Play(Track t) { if (_i != null) _i._want = t; }
 
         void Update()
         {
-            if (_want != _playing)
+            // A track that is still being computed starts as soon as it is ready; until then the old one plays on.
+            if (_want != _playing && Ready(_want))
             {
-                var clip = _want == Track.City ? (_city ??= MakeCity()) : _want == Track.Battle ? (_battle ??= MakeBattle()) : null;
+                var clip = _want == Track.City ? (_city ??= Clip("music-city", _cityNotes)) : _want == Track.Battle ? (_battle ??= Clip("music-battle", _battleNotes)) : null;
                 // The old track fades out on _b while the new one starts on _a.
                 (_a, _b) = (_b, _a);
                 _a.clip = clip; _a.volume = 0;
@@ -55,7 +62,17 @@ namespace Ranksurge.Game
             if (_b.volume <= 0 && _b.isPlaying) _b.Stop();
         }
 
-        // ---------- synthesis ----------
+        bool Ready(Track t) => t == Track.City ? _cityNotes.IsCompleted : t != Track.Battle || _battleNotes.IsCompleted;
+
+        static AudioClip Clip(string name, Task<float[]> notes)
+        {
+            if (notes.IsFaulted) { Debug.LogWarning($"{name} could not be made: {notes.Exception?.GetBaseException().Message}"); return null; }
+            var clip = AudioClip.Create(name, notes.Result.Length, 1, Rate, false);
+            clip.SetData(notes.Result, 0);
+            return clip;
+        }
+
+        // ---------- synthesis (runs on a background thread: no Unity objects below this line) ----------
 
         static float Hz(int midi) => 440f * Mathf.Pow(2, (midi - 69) / 12f);
 
@@ -93,19 +110,17 @@ namespace Ranksurge.Game
             for (int i = 0; i < n; i++) buf[i] += wet[i];
         }
 
-        static AudioClip Finish(string name, float[] buf)
+        static float[] Finish(float[] buf)
         {
             float peak = 0.0001f;
             foreach (var v in buf) peak = Mathf.Max(peak, Mathf.Abs(v));
             float g = 0.75f / peak;
             for (int i = 0; i < buf.Length; i++) buf[i] = (float)Math.Tanh(buf[i] * g * 1.2f) * 0.85f;
-            var clip = AudioClip.Create(name, buf.Length, 1, Rate, false);
-            clip.SetData(buf, 0);
-            return clip;
+            return buf;
         }
 
         /// <summary>A minor, 84 bpm: soft pad, a plucked arpeggio with echo, and a slow bass.</summary>
-        static AudioClip MakeCity()
+        static float[] CityNotes()
         {
             const float bpm = 84; float beat = 60f / bpm;
             int[][] chords = { new[] { 57, 60, 64 }, new[] { 53, 57, 60 }, new[] { 48, 52, 55 }, new[] { 55, 59, 62 }, new[] { 57, 60, 64 }, new[] { 53, 57, 60 }, new[] { 50, 53, 57 }, new[] { 52, 56, 59 } };
@@ -122,11 +137,11 @@ namespace Ranksurge.Game
                     Note(buf, t0 + k * beat * 0.5f, beat * 0.45f, Hz(arp[k]), Pluck, 0.004f, 0.25f, k == 0 ? 0.16f : 0.11f);
             }
             Echo(buf, beat * 0.75f, 0.3f);
-            return Finish("music-city", buf);
+            return Finish(buf);
         }
 
         /// <summary>D minor, 140 bpm: kick, snare and hats, a pulsing bass, a saw pad and a lead hook.</summary>
-        static AudioClip MakeBattle()
+        static float[] BattleNotes()
         {
             const float bpm = 140; float beat = 60f / bpm;
             int[][] chords = { new[] { 50, 53, 57 }, new[] { 46, 50, 53 }, new[] { 48, 52, 55 }, new[] { 45, 49, 52 }, new[] { 50, 53, 57 }, new[] { 46, 50, 53 }, new[] { 48, 52, 55 }, new[] { 45, 49, 52 } };
@@ -161,7 +176,7 @@ namespace Ranksurge.Game
                 }
             }
             Echo(buf, beat * 0.5f, 0.18f);
-            return Finish("music-battle", buf);
+            return Finish(buf);
         }
     }
 }

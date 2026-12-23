@@ -126,9 +126,30 @@ namespace Ranksurge.Game
         public static SpriteRenderer Flash(Texture2D tex, Vector3 pos, Color color, float fromScale, float toScale, float duration,
             float rotation = 0, float intensity = 2.5f, int order = OrderFx, System.Func<float, float> ease = null, float holdAlpha = 0.15f)
         {
+            if (FeelSettings.ReduceFlashing && order >= OrderFx && !FlashAllowed(pos)) color.a = 0;
             var sr = GlowSprite(tex, pos, color, fromScale, rotation, intensity, order);
             App.I.StartCoroutine(FlashRoutine(sr, fromScale, toScale, duration, ease ?? Ease.OutCubic, holdAlpha));
             return sr;
+        }
+
+        // Reduce flashing: where and when effects flashed in the last second.
+        static readonly List<(Vector3 pos, float time)> _flashes = new List<(Vector3, float)>();
+
+        /// <summary>At most three flashes a second around one spot. Layers drawn in the same moment count as one flash.</summary>
+        static bool FlashAllowed(Vector3 pos)
+        {
+            float now = Time.unscaledTime;
+            _flashes.RemoveAll(f => now - f.time > 1f || f.time > now);
+            int near = 0;
+            foreach (var f in _flashes)
+            {
+                if ((f.pos - pos).sqrMagnitude > 4f) continue;
+                if (now - f.time < 0.05f) return true;
+                near++;
+            }
+            if (near >= 3) return false;
+            _flashes.Add((pos, now));
+            return true;
         }
 
         static IEnumerator FlashRoutine(SpriteRenderer sr, float a, float b, float duration, System.Func<float, float> ease, float hold)
@@ -247,8 +268,9 @@ namespace Ranksurge.Game
         /// <summary>Standard hit: flash, sparks and a ring at the target.</summary>
         public static void Impact(Vector3 p, Color color, float power = 1f)
         {
-            Flash(Art.GlowTex, p, color, 0.6f * power, 2.6f * power, 0.28f, 0, 3f);
-            Flash(Art.RingTex, p, color, 0.4f * power, 2.8f * power, 0.35f, 0, 2.5f);
+            // Both start near full size: the hit-stop holds the first frame, so that is the one people see.
+            Flash(Art.GlowTex, p, color, 1.6f * power, 2.6f * power, 0.28f, 0, 3f);
+            Flash(Art.RingTex, p, color, 1.2f * power, 2.8f * power, 0.35f, 0, 2.5f);
             Burst(Kind.Spark, p, Color.Lerp(color, Color.white, 0.4f), (int)(14 * power), 9f * power, 0.32f, 0.35f);
             Burst(Kind.Glow, p, color, (int)(6 * power), 2.5f, 0.6f * power, 0.45f);
         }
@@ -256,14 +278,18 @@ namespace Ranksurge.Game
         // ---------- camera ----------
 
         static float _trauma;
-        public static void Shake(float amount) { _trauma = Mathf.Min(1.2f, _trauma + amount); }
+        /// <summary>Shakes the camera at least this hard. Hits close together take the strongest instead of adding up,
+        /// so 3x speed does not shake harder than 1x.</summary>
+        public static void Shake(float amount) { _trauma = Mathf.Clamp(amount, _trauma, 1.2f); }
+        /// <summary>Adds to the shake: the long rumbles of the death cues are built from small steps.</summary>
+        public static void Rumble(float amount) { _trauma = Mathf.Min(1.2f, _trauma + amount); }
 
         /// <summary>Called by App every frame: returns the camera offset for the current shake.</summary>
         public static Vector3 ShakeOffset(float dt)
         {
             if (_trauma <= 0) return Vector3.zero;
             _trauma = Mathf.Max(0, _trauma - dt * 1.8f);
-            float s = _trauma * _trauma * 0.45f;
+            float s = _trauma * _trauma * 0.45f * FeelSettings.ShakeScale;
             float t = Time.unscaledTime * 35f;
             return new Vector3((Mathf.PerlinNoise(t, 0.3f) - 0.5f) * 2 * s, (Mathf.PerlinNoise(0.7f, t) - 0.5f) * 2 * s, 0);
         }

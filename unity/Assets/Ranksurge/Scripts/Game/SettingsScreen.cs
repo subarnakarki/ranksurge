@@ -24,6 +24,16 @@ namespace Ranksurge.Game
             y = Section(body, y, "Sound");
             y = MusicRow(body, y);
             y = SfxRow(body, y);
+            y = Section(body, y - 30, "Battle feel");
+            y = ChoiceRow(body, y, "Screen shake", "How far hits move the picture", FeelSettings.ShakeName, FeelSettings.Shake > 0,
+                () => FeelSettings.Shake = (FeelSettings.Shake + 2) % 3);
+            y = ChoiceRow(body, y, "Reduce flashing", "Softer and fewer bright flashes", FeelSettings.ReduceFlashing ? "On" : "Off", FeelSettings.ReduceFlashing,
+                () => FeelSettings.ReduceFlashing = !FeelSettings.ReduceFlashing);
+            y = ChoiceRow(body, y, "Vibration", "On strong hits and knock-outs", FeelSettings.Vibration ? "On" : "Off", FeelSettings.Vibration, () =>
+            {
+                FeelSettings.Vibration = !FeelSettings.Vibration;
+                Haptics.Play(Buzz.Medium);
+            });
             y = Section(body, y - 30, "Gear");
             y = AutoSalvageRow(body, y);
             y = Section(body, y - 30, "Progress");
@@ -45,6 +55,9 @@ namespace Ranksurge.Game
                 "Story voices made with Piper open voices. Veyra's voice uses the \"alba\" voice, trained on data from the University of Edinburgh (CC BY 4.0).",
                 32, Palette.TextDim, TextAnchor.UpperLeft);
             about.rectTransform.At(0, 1, 10, y - 10, 980, 300);
+            // Hidden: seven taps here show or hide the performance readout.
+            int taps = 0;
+            about.Tappable(() => { if (++taps % PerfReadout.Taps == 0) PerfReadout.Toggle(); });
             body.sizeDelta = new Vector2(0, -y + 340);
         }
 
@@ -101,6 +114,18 @@ namespace Ranksurge.Game
                 App.Show(this);
             }, Sfx.Muted ? Ui.Style.Secondary : Ui.Style.Primary, 38);
             b.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
+        float ChoiceRow(RectTransform body, float y, string label, string hint, string value, bool lit, Action change)
+        {
+            var row = Row(body, y, label, hint);
+            Ui.Button(row, value, () =>
+            {
+                change();
+                Sfx.Play(Sfx.Click);
+                App.Show(this);
+            }, lit ? Ui.Style.Primary : Ui.Style.Secondary, 38).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
         }
 

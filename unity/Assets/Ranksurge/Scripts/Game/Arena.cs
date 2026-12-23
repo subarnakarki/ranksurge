@@ -1874,6 +1874,11 @@ namespace Ranksurge.Game
         /// them once its units are placed, and clears them when it closes); null means the slot table.</summary>
         public static IList<Vector3> Live;
 
+        /// <summary>The painting is drawn this much bigger, scaled about its floor line, so its edges stay hidden while it shakes.</summary>
+        public const float ShakeRoom = 0.03f;
+        /// <summary>Most the painting moves with a shake, in screen widths and heights.</summary>
+        public const float ShakeMax = 0.015f;
+
         SpriteRenderer _sr;
 
         void Awake() => _sr = GetComponent<SpriteRenderer>();
@@ -1911,6 +1916,15 @@ namespace Ranksurge.Game
             return new Vector2(h, bottom);
         }
 
+        /// <summary>How far in front of the camera the fighters stand, on average.</summary>
+        static float FightersDepth(Transform cam)
+        {
+            var feet = Live ?? FeetPoints;
+            float sum = 0;
+            for (int i = 0; i < feet.Count; i++) sum += Vector3.Dot(feet[i] - cam.position, cam.forward);
+            return feet.Count > 0 ? Mathf.Max(4f, sum / feet.Count) : 12f;
+        }
+
         void LateUpdate()
         {
             var cam = App.I != null ? App.I.Cam : Camera.main;
@@ -1918,12 +1932,25 @@ namespace Ranksurge.Game
             var t = cam.transform;
             float fh = 2f * Distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
             var size = _sr.sprite.bounds.size;
+            // Laid out from where the camera rests, not from where a shake has pushed it, so the floor line holds still.
+            var shake = App.I != null ? App.I.Shake : Vector3.zero;
+            var shaken = t.position;
+            t.position = shaken - t.rotation * shake;
             float feet = FarthestFeet(cam);
+            float depth = FightersDepth(t);
+            t.position = shaken;
             var p = Place(cam.aspect, size.x / size.y, Floor, feet);
+            float floorLine = p.y + p.x * (1 - Floor);
+            p = new Vector2(p.x * (1 + ShakeRoom), floorLine - p.x * (1 + ShakeRoom) * (1 - Floor));
+            // The fighters slide across the screen by shake / depth. Slide the painting by the same amount,
+            // or they skate over a floor that stands still.
+            float k0 = Distance / depth, down = Mathf.Min(ShakeMax, ShakeRoom * p.x * Floor / (1 + ShakeRoom));
+            var slide = new Vector2(Mathf.Clamp(-shake.x * k0, -ShakeMax * fh * cam.aspect, ShakeMax * fh * cam.aspect),
+                Mathf.Clamp(-shake.y * k0, -down * fh, ShakeMax * fh));
             // A hair over, so no seam shows at the screen's edges.
             float k = p.x * fh / size.y * 1.004f;
             float centre = (p.y + p.x * 0.5f - 0.5f) * fh;
-            transform.SetPositionAndRotation(t.position + t.forward * Distance + t.up * centre, t.rotation);
+            transform.SetPositionAndRotation(t.position + t.forward * Distance + t.up * (centre + slide.y) + t.right * slide.x, t.rotation);
             transform.localScale = new Vector3(k, k, 1);
         }
     }

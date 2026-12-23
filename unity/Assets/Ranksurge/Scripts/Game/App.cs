@@ -69,6 +69,7 @@ namespace Ranksurge.Game
             Canvas = MakeUi();
             Sfx.Init(gameObject);
             Music.Init(gameObject);
+            PerfReadout.Init(gameObject);
             Save = SaveStore.Load();
             Art.LookOf = id =>
             {
@@ -128,10 +129,17 @@ namespace Ranksurge.Game
             SetCameraPose(position, Quaternion.LookRotation(lookAt - position, Vector3.up));
         }
 
+        /// <summary>This frame's shake, in the camera's own axes. The painted backdrop moves with it (CameraBackdrop).</summary>
+        public Vector3 Shake { get; private set; }
+
+        /// <summary>The open screen's name, for the performance readout.</summary>
+        public string ScreenName => _screen != null ? _screen.GetType().Name : "";
+
         /// <summary>Moves the camera; shake is added on top every frame.</summary>
         public void SetCameraPose(Vector3 position, Quaternion rotation)
         {
             _camHome = position; _camRot = rotation;
+            Shake = Vector3.zero;
             Cam.transform.SetPositionAndRotation(position, rotation);
         }
 
@@ -183,7 +191,8 @@ namespace Ranksurge.Game
             // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
             CloudSync.Tick();
-            Cam.transform.SetPositionAndRotation(_camHome + _camRot * Fx.ShakeOffset(Time.unscaledDeltaTime), _camRot);
+            Shake = Fx.ShakeOffset(Time.unscaledDeltaTime);
+            Cam.transform.SetPositionAndRotation(_camHome + _camRot * Shake, _camRot);
             // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
             // An overlay with its own Back (item details, item list) closes first, top one only.
             if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
@@ -211,6 +220,8 @@ namespace Ranksurge.Game
             TimeScale = 1f;
             _screen?.Close();
             Fx.ClearAll();
+            // A bloom pulse stopped half way would leave the whole game too bright.
+            PostFx.Reset();
             Ui.Clear(World);
             Ui.Clear(UiRoot);
             Ui.Clear(UiFullRoot);

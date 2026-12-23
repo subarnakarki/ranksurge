@@ -62,6 +62,13 @@ namespace Ranksurge.Game
             return Models.Contains("boss-" + id) ? "boss-" + id : null;
         }
 
+        /// <summary>How tall the model with this key stands in battle (BattleLayout), for captures and size checks.</summary>
+        public static float HeightFor(string key)
+        {
+            string id = key == "hive-soldier" ? "ant" : IsBossKey(key) ? key.Substring(5) : key;
+            return BattleLayout.HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Monster, boss = IsBossKey(key), defId = id });
+        }
+
         public static string ResourcePath(string key) => "Models/Monsters/" + key;
 
         /// <summary>A weapon prop a boss model carries: the prop's name (a Models/Weapons source, set

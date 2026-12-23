@@ -153,6 +153,23 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void MinionsStandBelowTheirBosses()
+        {
+            // Length per metre of height, from the FBX bind poses: long bodies are what made minions outgrow bosses.
+            foreach (var (id, minion, boss) in new[] { ("wolf", 2.161f, 1.232f), ("ant", 1.586f, 0.917f) })
+            {
+                float h = HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Monster, defId = id });
+                float b = HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Monster, defId = id, boss = true });
+                Assert.AreEqual(BossHeight, b, id + ": bosses keep their size");
+                Assert.Less(h, b * 0.5f, id + " height");
+                Assert.Less(h * minion, b * boss * 0.75f, id + " length");
+                Assert.AreEqual(EchoHeight, HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Echo, defId = id }), id + ": Echoes keep their size");
+            }
+            Assert.AreEqual(EnemyHeight, MinionHeight("goblin"), 1e-4f);
+            foreach (var id in MinionScale.Keys) Assert.IsTrue(GameData.Monsters.ContainsKey(id), id);
+        }
+
+        [Test]
         public void StackedPlatesSeparateVerticallyAndStayInBounds()
         {
             var bounds = new Box(0, 0, 1080, 1200);
