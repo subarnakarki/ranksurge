@@ -1,12 +1,13 @@
-# Cloud save for launch, backup codes for development only
+# Cloud save, at a later date
 
-Version 1.0, 2026-12-23. The owner decided both points below. Nothing is built yet.
+Version 1.1, 2026-12-23. 1.1: the owner moved this work to a later date and keeps backup codes until then. Nothing is built yet.
 Evidence: the [save safety review](2026-12-23-save-safety-review.md); findings are numbered as there.
 
 ## Decisions
 
-- **The game launches with cloud save on.** This replaces the review's advice to launch with it off.
-- **Backup codes are for local development and testing, never in the store build.** The owner's reason: people could work out
+- **Cloud save is worked on later, and is meant to be on in production.** This replaces the review's advice to launch with it off.
+- **Backup codes stay in the game for now.** They leave the store build when cloud save ships, and no later than the first
+  real-money sale. The owner's reason: people could work out
   how to make codes and unlock paid content.
 
 ## Is the worry about codes right?
@@ -20,9 +21,9 @@ a player owns.
 
 ## Work, in order
 
-1. **Hide backup codes in the store build.** Remove the copy and load rows from Settings, and the code behind them, unless it
+1. **Hide backup codes in the store build**, together with switching cloud save on. Remove the copy and load rows from Settings, and the code behind them, unless it
    is a development or test build. The Play bundle must not contain them; check that in the build.
-2. **Safe loading** (finding 1): an unreadable save never starts a new game silently.
+2. **Safe loading** (finding 1), done earlier in the [review fixes](2026-12-23-review-fixes-build.md): an unreadable save never starts a new game silently.
 3. **Sync rewrite** (7 to 10): write lock, upload ids, the losing copy kept, clear messages.
 4. **Google Play Games sign-in** (11), or cloud save does not survive a reinstall. Needs the owner's Unity Cloud and Play
    Console setup.

@@ -2,7 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
-- 2026-12-23: The game launches with cloud save on, and backup codes are for local development and testing only, never in production, per Subarna (codes could be reverse engineered to unlock paid content). See plans/2026-12-23-cloud-save-for-launch.md.
+- 2026-12-23: Every finding from every skill review is fixed in one new PR after #212 is merged. Backup codes stay for now, cloud save is worked on at a later date, and codes are not meant for production once it ships, per Subarna. See plans/2026-12-23-review-fixes-build.md and plans/2026-12-23-cloud-save-for-launch.md.
 - 2026-12-23: Surge Sigils boost any owned hunter, not only Kai: +1% attack or health each, at most 5 on one hunter, per Subarna ("work on any hunter limit of 5 and free refunds up to 2 refunds"). Read as two refunds per player in total. See plans/2026-12-23-story-pacing-and-mode-rewards.md.
 - 2026-12-23: Story pacing targets for a free player: Normal by about day 7, Medium 16, Hard 30. The Ladder gets weekly rank rewards, Expeditions grow with Medium and Hard clears, and an endless tower waits until after launch. Subarna: "Yeah, that's good." See plans/2026-12-23-story-pacing-and-mode-rewards.md.
 - 2026-12-23: A model PR attaches rendered previews instead of in-engine screenshots, and Subarna's phone check stays the final gate. Subarna answered "Yes" to changing the rule. See plans/2026-12-23-remove-capture-jobs.md.
