@@ -1,7 +1,7 @@
 # A subtle marker for the enemy being attacked (2026-12-23)
 
-**Status: the owner picked A, the floor arc (2026-12-23). Built, and tried on the owner's phone: it looks good, but on back-row monsters it is hidden by whoever stands in front. The owner asked for something new, perhaps
-at the head. Mocks below; waiting for a pick, no new game code.**
+**Status: no target marker during attacks (owner, 2026-12-23: the star "looks weird", just shake and red effects). Built as in
+"Final direction" at the end; the sections before it are the history. The owner's device verdict is still to come.**
 
 **Goal.** The owner wants the red circles gone during attacks, but still wants a mark on who is being attacked, kept subtle.
 
@@ -52,3 +52,13 @@ Five more directions, asked for by the owner, in `plans/art/target-marker/more-i
 
 The owner asked to see 5 in motion: `plans/art/target-marker/falling-star/falling-star.mp4` (painted over the screenshot; back row,
 front row, then a slow replay). The fall takes 0.8 s, the longest wind-up `BattleScreen` allows; shorter attacks need a faster fall.
+
+## Final direction: the hit shows the target
+
+- Attacks draw no floor mark. The red ring came from `plans/2026-12-21-universal-battle-layout.md`, which replaced the Focus tag
+  with a ring and also flashed it under attack targets.
+- `UnitView.Hit`: an attack flashes the struck unit red (about 0.3 s) and throws red sparks from its body, more on a critical.
+  Burn and poison ticks keep their quick pale flash.
+- `UnitView.Knock`: a 0.45 s side-to-side shake that dies down on the home spot, in place of the single push. A new hit restarts it.
+- Both sides react the same way, in any row.
+- The gold floor arc stays only under the enemy the player tapped to focus.

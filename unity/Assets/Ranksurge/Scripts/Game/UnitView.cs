@@ -80,6 +80,8 @@ namespace Ranksurge.Game
         static MaterialPropertyBlock _mpb;
         float _flash, _rim, _dissolve;
         Color _flashColor = Color.white, _rimColor;
+        const float QuickFade = 6f, StruckFade = 2.6f;
+        float _flashFade = QuickFade;
         float _phase;
 
         public Vector3 Center => Root.position + Vector3.up * Height * 0.48f;
@@ -122,8 +124,8 @@ namespace Ranksurge.Game
                 shadowGo.transform.localScale = new Vector3(height * 0.5f, height * 0.36f, 1);
             }
 
-            // The target mark: one thin pale-gold arc on the floor in front of the feet, under the focused
-            // enemy and an attack's targets only (plans/2026-12-23-subtle-target-marker.md).
+            // The focus mark: one thin pale-gold arc on the floor in front of the feet, under the enemy the
+            // player tapped. Attacks draw no mark: the hit itself shows it (plans/2026-12-23-subtle-target-marker.md).
             var arcGo = new GameObject("target-arc");
             arcGo.transform.SetParent(Root, false);
             _arc = arcGo.AddComponent<SpriteRenderer>();
@@ -319,8 +321,7 @@ namespace Ranksurge.Game
 
         void TickArc(float dt)
         {
-            _arcHold = Mathf.Max(0, _arcHold - dt);
-            bool on = (_focused || _arcHold > 0) && !Dead && _vis > 0.5f;
+            bool on = _focused && !Dead && _vis > 0.5f;
             _arcA = Mathf.MoveTowards(_arcA, on ? 1f : 0f, dt / (on ? ArcFadeIn : ArcFadeOut));
             _arc.enabled = _arcA > 0;
             if (!_arc.enabled) return;
@@ -419,10 +420,6 @@ namespace Ranksurge.Game
         /// <summary>Shows or hides the target arc that marks the focused enemy.</summary>
         public void SetFocused(bool on) { _focused = on && !Dead; }
         bool _focused;
-        float _arcHold;
-
-        /// <summary>Shows the target arc under this unit for a moment (the target of an attack).</summary>
-        public void FlashTarget(float seconds) { if (!Dead) _arcHold = Mathf.Max(_arcHold, seconds); }
 
         // ---------- plates: idle size, Lv, the boss card, separation ----------
 
@@ -601,7 +598,7 @@ namespace Ranksurge.Game
             PlaceHud();
             TickArc(dt);
             _bodyTr.localScale = new Vector3(_bodyScale.x * (2 - breathe), _bodyScale.y * breathe, 1);
-            _flash = Mathf.MoveTowards(_flash, 0, dt * 6f);
+            _flash = Mathf.MoveTowards(_flash, 0, dt * _flashFade);
             // The turn and the targets show on the name, not as a ring on the floor: the acting unit's
             // name glows gold, targetable enemies' names pulse red.
             if (_nameText)
@@ -721,28 +718,50 @@ namespace Ranksurge.Game
         public float SkillImpactDelay(SkillSlot slot) =>
             _hunter != null ? _hunter.ImpactDelay(slot) : _rig != null ? _rig.ImpactDelay(slot) : 0f;
 
-        public void Hit(Color by, bool heavy)
+        /// <summary>The hit reaction: a flash and a shake. An attack's hit (struck) flashes red and throws red sparks;
+        /// burn and poison ticks keep the quick pale flash.</summary>
+        public void Hit(Color by, bool heavy, bool struck = false)
         {
             _hunter?.PlayHit();
             _rig?.PlayHit();
-            _flash = 1f; _flashColor = Color.Lerp(Color.white, by, 0.2f);
+            _flash = struck ? 0.8f : 1f;
+            _flashColor = struck ? Palette.HpEnemy : Color.Lerp(Color.white, by, 0.2f);
+            _flashFade = struck ? StruckFade : QuickFade;
             Apply();
+            if (struck)
+            {
+                Fx.Burst(Fx.Kind.Spark, Center, Palette.HpEnemy, heavy ? 20 : 12, heavy ? 8f : 6f, 0.3f, 0.4f);
+                Fx.Burst(Fx.Kind.Glow, Center, Palette.HpEnemy, heavy ? 6 : 3, 2f, 0.5f, 0.4f);
+            }
             var dir = _3d ? (IsEnemy ? Arena.FormationSide * 1.6f : -Arena.FormationSide * 1.6f) : (IsEnemy ? Vector3.up : Vector3.down);
             // 3D models take a bigger knock so the hit reaction reads across the field (2026-12-14 playtest).
             float push = _hunter != null || _rig != null ? (heavy ? 0.5f : 0.3f) : (heavy ? 0.35f : 0.2f);
             App.I.StartCoroutine(Knock(dir * push));
         }
 
-        IEnumerator Knock(Vector3 offset)
+        int _knock;
+
+        /// <summary>Knocks the unit back, then rattles it side to side until it settles on its home spot.</summary>
+        IEnumerator Knock(Vector3 push)
         {
-            // Knocks always settle back on the home spot (two knocks in a row used to drift),
-            // unless the battle screen is moving this unit right now.
+            const float Seconds = 0.45f, Shakes = 5f;
+            // The newest hit owns the body, so fast multi-hits restart the shake and never drift.
+            int mine = ++_knock;
+            bool staged = Staged;
             var from = Root.position;
-            yield return Tween.Move(Root, from + offset, 0.07f, Ease.OutQuad);
-            yield return Tween.Move(Root, Staged || Dead ? from : Home, 0.3f, Ease.OutBack);
+            var rest = staged || Dead ? from : Home;
+            for (float t = 0; t < Seconds; t += Time.deltaTime)
+            {
+                // The battle screen has started moving this unit, or a newer hit has landed.
+                if (mine != _knock || Staged != staged) yield break;
+                float k = t / Seconds, fade = (1 - k) * (1 - k), start = Mathf.Clamp01(t / 0.05f);
+                Root.position = Vector3.Lerp(from, rest + push * (Mathf.Cos(k * Shakes * 2f * Mathf.PI) * fade), start);
+                yield return null;
+            }
+            if (mine == _knock && Staged == staged) Root.position = rest;
         }
 
-        public void Glint(Color c) { _flash = 0.7f; _flashColor = c; Apply(); }
+        public void Glint(Color c) { _flash = 0.7f; _flashColor = c; _flashFade = QuickFade; Apply(); }
 
         /// <summary>Seconds a 3D hunter's Dead clip plays before the dissolve starts.</summary>
         public const float DeathFall = 1.4f;
