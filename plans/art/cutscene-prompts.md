@@ -1,5 +1,6 @@
 # Gemini prompts for the cutscenes
 
+**Version 1.1** (2026-12-24): all seven were painted in Higgsfield (Seedream 5.5) instead of Gemini, on Subarna's ask; the full-size results are in `cutscene-refs/`. Subarna picked Kai E; the other six wait for a yes. Two needed a second pass: the officer's badge (it showed an open eye) and young Sera's street (it looked medieval; now modern).
 **Version 1.0** (2026-12-24). Seven pictures, in the order the videos need them. For [the scripts](../2026-12-24-cutscene-scripts-v6.md).
 
 For each one: attach the picture named under **Attach**, paste the prompt, and save the result under the name given. If the

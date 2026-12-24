@@ -1,14 +1,15 @@
 # Making the cutscenes: art, format, playback
 
+**Version 1.2** (2026-12-24): all seven pictures painted in Higgsfield and saved in `art/cutscene-refs/`; first video tests made.
 **Version 1.1** (2026-12-24): prompts moved to their own file and grown to all seven pictures; Kai's E portrait changes his
 posture and light as well as his face, because Subarna wants the sad, dull look gone.
 **Version 1.0** (2026-12-24): first version. Subarna agreed all six picks below ("That looks good").
-Scripts: [cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md). Nothing is generated until Subarna says so.
+Scripts: [cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md). 
 
 | # | Pick | Status |
 |---|---|---|
-| 1 | Veyra's coat goes mostly black with violet edges, so she can't be mistaken for Sera | Prompt below, needs painting |
-| 2 | Kai's E portrait turns confident, with a half smile; same face and clothes | Prompt below, needs painting |
+| 1 | Veyra's coat goes mostly black with violet edges, so she can't be mistaken for Sera | Painted, waits for Subarna's yes |
+| 2 | Kai's E portrait turns confident, with a half smile; same face and clothes | Painted, picked by Subarna; not in the game yet |
 | 3 | Video references of Kai lose the stone dungeon; the cards in the game stay as they are | Done: `plans/art/cutscene-refs/` |
 | 4 | 9:16 portrait, no text in the picture | In the script rules |
 | 5 | The cutscene screen plays a scene's video if it has one, and today's scene if not | Planned below |
@@ -22,8 +23,8 @@ After painting: check each against the old picture, import with `tools/art/impor
 
 ## References
 
-`agent-tools/cut_character_refs.py` cut Kai D to S, Sera, Narae and Gunho onto plain grey. Kai E and Veyra wait for their
-repaints. Kai's A reference is the late look (sash and violet light), so it is only right from the chapter 6 ending on.
+`agent-tools/cut_character_refs.py` cut Kai D to S, Sera, Narae and Gunho onto plain grey. The seven new
+paintings are the `.jpg` files beside them, with their backgrounds. Kai's A reference is the late look (sash and violet light), so it is only right from the chapter 6 ending on.
 
 ## Playing the videos (its own pull request)
 
