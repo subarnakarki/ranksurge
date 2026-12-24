@@ -97,6 +97,9 @@ Another agent reviewed #214 and found no blocker. Its twelve findings, fixed in 
   comment now says so.
 - **CI:** moving a file out of `unity/` counts as a game change, "Ready to merge" waits for the hunter model checks, a store build can't be dropped by a
   push, and other labels don't cancel tests.
+- **Unity build on `main`:** #214 was merged before its Unity checks finished, and they failed. Two balance tests used internal members of the
+  rules, which Unity builds as an assembly of their own. The two methods are public now, and `unity/ci/Rules` gives the quick checks the same split, so
+  this fails in two minutes and not only in Unity.
 - **Small:** build output removed from `agent-tools/sound-check`, a flood of errors no longer writes the file every frame, one old comment.
 
 ## Needs something from the owner first
