@@ -108,15 +108,20 @@ namespace Ranksurge.Core
             return list.OrderByDescending(x => x.Item1).ToList();
         }
 
-        /// <summary>The set line on the gear screen: the set closest to complete, or null when nothing is started.</summary>
-        public (bool complete, string text)? SetLine()
+        /// <summary>The set lines on the gear screen: every set with a bonus on, the one closest to complete first.</summary>
+        public List<(bool complete, string text)> SetLines()
         {
-            var top = _sets.OrderByDescending(kv => kv.Value).ThenBy(kv => kv.Key, StringComparer.Ordinal).FirstOrDefault();
-            var set = GearSets.Get(top.Key);
-            if (set == null || top.Value < GearSets.TwoPiece) return null;
-            string effect = Lower(GearSets.EffectText(set.four));
-            if (top.Value >= GearSets.FourPiece) return (true, $"{set.name} set complete: {effect}");
-            return (false, $"{set.name} {top.Value} of {GearSets.FourPiece}. {(top.Value == 3 ? "One more" : "Two more")}: {effect}");
+            var list = new List<(bool, string)>();
+            foreach (var kv in _sets.Where(x => x.Value >= GearSets.TwoPiece).OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.Ordinal))
+            {
+                var set = GearSets.Get(kv.Key);
+                string effect = Lower(GearSets.EffectText(set.four)), two = StatWords.Sub(set.two);
+                if (kv.Value >= GearSets.FourPiece) list.Add((true, $"{set.name} set complete: {effect}"));
+                // Only the nearest set says what the rest of it would do: the others give their bonus now.
+                else if (list.Count == 0) list.Add((false, $"{set.name} {kv.Value} of {GearSets.FourPiece}, {two}. {(kv.Value == 3 ? "One more" : "Two more")}: {effect}"));
+                else list.Add((false, $"{set.name} {kv.Value} of {GearSets.FourPiece}, {two}"));
+            }
+            return list;
         }
 
         static string Lower(string s) => string.IsNullOrEmpty(s) ? s : char.ToLowerInvariant(s[0]) + s.Substring(1);

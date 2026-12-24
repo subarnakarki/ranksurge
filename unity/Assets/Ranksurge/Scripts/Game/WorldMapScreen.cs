@@ -28,6 +28,8 @@ namespace Ranksurge.Game
         };
 
         public const float PinSize = 112f;
+        /// <summary>The widest a district's name can be: seven share this painting, so less than on a route map.</summary>
+        public const float NameWidth = 340;
         /// <summary>Room the pins need from the safe area's bottom and top: bar, button or headline, pin and a margin.</summary>
         public const float PadBottom = MapPins.Bar + MapPins.Ticket + PinSize * 0.5f + 10, PadTop = PaintedMap.TopBar + MapPins.HeadStrip + PinSize * 0.5f + 10;
 
@@ -71,7 +73,7 @@ namespace Ranksurge.Game
                         else Chrome.Toast($"Seal {GameData.Districts[d - 1].name}{(tier == Difficulty.Normal ? "" : " on " + Difficulties.Name(tier))} to open {def.name}");
                     },
                 };
-            }).ToList());
+            }).ToList(), NameWidth);
 
             Rift.Title(Root, "Kaelport", null, 440);
             Rift.Button(Root, $"{Difficulties.Name(tier)}, {Count(Save, tier)}", PickTier, 40, Rift.Ink.WithA(0.85f)).Rt().At(1, 1, -32, -22, 440, 112);

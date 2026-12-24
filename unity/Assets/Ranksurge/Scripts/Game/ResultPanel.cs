@@ -217,26 +217,33 @@ namespace Ranksurge.Game
         /// <summary>Every piece that dropped. One that beats what a team member wears can go on them from here.</summary>
         void Loot(RectTransform c, ref float at, bool guided)
         {
-            var loot = _o.loot;
+            var box = Ui.Rect(c, "loot").Strip(true, -at, _o.loot.Count * LootRow);
+            at += _o.loot.Count * LootRow;
+            LootRows(box, guided);
+        }
+
+        /// <summary>Drawn again after each Wear: a second drop for the same place is then measured against the one just put on.</summary>
+        void LootRows(RectTransform box, bool guided)
+        {
+            Ui.Clear(box);
+            var loot = _o.loot; float at = 0;
             for (int i = 0; i < loot.Count; i++)
             {
                 var it = loot[i]; int index = i;
-                var row = Rift.Panel(c, Rift.Box, "loot-row");
+                var row = Rift.Panel(box, Rift.Box, "loot-row");
                 row.rectTransform.Strip(true, -at, LootRow - 14, Rift.Side);
                 row.Tappable(() => ItemDetail.Open(loot, index));
                 at += LootRow;
                 var who = guided || it.Equipped ? null : _save.team.Where(k => !string.IsNullOrEmpty(k)).Select(k => (k, gain: new GearFit(_save, k).Gain(it))).Where(x => x.gain > GearFit.Near).OrderByDescending(x => x.gain).Select(x => x.k).FirstOrDefault();
-                Rift.Piece(row.transform, it, who != null ? 270 : 30);
+                Rift.Piece(row.transform, it, who != null || it.Equipped ? 270 : 30);
+                if (it.Equipped) Rift.Words(row.transform, "On " + Rift.First(it.equippedBy), 38, Rift.Better, TextAnchor.MiddleRight, true).Fits(26).rectTransform.At(1, 0.5f, -22, 0, 230, 60);
                 if (who == null) continue;
-                Button wear = null;
-                wear = Rift.Button(row.transform, "Wear", () =>
+                Rift.Button(row.transform, "Wear", () =>
                 {
                     if (!Chrome.Try(() => Progression.Equip(_save, it.id, who))) return;
                     Sfx.Play(Sfx.Shield, 0.5f, 1.2f);
-                    wear.SetEnabled(false);
-                    wear.SetLabel("On");
-                }, 42, Rift.Better, Rift.Ink);
-                wear.Rt().At(1, 0, -22, 26, 220, 112);
+                    LootRows(box, guided);
+                }, 42, Rift.Better, Rift.Ink).Rt().At(1, 0, -22, 26, 220, 112);
                 Rift.Words(row.transform, "Better for " + Rift.First(who), 34, Rift.Better, TextAnchor.MiddleRight, true).Fits(24).rectTransform.At(1, 1, -22, -18, 230, 46);
             }
         }

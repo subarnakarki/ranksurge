@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-24: The dark look (#218) gets a code review and a separate design and player review, and every finding of both is fixed before it is merged, per Subarna ("all of its findings should be fixed", "Before the merge"). Read as including the screens that still had the old look. See plans/2026-12-24-launch-polish.md.
 - 2026-12-24: Night Post and the hunter pages are built next, before battle, per Subarna ("go straight on to Night Post and the hunter pages"). Our choices, open to change: the page comes after four hours away, and training several levels costs the same as one at a time. See plans/2026-12-24-dark-screens-build.md.
 - 2026-12-24: The map and Today screens are built next, before Night Post, the hunter page and battle, per Subarna ("go straight on to the map and Today screens"). See plans/2026-12-24-dark-screens-build.md.
 - 2026-12-24: The interface keeps the current dark look, not Line, Market or Page, per Subarna ("I like the current dark theme the most. Let's do that"). Read as the go-ahead to build the remaining dark mocks in the game. See plans/2026-12-24-dark-screens-build.md.

@@ -251,16 +251,23 @@ namespace Ranksurge.Core
             var rest = new double[perSlot.Count + 1];
             for (int i = perSlot.Count - 1; i >= 0; i--) rest[i] = rest[i + 1] + score[perSlot[i][0]];
 
-            double Bonus(List<GearItem> worn)
+            // Sets are counted in place as pieces go on and off, and each set's points are looked up once: this runs up to
+            // MaxCombos times, so it must not allocate.
+            var sets = perSlot.SelectMany(x => x).Select(i => i.set).Where(x => GearSets.Get(x) != null).Distinct().ToList();
+            var index = perSlot.Select(x => x.Select(i => sets.IndexOf(i.set)).ToArray()).ToArray();
+            var points = perSlot.Select(x => x.Select(i => score[i]).ToArray()).ToArray();
+            var worth = sets.Select(x => Enumerable.Range(0, Slots.Length + 1).Select(n => to.Set(x, n)).ToArray()).ToArray();
+            var worn = new int[sets.Count];
+            double Bonus()
             {
                 double b = 0;
-                foreach (var kv in GearSets.Count(worn)) b += to.Set(kv.Key, kv.Value);
+                for (int k = 0; k < worn.Length; k++) b += worth[k][worn[k]];
                 return b;
             }
 
-            var best = new List<GearItem>();
+            int[] best = null;
             double bestScore = double.NegativeInfinity;
-            var current = new List<GearItem>();
+            var current = new int[perSlot.Count];
             long combos = 0;
             void Search(int i, double sum)
             {
@@ -268,23 +275,25 @@ namespace Ranksurge.Core
                 if (i == perSlot.Count)
                 {
                     combos++;
-                    double total = sum + Bonus(current);
-                    if (total > bestScore) { bestScore = total; best = new List<GearItem>(current); }
+                    double total = sum + Bonus();
+                    if (total > bestScore) { bestScore = total; best = best ?? new int[current.Length]; System.Array.Copy(current, best, best.Length); }
                     return;
                 }
-                foreach (var it in perSlot[i])
+                for (int n = 0; n < points[i].Length; n++)
                 {
-                    double next = sum + score[it];
+                    double next = sum + points[i][n];
+                    int set = index[i][n];
                     // Candidates are sorted, so once one can't win, none after it can.
                     if (next + rest[i + 1] + maxSetBonus <= bestScore) break;
-                    current.Add(it);
+                    current[i] = n;
+                    if (set >= 0) worn[set]++;
                     Search(i + 1, next);
-                    current.RemoveAt(current.Count - 1);
+                    if (set >= 0) worn[set]--;
                     if (combos >= MaxCombos) return;
                 }
             }
             Search(0, 0);
-            return Slots.Select(slot => best.FirstOrDefault(i => i.slot == slot)).Where(i => i != null).ToList();
+            return best == null ? new List<GearItem>() : best.Select((n, i) => perSlot[i][n]).ToList(); // already in slot order
         }
 
         /// <summary>The item's main stats in one short line.</summary>

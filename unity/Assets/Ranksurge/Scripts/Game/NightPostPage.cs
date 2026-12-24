@@ -17,6 +17,8 @@ namespace Ranksurge.Game
         /// <summary>When the player was here before the hours away that are still to be told about. 0 when there are none.</summary>
         static long _since;
         static Image _sheet;
+        /// <summary>The save the open page was written from.</summary>
+        static PlayerSave _for;
 
         /// <summary>Marks that the player is here now, and remembers a long gap until Home can show the page.</summary>
         public static void Stamp()
@@ -44,8 +46,12 @@ namespace Ranksurge.Game
         public static bool Show(PlayerSave s, Action done)
         {
             Stamp();
-            if (_sheet) return true;
-            if (!Core.NightPost.Due(s, _since, Energy.Now())) return false;
+            // A sheet on its way out with its screen (after a save was replaced) still counts as there until the frame ends.
+            if (_sheet && _for == s) return true;
+            _sheet = null;
+            // Not due now is not due later either: an old gap must not turn up after the guided start.
+            if (!Core.NightPost.Due(s, _since, Energy.Now())) { _since = 0; return false; }
+            _for = s;
             Open(s, Core.NightPost.Write(s, News(), LoginCalendar.Today, Energy.Now()), done);
             return true;
         }
@@ -58,7 +64,7 @@ namespace Ranksurge.Game
                 if (collect && page.ready > 0)
                 {
                     var all = new Haul();
-                    if (!Chrome.Try(() => { foreach (var (_, h) in Today.CollectAll(s, LoginCalendar.Today, Energy.Now())) all.Add(h); })) return;
+                    if (!Chrome.Try(() => { foreach (var (_, h) in TodayScreen.TakeAll(s)) all.Add(h); })) return;
                     got = all.Words;
                     Sfx.Play(Sfx.Coin, 0.7f);
                 }

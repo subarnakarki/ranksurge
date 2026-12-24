@@ -26,10 +26,10 @@ namespace Ranksurge.Game
         readonly List<string> _order = new List<string>();
         /// <summary>What was collected on this visit, by lantern.</summary>
         readonly Dictionary<string, (Chore chore, Haul got)> _got = new Dictionary<string, (Chore, Haul)>();
-        readonly Haul _sum = new Haul();
+        Haul _sum = new Haul();
         readonly List<(Text text, string who)> _clocks = new List<(Text, string)>();
         ScrollRect _list;
-        string _said;
+        string _said, _day;
         int _ready;
         float _next;
 
@@ -50,35 +50,44 @@ namespace Ranksurge.Game
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 1;
             foreach (var (text, who) in _clocks) if (text) text.text = Left(who);
-            if (Today.Ready(Save, Day, Energy.Now()) != _ready) Refresh(null); // someone came back, or a new day began
+            if (_day != Day || Today.Ready(Save, Day, Energy.Now()) != _ready) Refresh(null); // someone came back, or a new day began
         }
 
         // ---------- collecting ----------
 
-        void Took(List<(Chore chore, Haul got)> all, Dictionary<string, int> hours)
+        void Took(List<(Chore chore, Haul got)> all)
         {
             foreach (var (c, got) in all)
             {
                 _got[c.Id] = (c, got); _sum.Add(got);
-                if (c.kind == ChoreKind.Trip) { Again.RemoveAll(a => a.who == c.who); Again.Add((c.who, hours[c.who])); }
             }
             _said = $"You got {_sum.Words}";
             Sfx.Play(all.Any(x => x.got.sTickets > 0) ? Sfx.Reveal : Sfx.Coin, 0.7f);
             Refresh(all.Select(x => x.chore.Id).ToList());
         }
 
-        Dictionary<string, int> Hours() => Expeditions.State(Save).trips.ToDictionary(t => t.hunterId, t => t.hours);
+        /// <summary>Collects everything ready, here or from the Night Post, and remembers the trips to send out again.</summary>
+        public static List<(Chore chore, Haul got)> TakeAll(PlayerSave s) => Remember(s, () => Today.CollectAll(s, Day, Energy.Now()));
+
+        static List<(Chore chore, Haul got)> Remember(PlayerSave s, Func<List<(Chore chore, Haul got)>> take)
+        {
+            // How long each trip was is gone from the save once it is collected.
+            var hours = Expeditions.State(s).trips.ToDictionary(t => t.hunterId, t => t.hours);
+            var all = take();
+            foreach (var (c, _) in all.Where(x => x.chore.kind == ChoreKind.Trip)) { Again.RemoveAll(a => a.who == c.who); Again.Add((c.who, hours[c.who])); }
+            return all;
+        }
 
         void CollectAll()
         {
-            var hours = Hours(); List<(Chore, Haul)> all = null;
-            if (Chrome.Try(() => all = Today.CollectAll(Save, Day, Energy.Now())) && all.Count > 0) Took(all, hours);
+            List<(Chore, Haul)> all = null;
+            if (Chrome.Try(() => all = TakeAll(Save)) && all.Count > 0) Took(all);
         }
 
         void Collect(Chore c)
         {
-            var hours = Hours(); Haul got = null;
-            if (Chrome.Try(() => got = Today.Collect(Save, c, Day, Energy.Now()))) Took(new List<(Chore, Haul)> { (c, got) }, hours);
+            List<(Chore, Haul)> all = null;
+            if (Chrome.Try(() => all = Remember(Save, () => new List<(Chore, Haul)> { (c, Today.Collect(Save, c, Day, Energy.Now())) }))) Took(all);
         }
 
         static List<(string who, int hours)> CanGo(PlayerSave s) => Again.Where(a => Expeditions.StartBlock(s, a.who, a.hours, Energy.Now()) == null).ToList();
@@ -102,6 +111,12 @@ namespace Ranksurge.Game
             Ui.Clear(_ui);
             _clocks.Clear();
             long now = Energy.Now();
+            // Past midnight everything is new: yesterday's lit lanterns must not hide today's gift.
+            if (_day != Day)
+            {
+                if (_day != null) { _got.Clear(); _order.Clear(); _sum = new Haul(); _said = null; }
+                _day = Day;
+            }
             var all = Today.List(Save, Day, now);
             _ready = all.Where(c => c.state == ChoreState.Ready).Sum(c => c.count);
             // A trip that was collected is no longer in the list, but its lantern stays lit until the screen closes.

@@ -196,7 +196,7 @@ namespace Ranksurge.Game
                 ? "Your stash is full, so new drops will turn into gold. Echo-forged, Relic and duo pieces are always kept."
                 : $"Your stash has {free} free space{(free > 1 ? "s" : "")}, and this run could drop up to {could}. Drops past the limit turn into gold. Echo-forged, Relic and duo pieces are always kept.";
             Chrome.Dialog("Stash nearly full", body, "Go ahead", () => RunRepeat(root, s, d, b, times, oaths, tier),
-                "Sell spare gear", () => new SellSheet(s, null, sale => Chrome.Toast($"Sold {sale.items.Count} pieces for {sale.gold:N0} gold", Palette.Gold)).Open());
+                "Sell spare gear", () => new SellSheet(s, null).Open());
         }
 
         static void RunRepeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, Difficulty tier)

@@ -74,10 +74,9 @@ namespace Ranksurge.Tests
 
         /// <summary>
         /// Checks every spot sits between the button and the headline and inside the screen's width, and that every name beside
-        /// a spot, at its widest, stays on the screen, clears the bars and covers no other spot or name. (On a 3:4 tablet the
-        /// city's names may touch when all are at their widest, which none is.)
+        /// a spot, at its widest, stays on the screen, clears the bars and covers no other spot or name.
         /// </summary>
-        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float padBottom, float padTop)
+        static void AssertBetweenBars(string name, IList<Vector2> spots, System.Func<int, float> size, float widest, float padBottom, float padTop)
         {
             float yMin = 1, yMax = 0;
             foreach (var r in spots) { yMin = Mathf.Min(yMin, r.y); yMax = Mathf.Max(yMax, r.y); }
@@ -93,8 +92,8 @@ namespace Ranksurge.Tests
                 }
                 var at2 = spots.Select(q => (x: W * 0.5f + (q.x - 0.5f) * p.x, y: p.z + (1 - q.y) * p.y)).ToList();
                 var sizes = spots.Select((_, i) => size(i)).ToList();
-                var names = MapLabels.Place(at2, sizes, spots.Select(_ => MapPins.NameWidth).ToList(), W);
                 float low = sb + PaintedMap.NavBar + MapPins.Ticket, high = H - st - PaintedMap.TopBar - MapPins.HeadStrip;
+                var names = MapLabels.Place(at2, sizes, spots.Select(_ => widest).ToList(), W, low, high);
                 for (int i = 0; i < spots.Count; i++)
                 {
                     float s = sizes[i];
@@ -104,9 +103,8 @@ namespace Ranksurge.Tests
                     Assert.LessOrEqual(at2[i].y + s * 0.5f, high + 0.5f, at + $": spot {i} clears the headline");
                     Assert.GreaterOrEqual(names[i].left, -0.5f, at + $": name {i} stays on screen at the left");
                     Assert.LessOrEqual(names[i].right, W + 0.5f, at + $": name {i} stays on screen at the right");
-                    Assert.GreaterOrEqual(names[i].bottom, low - 0.5f - 60, at + $": name {i} clears the button");
-                    Assert.LessOrEqual(names[i].top, high + 0.5f + 60, at + $": name {i} clears the headline");
-                    if (H < 1500 && spots.Count > 4) continue;
+                    Assert.GreaterOrEqual(names[i].bottom, low - 0.5f, at + $": name {i} clears the button");
+                    Assert.LessOrEqual(names[i].top, high + 0.5f, at + $": name {i} clears the headline");
                     for (int j = 0; j < spots.Count; j++)
                     {
                         if (j == i) continue;
@@ -122,13 +120,13 @@ namespace Ranksurge.Tests
         {
             foreach (var kv in MapScreen.Rings)
                 AssertBetweenBars(kv.Key, kv.Value, i => i == GameData.BreachesPerDistrict - 1 ? MapScreen.BossSize : MapScreen.NodeSize,
-                    MapScreen.PadBottom, MapScreen.PadTop);
+                    MapPins.NameWidth, MapScreen.PadBottom, MapScreen.PadTop);
         }
 
         [Test]
         public void WorldMapKeepsPinsBetweenTheBars()
         {
-            AssertBetweenBars("kaelport", WorldMapScreen.Pins, i => WorldMapScreen.PinSize, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
+            AssertBetweenBars("kaelport", WorldMapScreen.Pins, i => WorldMapScreen.PinSize, WorldMapScreen.NameWidth, WorldMapScreen.PadBottom, WorldMapScreen.PadTop);
         }
 
         [Test]

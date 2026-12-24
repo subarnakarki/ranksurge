@@ -98,5 +98,20 @@ namespace Ranksurge.Tests
                 Assert.IsFalse(bad.Success, $"{page} asks for a hunter's picture by name: {bad.Value}");
             }
         }
+
+        [Test]
+        public void TheFirstFreeFixIsTheSameWithoutTheRest()
+        {
+            var s = Progression.NewSave();
+            for (int n = 0; n < 12; n++)
+            {
+                var foes = Breach.Enemies(n % 7, n % 4);
+                var all = TeamAdvice.For(s, foes).FirstOrDefault(f => f.kind != TeamFix.Kind.Train);
+                var one = TeamAdvice.For(s, foes, firstFree: true);
+                Assert.LessOrEqual(one.Count, 1);
+                Assert.AreEqual(all?.kind, one.FirstOrDefault()?.kind);
+                Assert.AreEqual(all?.who, one.FirstOrDefault()?.who);
+            }
+        }
     }
 }

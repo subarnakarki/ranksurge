@@ -99,10 +99,11 @@ namespace Ranksurge.Game
                 Rift.Head(root, _said, 52, Rift.Text, TextAnchor.MiddleLeft).Fits(34).rectTransform.At(0, 0, Rift.Side, 232, Rift.Wide - 210, 120);
                 Rift.Button(root, "Undo", UndoSale).Rt().At(1, 0, -Rift.Side, 234, 190, 116);
             }
-            int spare = _s.inventory.Count(Selling.Spare);
+            bool relics = _slot == GearSlot.Relic;
+            int spare = relics ? 0 : _s.inventory.Count(g => Selling.Spare(g) && (_slot == null || g.slot == _slot));
             var sell = Rift.Main(root, "Sell spare gear", () => new SellSheet(_s, _slot, Sold).Open());
             sell.Rt().Strip(false, 40, 164, Rift.Side);
-            sell.SetEnabled(spare > 0, "Nothing to sell");
+            sell.SetEnabled(spare > 0, relics ? "Relics always stay" : "Nothing to sell");
         }
 
         void Tile(RectTransform cell, GearItem it, string value)
@@ -216,19 +217,20 @@ namespace Ranksurge.Game
         readonly Action<Sale> _sold;
         readonly Action _closed;
         readonly SellRule _rule;
-        readonly Dictionary<GearItem, List<string>> _best;
+        Dictionary<GearItem, List<string>> _best;
         Image _sheet;
         bool _look;
+        Sale _sale;
 
         /// <param name="slot">Only this kind of piece, or null for all.</param>
-        /// <param name="sold">Gets the sale, which can be undone.</param>
+        /// <param name="sold">Gets the sale, which can be undone. Left out, this sheet says what was sold and offers the Undo itself.</param>
         /// <param name="closed">Called when the sheet closes, whatever happened.</param>
-        public SellSheet(PlayerSave s, GearSlot? slot, Action<Sale> sold, Action closed = null)
+        public SellSheet(PlayerSave s, GearSlot? slot, Action<Sale> sold = null, Action closed = null)
         {
             _s = s; _sold = sold; _closed = closed;
             // Start from the rule already running on drops, so the two never disagree without the player seeing it.
             _rule = Selling.DropRule(s) ?? new SellRule();
-            if (slot != null) _rule.slot = slot;
+            if (slot != null && slot != GearSlot.Relic) _rule.slot = slot;
             _best = Selling.BestUpgrades(s, true);
         }
 
@@ -249,6 +251,7 @@ namespace Ranksurge.Game
         {
             Rift.Reset(_sheet);
             var root = _sheet.transform;
+            if (_sale != null) { Gone(root); return; }
             Rift.Header(root, "Sell spare gear", "Worn, safe and special gear always stays", Close);
             var go = Selling.List(_s, _rule, _best);
             if (_look) Look(root, go); else Choices(root, go);
@@ -262,12 +265,12 @@ namespace Ranksurge.Game
         {
             var view = Scroll.Make((RectTransform)root, "sell-choices", 0, 376, 0, 186);
             var c = view.content;
-            string only = _rule.slot != null ? $" {StatWords.Slot(_rule.slot.Value)} only" : "";
+            string only = Selling.Where(_rule);
             string what = _rule.upTo == ItemGrade.None ? "Selling nothing" : _rule.upTo == ItemGrade.S ? "Selling every rank" : _rule.upTo == ItemGrade.D ? "Selling rank D" : $"Selling rank {_rule.upTo} and below";
-            Rift.Head(c, what + (only == "" ? "" : "," + only), 58, Rift.Text, TextAnchor.MiddleLeft).Fits(36).rectTransform.Strip(true, -4, 70, Rift.Side);
+            Rift.Head(c, what + (only == "" ? "" : ", " + only), 58, Rift.Text, TextAnchor.MiddleLeft).Fits(36).rectTransform.Strip(true, -4, 70, Rift.Side);
             Rift.Words(c, "Tap a rank. It and everything below it goes.", 38, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.Strip(true, -74, 50, Rift.Side);
 
-            var spare = _s.inventory.Where(g => Selling.Spare(g) && (_rule.rarities & (1 << Mathf.Clamp(g.rarity, 0, 3))) != 0 && (_rule.slot == null || g.slot == _rule.slot)).GroupBy(ItemRank.ForSelling).ToDictionary(g => g.Key, g => g.Count());
+            var spare = _s.inventory.Where(g => Selling.Spare(g) && (_rule.rarities & (1 << Mathf.Clamp(g.rarity, 0, 3))) != 0 && _rule.SlotOn(g.slot)).GroupBy(ItemRank.ForSelling).ToDictionary(g => g.Key, g => g.Count());
             var gone = go.GroupBy(ItemRank.ForSelling).ToDictionary(g => g.Key, g => g.Count());
             int most = Mathf.Max(1, spare.Values.DefaultIfEmpty(1).Max());
             float w = (Rift.Wide - 4 * 20) / 5;
@@ -291,6 +294,9 @@ namespace Ranksurge.Game
             float y = 560;
             Rift.Setting(c, y, 140, "Keep each hunter's best upgrade", "Even if its rank is low", _rule.keepUpgrades ? "On" : "Off", _rule.keepUpgrades, () => { _rule.keepUpgrades = !_rule.keepUpgrades; Fill(); });
             y += 164;
+            Rift.Setting(c, y, 140, "Keep enhanced gear", "Anything at +1 or higher", _rule.keepEnhanced ? "On" : "Off", _rule.keepEnhanced, () => { _rule.keepEnhanced = !_rule.keepEnhanced; Fill(); });
+            y += 164;
+            y = Chips(c, y, "Kinds to sell", null, SellRule.Slots.Select(x => x == GearSlot.Armor ? "Armour" : Gear.SlotName(x)).ToArray(), i => _rule.SlotOn(SellRule.Slots[i]), i => { _rule.SetSlot(SellRule.Slots[i], !_rule.SlotOn(SellRule.Slots[i])); Fill(); });
             y = Chips(c, y, "Keep the best rolls of", "Stays if that stat rolled as high as it can", Stats.Select(StatWords.Name).ToArray(), i => (_rule.keepStats & (1 << (int)Stats[i])) != 0, i => { _rule.keepStats ^= 1 << (int)Stats[i]; Fill(); });
             // A stash of nothing but Legendaries has no use for this choice.
             if (_s.inventory.Where(Selling.Spare).Select(g => g.rarity).Distinct().Count() > 1 || _rule.rarities != 15)
@@ -298,9 +304,44 @@ namespace Ranksurge.Game
             // Changing the choices above never changes what drops do until the player says so here.
             var drops = Selling.DropRule(_s); bool same = Selling.Same(_rule, drops);
             var auto = Rift.Setting(c, y, 160, "Do this to new drops too", drops != null && !same ? $"New drops still follow: {Selling.Describe(drops)}" : "Sells them as they drop, by these rules",
-                same ? "On" : drops != null ? "Update" : "Off", drops != null, () => { if (Chrome.Try(() => Selling.SetDropRule(_s, same ? null : _rule))) Fill(); });
-            if (drops == null) auto.SetEnabled(_rule.upTo != ItemGrade.None && _rule.rarities != 0, "Pick what to sell first");
-            c.sizeDelta = new Vector2(0, y + 180);
+                same ? "On" : drops != null ? "Update" : "Off", drops != null, () => { if (same) Drops(null); else AskDrops(); });
+            if (!same) auto.SetEnabled(_rule.Sells, "Pick what to sell first");
+            y += 180;
+            if (drops != null && !same)
+            {
+                Rift.Button(c, "Stop selling new drops", () => Drops(null), 40).Rt().Strip(true, -y, 116, Rift.Side);
+                y += 136;
+            }
+            c.sizeDelta = new Vector2(0, y);
+        }
+
+        void Drops(SellRule rule) { if (Chrome.Try(() => Selling.SetDropRule(_s, rule))) Fill(); }
+
+        /// <summary>A drop sold on the way in can't be bought back, so Legendaries only go when the player says so.</summary>
+        void AskDrops()
+        {
+            const int legendary = 1 << 3;
+            int rest = _rule.rarities & ~legendary;
+            var now = Selling.DropRule(_s);
+            if ((_rule.rarities & legendary) == 0 || now != null && (now.rarities & legendary) != 0) { Drops(_rule); return; }
+            void Only(int rarities)
+            {
+                int was = _rule.rarities;
+                _rule.rarities = rarities; Drops(_rule); _rule.rarities = was;
+                Fill();
+            }
+            Chrome.Dialog("Sell new Legendaries too?", $"{Selling.Describe(_rule)}. New drops sell at once, with no undo.", rest != 0 ? "Keep Legendaries" : "Keep them", () => { if (rest != 0) Only(rest); },
+                "Sell them too", () => Only(_rule.rarities));
+        }
+
+        /// <summary>After a sale with no page of its own to go back to.</summary>
+        void Gone(Transform root)
+        {
+            var sale = _sale;
+            Rift.Header(root, $"Sold {sale.items.Count} piece{(sale.items.Count == 1 ? "" : "s")}", $"+{sale.gold:N0} gold", Close, 0, Rift.Ask);
+            Rift.Words(root, "Changed your mind? Undo brings every piece back.", 42, Rift.Dim).rectTransform.Strip(true, -220, 120, Rift.Side);
+            Rift.Button(root, "Undo", () => { if (Chrome.Try(() => Selling.Undo(_s, sale))) { _sale = null; Fill(); } }).Rt().Strip(false, 226, 132, Rift.Side);
+            Rift.Main(root, "Done", Close).Rt().Strip(false, 40, 164, Rift.Side);
         }
 
         static float Chips(Transform c, float y, string title, string about, string[] names, Func<int, bool> on, Action<int> tap)
@@ -339,9 +380,10 @@ namespace Ranksurge.Game
             Sale sale = null;
             if (!Chrome.Try(() => sale = Selling.Sell(_s, go))) return;
             Sfx.Play(Sfx.Shield, 0.5f, 0.9f);
+            if (_sold == null) { _sale = sale; _look = false; Fill(); return; }
             Rift.Close(_sheet);
             _closed?.Invoke();
-            _sold?.Invoke(sale);
+            _sold(sale);
         }
     }
 }

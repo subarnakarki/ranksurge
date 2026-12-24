@@ -32,7 +32,7 @@ namespace Ranksurge.Game
         static readonly Color SealedFill = Palette.Hex("#1B5E4B");
 
         /// <summary>Builds every pin. Returns each pin's own rectangle, for the guide to point at.</summary>
-        public static List<RectTransform> Build(PaintedMap map, IList<Vector2> spots, IList<Pin> pins)
+        public static List<RectTransform> Build(PaintedMap map, IList<Vector2> spots, IList<Pin> pins, float widest = NameWidth)
         {
             map.Lift();
             var labels = new List<RectTransform>(); var widths = new List<float>(); var made = new List<RectTransform>();
@@ -43,14 +43,15 @@ namespace Ranksurge.Game
                 var ink = p.state == State.Locked ? Rift.Dim : Rift.Text;
                 var name = Rift.Words(box.transform, p.name, 40, ink, TextAnchor.MiddleCenter, true, "name");
                 Text sub = p.sub == null ? null : Rift.Words(box.transform, p.sub, Rift.Small, p.state == State.Sealed ? Rift.Better : p.state == State.Next ? Rift.Ask : Rift.Dim, TextAnchor.MiddleCenter, true, "sub");
-                float w = Mathf.Clamp(Mathf.Max(name.preferredWidth, sub ? sub.preferredWidth : 0) + 48, 150, NameWidth);
+                float w = Mathf.Clamp(Mathf.Max(name.preferredWidth, sub ? sub.preferredWidth : 0) + 48, 150, widest);
                 name.Fits(28).rectTransform.Fill(16, sub ? 46 : 0, 16, sub ? 4 : 0);
                 if (sub) sub.Fits(26).rectTransform.Fill(16, 6, 16, 56);
                 box.Tappable(p.tap);
                 labels.Add(box.rectTransform); widths.Add(w);
             }
             var at = spots.Take(pins.Count).Select(map.Point).ToList();
-            var where = MapLabels.Place(at, pins.Select(p => p.size).ToList(), widths, map.ScreenWidth);
+            var (low, high) = map.Clear;
+            var where = MapLabels.Place(at, pins.Select(p => p.size).ToList(), widths, map.ScreenWidth, low, high);
             for (int i = 0; i < pins.Count; i++)
             {
                 var spot = map.Spot(spots[i], "spot-" + pins[i].id);

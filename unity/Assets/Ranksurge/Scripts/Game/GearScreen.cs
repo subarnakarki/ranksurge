@@ -13,7 +13,7 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class GearScreen : GameScreen
     {
-        const float ModelHeight = 3.3f, HFov = 26f, Away = 8.9f, Pitch = 4f, DockH = 750, Head = 196;
+        const float ModelHeight = 3.3f, HFov = 26f, Away = 8.9f, Pitch = 4f, DockH = 750, Head = 196, SetH = 124;
         static readonly GearSlot[] Left = { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots }, Right = { GearSlot.Accessory, GearSlot.Ring, GearSlot.Relic };
 
         string _key;
@@ -29,6 +29,8 @@ namespace Ranksurge.Game
         WornGear _undo;
         /// <summary>The better gear being looked at before it goes on. Null when nothing is being tried.</summary>
         List<GearItem> _try;
+        /// <summary>The best set in the stash, looked for again only after the gear or the hunter changed.</summary>
+        List<GearItem> _best;
 
         /// <param name="back">Where Back goes. Left out, the hunter's own page.</param>
         public GearScreen(string key, Action back = null) { _key = key; _back = back; }
@@ -105,7 +107,7 @@ namespace Ranksurge.Game
         // ---------- the page ----------
 
         /// <summary>After a change made on a sheet over this screen.</summary>
-        void Changed(string said, WornGear undo) { _said = said; _undo = undo; _try = null; Refresh(); }
+        void Changed(string said, WornGear undo) { _said = said; _undo = undo; _try = null; _best = null; Refresh(); }
 
         void Refresh()
         {
@@ -129,7 +131,7 @@ namespace Ranksurge.Game
             b.Tappable(() =>
             {
                 _key = keys[(keys.IndexOf(_key) + step + keys.Count) % keys.Count];
-                _said = null; _undo = null; _try = null;
+                _said = null; _undo = null; _try = null; _best = null;
                 Stand(); Refresh();
             });
             b.rectTransform.At(1, 1, x, -22, 132, 132);
@@ -181,14 +183,19 @@ namespace Ranksurge.Game
             var dock = Rift.Dock(_ui, DockH);
             var now = Progression.TotalStats(Save, _key);
             Rift.Stats(dock, _try != null ? StatDetail.WithGear(Save, _key, _try) : now, _try != null ? now : (StatBlock?)null, 58, Rift.Side, Rift.Wide);
-            var set = (_try != null ? new GearFit(_try) : fit).SetLine();
+            var sets = (_try != null ? new GearFit(_try) : fit).SetLines();
             if (_try == null && _said != null)
             {
                 Rift.Head(dock, _said, 52, Rift.Text, TextAnchor.MiddleLeft).Fits(34).rectTransform.At(0, 1, Rift.Side, -228, Rift.Wide - (_undo != null ? 210 : 0), 116);
                 if (_undo != null) Rift.Button(dock, "Undo", Undo).Rt().At(1, 1, -Rift.Side, -228, 190, 116);
             }
-            else if (set != null)
-                Rift.Words(dock, set.Value.text, 40, set.Value.complete ? Rift.Better : Rift.Ask, TextAnchor.UpperLeft).Fits(30).rectTransform.Strip(true, _try != null ? -248 : -228, 110, Rift.Side);
+            else
+            {
+                float at = _try != null ? 248 : 228, each = sets.Count > 1 ? SetH / sets.Count : SetH;
+                for (int i = 0; i < sets.Count; i++)
+                    Rift.Words(dock, sets[i].text, sets.Count > 1 ? 36 : 40, sets[i].complete ? Rift.Better : i == 0 ? Rift.Ask : Rift.Text, sets.Count > 1 ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft).Fits(26)
+                        .rectTransform.Strip(true, -at - i * each, each, Rift.Side);
+            }
 
             float half = Rift.Wide / 2 - 10;
             if (_try != null)
@@ -205,7 +212,7 @@ namespace Ranksurge.Game
             int have = Progression.StashCount(Save);
             Rift.Button(dock, $"Stash, {have} of {Progression.StashLimit}", () => new StashSheet(Save, _key, Changed).Open(), 40, null, have >= Progression.StashWarnAt ? Rift.Ask : (Color?)null)
                 .Rt().At(1, 0, -Rift.Side, 226, half * 1.2f, 132);
-            var best = Progression.BestGear(Save, _key);
+            var best = _best ?? (_best = Progression.BestGear(Save, _key));
             bool better = best.Any(g => g.equippedBy != _key);
             var main = Rift.Main(dock, better ? "Wear better gear" : any == null ? "No gear yet" : "This is your best gear", () => { _try = best; _said = null; _undo = null; Refresh(); }, better ? "Won't take gear from other hunters" : null, 68);
             main.Rt().Strip(false, 40, 164, Rift.Side);

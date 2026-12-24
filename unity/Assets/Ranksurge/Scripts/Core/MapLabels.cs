@@ -22,8 +22,8 @@ namespace Ranksurge.Core
 
         public static Box Pin(float x, float y, float size) => new Box(x - size / 2, y - size / 2, x + size / 2, y + size / 2);
 
-        /// <summary>One box per pin, in the same units as the pins (y goes up).</summary>
-        public static List<Box> Place(IList<(float x, float y)> pins, IList<float> sizes, IList<float> widths, float screen)
+        /// <summary>One box per pin, in the same units as the pins (y goes up). <paramref name="low"/> and <paramref name="high"/> are the lines the bars leave free.</summary>
+        public static List<Box> Place(IList<(float x, float y)> pins, IList<float> sizes, IList<float> widths, float screen, float low = float.NegativeInfinity, float high = float.PositiveInfinity)
         {
             var solid = pins.Select((p, i) => Pin(p.x, p.y, sizes[i])).ToList();
             var got = new List<Box>();
@@ -38,7 +38,8 @@ namespace Ranksurge.Core
                         float near = x + side * (sizes[i] / 2 + Gap), far = near + side * widths[i];
                         var b = new Box(Math.Min(near, far), y + shift - Height / 2, Math.Max(near, far), y + shift + Height / 2);
                         float bad = got.Sum(o => o.Shared(b)) + solid.Where((_, j) => j != i).Sum(o => o.Shared(b))
-                            + (Math.Max(0, Edge - b.left) + Math.Max(0, b.right - (screen - Edge))) * Height;
+                            + (Math.Max(0, Edge - b.left) + Math.Max(0, b.right - (screen - Edge))) * Height
+                            + (Math.Max(0, low - b.bottom) + Math.Max(0, b.top - high)) * widths[i];
                         if (bad < least - 1) { least = bad; best = b; }
                     }
                 got.Add(best);

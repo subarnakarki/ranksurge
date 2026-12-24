@@ -81,8 +81,12 @@ namespace Ranksurge.Core
             return most?.Key ?? Affinity.Surge;
         }
 
-        /// <summary>The changes worth making, most useful first, each about a different thing. Can be empty.</summary>
-        public static List<TeamFix> For(PlayerSave s, IReadOnlyList<UnitDef> foes, FightReview fight = null, IEnumerable<OathId> oaths = null)
+        /// <summary>
+        /// The changes worth making, most useful first, each about a different thing. Can be empty. With
+        /// <paramref name="firstFree"/> it stops at the first one that costs nothing, so the slower look through the stash
+        /// only runs when no swap was found.
+        /// </summary>
+        public static List<TeamFix> For(PlayerSave s, IReadOnlyList<UnitDef> foes, FightReview fight = null, IEnumerable<OathId> oaths = null, bool firstFree = false)
         {
             var type = FoeType(foes);
             var fixes = new List<TeamFix>();
@@ -112,8 +116,10 @@ namespace Ranksurge.Core
             if (!team.Any(k => TeamHelp.Heals(s, k)) && oaths?.Contains(OathId.NoHealing) != true) Add(Bring(TeamFix.Kind.Heal, free.Where(k => TeamHelp.Heals(s, k))));
             if (!Affinities.IsNeutral(type)) Add(Bring(TeamFix.Kind.Type, free.Where(k => Suits(k) > 0)));
 
+            if (firstFree && fixes.Count > 0) return fixes.Take(1).ToList();
             var dress = team.FirstOrDefault(k => Progression.BestGear(s, k).Any(g => g.equippedBy != k));
             if (dress != null) Add(new TeamFix { kind = TeamFix.Kind.Gear, who = dress });
+            if (firstFree) return fixes;
             var train = team.Where(k => k != "kai" && Progression.LevelOf(s, k) < Progression.LevelCapOf(s, k));
             train = fight?.MostHurt != null ? train.OrderByDescending(fight.Taken) : train.OrderBy(k => Progression.LevelOf(s, k));
             if (train.FirstOrDefault() is string t) Add(new TeamFix { kind = TeamFix.Kind.Train, who = t });

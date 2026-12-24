@@ -118,9 +118,13 @@ namespace Ranksurge.Tests
             StringAssert.Contains("set complete", up[0].text);
             var down = new GearFit(worn.Take(2)).SetChanges(null, GearSlot.Weapon);
             Assert.IsFalse(down.Single().good);
-            Assert.IsFalse(fit.SetLine().Value.complete);
-            StringAssert.Contains("3 of 4. One more", fit.SetLine().Value.text);
-            Assert.IsNull(new GearFit(new GearItem[0]).SetLine());
+            Assert.IsFalse(fit.SetLines().Single().complete);
+            StringAssert.Contains("3 of 4", fit.SetLines()[0].text); StringAssert.Contains("One more", fit.SetLines()[0].text);
+            Assert.IsEmpty(new GearFit(new GearItem[0]).SetLines());
+            // Every set with a bonus on is listed, not only the nearest.
+            var mixed = new GearFit(worn.Take(3).Append(Piece(GearSlot.Ring, set: "rift")).Append(Piece(GearSlot.Accessory, set: "rift")).Append(Piece(GearSlot.Helm, set: "mender"))).SetLines();
+            Assert.AreEqual(2, mixed.Count);
+            StringAssert.Contains("Riftwalker 2 of 4", mixed[1].text);
         }
 
         // ---------- moving ----------
@@ -225,6 +229,73 @@ namespace Ranksurge.Tests
             Assert.IsFalse(Progression.WouldAutoSalvage(s, Piece(GearSlot.Ring, subs: Worst)));
             Selling.SetDropRule(s, null);
             Assert.IsNull(Selling.DropRule(s));
+        }
+
+        [Test]
+        public void ANewDropThatIsTheBestUpgradeForAnyHunterStays()
+        {
+            var s = Save("noelle");
+            foreach (var k in s.team.Where(k => k != "")) foreach (var g in Gear.Slots) s.inventory.Add(Piece(g, level: 60, on: k, subs: Best));
+            foreach (var h in s.hunters.Where(h => h.id != "noelle" && !s.team.Contains(h.id)).ToList()) foreach (var g in Gear.Slots) s.inventory.Add(Piece(g, level: 60, on: h.id, subs: Best));
+            Assert.IsFalse(s.team.Contains("noelle"), "she is off the team, with no gear on");
+            Selling.SetDropRule(s, new SellRule());
+            var first = Piece(GearSlot.Ring, level: 40, subs: Worst);
+            Assert.IsFalse(Progression.WouldAutoSalvage(s, first), "the only ring for Noelle's empty place");
+            s.inventory.Add(first);
+            Assert.IsTrue(Progression.WouldAutoSalvage(s, Piece(GearSlot.Ring, level: 5, subs: Worst)), "a better one already waits for her");
+            Assert.IsFalse(Progression.WouldAutoSalvage(s, Piece(GearSlot.Ring, level: 50, subs: Worst)));
+        }
+
+        [Test]
+        public void ADropRuleKeepsItsOwnSlots()
+        {
+            var s = Save();
+            s.autoSalvage = new AutoSalvage { rarities = 0b0011, salvageUpgrades = true };
+            s.autoSalvage.SetSlot(GearSlot.Weapon, false); s.autoSalvage.SetSlot(GearSlot.Helm, false);
+            var rule = Selling.DropRule(s);
+            Assert.AreEqual("Common and Rare, any rank, not weapon or helm", Selling.Describe(rule));
+            Selling.SetDropRule(s, rule);
+            Assert.IsFalse(s.autoSalvage.SlotOn(GearSlot.Weapon) || s.autoSalvage.SlotOn(GearSlot.Helm), "opening and saving never widens it");
+            Assert.IsTrue(s.autoSalvage.SlotOn(GearSlot.Ring));
+            Assert.IsTrue(Selling.Same(rule, Selling.DropRule(s)));
+            Assert.IsFalse(Selling.Same(new SellRule { rarities = 0b0011, upTo = ItemGrade.S, keepUpgrades = false }, rule));
+        }
+
+        [Test]
+        public void ARuleForNothingOrOnlyRelicsIsOff()
+        {
+            var s = Save();
+            var none = new SellRule(); foreach (var x in SellRule.Slots) none.SetSlot(x, false);
+            foreach (var rule in new[] { none, new SellRule { slot = GearSlot.Relic }, new SellRule { rarities = 0 }, new SellRule { upTo = ItemGrade.None } })
+            {
+                Assert.IsFalse(rule.Sells);
+                Selling.SetDropRule(s, rule);
+                Assert.IsNull(Selling.DropRule(s));
+                Assert.IsFalse(s.autoSalvage.Any);
+            }
+        }
+
+        [Test]
+        public void EnhancedGearStaysUnlessThePlayerSaysSo()
+        {
+            var s = Save();
+            var better = Piece(GearSlot.Ring, subs: Worst); better.enhance = 1; var plain = Piece(GearSlot.Ring, subs: Worst);
+            s.inventory.AddRange(new[] { better, plain });
+            CollectionAssert.AreEquivalent(new[] { plain }, Selling.List(s, new SellRule { keepUpgrades = false }));
+            CollectionAssert.AreEquivalent(new[] { better, plain }, Selling.List(s, new SellRule { keepUpgrades = false, keepEnhanced = false }));
+        }
+
+        [Test]
+        public void PuttingGearBackIsRefusedOnceAPieceIsGone()
+        {
+            var s = Save();
+            var old = Piece(GearSlot.Ring, on: "kai"); var better = Piece(GearSlot.Ring, level: 20);
+            s.inventory.AddRange(new[] { old, better });
+            var undo = new WornGear(s);
+            Progression.Equip(s, better.id, "kai");
+            Selling.Sell(s, new[] { old });
+            Assert.Throws<RulesException>(() => undo.Restore(s));
+            Assert.AreEqual("kai", better.equippedBy, "the place is not left empty");
         }
 
         [Test]

@@ -65,6 +65,15 @@ namespace Ranksurge.Game
         public (float x, float y) Point(Vector2 at) =>
             (_full.rect.width * 0.5f + (at.x - 0.5f) * _rt.sizeDelta.x, _rt.anchoredPosition.y + (1 - at.y) * _rt.sizeDelta.y);
         public float ScreenWidth => _full.rect.width;
+        /// <summary>The lines between which a name is clear of the button and the headline, from the screen's bottom edge.</summary>
+        public (float low, float high) Clear
+        {
+            get
+            {
+                float H = _full.rect.height;
+                return ((_safe != null ? _safe.anchorMin.y * H : 0) + NavBar + MapPins.Ticket, (_safe != null ? _safe.anchorMax.y : 1) * H - TopBar - MapPins.HeadStrip);
+            }
+        }
 
         /// <summary>An empty point on the painting at (x from the left, y from the top); build a spot's marker under it.</summary>
         public RectTransform Spot(Vector2 at, string name)

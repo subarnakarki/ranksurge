@@ -20,6 +20,9 @@ namespace Ranksurge.Game
         RectTransform _ui;
         string _said;
         Action _undo;
+        /// <summary>The one suggestion, worked out again only after the team or gear changed, or "No healing" was taken or dropped.</summary>
+        TeamFix _fix;
+        bool _known;
 
         /// <param name="back">Where Back goes. Left out, the district's map.</param>
         public FightScreen(int d, int b, Difficulty t, IEnumerable<OathId> oaths = null, Action back = null)
@@ -115,7 +118,7 @@ namespace Ranksurge.Game
                 bool on = _oaths.Contains(o.id);
                 var card = Rift.Panel(dock, on ? Rift.Raised : Rift.Box, "oath-" + o.id);
                 card.rectTransform.At(0, 1, Rift.Side + i * (w + gap), -y, w, 306);
-                card.Tappable(() => { if (!_oaths.Remove(o.id)) _oaths.Add(o.id); Refresh(); });
+                card.Tappable(() => { if (!_oaths.Remove(o.id)) _oaths.Add(o.id); if (o.id == OathId.NoHealing) _known = false; Refresh(); });
                 var sign = Ui.Image(card.transform, Icons.Oath(o.id), on ? Color.white : Color.white.WithA(0.75f), "icon");
                 sign.preserveAspect = true;
                 sign.rectTransform.At(0, 1, 18, -16, 104, 104);
@@ -160,7 +163,7 @@ namespace Ranksurge.Game
                 for (int i = 0; i < choices.Length; i++)
                 {
                     int n = choices[i];
-                    Rift.Button(dock, "×" + n, () => BreachSheet.Repeat(Root, Save, _d, _b, n, _oaths.ToList(), _t), 44).Rt().At(0, 0, Rift.Side + 190 + i * step, 214, step - 12, 108);
+                    Rift.Button(dock, "×" + n, () => { Settle(); BreachSheet.Repeat(Root, Save, _d, _b, n, _oaths.ToList(), _t); }, 44).Rt().At(0, 0, Rift.Side + 190 + i * step, 214, step - 12, 108);
                 }
             }
             Rift.Main(dock, "Start fight", Fight).Rt().Strip(false, 36, 164, Rift.Side);
@@ -175,20 +178,24 @@ namespace Ranksurge.Game
                 Rift.Words(line, words, 38, c, TextAnchor.MiddleLeft).Fits(30).rectTransform.Fill(0, 0, button == null ? 0 : 400, 0);
                 if (button != null) Rift.Button(line, button, act, 38).Rt().At(1, 0.5f, 0, 0, 380, 108);
             }
-            if (_said != null) { Say(_said, Rift.Better, "Undo", () => { _undo(); App.Persist(); _said = null; _undo = null; Refresh(); }); return; }
+            if (_said != null) { Say(_said, Rift.Better, "Undo", () => { if (Chrome.Try(_undo)) Settle(); }); return; }
             // Changes at once and asks nothing, so it must be free: training waits for the defeat page.
-            var fix = TeamAdvice.For(Save, Breach.Enemies(_d, _b, _t), null, _oaths).FirstOrDefault(f => f.kind != TeamFix.Kind.Train);
+            if (!_known) { _fix = TeamAdvice.For(Save, Breach.Enemies(_d, _b, _t), null, _oaths, true).FirstOrDefault(); _known = true; }
+            var fix = _fix;
             if (fix == null) return;
             Say(FixWords.Why(fix), Rift.Text, FixWords.Do(Save, fix), () =>
             {
                 string done = FixWords.Done(fix);
                 var undo = FixWords.Apply(Save, fix);
                 if (undo == null) return;
-                _said = done; _undo = undo;
+                _said = done; _undo = undo; _known = false;
                 Sfx.Play(Sfx.Shield, 0.5f, 1.2f);
                 Refresh();
             });
         }
+
+        /// <summary>Drops the Undo and the suggestion: loot, a sale or an undo has made them old.</summary>
+        void Settle() { _said = null; _undo = null; _known = false; Refresh(); }
 
         void EditTeam(int slot)
         {

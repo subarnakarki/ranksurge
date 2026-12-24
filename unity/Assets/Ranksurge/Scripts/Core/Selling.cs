@@ -15,8 +15,25 @@ namespace Ranksurge.Core
         public bool keepUpgrades = true;
         /// <summary>One bit per extra stat (SubStat order): a piece whose roll of it is the best possible stays.</summary>
         public int keepStats;
-        /// <summary>Only this slot, or every slot.</summary>
-        public GearSlot? slot;
+        /// <summary>One bit per gear slot left alone, so every slot starts on.</summary>
+        public int slotsOff;
+        /// <summary>Leaves gear the player has enhanced. New drops never are, so it says nothing about them.</summary>
+        public bool keepEnhanced = true;
+
+        /// <summary>The slots a sale can take from. Relics are special and always stay.</summary>
+        public static readonly GearSlot[] Slots = Gear.Slots.Where(x => x != GearSlot.Relic).ToArray();
+        public bool SlotOn(GearSlot x) => (slotsOff & (1 << (int)x)) == 0;
+        public void SetSlot(GearSlot x, bool on) { if (on) slotsOff &= ~(1 << (int)x); else slotsOff |= 1 << (int)x; }
+        /// <summary>The slots this rule takes from.</summary>
+        public List<GearSlot> On => Slots.Where(SlotOn).ToList();
+        /// <summary>The one slot it takes from, or null when there are more. Setting it leaves only that one on.</summary>
+        public GearSlot? slot
+        {
+            get { var on = On; return on.Count == 1 ? on[0] : (GearSlot?)null; }
+            set { slotsOff = 0; if (value != null) foreach (var x in Slots) SetSlot(x, x == value); }
+        }
+        /// <summary>Whether it could ever sell anything.</summary>
+        public bool Sells => rarities != 0 && upTo != ItemGrade.None && On.Count > 0;
     }
 
     /// <summary>One sale, held so it can be undone.</summary>
@@ -58,9 +75,26 @@ namespace Ranksurge.Core
             return best;
         }
 
+        /// <summary>
+        /// Whether a new drop would be the best upgrade waiting for anyone on the roster: it beats what they wear by more
+        /// than any plain piece already in the stash does. The same promise as "Keep each hunter's best upgrade" in a sale.
+        /// </summary>
+        public static bool IsBestUpgrade(PlayerSave s, GearItem drop)
+        {
+            var worn = s.inventory.Where(g => g.Equipped).ToLookup(g => g.equippedBy);
+            var rivals = s.inventory.Where(g => g != drop && !g.Equipped && g.slot == drop.slot && !Progression.IsSpecial(g)).ToList();
+            foreach (var key in Progression.RosterKeys(s))
+            {
+                var fit = new GearFit(worn[key], GearWorth.For(s, key));
+                double gain = fit.Gain(drop);
+                if (gain > GearFit.Near && rivals.All(g => fit.Gain(g) < gain)) return true;
+            }
+            return false;
+        }
+
         /// <summary>Whether the rule takes this spare piece, leaving aside best upgrades.</summary>
         static bool Matches(SellRule r, GearItem g) =>
-            (r.rarities & (1 << g.rarity)) != 0 && ItemRank.ForSelling(g) <= r.upTo && (r.slot == null || g.slot == r.slot) && !KeepsRoll(r.keepStats, g);
+            (r.rarities & (1 << g.rarity)) != 0 && ItemRank.ForSelling(g) <= r.upTo && r.SlotOn(g.slot) && !(r.keepEnhanced && g.enhance > 0) && !KeepsRoll(r.keepStats, g);
 
         /// <summary>What the rule would sell now, best rolls first.</summary>
         public static List<GearItem> List(PlayerSave s, SellRule rule, Dictionary<GearItem, List<string>> upgrades = null)
@@ -103,8 +137,9 @@ namespace Ranksurge.Core
         {
             var a = s.autoSalvage;
             if (a == null || !a.Any) return null;
-            var slots = Gear.Slots.Where(a.SlotOn).ToList();
-            return new SellRule { rarities = a.rarities, upTo = a.UpTo, keepStats = a.keepStats, keepUpgrades = !a.salvageUpgrades, slot = slots.Count == 1 ? slots[0] : (GearSlot?)null };
+            var r = new SellRule { rarities = a.rarities, upTo = a.UpTo, keepStats = a.keepStats, keepUpgrades = !a.salvageUpgrades };
+            foreach (var x in SellRule.Slots) r.SetSlot(x, a.SlotOn(x));
+            return r.Sells ? r : null;
         }
 
         /// <summary>Makes new drops follow this rule, or stops selling them with null.</summary>
@@ -112,22 +147,34 @@ namespace Ranksurge.Core
         {
             var a = s.autoSalvage = new AutoSalvage();
             // No rank at all means sell nothing; saved as 0 it would read as any rank.
-            if (rule == null || rule.upTo == ItemGrade.None) return;
+            if (rule == null || !rule.Sells) return;
             a.rarities = rule.rarities; a.upToRank = (int)rule.upTo; a.keepStats = rule.keepStats; a.salvageUpgrades = !rule.keepUpgrades;
-            if (rule.slot != null) foreach (var sl in Gear.Slots) a.SetSlot(sl, sl == rule.slot);
+            foreach (var x in SellRule.Slots) a.SetSlot(x, rule.SlotOn(x));
         }
 
         public static bool Same(SellRule a, SellRule b) => a != null && b != null && a.rarities == b.rarities && a.upTo == b.upTo
-            && a.keepStats == b.keepStats && a.keepUpgrades == b.keepUpgrades && a.slot == b.slot;
+            && a.keepStats == b.keepStats && a.keepUpgrades == b.keepUpgrades && a.On.SequenceEqual(b.On);
 
         /// <summary>The rule in words: "Rare and Epic, rank C and below".</summary>
         public static string Describe(SellRule r)
         {
             var on = Enumerable.Range(0, 4).Where(i => (r.rarities & (1 << i)) != 0).Select(i => Gear.RarityNames[i]).ToList();
-            string which = on.Count == 4 ? "Any rarity" : on.Count == 0 ? "Nothing" : on.Count == 1 ? on[0] : string.Join(", ", on.Take(on.Count - 1)) + " and " + on.Last();
+            string which = on.Count == 4 ? "Any rarity" : on.Count == 0 ? "Nothing" : Join(on);
             string rank = r.upTo == ItemGrade.S ? "any rank" : r.upTo == ItemGrade.D ? "rank D" : $"rank {r.upTo} and below";
-            return $"{which}, {rank}" + (r.slot != null ? $", {StatWords.Slot(r.slot.Value)} only" : "");
+            string where = Where(r);
+            return $"{which}, {rank}" + (where == "" ? "" : ", " + where);
         }
+
+        /// <summary>Which kinds of gear it takes, when not all: "weapon only", or "not ring or boots".</summary>
+        public static string Where(SellRule r)
+        {
+            var on = r.On;
+            if (on.Count == SellRule.Slots.Length) return "";
+            if (on.Count == 0) return "no kind of gear";
+            return on.Count <= SellRule.Slots.Length / 2 ? Join(on.Select(StatWords.Slot).ToList()) + " only" : "not " + Join(SellRule.Slots.Where(x => !r.SlotOn(x)).Select(StatWords.Slot).ToList(), " or ");
+        }
+
+        static string Join(List<string> w, string last = " and ") => w.Count == 1 ? w[0] : string.Join(", ", w.Take(w.Count - 1)) + last + w[w.Count - 1];
     }
 
     /// <summary>Who wore what, to undo a change that moved gear.</summary>
@@ -136,9 +183,11 @@ namespace Ranksurge.Core
         readonly Dictionary<string, string> _by;
         public WornGear(PlayerSave s) { _by = s.inventory.Where(g => g.Equipped).GroupBy(g => g.id).ToDictionary(g => g.Key, g => g.First().equippedBy); }
 
-        /// <summary>Puts every piece back on who wore it. Pieces got since then come off.</summary>
+        /// <summary>Puts every piece back on who wore it. Pieces got since then come off. Refused when a piece is gone, which would leave a slot empty.</summary>
         public void Restore(PlayerSave s)
         {
+            var have = new HashSet<string>(s.inventory.Select(g => g.id));
+            if (_by.Any(x => Progression.Owns(s, x.Value) && !have.Contains(x.Key))) throw new RulesException("Some of that gear is gone, so it can't be put back");
             foreach (var g in s.inventory) g.equippedBy = _by.TryGetValue(g.id, out var key) && Progression.Owns(s, key) ? key : "";
         }
     }

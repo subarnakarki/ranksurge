@@ -149,7 +149,7 @@ namespace Ranksurge.Game
         {
             bool on = Save.autoSalvage != null && Save.autoSalvage.Any;
             var row = Row(body, y, "Sell new drops", on ? Selling.Describe(Selling.DropRule(Save)) : "Off: drops you don't want can sell themselves");
-            Ui.Button(row, "Set up", () => new SellSheet(Save, null, sale => Chrome.Toast($"Sold {sale.items.Count} pieces for {sale.gold:N0} gold", Palette.Gold), () => App.Show(new SettingsScreen(_back))).Open(), Ui.Style.Secondary, 36)
+            Ui.Button(row, "Set up", () => new SellSheet(Save, null, null, () => App.Show(new SettingsScreen(_back))).Open(), Ui.Style.Secondary, 36)
                 .GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
         }

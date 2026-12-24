@@ -88,5 +88,17 @@ namespace Ranksurge.Tests
             for (int i = 0; i < 2; i++) Assert.AreEqual(0, at[i].Shared(MapLabels.Pin(pins[1 - i].Item1, pins[1 - i].Item2, 120)), 0.01, "name " + i);
             Assert.AreEqual(0, at[0].Shared(at[1]), 0.01);
         }
+
+        [Test]
+        public void AMapNameStaysClearOfTheBars()
+        {
+            // Two pins close together at the bottom: the second name moves, but never down over the button.
+            var pins = new[] { (300f, 500f), (560f, 500f) };
+            foreach (var b in MapLabels.Place(pins, new[] { 120f, 120f }, new[] { 200f, 300f }, 1080, 440, 620))
+            {
+                Assert.GreaterOrEqual(b.bottom, 440 - 0.01f);
+                Assert.LessOrEqual(b.top, 620 + 0.01f);
+            }
+        }
     }
 }

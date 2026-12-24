@@ -31,7 +31,7 @@ namespace Ranksurge.Core
         public int rarities;
         /// <summary>One bit per gear slot switched off, so every slot starts on. Relics are never salvaged.</summary>
         public int slotsOff;
-        /// <summary>False (the default) keeps a drop that beats what someone on the team wears in that slot.</summary>
+        /// <summary>False (the default) keeps a drop that would be the best upgrade waiting for any hunter (Selling.IsBestUpgrade).</summary>
         public bool salvageUpgrades;
         /// <summary>The highest item rank taken (see ItemGrade). 0, the default and every save from before ranks, is any rank.</summary>
         public int upToRank;
@@ -740,19 +740,6 @@ namespace Ranksurge.Core
             g.slot == GearSlot.Relic || !string.IsNullOrEmpty(g.relic) || !string.IsNullOrEmpty(g.forged)
             || !string.IsNullOrEmpty(g.duo) || g.stage > 0 || g.infusion != Affinity.Surge;
 
-        /// <summary>True when someone on the team wears nothing in that slot, or something that scores lower.</summary>
-        public static bool IsUpgradeForTeam(PlayerSave s, GearItem g)
-        {
-            foreach (var key in s.team)
-            {
-                if (string.IsNullOrEmpty(key)) continue;
-                var to = GearWorth.For(s, key);
-                var worn = s.inventory.FirstOrDefault(i => i.equippedBy == key && i.slot == g.slot);
-                if (worn == null || Gear.ItemScore(worn, to) < Gear.ItemScore(g, to)) return true;
-            }
-            return false;
-        }
-
         /// <summary>Whether the player's auto-salvage settings would break down this new drop.</summary>
         public static bool WouldAutoSalvage(PlayerSave s, GearItem g)
         {
@@ -760,7 +747,7 @@ namespace Ranksurge.Core
             if (a == null || !a.Any || g.locked || IsSpecial(g)) return false;
             if (!a.RarityOn(g.rarity) || !a.SlotOn(g.slot)) return false;
             if (ItemRank.ForSelling(g) > a.UpTo || Selling.KeepsRoll(a.keepStats, g)) return false;
-            return a.salvageUpgrades || !IsUpgradeForTeam(s, g);
+            return a.salvageUpgrades || !Selling.IsBestUpgrade(s, g);
         }
 
         /// <summary>
