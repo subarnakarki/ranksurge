@@ -349,6 +349,16 @@ namespace Ranksurge.Game
         public static Sprite Tear => Cached("tear", () => Alpha(512, 320, (x, y) => Mathf.Clamp01(InTear(x, y) * 2f)));
         /// <summary>Its burning edge, drawn over the cut.</summary>
         public static Sprite TearRim => Cached("tear-rim", () => Alpha(512, 320, (x, y) => { float d = InTear(x, y); return Mathf.Clamp01(d * 1.6f + 1f) * Mathf.Clamp01((2.6f - d) * 0.9f); }));
+        // A paper lantern without its caps, fullest in the middle: 0 at the edge, more inside.
+        static float InLantern(float x, float y) => 1 - Mathf.Pow(Mathf.Pow(Mathf.Abs(x) / (0.97f - 0.3f * y * y), 6f) + Mathf.Pow(Mathf.Abs(y) / 0.97f, 10f), 0.16f);
+        public static Sprite Lantern => Cached("lantern", () => Alpha(128, 160, (x, y) => Mathf.Clamp01(InLantern(x, y) * 50f)));
+        public static Sprite LanternRim => Cached("lantern-rim", () => Alpha(128, 160, (x, y) => { float d = InLantern(x, y); return Mathf.Clamp01(d * 50f) * Mathf.Clamp01((0.075f - d) * 50f); }));
+        /// <summary>The ribs of the lantern's frame, drawn over the paper.</summary>
+        public static Sprite LanternRibs => Cached("lantern-ribs", () => Alpha(128, 160, (x, y) => { float r = Mathf.Abs(Mathf.Repeat((y + 0.07f * x * x + 1) * 3f, 1) - 0.5f); return Mathf.Clamp01(InLantern(x, y) * 50f) * Mathf.Clamp01((0.06f - r) * 24f); }));
+        /// <summary>Solid at the edge, clear inside: melts a picture's border away. Sliced.</summary>
+        public static Sprite EdgeFade => CachedSliced("edge-fade", 128, 60, (x, y, w, h) => { float d = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y)) / 58f, k = Mathf.Clamp01(1 - d); return k * k * (3 - 2 * k); });
+        /// <summary>A slack cord from the top left to the bottom right. Flip it for the other way.</summary>
+        public static Sprite Cord => Cached("cord", () => Alpha(128, 128, (x, y) => Mathf.Clamp01((0.1f - Mathf.Abs(x + y + 0.28f * (1 - x * x))) * 26f)));
         /// <summary>A small up arrow: a better piece.</summary>
         public static Sprite Up => Cached("up", () => Alpha(64, 64, (x, y) => Mathf.Clamp01((0.8f - y - Mathf.Abs(x) * 1.7f) * 16f) * Mathf.Clamp01((y + 0.75f) * 32f)));
 

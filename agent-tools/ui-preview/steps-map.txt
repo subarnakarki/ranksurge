@@ -1,0 +1,30 @@
+# The city map, two districts, Today and the goals (plans/2026-12-24-dark-screens-build.md, step 3).
+save kai,haru,toma,noelle,mina,doha,yuna,lio,jax,aya 24 21 1 60
+sealed 11
+day mina doha
+open map
+shot map
+tap Normal
+shot map-difficulty
+back
+open map 2
+shot map-subway
+open map 0
+shot map-harbor
+tap Make this home
+shot map-home
+open today
+shot today
+tap Collect all
+shot today-collected
+tap out again
+shot today-sent
+scroll 900
+shot today-end
+open goals
+shot goals
+sealed 28 9
+open map
+shot map-done
+open map 3
+shot map-skyline

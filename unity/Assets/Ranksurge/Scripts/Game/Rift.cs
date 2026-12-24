@@ -119,6 +119,17 @@ namespace Ranksurge.Game
             return s;
         }
 
+        /// <summary>The headline of a page the bottom bar opens, which needs no Back. Returns the line under it.</summary>
+        public static Text Title(Transform parent, string title, string sub, float right = 0)
+        {
+            var t = Head(parent, title, 104, Text, TextAnchor.MiddleLeft).Shadowed(4, 0.7f).Fits(56);
+            t.rectTransform.Strip(true, -14, 128);
+            t.rectTransform.offsetMin = new Vector2(Side, t.rectTransform.offsetMin.y); t.rectTransform.offsetMax = new Vector2(-40 - right, t.rectTransform.offsetMax.y);
+            var s = Words(parent, sub ?? "", 40, Dim, TextAnchor.MiddleLeft).Shadowed(3, 0.7f).Fits();
+            s.rectTransform.Strip(true, -136, 56, Side);
+            return s;
+        }
+
         /// <summary>The ink panel with the torn orange edge at the bottom of the screen: this high, or up to <paramref name="top"/> from the top. Reaches past the safe area.</summary>
         public static RectTransform Dock(Transform root, float height, float top = -1)
         {

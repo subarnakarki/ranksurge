@@ -183,7 +183,7 @@ namespace Ranksurge.Game
         static readonly (Tab tab, string label, Func<GameScreen> open)[] Tabs =
         {
             (Tab.Home, "City", () => new HomeScreen()), (Tab.Heroes, "Hunters", () => new RosterScreen()), (Tab.Map, "Map", () => new WorldMapScreen()),
-            (Tab.Recruit, "Recruit", () => new RecruitScreen()), (Tab.Missions, "Today", () => new MissionsScreen()),
+            (Tab.Recruit, "Recruit", () => new RecruitScreen()), (Tab.Missions, "Today", () => new TodayScreen()),
         };
 
         /// <summary>The five places, on ink. A line over the open one; a count or a dot where something waits.</summary>
@@ -209,7 +209,7 @@ namespace Ranksurge.Game
                 Rift.Words(cell.transform, label, 36, ink, TextAnchor.MiddleCenter, true).Fits(28).rectTransform.AtC(0.5f, 0.5f, 0, -42, 210, 50);
                 if (!on && s != null)
                 {
-                    int fresh = tab == Tab.Heroes ? s.unseen?.Count ?? 0 : 0, claim = tab == Tab.Missions ? Missions.Claimable(s, LoginCalendar.Today) : 0;
+                    int fresh = tab == Tab.Heroes ? s.unseen?.Count ?? 0 : 0, claim = tab == Tab.Missions ? Today.Ready(s, LoginCalendar.Today, Energy.Now()) : 0;
                     if (fresh + claim > 0)
                     {
                         // Hunters nobody has looked at yet, or rewards to take.

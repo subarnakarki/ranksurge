@@ -86,7 +86,7 @@ namespace Ranksurge.Game
             Spot("gate", "Gatehouse", "Breach map", () => App.Show(new WorldMapScreen()), 0);
             Spot("summon", "Summoning Gate", "Recruit", () => App.Show(new RecruitScreen()), 0);
             Spot("barracks", "Barracks", "Hunters", () => App.Show(new RosterScreen()), Nudges.Barracks(Save));
-            Spot("board", "Notice board", "Missions", () => App.Show(new MissionsScreen()), claim);
+            Spot("board", "Notice board", "Missions", () => App.Show(new TodayScreen()), claim);
             if (Ladder.Unlocked(Save))
             {
                 int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
@@ -451,7 +451,7 @@ namespace Ranksurge.Game
                 switch (next.where)
                 {
                     case Nudges.Where.Daily: LoginCalendar.Open(); break;
-                    case Nudges.Where.Missions: App.Show(new MissionsScreen()); break;
+                    case Nudges.Where.Missions: App.Show(new TodayScreen()); break;
                     case Nudges.Where.Barracks: App.Show(new RosterScreen()); break;
                     default: App.Show(new MapScreen()); break;
                 }

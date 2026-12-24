@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [The dark look: the build](2026-12-24-dark-screens-build.md) | Home with your 3D team and the next breach in the sky, turning a hunter, the page before a fight, defeat and victory; then map, dailies and battle | 1.0: steps 1 and 2 built, waiting for Subarna's look on a phone |
+| [The dark look: the build](2026-12-24-dark-screens-build.md) | Home with your 3D team and the next breach in the sky, turning a hunter, the page before a fight, defeat and victory, the map and Today; then Night Post, the hunter page and battle | 1.2: steps 1 to 3 built, waiting for Subarna's look on a phone |
 | [Last mock review and three other looks](2026-12-24-ui-themes.md) | What the final design review found and fixed, and three other themes for the interface: station signs, a market stall and a comic page | 1.1: decided, the current dark look stays |
 | [Team and gear: the build](2026-12-24-team-and-gear-build.md) | The team, gear, stash and selling screens in the game, item ranks S to D, undo, and oath pictures that say what is lost | 1.1: built, waiting for Subarna's look on a phone |
 | [Team and gear review](2026-12-24-team-and-gear-review.md) | Why adding hunters and equipping gear is confusing today, thirteen findings with code lines, new team and gear screens, item ranks S to D, and selling spare Legendaries by rank and stats | 1.1: approved, see the build |

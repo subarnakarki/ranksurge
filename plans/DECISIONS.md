@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-24: The map and Today screens are built next, before Night Post, the hunter page and battle, per Subarna ("go straight on to the map and Today screens"). See plans/2026-12-24-dark-screens-build.md.
 - 2026-12-24: The interface keeps the current dark look, not Line, Market or Page, per Subarna ("I like the current dark theme the most. Let's do that"). Read as the go-ahead to build the remaining dark mocks in the game. See plans/2026-12-24-dark-screens-build.md.
 - 2026-12-24: "Better gear" is worked out for the hunter who would wear it, per Subarna ("Fix better gear also."). See plans/2026-12-24-team-and-gear-build.md.
 - 2026-12-24: The wolf minion grows from 60% to 80% of the ordinary monster height, per Subarna ("wolf is so tiny now.... fix that"). It is still less bulky than every boss, and smaller enemies now stand in front of bigger ones so it hides nobody. See plans/2026-12-23-battle-feel-and-size-build.md.

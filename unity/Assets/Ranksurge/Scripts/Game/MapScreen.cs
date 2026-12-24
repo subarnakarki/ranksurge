@@ -8,9 +8,9 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// District map: the district's painted route map with its four breaches on the painted rings
-    /// (the fourth is the boss), a small card with the rank, daily quest and team power, and the
-    /// daily, settings and arena buttons. Back goes to the Kaelport world map.
+    /// A district: its painted route with four breaches. Sealed ones can be fought again, the next one is lit, and the boss
+    /// waits at the end. A freed district can be made home. Back goes to the city map
+    /// (plans/2026-12-24-dark-screens-build.md, step 3).
     /// </summary>
     public sealed class MapScreen : GameScreen
     {
@@ -35,19 +35,9 @@ namespace Ranksurge.Game
         };
 
         /// <summary>Breach marker sizes on the painted map: about the size of the painted rings.</summary>
-        public const float NodeSize = 130f, BossSize = 170f;
-        /// <summary>How wide a spot's name label is.</summary>
-        public const float LabelWidth = 400f;
-        /// <summary>How far a node's label reaches below the node.</summary>
-        public const float LabelDrop = 51f;
-        /// <summary>Room the route needs from the safe area's bottom and top: bar, the biggest node, its label and a margin.</summary>
-        public const float PadBottom = PaintedMap.NavBar + BossSize * 0.5f + LabelDrop + 10, PadTop = PaintedMap.TopBar + StripH + BossSize * 0.5f + 10;
-        /// <summary>
-        /// The glass strip under the top bar that holds the rank, daily quest, team power and the Arena,
-        /// Daily and Settings buttons, so none of them floats over the painted route (UI fixes plan 1.0, fix 5).
-        /// StripH includes a small gap below it.
-        /// </summary>
-        public const float StripH = 150, StripPanelH = 140;
+        public const float NodeSize = 120f, BossSize = 164f;
+        /// <summary>Room the route needs from the safe area's bottom and top: bar, button or headline, the biggest marker and a margin.</summary>
+        public const float PadBottom = MapPins.Bar + MapPins.Ticket + BossSize * 0.5f + 10, PadTop = PaintedMap.TopBar + MapPins.HeadStrip + BossSize * 0.5f + 10;
 
         public MapScreen(int district = -1) { _district = district; }
 
@@ -61,55 +51,82 @@ namespace Ranksurge.Game
         {
             if (_district < 0) _district = CurrentDistrict(Save);
             var d = GameData.Districts[_district];
+            var tier = Tier;
             var rings = Rings.TryGetValue(d.id, out var r) ? r : Rings["old-market"];
-
-            // A spot needs room for its marker and the label under it above the nav, and the boss marker under the top bar.
             var map = PaintedMap.Make(FullRoot, Root, Art.MapArt(d.id), rings, PadBottom, PadTop);
+            MapPins.Shades(FullRoot);
 
-            // Darken the top and bottom so the bars read over the painting.
-            var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.5f), "shade-top");
-            top.rectTransform.Strip(true, 0, 300);
-            top.raycastTarget = false;
-            var bottom = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.55f), "shade-bottom");
-            var brt = bottom.rectTransform.Strip(false, 0, 300);
-            brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.anchoredPosition = new Vector2(0, 150);
-            brt.localScale = new Vector3(1, -1, 1);
-            bottom.raycastTarget = false;
+            const int four = GameData.BreachesPerDistrict;
+            int done = Enumerable.Range(0, four).Count(b => Progression.IsBreachCleared(Save, _district, b, tier));
+            var made = MapPins.Build(map, rings, Enumerable.Range(0, four).Select(b => Pin(b, tier)).ToList());
+            for (int b = 0; b < made.Count; b++) _nodes[b] = made[b];
 
-            for (int b = 0; b < GameData.BreachesPerDistrict && b < rings.Length; b++)
-                Node(map.Spot(rings[b], "spot" + b), b);
+            string on = tier == Difficulty.Normal ? "" : $", {Difficulties.Name(tier)}";
+            Rift.Header(Root, d.name, (done == four ? $"All {four} breaches sealed" : $"{done} of {four} sealed") + on, Back, 230);
+            EnergyChip();
 
-            Chrome.TopBar(Root, Save, Tier == Difficulty.Normal ? d.name : $"{d.name} · {Difficulties.Name(Tier)}", () => App.Show(new WorldMapScreen()), energy: true);
-            Strip();
+            bool next = WorldMapScreen.NextFight(Save, tier, out int nd, out int nb) && nd == _district;
+            if (next) MapPins.Button(Rift.Main(Root, "Next fight", () => Fight(nb, tier), WorldMapScreen.NameOf(nd, nb)));
+            else if (HomeScreen.Freed(Save, _district))
+            {
+                bool here = HomeScreen.PlaceOf(Save) == _district;
+                var b = Rift.Button(Root, here ? "Your team stands here" : "Make this home", () =>
+                {
+                    if (here) { App.Show(new HomeScreen()); return; }
+                    HomeScreen.MakeHome(_district);
+                    Sfx.Play(Sfx.Click, 0.6f);
+                    Chrome.Toast($"Your team now stands in {d.name}", Rift.Good);
+                    App.Show(new MapScreen(_district));
+                }, 44, Rift.Ink.WithA(0.88f), here ? Rift.Good : Rift.Text);
+                MapPins.Button(b, 560);
+            }
             Chrome.BottomNav(Root, Chrome.Tab.Map);
             Greet();
         }
 
+        void Fight(int b, Difficulty tier) => App.Show(new FightScreen(_district, b, tier));
+
+        MapPins.Pin Pin(int b, Difficulty tier)
+        {
+            bool boss = b == GameData.BreachesPerDistrict - 1, open = Progression.IsBreachOpen(Save, _district, b, tier), cleared = Progression.IsBreachCleared(Save, _district, b, tier);
+            var d = GameData.Districts[_district];
+            return new MapPins.Pin
+            {
+                id = "breach" + b, name = Arena.StageName(_district, b), size = boss ? BossSize : NodeSize,
+                state = cleared ? MapPins.State.Sealed : open ? MapPins.State.Next : MapPins.State.Locked,
+                face = boss ? Art.MonsterRound(d.bossMonsterId, true) : null,
+                sub = cleared ? "Fight again" : boss ? d.bossName : open ? $"Enemy level {Difficulties.Level(_district, b, tier)}" : null,
+                tap = () => { if (open) Fight(b, tier); else Chrome.Toast($"Seal {Arena.StageName(_district, b - 1)} first"); },
+            };
+        }
+
+        /// <summary>Fighting a sealed breach again costs energy, so what is left shows here.</summary>
+        void EnergyChip()
+        {
+            var box = Rift.Panel(Root, Rift.Ink.WithA(0.78f), "energy");
+            box.rectTransform.At(1, 1, -32, -22, 210, 112);
+            var pic = Ui.Image(box.transform, Icons.Currency("energy"), Color.white, "icon");
+            pic.preserveAspect = true;
+            pic.rectTransform.At(0, 0.5f, 16, 0, 60, 60);
+            var t = Rift.Words(box.transform, Energy.Amount(Save, Energy.Now()).ToString(), 40, Rift.Text, TextAnchor.MiddleLeft, true).Fits(28);
+            t.rectTransform.Fill(88, 0, 12, 0);
+            t.gameObject.AddComponent<EnergyClock>().Bind(Save, t, (sv, now) => Energy.Amount(sv, now).ToString());
+            box.Tappable(() => EnergySheet.Open(Save));
+        }
+
         public override void Back() => App.Show(new WorldMapScreen());
 
-        /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
+        /// <summary>First visit: the guide, then one tip at a time. The login gift waits on Today.</summary>
         void Greet()
         {
             if (Tutorial.Step(Save) == TutorialStep.Hook) { Hook(); return; }
             _nodes.TryGetValue(0, out var first);
             if (Guide.Once(Guide.MapIntro, "Welcome to Kaelport, Hunter",
-                "Breaches are tearing open all over the city. Tap the glowing breach to choose your team and start your first fight.",
-                first, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
-                return;
+                "Breaches are tearing open all over the city. Tap the glowing breach to choose your team and start your first fight.", first)) return;
             if (Save.cleared >= 1 && Guide.Once(Guide.AfterFirstWin, "First breach sealed",
-                "Breaches pay out crystals and gold. Spend crystals in Summon to recruit new hunters, then set your team of four in Hunters.",
-                done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
-                return;
-            if (_arenaButton != null && Guide.Once(Guide.ArenaIntro, "The arena is open",
-                "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.",
-                _arenaButton, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
-                return;
-            if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
-            if (LoginCalendar.Ready) LoginCalendar.Open();
+                "Breaches pay out crystals and gold. Spend crystals in Recruit to find new hunters, then set your team of four in Hunters.")) return;
+            Guide.NextTip();
         }
-
-        RectTransform _arenaButton;
 
         /// <summary>
         /// The tutorial's last step: the boss silhouette at stage 4, then the login calendar with Day 7's S-rank ticket.
@@ -120,7 +137,7 @@ namespace Ranksurge.Game
             _nodes.TryGetValue(GameData.BreachesPerDistrict - 1, out var boss);
             var d = GameData.Districts[_district];
             var stages = _nodes.Values.ToList();
-            TutorialPrompt.Show("kai", $"That shadow at stage 4 is the {d.bossName}. Clear the breaches before it and he's ours.", boss, () =>
+            TutorialPrompt.Show("kai", $"That shadow at the end of the road is the {d.bossName}. Clear the breaches before it and he's ours.", boss, () =>
             {
                 LoginCalendar.Open(() =>
                 {
@@ -141,134 +158,6 @@ namespace Ranksurge.Game
             var close = Root.Find("login/panel/button:Close");
             var b = (claim ? claim : close)?.GetComponent<Button>();
             if (b) App.StartCoroutine(TutorialFlow.After(1.5f, () => { if (b) b.onClick.Invoke(); }));
-        }
-
-        /// <summary>
-        /// One glass strip under the top bar: the district's rank, today's quest and team power on the
-        /// left, round Arena, Daily and Settings buttons on the right. Replaces the side buttons and the
-        /// left card that sat over the painted route (Subarna, 2026-12-15).
-        /// </summary>
-        void Strip()
-        {
-            var d = GameData.Districts[_district];
-            var panel = Ui.Panel(Root, Palette.NavyDeep.WithA(0.62f), "info");
-            panel.rectTransform.At(0.5f, 1, 0, -PaintedMap.TopBar - 4, 1040, StripPanelH);
-            var edge = Ui.Image(panel.transform, Art.Pixel, Palette.GlassEdge.WithA(0.35f), "edge");
-            edge.rectTransform.Strip(false, 0, 2, 24);
-            edge.raycastTarget = false;
-
-            var rank = Ui.Text(panel.transform, $"<size=22>Rank</size>\n<color={RankHex(d.rank)}>{d.rank}</color>", 46, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
-            rank.rectTransform.At(0, 0.5f, 14, 0, 100, StripPanelH - 16);
-            rank.lineSpacing = 0.8f;
-            string today = DateTime.Now.ToString("yyyy-MM-dd");
-            int clears = !CalendarDay.IsNew(Save.daily.day, today) ? Save.daily.clears : 0;
-            bool claimed = !CalendarDay.IsNew(Save.daily.day, today) && Save.daily.claimed;
-            var q = Ui.Text(panel.transform, claimed ? "Daily quest done" : $"Daily quest {Math.Min(clears, Breach.DailyQuestBreaches)}/{Breach.DailyQuestBreaches}  <color=#7DD3FC>+{Breach.DailyQuestCrystals} ◆</color>",
-                24, claimed ? Palette.Heal : Palette.TextDim, TextAnchor.LowerLeft, true);
-            q.rectTransform.At(0, 0.5f, 124, 24, 380, 40); // above the centre line
-            q.horizontalOverflow = HorizontalWrapMode.Overflow;
-            var power = Ui.Text(panel.transform, $"Team power  <size=32><color=#F2C86B>{Progression.TeamPower(Save):N0}</color></size>", 24, Palette.TextDim, TextAnchor.UpperLeft, true);
-            power.rectTransform.At(0, 0.5f, 124, -24, 380, 44); // below it
-            power.horizontalOverflow = HorizontalWrapMode.Overflow;
-
-            // Round buttons, right to left: Settings, Daily, then Arena once it unlocks.
-            float x = -16;
-            int dd = _district;
-            StripButton(panel.transform, "sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new MapScreen(dd))), false, ref x);
-            StripButton(panel.transform, "sys-daily", "Daily", () => LoginCalendar.Open(), LoginCalendar.Ready, ref x);
-            if (Ladder.Unlocked(Save))
-            {
-                int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
-                _arenaButton = StripButton(panel.transform, "sys-arena", tickets > 0 ? $"Arena {tickets}" : "Arena", () => App.Show(new ArenaScreen()), tickets > 0, ref x);
-            }
-        }
-
-        RectTransform StripButton(Transform parent, string icon, string label, Action open, bool dot, ref float x)
-        {
-            var b = Ui.Rect(parent, "strip-" + Icons.Slug(label.Split(' ')[0]));
-            b.At(1, 0.5f, x, 0, 130, StripPanelH - 8);
-            var disc = Ui.Image(b, Art.Circle, Palette.Glass.WithA(0.85f), "disc");
-            disc.rectTransform.AtC(0.5f, 1, 0, -42, 84, 84);
-            var ring = Ui.Image(disc.transform, Art.CircleRing, (dot ? Palette.Gold : Palette.GlassEdge).WithA(dot ? 0.85f : 0.45f), "edge");
-            ring.rectTransform.Fill();
-            var ic = Ui.Image(disc.transform, Icons.Get(icon), Palette.TextMain, "icon");
-            ic.preserveAspect = true;
-            ic.rectTransform.Fill(20, 20, 20, 20);
-            var t = Ui.Text(b, label, 22, dot ? Palette.GoldLight : Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            t.rectTransform.AtC(0.5f, 0, 0, 16, 130, 30);
-            if (dot)
-            {
-                var dt = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "dot");
-                dt.rectTransform.AtC(1, 1, -6, -6, 22, 22);
-                dt.gameObject.AddComponent<Pulse>();
-            }
-            disc.Tappable(open);
-            x -= 136;
-            return b;
-        }
-
-        static string RankHex(string r) => "#" + ColorUtility.ToHtmlStringRGB(Palette.Rank(r));
-
-        void Node(RectTransform spot, int b)
-        {
-            bool boss = b == GameData.BreachesPerDistrict - 1;
-            bool open = Progression.IsBreachOpen(Save, _district, b, Tier);
-            bool cleared = Progression.IsBreachCleared(Save, _district, b, Tier);
-            bool next = open && !cleared;
-            float size = boss ? BossSize : NodeSize;
-            var root = Ui.Rect(spot, "breach" + b);
-            root.AtC(0.5f, 0.5f, 0, 0, size, size);
-            _nodes[b] = root;
-
-            if (next)
-            {
-                var halo = Ui.Image(root, Art.Glow, (boss ? Palette.HpEnemy : Palette.Gold).WithA(0.75f), "halo");
-                halo.rectTransform.Fill(-80, -80, -80, -80);
-                halo.gameObject.AddComponent<Pulse>();
-            }
-            var ring = Ui.Image(root, Art.Circle, !open ? Palette.TextMuted.WithA(0.7f) : boss ? Palette.HpEnemy : Palette.Gold, "ring");
-            ring.rectTransform.Fill();
-            var face = Ui.Image(root, boss ? Art.MonsterRound(GameData.Districts[_district].bossMonsterId, true) : Art.Circle, boss ? Color.white : Palette.Navy, "face");
-            face.rectTransform.Fill(7, 7, 7, 7);
-            face.preserveAspect = true;
-            // A locked boss shows dimmed and grey with a lock: its shape still reads, a reason to come back.
-            // (Tinted near-black it was a plain black circle; UI fixes plan 1.0, fix 6.)
-            if (!open && boss)
-            {
-                face.color = new Color(0.34f, 0.33f, 0.38f, 1);
-                var veil = Ui.Image(face.transform, Art.Circle, Palette.NavyDeep.WithA(0.35f), "veil");
-                veil.rectTransform.Fill();
-                veil.raycastTarget = false;
-                var lockDisc = Ui.Image(root, Art.Circle, Palette.NavyDeep.WithA(0.92f), "locked");
-                lockDisc.rectTransform.At(1, 0, 4, -4, 58, 58);
-                lockDisc.raycastTarget = false;
-                var lk = Ui.Image(lockDisc.transform, Icons.Get("line-lock"), Palette.TextMain, "icon");
-                lk.preserveAspect = true;
-                lk.rectTransform.Fill(12, 12, 12, 12);
-                lk.raycastTarget = false;
-            }
-            if (!boss)
-            {
-                var num = Ui.Text(root, $"{_district + 1}-{b + 1}", 42, open ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
-                num.rectTransform.Fill();
-            }
-            if (cleared)
-            {
-                var tick = Ui.Image(root, Art.Circle, Palette.Heal, "cleared");
-                tick.rectTransform.At(1, 0, 6, -6, 48, 48);
-                var mark = Ui.Text(tick.transform, "✓", 32, Palette.GoldInk, TextAnchor.MiddleCenter, true);
-                mark.rectTransform.Fill();
-            }
-            var label = Ui.Text(root, boss ? GameData.Districts[_district].bossName : $"Lv {Difficulties.Level(_district, b, Tier)}", 30, Palette.TextMain, TextAnchor.MiddleCenter, true)
-                .Outlined(new Color(0, 0, 0, 0.9f), 2);
-            label.rectTransform.AtC(0.5f, 0, 0, -(LabelDrop - 23), LabelWidth, 46);
-            int bb = b;
-            ring.Tappable(() =>
-            {
-                if (!open) { Chrome.Toast("Clear the breach before this one first"); return; }
-                App.Show(new FightScreen(_district, bb, Tier));
-            });
-            ring.raycastTarget = true;
         }
     }
 

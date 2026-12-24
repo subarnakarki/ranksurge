@@ -20,7 +20,7 @@ namespace Ranksurge.Game
         Arena _arena;
         Transform _stage;
         readonly HunterStage[] _team = new HunterStage[Progression.TeamSize];
-        RectTransform _ui, _next;
+        RectTransform _ui, _next, _arenaDoor;
         /// <summary>The team slot being looked at, or -1 for the whole team.</summary>
         int _close = -1;
         float _t, _in, _near = 1;
@@ -31,7 +31,10 @@ namespace Ranksurge.Game
         /// <summary>Old Market is home from the start; every district freed adds one.</summary>
         static int Places(PlayerSave s) => Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 1, GameData.Districts.Length);
         /// <summary>The place picked, or the newest one.</summary>
-        static int PlaceOf(PlayerSave s) { int p = PlayerPrefs.GetInt(PlaceKey, -1), n = Places(s); return p >= 0 && p < n ? p : n - 1; }
+        public static int PlaceOf(PlayerSave s) { int p = PlayerPrefs.GetInt(PlaceKey, -1), n = Places(s); return p >= 0 && p < n ? p : n - 1; }
+
+        public static bool Freed(PlayerSave s, int d) => d < Places(s);
+        public static void MakeHome(int d) { PlayerPrefs.SetInt(PlaceKey, d); PlayerPrefs.Save(); }
 
         void Move()
         {
@@ -60,9 +63,9 @@ namespace Ranksurge.Game
             var top = Ui.Image(FullRoot, Art.GradientV, Rift.Ink.WithA(0.75f), "shade-top");
             top.rectTransform.Strip(true, 0, 520);
             _ui = Ui.Rect(Root, "home-ui").Fill();
+            CatchUp(); // before drawing: what it hands over can finish a goal, and Home counts those
             Refresh();
             Greet();
-            CatchUp();
             CloudSync.Visit();
         }
 
@@ -189,13 +192,10 @@ namespace Ranksurge.Game
         }
 
         /// <summary>The next breach nobody has sealed: Normal first, then the story tier picked on the map. False when all is done.</summary>
-        static bool NextFight(PlayerSave s, out int d, out int b, out Difficulty tier)
+        public static bool NextFight(PlayerSave s, out int d, out int b, out Difficulty tier)
         {
-            int total = GameData.Districts.Length * GameData.BreachesPerDistrict;
-            tier = s.cleared < total ? Difficulty.Normal : Difficulties.Selected(s);
-            int done = Difficulties.Cleared(s, tier);
-            d = Mathf.Min(done, total - 1) / GameData.BreachesPerDistrict; b = Mathf.Min(done, total - 1) % GameData.BreachesPerDistrict;
-            return done < total;
+            tier = s.cleared < Difficulties.Total ? Difficulty.Normal : Difficulties.Selected(s);
+            return WorldMapScreen.NextFight(s, tier, out d, out b);
         }
 
         void Fight()
@@ -244,13 +244,8 @@ namespace Ranksurge.Game
         {
             var doors = new List<(string label, Color ink, float share, Action open)>();
             if (Places(Save) > 1) doors.Add((GameData.Districts[PlaceOf(Save)].name, Rift.Text, 1.25f, Move));
-            int claim = Missions.Claimable(Save, LoginCalendar.Today), back = Expeditions.Unlocked(Save) ? Expeditions.ReadyCount(Save, Energy.Now()) : 0, n = claim + back + (LoginCalendar.Ready ? 1 : 0);
-            if (n > 0) doors.Add((n == 1 ? "1 reward ready" : n + " rewards ready", Rift.Ask, 1.45f, () =>
-            {
-                if (LoginCalendar.Ready) LoginCalendar.Open(() => App.Show(new HomeScreen()));
-                else if (claim > 0) App.Show(new MissionsScreen());
-                else App.Show(new ExpeditionsScreen());
-            }));
+            int n = Today.Ready(Save, LoginCalendar.Today, Energy.Now());
+            if (n > 0) doors.Add((n == 1 ? "1 reward ready" : n + " rewards ready", Rift.Ask, 1.45f, () => App.Show(new TodayScreen())));
             if (Ladder.Unlocked(Save)) doors.Add(("Arena", Rift.Text, 0.8f, () => App.Show(new ArenaScreen())));
             doors.Add(("More", CloudSync.Status == CloudSync.State.Waiting ? Rift.Ask : Rift.Text, 0.75f, More));
             const float gap = 12, side = 32;
@@ -258,7 +253,8 @@ namespace Ranksurge.Game
             foreach (var q in doors)
             {
                 float w = Mathf.Min(wide * q.share / all, 420 * q.share);
-                Rift.Button(_ui, q.label, q.open, 38, Rift.Ink.WithA(0.85f), q.ink).Rt().At(0, 0, x, up, w, 116);
+                var b = Rift.Button(_ui, q.label, q.open, 38, Rift.Ink.WithA(0.85f), q.ink).Rt().At(0, 0, x, up, w, 116);
+                if (q.label == "Arena") _arenaDoor = b;
                 x += w + gap;
             }
         }
@@ -363,12 +359,13 @@ namespace Ranksurge.Game
             Chrome.Toast(string.Join("\n", lines.Take(3)), Palette.Gold);
         }
 
-        /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
+        /// <summary>First visit: the guide, then one tip at a time. The login gift waits on Today.</summary>
         void Greet()
         {
-            void Daily() { if (LoginCalendar.Ready) LoginCalendar.Open(); }
-            if (Guide.Once(Guide.HomeIntro, "Welcome home", "Your team stands here. Tap a hunter to step close and turn them. The next breach is open in the sky.", _next, done: Daily)) return;
-            if (!Guide.NextTip(Daily)) Daily();
+            if (Guide.Once(Guide.HomeIntro, "Welcome home", "Your team stands here. Tap a hunter to step close and turn them. The next breach is open in the sky.", _next)) return;
+            if (_arenaDoor != null && Guide.Once(Guide.ArenaIntro, "The arena is open",
+                "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.", _arenaDoor)) return;
+            Guide.NextTip();
         }
     }
 }

@@ -103,6 +103,15 @@ namespace Ranksurge.Core
             return t;
         }
 
+        /// <summary>Sends the same hunters on the same trips again: all that can still go. Returns who went.</summary>
+        public static List<string> SendAgain(PlayerSave s, IEnumerable<(string who, int hours)> trips, long now)
+        {
+            var went = new List<string>();
+            foreach (var (who, hours) in trips.ToList())
+                if (StartBlock(s, who, hours, now) == null) { Start(s, who, hours, now); went.Add(who); }
+            return went;
+        }
+
         /// <summary>Seconds until the trip is back. A trip that starts in the future (the clock was ahead and has been set
         /// right) starts again from now, so it never takes longer than its own length.</summary>
         public static long SecondsLeft(ExpeditionTrip t, long now)

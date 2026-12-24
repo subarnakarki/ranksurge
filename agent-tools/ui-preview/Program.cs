@@ -1,6 +1,6 @@
 // Runs the game's real menu screens without Unity and writes what each one draws, for draw.js to turn into pictures.
 //   dotnet run -- <out-dir> <WxH> <steps.txt>    then    node draw.js <out-dir> [pictures of hunters]
-// Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3> | close <team slot> (Home, step close) |
+// Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3>|map [district 0-6]|today|goals | day [hunter back from a trip] [hunter away] | sealed <normal> [medium] | close <team slot> (Home, step close) |
 // result <district> <breach> won|lost | back |
 // tap <button's words or name>[#n] | scroll <down> | shot <name>. See steps.txt. Not animated and not lit like the game: a check of the
 // layout and the words, not of how it looks on a phone.
@@ -18,7 +18,7 @@ static class Program
         // As App does it: 1080 across, the height that leaves, and a gap for the camera and the home bar on a tall phone.
         float h = 1080f * wh[1] / wh[0]; bool tall = h > 2000;
         _canvas = Rect("canvas", null); _canvas.sizeDelta = new Vector2(1080, h); _app = _canvas.gameObject.AddComponent<App>(); App.I = _app;
-        _app.UiFullRoot = Rect("full", _canvas).Fill(); _app.UiRoot = Rect("safe", _canvas).Fill(0, tall ? 40 : 0, 0, tall ? 84 : 0); _app.World = new GameObject("world").transform;
+        _app.UiFullRoot = Rect("full", _canvas).Fill(); _app.UiRoot = Rect("safe", _canvas).Fill(); if (tall) { _app.UiRoot.anchorMin = new Vector2(0, 40 / h); _app.UiRoot.anchorMax = new Vector2(1, 1 - 84 / h); } // by its anchors, as App does _app.World = new GameObject("world").transform;
         foreach (var line in File.ReadAllLines(a[2]).Select(x => x.Trim()).Where(x => x != "" && x[0] != '#'))
         {
             var p = line.Split(' ', 2); var rest = p.Length > 1 ? p[1] : "";
@@ -33,14 +33,25 @@ static class Program
     {
         var w = rest.Split(' ');
         if (what == "save") _app.Save = MakeSave(w);
-        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
+        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "map" => w.Length > 1 ? new MapScreen(int.Parse(w[1])) : new WorldMapScreen(), "today" => new TodayScreen(), "goals" => new GoalsScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
         else if (what == "close") { ((HomeScreen)_app.Current).StepClose(int.Parse(w[0])); }
+        else if (what == "day") Day(w);
+        else if (what == "sealed") { _app.Save.cleared = int.Parse(w[0]); _app.Save.clearedMedium = w.Length > 1 ? int.Parse(w[1]) : 0; }
         else if (what == "result") Result(int.Parse(w[0]), int.Parse(w[1]), w[2] == "won");
         else if (what == "tap") Tap(rest);
         else if (what == "back") { if (!OverlayBack.CloseTop(_app.UiRoot)) _app.Current.Back(); }
         else if (what == "scroll") { foreach (var s in _canvas.GetComponentsInChildren<ScrollRect>().TakeLast(1)) s.content.anchoredPosition = new Vector2(s.content.anchoredPosition.x, Mathf.Clamp(float.Parse(rest), 0, Mathf.Max(0, s.content.rect.height - s.viewport.rect.height))); }
         else if (what == "shot") Shot(rest);
         else throw new Exception("no such step");
+    }
+
+    /// <summary>A day part way through: day [hunter on a finished trip] [hunter still away].</summary>
+    static void Day(string[] w)
+    {
+        var s = _app.Save; string today = LoginCalendar.Today; long now = Energy.Now(); s.login = new LoginState { claimed = 2, lastDay = "2026-12-23" };
+        Missions.Track(s, MissionKind.Win, 5, today); Missions.Track(s, MissionKind.BossWin, 1, today); Missions.Track(s, MissionKind.Train, 1, today);
+        s.missions.achievementsClaimed = 1 | 2 | 1 << 6 | 1 << 8; s.expeditions = new ExpeditionState();
+        if (w[0] != "") Expeditions.Start(s, w[0], 8, now - 9 * 3600); if (w.Length > 1) Expeditions.Start(s, w[1], 4, now - 2400);
     }
 
     /// <summary>Plays the breach on the real rules until it ends the way asked, then opens the page after it. The rewards are the real ones.</summary>
