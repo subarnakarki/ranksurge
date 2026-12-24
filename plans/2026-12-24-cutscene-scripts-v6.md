@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.1** (2026-12-24): Veyra is a woman.
 **Version 1.0** (2026-12-24): first full draft, for the owner to read before anything is generated.
 
 Changes the v5 direction of 2026-12-18 in one place: v5 allowed no narration. Here the characters still carry the story,
@@ -16,6 +17,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | What causes the Hollow Sun? | Kai's own win. Closing the Rift Core cracks the sky. |
 | Who questions Kai's rank? | The **Riftwarden Bureau**, replacing "the Association". |
 | When does Kai rank up? | On screen, as he binds the Echo: D, C, B, A in chapters 1 to 4, and S in chapter 7. The game now does the same (`GameData.KaiRank`). |
+| Is Veyra a woman? | Yes, "she" everywhere (Subarna, 2026-12-24). The voice is a woman's: soft, almost kind, with a light echo. |
 | Are Sera and Veyra related? | No. They were guild partners. Veyra is told apart by violet light, the black sun and darker clothes. |
 
 ## Rules for every scene
