@@ -6,16 +6,14 @@ name: model-stretch
 # limit, or a take goes missing or gets renamed (a cut name like "CombatIdl" fails silently in
 # the game). Scores are written to the job summary.
 on:
-  pull_request:
-    paths:
-      - 'unity/Assets/Ranksurge/Models/Hunters/**/*.fbx'
-      - 'tools/models/stretch_check.py'
-      - 'tools/models/stretch_known.json'
-      - 'unity/Assets/Ranksurge/Scripts/Game/HunterModels.cs'
-      - '.github/workflows/model-stretch.yml'
+  # Pull requests run it through unity.yml, which knows the changed files and holds "Ready to merge" for the result.
+  workflow_call:
   schedule:
     - cron: '0 9 * * 1'   # weekly roster check, Monday 09:00 UTC
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   stretch:

@@ -65,7 +65,11 @@ namespace Ranksurge.Core
             Swap(s.hunters, p.hunters, h => KnownHunter(h.id), h => h.id == "kai", (a, b) => a.id == b.id);
             Swap(s.echoes, p.echoes, e => KnownEcho(e.id), null, (a, b) => a.id == b.id);
             Swap(s.skins, p.skins, x => Skins.Get(x) != null, null, (a, b) => a == b);
+            var returning = p.gear.Where(KnownGear).ToList();
             Swap(s.inventory, p.gear, KnownGear, null, (a, b) => a.id == b.id);
+            // Its owner may wear something else in that slot by now: what comes back goes to the stash.
+            foreach (var g in returning)
+                if (g.Equipped && s.inventory.Any(o => o != g && o.equippedBy == g.equippedBy && o.slot == g.slot)) g.equippedBy = "";
         }
 
         /// <summary>Takes gear off units the save doesn't have, so it can be worn or salvaged again.</summary>

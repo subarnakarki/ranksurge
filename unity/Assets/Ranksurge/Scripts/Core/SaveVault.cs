@@ -45,7 +45,7 @@ namespace Ranksurge.Core
             if (string.IsNullOrEmpty(text)) return SaveState.None;
             try { save = Read(text); }
             catch (NewerSaveException) { return SaveState.TooNew; }
-            catch (Exception) { KeepAside(text); return SaveState.Unreadable; }
+            catch (Exception) { Kept = KeepAside(text); return SaveState.Unreadable; }
             // A copy that can't be written must not make a good save look broken.
             try { if (_get(_key + Good) != text) _set(_key + Good, text); }
             catch (Exception) { }
@@ -73,14 +73,20 @@ namespace Ranksurge.Core
             get { for (int i = 0; i < BrokenSlots; i++) if (!string.IsNullOrEmpty(_get(BrokenKey(_key, i)))) return true; return false; }
         }
 
-        /// <summary>The first kept-aside save that can be read now (an update may know how), or null.</summary>
-        public PlayerSave ReadBroken()
+        /// <summary>The first kept-aside save that can be read now (an update may know how) and its slot, or null and -1.</summary>
+        public PlayerSave ReadBroken(out int slot)
         {
-            for (int i = 0; i < BrokenSlots; i++) { var s = TryRead(_get(BrokenKey(_key, i))); if (s != null) return s; }
+            for (slot = 0; slot < BrokenSlots; slot++) { var s = TryRead(_get(BrokenKey(_key, slot))); if (s != null) return s; }
+            slot = -1;
             return null;
         }
 
-        public void ClearBroken() { for (int i = 0; i < BrokenSlots; i++) _set(BrokenKey(_key, i), ""); }
+        /// <summary>Empties one slot, after its save was restored. The others may still become readable.</summary>
+        public void ClearBroken(int slot) => _set(BrokenKey(_key, slot), "");
+
+        /// <summary>False when the unreadable save could not be kept aside: every slot is taken, or the phone can't write.
+        /// The stored save is then the only copy, and a new game would replace it.</summary>
+        public bool Kept { get; private set; } = true;
 
         PlayerSave TryRead(string text)
         {
@@ -88,8 +94,8 @@ namespace Ranksurge.Core
             try { return Read(text); } catch (Exception) { return null; }
         }
 
-        /// <summary>Puts a bad save in the first free slot. A copy already there is never overwritten.</summary>
-        void KeepAside(string text)
+        /// <summary>Puts a bad save in the first free slot. A copy already there is never overwritten. False when it wasn't kept.</summary>
+        bool KeepAside(string text)
         {
             try
             {
@@ -97,11 +103,12 @@ namespace Ranksurge.Core
                 {
                     var k = BrokenKey(_key, i);
                     var old = _get(k);
-                    if (old == text) return;
-                    if (string.IsNullOrEmpty(old)) { _set(k, text); return; }
+                    if (old == text) return true;
+                    if (string.IsNullOrEmpty(old)) { _set(k, text); return true; }
                 }
             }
             catch (Exception) { }
+            return false;
         }
     }
 
