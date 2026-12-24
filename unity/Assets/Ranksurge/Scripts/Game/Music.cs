@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Ranksurge.Core;
@@ -9,13 +8,15 @@ namespace Ranksurge.Game
 {
     /// <summary>
     /// Plays the music loops, which Core/MusicSynth makes on a background thread (no audio files): city for menus and the
-    /// map, battle, boss battle and story scenes. Tracks crossfade. The loops for bosses and stories are made when first wanted.
+    /// map, battle, boss battle and story scenes, and the pieces for a won and a lost battle. Tracks crossfade. The loops for bosses and stories are made when first wanted.
     /// </summary>
     public sealed class Music : MonoBehaviour
     {
-        public enum Track { None, City, Battle, Boss, Story }
+        public enum Track { None, City, Battle, Boss, Story, Victory, Defeat }
+        /// <summary>Played once, straight after a battle. The city loop follows by itself.</summary>
+        static bool Once(Track t) => t == Track.Victory || t == Track.Defeat;
 
-        const float Fade = 1.2f;
+        const float Fade = 1.2f, EndFade = 0.35f, LastPart = 2f;
         /// <summary>A long frame (a battle loading) must not finish a fade in one step.</summary>
         const float LongestStep = 1 / 20f;
 
@@ -32,7 +33,7 @@ namespace Ranksurge.Game
         public static void Dip(object who, float to) => _dips[who] = to;
         public static void Release(object who) => _dips.Remove(who);
 
-        /// <summary>The player's own music or podcast is on, so ours stays silent. Effects still play.</summary>
+        /// <summary>The player's own music or podcast was on when the game started, so ours stays silent. Effects still play.</summary>
         public static bool PlayersOwn { get; private set; }
 
         public static void Init(GameObject host)
@@ -52,26 +53,38 @@ namespace Ranksurge.Game
         public static void Play(Track t)
         {
             if (_i == null) return;
-            _i._want = t;
             _dips.Clear();
-            if (t != Track.None && !_i._notes.ContainsKey(t)) _i._notes[t] = Task.Run(() => t == Track.Boss ? MusicSynth.Battle(true) : MusicSynth.Story());
+            // Back to the map while the victory piece plays: it ends in the city loop anyway, so let it finish.
+            if (t == Track.City && Once(_i._want)) return;
+            _i._want = t;
+            _i.Make(t);
+            // Short, so they are ready long before the fight is.
+            if (t == Track.Battle || t == Track.Boss) { _i.Make(Track.Victory); _i.Make(Track.Defeat); }
         }
 
-        /// <summary>Quick silence for the end of a battle: the victory or defeat tune plays alone.</summary>
-        public static void Hush() => Dip(HushKey, 0);
-        static readonly object HushKey = new object();
-
-        /// <summary>After the tune: the calm loop, under the results.</summary>
-        public static void AfterBattle(MonoBehaviour host, float seconds) => host.StartCoroutine(Later(seconds));
-        static IEnumerator Later(float seconds)
+        void Make(Track t)
         {
-            yield return new WaitForSeconds(seconds);
-            Play(Track.City);
+            if (t == Track.None || _notes.ContainsKey(t)) return;
+            _notes[t] = Task.Run(() => t == Track.Boss ? MusicSynth.Battle(true) : t == Track.Victory ? MusicSynth.Victory() : t == Track.Defeat ? MusicSynth.Defeat() : MusicSynth.Story());
+        }
+
+        /// <summary>The last blow has landed: the battle loop steps back while they fall, but never stops.</summary>
+        public static void BattleOver() => Dip(OverKey, 0.5f);
+        static readonly object OverKey = new object();
+
+        /// <summary>The victory or defeat piece takes over from the battle loop. With music off, or the player's own on, the short effect plays instead.</summary>
+        public static void BattleEnd(bool won)
+        {
+            Play(won ? Track.Victory : Track.Defeat);
+            if (_i == null || PlayersOwn || Volumes.Music <= 0) Sfx.Play(won ? Sfx.Victory : Sfx.Defeat, 0.9f);
         }
 
         void Update()
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, LongestStep);
+            // The end of the victory or defeat piece: the calm loop comes in as it fades. The same if the phone stopped it halfway.
+            if (Once(_playing) && _want == _playing && (_a.clip == null || _a.time > _a.clip.length - LastPart || !_a.isPlaying && !AudioListener.pause && Application.isFocused))
+                _want = Track.City;
             // A track that is still being computed starts as soon as it is ready; until then the old one plays on.
             if (_want != _playing && Ready(_want))
             {
@@ -79,11 +92,12 @@ namespace Ranksurge.Game
                 (_a, _b) = (_b, _a);
                 (_inA, _inB) = (0, _inA);
                 _levelB = _levelA;
-                // Silenced for the victory tune: the battle loop must not come back up as it fades out.
-                if (_dip < 0.05f) _inB = 0;
+                // The victory piece starts on its first note, at full level; the battle loop goes from where it was, never up again.
+                if (Once(_want)) { _inA = 1; _levelB *= _dip; _dip = 1; }
                 _a.clip = _want == Track.None ? null : Clip(_want);
                 _levelA = _want == Track.City || _want == Track.Story ? 0.7f : 0.8f;
-                if (_a.clip != null) _a.Play();
+                _a.loop = !Once(_want);
+                if (_a.clip != null) { _a.time = 0; _a.Play(); }
                 _playing = _want;
             }
             // Changing headphones can stop every source: start the loop again.
@@ -93,7 +107,7 @@ namespace Ranksurge.Game
             foreach (var d in _dips.Values) dip = Mathf.Min(dip, d);
             _dip = Mathf.MoveTowards(_dip, dip, dt / (dip < _dip ? 0.2f : 0.7f));
             _inA = Mathf.MoveTowards(_inA, _a.clip != null ? 1 : 0, dt / Fade);
-            _inB = Mathf.MoveTowards(_inB, 0, dt / Fade);
+            _inB = Mathf.MoveTowards(_inB, 0, dt / (Once(_playing) ? EndFade : Fade));
             float level = PlayersOwn ? 0 : Volumes.Music * Volumes.Music * _dip;
             _a.volume = _inA * _levelA * level;
             _b.volume = _inB * _levelB * level;
@@ -102,9 +116,13 @@ namespace Ranksurge.Game
 
         void OnApplicationPause(bool paused)
         {
-            // Our own sound is stopped while the game is away, so what Android reports on the way back is someone else's.
-            if (!paused) PlayersOwn = OtherMusicPlaying();
+            // Coming back can only bring our music back, never turn it off: Android counts the game's own sound, which is already
+            // on again by now, so a "yes" here says nothing. Taking it at its word left the game without music after switching apps.
+            if (!paused && PlayersOwn) PlayersOwn = OtherMusicPlaying();
         }
+
+        /// <summary>The player asked for the game's music in Settings: it plays, whatever else is on.</summary>
+        public static void PlayOurs() => PlayersOwn = false;
 
         /// <summary>Whether another app is playing music right now. Only Android can say; anything else, or an error, is "no".</summary>
         static bool OtherMusicPlaying()

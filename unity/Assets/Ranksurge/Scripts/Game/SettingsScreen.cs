@@ -22,7 +22,7 @@ namespace Ranksurge.Game
 
             float y = 0;
             y = Section(body, y, "Sound");
-            y = VolumeRow(body, y, "Music", Music.PlayersOwn ? "Off while your own music plays" : "Calm in the city, faster in battle", () => Volumes.Music, v => Volumes.Music = v);
+            y = VolumeRow(body, y, "Music", Music.PlayersOwn ? "Off while your own music plays. Tap + to turn it on" : "Calm in the city, faster in battle", () => Volumes.Music, v => { if (v > Volumes.Music || v >= 1) Music.PlayOurs(); Volumes.Music = v; });
             y = VolumeRow(body, y, "Sound effects", "Hits, skills and rewards", () => Volumes.Effects, v => Volumes.Effects = v);
             y = VolumeRow(body, y, "Voices", "Spoken lines in the story", () => Volumes.Voices, v => Volumes.Voices = v);
             y = Section(body, y, "Battle feel");

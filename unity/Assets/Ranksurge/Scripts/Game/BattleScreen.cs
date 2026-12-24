@@ -1510,7 +1510,7 @@ namespace Ranksurge.Game
         {
             _over = true;
             Music.Release(this);
-            Music.Hush();
+            Music.BattleOver();
             HideSkills();
             var winner = _battle.Outcome ?? Side.Enemy;
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
@@ -1542,7 +1542,6 @@ namespace Ranksurge.Game
             }
             if (winner == Side.Ally)
             {
-                Sfx.Play(Sfx.Victory, 0.9f);
                 _focusTarget = Arena.AllyAnchor + Vector3.up * 2.2f;
                 _pushTarget = 1.2f;
                 foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
@@ -1551,9 +1550,7 @@ namespace Ranksurge.Game
                     if (!v.CanCheer) App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
                 }
             }
-            else Sfx.Play(Sfx.Defeat, 0.9f);
-            // The tune plays alone, then the calm loop comes in under the results.
-            Music.AfterBattle(App, winner == Side.Ally ? 1.6f : 1.4f);
+            Music.BattleEnd(winner == Side.Ally);
             if (cheer) yield return new WaitForSeconds(VictoryHold);
             if (_prologue != null)
                 TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left something open behind it. Let's see who answers."

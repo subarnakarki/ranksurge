@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Launch fixes](2026-12-24-launch-fixes.md) | The last review fixes after #218, and status effects explained once a fight | 1.1: built, in review |
+| [Launch fixes](2026-12-24-launch-fixes.md) | The last review fixes after #218, status effects explained once a fight, victory and defeat music, and music after switching apps | 1.1: built, in review |
 | [Launch polish](2026-12-24-launch-polish.md) | Every finding of the code review and the design review of the dark look, and the remaining old screens in the new look, battle included | 1.1: merged in #218 |
 | [The dark look: the build](2026-12-24-dark-screens-build.md) | Home with your 3D team and the next breach in the sky, turning a hunter, the page before a fight, defeat and victory, the map, Today, the hunter pages and Night Post; then battle | 1.3: steps 1 to 4 built, waiting for Subarna's look on a phone |
 | [Last mock review and three other looks](2026-12-24-ui-themes.md) | What the final design review found and fixed, and three other themes for the interface: station signs, a market stall and a comic page | 1.1: decided, the current dark look stays |
