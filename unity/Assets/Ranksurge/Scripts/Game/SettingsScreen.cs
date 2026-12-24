@@ -226,9 +226,9 @@ namespace Ranksurge.Game
             var row = Row(body, y, "Damaged save", "An older save couldn't be read and was kept aside");
             Ui.Button(row, "Restore", () =>
             {
-                var old = SaveStore.ReadBroken();
+                var old = SaveStore.ReadBroken(out int slot);
                 if (old == null) { Chrome.Toast("That save still can't be read"); return; }
-                ConfirmLoad("Restore the older save?", old, SaveStore.ClearBroken);
+                ConfirmLoad("Restore the older save?", old, () => SaveStore.ClearBroken(slot));
             }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
         }

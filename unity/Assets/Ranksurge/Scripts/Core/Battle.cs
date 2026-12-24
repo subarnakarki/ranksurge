@@ -131,7 +131,7 @@ namespace Ranksurge.Core
         /// <summary>The lowest HP a hit can leave a unit on: 1 for allies in a scripted-safe fight, else 0.</summary>
         double Floor(Unit u) => Opts.AlliesHoldAtOne && u.side == Side.Ally ? Math.Min(1, u.hp) : 0;
 
-        internal static List<SkillDef> SkillsFor(UnitDef def)
+        public static List<SkillDef> SkillsFor(UnitDef def)
         {
             if (def.kind == UnitKind.Hunter)
             {
@@ -176,7 +176,7 @@ namespace Ranksurge.Core
             sk.statuses.Select(x => { if (x.id == StatusId.AtkUp) x.power = Rules.AtkUp * k; return x; }).ToArray();
 
         /// <summary>The move that does the most: damage counts double when it hits every enemy.</summary>
-        internal static SkillDef StrongestMove(List<SkillDef> skills) =>
+        public static SkillDef StrongestMove(List<SkillDef> skills) =>
             skills.OrderByDescending(x => Math.Max(x.value, x.mult * Math.Max(1, x.hits) * (x.kind == SkillKind.All ? 2 : 1))).First();
 
         Unit MakeUnit(UnitDef def, Side side, int index, double atkBonus, bool halfHealth)

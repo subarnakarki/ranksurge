@@ -239,6 +239,7 @@ namespace Ranksurge.Game
             // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
             CloudSync.Tick();
+            ErrorReport.Tick();
             Shake = Fx.ShakeOffset(Time.unscaledDeltaTime);
             Cam.transform.SetPositionAndRotation(_camHome + _camRot * Shake, _camRot);
             // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
@@ -328,7 +329,14 @@ namespace Ranksurge.Game
             bool again = Time.unscaledTime - _failedAt < 10f;
             _failedAt = Time.unscaledTime;
             Chrome.Toast("That screen couldn't open. Your progress is safe.", Palette.GoldLight);
-            if (Save == null || next is TitleScreen) return;
+            if (Save == null)
+            {
+                // The save trouble screen itself broke. There is no game to go to, so the way on is trying again.
+                void Again() => Show(next);
+                Chrome.Dialog("Something went wrong", "Your save is still on this phone and nothing has been erased.", "Try again", Again, null, closed: Again);
+                return;
+            }
+            if (next is TitleScreen) return;
             Show(again || next is HomeScreen || TutorialFlow.Active ? (GameScreen)new TitleScreen() : new HomeScreen());
         }
 
@@ -466,9 +474,12 @@ namespace Ranksurge.Game
         public static bool HasBroken => Vault.HasBroken;
 
         /// <summary>The save that was kept aside, if it can be read now (a newer version may know how). Null if not.</summary>
-        public static PlayerSave ReadBroken() => Vault.ReadBroken();
+        public static PlayerSave ReadBroken(out int slot) => Vault.ReadBroken(out slot);
 
-        public static void ClearBroken() => Vault.ClearBroken();
+        public static void ClearBroken(int slot) => Vault.ClearBroken(slot);
+
+        /// <summary>False when the save that couldn't be read exists only as the stored one, so a new game would erase it.</summary>
+        public static bool Kept => Vault.Kept;
 
         /// <summary>Writes the save as it is, with no new revision (after a sync).</summary>
         public static void WriteQuiet(PlayerSave s)

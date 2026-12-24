@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The pure C# rules as an assembly of their own, as in Unity (Ranksurge.Core.asmdef). The other checks reference it,
+       so a test or screen that uses an internal member of the rules fails here and not only in Unity. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Ranksurge.Core</AssemblyName>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Ranksurge/Scripts/Core/**/*.cs" />
+  </ItemGroup>
+</Project>

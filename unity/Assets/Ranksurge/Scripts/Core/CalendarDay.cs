@@ -5,8 +5,10 @@ namespace Ranksurge.Core
 {
     /// <summary>
     /// Compares the calendar days the save remembers ("yyyy-MM-dd") with today. A reward resets only on a later day,
-    /// so moving the phone's date back and forth pays nothing twice. A date more than two days behind counts as new
-    /// again, so a player whose clock was far ahead isn't locked out until the real date catches up.
+    /// so moving the phone's date back a day or two and forward again pays nothing twice. A date more than two days behind
+    /// counts as new again, so a player whose clock was far ahead isn't locked out until the real date catches up. That
+    /// does pay again each time the date is moved by three days or more, but no more than moving it forward always has:
+    /// without a server's clock neither can be stopped.
     /// See plans/2026-12-23-save-safety-review.md, finding 4.
     /// </summary>
     public static class CalendarDay

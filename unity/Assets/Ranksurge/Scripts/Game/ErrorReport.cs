@@ -15,6 +15,7 @@ namespace Ranksurge.Game
         static ErrorLog _log = new ErrorLog();
         static string _path, _build = "";
         static bool _unsaved;
+        static DateTime _wroteAt;
 
         /// <summary>"Build N, made ..., commit ...", or a line for the editor.</summary>
         public static string BuildLine
@@ -46,11 +47,17 @@ namespace Ranksurge.Game
                 try
                 {
                     _unsaved = true;
-                    if (_log.Add(message, stack, _build, App.I != null ? App.I.ScreenName : "", DateTime.UtcNow)) Write();
+                    if (_log.Add(message, stack, _build, App.I != null ? App.I.ScreenName : "", DateTime.UtcNow)
+                        && Since > 1) Write(); // an error whose text changes every frame must not write every frame
                 }
                 catch (Exception) { /* A full disk or a closed file: the report is a help, never a second fault. */ }
             }
         }
+
+        static double Since => Math.Abs((DateTime.UtcNow - _wroteAt).TotalSeconds);
+
+        /// <summary>Writes what came in too fast for its own write. Called every frame.</summary>
+        public static void Tick() { if (_unsaved && Since > 5) Flush(); }
 
         /// <summary>Writes down how often the known errors came back. Called when the game is put away.</summary>
         public static void Flush()
@@ -64,6 +71,7 @@ namespace Ranksurge.Game
 
         static void Write()
         {
+            _wroteAt = DateTime.UtcNow; // first, so a full disk isn't tried again every frame
             File.WriteAllText(_path, JsonUtility.ToJson(_log));
             _unsaved = false;
         }

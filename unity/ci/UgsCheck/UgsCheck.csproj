@@ -12,7 +12,6 @@
   <ItemGroup>
     <Compile Include="../GameCheck/UrpStubs.cs" />
     <Compile Include="UgsStubs.cs" />
-    <Compile Include="../../Assets/Ranksurge/Scripts/Core/**/*.cs" />
     <Compile Include="../../Assets/Ranksurge/Scripts/Game/**/*.cs" />
     <Compile Include="../../Assets/Ranksurge/Scripts/CloudUgs/**/*.cs" />
   </ItemGroup>
@@ -21,5 +20,8 @@
     <PackageReference Include="Unity3D.UnityEngine.UI" Version="2020.3.21" ExcludeAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="Unity3D.UnityEngine" Version="2020.3.21" ExcludeAssets="all" />
     <Reference Include="UnityEngine.UI" HintPath="$(PkgUnity3D_UnityEngine_UI)/lib/UnityEngine.UI.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rules/Rules.csproj" />
   </ItemGroup>
 </Project>
