@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.3** (2026-12-24): the prologue is re-staged as fast anime in 25 shots, with Kai at nine in the old footage; the spoken lines are unchanged. Its shots now live in [the video prompts](art/cutscene-video-prompts.md); the other scenes get the same treatment one by one.
 **Version 1.2** (2026-12-24): prologue and chapter 1 approved by Subarna, chapter 2 to be reviewed again; voices picked for Kai and Sera.
 **Version 1.1** (2026-12-24): Veyra is a woman.
 **Version 1.0** (2026-12-24): first full draft, for the owner to read before anything is generated.
