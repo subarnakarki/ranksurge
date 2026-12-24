@@ -48,7 +48,7 @@ static class Program
         else if (what == "battle") _app.Show(new BattleScreen(int.Parse(w[0]), int.Parse(w[1]), w.Length > 2 ? w[2].Split(',').Select(Enum.Parse<OathId>) : null));
         else if (what == "hold") { UnitSheet.Show(Peek<Battle>("_battle").Units[int.Parse(w[0])], true); }
         else if (what == "status") { var b = Peek<Battle>("_battle"); var u = b.Units[int.Parse(w[0])]; foreach (var x in w[1].Split(',')) u.statuses.Add(new StatusState { id = Enum.Parse<StatusId>(x), turns = 2 }); Call("RefreshUnits"); }
-        else if (what == "pop") { var v = Peek<Dictionary<string, UnitView>>("_views")[Peek<Battle>("_battle").Units[int.Parse(w[0])].id]; MonoBehaviour.Steps = 30; Call("Popup", v, "1,284", Palette.SurgeGold, 84, "Strong", 0f); Call("StatusPopup", v, Enum.Parse<StatusId>(w[1]), UnitView.StatusName(Enum.Parse<StatusId>(w[1])), 2, UnitView.StatusEffect(Enum.Parse<StatusId>(w[1]))); MonoBehaviour.Steps = 2000; }
+        else if (what == "pop") { var v = Peek<Dictionary<string, UnitView>>("_views")[Peek<Battle>("_battle").Units[int.Parse(w[0])].id]; MonoBehaviour.Steps = 30; Call("Popup", v, "1,284", Palette.SurgeGold, 84, "Strong", 0f); Call("StatusPopup", v, Enum.Parse<StatusId>(w[1]), UnitView.StatusName(Enum.Parse<StatusId>(w[1])), w.Length > 2 ? string.Join(" ", w.Skip(2)) : v.Name, 2, UnitView.StatusEffect(Enum.Parse<StatusId>(w[1]))); MonoBehaviour.Steps = 2000; }
         else if (what == "crystals") _app.Save.crystals = int.Parse(w[0]);
         else if (what == "shards") _app.Save.shards = int.Parse(w[0]);
         else if (what == "energy") { _app.Save.energy.amount = int.Parse(w[0]); _app.Save.energy.lastTick = Energy.Now(); }

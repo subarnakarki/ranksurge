@@ -680,6 +680,7 @@ namespace Ranksurge.Game
         IEnumerator Animate(List<BattleEvent> events)
         {
             _goodHeard = _badHeard = false;
+            _landing = events;
             int si = events.FindIndex(e => e.type == EventType.Skill);
             if (si < 0) yield break;
             var skill = events[si];
@@ -883,7 +884,7 @@ namespace Ranksurge.Game
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
                     // Said once a fight. After that the small icon under the health bar shows who has it and for how long.
-                    if (_told.Add(e.status)) StatusPopup(v, e.status, UnitView.StatusName(e.status), e.turns, UnitView.StatusEffect(e.status));
+                    if (_told.Add(e.status)) StatusPopup(v, e.status, UnitView.StatusName(e.status), Who(v, e), e.turns, UnitView.StatusEffect(e.status));
                     // One rising or falling tone for each kind an action adds, however many it hits.
                     bool good = UnitView.IsBuff(e.status);
                     if (good ? !_goodHeard : !_badHeard) Sfx.Play(good ? Sfx.Good : Sfx.Bad, 0.7f);
@@ -1331,13 +1332,27 @@ namespace Ranksurge.Game
         /// </summary>
         const float PillW = 760, PillH = 158, PillStep = PillH + 8;
 
-        void StatusPopup(UnitView v, StatusId id, string title, int turns, string effect)
+        /// <summary>What the action on screen does, and where the stack of status cards starts.</summary>
+        List<BattleEvent> _landing;
+        float _pillTop;
+
+        /// <summary>Who has the effect: the card shows once a fight, so it counts everyone the same action gives it to.</summary>
+        string Who(UnitView v, BattleEvent e)
+        {
+            int many = _landing == null || !_landing.Contains(e) ? 1 : _landing.Where(x => x.type == EventType.StatusAdded && x.status == e.status
+                && _views.TryGetValue(x.unitId, out var o) && o.IsEnemy == v.IsEnemy).Select(x => x.unitId).Distinct().Count();
+            if (many > 1) return v.IsEnemy ? $"{many} enemies" : $"{many} of your team";
+            return !v.IsHunter ? v.Name : (v.IsEnemy ? "their " : "") + Rift.First(v.DefId);
+        }
+
+        void StatusPopup(UnitView v, StatusId id, string title, string who, int turns, string effect)
         {
             // In the sky under the header, one below the other: over the units they hid health bars and each other.
+            // The header hangs below a phone's camera cut-out; the pill layer starts at the glass. A stack stays where it began,
+            // also when the boss card goes.
+            if (_pills.All(x => !x)) _pillTop = _pillLayer.InverseTransformPoint(Root.TransformPoint(new Vector3(0, Root.rect.yMax))).y - HeaderReserve - 64f;
             int place = Mathf.Max(0, Array.FindIndex(_pills, x => !x));
-            // The header hangs below a phone's camera cut-out; the pill layer starts at the glass.
-            float top = _pillLayer.InverseTransformPoint(Root.TransformPoint(new Vector3(0, Root.rect.yMax))).y;
-            float y = top - HeaderReserve - 64f - PillH / 2 - place * PillStep;
+            float y = _pillTop - PillH / 2 - place * PillStep;
             var color = Palette.Hex(UnitView.StatusHex(id));
             var rt = _pills[place] = Ui.Rect(_pillLayer, "status-pop");
             rt.AtC(0.5f, 0.5f, 0, y, PillW, PillH);
@@ -1350,7 +1365,7 @@ namespace Ranksurge.Game
             icon.preserveAspect = true;
             Rift.Words(rt, title, 38, color, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -8, PillW - 154, 48);
             // Said once a fight, so it also says who: the card does not stand over them.
-            Rift.Words(rt, $"On {(v.IsHunter ? Rift.First(v.DefId) : v.Name)}, {turns} {(turns == 1 ? "turn" : "turns")}", 36, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -56, PillW - 154, 46);
+            Rift.Words(rt, $"On {who}, {turns} {(turns == 1 ? "turn" : "turns")}", 36, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -56, PillW - 154, 46);
             Rift.Words(rt, char.ToUpperInvariant(effect[0]) + effect.Substring(1), 36, Rift.Text, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 134, -102, PillW - 154, 48);
             foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
             var g = rt.gameObject.AddComponent<CanvasGroup>();

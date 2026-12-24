@@ -6,7 +6,7 @@ battle 0 1
 status 1 AtkUp
 status 5 Burn,DefDown,Mark
 pop 5 Poison
-pop 1 AtkUp
+pop 1 AtkUp 4 of your team
 shot battle-status
 battle 3 3 NoHealing
 pop 5 Burn
