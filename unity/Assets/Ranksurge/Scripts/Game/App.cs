@@ -86,11 +86,11 @@ namespace Ranksurge.Game
                 var look = Skins.LookOf(Save, id);
                 // Kai's card changes with his rank: kai-d ... kai-s art (plans/art/style.md); E is the base look. Each rank's
                 // look carries a trophy from a boss, so it waits for that boss to fall (plans/2026-12-19-kai-boss-inherited-ranks.md).
-                if (id == "kai" && look == "" && Save?.kai != null) look = GameData.KaiPortraitRank(Save.kai.level, Save.cleared).ToLowerInvariant();
+                if (id == "kai" && look == "" && Save?.kai != null) look = GameData.KaiRank(Save.cleared).ToLowerInvariant();
                 return look == "e" ? "" : look;
             };
-            // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
-            HunterModels.KaiRank = () => Save?.kai != null ? GameData.RankOf(Save.kai.level) : "E";
+            // Kai's 3D model follows the same rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
+            HunterModels.KaiRank = () => Save?.kai != null ? GameData.KaiRank(Save.cleared) : "E";
             // A save that can't be read is never replaced on its own: the player chooses. Until then there is no save,
             // so nothing is written and nothing syncs.
             if (stored == SaveState.Unreadable || stored == SaveState.TooNew) { Show(new SaveTroubleScreen(stored)); return; }

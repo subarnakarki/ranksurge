@@ -147,7 +147,8 @@ namespace Ranksurge.Tests
             CollectionAssert.AreEqual(Analytics.Funnel, s.analytics.Select(e => e.name).ToArray(), Analytics.Report(s));
             var secs = s.analytics.Select(e => e.seconds).ToList();
             for (int i = 1; i < secs.Count; i++) Assert.GreaterOrEqual(secs[i], secs[i - 1]);
-            Assert.AreEqual("D", GameData.RankOf(s.kai.level), "Kai ranks E to D");
+            Assert.GreaterOrEqual(s.kai.level, 10, "the Sigil lifts Kai to level 10");
+            Assert.AreEqual("E", GameData.KaiRank(s.cleared), "Kai stays E rank until the Goblin Warlord falls");
             Assert.AreEqual(Pacing.summonPulls, s.tutorialPulls.Count);
             Assert.AreEqual(1, s.cleared, "Old Market 1 is cleared");
         }
@@ -266,16 +267,17 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void KaiRankUpNeedsSigilsAndLiftsHimToTheNextRank()
+        public void KaisLevelBoostNeedsSigilsAndLeavesHisRankAlone()
         {
             var s = Progression.NewSave();
-            Assert.AreEqual("Not enough Surge Sigils", Progression.KaiRankUpBlock(s));
+            Assert.AreEqual("Not enough Surge Sigils", Progression.KaiBoostBlock(s));
             Tutorial.GrantRankUp(s, Pacing);
-            Assert.IsNull(Progression.KaiRankUpBlock(s));
+            Assert.IsNull(Progression.KaiBoostBlock(s));
             int points = s.kai.unspentPoints;
-            int gained = Progression.KaiRankUp(s);
+            int gained = Progression.KaiBoost(s);
             Assert.AreEqual(10, s.kai.level);
             Assert.AreEqual(9, gained);
+            Assert.AreEqual("E", GameData.KaiRank(s.cleared));
             Assert.AreEqual(points + 9 * GameData.StatPointsPerLevel, s.kai.unspentPoints);
             Assert.AreEqual(0, s.sigils);
         }

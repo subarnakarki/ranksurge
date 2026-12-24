@@ -139,7 +139,7 @@ namespace Ranksurge.Game
             bool hasNext = won && TryNext(out nd, out nb, out nt);
             if (Tutorial.Active(_save))
             {
-                // The guided Stage 1 has one way on: Continue to the rank-up after a win, Retry after a loss.
+                // The guided Stage 1 has one way on: Continue to Kai's level up after a win, Retry after a loss.
                 var one = won
                     ? Ui.Button(next, "Continue  ›", TutorialFlow.Go, Ui.Style.Primary, 40)
                     : Ui.Button(next, "Retry", () => App.I.Show(new BattleScreen(_district, _breach, _oaths)), Ui.Style.Primary, 40);

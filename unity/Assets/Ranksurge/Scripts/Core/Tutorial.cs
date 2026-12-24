@@ -21,7 +21,7 @@ namespace Ranksurge.Core
         public int summonPulls = 10;
         /// <summary>Levels of Kai and Sera in the prologue fight, and of the goblins they face.</summary>
         public int prologueAllyLevel = 8, prologueEnemyLevel = 5, prologueEnemies = 2;
-        /// <summary>Surge Sigils and gold granted after Stage 1, enough to rank Kai from E to D on the spot.</summary>
+        /// <summary>Surge Sigils and gold granted after Stage 1, enough to lift Kai from level 1 to 10 on the spot.</summary>
         public int rankUpSigils = 1, rankUpGold = 500;
         /// <summary>Crystals granted when the guide ends.</summary>
         public int completionCrystals = 0;
@@ -158,9 +158,9 @@ namespace Ranksurge.Core
             return best;
         }
 
-        // ---------- step 5: the rank-up ----------
+        // ---------- step 5: Kai's level boost (saved as RankUp; his rank itself only rises when a boss falls) ----------
 
-        /// <summary>Grants the Surge Sigils and gold for Kai's first rank-up, once.</summary>
+        /// <summary>Grants the Surge Sigils and gold for Kai's first level boost, once.</summary>
         public static bool GrantRankUp(PlayerSave s, TutorialPacing p)
         {
             if (!Take(s, Reward.RankUp)) return false;
@@ -211,7 +211,7 @@ namespace Ranksurge.Core
             return best;
         }
 
-        /// <summary>Old Market 1 finished. A win moves on and grants the rank-up materials, in the same call as the
+        /// <summary>Old Market 1 finished. A win moves on and grants the level boost materials, in the same call as the
         /// breach's own rewards, so the save written after it holds both or neither.</summary>
         public static void FinishStage1(PlayerSave s, TutorialPacing p, Side winner, long now)
         {
@@ -221,13 +221,13 @@ namespace Ranksurge.Core
             GrantRankUp(s, p);
         }
 
-        /// <summary>The rank-up tap: Kai ranks up and the step moves on together. Returns the levels gained.</summary>
+        /// <summary>The level-up tap: Kai takes his boost and the step moves on together. Returns the levels gained.</summary>
         public static int RankUpKai(PlayerSave s, TutorialPacing p, long now)
         {
             if (Step(s) != TutorialStep.RankUp) return 0;
             GrantRankUp(s, p); // a no-op unless an older build skipped it
-            // Never a dead end: if Kai can't rank up (already past E on an odd save), the step still moves on.
-            int gained = Progression.KaiRankUpBlock(s) == null ? Progression.KaiRankUp(s) : 0;
+            // Never a dead end: if Kai can't take the boost (an odd save), the step still moves on.
+            int gained = Progression.KaiBoostBlock(s) == null ? Progression.KaiBoost(s) : 0;
             Analytics.Log(s, "first_rankup", now);
             Advance(s, TutorialStep.RankUp);
             return gained;

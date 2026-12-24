@@ -39,7 +39,7 @@ namespace Ranksurge.Core
 
         /// <summary>The cap the timer fills to: 100, plus 2 for each Kai rank above E (and the monthly pass bonus).</summary>
         public static int Cap(PlayerSave s, long now = 0) =>
-            BaseCap + CapPerRank * Math.Max(0, Array.IndexOf(Ranks, GameData.RankOf(s.kai.level))) + MonthlyPass.CapBonus(s, now == 0 ? Now() : now);
+            BaseCap + CapPerRank * Math.Max(0, Array.IndexOf(Ranks, GameData.KaiRank(s.cleared))) + MonthlyPass.CapBonus(s, now == 0 ? Now() : now);
 
         /// <summary>A replay's cost: 5 plus the district number (0 to 6), plus 2 for a boss.</summary>
         public static int Cost(int district, int breach) => 5 + district + (breach == GameData.BreachesPerDistrict - 1 ? BossExtra : 0);
