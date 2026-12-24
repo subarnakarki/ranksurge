@@ -1,7 +1,7 @@
 # Team and gear review, and a critique of the Rift mocks
 
 Version 1.1, 2026-12-24. Asked for by Subarna: "how teams are added and weapons are equipped. Right now it's very confusing to
-equip, unequip, see what's locked, what's unlocked". No game code has changed.
+equip, unequip, see what's locked, what's unlocked". Being built: [the build plan](2026-12-24-team-and-gear-build.md).
 
 1.1: Subarna said yes to drawing the screens with the nine fixes, and asked for a way to sell gear by its stats once everything is
 Legendary, maybe with item ranks. Both are drawn: [team](art/rift-ui/8-team.jpg), [gear](art/rift-ui/9-gear.jpg),

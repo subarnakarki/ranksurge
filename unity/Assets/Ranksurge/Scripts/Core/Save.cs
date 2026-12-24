@@ -33,7 +33,12 @@ namespace Ranksurge.Core
         public int slotsOff;
         /// <summary>False (the default) keeps a drop that beats what someone on the team wears in that slot.</summary>
         public bool salvageUpgrades;
+        /// <summary>The highest item rank taken (see ItemGrade). 0, the default and every save from before ranks, is any rank.</summary>
+        public int upToRank;
+        /// <summary>One bit per extra stat (SubStat order) whose best possible roll is kept.</summary>
+        public int keepStats;
 
+        public ItemGrade UpTo => upToRank <= 0 || upToRank > (int)ItemGrade.S ? ItemGrade.S : (ItemGrade)upToRank;
         public bool RarityOn(int rarity) => rarity >= 0 && rarity < 31 && (rarities & (1 << rarity)) != 0;
         public bool SlotOn(GearSlot slot) => slot != GearSlot.Relic && (slotsOff & (1 << (int)slot)) == 0;
         public bool Any => rarities != 0;
@@ -658,6 +663,20 @@ namespace Ranksurge.Core
             it.equippedBy = key ?? "";
         }
 
+        /// <summary>
+        /// Moves a piece from whoever wears it to another hunter. With <paramref name="swap"/> the first hunter gets what the
+        /// second wore in that slot; without it their slot is left empty and the second hunter's old piece goes to the stash.
+        /// </summary>
+        public static void MoveGear(PlayerSave s, string itemId, string to, bool swap)
+        {
+            var it = Item(s, itemId);
+            string from = it.equippedBy;
+            if (string.IsNullOrEmpty(to) || from == to) throw new RulesException("Pick another hunter");
+            var old = GearOf(s, to).FirstOrDefault(g => g.slot == it.slot);
+            Equip(s, itemId, to);
+            if (swap && old != null && !string.IsNullOrEmpty(from)) old.equippedBy = from;
+        }
+
         /// <summary>The gear auto-equip can choose from for a unit: everything in the stash plus what it wears.</summary>
         public static List<GearItem> AutoEquipPool(PlayerSave s, string key) =>
             s.inventory.Where(g => !g.Equipped || g.equippedBy == key).ToList();
@@ -694,8 +713,8 @@ namespace Ranksurge.Core
         public static void Salvage(PlayerSave s, string itemId)
         {
             var it = Item(s, itemId);
-            if (it.Equipped) throw new RulesException("Unequip the item first");
-            if (it.locked) throw new RulesException("Unlock the item first");
+            if (it.Equipped) throw new RulesException("Take it off first");
+            if (it.locked) throw new RulesException("It is kept safe. Turn that off first");
             s.gold += Gear.SalvageValue(it);
             s.inventory.Remove(it);
         }
@@ -738,6 +757,7 @@ namespace Ranksurge.Core
             var a = s.autoSalvage;
             if (a == null || !a.Any || g.locked || IsSpecial(g)) return false;
             if (!a.RarityOn(g.rarity) || !a.SlotOn(g.slot)) return false;
+            if (ItemRank.ForSelling(g) > a.UpTo || Selling.KeepsRoll(a.keepStats, g)) return false;
             return a.salvageUpgrades || !IsUpgradeForTeam(s, g);
         }
 
@@ -942,6 +962,8 @@ namespace Ranksurge.Core
             if (s.pass.lastClaimDay == null) s.pass.lastClaimDay = "";
             s.autoSalvage.rarities &= 0xF;
             s.autoSalvage.slotsOff &= 0x7F;
+            if (s.autoSalvage.upToRank < 0 || s.autoSalvage.upToRank > (int)ItemGrade.S) s.autoSalvage.upToRank = 0;
+            s.autoSalvage.keepStats &= 0x1F;
             s.storySeen = (s.storySeen ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             s.bindTried = (s.bindTried ?? new List<string>()).Where(x => !string.IsNullOrEmpty(x)).Distinct().ToList();
             s.cores = Infusion.Normalize(s.cores);

@@ -162,7 +162,7 @@ namespace Ranksurge.Core
                     break;
                 case OfferKind.GearCrate:
                     // A bought piece is never turned into gold, so the stash needs a free space first.
-                    if (Progression.StashFree(s) == 0) throw new RulesException("Your stash is full. Salvage some gear first");
+                    if (Progression.StashFree(s) == 0) throw new RulesException("Your stash is full. Sell some gear first");
                     Pay(s, o);
                     rng = rng ?? new Rng(DateTime.UtcNow.Ticks);
                     int level = CrateLevel(s);

@@ -4,7 +4,8 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Team and gear review](2026-12-24-team-and-gear-review.md) | Why adding hunters and equipping gear is confusing today, thirteen findings with code lines, new team and gear screens, item ranks S to D, and selling spare Legendaries by rank and stats | 1.1: mocks drawn, waiting for Subarna |
+| [Team and gear: the build](2026-12-24-team-and-gear-build.md) | The team, gear, stash and selling screens in the game, item ranks S to D, undo, and oath pictures that say what is lost | 1.1: built, waiting for Subarna's look on a phone |
+| [Team and gear review](2026-12-24-team-and-gear-review.md) | Why adding hunters and equipping gear is confusing today, thirteen findings with code lines, new team and gear screens, item ranks S to D, and selling spare Legendaries by rank and stats | 1.1: approved, see the build |
 | [Rift UI redesign](2026-12-24-rift-ui-redesign.md) | A new look and new flows drawn from scratch as twenty-five mocks: the breach torn open over the city, your 3D team on Home that you can tap and turn, oaths as stitches, turn order as a chain, battles drawn with the real models and camera, a map that lights up as you win, one place for dailies, plus thirteen ranked quality-of-life changes | 1.3: mocks, waiting on Subarna's pick |
 | [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.2: merged in #214, follow-up in review |
 | [The hit shows the target](2026-12-23-subtle-target-marker.md) | No floor ring under attacked enemies: the hit flashes red, throws red sparks and shakes the unit; a thin gold floor arc marks only the enemy the player tapped | 1.0: built in #213; Subarna liked the build from before the merge with main |

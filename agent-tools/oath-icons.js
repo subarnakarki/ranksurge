@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+// Draws the three oath pictures the game and the mocks share. Pictures say what is lost, so change the drawing, not the names.
+//   node oath-icons.js ../unity/Assets/Resources/Art/Icons <sheet.png to look at>
+const {chromium}=require('playwright');
+const cut=`<path d="M44 212 212 44" stroke="#0B0912" stroke-width="46" stroke-linecap="round"/><path d="M44 212 212 44" stroke="#FF6B6B" stroke-width="24" stroke-linecap="round"/>`;
+const heart='M128 226 C60 172 22 134 22 88 C22 52 50 28 82 28 C102 28 119 38 128 54 C137 38 154 28 174 28 C206 28 234 52 234 88 C234 134 196 172 128 226Z';
+const svg={nohealing:`<path d="M100 34h56v66h66v56h-66v66h-56v-66H34v-56h66z" fill="#5FE3A1" stroke="#0B0912" stroke-width="10" stroke-linejoin="round"/>${cut}`,
+noultimate:`<path d="M128 16 L147 82 L190 66 L174 109 L240 128 L174 147 L190 190 L147 174 L128 240 L109 174 L66 190 L82 147 L16 128 L82 109 L66 66 L109 82Z" fill="#FF9A3D" stroke="#0B0912" stroke-width="10" stroke-linejoin="round"/><circle cx="128" cy="128" r="30" fill="#FFF1C9"/>${cut}`,
+halfhealth:`<defs><clipPath id="l"><path d="M0 0H100L146 62 104 112 150 160 118 256H0Z"/></clipPath><clipPath id="h"><path d="${heart}" stroke="#000" stroke-width="14"/></clipPath></defs><path d="${heart}" fill="#2A1F33" stroke="#B9B2C8" stroke-width="14"/><g clip-path="url(#l)"><path d="${heart}" fill="#FF5C6C" stroke="#FFD9DC" stroke-width="14"/></g><path d="M100 0 146 62 104 112 150 160 118 256" fill="none" stroke="#0B0912" stroke-width="12" clip-path="url(#h)"/>`};
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:256,height:256}});for(const [n,s] of Object.entries(svg)){await p.setContent(`<style>body{margin:0;background:transparent}</style><svg width="256" height="256" viewBox="0 0 256 256">${s}</svg>`);await p.screenshot({path:`${process.argv[2]}/oath-${n}.png`,omitBackground:true});}
+await p.setViewportSize({width:900,height:300});const fs=require('fs');await p.setContent(`<body style="margin:0;background:#211F27">`+Object.keys(svg).map(n=>{const u='data:image/png;base64,'+fs.readFileSync(`${process.argv[2]}/oath-${n}.png`).toString('base64');return `<img src="${u}" style="margin:6px" width=190><img src="${u}" width=40>`}).join(''));await p.screenshot({path:process.argv[3]});await b.close()})()

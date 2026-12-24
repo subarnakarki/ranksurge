@@ -68,12 +68,12 @@ namespace Ranksurge.Core
             var up = new ItemSection("Upgrade");
             up.lines.Add($"Enhance +{it.enhance} of {Gear.MaxEnhance}");
             up.lines.Add(it.enhance >= Gear.MaxEnhance ? "Fully enhanced" : $"Next enhance costs {Gear.EnhanceCost(it):N0} gold");
-            up.lines.Add($"Salvages for {Gear.SalvageValue(it):N0} gold");
+            up.lines.Add($"Sells for {Gear.SalvageValue(it):N0} gold");
             list.Add(up);
 
             var where = new ItemSection("Where it is");
             where.lines.Add(it.Equipped ? $"Worn by {GameData.UnitName(it.equippedBy)}" : "In your stash");
-            if (it.locked) where.lines.Add("Locked, so it won't be salvaged");
+            if (it.locked) where.lines.Add("Kept safe, so it can't be sold");
             list.Add(where);
             return list;
         }

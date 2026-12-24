@@ -1,19 +1,13 @@
 // Fills a stash with nothing but Legendary drops, on the real drop rules, and shows how a 'how well did it roll' rank would split it
-// and what a rule for selling would take (plans/2026-12-24-team-and-gear-review.md). The rank is a proposal: the game has none.
+// and what a rule for selling would take (plans/2026-12-24-team-and-gear-review.md). Ranks, upgrades and selling are the game's own (Core/ItemRank, GearFit, Selling).
 //   dotnet run -c Release --project agent-tools/stash-sim -- <hunters> <kai level> <hunter level> <district 0-6> [pieces] [seed] [out.json] [hunter:Slot to leave empty]
 //   e.g. -- kai,haru,noelle,toma,mina,doha,yuna,aya,lio,jax 38 34 2 560 7 gear.json haru:Helm
 // out.json holds each hunter's worn gear, the choices for each slot and the sell counts, which the UI mocks draw.
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using Ranksurge.Core;
 static class Program
 {
-    static readonly string Letters = "DCBAS"; static readonly double[] Cuts = { .32, .5, .68, .85 };
-    static (double min, double max) Range(SubStat k) => k switch { SubStat.Crit => (.02, .05), SubStat.Spd => (1, 4), SubStat.DefPct => (4, 10), _ => (3, 8) };
-    /// <summary>Where the extra stats landed between the worst and best they could roll, 0 to 1.</summary>
-    static double Quality(GearItem g) => g.subs.Count == 0 ? 0 : g.subs.Average(x => { var (a, b) = Range(x.stat); return (x.value - a) / (b - a); });
-    static int Rank(GearItem g) { double q = Quality(g) + 1e-9; return Cuts.Count(c => q >= c); }
-    /// <summary>The points auto-equip gives a whole outfit: every item's score, and set bonuses.</summary>
-    static double Worth(IEnumerable<GearItem> worn) { var l = worn.ToList(); return l.Sum(g => (double)Gear.ItemScore(g)) + GearSets.Count(l).Sum(k => (k.Value >= 2 ? Gear.TwoPieceScore : 0) + (k.Value >= 4 ? Gear.FourPieceScore : 0)); }
-    static double Gain(PlayerSave s, string key, GearItem g) { var now = Progression.GearOf(s, key).ToList(); return Worth(now.Where(x => x.slot != g.slot).Append(g)) - Worth(now); }
+    static readonly string Letters = "DCBAS";
+    static int Rank(GearItem g) => (int)ItemRank.ForSelling(g) - 1;
 
     static int Main(string[] a)
     {
@@ -36,12 +30,10 @@ static class Program
         Farm(260, 0); foreach (var k in all) Progression.AutoEquip(s, k); Farm(want, Math.Max(0, district - 1));
         if (a.Length > 7) { var h = a[7].Split(':'); foreach (var g in s.inventory.Where(g => g.equippedBy == h[0] && g.slot.ToString() == h[1]).ToList()) s.inventory.Remove(g); }
         var stash = s.inventory.Where(g => !g.Equipped).ToList(); var plain = stash.Where(g => !Progression.IsSpecial(g)).ToList();
-        // A piece is worth keeping when it is the best one free for some hunter's slot, not just a little better than what they wear.
-        var keepFor = new Dictionary<GearItem, List<string>>();
-        foreach (var k in all) foreach (var sl in Gear.Slots) { var b = plain.Where(g => g.slot == sl).OrderByDescending(g => Gain(s, k, g)).FirstOrDefault(); if (b != null && Gain(s, k, b) > 0) { if (!keepFor.ContainsKey(b)) keepFor[b] = new List<string>(); keepFor[b].Add(k); } }
-        Console.WriteLine($"{stash.Count} in the stash, {stash.Count - plain.Count} special, {plain.Count(g => all.Any(k => Gain(s, k, g) > 0))} plain ones beat something worn, {keepFor.Count} are some hunter's best upgrade");
+        var keepFor = Selling.BestUpgrades(s, true); var fits = all.Select(k => new GearFit(s, k)).ToList();
+        Console.WriteLine($"{stash.Count} in the stash, {stash.Count - plain.Count} special, {plain.Count(g => fits.Any(f => f.Gain(g) > 0))} plain ones beat something worn, {keepFor.Count} are some hunter's best upgrade");
         Console.WriteLine("in the stash by rank: " + string.Join("  ", Enumerable.Range(0, 5).Reverse().Select(r => $"{Letters[r]} {stash.Count(g => Rank(g) == r)}")));
-        for (int r = 0; r < 5; r++) { var go = plain.Where(g => Rank(g) <= r && !keepFor.ContainsKey(g)).ToList(); Console.WriteLine($"  sell {Letters[r]} and below, keeping each hunter's best upgrade: {go.Count} pieces, {go.Sum(Gear.SalvageValue):N0} gold"); }
+        for (int r = 0; r < 5; r++) { var go = Selling.List(s, new SellRule { upTo = (ItemGrade)(r + 1) }, keepFor); Console.WriteLine($"  sell {Letters[r]} and below, keeping each hunter's best upgrade: {go.Count} pieces, {go.Sum(Gear.SalvageValue):N0} gold"); }
         if (a.Length < 7) return 0;
         double[] V(StatBlock b) => new[] { b.hp, b.atk, b.def, b.spd, b.crit };
         // Short rows: id, slot, name, level, rank 0-4, main stats, extra stats as [stat, value], set, who wears it, score, gold, enhance cost, whose best upgrade.

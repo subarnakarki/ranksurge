@@ -324,6 +324,34 @@ namespace Ranksurge.Game
             if ((w - 1 - x) + y < cut) a = 0; // bottom-right corner
             return a;
         });
+        // Rift shapes (plans/2026-12-24-team-and-gear-build.md): the cut corner, the torn button and the torn edge between art and panel.
+
+        /// <summary>A box with its lower right corner cut off, 9-sliced. The cut is 33 px at 1x.</summary>
+        public static Sprite Cut => CachedSliced("cut", 96, 40, (x, y, w, h) => Mathf.Clamp01(((w - 1 - x) + y - 33) * 0.7f + 0.5f));
+        /// <summary>The main button's torn ticket. Stretched, not sliced.</summary>
+        public static Sprite Torn => Cached("torn", () => Alpha(1024, 192, (x, y) =>
+        {
+            float u = (x + 1) * 50, v = (1 - y) * 50; // percent from the left and from the top
+            float left = Along(v, 0, 2f, 14, 1f, 28, 2.6f, 52, 0.3f, 70, 1.6f, 100, 0f), right = Along(v, 0, 100f, 24, 97.5f, 41, 99.2f, 66, 96f, 82, 98.4f, 100, 95f);
+            return Mathf.Clamp01((u - left) * 10.24f) * Mathf.Clamp01((right - u) * 10.24f);
+        }));
+        /// <summary>The jagged top of a lower panel, 1080 x 56.</summary>
+        public static Sprite TornEdge => Cached("torn-edge", () => Alpha(1080, 56, (x, y) =>
+        {
+            float top = Along((x + 1) * 50, 0, 39f, 7, 11f, 15, 42f, 24, 19f, 31, 50f, 42, 8f, 50, 36f, 58, 17f, 69, 53f, 77, 22f, 88, 44f, 95, 14f, 100, 39f);
+            return Mathf.Clamp01((1 - y) * 28 - top + 0.5f);
+        }));
+        /// <summary>A small up arrow: a better piece.</summary>
+        public static Sprite Up => Cached("up", () => Alpha(64, 64, (x, y) => Mathf.Clamp01((0.8f - y - Mathf.Abs(x) * 1.7f) * 16f) * Mathf.Clamp01((y + 0.75f) * 32f)));
+
+        /// <summary>The height of a zigzag at <paramref name="at"/>, from (place, height) pairs in order.</summary>
+        static float Along(float at, params float[] p)
+        {
+            for (int i = 2; i < p.Length; i += 2)
+                if (at <= p[i]) return Mathf.Lerp(p[i - 1], p[i + 1], Mathf.InverseLerp(p[i - 2], p[i], at));
+            return p[p.Length - 1];
+        }
+
         public static Sprite Circle => Cached("circle", () => Alpha(128, 128, (x, y) => Mathf.Clamp01((1 - Len(x, y)) * 64f)));
         public static Sprite CircleRing => Cached("circle-ring", () => Alpha(128, 128, (x, y) => { float r = Len(x, y); return Mathf.Clamp01((1 - r) * 64f) * Mathf.Clamp01((r - 0.86f) * 64f); }));
         public static Sprite Glow => Cached("glow-sprite", () => GlowTex);
@@ -635,6 +663,28 @@ namespace Ranksurge.Game
             t.SetPixels32(px);
             t.Apply();
             return t;
+        }
+
+        /// <summary>
+        /// The part of a hunter's portrait that shows the face and chest, for a card <paramref name="tall"/> times as high as
+        /// it is wide: the portrait's texture and where to read it. False when there is no painted portrait.
+        /// </summary>
+        public static bool FaceCrop(string hunterId, float tall, out Texture tex, out Rect uv)
+        {
+            tex = null; uv = new Rect(0, 0, 1, 1);
+            var name = ArtName(hunterId, null);
+            if (!HasPaintedArt(name)) return false;
+            var body = HeroBody(hunterId);
+            if (body == null) return false;
+            tex = body.texture;
+            float w = tex.width, h = tex.height;
+            float eyeX = w * 0.5f, eyeY = h * 0.24f, chinY = eyeY + h * 0.085f;
+            if (_framing.TryGetValue(name, out var f)) { eyeX = f.EyeX * w; eyeY = f.EyeY * h; chinY = f.ChinY * h; }
+            float cw = Mathf.Min((chinY - eyeY) / 0.15f, w), ch = Mathf.Min(cw * tall, h);
+            cw = ch / tall;
+            float left = Mathf.Clamp(eyeX - cw * 0.5f, 0, w - cw), top = Mathf.Clamp(eyeY - ch * 0.32f, 0, h - ch);
+            uv = new Rect(left / w, 1 - (top + ch) / h, cw / w, ch / h);
+            return true;
         }
 
         /// <summary>

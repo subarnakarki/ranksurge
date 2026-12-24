@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0169;CS0414;CS0108;CS0660;CS0661;CS0067</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup><Game>../../unity/Assets/Ranksurge/Scripts/Game/</Game></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <!-- The real screens. Add a file here to preview it; what it needs and isn't listed goes in Stubs.cs. -->
+    <Compile Include="$(Game)Ui.cs;$(Game)Popup.cs;$(Game)OverlayBack.cs;$(Game)TapArea.cs;$(Game)Palette.cs;$(Game)Icons.cs;$(Game)Art.cs;$(Game)Chrome.cs;$(Game)Tween.cs;$(Game)Rift.cs" />
+    <Compile Include="$(Game)TeamScreen.cs;$(Game)GearScreen.cs;$(Game)GearSheets.cs;$(Game)StashSheet.cs;$(Game)GearUi.cs;$(Game)RosterScreen.cs" />
+    <ProjectReference Include="../../unity/ci/Rules/Rules.csproj" />
+  </ItemGroup>
+</Project>

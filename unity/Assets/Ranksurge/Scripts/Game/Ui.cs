@@ -10,7 +10,7 @@ namespace Ranksurge.Game
     public static class Ui
     {
         public static readonly Vector2 Reference = new Vector2(1080, 1920);
-        static Font _font, _bold, _title, _builtin;
+        static Font _font, _bold, _title, _head, _builtin;
 
         /// <summary>Unity's own font: the fallback when a bundled font is missing.</summary>
         static Font Builtin => _builtin != null ? _builtin : (_builtin = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"));
@@ -21,6 +21,9 @@ namespace Ranksurge.Game
         public static Font BoldFont => _bold != null ? _bold : (_bold = Load("NunitoSans-ExtraBold"));
         /// <summary>Titles and big numbers: Marcellus.</summary>
         public static Font TitleFont => _title != null ? _title : (_title = Load("Marcellus-Regular"));
+
+        /// <summary>Headlines and numbers on the new screens: Big Shoulders (see Rift).</summary>
+        public static Font HeadFont => _head != null ? _head : (_head = Load("BigShoulders-Bold"));
 
         static Font Load(string name)
         {

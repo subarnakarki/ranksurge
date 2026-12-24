@@ -294,7 +294,18 @@ namespace Ranksurge.Game
         readonly Difficulty _t;
         readonly HashSet<OathId> _oaths = new HashSet<OathId>();
 
-        public BreachSheet(RectTransform root, PlayerSave s, int d, int b) { _root = root; _s = s; _d = d; _b = b; _t = Difficulties.Selected(s); }
+        public BreachSheet(RectTransform root, PlayerSave s, int d, int b, IEnumerable<OathId> oaths = null)
+        {
+            _root = root; _s = s; _d = d; _b = b; _t = Difficulties.Selected(s);
+            if (oaths != null) _oaths.UnionWith(oaths);
+        }
+
+        /// <summary>To the team screen for this fight, and back to this same sheet with the oaths still taken.</summary>
+        void EditTeam() => App.I.Show(new TeamScreen(TeamScreen.Fight.At(_d, _b, _t), () =>
+        {
+            App.I.Show(new MapScreen(_d));
+            new BreachSheet(App.I.UiRoot, _s, _d, _b, _oaths).Open();
+        }));
 
         public void Open()
         {
@@ -371,7 +382,7 @@ namespace Ranksurge.Game
                 var lv = Ui.Text(f.transform, $"Lv {Progression.LevelOf(_s, key)}", 24, Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
                 lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
             }
-            var edit = Ui.Button(team, "Edit team", () => App.I.Show(new RosterScreen()), Ui.Style.Secondary, 30);
+            var edit = Ui.Button(team, "Edit team", EditTeam, Ui.Style.Secondary, 30);
             edit.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 190, 90);
 
             // Oaths
@@ -383,8 +394,12 @@ namespace Ranksurge.Game
                 var oath = o;
                 var chip = Ui.Panel(panel.transform, new Color(1, 1, 1, 0.07f), "oath");
                 chip.rectTransform.Strip(true, -770 - k * 100, 88, 50);
+                chip.color = _oaths.Contains(oath.id) ? Palette.Bad.WithA(0.75f) : new Color(1, 1, 1, 0.07f);
+                var sign = Ui.Image(chip.transform, Icons.Oath(oath.id), Color.white, "icon");
+                sign.preserveAspect = true;
+                sign.rectTransform.At(0, 0.5f, 14, 0, 72, 72);
                 var t = Ui.Text(chip.transform, $"<b>{o.name}</b>  <color=#FCA5A5>+{o.attackBonus:P0} attack</color>\n<size=24>{o.description}</size>", 30, Palette.TextMain, TextAnchor.MiddleLeft);
-                t.rectTransform.Fill(24, 0, 24, 0);
+                t.rectTransform.Fill(102, 0, 24, 0);
                 chip.Tappable(() =>
                 {
                     if (!_oaths.Remove(oath.id)) _oaths.Add(oath.id);
@@ -422,7 +437,7 @@ namespace Ranksurge.Game
 
         /// <summary>
         /// Checks the stash has room for what the chain could drop, then runs it. When it might not, the player
-        /// can bulk salvage first or go ahead with the extras turned into gold.
+        /// can sell spare gear first or go ahead with the extras turned into gold.
         /// </summary>
         public static void Repeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, Difficulty tier = Difficulty.Normal)
         {
@@ -439,7 +454,7 @@ namespace Ranksurge.Game
                 ? "Your stash is full, so new drops will turn into gold. Echo-forged, Relic and duo pieces are always kept."
                 : $"Your stash has {free} free space{(free > 1 ? "s" : "")}, and this run could drop up to {could}. Drops past the limit turn into gold. Echo-forged, Relic and duo pieces are always kept.";
             Chrome.Dialog("Stash nearly full", body, "Go ahead", () => RunRepeat(root, s, d, b, times, oaths, tier),
-                "Bulk salvage", () => BulkSalvageSheet.Open(s));
+                "Sell spare gear", () => new SellSheet(s, null, sale => Chrome.Toast($"Sold {sale.items.Count} pieces for {sale.gold:N0} gold", Palette.Gold)).Open());
         }
 
         static void RunRepeat(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, Difficulty tier)

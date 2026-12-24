@@ -7,10 +7,9 @@ using UnityEngine.UI;
 
 namespace Ranksurge.Game
 {
-    /// <summary>Hunter collection and team building. The team is pinned in a gold panel on top; the rest are grouped below.</summary>
+    /// <summary>Every hunter the player has. The team is pinned on top and changed on its own screen (TeamScreen); the rest are grouped below.</summary>
     public sealed class RosterScreen : GameScreen
     {
-        int _slot = -1;
         RectTransform _team;
         /// <summary>Hunters recruited since the last visit. Captured once, so the NEW badges survive rebuilds.</summary>
         HashSet<string> _new;
@@ -34,6 +33,7 @@ namespace Ranksurge.Game
 
         public override void Back() => App.Show(new HomeScreen());
 
+        /// <summary>The team at the top. A tap opens a hunter's page; one button goes to the screen where the team is changed.</summary>
         void BuildTeam()
         {
             _team = Ui.Rect(Root, "team").Strip(true, -140, 450, 20);
@@ -43,88 +43,50 @@ namespace Ranksurge.Game
             shine.rectTransform.Fill(4, 4, 4, 4);
             var frame = Ui.Image(_team, Art.GlassEdge, Palette.Gold.WithA(0.95f), "frame");
             frame.rectTransform.Fill(-3, -3, -3, -3);
-            var label = Ui.Text(_team, $"YOUR TEAM  <color=#A7ADC4>·</color>  ⚡ {Progression.TeamPower(Save):N0}", 30, Palette.Gold, TextAnchor.MiddleLeft, true);
-            label.rectTransform.Strip(true, -10, 50, 24);
-            bool newcomers = _new.Any(k => !Save.team.Contains(k));
-            if (_slot >= 0)
-            {
-                var hint = Ui.Text(_team, $"Pick a hunter below for slot {_slot + 1}", 26, Palette.GoldLight, TextAnchor.MiddleRight, true);
-                hint.rectTransform.Strip(true, -10, 50, 190);
-                var cancel = Ui.Button(_team, "Cancel", () => { _slot = -1; App.Show(this); }, Ui.Style.Secondary, 24);
-                cancel.GetComponent<RectTransform>().At(1, 1, -16, -8, 150, 54);
-            }
-            else
-            {
-                var hint = Ui.Text(_team, newcomers ? "Tap Swap, then a new hunter" : "Tap a hunter for details", 24, newcomers ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleRight, true);
-                hint.rectTransform.Strip(true, -10, 50, 24);
-            }
-            const float w = 241, h = 366, gap = 14;
-            for (int i = 0; i < Progression.TeamSize; i++)
-            {
-                var card = TeamCard(i, w, h);
-                card.rectTransform.At(0, 1, 16 + i * (w + gap), -68, w, h);
-            }
+            var label = Ui.Text(_team, $"Your team  <color=#F2C86B>⚡ {Progression.TeamPower(Save):N0}</color>", 36, Palette.TextMain, TextAnchor.MiddleLeft, true);
+            label.rectTransform.Strip(true, -12, 84, 24);
+            Ui.Button(_team, "Change team", () => EditTeam(-1), Ui.Style.Primary, 32).GetComponent<RectTransform>().At(1, 1, -16, -12, 300, 84);
+            const float w = 241, h = 326, gap = 14;
+            for (int i = 0; i < Progression.TeamSize; i++) TeamCard(i, w, h).rectTransform.At(0, 1, 16 + i * (w + gap), -108, w, h);
         }
+
+        void EditTeam(int slot) => App.Show(new TeamScreen(null, () => App.Show(new RosterScreen()), slot, _new));
 
         Image TeamCard(int slot, float w, float h)
         {
             var key = Save.team[slot];
-            bool sel = slot == _slot;
             if (string.IsNullOrEmpty(key))
             {
                 var empty = Ui.Panel(_team, Palette.NavyDeep.WithA(0.45f), "slot" + slot);
-                var f = Ui.Image(empty.transform, Art.GlassEdge, sel ? Palette.Gold : Palette.Gold.WithA(0.35f), "frame");
+                var f = Ui.Image(empty.transform, Art.GlassEdge, Palette.Gold.WithA(0.35f), "frame");
                 f.rectTransform.Fill(-2, -2, -2, -2);
-                if (sel) f.gameObject.AddComponent<Pulse>();
-                var t = Ui.Text(empty.transform, $"+\n<size=26>Slot {slot + 1}\n{(sel ? "pick below" : "tap to fill")}</size>", 80, sel ? Palette.Gold : Palette.TextDim, TextAnchor.MiddleCenter, true);
+                var t = Ui.Text(empty.transform, "+\n<size=30>Add\na hunter</size>", 80, Palette.TextDim, TextAnchor.MiddleCenter, true);
                 t.rectTransform.Fill();
-                empty.Tappable(() => { _slot = sel ? -1 : slot; App.Show(this); });
+                empty.Tappable(() => EditTeam(slot));
                 return empty;
             }
             var color = Chrome.KeyColor(key);
             var rank = Chrome.KeyRank(key, Save);
             var card = Ui.Panel(_team, new Color(0.2f, 0.15f, 0.06f, 0.98f), "slot" + slot);
-            if (sel)
-            {
-                var glow = Ui.Image(card.transform, Art.Glow, Palette.Gold.WithA(0.7f), "glow");
-                glow.rectTransform.Fill(-50, -50, -50, -50); glow.transform.SetAsFirstSibling(); glow.gameObject.AddComponent<Pulse>();
-            }
             var tint = Ui.Image(card.transform, Art.Glow, color.WithA(0.45f), "tint");
             tint.rectTransform.AtC(0.5f, 1, 0, -130, 300, 260);
             var frame = Ui.Image(card.transform, Art.GlassEdge, Palette.Gold, "frame");
             frame.rectTransform.Fill(-3, -3, -3, -3);
-            var frame2 = Ui.Image(card.transform, Art.GlassEdge, Palette.Gold.WithA(0.45f), "frame2");
-            frame2.rectTransform.Fill(5, 5, 5, 5);
             var ring = Ui.Image(card.transform, Art.Circle, color, "ring");
-            ring.rectTransform.AtC(0.5f, 1, 0, -128, 176, 176);
+            ring.rectTransform.AtC(0.5f, 1, 0, -122, 190, 190);
             var pic = Ui.Image(ring.transform, Chrome.KeyRound(key), Color.white, "pic");
             pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
             var tb = Icons.TypeBadgeFor(card.transform, key);
-            if (tb) tb.rectTransform.AtC(0.5f, 1, 62, -190, 56, 56);
-            var num = Ui.Image(card.transform, Art.Circle, Palette.Gold, "num");
-            num.rectTransform.At(0, 1, 8, -8, 52, 52);
-            var n = Ui.Text(num.transform, (slot + 1).ToString(), 30, Palette.GoldInk, TextAnchor.MiddleCenter, true);
-            n.rectTransform.Fill();
+            if (tb) tb.rectTransform.AtC(0.5f, 1, 66, -188, 56, 56);
             var badge = Ui.Image(card.transform, Art.Diamond, Palette.Rank(rank), "rank");
             badge.rectTransform.At(1, 1, -8, -8, 56, 56);
             var r = Ui.Text(badge.transform, rank, 28, Palette.GoldInk, TextAnchor.MiddleCenter, true);
             r.rectTransform.Fill();
-            var name = Ui.Text(card.transform, GameData.UnitName(key), 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            name.rectTransform.Strip(false, 104, 36, 6);
-            var info = Ui.Text(card.transform, $"Lv {Progression.LevelOf(Save, key)}  <color=#F2C86B>⚡ {Progression.Power(Save, key):N0}</color>", 22, Palette.TextDim, TextAnchor.MiddleCenter, true);
-            info.rectTransform.Strip(false, 72, 32, 6);
-            var swap = Ui.Button(card.transform, sel ? "Remove" : "Swap", () =>
-            {
-                if (sel)
-                {
-                    var t = Save.team.ToList(); t[slot] = "";
-                    if (Chrome.Try(() => Progression.SetTeam(Save, t))) Chrome.Toast("Removed from the team");
-                    _slot = -1;
-                }
-                else _slot = slot;
-                App.Show(this);
-            }, sel ? Ui.Style.Danger : Ui.Style.Secondary, 22);
-            swap.GetComponent<RectTransform>().Strip(false, 12, 52, 14);
+            var name = Ui.Text(card.transform, GameData.UnitName(key), 30, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            name.rectTransform.Strip(false, 56, 40, 6);
+            name.resizeTextForBestFit = true; name.resizeTextMinSize = 20; name.resizeTextMaxSize = 30;
+            var info = Ui.Text(card.transform, $"Lv {Progression.LevelOf(Save, key)}  <color=#F2C86B>⚡ {Progression.Power(Save, key):N0}</color>", 26, Palette.TextDim, TextAnchor.MiddleCenter, true);
+            info.rectTransform.Strip(false, 16, 36, 6);
             card.Tappable(() => App.Show(new HunterScreen(key)));
             return card;
         }
@@ -207,16 +169,7 @@ namespace Ranksurge.Game
                 {
                     var card = Card(content, key, w, h);
                     card.rectTransform.At(0, 1, x, -cy, w, h);
-                    card.Tappable(() =>
-                    {
-                        if (_slot >= 0)
-                        {
-                            var t = Save.team.ToList();
-                            t[_slot] = key;
-                            if (Chrome.Try(() => Progression.SetTeam(Save, t))) { Sfx.Play(Sfx.Shield, 0.5f, 1.3f); Chrome.Toast($"{GameData.UnitName(key)} joined the team", Palette.Gold); _slot = -1; App.Show(this); }
-                        }
-                        else App.Show(new HunterScreen(key));
-                    });
+                    card.Tappable(() => App.Show(new HunterScreen(key)));
                 }));
             }
             return y + ((keys.Count + cols - 1) / cols) * (h + gap) + 10;
@@ -246,14 +199,7 @@ namespace Ranksurge.Game
             info.rectTransform.Strip(false, 52, 40, 10);
             var power = Ui.Text(card.transform, $"⚡ {Progression.Power(Save, key):N0}", 26, Palette.Gold, TextAnchor.MiddleCenter, true);
             power.rectTransform.Strip(false, 14, 38, 10);
-            if (_slot >= 0)
-            {
-                var place = Ui.Image(card.transform, Art.Pill, Palette.Gold.WithA(0.92f), "place");
-                place.rectTransform.At(1, 1, -10, -14, 150, 44);
-                var t = Ui.Text(place.transform, $"TO SLOT {_slot + 1}", 22, Palette.GoldInk, TextAnchor.MiddleCenter, true);
-                t.rectTransform.Fill();
-            }
-            else if (_new.Contains(key))
+            if (_new.Contains(key))
             {
                 var tag = Ui.Image(card.transform, Art.Pill, Palette.Hex("#BEF264"), "new");
                 tag.rectTransform.At(1, 1, -10, -14, 110, 44);
@@ -322,15 +268,14 @@ namespace Ranksurge.Game
         readonly string _key;
         static int _tab;
 
-        public override string Place => $"{base.Place} {_key} {_tab} {(_tab == 2 ? GearPanel.Showing : "")}";
+        public override string Place => $"{base.Place} {_key} {_tab}";
         public HunterScreen(string key) { _key = key; }
-        /// <summary>Opens on a tab: 0 stats, 1 skills, 2 gear.</summary>
+        /// <summary>Opens on a tab: 0 stats, 1 skills. Gear has a screen of its own (GearScreen).</summary>
         public HunterScreen(string key, int tab) { _key = key; _tab = tab; }
 
         protected override void Build()
         {
             var color = Chrome.KeyColor(_key);
-            if (_tab == 2) { BuildGear(color); return; }
             Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.8f);
             var glow = Ui.Image(Root, Art.Glow, color.WithA(0.55f), "glow");
             glow.rectTransform.AtC(0.5f, 1, 0, -560, 1300, 900);
@@ -351,34 +296,6 @@ namespace Ranksurge.Game
             Tabs(-980);
             if (_tab == 0) Stats(Scroll.Make(Root, "stats", 30, 40, 30, 1090).content);
             else Skills(Scroll.Make(Root, "skills", 30, 40, 30, 1090).content); // scrolls on short screens
-        }
-
-        /// <summary>The gear page trades the big portrait for room: a compact header, then gear and stash.</summary>
-        void BuildGear(Color color)
-        {
-            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.88f);
-            var glow = Ui.Image(Root, Art.Glow, color.WithA(0.4f), "glow");
-            glow.rectTransform.AtC(0, 1, 140, -240, 520, 420);
-            Chrome.TopBar(Root, Save, "", () => App.Show(new RosterScreen()));
-            var ring = Ui.Image(Root, Art.Circle, color, "ring");
-            ring.rectTransform.At(0, 1, 40, -150, 170, 170);
-            var pic = Ui.Image(ring.transform, Chrome.KeyRound(_key), Color.white, "pic");
-            pic.preserveAspect = true; pic.rectTransform.Fill(6, 6, 6, 6);
-            var tb = Icons.TypeBadgeFor(Root, _key);
-            if (tb) tb.rectTransform.AtC(0, 1, 185, -295, 54, 54);
-            var name = Ui.Text(Root, GameData.UnitName(_key), 60, Palette.GoldLight, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.8f), 3).Shadowed(4, 0.8f);
-            name.rectTransform.At(0, 1, 236, -150, 640, 84);
-            string Line() => $"Lv {Progression.LevelOf(Save, _key)}   <color=#F2C86B>{Ui.Stars(Progression.StarsOf(Save, _key))}</color>   ⚡ {Progression.Power(Save, _key):N0}";
-            var lvl = Ui.Text(Root, Line(), 34, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
-            lvl.rectTransform.At(0, 1, 238, -236, 700, 50);
-            string rank = Chrome.KeyRank(_key, Save);
-            var badge = Ui.Image(Root, Art.Diamond, Palette.Rank(rank), "rank");
-            badge.rectTransform.At(1, 1, -40, -150, 120, 120);
-            var r = Ui.Text(badge.transform, rank, 58, Palette.GoldInk, TextAnchor.MiddleCenter, true);
-            r.rectTransform.Fill();
-            Tabs(-340);
-            var content = Ui.Rect(Root, "content").Fill(30, 40, 30, 450);
-            new GearPanel(this, content, Save, _key, () => lvl.text = Line()).Build();
         }
 
         public override void Back() => App.Show(new RosterScreen());
@@ -446,7 +363,12 @@ namespace Ranksurge.Game
             else
             {
                 int free = t.IndexOf("");
-                if (free < 0) { Chrome.Toast("Team is full. Remove someone first."); return; }
+                if (free < 0)
+                {
+                    // A full team asks who makes room, on the screen where the team is changed.
+                    App.Show(new TeamScreen(null, () => App.Show(new HunterScreen(_key)), wants: _key));
+                    return;
+                }
                 t[free] = _key;
             }
             if (Chrome.Try(() => Progression.SetTeam(Save, t))) App.Show(this);
@@ -459,7 +381,7 @@ namespace Ranksurge.Game
             for (int i = 0; i < 3; i++)
             {
                 int k = i;
-                var b = Ui.Button(row, names[i], () => { _tab = k; App.Show(this); }, i == _tab ? Ui.Style.Primary : Ui.Style.Secondary, 34);
+                var b = Ui.Button(row, names[i], () => { if (k == 2) App.Show(new GearScreen(_key)); else { _tab = k; App.Show(this); } }, i == _tab ? Ui.Style.Primary : Ui.Style.Secondary, 34);
                 var rt = b.GetComponent<RectTransform>();
                 rt.anchorMin = new Vector2(i / 3f, 0); rt.anchorMax = new Vector2((i + 1) / 3f, 1);
                 rt.offsetMin = new Vector2(6, 0); rt.offsetMax = new Vector2(-6, 0);
@@ -836,41 +758,5 @@ namespace Ranksurge.Game
 
         /// <summary>"ATK 46 → 52" with the new value in green.</summary>
         public static string Arrow(StatChange c) => $"{c.label} {c.from} → <color=#4ADE80>{c.to}</color>";
-    }
-
-    /// <summary>Text for one gear item: name with rarity colour, item level, main stat and substats.</summary>
-    public static class GearPicker
-    {
-        public static string Describe(GearItem it)
-        {
-            string main = Gear.MainLine(it);
-            string subs = string.Join(" · ", it.subs.Select(Gear.SubLabel));
-            var relic = Relics.SkillFor(it);
-            if (relic != null) subs = $"<color=#F2C86B>{relic.name}</color>, every {relic.cooldown} turns: {relic.description}" + (subs.Length > 0 ? "  ·  " + subs : "");
-            if (Resonance.Get(it.duo) is Duo duo)
-            {
-                var save = App.I != null ? App.I.Save : null;
-                string partner = save != null ? Resonance.PartnerOf(save, it) : null;
-                string other = duo.halves[1 - it.duoHalf];
-                subs = $"<color=#F9A8D4>Duo · {duo.name}</color>: {Resonance.EffectText(duo.effect)} " +
-                       (partner != null ? $"<color=#4ADE80>(linked with {GameData.UnitName(partner)})</color>" : $"<color=#B9B2A6>(a teammate needs {other})</color>") +
-                       (subs.Length > 0 ? "  ·  " + subs : "");
-            }
-            if (Infusion.IsInfused(it)) subs = $"<color={Affinities.Hex(it.infusion)}>{it.infusion} infused</color>: {Infusion.EffectText(it.infusion)}" + (subs.Length > 0 ? "  ·  " + subs : "");
-            var set = GearSets.Get(it.set);
-            if (set != null) subs = $"<color=#C4B5FD>{set.name} set</color>" + (subs.Length > 0 ? "  ·  " + subs : "");
-            if (EchoForge.Of(it.forged) is ForgedPiece fp)
-            {
-                var save = App.I != null ? App.I.Save : null;
-                bool live = save != null && save.EchoOf(fp.bossId) != null;
-                string boss = GameData.Monsters[fp.bossId].name;
-                subs = $"<color=#F2C86B>Echo-forged · {fp.perkName}</color>: {EchoForge.PerkText(fp.perk)} " +
-                       (live ? "<color=#4ADE80>(active)</color>" : $"<color=#F87171>(bind the {boss} Echo to wake it)</color>") +
-                       (subs.Length > 0 ? "  ·  " + subs : "");
-            }
-            string enh = it.enhance > 0 ? $" +{it.enhance}" : "";
-            if (it.stage > 0) enh = $" <color=#F2C86B>{new string('✦', it.stage)}</color>" + enh;
-            return $"<color={Gear.RarityColors[it.rarity]}>{it.name}{enh}</color>  <size=24><color=#B9B2A6>iLv {it.itemLevel}</color></size>\n<size=26>{main}</size>\n<size=24><color=#B9B2A6>{subs}</color></size>";
-        }
     }
 }

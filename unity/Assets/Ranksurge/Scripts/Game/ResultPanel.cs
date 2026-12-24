@@ -107,7 +107,7 @@ namespace Ranksurge.Game
                         more.Tappable(() => ItemList.Open(ItemArt.ByRarity(loot).ToList(), "Loot"));
                     }
                 }
-                if (_o.autoSalvaged > 0) Row(body, ref y, $"Auto-salvaged {_o.autoSalvaged} item{(_o.autoSalvaged > 1 ? "s" : "")} into {_o.autoGold:N0} gold", Palette.TextDim, 30);
+                if (_o.autoSalvaged > 0) Row(body, ref y, $"Sold {_o.autoSalvaged} drop{(_o.autoSalvaged > 1 ? "s" : "")} by your rule for {_o.autoGold:N0} gold", Palette.TextDim, 30);
                 if (_o.overflow > 0) Row(body, ref y, $"Stash full: {_o.overflow} item{(_o.overflow > 1 ? "s" : "")} turned into {_o.overflowGold:N0} gold", Palette.Amber, 30);
                 if (_o.districtCleared >= 0) Row(body, ref y, $"{GameData.Districts[_o.districtCleared].name} is safe again!", Palette.Gold, 38);
                 if (_o.joined != null && _o.joined.Count > 0)
