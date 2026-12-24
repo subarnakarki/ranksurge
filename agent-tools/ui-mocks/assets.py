@@ -14,7 +14,7 @@ FACES = dict(kai=('kai-d', 88, 38), haru=('haru', 96, 55), noelle=('noelle', 92,
 BACK = dict(roof=ART + 'Backdrops/backdrop-skyline-1.jpg', harbor=ART + 'Backdrops/backdrop-harbor-7-1.jpg', hive=ART + 'Backdrops/backdrop-subway-9-4.jpg', street=ART + 'Backdrops/backdrop-old-market-1.jpg',
             map=ART + 'Maps/map-kaelport.jpg', **{'map-' + k: f'{ART}Maps/map-{k}.jpg' for k in ('old-market', 'harbor-7', 'subway-9')})
 ITEMS = 'dagger longsword katana war-lance rune-staff gauntlets storm-bow chain-blade hunter-coat breach-plate shade-cloak raid-vest mana-ring rift-amulet echo-earring guild-sigil'.split()
-ICONS = ('slot-weapon slot-armor slot-accessory slot-helm slot-boots slot-ring slot-relic '
+ICONS = ('oath-nohealing oath-noultimate oath-halfhealth cur-arena-ticket cur-gear-crate slot-weapon slot-armor slot-accessory slot-helm slot-boots slot-ring slot-relic '
          'aff-ember aff-frost aff-storm aff-surge cur-crystals cur-gold cur-energy cur-skill-book cur-xp forged-hive-knight-s-crest skill-ember-cleave '
          'skill-solar-flare skill-supernova nav-home nav-hunters nav-map nav-missions nav-recruit line-back line-swap line-info '
          'line-check line-lock skill-chain-lash skill-surge-hook skill-tether-storm skill-warlord-s-sweep skill-moonfang-rush').split()

@@ -1,9 +1,11 @@
 # Rift UI: a new look, new flows and what would bring players back
 
-**Version 1.3** · history:
+**Version 1.4** · history:
 
+- 1.4 (2026-12-24): oaths show pictures of what you give up instead of stitches, per Subarna, and the fixes from the
+  [last review](2026-12-24-ui-themes.md), which also draws three other looks. Pictures 1 to 7 are redrawn; picture 8 shows 1.3.
 - 1.3 (2026-12-24): twenty-five screens. New team, gear, stash and selling screens, and the nine fixes from the
-  [team and gear review](2026-12-24-team-and-gear-review.md). Pictures 1 to 7 show version 1.2, before those fixes.
+  [team and gear review](2026-12-24-team-and-gear-review.md).
 - 1.2 (2026-12-24): Subarna asked for the battle mock to be redrawn to look like a real battle, and for the map screen. Battle is now
   seven moments with a panel no taller than today's. The map is drawn. No battle background or map needs new art.
 - 1.1 (2026-12-24): four changes from Subarna. No win rates are shown to players. Home shows the real team as 3D models and
@@ -13,7 +15,7 @@
   quality-of-life ideas; then for mocks before any code, with the 17 December mocks removed and a fresh start; then for a
   modern UI that fits this game and does things other games do not.
 
-**Status:** mocks ready, waiting on Subarna's pick. Nothing is built.
+**Status:** mocks ready, waiting on Subarna's pick of a look. Only the team, gear, stash and selling screens and the oath pictures are built.
 
 **Mocks:** [tappable canvas](https://claude.ai/artifact/ANGugEmfhbCcLGfgsuvaX7) (private to Subarna until shared) and
 pictures: [the fight](art/rift-ui/1-fight.jpg), [Home and hunters](art/rift-ui/2-hunters.jpg), [after the fight](art/rift-ui/3-after-the-fight.jpg),
@@ -112,12 +114,12 @@ the portrait, and the type and role in `GameData`. All 50 have a portrait and a 
 |---|---|---|---|
 | **The tear on Home** | The next boss is visible through a rip over the city, behind your own team | Breaches over Kaelport are the story | Yes, as far as we found |
 | **Stand where you won** | Freed districts become your home view | Progress you can see | Changing home backgrounds is common; earning them by freeing the city is less so |
-| **Stitches** | Oaths hold the tear shut; cut one for a harder fight and more attack | Oaths exist but read as a settings list | Yes, as far as we found |
+| **Oaths you can see** | Three switches, each with a picture of what you give up: healing, ultimates or half your health | Oaths exist but read as a settings list. Stitches were tried first and did not explain themselves | No |
 | **The chain** | Turn order is a chain. Aim to see who falls and which turns break; tap a skill to cast | Kai's chain-dagger; turn order is already computed | Partly: [turn-order bars](https://www.icy-veins.com/honkai-star-rail/combat-basics) are common |
 | **Where the line broke** | Defeat shows the same chain, the turn it snapped, and what the team was missing | Every fight records its events | Yes, as far as we found |
 | **Light that climbs** | Pick levels and light fills the 3D hunter, with the cost and the gain shown first | Lanterns and rifts are this world's light | Yes, as far as we found |
-| **37 steps away** | The S guarantee is a figure walking toward you | Same odds, same prices, shown honestly | The counter is common, the walk is not |
-| **The lantern string** | Dailies hang on one string; draw a finger along it to collect | Kaelport's lanterns | Collect-all is common, the gesture is not |
+| **Someone is coming** | The S guarantee is a figure walking toward you, with "within 37 recruits" beside it | Same odds, same prices, shown honestly | The counter is common, the walk is not |
+| **The lantern string** | Dailies hang on one string, each lantern showing what it pays; one tap collects them | Kaelport's lanterns | No |
 | **Kaelport Night Post** | A front page written from your own save when you come back; one tap to share | The city, bosses and trips supply the headlines | Newspapers exist in other genres |
 
 ## Quality of life, ranked by what should help most
