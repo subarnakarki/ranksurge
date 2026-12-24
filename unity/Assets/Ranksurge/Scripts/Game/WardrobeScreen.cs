@@ -16,7 +16,7 @@ namespace Ranksurge.Game
 
         public WardrobeScreen(Func<GameScreen> back = null) { _back = back ?? (() => new ShardShopScreen()); }
 
-        public static string Crystals(int n) => $"<color=#7DD3FC>◆</color> {n:N0}";
+        public static string Crystals(int n) => $"{n:N0} crystals";
 
         protected override void Build()
         {
@@ -24,13 +24,13 @@ namespace Ranksurge.Game
             Chrome.TopBar(Root, Save, "Wardrobe", Back);
 
             var head = Ui.Panel(Root, Palette.PanelDark, "about");
-            head.rectTransform.Strip(true, -150, 150, 30);
-            var t = Ui.Text(head.transform, "Skins change how a hunter looks, never their stats.", 30, Palette.TextMain, TextAnchor.MiddleCenter, true);
+            head.rectTransform.Strip(true, -180, 170, 30);
+            var t = Ui.Text(head.transform, "Skins change how a hunter looks, never their stats.", 36, Palette.TextMain, TextAnchor.MiddleCenter, true);
             t.rectTransform.Strip(true, -14, 60, 20);
-            var t2 = Ui.Text(head.transform, "Bought once with crystals and kept forever. Tap one to see it first.", 26, Palette.TextDim, TextAnchor.MiddleCenter);
+            var t2 = Ui.Text(head.transform, "Bought once with crystals and kept forever. Tap one to see it first.", 34, Palette.TextDim, TextAnchor.MiddleCenter);
             t2.rectTransform.Strip(true, -76, 56, 20);
 
-            var view = Scroll.Make(Root, "skins", 30, 200, 30, 320);
+            var view = Scroll.Make(Root, "skins", 30, 200, 30, 370);
             float y = 0;
             foreach (var k in Skins.All)
             {
@@ -39,7 +39,7 @@ namespace Ranksurge.Game
                 row.rectTransform.pivot = new Vector2(0.5f, 1);
                 row.rectTransform.anchoredPosition = new Vector2(0, -y);
                 row.rectTransform.sizeDelta = new Vector2(0, 230);
-                var ring = Ui.Image(row.transform, Art.Circle, Palette.Hex(string.IsNullOrEmpty(k.glow) ? "#F2C86B" : k.glow), "ring");
+                var ring = Ui.Image(row.transform, Art.Circle, Palette.Hex(string.IsNullOrEmpty(k.glow) ? "#FFCF6B" : k.glow), "ring");
                 ring.rectTransform.At(0, 0.5f, 26, 0, 156, 156);
                 var pic = Ui.Image(row.transform, Art.HeroRound(k.hunter, ""), Palette.Hex(k.tint), "pic");
                 pic.rectTransform.At(0, 0.5f, 34, 0, 140, 140);
@@ -47,19 +47,19 @@ namespace Ranksurge.Game
                 if (tb) tb.rectTransform.AtC(0, 0.5f, 159, -55, 46, 46);
                 var name = Ui.Text(row.transform, k.name, 38, Palette.GoldLight, TextAnchor.MiddleLeft, true);
                 name.rectTransform.At(0, 1, 200, -20, 520, 58);
-                var who = Ui.Text(row.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin", 28, Palette.TextMain, TextAnchor.MiddleLeft);
+                var who = Ui.Text(row.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin", 34, Palette.TextMain, TextAnchor.MiddleLeft);
                 who.rectTransform.At(0, 1, 200, -80, 520, 48);
                 bool owned = Skins.Owns(Save, k.id), worn = Skins.LookOf(Save, k.hunter) == k.id;
                 string state = worn ? "<color=#4ADE80>Worn</color>" : owned ? "<color=#4ADE80>Owned</color>"
                     : !Skins.HasHunter(Save, k.hunter) ? $"Recruit {GameData.UnitName(k.hunter)} to buy" : Crystals(k.price);
-                var st = Ui.Text(row.transform, state, 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
+                var st = Ui.Text(row.transform, state, 36, Palette.TextDim, TextAnchor.MiddleLeft, true);
                 st.rectTransform.At(0, 0, 200, 22, 520, 52);
-                var see = Ui.Button(row.transform, "See it", () => App.Show(new SkinPreviewScreen(k.id, () => new WardrobeScreen(_back))), Ui.Style.Primary, 34);
+                var see = Ui.Button(row.transform, "See it", () => App.Show(new SkinPreviewScreen(k.id, () => new WardrobeScreen(_back))), Ui.Style.Secondary, 40);
                 see.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 200, 120);
                 row.Tappable(() => App.Show(new SkinPreviewScreen(k.id, () => new WardrobeScreen(_back))));
                 y += 250;
             }
-            var more = Ui.Text(view.content, "More skins arrive with Season 1.", 28, Palette.TextDim, TextAnchor.MiddleCenter);
+            var more = Ui.Text(view.content, "More skins arrive with Season 1.", 34, Palette.TextDim, TextAnchor.MiddleCenter);
             more.rectTransform.Strip(true, -y - 10, 60);
             y += 80;
             view.content.sizeDelta = new Vector2(0, y);
@@ -113,7 +113,7 @@ namespace Ranksurge.Game
             }
             ApplyLook();
 
-            Chrome.TopBar(Root, Save, "", Back);
+            Chrome.TopBar(Root, Save, Skin.name, Back);
             Panel(k);
         }
 
@@ -125,9 +125,9 @@ namespace Ranksurge.Game
             name.rectTransform.Strip(true, -24, 64, 40);
             var tb = Icons.TypeBadgeFor(box.transform, k.hunter);
             if (tb) tb.rectTransform.At(1, 1, -40, -24, 56, 56);
-            var who = Ui.Text(box.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin  ·  looks only, no stats", 27, Palette.TextDim, TextAnchor.MiddleLeft);
+            var who = Ui.Text(box.transform, $"{GameData.UnitName(k.hunter)}  ·  {Skins.TierNames[(int)k.tier]} skin  ·  looks only, no stats", 34, Palette.TextDim, TextAnchor.MiddleLeft);
             who.rectTransform.Strip(true, -90, 44, 40);
-            var blurb = Ui.Text(box.transform, k.blurb, 28, Palette.TextMain, TextAnchor.UpperLeft);
+            var blurb = Ui.Text(box.transform, k.blurb, 34, Palette.TextMain, TextAnchor.UpperLeft);
             blurb.rectTransform.Strip(true, -142, 90, 40);
 
             // Row 1: play the moves and compare with the base look.
@@ -135,7 +135,7 @@ namespace Ranksurge.Game
             Action[] acts = { () => Play(SkillSlot.Basic), () => Play(SkillSlot.Ultimate), Compare };
             for (int i = 0; i < 3; i++)
             {
-                var b = Ui.Button(box.transform, labels[i], acts[i], Ui.Style.Secondary, 30);
+                var b = Ui.Button(box.transform, labels[i], acts[i], Ui.Style.Secondary, 38);
                 var rt = b.GetComponent<RectTransform>();
                 rt.anchorMin = new Vector2(i / 3f, 0); rt.anchorMax = new Vector2((i + 1) / 3f, 0);
                 rt.pivot = new Vector2(0.5f, 0);
@@ -154,7 +154,7 @@ namespace Ranksurge.Game
                 : worn ? null : $"Needs {k.price - Save.crystals:N0} more crystals");
             if (has && !owned && Save.crystals < k.price)
             {
-                var need = Ui.Text(box.transform, $"You have {WardrobeScreen.Crystals(Save.crystals)}. Clear breaches and missions for more.", 24, Palette.TextDim, TextAnchor.MiddleCenter, true);
+                var need = Ui.Text(box.transform, $"You have {WardrobeScreen.Crystals(Save.crystals)}. Clear breaches and goals for more.", 34, Palette.TextDim, TextAnchor.MiddleCenter, true);
                 need.rectTransform.Strip(false, 14, 40, 30);
             }
         }

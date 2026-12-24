@@ -572,7 +572,7 @@ namespace Ranksurge.Core
             if (used.Count == 0) throw new RulesException("The team needs at least one hunter");
             if (used.Distinct().Count() != used.Count) throw new RulesException("A unit can only be in one slot");
             foreach (var k in used) if (!Owns(s, k)) throw new RulesException("Not owned: " + k);
-            foreach (var k in used) if (!s.team.Contains(k) && Expeditions.Away(s, k)) throw new RulesException(GameData.UnitName(k) + " is away on an expedition");
+            foreach (var k in used) if (!s.team.Contains(k) && Expeditions.Away(s, k)) throw new RulesException(GameData.UnitName(k) + " is away on a trip");
             s.team = team.Select(k => k ?? "").ToList();
         }
 

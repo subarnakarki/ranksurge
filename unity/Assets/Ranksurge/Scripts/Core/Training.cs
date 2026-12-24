@@ -28,12 +28,8 @@ namespace Ranksurge.Core
             return lv;
         }
 
-        /// <summary>The level to offer first: the next round five, or as far as the gold goes. One level up when it reaches none.</summary>
-        public static int Suggest(PlayerSave s, string key)
-        {
-            int lv = Progression.LevelOf(s, key);
-            return Math.Min(Progression.LevelCapOf(s, key), Math.Max(lv + 1, Math.Min((lv / 5 + 1) * 5, Reach(s, key))));
-        }
+        /// <summary>The level to offer first: only the next one, so one tap never spends most of the gold. The player asks for more.</summary>
+        public static int Suggest(PlayerSave s, string key) => Math.Min(Progression.LevelCapOf(s, key), Progression.LevelOf(s, key) + 1);
 
         /// <summary>Trains up to this level. All of it or none of it.</summary>
         public static void To(PlayerSave s, string key, int to)

@@ -16,7 +16,14 @@ namespace Ranksurge.Game
     {
         public static readonly Color Ink = Palette.Hex("#0B0912"), Raised = Palette.Hex("#231F31"), Box = Palette.Hex("#201E27"),
             Text = Palette.Hex("#F5F0E8"), Dim = Palette.Hex("#B9B2C8"), Go = Palette.Hex("#FF7F45"), GoInk = Palette.Hex("#1C0903"),
-            Ask = Palette.Hex("#FFCF6B"), Good = Palette.Hex("#7DE8DF"), Better = Palette.Hex("#7EE0B5"), Bad = Palette.Hex("#FF8792");
+            Ask = Palette.Hex("#FFCF6B"), Good = Palette.Hex("#7DE8DF"), Better = Palette.Hex("#7EE0B5"), Bad = Palette.Hex("#FF8792"),
+            /// <summary>A button on a box.</summary>
+            Lift = Palette.Hex("#3B3550"),
+            /// <summary>A button that destroys something.</summary>
+            Danger = Palette.Hex("#A3304A"),
+            Shard = Palette.Hex("#C9A0FF"),
+            /// <summary>Behind pictures of gear: light enough that a dark helm or boot still shows its shape.</summary>
+            Disc = Palette.Hex("#3E3A52");
 
         /// <summary>The smallest text on these screens: about 11 dp.</summary>
         public const int Small = 34;
@@ -39,7 +46,7 @@ namespace Ranksurge.Game
         }
 
         /// <summary>Lets a line shrink to its box, for names and numbers that can be long.</summary>
-        public static Text Fits(this Text t, int least = 26)
+        public static Text Fits(this Text t, int least = Small)
         {
             t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Min(least, t.fontSize); t.resizeTextMaxSize = t.fontSize;
             t.verticalOverflow = VerticalWrapMode.Truncate;
@@ -91,9 +98,7 @@ namespace Ranksurge.Game
         public static Button Off(this Button b, string why)
         {
             b.SetEnabled(false, why);
-            b.GetComponent<CanvasGroup>().alpha = 1;
-            b.GetComponent<Image>().color = Raised;
-            foreach (var t in b.GetComponentsInChildren<Text>()) t.color = t.gameObject.name == "sub" ? Ask : Dim;
+            foreach (var t in b.GetComponentsInChildren<Text>()) if (t.gameObject.name == "sub") t.color = Ask;
             return b;
         }
 
@@ -103,12 +108,58 @@ namespace Ranksurge.Game
         public static Button Setting(Transform parent, float y, float h, string title, string about, string button, bool on, Action onClick, Color? lit = null)
         {
             var row = Ui.Rect(parent, "row:" + title).Strip(true, -y, h, Side);
-            Words(row, title, 44, Text, TextAnchor.LowerLeft, true).Fits(30).rectTransform.At(0, 1, 0, -4, Wide - 310, 56);
+            Words(row, title, 44, Text, TextAnchor.LowerLeft, true).Fits().rectTransform.At(0, 1, 0, -4, Wide - 310, 56);
             var a = Words(row, about, Small + 2, Dim);
             a.rectTransform.At(0, 1, 0, -62, Wide - 310, h - 66);
-            a.Fits(28);
+            a.Fits();
             var b = Button(row, button, onClick, 40, null, on ? lit ?? Good : Dim);
             b.Rt().At(1, 1, 0, -6, 280, 132);
+            return b;
+        }
+
+        // ---------- money ----------
+
+        /// <summary>
+        /// An amount behind its painted icon ("crystals", "gold", "shards", "energy", "sigil", "shards"). As wide as its words: place it with
+        /// <see cref="Put"/>.
+        /// </summary>
+        public static RectTransform Money(Transform parent, string kind, string amount, int size, Color color)
+        {
+            var row = Ui.Rect(parent, "money:" + kind);
+            float ic = size * 1.35f;
+            Coin(row, kind).rectTransform.At(0, 0.5f, 0, 0, ic, ic);
+            var t = Words(row, amount, size, color, TextAnchor.MiddleLeft, true, "sub");
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            float w = Mathf.Ceil(t.preferredWidth) + 12;
+            t.rectTransform.At(0, 0.5f, ic + 8, 0, w, size * 1.5f);
+            row.sizeDelta = new Vector2(ic + 8 + w, size * 1.5f);
+            return row;
+        }
+
+        /// <summary>The picture of a kind of money. Shards have a line icon only, drawn in their violet.</summary>
+        public static Image Coin(Transform parent, string kind)
+        {
+            var pic = Ui.Image(parent, kind == "shards" ? Icons.Get("line-shard") : Icons.Currency(kind), kind == "shards" ? Shard : Color.white, "icon");
+            pic.preserveAspect = true;
+            return pic;
+        }
+
+        /// <summary>A box in a scrolling list, this far down, over the page's full width.</summary>
+        public static RectTransform Row(Transform list, float y, float h, string name) => Panel(list, Box, name).rectTransform.Strip(true, -y, h, Side);
+
+        /// <summary>Anchors a box at a point of its parent and keeps its size.</summary>
+        public static RectTransform Put(this RectTransform rt, float ax, float ay, float x, float y) => rt.At(ax, ay, x, y, rt.sizeDelta.x, rt.sizeDelta.y);
+
+        /// <summary>A button that spends something: what it does, over the price with its icon. Orange when <paramref name="main"/>.</summary>
+        public static Button Buy(Transform parent, string label, string kind, string price, Action onClick, bool main, int size = 44)
+        {
+            var bg = Panel(parent, main ? Go : Lift, "button:" + label);
+            var b = bg.Tappable(onClick);
+            var ink = main ? GoInk : Text;
+            Words(bg.transform, label, size, ink, TextAnchor.MiddleCenter, true, "label").Fits().rectTransform.Fill(14, 0, 14, 0);
+            ((RectTransform)bg.transform.GetChild(0)).anchorMin = new Vector2(0, 0.46f);
+            var m = Money(bg.transform, kind, price, Mathf.Max(Small, size - 8), ink);
+            m.AtC(0.5f, 0.28f, 0, 0, m.sizeDelta.x, m.sizeDelta.y);
             return b;
         }
 
@@ -117,28 +168,56 @@ namespace Ranksurge.Game
         /// <summary>Back, a headline and a line under it. Returns the line, so it can be changed.</summary>
         public static Text Header(Transform parent, string title, string sub, Action back, float right = 0, Color? tone = null)
         {
-            var b = Panel(parent, Ink.WithA(0.72f), "back");
-            b.Tappable(back);
-            b.rectTransform.At(0, 1, 32, -22, 132, 132);
-            var i = Ui.Image(b.transform, Icons.Get("line-back"), Text, "icon");
-            i.preserveAspect = true;
-            i.rectTransform.AtC(0.5f, 0.5f, 0, 0, 60, 60);
+            Fade(parent, 300);
+            BackButton(parent, back);
             var t = Head(parent, title, 104, Text, TextAnchor.MiddleLeft).Shadowed(4, 0.7f).Fits(56);
             t.rectTransform.Strip(true, sub == null ? -28 : -8, 120);
             t.rectTransform.offsetMin = new Vector2(200, t.rectTransform.offsetMin.y); t.rectTransform.offsetMax = new Vector2(-40 - right, t.rectTransform.offsetMax.y);
-            var s = Words(parent, sub ?? "", 40, tone ?? Dim, TextAnchor.MiddleLeft).Shadowed(3, 0.7f).Fits();
+            var s = Words(parent, sub ?? "", 40, tone ?? Text, TextAnchor.MiddleLeft).Shadowed(3, 0.7f).Fits();
             s.rectTransform.Strip(true, -118, 56);
             s.rectTransform.offsetMin = new Vector2(204, s.rectTransform.offsetMin.y); s.rectTransform.offsetMax = new Vector2(-40, s.rectTransform.offsetMax.y);
             return s;
         }
 
+        /// <summary>A dark fade down from the top edge, so a headline reads over any painting.</summary>
+        public static void Fade(Transform parent, float height)
+        {
+            var fade = Ui.Image(parent, Art.GradientV, Ink.WithA(0.88f), "header-fade").rectTransform;
+            fade.Strip(true, 100, height + 100, -Past); // up past the camera's notch, and over a tablet's sides
+        }
+
+        /// <summary>Back, on a plate with a light edge.</summary>
+        public static void BackButton(Transform parent, Action back)
+        {
+            var b = Panel(parent, Raised, "back");
+            b.Tappable(back);
+            b.rectTransform.At(0, 1, 32, -22, 132, 132);
+            Ui.Image(b.transform, Art.CutEdge, Palette.GlassEdge, "edge").rectTransform.Fill();
+            var i = Ui.Image(b.transform, Icons.Get("line-back"), Text, "icon");
+            i.preserveAspect = true;
+            i.rectTransform.AtC(0.5f, 0.5f, 0, 0, 60, 60);
+        }
+
+        /// <summary>An arrow at the top right, to the one before (-1) or after (1).</summary>
+        public static void Step(Transform parent, float x, int step, Action go)
+        {
+            var b = Panel(parent, Raised, step < 0 ? "previous" : "next");
+            b.Tappable(go);
+            b.rectTransform.At(1, 1, x, -22, 132, 132);
+            var i = Ui.Image(b.transform, Icons.Get("line-back"), Text, "icon");
+            i.preserveAspect = true;
+            i.rectTransform.AtC(0.5f, 0.5f, 0, 0, 60, 60);
+            i.rectTransform.localScale = new Vector3(step < 0 ? 1 : -1, 1, 1);
+        }
+
         /// <summary>The headline of a page the bottom bar opens, which needs no Back. Returns the line under it.</summary>
         public static Text Title(Transform parent, string title, string sub, float right = 0)
         {
+            Fade(parent, 260);
             var t = Head(parent, title, 104, Text, TextAnchor.MiddleLeft).Shadowed(4, 0.7f).Fits(56);
             t.rectTransform.Strip(true, -14, 128);
             t.rectTransform.offsetMin = new Vector2(Side, t.rectTransform.offsetMin.y); t.rectTransform.offsetMax = new Vector2(-40 - right, t.rectTransform.offsetMax.y);
-            var s = Words(parent, sub ?? "", 40, Dim, TextAnchor.MiddleLeft).Shadowed(3, 0.7f).Fits();
+            var s = Words(parent, sub ?? "", 40, Text, TextAnchor.MiddleLeft).Shadowed(3, 0.7f).Fits();
             s.rectTransform.Strip(true, -136, 56, Side);
             return s;
         }
@@ -170,28 +249,38 @@ namespace Ranksurge.Game
 
         public static void Close(Image sheet) { if (sheet) UnityEngine.Object.Destroy(sheet.gameObject); }
 
-        /// <summary>Energy, crystals and gold at the top right.</summary>
-        public static void Purse(Transform parent, PlayerSave s)
+        /// <summary>
+        /// Energy, crystals and gold at the top right. Each opens the place that gives more of it: the refill sheet, Recruit
+        /// (where crystals go), and Trips (which bring gold).
+        /// </summary>
+        public static void Purse(Transform parent, PlayerSave s, bool energy = true)
         {
-            const float w = 640;
+            int parts = energy ? 3 : 2;
+            float w = energy ? 640 : 430;
             var box = Panel(parent, Ink.WithA(0.78f), "purse");
             box.rectTransform.At(1, 1, -32, -22, w, 112);
-            Text One(int i, string icon, string value)
+            Text One(int i, string icon, string value, Action go)
             {
-                var part = Ui.Rect(box.transform, icon);
-                part.anchorMin = new Vector2(i / 3f, 0); part.anchorMax = new Vector2((i + 1) / 3f, 1); part.offsetMin = part.offsetMax = Vector2.zero;
-                var pic = Ui.Image(part, Icons.Currency(icon), Color.white, "icon");
+                var part = Ui.Image(box.transform, Art.Pixel, Color.clear, icon);
+                part.rectTransform.anchorMin = new Vector2(i / (float)parts, 0); part.rectTransform.anchorMax = new Vector2((i + 1) / (float)parts, 1);
+                part.rectTransform.offsetMin = part.rectTransform.offsetMax = Vector2.zero;
+                var pic = Ui.Image(part.transform, Icons.Currency(icon), Color.white, "icon");
                 pic.preserveAspect = true;
                 pic.rectTransform.At(0, 0.5f, 14, 0, 60, 60);
-                var t = Words(part, value, 40, Text, TextAnchor.MiddleLeft, true).Fits(28);
+                var t = Words(part.transform, value, 40, Text, TextAnchor.MiddleLeft, true).Fits();
                 t.rectTransform.Fill(82, 0, 14, 0);
+                if (go != null) part.Tappable(go);
                 return t;
             }
-            var energy = One(0, "energy", Energy.Amount(s, Energy.Now()).ToString());
-            energy.gameObject.AddComponent<EnergyClock>().Bind(s, energy, (sv, now) => Energy.Amount(sv, now).ToString());
-            var crystals = One(1, "crystals", Chrome.Short(s.crystals));
-            One(2, "gold", Chrome.Short(s.gold));
-            box.Tappable(() => EnergySheet.Open(s, () => { if (crystals) crystals.text = Chrome.Short(s.crystals); }));
+            Text crystals = null;
+            if (energy)
+            {
+                var e = One(0, "energy", Energy.Amount(s, Energy.Now()).ToString(), () => EnergySheet.Open(s, () => { if (crystals) crystals.text = Chrome.Short(s.crystals); }));
+                e.gameObject.AddComponent<EnergyClock>().Bind(s, e, (sv, now) => Energy.Amount(sv, now).ToString());
+            }
+            // Money at the top of Recruit, the shop and Trips themselves only counts: it doesn't lead to where you already are.
+            crystals = One(parts - 2, "crystals", Chrome.Short(s.crystals), energy ? () => App.I.Show(new RecruitScreen()) : (Action)null);
+            One(parts - 1, "gold", Chrome.Short(s.gold), energy && Expeditions.Unlocked(s) ? () => App.I.Show(new ExpeditionsScreen()) : (Action)null);
         }
 
         // ---------- hunters ----------
@@ -228,8 +317,7 @@ namespace Ranksurge.Game
 
         // ---------- gear ----------
 
-        public static Color GradeColor(ItemGrade g) => g == ItemGrade.S ? Ask : g == ItemGrade.A ? Good : g == ItemGrade.B ? Palette.Hex("#DCD3EA")
-            : g == ItemGrade.C ? Palette.Hex("#6F6487") : Palette.Hex("#493F63");
+        public static Color GradeColor(ItemGrade g) => Palette.Rank(g.ToString());
 
         /// <summary>A piece's rank on a coloured tile. Hunters' ranks are diamonds, so the two never look alike. Commons have none.</summary>
         public static void Grade(Transform parent, ItemGrade g, float x, float y, float size)
@@ -237,13 +325,15 @@ namespace Ranksurge.Game
             if (g == ItemGrade.None) return;
             var bg = Panel(parent, GradeColor(g), "grade", size / 130f);
             bg.rectTransform.At(0, 1, x, y, size, size);
-            Head(bg.transform, g.ToString(), (int)(size * 0.78f), g >= ItemGrade.B ? Ink : Text, TextAnchor.MiddleCenter).rectTransform.Fill();
+            Head(bg.transform, g.ToString(), (int)(size * 0.78f), Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
         }
 
         public static Image GearIcon(Transform parent, GearItem it, float size)
         {
             var rc = ItemArt.Rarity(it.rarity);
-            var disc = Ui.Image(parent, Art.Circle, Color.Lerp(Ink, rc, 0.14f), "gear-icon");
+            var disc = Ui.Image(parent, Art.Circle, Color.Lerp(Disc, rc, 0.2f), "gear-icon");
+            // The paintings are dark: a light behind them, so helms and boots can be told apart by their outline.
+            Ui.Image(disc.transform, Art.Glow, Color.Lerp(Color.white, rc, 0.35f).WithA(0.55f), "light").rectTransform.Fill();
             var icon = Ui.Image(disc.transform, ItemArt.Icon(it) ?? Icons.Slot(it.slot), Color.white, "icon");
             icon.preserveAspect = true;
             icon.rectTransform.Fill(size * 0.03f, size * 0.03f, size * 0.03f, size * 0.03f);
@@ -261,11 +351,24 @@ namespace Ranksurge.Game
             return disc;
         }
 
-        /// <summary>"Lv 12 +3, Rail Runner"</summary>
+        /// <summary>"Lv 12 +3"</summary>
+        public static string LevelOf(GearItem it) => $"Lv {it.itemLevel}{(it.enhance > 0 ? " +" + it.enhance : "")}";
+
+        /// <summary>A piece in a grid: its picture, its rank, and its level (or <paramref name="value"/>) under it. Place and tap it yourself.</summary>
+        public static Image GearTile(Transform parent, GearItem it, float icon, string value = null)
+        {
+            var bg = Panel(parent, Box, "tile");
+            GearIcon(bg.transform, it, icon).rectTransform.At(0.5f, 1, 0, -40, icon, icon);
+            Grade(bg.transform, ItemRank.Of(it), 0, 0, 72);
+            Words(bg.transform, value ?? LevelOf(it), 38, Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 10, 50, 8);
+            return bg;
+        }
+
+        /// <summary>"Rare, Lv 12 +3, Rail Runner"</summary>
         public static string About(GearItem it)
         {
             var set = GearSets.Get(it.set);
-            return $"{Gear.RarityNames[Mathf.Clamp(it.rarity, 0, 3)]}, Lv {it.itemLevel}{(it.enhance > 0 ? " +" + it.enhance : "")}{(set != null ? ", " + set.name : "")}";
+            return $"{Gear.RarityNames[Mathf.Clamp(it.rarity, 0, 3)]}, {LevelOf(it)}{(set != null ? ", " + set.name : "")}";
         }
 
         /// <summary>Icon, rank, name, set and extra stats, filling a row that is 220 high. Leaves <paramref name="right"/> free at the end.</summary>
@@ -277,12 +380,12 @@ namespace Ranksurge.Game
             float x = g == ItemGrade.None ? 180 : 274;
             void Line(string s, float y, float h, int size, Color c, bool bold)
             {
-                var t = Words(row, s, size, c, TextAnchor.MiddleLeft, bold).Fits(24);
+                var t = Words(row, s, size, c, TextAnchor.MiddleLeft, bold).Fits();
                 t.rectTransform.anchorMin = new Vector2(0, 1); t.rectTransform.anchorMax = new Vector2(1, 1); t.rectTransform.pivot = new Vector2(0, 1);
                 t.rectTransform.offsetMin = new Vector2(x, y - h); t.rectTransform.offsetMax = new Vector2(-right, y);
             }
             Line(StatWords.ShortName(it), -16, 54, 44, Text, true);
-            Line(About(it), -70, 46, Small, Dim, false);
+            Line(right > 200 && it.set != null ? About(it).Split(new[] { ", " }, 2, StringSplitOptions.None)[1] : About(it), -70, 46, Small, Dim, false); // the ring and the page say the rarity when there is no room
             Line(StatWords.Subs(it), -116, 88, Small, Dim, false);
         }
 

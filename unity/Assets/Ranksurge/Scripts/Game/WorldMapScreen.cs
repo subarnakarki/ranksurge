@@ -124,7 +124,7 @@ namespace Ranksurge.Game
                 Rift.Head(row.transform, Difficulties.Name(t), 76, open ? Rift.Text : Rift.Dim, TextAnchor.MiddleLeft).rectTransform.At(0, 1, 36, -20, 500, 90);
                 string about = !open ? Difficulties.UnlockHint(t) : t == Difficulty.Normal ? "The story. First wins pay crystals"
                     : $"Enemies are {Difficulties.LevelOffset(t)} levels higher and pay more. {Difficulties.TierCompletionCrystals} crystals for sealing it all";
-                Rift.Words(row.transform, about, 38, Rift.Dim).Fits(30).rectTransform.At(0, 1, 36, -114, Rift.Wide - 72, 104);
+                Rift.Words(row.transform, about, 38, Rift.Dim).Fits().rectTransform.At(0, 1, 36, -114, Rift.Wide - 72, 104);
                 Rift.Words(row.transform, !open ? "Locked" : on ? $"Picked, {Count(Save, t)}" : Count(Save, t), 40, on ? Rift.Good : Rift.Dim, TextAnchor.MiddleRight, true).rectTransform.At(1, 1, -36, -30, 400, 70);
                 if (on) Rift.Outline(row.transform, Rift.Good, 6);
                 y += 250;

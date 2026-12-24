@@ -108,7 +108,7 @@ namespace Ranksurge.Game
             var pic = Ui.Image(box.transform, Icons.Currency("energy"), Color.white, "icon");
             pic.preserveAspect = true;
             pic.rectTransform.At(0, 0.5f, 16, 0, 60, 60);
-            var t = Rift.Words(box.transform, Energy.Amount(Save, Energy.Now()).ToString(), 40, Rift.Text, TextAnchor.MiddleLeft, true).Fits(28);
+            var t = Rift.Words(box.transform, Energy.Amount(Save, Energy.Now()).ToString(), 40, Rift.Text, TextAnchor.MiddleLeft, true).Fits();
             t.rectTransform.Fill(88, 0, 12, 0);
             t.gameObject.AddComponent<EnergyClock>().Bind(Save, t, (sv, now) => Energy.Amount(sv, now).ToString());
             box.Tappable(() => EnergySheet.Open(Save));
@@ -146,15 +146,15 @@ namespace Ranksurge.Game
                     App.Persist();
                 });
                 var day7 = Root.Find("login/panel/day" + (LoginRewards.Days - 1)) as RectTransform;
-                TutorialPrompt.Show("sera", "Log in each day. Day 7 gives an S-rank ticket: one S-rank hunter, guaranteed.", day7, AutoClaim, top: true);
+                TutorialPrompt.Show("sera", "Play each day for a reward. Day 7 gives an S-rank ticket: one S-rank hunter, guaranteed.", day7, AutoClaim, top: true);
             }, avoid: stages);
         }
 
-        /// <summary>AutoPlay: claims today's login reward once the calendar's prompt closes.</summary>
+        /// <summary>AutoPlay: collects today's reward once the calendar's prompt closes.</summary>
         void AutoClaim()
         {
             if (!TutorialFlow.AutoPlay) return;
-            var claim = Root.Find("login/panel/button:Claim day " + (LoginRewards.NextDay(Save) + 1));
+            var claim = Root.Find("login/panel/button:Collect day " + (LoginRewards.NextDay(Save) + 1));
             var close = Root.Find("login/panel/button:Close");
             var b = (claim ? claim : close)?.GetComponent<Button>();
             if (b) App.StartCoroutine(TutorialFlow.After(1.5f, () => { if (b) b.onClick.Invoke(); }));

@@ -61,14 +61,14 @@ namespace Ranksurge.Game
             App.I.StartCoroutine(Tween.Then(Tween.Wait(0.25f), () => App.I.StartCoroutine(Tween.Fade(g, 1, 0.3f, false))));
         }
 
-        float Title(string title, string sub)
+        float Title(string title, string sub, float down = 0)
         {
             var t = Rift.Head(_ui, title, 124, Rift.Text, TextAnchor.LowerLeft);
-            t.rectTransform.Strip(true, -40, 270, Rift.Side);
+            t.rectTransform.Strip(true, -40 - down, 270, Rift.Side);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.Fits(72);
-            Rift.Words(_ui, sub, 42, Rift.Dim, TextAnchor.MiddleLeft).Fits(30).rectTransform.Strip(true, -316, 60, Rift.Side);
-            return 400;
+            Rift.Words(_ui, sub, 42, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -316 - down, 60, Rift.Side);
+            return 400 + down;
         }
 
         /// <summary>The guided first fight has one way on: Continue to Kai's level up after a win, Retry after a loss.</summary>
@@ -109,7 +109,7 @@ namespace Ranksurge.Game
                 Rift.Portrait(cell.transform, order[i], face, 180);
                 bool down = i < fell.Count;
                 if (down) Ui.Image(cell.transform, Art.Pixel, Rift.Ink.WithA(0.45f), "down").rectTransform.At(0.5f, 1, 0, 0, face, 180);
-                Rift.Words(cell.transform, Rift.First(order[i]), 38, Rift.Text, TextAnchor.MiddleCenter, true).Fits(26).rectTransform.Strip(false, 52, 50, 6);
+                Rift.Words(cell.transform, Rift.First(order[i]), 38, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 52, 50, 6);
                 Rift.Words(cell.transform, down ? $"Turn {fell[i].turn}" : _review == null ? "" : "Standing", 36, down ? Rift.Bad : Rift.Good, TextAnchor.MiddleCenter, true).rectTransform.Strip(false, 8, 46, 6);
             }
             y += 292 + 40;
@@ -129,8 +129,8 @@ namespace Ranksurge.Game
                     row.Tappable(() => { _pick = _pick == k ? -1 : k; Lost(); });
                     var pic = Ui.Rect(row.transform, "who").At(0, 0.5f, 0, 0, h, h);
                     Rift.Portrait(pic, _fixes[i].who, h, h);
-                    Rift.Words(row.transform, title, 46, Rift.Text, TextAnchor.LowerLeft, true).Fits(30).rectTransform.Fill(h + 28, h / 2, 170, 8);
-                    Rift.Words(row.transform, about, 38, Rift.Dim).Fits(28).rectTransform.Fill(h + 28, 8, 170, h / 2);
+                    Rift.Words(row.transform, title, 46, Rift.Text, TextAnchor.LowerLeft, true).Fits().rectTransform.Fill(h + 28, h / 2, 170, 8);
+                    Rift.Words(row.transform, about, 38, Rift.Dim).Fits().rectTransform.Fill(h + 28, 8, 170, h / 2);
                     Rift.Words(row.transform, on ? "Picked" : "Pick", 38, on ? Rift.Good : Rift.Dim, TextAnchor.MiddleRight, true).rectTransform.At(1, 0.5f, -28, 0, 150, 60);
                     if (on) Rift.Outline(row.transform, Rift.Good, 6);
                     y += h + 14;
@@ -160,8 +160,9 @@ namespace Ranksurge.Game
         void Won()
         {
             bool boss = _breach == GameData.BreachesPerDistrict - 1;
-            string place = GameData.Districts[_district].name;
-            float y = Title(_o.districtCleared >= 0 ? $"{GameData.Districts[_o.districtCleared].name} is safe\u00A0again" : boss ? $"{GameData.Districts[_district].bossName} is\u00A0down" : _o.firstClear ? $"{Arena.StageName(_district, _breach)} is\u00A0sealed" : "Won again", Where);
+            float y = Scene(boss);
+            y = Title(_o.districtCleared >= 0 ? $"{GameData.Districts[_o.districtCleared].name} is safe\u00A0again" : boss ? $"{GameData.Districts[_district].bossName} is\u00A0down" : _o.firstClear ? $"{Arena.StageName(_district, _breach)} is\u00A0sealed" : "Won again", Where, y);
+            y = Winners(y);
 
             // What it paid.
             var paid = new List<(string icon, string n, string name)>();
@@ -178,7 +179,7 @@ namespace Ranksurge.Game
                 pic.preserveAspect = true;
                 pic.rectTransform.At(0, 0.5f, 16, 0, 76, 76);
                 Rift.Head(box.transform, paid[i].n, 66, Rift.Text, TextAnchor.LowerLeft).Fits(36).rectTransform.Fill(104, 62, 8, 12);
-                Rift.Words(box.transform, paid[i].name, 36, Rift.Dim).Fits(26).rectTransform.Fill(104, 10, 8, 94);
+                Rift.Words(box.transform, paid[i].name, 36, Rift.Dim).Fits().rectTransform.Fill(104, 10, 8, 94);
             }
             y += 156 + 24;
 
@@ -187,10 +188,11 @@ namespace Ranksurge.Game
             var c = list.content;
             float at = 0;
             if (_o.echoOffer != null) EchoOffer(c, ref at);
-            void Line(string words, Color ink) { Rift.Words(c, words, 42, ink, TextAnchor.MiddleLeft, true).Fits(28).rectTransform.Strip(true, -at, 64, Rift.Side); at += 64; }
+            void Line(string words, Color ink) { Rift.Words(c, words, 42, ink, TextAnchor.MiddleLeft, true).Fits().rectTransform.Strip(true, -at, 64, Rift.Side); at += 64; }
             if (_o.rankAfter != _o.rankBefore) Line($"Kai is now {_o.rankAfter} rank", Palette.Rank(_o.rankAfter));
             if (_o.kaiLevelsGained > 0) Line($"Kai reached level {_save.kai.level}, {_o.statPointsGained} stat points to spend", Rift.Ask);
-            if (_o.leveledUp.Count > 0) Line("Level up: " + string.Join(", ", _o.leveledUp.Select(Rift.First)), Rift.Better);
+            var off = _o.leveledUp.Where(k => !_save.team.Contains(k)).ToList(); // the team's own say so on their pictures
+            if (off.Count > 0) Line("Level up: " + string.Join(", ", off.Select(Rift.First)), Rift.Better);
             if (_o.joined != null && _o.joined.Count > 0) Line($"{string.Join(" and ", _o.joined.Select(GameData.UnitName))} joined your hunters", Rift.Ask);
             if (_o.tierUnlocked) Line($"{Difficulties.Name(_o.tierOpened)} is open on the map: stronger foes, bigger rewards", Rift.Ask);
             if (_o.dailyQuestCrystals > 0) Line($"Daily quest done: {_o.dailyQuestCrystals} crystals", Rift.Good);
@@ -212,6 +214,52 @@ namespace Ranksurge.Game
             Loot(c, ref at, guided);
             c.sizeDelta = new Vector2(0, at + 20);
             if (!guided) WayOn();
+        }
+
+        /// <summary>The place that was won, across the top and fading into the page, with the beaten boss in it. Returns how far down it pushes the title.</summary>
+        float Scene(bool boss)
+        {
+            float tall = _ui.rect.height, h = tall * 0.36f, down = Mathf.Clamp(tall * 0.36f - 500, 60, 340);
+            var win = Ui.Rect(_ui, "scene");
+            win.Strip(true, 140, h + 140, -400);
+            win.gameObject.AddComponent<RectMask2D>();
+            var art = Art.Painted(Art.StageBackdrop(GameData.Districts[_district].id, _breach));
+            float w = Mathf.Max(1080, _page.rectTransform.rect.width), ratio = art != null ? art.rect.height / art.rect.width : 1.78f;
+            var pic = Ui.Image(win, art, new Color(0.8f, 0.8f, 0.8f), "place");
+            pic.rectTransform.At(0.5f, 1, 0, w * ratio * 0.12f, w, w * ratio);
+            if (boss)
+            {
+                // Behind the title and dimmed: it is beaten.
+                var foe = Ui.Image(win, Art.MonsterBody(GameData.Districts[_district].bossMonsterId, true), new Color(0.5f, 0.47f, 0.6f), "beaten");
+                foe.preserveAspect = true;
+                foe.rectTransform.At(0.5f, 1, 200, -150, 760, h);
+            }
+            // Clear at the top, ink at the bottom.
+            var fade = Ui.Image(win, Art.GradientV, Rift.Ink, "fade").rectTransform;
+            fade.Strip(false, 0, h * 0.8f);
+            fade.pivot = new Vector2(0.5f, 0.5f);
+            fade.anchoredPosition = new Vector2(0, h * 0.4f);
+            fade.localScale = new Vector3(1, -1, 1);
+            return down;
+        }
+
+        /// <summary>The team that did it, with who grew and who landed the last hit on a boss.</summary>
+        float Winners(float y)
+        {
+            var team = _save.team.Where(k => !string.IsNullOrEmpty(k)).ToList();
+            const float gap = 16, h = 286; float face = (Rift.Wide - 3 * gap) / 4;
+            for (int i = 0; i < team.Count; i++)
+            {
+                string key = team[i];
+                bool grew = _o.leveledUp.Contains(key) || key == "kai" && _o.kaiLevelsGained > 0, last = _review?.LastBlow == key;
+                var cell = Rift.Panel(_ui, Rift.Box, "won-" + key);
+                cell.rectTransform.At(0, 1, Rift.Side + i * (face + gap), -y, face, h);
+                Rift.Portrait(cell.transform, key, face, 180);
+                Rift.Words(cell.transform, Rift.First(key), 40, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 50, 50, 6);
+                Rift.Words(cell.transform, grew ? $"Now level {Progression.LevelOf(_save, key)}" : last ? "Last hit" : $"Level {Progression.LevelOf(_save, key)}", 36, grew ? Rift.Better : last ? Rift.Ask : Rift.Dim, TextAnchor.MiddleCenter, true)
+                    .Fits().rectTransform.Strip(false, 8, 46, 6);
+            }
+            return y + h + 20;
         }
 
         /// <summary>Every piece that dropped. One that beats what a team member wears can go on them from here.</summary>
@@ -236,7 +284,7 @@ namespace Ranksurge.Game
                 at += LootRow;
                 var who = guided || it.Equipped ? null : _save.team.Where(k => !string.IsNullOrEmpty(k)).Select(k => (k, gain: new GearFit(_save, k).Gain(it))).Where(x => x.gain > GearFit.Near).OrderByDescending(x => x.gain).Select(x => x.k).FirstOrDefault();
                 Rift.Piece(row.transform, it, who != null || it.Equipped ? 270 : 30);
-                if (it.Equipped) Rift.Words(row.transform, "On " + Rift.First(it.equippedBy), 38, Rift.Better, TextAnchor.MiddleRight, true).Fits(26).rectTransform.At(1, 0.5f, -22, 0, 230, 60);
+                if (it.Equipped) Rift.Words(row.transform, "On " + Rift.First(it.equippedBy), 38, Rift.Better, TextAnchor.MiddleRight, true).Fits().rectTransform.At(1, 0.5f, -22, 0, 230, 60);
                 if (who == null) continue;
                 Rift.Button(row.transform, "Wear", () =>
                 {
@@ -244,7 +292,9 @@ namespace Ranksurge.Game
                     Sfx.Play(Sfx.Shield, 0.5f, 1.2f);
                     LootRows(box, guided);
                 }, 42, Rift.Better, Rift.Ink).Rt().At(1, 0, -22, 26, 220, 112);
-                Rift.Words(row.transform, "Better for " + Rift.First(who), 34, Rift.Better, TextAnchor.MiddleRight, true).Fits(24).rectTransform.At(1, 1, -22, -18, 230, 46);
+                var up = Ui.Image(row.transform, Art.Up, Rift.Better, "better");
+                up.rectTransform.At(1, 1, -206, -26, 32, 32);
+                Rift.Words(row.transform, "For " + Rift.First(who), 36, Rift.Better, TextAnchor.MiddleRight, true).Fits().rectTransform.At(1, 1, -22, -18, 178, 48);
             }
         }
 
@@ -313,8 +363,8 @@ namespace Ranksurge.Game
             var pic = Ui.Image(box.transform, Art.MonsterRound(d.bossMonsterId, true), Color.white, "pic");
             pic.rectTransform.At(0, 0.5f, 22, 0, 168, 168);
             pic.preserveAspect = true;
-            Rift.Words(box.transform, $"{d.bossName}'s echo lingers", 44, Rift.Text, TextAnchor.LowerLeft, true).Fits(30).rectTransform.Fill(214, 122, 20, 20);
-            Rift.Words(box.transform, "Bind it to fight on your side", 38, Rift.Dim).Fits(28).rectTransform.Fill(214, 14, 350, 104);
+            Rift.Words(box.transform, $"{d.bossName}'s echo lingers", 44, Rift.Text, TextAnchor.LowerLeft, true).Fits().rectTransform.Fill(214, 122, 20, 20);
+            Rift.Words(box.transform, "Bind it to fight on your side", 38, Rift.Dim).Fits().rectTransform.Fill(214, 14, 350, 104);
             Button bind = null;
             bind = Rift.Button(box.transform, Progression.FirstBindTry(_save, d.bossMonsterId) ? "Bind" : $"Bind, {Breach.EchoBindChance * 100:0}% chance", () =>
             {

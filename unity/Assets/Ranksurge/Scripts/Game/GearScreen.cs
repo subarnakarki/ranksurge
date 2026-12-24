@@ -13,7 +13,7 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class GearScreen : GameScreen
     {
-        const float ModelHeight = 3.3f, HFov = 26f, Away = 8.9f, Pitch = 4f, DockH = 750, Head = 196, SetH = 124;
+        const float ModelHeight = 3.3f, HFov = 26f, Away = 8.9f, Pitch = 4f, DockH = 770, Head = 196, SetH = 160;
         static readonly GearSlot[] Left = { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots }, Right = { GearSlot.Accessory, GearSlot.Ring, GearSlot.Relic };
 
         string _key;
@@ -127,18 +127,12 @@ namespace Ranksurge.Game
             var keys = Save.team.Where(k => !string.IsNullOrEmpty(k)).ToList();
             if (!keys.Contains(_key)) keys = Progression.RosterKeys(Save).OrderByDescending(k => Progression.Power(Save, k)).ToList();
             if (keys.Count < 2) return;
-            var b = Rift.Panel(_ui, Rift.Ink.WithA(0.72f), step < 0 ? "previous" : "next");
-            b.Tappable(() =>
+            Rift.Step(_ui, x, step, () =>
             {
                 _key = keys[(keys.IndexOf(_key) + step + keys.Count) % keys.Count];
                 _said = null; _undo = null; _try = null; _best = null;
                 Stand(); Refresh();
             });
-            b.rectTransform.At(1, 1, x, -22, 132, 132);
-            var i = Ui.Image(b.transform, Icons.Get("line-back"), Rift.Text, "icon");
-            i.preserveAspect = true;
-            i.rectTransform.AtC(0.5f, 0.5f, 0, 0, 60, 60);
-            i.rectTransform.localScale = new Vector3(step < 0 ? 1 : -1, 1, 1);
         }
 
         void Place(GearSlot slot, GearFit fit, int side, float x, int row, float h)
@@ -158,19 +152,19 @@ namespace Ranksurge.Game
             }
             else
             {
-                var none = Ui.Image(tile.transform, Art.CircleRing, Rift.Dim.WithA(0.4f), "empty");
+                var none = Ui.Image(tile.transform, Art.Circle, Rift.Disc.WithA(0.45f), "empty");
                 none.rectTransform.At(0.5f, 1, 14, -10, size, size);
-                var ghost = Ui.Image(none.transform, Icons.Slot(slot), Color.white.WithA(0.35f), "icon");
+                var ghost = Ui.Image(none.transform, Icons.Slot(slot), Color.white.WithA(0.6f), "icon");
                 ghost.preserveAspect = true; ghost.rectTransform.Fill(14, 14, 14, 14);
             }
-            Rift.Words(tile.transform, slot == GearSlot.Armor ? "Armour" : Gear.SlotName(slot), 38, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 52, 48, 6);
+            Rift.Words(tile.transform, Gear.SlotName(slot), 38, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 52, 48, 6);
             string hint = ""; Color c = Rift.Better;
             if (changes) { hint = "Changes"; c = Rift.Ask; }
             else if (_try == null)
             {
                 bool any = false, better = false;
                 foreach (var g in Save.inventory) if (!g.Equipped && g.slot == slot) { any = true; if (fit.Gain(g) > GearFit.Near) { better = true; break; } }
-                if (worn != null) hint = better ? "Better one" : "";
+                if (worn != null) { hint = better ? "Better one" : Rift.LevelOf(worn); if (!better) c = Rift.Dim; }
                 else if (any) { hint = "Add one"; c = Rift.Ask; }
                 else { hint = slot == GearSlot.Relic ? "From bosses" : "Empty"; c = Rift.Dim; }
             }
@@ -191,10 +185,15 @@ namespace Ranksurge.Game
             }
             else
             {
-                float at = _try != null ? 248 : 228, each = sets.Count > 1 ? SetH / sets.Count : SetH;
+                float at = _try != null ? 248 : 228;
                 for (int i = 0; i < sets.Count; i++)
-                    Rift.Words(dock, sets[i].text, sets.Count > 1 ? 36 : 40, sets[i].complete ? Rift.Better : i == 0 ? Rift.Ask : Rift.Text, sets.Count > 1 ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft).Fits(26)
-                        .rectTransform.Strip(true, -at - i * each, each, Rift.Side);
+                {
+                    // A finished set says what it does, over two lines.
+                    float each = sets.Count == 1 ? SetH : sets[i].complete ? 102 : Mathf.Min(58, SetH / sets.Count);
+                    Rift.Words(dock, sets[i].text, sets.Count > 1 ? 36 : 38, sets[i].complete ? Rift.Better : i == 0 ? Rift.Ask : Rift.Text, sets.Count > 1 ? TextAnchor.MiddleLeft : TextAnchor.UpperLeft).Fits()
+                        .rectTransform.Strip(true, -at, each, Rift.Side);
+                    at += each;
+                }
             }
 
             float half = Rift.Wide / 2 - 10;
@@ -202,7 +201,7 @@ namespace Ranksurge.Game
             {
                 int n = Changes(fit);
                 Rift.Button(dock, "Keep what is on", Back).Rt().Strip(false, 226, 132, Rift.Side);
-                Rift.Main(dock, n == 1 ? "Wear it" : $"Wear these {n}", WearTried).Rt().Strip(false, 40, 164, Rift.Side);
+                Rift.Main(dock, n == 1 ? "Wear it" : $"Wear these {n}", WearTried, Why(fit), 68).Rt().Strip(false, 40, 164, Rift.Side);
                 return;
             }
             var any = Progression.GearOf(Save, _key).FirstOrDefault(g => g.slot == GearSlot.Weapon) ?? Progression.GearOf(Save, _key).FirstOrDefault();
@@ -214,10 +213,15 @@ namespace Ranksurge.Game
                 .Rt().At(1, 0, -Rift.Side, 226, half * 1.2f, 132);
             var best = _best ?? (_best = Progression.BestGear(Save, _key));
             bool better = best.Any(g => g.equippedBy != _key);
-            var main = Rift.Main(dock, better ? "Wear better gear" : any == null ? "No gear yet" : "This is your best gear", () => { _try = best; _said = null; _undo = null; Refresh(); }, better ? "Won't take gear from other hunters" : null, 68);
+            string key = _key;
+            var main = better ? Rift.Main(dock, "Wear better gear", () => { _try = best; _said = null; _undo = null; Refresh(); }, "Won't take gear from other hunters", 68)
+                : HomeScreen.NextFight(Save, out int d, out int b, out var tier)
+                    ? Rift.Main(dock, "Next fight", () => App.Show(new FightScreen(d, b, tier, null, () => App.Show(new GearScreen(key)))), any == null ? "Fights drop gear" : "Best gear is on. Fights drop more", 68)
+                    : Rift.Main(dock, "Open the map", () => App.Show(new WorldMapScreen()), "Fights drop gear", 68);
             main.Rt().Strip(false, 40, 164, Rift.Side);
-            main.SetEnabled(better, any == null ? "Fights drop gear" : "Nothing in your stash is better");
         }
+
+        string Why(GearFit fit) => fit.Why(_try) is string why ? $"Better for {Rift.First(_key)}: {why}" : $"Best overall for {Rift.First(_key)}";
 
         int Changes(GearFit fit) => Gear.Slots.Count(x => fit.Worn(x) != _try.FirstOrDefault(g => g.slot == x));
 

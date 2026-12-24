@@ -62,7 +62,7 @@ namespace Ranksurge.Game
             float half = Rift.Wide / 2 - 8;
             Rift.Choice(root, $"In your stash, {stash.Count}", !_others, () => { _others = false; _open = null; Fill(); }).Rt().At(0, 1, Rift.Side, -482, half, 124);
             Rift.Choice(root, $"Worn by others, {others.Count}", _others, () => { _others = true; _open = null; Fill(); }).Rt().At(1, 1, -Rift.Side, -482, half, 124);
-            Rift.Words(root, $"Best for {Rift.First(_key)} first. The letter is how well a piece rolled.", Rift.Small + 1, Rift.Dim, TextAnchor.MiddleLeft).Fits(26).rectTransform.Strip(true, -618, 52, Rift.Side);
+            Rift.Words(root, $"Tap a piece to try it on. Best for {Rift.First(_key)} first.", Rift.Small + 1, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -618, 52, Rift.Side);
 
             _list = (_others ? others : stash).Select(g => (g, gain: _fit.Gain(g))).OrderByDescending(x => x.gain).ThenByDescending(x => ItemRank.Of(x.g)).Select(x => x.g).ToList();
             var view = Scroll.Make((RectTransform)root, "pieces", 0, 0, 0, 684);
@@ -76,6 +76,9 @@ namespace Ranksurge.Game
         List<(string text, Color color)> Notes(GearItem it)
         {
             var list = new List<(string, Color)>();
+            double gain = _fit.Gain(it);
+            string why = _fit.Why(it);
+            if (why != null) list.Add(($"{GearFit.Words(gain)} for {Rift.First(_key)}: {why}", gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near ? Rift.Bad : Rift.Text));
             foreach (var (good, text) in _fit.SetChanges(it, _slot)) list.Add((text, good ? Rift.Better : Rift.Bad));
             foreach (var x in StatWords.Special(_s, it)) list.Add((x, Rift.Good));
             if (it.Equipped)
@@ -100,12 +103,16 @@ namespace Ranksurge.Game
                 var face = Ui.Image(row.transform, Chrome.KeyRound(it.equippedBy), Color.white, "wearer");
                 face.preserveAspect = true;
                 face.rectTransform.At(1, 1, -60, -24, 110, 110);
-                Rift.Words(row.transform, Rift.First(it.equippedBy), 36, Rift.Text, TextAnchor.MiddleCenter, true).Fits(24).rectTransform.At(1, 1, -10, -138, 210, 48);
+                Rift.Words(row.transform, Rift.First(it.equippedBy), 36, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.At(1, 1, -10, -138, 210, 48);
             }
             else
             {
                 double gain = _fit.Gain(it);
-                Rift.Words(row.transform, GearFit.Words(gain), 40, gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near ? Rift.Bad : Rift.Dim, TextAnchor.MiddleRight, true).rectTransform.At(1, 1, -26, -60, 200, 100);
+                Rift.Words(row.transform, GearFit.Words(gain), 40, gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near ? Rift.Bad : Rift.Dim, TextAnchor.MiddleRight, true).rectTransform.At(1, 1, -26, -28, 250, 60);
+                // Points down while the row is shut and up while it is open: there is more in here.
+                var more = Ui.Image(row.transform, Art.Up, Rift.Dim, "more");
+                more.rectTransform.AtC(1, 1, -52, -156, 40, 40);
+                more.rectTransform.localScale = new Vector3(1, open ? 1 : -1, 1);
             }
             if (!open) return;
             float w = cell.rect.width;
@@ -115,7 +122,7 @@ namespace Ranksurge.Game
             foreach (var (text, color) in Notes(it))
             {
                 float h = NoteHeight(text);
-                Rift.Words(row.transform, text, 38, color).Fits(28).rectTransform.Strip(true, -y, h, 32);
+                Rift.Words(row.transform, text, 38, color).Fits().rectTransform.Strip(true, -y, h, 32);
                 y += h;
             }
             bool swap = it.Equipped && _fit.Worn(_slot) != null;
@@ -181,8 +188,8 @@ namespace Ranksurge.Game
             var g = ItemRank.Of(_it);
             float x = Rift.Side + 300;
             if (g != ItemGrade.None) { Rift.Grade(root, g, x, -214, 118); x += 142; }
-            Rift.Words(root, g == ItemGrade.None ? "No rank" : ItemRank.Words(g), 48, Rift.Text, TextAnchor.MiddleLeft, true).Fits(30).rectTransform.At(0, 1, x, -214, 1080 - x - Rift.Side, 60);
-            Rift.Words(root, g == ItemGrade.None ? "Commons have no extra stats to rank." : "How close its extra stats came to the best roll. Enhancing doesn't change it.", 36, Rift.Dim).Fits(26)
+            Rift.Words(root, g == ItemGrade.None ? "No rank" : ItemRank.Words(g), 48, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, x, -214, 1080 - x - Rift.Side, 60);
+            Rift.Words(root, g == ItemGrade.None ? "Commons have no extra stats to rank." : "How close its extra stats came to the best roll. Enhancing doesn't change it.", 36, Rift.Dim).Fits()
                 .rectTransform.At(0, 1, x, -276, 1080 - x - Rift.Side, 180);
 
             float y = 500;
@@ -206,16 +213,7 @@ namespace Ranksurge.Game
             view.content.sizeDelta = new Vector2(0, h);
         }
 
-        void Step(Transform root, List<GearItem> worn, float x, int step)
-        {
-            var b = Rift.Panel(root, Rift.Box, step < 0 ? "previous" : "next");
-            b.Tappable(() => { _it = worn[(worn.IndexOf(_it) + step + worn.Count) % worn.Count]; _cores = false; Fill(); });
-            b.rectTransform.At(1, 1, x, -22, 132, 132);
-            var i = Ui.Image(b.transform, Icons.Get("line-back"), Rift.Text, "icon");
-            i.preserveAspect = true;
-            i.rectTransform.AtC(0.5f, 0.5f, 0, 0, 60, 60);
-            i.rectTransform.localScale = new Vector3(step < 0 ? 1 : -1, 1, 1);
-        }
+        void Step(Transform root, List<GearItem> worn, float x, int step) => Rift.Step(root, x, step, () => { _it = worn[(worn.IndexOf(_it) + step + worn.Count) % worn.Count]; _cores = false; Fill(); });
 
         /// <summary>"Crit 17.1% to 18.8%", or both lines when the piece has more than one main stat.</summary>
         string Next()
@@ -236,7 +234,7 @@ namespace Ranksurge.Game
             bool full = _it.enhance >= Gear.MaxEnhance;
             int cost = full ? 0 : Gear.EnhanceCost(_it);
             Row(full ? $"Enhanced to +{_it.enhance}" : $"Enhance to +{_it.enhance + 1}", full ? "As far as it goes" : Next(),
-                full ? "Done" : $"{cost:N0} gold", !full && _s.gold >= cost, full ? "It can't go higher" : $"You have {_s.gold:N0} gold", () =>
+                full ? "Done" : $"Enhance\n{cost:N0} gold", !full && _s.gold >= cost, full ? "It can't go higher" : $"You have {_s.gold:N0} gold", () =>
                 {
                     if (!Chrome.Try(() => Progression.Enhance(_s, _it.id))) return;
                     Sfx.Play(Sfx.Shield, 0.5f, 1.4f); Fill();
@@ -250,7 +248,7 @@ namespace Ranksurge.Game
                 bool top = _it.stage >= GearGrowth.MaxStage;
                 Row(top ? "Fully evolved" : $"Evolve to {GearGrowth.StageNames[_it.stage + 1]}",
                     top ? "As far as it goes" : _it.growXp < GearGrowth.NextThreshold(_it) ? $"Grows in fights: {_it.growXp} of {GearGrowth.NextThreshold(_it)}. Adds a stat" : "A stronger main stat and one new extra stat",
-                    top ? "Done" : why == null || _it.growXp >= GearGrowth.NextThreshold(_it) ? $"{GearGrowth.StoneCost[_it.stage]} stone{(GearGrowth.StoneCost[_it.stage] > 1 ? "s" : "")}" : "Not ready", why == null, why, () =>
+                    top ? "Done" : why == null || _it.growXp >= GearGrowth.NextThreshold(_it) ? $"Evolve\n{GearGrowth.StoneCost[_it.stage]} stone{(GearGrowth.StoneCost[_it.stage] > 1 ? "s" : "")}" : "Not ready", why == null, why, () =>
                     {
                         if (!Chrome.Try(() => GearGrowth.Evolve(_s, _it.id, new Rng(DateTime.UtcNow.Ticks & 0x7fffffff)))) return;
                         Sfx.Play(Sfx.Ult, 0.3f, 1.1f);
@@ -273,7 +271,7 @@ namespace Ranksurge.Game
         static float Line(RectTransform c, string text, float y, Color color)
         {
             float h = 48 * Mathf.Ceil(text.Length / 46f) + 14;
-            Rift.Words(c, text, 38, color).Fits(28).rectTransform.Strip(true, -y, h, Rift.Side);
+            Rift.Words(c, text, 38, color).Fits().rectTransform.Strip(true, -y, h, Rift.Side);
             return y + h;
         }
 

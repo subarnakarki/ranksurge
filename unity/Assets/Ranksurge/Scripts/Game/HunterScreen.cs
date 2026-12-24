@@ -61,7 +61,7 @@ namespace Ranksurge.Game
             if (type)
             {
                 type.rectTransform.At(0, 1, 200, -120, 54, 54);
-                sub.rectTransform.offsetMin += new Vector2(62, 0);
+                sub.rectTransform.offsetMin += new Vector2(70, 0);
             }
             if (!Echo) Rift.Button(Root, "Art", Looks, 44, Rift.Ink.WithA(0.72f)).Rt().At(1, 1, -32, -22, 200, 132);
             HomeScreen.TurnButtons(Root, DockH + 40, () => _hunter, () => { _near = _near < 0.5f ? 1 : _near - 0.25f; Aim(); });
@@ -104,7 +104,7 @@ namespace Ranksurge.Game
             _numbers = tap.rectTransform.Strip(true, -58, 190);
             _title = Rift.Head(_panel, "", 60, Rift.Text, TextAnchor.MiddleLeft).Fits(40);
             _title.rectTransform.At(0, 1, Rift.Side, -252, 520, 70);
-            _power = Rift.Words(_panel, "", 40, Rift.Dim, TextAnchor.MiddleRight).Fits(30);
+            _power = Rift.Words(_panel, "", 40, Rift.Dim, TextAnchor.MiddleRight).Fits();
             _power.rectTransform.At(1, 1, -Rift.Side, -252, 440, 70);
             LevelBar();
             Doors();
@@ -117,8 +117,9 @@ namespace Ranksurge.Game
             const float step = 124;
             float inset = CanTrain ? step + 16 : 0;
             var bar = Rift.Panel(_panel, Rift.Box, "level-bar", 0.5f);
-            bar.rectTransform.At(0, 1, Rift.Side + inset, -356, Rift.Wide - 2 * inset, 68);
-            _fill = Ui.Image(bar.transform, Art.Pixel, CanTrain ? Rift.Good : Rift.Dim, "fill").rectTransform;
+            bar.rectTransform.At(0, 1, Rift.Side + inset, Kai ? -336 : -356, Rift.Wide - 2 * inset, Kai ? 44 : 68);
+            _fill = Ui.Image(bar.transform, Art.Pixel, CanTrain || Kai ? Rift.Good : Rift.Dim, "fill").rectTransform;
+            if (Kai) Rift.Words(_panel, "Fights raise Kai's level", 38, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.At(0, 1, Rift.Side, -394, Rift.Wide, 56);
             if (!CanTrain) return;
             Rift.Button(_panel, "-1", () => Pick(_to - 1), 48).Rt().At(0, 1, Rift.Side, -328, step, step);
             Rift.Button(_panel, "+1", () => Pick(_to + 1), 48).Rt().At(1, 1, -Rift.Side, -328, step, step);
@@ -149,7 +150,7 @@ namespace Ranksurge.Game
             Ui.Clear(_numbers);
             Rift.Stats(_numbers, Training.StatsAt(Save, _key, _to), CanTrain ? Progression.TotalStats(Save, _key) : (StatBlock?)null, 0, Rift.Side, Rift.Wide);
             _title.text = CanTrain ? $"Level {Level} to {_to}" : !Kai ? $"Level {Level}, the {(Echo ? "cap at this rank" : "highest")}" : $"Level {Level}";
-            _power.text = Kai ? $"{Save.kai.xp:N0} of {GameData.XpToNext(Level):N0} XP" : $"Power {Progression.Power(Save, _key):N0}" + (CanTrain ? $" to {StatDetail.Power(Training.StatsAt(Save, _key, _to)):N0}" : "");
+            _power.text = Kai ? $"{Save.kai.xp:N0} of {GameData.XpToNext(Level):N0} XP to level {Level + 1}" : $"Power {Progression.Power(Save, _key):N0}" + (CanTrain ? $" to {StatDetail.Power(Training.StatsAt(Save, _key, _to)):N0}" : "");
             float full = Kai ? Save.kai.xp / (float)GameData.XpToNext(Level) : CanTrain ? Far > Level + 1 ? (_to - Level) / (float)(Far - Level) : 1 : 1;
             _fill.anchorMin = Vector2.zero; _fill.anchorMax = new Vector2(Mathf.Clamp01(full), 1);
             _fill.offsetMin = new Vector2(8, 8); _fill.offsetMax = new Vector2(full > 0.02f ? -8 : 8, -8);

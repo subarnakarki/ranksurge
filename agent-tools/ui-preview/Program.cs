@@ -24,7 +24,7 @@ static class Program
         {
             var p = line.Split(' ', 2); var rest = p.Length > 1 ? p[1] : "";
             try { Step(p[0], rest); foreach (var m in _canvas.gameObject.All().SelectMany(g => g.Parts).OfType<LazyGrid>().ToArray()) GameObject.Call(m, "LateUpdate"); }
-            catch (Exception e) { Console.WriteLine($"FAILED: {line}\n{e.GetBaseException()}"); return 2; }
+            catch (Exception e) { Console.WriteLine($"FAILED: {line}\n{e.GetBaseException()}"); }
         }
         return 0;
     }
@@ -33,8 +33,8 @@ static class Program
     static void Step(string what, string rest)
     {
         var w = rest.Split(' ');
-        if (what == "save") _app.Save = MakeSave(w);
-        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "map" => w.Length > 1 ? new MapScreen(int.Parse(w[1])) : new WorldMapScreen(), "today" => new TodayScreen(), "goals" => new GoalsScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
+        if (what == "save") { _app.Save = MakeSave(w); _app.Save.guideSeen = -1; foreach (var t in Tips.All) Tips.Mark(_app.Save, t.id); }
+        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "map" => w.Length > 1 ? new MapScreen(int.Parse(w[1])) : new WorldMapScreen(), "today" => new TodayScreen(), "goals" => new GoalsScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "recruit" => new RecruitScreen(), "shop" => new ShardShopScreen(), "arena" => new ArenaScreen(), "trips" => new ExpeditionsScreen(), "settings" => new SettingsScreen(() => new HomeScreen()), "handbook" => new HandbookScreen(() => new HomeScreen()), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
         else if (what == "close") { ((HomeScreen)_app.Current).StepClose(int.Parse(w[0])); }
         else if (what == "day") Day(w);
         else if (what == "sealed") { _app.Save.cleared = int.Parse(w[0]); _app.Save.clearedMedium = w.Length > 1 ? int.Parse(w[1]) : 0; }
@@ -44,11 +44,29 @@ static class Program
         else if (what == "gold") _app.Save.gold = int.Parse(w[0]);
         else if (what == "result") Result(int.Parse(w[0]), int.Parse(w[1]), w[2] == "won");
         else if (what == "tap") Tap(rest);
+        else if (what == "new") { _app.Save = Progression.NewSave(); _app.Save.tutorialStep = w[0] == "" ? (int)TutorialStep.Done : (int)Enum.Parse<TutorialStep>(w[0]); }
+        else if (what == "battle") _app.Show(new BattleScreen(int.Parse(w[0]), int.Parse(w[1]), w.Length > 2 ? w[2].Split(',').Select(Enum.Parse<OathId>) : null));
+        else if (what == "hold") { UnitSheet.Show(Peek<Battle>("_battle").Units[int.Parse(w[0])], true); }
+        else if (what == "status") { var b = Peek<Battle>("_battle"); var u = b.Units[int.Parse(w[0])]; foreach (var x in w[1].Split(',')) u.statuses.Add(new StatusState { id = Enum.Parse<StatusId>(x), turns = 2 }); Call("RefreshUnits"); }
+        else if (what == "pop") { var v = Peek<Dictionary<string, UnitView>>("_views")[Peek<Battle>("_battle").Units[int.Parse(w[0])].id]; MonoBehaviour.Steps = 30; Call("Popup", v, "1,284", Palette.SurgeGold, 84, "Strong", 0f); Call("StatusPopup", v, Enum.Parse<StatusId>(w[1]), UnitView.StatusName(Enum.Parse<StatusId>(w[1])), UnitView.StatusEffect(Enum.Parse<StatusId>(w[1])), false); MonoBehaviour.Steps = 2000; }
+        else if (what == "crystals") _app.Save.crystals = int.Parse(w[0]);
+        else if (what == "shards") _app.Save.shards = int.Parse(w[0]);
+        else if (what == "energy") { _app.Save.energy.amount = int.Parse(w[0]); _app.Save.energy.lastTick = Energy.Now(); }
+        else if (what == "route") TutorialFlow.Go();
+        else if (what == "login") LoginCalendar.Open();
+        else if (what == "esheet") EnergySheet.Open(_app.Save);
+        else if (what == "dialog") Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save.", "Erase", () => { }, style: Ui.Style.Danger);
+        else if (what == "guide") Guide.Show("Home", "Your team stands here.", null, false, null);
+        else if (what == "pause") PauseSheet.Open("Leave battle", "This fight will not count.", () => { });
         else if (what == "back") { if (!OverlayBack.CloseTop(_app.UiRoot)) _app.Current.Back(); }
         else if (what == "scroll") { foreach (var s in _canvas.GetComponentsInChildren<ScrollRect>().TakeLast(1)) s.content.anchoredPosition = new Vector2(s.content.anchoredPosition.x, Mathf.Clamp(float.Parse(rest), 0, Mathf.Max(0, s.content.rect.height - s.viewport.rect.height))); }
         else if (what == "shot") Shot(rest);
         else throw new Exception("no such step");
     }
+
+    const System.Reflection.BindingFlags Inside = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+    static T Peek<T>(string field) => (T)_app.Current.GetType().GetField(field, Inside).GetValue(_app.Current);
+    static void Call(string method, params object[] a) => _app.Current.GetType().GetMethod(method, Inside).Invoke(_app.Current, a);
 
     /// <summary>A day part way through: day [hunter on a finished trip] [hunter still away].</summary>
     static void Day(string[] w)
@@ -137,14 +155,14 @@ static class Program
             }
             if (mask) list.Add((order, new { t = "unmask" }));
         }
-        foreach (var gr in _canvas.GetComponentsInChildren<CanvasGroup>()) gr.alpha = 1; _app.Current?.Tick(0.016f); for (int n = 0; n < 60; n++) _app.Current?.Tick(0.016f);
+        foreach (var gr in _canvas.GetComponentsInChildren<CanvasGroup>()) if (gr.alpha < 0.05f) gr.alpha = 1; _app.Current?.Tick(0.016f); for (int n = 0; n < 60; n++) _app.Current?.Tick(0.016f);
         Walk(_canvas, 0, 0, 1, 1, 1, null, 0); object body = null;
-        if (App.View is { } cam)
+        if (App.View != null)
         {
-            var d = cam.at - cam.from; float flat = MathF.Sqrt(d.x * d.x + d.z * d.z), pitch = MathF.Atan2(-d.y, flat), k = 540 / MathF.Tan(cam.fov / 2 * Mathf.Deg2Rad);
-            // Every camera here looks along z, tilted down a little.
-            (float x, float y) At(Vector3 p) { p -= cam.from; float z = p.z * MathF.Cos(pitch) - p.y * MathF.Sin(pitch), v = p.y * MathF.Cos(pitch) + p.z * MathF.Sin(pitch); return (540 + p.x / z * k, _canvas.sizeDelta.y / 2 - v / z * k); }
-            var who = App.Bodies.Where(b => b.root && b.root.gameObject.activeInHierarchy).OrderByDescending(b => b.root.position.z).Select(b => { var f = At(b.root.position); return new { who = b.key, x = f.x, feet = f.y, head = At(b.root.position + Vector3.up * b.height).y }; }).ToList();
+            (float x, float y) At(Vector3 p) { var v = _app.Cam.WorldToScreenPoint(p); return (540 + v.x, _canvas.sizeDelta.y / 2 - v.y); }
+            // Monsters have no pictures here: their painting stands in, at the size the fight gives the model.
+            string Painting(string key) { var m = key.Split(':'); return m.Length < 2 ? null : FileOf(Art.UnitBody(new UnitDefView { defId = m[1], boss = m[0] == "boss", look = "" }).texture); }
+            var who = App.Bodies.Where(b => b.root && b.root.gameObject.activeInHierarchy).Select(b => { var f = At(b.root.position); return new { who = b.key, pic = Painting(b.key), x = f.x, feet = f.y, head = At(b.root.position + Vector3.up * b.height * (_app.Current is BattleScreen ? b.root.localScale.y : 1)).y }; }).OrderBy(b => b.feet).ToList();
             body = new { who, floor = App.Backdrop == null ? 0.62f : Art.BackdropFloor(App.Backdrop), back = App.Backdrop == null ? null : Resources.Load<Texture2D>("Art/" + App.Backdrop)?.Path };
         }
         File.WriteAllText(Path.Combine(_out, name + ".json"), JsonSerializer.Serialize(new { h = _canvas.sizeDelta.y, fonts = Path.Combine(Resources.Folder, "Fonts"), body, items = list.OrderBy(x => x.order).Select(x => x.item) }));

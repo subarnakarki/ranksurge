@@ -100,7 +100,7 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Arrow", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A precise shot."),
-                    S(K, "Volt Arrow", SkillKind.Single, "volt-arrow", mult: 1.98, push: 20, cd: 3, ranged: true, desc: "A charged arrow that knocks back the turn meter by 20%."),
+                    S(K, "Volt Arrow", SkillKind.Single, "volt-arrow", mult: 1.98, push: 20, cd: 3, ranged: true, desc: "A charged arrow that knocks back the turn bar by 20%."),
                     S(U, "Thunder Rain", SkillKind.All, "thunder-rain", mult: 1.43, desc: "Lightning arrows rain on every enemy."),
                 },
             },
@@ -145,8 +145,8 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Frost Thrust", SkillKind.Single, "ice", mult: 1, desc: "An icy thrust."),
-                    S(K, "Glacial Lance", SkillKind.Single, "ice-lance", mult: 2, push: 30, cd: 3, desc: "Pierces one enemy and knocks back its turn meter by 30%."),
-                    S(U, "Absolute Zero", SkillKind.All, "blizzard", mult: 1.5, push: 25, desc: "Freezes every enemy and knocks back their turn meters by 25%."),
+                    S(K, "Glacial Lance", SkillKind.Single, "ice-lance", mult: 2, push: 30, cd: 3, desc: "Pierces one enemy and knocks back its turn bar by 30%."),
+                    S(U, "Absolute Zero", SkillKind.All, "blizzard", mult: 1.5, push: 25, desc: "Freezes every enemy and knocks back their turn bars by 25%."),
                 },
             },
             ["yuna"] = new HunterData
@@ -190,7 +190,7 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.3)),
-                    S(K, "Static Step", SkillKind.Single, "volt", mult: 1.9, push: 25, cd: 3, desc: "Blinks through one enemy and knocks back its turn meter by 25%."),
+                    S(K, "Static Step", SkillKind.Single, "volt", mult: 1.9, push: 25, cd: 3, desc: "Blinks through one enemy and knocks back its turn bar by 25%."),
                     S(U, "Raijin Dance", SkillKind.Single, "arc-storm", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
                 },
             },
@@ -202,7 +202,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Frost Sigil", SkillKind.Single, "spirit", mult: 0.9, ranged: true, desc: "A sigil of cold light."),
                     S(K, "Rime Ward", SkillKind.Shield, "shield", value: 0.14, cd: 3, desc: "Shields every ally and raises their attack for 2 turns.", st: new StatusApply(StatusId.AtkUp, 2, 1, true)),
-                    S(U, "Glacier Bloom", SkillKind.All, "blizzard", mult: 1.2, push: 20, desc: "Ice blooms under every enemy and knocks back their turn meters by 20%."),
+                    S(U, "Glacier Bloom", SkillKind.All, "blizzard", mult: 1.2, push: 20, desc: "Ice blooms under every enemy and knocks back their turn bars by 20%."),
                 },
             },
             ["dex"] = new HunterData
@@ -224,7 +224,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Quick Stab", SkillKind.Single, "slash", mult: 0.95, desc: "A quick stab."),
                     S(K, "Frostbite", SkillKind.Single, "ice", mult: 1.65, cd: 3, desc: "A freezing cut that lowers one enemy's defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
-                    S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.21, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn meters by 20%."),
+                    S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.21, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn bars by 20%."),
                 },
             },
             // Unity-side additions (Dec 11, later): three more hunters.
@@ -235,7 +235,7 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Rime Arc", SkillKind.Single, "ice", mult: 1.15, desc: "A sweeping cut that leaves frost behind."),
-                    S(K, "Frozen Orbit", SkillKind.All, "blizzard", mult: 1, push: 20, cd: 3, desc: "Ice circles the field, hitting every enemy and knocking back their turn meters by 20%."),
+                    S(K, "Frozen Orbit", SkillKind.All, "blizzard", mult: 1, push: 20, cd: 3, desc: "Ice circles the field, hitting every enemy and knocking back their turn bars by 20%."),
                     S(U, "Corona Freeze", SkillKind.All, "ice-lance", mult: 2.2, desc: "A ring of ice spears hits every enemy, with a 30% chance to stun each.", st: new StatusApply(StatusId.Stun, 1, 0.3)),
                 },
             },
@@ -517,7 +517,7 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Crook Swing", SkillKind.Single, "slash", mult: 1, desc: "A swing of the gilded crook at one enemy."),
-                    X(S(K, "Open the Sack", SkillKind.Shield, "gift-sack", value: 0, cd: 4, desc: "Gives every ally Attack up for 2 turns and fills 15% of their turn meters.",
+                    X(S(K, "Open the Sack", SkillKind.Shield, "gift-sack", value: 0, cd: 4, desc: "Gives every ally Attack up for 2 turns and fills 15% of their turn bars.",
                         st: new StatusApply(StatusId.AtkUp, 2, 1) { onAllies = true }), allyMeter: 15),
                     S(U, "Every Door, One Night", SkillKind.Heal, "sanctuary", value: 0.18, desc: "Heals every ally, removes one bad status from each and gives Attack up for 2 turns.",
                         st: new StatusApply(StatusId.AtkUp, 2, 1) { onAllies = true }),
@@ -621,7 +621,7 @@ namespace Ranksurge.Core
                 {
                     X(S(B, "Runner Slash", SkillKind.Single, "volt", mult: 1.1, desc: "A runner-blade slash at one enemy. It can arc to a second enemy."), chainChance: 0.25, chainShare: 0.4),
                     S(K, "Sleigh Drift", SkillKind.All, "arc-storm", mult: 1, cd: 3, desc: "Drifts through every enemy in a lightning arc that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.3)),
-                    X(S(U, "Christmas Eve Express", SkillKind.All, "eve-express", mult: 2.4, desc: "Rides a lightning sleigh through every enemy and fills 30% of his own turn meter."), selfMeter: 30),
+                    X(S(U, "Christmas Eve Express", SkillKind.All, "eve-express", mult: 2.4, desc: "Rides a lightning sleigh through every enemy and fills 30% of his own turn bar."), selfMeter: 30),
                 },
             },
             ["kiri"] = new HunterData

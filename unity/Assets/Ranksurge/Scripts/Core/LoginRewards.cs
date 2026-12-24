@@ -39,7 +39,7 @@ namespace Ranksurge.Core
         {
             if (string.IsNullOrEmpty(today)) throw new RulesException("No date");
             if (s.login == null) s.login = new LoginState();
-            if (!CanClaim(s, today)) throw new RulesException("Today's reward is already claimed");
+            if (!CanClaim(s, today)) throw new RulesException("Today's reward is already collected");
             var r = Cycle[NextDay(s)];
             s.crystals += r.crystals;
             s.gold += r.gold;

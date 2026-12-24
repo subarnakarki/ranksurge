@@ -78,7 +78,7 @@ namespace Ranksurge.Game
             for (int i = 0; i < Progression.TeamSize && _slot < 0 && _wants == null && _undo == null; i++)
                 if (string.IsNullOrEmpty(Save.team[i])) _slot = i; // an empty slot is what the player came to fill
             Chrome.UiBackdrop(FullRoot, _fight != null ? Art.StageBackdrop(GameData.Districts[_fight.district].id, _fight.breach) : Art.MenuBackdrop(Save), 0.35f);
-            Rift.Header(Root, "Who goes in?", _fight?.line ?? $"Up to {Progression.TeamSize} hunters fight together", Back);
+            Rift.Header(Root, "Your team", _fight?.line ?? $"Up to {Progression.TeamSize} hunters fight together", Back);
             if (Typed)
             {
                 var badge = Icons.TypeBadge(Root, _fight.type);
@@ -86,7 +86,7 @@ namespace Ranksurge.Game
                 {
                     badge.rectTransform.At(0, 1, 200, -120, 54, 54);
                     var line = Root.Find("text") as RectTransform;
-                    if (line) line.offsetMin += new Vector2(62, 0);
+                    if (line) line.offsetMin += new Vector2(70, 0);
                 }
             }
             const float w = 232, h = 420, gap = 16;
@@ -130,11 +130,15 @@ namespace Ranksurge.Game
             string on = _slot >= 0 ? Save.team[_slot] : "";
             string line = _wants != null ? $"Who should {Rift.First(_wants)} replace?" : _said
                 ?? (_slot >= 0 ? string.IsNullOrEmpty(on) ? "Tap a hunter to add them" : $"Changing {Rift.First(on)}" : "Tap a hunter to put them in");
+            if (AllIn && _said == null && _wants == null && _slot < 0) line = "Everyone is on the team";
             bool button = _wants != null || _undo != null;
             var t = Rift.Head(dock, line, 62, _wants != null ? Rift.Ask : Rift.Text, TextAnchor.MiddleLeft).Fits(38);
             t.rectTransform.At(0, 1, Rift.Side, -34, Rift.Wide - (button ? 210 : 0), 100);
             if (button) Rift.Button(dock, _wants != null ? "Cancel" : "Undo", _wants != null ? (Action)(() => { _wants = null; App.Show(this); }) : Undo).Rt().At(1, 1, -Rift.Side, -44, 190, 104);
         }
+
+        /// <summary>Nobody is left to swap in: the way on is meeting more hunters.</summary>
+        bool AllIn => Progression.RosterKeys(Save).All(k => Save.team.Contains(k));
 
         void Filters(RectTransform dock)
         {
@@ -172,10 +176,10 @@ namespace Ranksurge.Game
             if (tb) tb.rectTransform.At(0, 1, 10, -10, 60, 60);
             if (inTeam || _new.Contains(key)) Tag(card.transform, inTeam ? "In team" : "New", inTeam ? Rift.Text : Rift.Ask);
             Rift.Words(card.transform, $"{Rift.First(key)}  <size=34><color=#B9B2C8>Lv {Progression.LevelOf(Save, key)}</color></size>", 42, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Strip(true, -244, 56, 14);
-            Rift.Words(card.transform, TeamHelp.Role(key), Rift.Small, Rift.Dim, TextAnchor.UpperLeft).Fits(24).rectTransform.Strip(true, -302, 84, 14);
-            if (away) Rift.Words(card.transform, AwayLine(key), Rift.Small, Rift.Ask, TextAnchor.MiddleLeft, true).Fits(24).rectTransform.Strip(false, 8, 46, 14);
+            Rift.Words(card.transform, TeamHelp.Role(key), Rift.Small, Rift.Dim, TextAnchor.UpperLeft).Fits().rectTransform.Strip(true, -298, 94, 14);
+            if (away) Rift.Words(card.transform, AwayLine(key), Rift.Small, Rift.Ask, TextAnchor.MiddleLeft, true).Fits().rectTransform.Strip(false, 8, 46, 14);
             else if (Suits(key) != 0)
-                Rift.Words(card.transform, (Suits(key) > 0 ? "Good vs " : "Weak to ") + _fight.type, Rift.Small + 2, Suits(key) > 0 ? Rift.Good : Rift.Bad, TextAnchor.MiddleLeft, true).Fits(24).rectTransform.Strip(false, 8, 46, 14);
+                Rift.Words(card.transform, (Suits(key) > 0 ? "Good vs " : "Weak to ") + _fight.type, Rift.Small + 2, Suits(key) > 0 ? Rift.Good : Rift.Bad, TextAnchor.MiddleLeft, true).Fits().rectTransform.Strip(false, 8, 46, 14);
             if (away) card.gameObject.AddComponent<CanvasGroup>().alpha = 0.6f;
             if (_wants == key) Rift.Outline(card.transform, Rift.Ask);
         }
@@ -201,10 +205,12 @@ namespace Ranksurge.Game
                 Rift.Button(dock, "Take out " + Rift.First(on), TakeOut).Rt().At(0, 0, Rift.Side, 226, Rift.Wide / 2 - 10, 132);
                 Rift.Button(dock, Rift.Whose(on) + " gear", () => App.Show(new GearScreen(on, () => App.Show(this)))).Rt().At(1, 0, -Rift.Side, 226, Rift.Wide / 2 - 10, 132);
             }
+            else if (AllIn) Rift.Button(dock, "Recruit more hunters", () => App.Show(new RecruitScreen())).Rt().Strip(false, 226, 132, Rift.Side);
             else Rift.Words(dock, "Changes are saved as you make them.", 38, Rift.Dim, TextAnchor.MiddleCenter).rectTransform.Strip(false, 240, 100, Rift.Side);
             // A full team is asking who makes room: no bright button until that is answered.
             if (_wants != null) Rift.Words(dock, "Tap one of the four at the top", 44, Rift.Ask, TextAnchor.MiddleCenter, true).rectTransform.Strip(false, 40, 164, Rift.Side);
-            else Rift.Main(dock, _fight != null ? "Back to the fight" : "Done", Back).Rt().Strip(false, 40, 164, Rift.Side);
+            else if (_fight != null) Rift.Main(dock, "Back to the fight", Back).Rt().Strip(false, 40, 164, Rift.Side);
+            else Rift.Button(dock, "Done", Back, 48).Rt().Strip(false, 50, 144, Rift.Side);
         }
 
         // ---------- changing the team ----------

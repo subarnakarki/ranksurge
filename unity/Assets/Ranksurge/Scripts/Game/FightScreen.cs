@@ -51,7 +51,7 @@ namespace Ranksurge.Game
             Foes(boss);
             Rift.Header(_ui, boss ? place.bossName : Arena.StageName(_d, _b),
                 $"{place.name}, {(boss ? "last breach" : $"breach {_b + 1} of {GameData.BreachesPerDistrict}")}{(_t == Difficulty.Normal ? "" : ", " + Difficulties.Name(_t))}, enemy level {Difficulties.Level(_d, _b, _t)}", Back);
-            Rift.Words(_ui, Pays(), 40, Rift.Ask, TextAnchor.MiddleLeft, true).Shadowed(3, 0.8f).Fits(30).rectTransform.Strip(true, -182, 56, 60);
+            Rift.Words(_ui, Pays(), 40, Rift.Ask, TextAnchor.MiddleLeft, true).Shadowed(3, 0.8f).Fits().rectTransform.At(0, 1, 204, -178, 836, 56);
             Dock(boss);
         }
 
@@ -64,7 +64,20 @@ namespace Ranksurge.Game
             return $"{(Cleared ? "A win pays" : "First win pays")} {(gems > 0 ? $"{gems:N0} crystals, " : "")}{r.gold:N0} gold and gear{(cost > 0 ? $". Costs {cost} energy" : "")}";
         }
 
-        float DockH => Cleared ? 1290 : 1180;
+        /// <summary>A new player learns to fight first: the oaths come after a few sealed breaches.</summary>
+        bool Sworn => Save.cleared >= OathsFrom || _oaths.Count > 0;
+        const int OathsFrom = 3;
+        /// <summary>Which type helps here gets a line of its own only when the power beside "Your team" needs the room.</summary>
+        bool Tight => Progression.TeamPower(Save) < Breach.PowerFor(_d, _t);
+        float DockH => (Cleared ? 1290 : 1190) - (Sworn ? 0 : 402) + (Tight && Tip != null ? 52 : 0);
+        string Tip
+        {
+            get
+            {
+                var type = TeamAdvice.FoeType(Breach.Enemies(_d, _b, _t));
+                return Affinities.IsNeutral(type) ? null : $"{Affinities.WeakTo(type)} beats {type}";
+            }
+        }
 
         void Foes(bool boss)
         {
@@ -97,7 +110,7 @@ namespace Ranksurge.Game
                 var badge = Icons.TypeBadgeFor(box.transform, f.id);
                 if (badge) badge.rectTransform.AtC(0, 0.5f, 42, 0, 50, 50);
                 int many = kinds[i].Count();
-                Rift.Words(box.transform, $"{(many > 1 ? many + " × " : "")}{(f.boss ? GameData.Districts[_d].bossName : GameData.Monsters[f.id].name)}{(Affinities.IsNeutral(type) || kinds.Count > 2 ? "" : ", " + type)}", 38, Rift.Text, TextAnchor.MiddleLeft, true).Fits(26).rectTransform.Fill(badge ? 78 : 24, 0, 14, 0);
+                Rift.Words(box.transform, $"{(many > 1 ? many + " × " : "")}{(f.boss ? GameData.Districts[_d].bossName : GameData.Monsters[f.id].name)}{(Affinities.IsNeutral(type) || kinds.Count > 2 || many > 1 ? "" : ", " + type)}", 38, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(badge ? 78 : 24, 0, 14, 0);
             }
         }
 
@@ -105,13 +118,21 @@ namespace Ranksurge.Game
         {
             var dock = Rift.Dock(_ui, DockH);
             float y = 62;
-            // The oaths: a restriction taken for more attack.
+            if (Sworn) Vows(dock, ref y);
+            Team(dock, ref y);
+            Advice(dock, y);
+            Repeats(dock);
+            Rift.Main(dock, "Start fight", Fight).Rt().Strip(false, 36, 164, Rift.Side);
+        }
+
+        void Vows(Transform dock, ref float y)
+        {
             double plus = Oaths.All.Values.Where(o => _oaths.Contains(o.id)).Sum(o => o.attackBonus);
             Rift.Words(dock, "Take an oath for more attack", 42, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.At(0, 1, Rift.Side, -y, 640, 56);
             if (plus > 0) Rift.Words(dock, $"+{plus * 100:0}% attack", 42, Rift.Good, TextAnchor.MiddleRight, true).rectTransform.At(1, 1, -Rift.Side, -y, 320, 56);
             y += 70;
             var all = Oaths.All.Values.ToList();
-            const float gap = 16; float w = (Rift.Wide - gap * (all.Count - 1)) / all.Count;
+            float w = (Rift.Wide - gap * (all.Count - 1)) / all.Count;
             for (int i = 0; i < all.Count; i++)
             {
                 var o = all[i];
@@ -123,20 +144,24 @@ namespace Ranksurge.Game
                 sign.preserveAspect = true;
                 sign.rectTransform.At(0, 1, 18, -16, 104, 104);
                 Rift.Head(card.transform, $"+{o.attackBonus * 100:0}%", 64, on ? Rift.Good : Rift.Text, TextAnchor.MiddleRight).rectTransform.At(1, 1, -20, -30, w - 150, 76);
-                Rift.Words(card.transform, o.description.Replace("Allies cannot use", "No").Replace("Allies start the fight at", "Start at").TrimEnd('.'), 36, Rift.Text).Fits(30).rectTransform.At(0, 1, 20, -132, w - 36, 96);
+                Rift.Words(card.transform, o.description.Replace("Allies cannot use", "No").Replace("Allies start the fight at", "Start at").TrimEnd('.'), 36, Rift.Text).Fits().rectTransform.At(0, 1, 20, -132, w - 36, 96);
                 Rift.Words(card.transform, on ? "Taken" : "Tap to take", 34, on ? Rift.Good : Rift.Dim, TextAnchor.MiddleLeft, true).rectTransform.At(0, 0, 20, 14, w - 36, 48);
                 if (on) Rift.Outline(card.transform, Rift.Good, 6);
             }
             y += 306 + 26;
+        }
 
-            // Your four. Any of them opens the team.
+        const float gap = 16;
+
+        /// <summary>Your four. Any of them opens the team.</summary>
+        void Team(Transform dock, ref float y)
+        {
             int have = Progression.TeamPower(Save), need = Breach.PowerFor(_d, _t);
-            var type = TeamAdvice.FoeType(Breach.Enemies(_d, _b, _t));
-            string tip = Affinities.IsNeutral(type) ? "Your team" : $"{Affinities.WeakTo(type)} beats {type}";
-            Rift.Words(dock, tip, 42, Rift.Text, TextAnchor.MiddleLeft, true).Fits(30).rectTransform.At(0, 1, Rift.Side, -y, 440, 56);
-            Rift.Words(dock, need == 0 ? $"Power {have:N0}" : $"Power {have:N0}, suggested {need:N0}", 38, need == 0 || have >= need ? Rift.Dim : have >= need * 0.85f ? Rift.Ask : Rift.Bad, TextAnchor.MiddleRight, true)
-                .Fits(28).rectTransform.At(1, 1, -Rift.Side, -y, 520, 56);
-            y += 68;
+            Rift.Words(dock, "Your team", 42, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.At(0, 1, Rift.Side, -y, 230, 56);
+            if (Tip != null) Rift.Words(dock, Tip, 38, Rift.Good, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, Tight ? Rift.Side : Rift.Side + 240, -y - (Tight ? 52 : 0), 480, 56);
+            Rift.Words(dock, need == 0 || have >= need ? $"Power {have:N0}" : $"Power {have:N0}, suggested {need:N0}", 38, need == 0 || have >= need ? Rift.Dim : have >= need * 0.85f ? Rift.Ask : Rift.Bad, TextAnchor.MiddleRight, true)
+                .Fits().rectTransform.At(1, 1, -Rift.Side, -y, Tight ? 720 : 260, 56);
+            y += 68 + (Tight && Tip != null ? 52 : 0);
             float face = (Rift.Wide - 3 * gap) / 4;
             for (int i = 0; i < Save.team.Count; i++)
             {
@@ -148,12 +173,13 @@ namespace Ranksurge.Game
                 Rift.Portrait(cell.transform, key, face, 200);
                 var badge = Icons.TypeBadgeFor(cell.transform, key);
                 if (badge) badge.rectTransform.At(1, 1, -8, -8, 52, 52);
-                Rift.Words(cell.transform, $"{Rift.First(key)}, {Progression.LevelOf(Save, key)}", 36, Rift.Text, TextAnchor.MiddleCenter, true).Fits(26).rectTransform.Strip(false, 6, 50, 6);
+                Rift.Words(cell.transform, $"{Rift.First(key)}, {Progression.LevelOf(Save, key)}", 36, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 6, 50, 6);
             }
             y += 262 + 18;
+        }
 
-            Advice(dock, y);
-
+        void Repeats(Transform dock)
+        {
             if (Cleared)
             {
                 // Won before: fight it again several times on Auto, with one page of loot at the end.
@@ -166,7 +192,6 @@ namespace Ranksurge.Game
                     Rift.Button(dock, "×" + n, () => { Settle(); BreachSheet.Repeat(Root, Save, _d, _b, n, _oaths.ToList(), _t); }, 44).Rt().At(0, 0, Rift.Side + 190 + i * step, 214, step - 12, 108);
                 }
             }
-            Rift.Main(dock, "Start fight", Fight).Rt().Strip(false, 36, 164, Rift.Side);
         }
 
         /// <summary>The one most useful change to the team, or Undo right after it.</summary>
@@ -175,7 +200,7 @@ namespace Ranksurge.Game
             var line = Ui.Rect(dock, "advice").Strip(true, -y, 112, Rift.Side);
             void Say(string words, Color c, string button, Action act)
             {
-                Rift.Words(line, words, 38, c, TextAnchor.MiddleLeft).Fits(30).rectTransform.Fill(0, 0, button == null ? 0 : 400, 0);
+                Rift.Words(line, words, 38, c, TextAnchor.MiddleLeft).Fits().rectTransform.Fill(0, 0, button == null ? 0 : 400, 0);
                 if (button != null) Rift.Button(line, button, act, 38).Rt().At(1, 0.5f, 0, 0, 380, 108);
             }
             if (_said != null) { Say(_said, Rift.Better, "Undo", () => { if (Chrome.Try(_undo)) Settle(); }); return; }

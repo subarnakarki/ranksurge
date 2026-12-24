@@ -62,6 +62,7 @@ namespace Ranksurge.Game
                 _got[c.Id] = (c, got); _sum.Add(got);
             }
             _said = $"You got {_sum.Words}";
+            Haptics.Play(Buzz.Light);
             Sfx.Play(all.Any(x => x.got.sTickets > 0) ? Sfx.Reveal : Sfx.Coin, 0.7f);
             Refresh(all.Select(x => x.chore.Id).ToList());
         }
@@ -125,7 +126,7 @@ namespace Ranksurge.Game
             all = all.OrderBy(c => _order.IndexOf(c.Id)).ToList();
 
             Rift.Title(_ui, _ready == 1 ? "1 reward ready" : _ready > 0 ? $"{_ready} rewards ready" : _got.Count > 0 ? "All collected" : "Nothing to collect yet", null);
-            var line = Rift.Words(_ui, _said ?? Reset(), 40, _said != null ? Rift.Text : Rift.Dim).Shadowed(3, 0.7f).Fits(32);
+            var line = Rift.Words(_ui, _said ?? Reset(), 40, _said != null ? Rift.Text : Rift.Dim).Shadowed(3, 0.7f).Fits();
             line.rectTransform.Strip(true, -138, 96, Rift.Side);
             _list = Scroll.Make(_ui, "list", 0, MapPins.Bar + MapPins.Ticket + 6, 0, 240);
             float y = 14;
@@ -178,7 +179,7 @@ namespace Ranksurge.Game
             bool got = _got.TryGetValue(c.Id, out var paid) && (c.state != ChoreState.Open || c.kind == ChoreKind.Goals), ready = c.state == ChoreState.Ready && !got, done = c.state == ChoreState.Done || got;
             var row = Ui.Image(list, Art.Pixel, Color.clear, "chore-" + c.Id);
             row.rectTransform.Strip(true, -y, RowH);
-            var go = done ? null : ready ? () => Collect(c) : Where(c);
+            var go = done && c.kind != ChoreKind.Login ? null : ready ? () => Collect(c) : Where(c);
             // The goals have a list of their own, whatever their state.
             if (c.kind == ChoreKind.Goals && !ready) go = () => App.Show(new GoalsScreen());
             if (go != null) row.Tappable(go);
@@ -202,9 +203,9 @@ namespace Ranksurge.Game
             const float textX = 270; float room = 1080 - textX - 110;
             var (title, sub) = Say(c);
             if (got) sub = paid.got.Words.Length == 0 ? "Collected" : "Collected " + paid.got.Words;
-            else if (done) sub = c.kind == ChoreKind.Quest ? "Paid" : c.kind == ChoreKind.Arena ? "All used. New ones at midnight" : c.kind == ChoreKind.Goals ? "All collected" : "Collected";
-            Rift.Words(row.transform, title, 46, ready || done ? Rift.Ask : Rift.Text, TextAnchor.LowerLeft, true).Shadowed(3, 0.8f).Fits(32).rectTransform.At(0, 1, textX, -22, room, 60);
-            var s = Rift.Words(row.transform, sub, 38, ready ? Rift.Text : Rift.Dim).Shadowed(3, 0.8f).Fits(32);
+            else if (done) sub = c.kind == ChoreKind.Quest ? c.pays.Words + " added" : c.kind == ChoreKind.Arena ? "All used. New ones at midnight" : c.kind == ChoreKind.Goals ? "All collected" : "Collected";
+            Rift.Words(row.transform, title, 46, ready || done ? Rift.Ask : Rift.Text, TextAnchor.LowerLeft, true).Shadowed(3, 0.8f).Fits().rectTransform.At(0, 1, textX, -22, room, 60);
+            var s = Rift.Words(row.transform, sub, 38, ready ? Rift.Text : Rift.Dim).Shadowed(3, 0.8f).Fits();
             s.rectTransform.At(0, 1, textX, -84, room, 98); // a trip's rewards can take two lines
             if (c.kind == ChoreKind.Trip && c.state == ChoreState.Open) _clocks.Add((s, c.who));
             if (go != null && !ready) Rift.Head(row.transform, "›", 84, Rift.Dim, TextAnchor.MiddleCenter, "go").rectTransform.At(1, 1, -30, -14, 70, 124);
@@ -232,12 +233,14 @@ namespace Ranksurge.Game
             if (pays.Length > 0) pays = char.ToUpperInvariant(pays[0]) + pays.Substring(1);
             switch (c.kind)
             {
-                case ChoreKind.Login: return ($"Login gift, day {c.index + 1}", pays);
+                case ChoreKind.Login: return ($"Daily reward, day {c.index + 1}", pays);
                 case ChoreKind.Trip: return c.state == ChoreState.Open ? ($"{Rift.First(c.who)} is away", Left(c.who)) : ($"{Rift.First(c.who)} is back", pays);
                 case ChoreKind.Send: return (c.want == 1 ? "Room for one more trip" : $"Room for {c.want} more trips", "Hunters off the team can go");
-                case ChoreKind.Quest: return ($"Win {c.want} breaches: {c.have} of {c.want}", pays + ", paid at once");
+                case ChoreKind.Quest: return ($"Win {c.want} breaches: {c.have} of {c.want}", pays + " with the last win");
                 case ChoreKind.Daily:
                     string t = Missions.Dailies[c.index].title;
+                    // Said here, so nobody spends 100 for 50 thinking it pays.
+                    if (Missions.Dailies[c.index].kind == MissionKind.Recruit) return (t, $"{pays} back. A recruit costs {Recruit.CostSingle}");
                     return (c.want > 1 && c.state == ChoreState.Open ? $"{t}: {c.have} of {c.want}" : t, pays);
                 case ChoreKind.Chest: return (c.state == ChoreState.Open ? $"Daily chest: {c.have} of {c.want} missions" : "Daily chest", pays);
                 case ChoreKind.Arena: return (c.have == 1 ? "Arena: 1 ticket" : $"Arena: {c.have} tickets", "Back to 5 at midnight");
@@ -261,6 +264,7 @@ namespace Ranksurge.Game
                         case MissionKind.Train: return () => App.Show(new RosterScreen());
                         default: return () => App.Show(new WorldMapScreen());
                     }
+                case ChoreKind.Login: return () => LoginCalendar.Open();
                 default: return null;
             }
         }
@@ -285,6 +289,7 @@ namespace Ranksurge.Game
             int c = Save.crystals, g = Save.gold;
             if (!Chrome.Try(act)) return;
             Sfx.Play(Sfx.Coin, 0.7f);
+            Haptics.Play(Buzz.Light);
             Refresh("You got " + new Haul { crystals = Save.crystals - c, gold = Save.gold - g }.Words);
         }
 
@@ -305,13 +310,13 @@ namespace Ranksurge.Game
                 int have = Missions.AchievementProgress(Save, i);
                 var row = Rift.Panel(list, Rift.Box.WithA(has ? 0.6f : 0.95f), "goal" + i);
                 row.rectTransform.Strip(true, -y, 178, Rift.Side);
-                Rift.Words(row.transform, a.title, 44, has ? Rift.Dim : Rift.Text, TextAnchor.LowerLeft, true).Fits(32).rectTransform.At(0, 1, 32, -16, Rift.Wide - 320, 60);
+                Rift.Words(row.transform, a.title, 44, has ? Rift.Dim : Rift.Text, TextAnchor.LowerLeft, true).Fits().rectTransform.At(0, 1, 32, -16, Rift.Wide - 320, 60);
                 string pays = new Haul { crystals = a.crystals, gold = a.gold }.Words;
-                Rift.Words(row.transform, pays, 38, won ? Rift.Ask : Rift.Dim).Fits(30).rectTransform.At(0, 1, 32, -78, Rift.Wide - 320, 50);
+                Rift.Words(row.transform, pays, 38, won ? Rift.Ask : Rift.Dim).Fits().rectTransform.At(0, 1, 32, -78, Rift.Wide - 320, 50);
                 if (won) Rift.Button(row.transform, "Collect", () => Take(() => Missions.ClaimAchievement(Save, i)), 40, Rift.Ask, Rift.Ink).Rt().At(1, 0.5f, -28, 0, 240, 116);
                 else
                 {
-                    Rift.Words(row.transform, has ? "Collected" : $"{have:N0} of {a.target:N0}", 40, has ? Rift.Better : Rift.Text, TextAnchor.MiddleRight, true).Fits(30).rectTransform.At(1, 0.5f, -32, 0, 250, 70);
+                    Rift.Words(row.transform, has ? "Collected" : $"{have:N0} of {a.target:N0}", 40, has ? Rift.Better : Rift.Text, TextAnchor.MiddleRight, true).Fits().rectTransform.At(1, 0.5f, -32, 0, 250, 70);
                     if (!has)
                     {
                         Ui.Image(row.transform, Art.Pixel, Rift.Raised, "track").rectTransform.Strip(false, 0, 10);

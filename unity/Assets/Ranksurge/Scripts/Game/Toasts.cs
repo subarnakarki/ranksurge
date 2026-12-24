@@ -51,10 +51,11 @@ namespace Ranksurge.Game
             var (text, color) = _next.Dequeue();
             _text = text; _age = 0; _hold = Seconds(text);
             if (App.I != null) { _safe.anchorMin = App.I.UiRoot.anchorMin; _safe.anchorMax = App.I.UiRoot.anchorMax; }
-            var panel = Ui.Panel(_safe, Palette.Navy.WithA(0.94f), "toast");
+            var panel = Rift.Panel(_safe, Rift.Raised, "toast");
             _panel = panel.rectTransform;
             _panel.AtC(0.5f, 0.5f, 0, 340, 900, 120);
-            var t = Ui.Text(_panel, text, 34, color, TextAnchor.MiddleCenter, true);
+            Ui.Image(_panel, Art.CutEdge, Palette.GlassEdge, "edge").rectTransform.Fill();
+            var t = Rift.Words(_panel, text, 38, color, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill(30, 0, 30, 0);
             _panel.sizeDelta = new Vector2(900, Mathf.Max(120, t.preferredHeight + 56));
             _group = panel.gameObject.AddComponent<CanvasGroup>();

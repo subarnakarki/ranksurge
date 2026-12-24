@@ -34,7 +34,7 @@ namespace Ranksurge.Game
             // About half the letter size a letter, with room to spare: the font's own measure isn't ready before the first frame.
             int lines = Mathf.Max(1, Mathf.CeilToInt(text.Length * size * 0.52f / w));
             float h = lines * size * 1.32f + 6;
-            Rift.Words(parent, text, size, c, TextAnchor.UpperLeft, bold).Fits(28).rectTransform.At(0, 1, x, -y, w, h);
+            Rift.Words(parent, text, size, c, TextAnchor.UpperLeft, bold).Fits().rectTransform.At(0, 1, x, -y, w, h);
             return h;
         }
 
@@ -97,9 +97,22 @@ namespace Ranksurge.Game
             var pic = Ui.Image(disc.transform, icon, lit ? Color.white : Color.white.WithA(0.4f), "pic");
             pic.preserveAspect = true;
             pic.rectTransform.Fill(22, 22, 22, 22);
-            Rift.Words(c, name, 46, lit ? Rift.Text : Rift.Dim, TextAnchor.MiddleLeft, true).Fits(32).rectTransform.At(0, 1, left, -y, Rift.Wide - 156, 62);
-            Rift.Words(c, state, 38, tone, TextAnchor.MiddleLeft).Fits(30).rectTransform.At(0, 1, left, -y - 62, Rift.Wide - 156, 54);
+            Rift.Words(c, name, 46, lit ? Rift.Text : Rift.Dim, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, left, -y, Rift.Wide - 156, 62);
+            Rift.Words(c, state, 38, tone, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, left, -y - 62, Rift.Wide - 156, 54);
             return y + 146 + Para(c, text, Rift.Side, y + 146, Rift.Wide, 38, lit ? Rift.Text : Rift.Dim);
+        }
+
+        /// <summary>"Hits for about 778, then 871 at the next level." The share of attack behind a hit is left out: the hit says it.</summary>
+        static string NextLevel(List<StatChange> change)
+        {
+            string One(StatChange x)
+            {
+                string from = x.from.TrimStart('≈'), to = x.to.TrimStart('≈');
+                string Of(string n) => n.Replace(" max HP", " of their health");
+                return x.label == "Hit" ? $"Hits for about {from}, then {to} at the next level" : x.label == "Hit on each enemy" ? $"Hits each enemy for about {from}, then {to} at the next level"
+                    : x.label == "Heal" ? $"Heals {from.Replace(" max HP", "")}, then {Of(to)}" : x.label == "Shield" ? $"Shields {from.Replace(" max HP", "")}, then {Of(to)}" : $"{x.label} {from}, then {to}";
+            }
+            return string.Join(". ", change.Where(x => x.label != "Power" || change.Count == 1).Select(One)) + ".";
         }
 
         float Skill(RectTransform c, SkillInfo s, float y, Action again)
@@ -112,7 +125,7 @@ namespace Ranksurge.Game
             if (slot > SkillSlot.Ultimate) return y + 50;
             var change = UpgradePreview.Skill(Save, _key, slot);
             if (change.Count > 0)
-                y += 8 + Para(c, "Next level: " + string.Join(", ", change.Select(x => $"{x.label.ToLowerInvariant()} {x.from} to {x.to}")), Rift.Side, y + 8, Rift.Wide, 38, Rift.Better);
+                y += 8 + Para(c, NextLevel(change), Rift.Side, y + 8, Rift.Wide, 38, Rift.Better);
             string block = Progression.SkillUpgradeBlock(Save, _key, slot);
             int cost = Progression.SkillUpgradeCost(Save, _key, slot);
             bool max = block == "Max level", book = !max && Save.skillBooks > 0 && Progression.SkillUpgradeBlock(Save, _key, slot, useBook: true) == null;
@@ -160,7 +173,7 @@ namespace Ranksurge.Game
             foreach (var (id, name, have, gives) in rows)
             {
                 Rift.Words(c, $"{name} {have}", 48, Rift.Text, TextAnchor.LowerLeft, true).rectTransform.At(0, 1, Rift.Side, -y, 600, 62);
-                Rift.Words(c, gives, 38, Rift.Dim).Fits(28).rectTransform.At(0, 1, Rift.Side, -y - 66, 600, 96);
+                Rift.Words(c, gives, 38, Rift.Dim).Fits().rectTransform.At(0, 1, Rift.Side, -y - 66, 600, 96);
                 void Spend(int n)
                 {
                     if (!Chrome.Try(() => Progression.SpendStatPoint(Save, id, n))) return;
@@ -202,8 +215,20 @@ namespace Ranksurge.Game
         float StarTrack(RectTransform c)
         {
             int stars = Save.Hunter(_key).stars;
-            float y = 10 + Para(c, stars < Ascension.MaxStars ? $"Meet {Rift.First(_key)} again at Recruit to add a star."
-                : $"All stars reached. Meeting {Rift.First(_key)} again gives {Ascension.ShardsPerCopy[GameData.Hunters[_key].rank ?? HunterRank.B]} shards.", Rift.Side, 10, Rift.Wide, 40, Rift.Dim) + 30;
+            float top = 10;
+            var pic = Rift.Panel(c, Rift.Box, "stars");
+            pic.rectTransform.Strip(true, -top, 420, Rift.Side);
+            Rift.Portrait(Ui.Rect(pic.transform, "face").At(0, 1, 0, 0, 400, 420), _key, 400, 420);
+            Rift.Head(pic.transform, stars == 1 ? "1 star" : $"{stars} stars", 92, Rift.Text, TextAnchor.LowerLeft).rectTransform.At(0, 1, 440, -70, 500, 120);
+            for (int i = 0; i < Ascension.MaxStars; i++)
+            {
+                var star = Ui.Image(pic.transform, Icons.Get(i < stars ? "star" : "star-empty"), i < stars ? Color.white : Color.white.WithA(0.45f), "star");
+                star.preserveAspect = true;
+                star.rectTransform.At(0, 1, 440 + i * 84, -216, 74, 74);
+            }
+            top += 450;
+            float y = top + Para(c, stars < Ascension.MaxStars ? $"Meet {Rift.First(_key)} again at Recruit to add a star."
+                : $"All stars reached. Meeting {Rift.First(_key)} again gives {Ascension.ShardsPerCopy[GameData.Hunters[_key].rank ?? HunterRank.B]} shards.", Rift.Side, top, Rift.Wide, 40, Rift.Dim) + 30;
             foreach (var (at, text, have) in Ascension.Track(stars)) y = Mile(c, at > Ascension.MaxStars ? "After that" : $"{at} stars", text, have, y);
             return y;
         }
@@ -341,7 +366,7 @@ namespace Ranksurge.Game
             Painting(sheet.transform, key, dockH);
             Rift.Header(sheet.transform, GameData.UnitName(key), echo ? "Boss echo" : h.title, () => Rift.Close(sheet));
             var dock = Rift.Dock(sheet.transform, dockH);
-            Rift.Words(dock, echo ? $"{type} type" : $"{type} type, {h.weapon.ToLowerInvariant()}, {TeamHelp.Role(key).ToLowerInvariant()}", 42, Rift.Good, TextAnchor.MiddleLeft, true).Fits(30).rectTransform.At(0, 1, Rift.Side, -46, Rift.Wide, 60);
+            Rift.Words(dock, echo ? $"{type} type" : $"{type} type, {h.weapon.ToLowerInvariant()}, {TeamHelp.Role(key).ToLowerInvariant()}", 42, Rift.Good, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, Rift.Side, -46, Rift.Wide, 60);
             Para(dock, text, Rift.Side, 120, Rift.Wide, 42, Rift.Text);
             if (button != null) Rift.Main(dock, button, act).Rt().At(0.5f, 0, 0, 40, Rift.Wide, 156);
         }

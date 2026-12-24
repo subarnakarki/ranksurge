@@ -123,7 +123,7 @@ namespace Ranksurge.Game
             raw.texture = Art.Newsprint(GameData.Districts[page.district].bossMonsterId);
             raw.uvRect = new Rect(0, 1 - pic / Art.PrintH, 1, pic / Art.PrintH);
             float y = top + pic;
-            Rift.Words(p, page.caption, 38, Print, TextAnchor.MiddleLeft).Fits(30).rectTransform.Strip(true, -y - 6, 60, side);
+            Rift.Words(p, page.caption, 38, Print, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -y - 6, 60, side);
             y += 76;
             Rule(p, y, 2);
             float col = (w - 50) / 2;
@@ -133,7 +133,7 @@ namespace Ranksurge.Game
             {
                 float x = side + i * (col + 50);
                 Set(p, page.stories[i].head, 50, Print, TextAnchor.UpperLeft).Fits(38).rectTransform.At(0, 1, x, -y - 20, col, heads);
-                Rift.Words(p, page.stories[i].body, 38, Faded).Fits(30).rectTransform.At(0, 1, x, -y - 26 - heads, col, stories - 36 - heads);
+                Rift.Words(p, page.stories[i].body, 38, Faded).Fits().rectTransform.At(0, 1, x, -y - 26 - heads, col, stories - 36 - heads);
             }
             if (page.stories.Count > 1) Ui.Image(p, Art.Pixel, Faded, "fold").rectTransform.At(0.5f, 1, 0, -y - 24, 2, stories - 50);
         }

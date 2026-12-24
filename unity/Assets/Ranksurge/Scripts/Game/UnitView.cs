@@ -72,7 +72,6 @@ namespace Ranksurge.Game
         RectTransform _statusRow;
         readonly HashSet<StatusId> _shownStatuses = new HashSet<StatusId>();
         Image _hitArea;
-        RectTransform _focusTag;
         public Button Tap;
         /// <summary>Press and hold on the unit (opens its stats sheet in battle).</summary>
         public LongPress Hold;
@@ -346,36 +345,36 @@ namespace Ranksurge.Game
         {
             _layer = layer;
             Hud = Ui.Rect(layer, "hud-" + Id);
-            float w = Boss ? 300 : 150;
-            Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
+            float w = Boss ? 300 : 200;
+            Hud.AtC(0.5f, 0.5f, 0, 0, w, 104);
 
-            _nameText = Ui.Text(Hud, "", 28, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
-            _nameText.rectTransform.Strip(true, 0, 34);
+            _nameText = Rift.Head(Hud, "", 40, Rift.Text, TextAnchor.MiddleCenter).Shadowed(2, 0.9f);
+            _nameText.rectTransform.Strip(true, 2, 46);
             // The type icon sits immediately before the name text (SetName measures the text and
             // parks the badge at its left edge). A def with no AffinityOf entry gets no badge.
             if (GameData.AffinityOf.ContainsKey(DefId))
             {
                 _typeBadge = Icons.TypeBadge(_nameText.rectTransform, Type, "type");
-                _typeBadge.rectTransform.AtC(0.5f, 0.5f, 0, 0, 30, 30);
+                _typeBadge.rectTransform.AtC(0.5f, 0.5f, 0, 0, 38, 38);
             }
             // Long names ("Lv 13 Hive Soldier") wrapped onto the HP bar; keep them on one line.
             _nameText.verticalOverflow = VerticalWrapMode.Truncate;
-            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 20; _nameText.resizeTextMaxSize = 28;
+            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 30; _nameText.resizeTextMaxSize = 40;
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, Palette.NavyDeep.WithA(0.8f), true);
-            _hp.GetComponent<RectTransform>().Strip(true, -34, 30);
-            // Health as numbers on the bar.
-            _hpText = Ui.Text(_hp.transform, "", 24, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
+            _hp.GetComponent<RectTransform>().Strip(true, -44, 34);
+            // The health left, on the bar. The bar shows how much of the whole that is, and holding shows both.
+            _hpText = Rift.Head(_hp.transform, "", 36, Color.white, TextAnchor.MiddleCenter).Outlined(new Color(0, 0, 0, 0.85f), 2);
             _hpText.rectTransform.Fill();
-            _hpText.resizeTextForBestFit = true; _hpText.resizeTextMinSize = 18; _hpText.resizeTextMaxSize = 24;
+            _hpText.resizeTextForBestFit = true; _hpText.resizeTextMinSize = 28; _hpText.resizeTextMaxSize = 36;
             _hpText.raycastTarget = false;
-            float y = -66;
+            float y = -80;
             if (showUlt)
             {
-                _ult = Bar.Make(Hud, Palette.Gold, Palette.NavyDeep.WithA(0.75f));
+                _ult = Bar.Make(Hud, Rift.Ask, Palette.NavyDeep.WithA(0.75f));
                 _ult.GetComponent<RectTransform>().Strip(true, y, 10, 20);
                 y -= 12;
             }
-            // Turn meter: fills toward this unit's next turn, for allies and enemies alike.
+            // Turn bar: fills toward this unit's next turn, for allies and enemies alike.
             _tm = Bar.Make(Hud, TurnMeterColor, Palette.NavyDeep.WithA(0.75f));
             _tm.GetComponent<RectTransform>().Strip(true, y, 8, 20);
             y -= 12;
@@ -468,7 +467,6 @@ namespace Ranksurge.Game
         public bool PlateCollides => PlateShown && !_headerOwned;
         float _plateScale = 1f;
         bool _emph = true, _headerOwned;
-        int _level;
 
         /// <summary>
         /// While the boss card at the top shows this unit, its own name and health bar over its head
@@ -493,32 +491,22 @@ namespace Ranksurge.Game
             if (Hud && Hud.localScale.x != _plateScale) Hud.localScale = new Vector3(_plateScale, _plateScale, 1);
             if (on == _emph) return;
             _emph = on;
-            WriteName();
+            SetName();
         }
 
-        public void SetName(int level)
-        {
-            _level = level;
-            WriteName();
-        }
-
-        void WriteName()
+        public void SetName()
         {
             if (!_nameText) return;
-            // With a badge the dot is redundant (the mock's nameplates have the icon instead);
-            // without one it stays as the type signal. Idle plates leave the level off; it shows
-            // while the unit acts, is targetable or is the focus, and on the hold-for-stats sheet.
-            string lv = _emph ? $"<color=#B9B2A6>Lv {_level}</color> " : "";
-            _nameText.text = _typeBadge
-                ? $"{lv}{Name}"
-                : $"<color={Affinities.Hex(Type)}>●</color> {lv}{Name}";
+            // Hunters go by their first name here. A hold on anyone shows the full name and the level.
+            string shown = IsHunter ? Rift.First(DefId) : Name;
+            _nameText.text = shown;
             if (_typeBadge)
             {
                 float half = Mathf.Min(_nameText.preferredWidth, Hud.rect.width) / 2f;
-                _typeBadge.rectTransform.anchoredPosition = new Vector2(-half - 21f, 0);
-                // Badge centre sits 21px left of the text start with a 15px radius, so when
+                _typeBadge.rectTransform.anchoredPosition = new Vector2(-half - 24f, 0);
+                // Badge centre sits 24px left of the text start with a 19px radius, so when
                 // the text fills the plate the badge overhangs the plate edge by this much.
-                _badgeOverhang = Mathf.Max(0f, half + 36f - Hud.rect.width / 2f);
+                _badgeOverhang = Mathf.Max(0f, half + 43f - Hud.rect.width / 2f);
             }
         }
 
@@ -527,7 +515,7 @@ namespace Ranksurge.Game
             // A fighter at 0 health is down: its plate goes at once, not after its fall.
             if (hp <= 0 && Hud) Hud.gameObject.SetActive(false);
             if (_hp) _hp.Set((float)(hp / maxHp), instant, (float)(shield / maxHp));
-            if (_hpText) _hpText.text = shield >= 1 ? $"{Mathf.CeilToInt((float)hp):N0} +{Mathf.CeilToInt((float)shield):N0}" : $"{Mathf.CeilToInt((float)hp):N0} / {maxHp:N0}";
+            if (_hpText) _hpText.text = shield >= 1 ? $"{Mathf.CeilToInt((float)hp):N0} +{Mathf.CeilToInt((float)shield):N0}" : $"{Mathf.CeilToInt((float)hp):N0}";
         }
 
         public static readonly Color TurnMeterColor = new Color(0.36f, 0.85f, 0.95f);
@@ -562,7 +550,7 @@ namespace Ranksurge.Game
                 icon.rectTransform.Fill();
                 icon.preserveAspect = true;
                 icon.raycastTarget = false;
-                var n = Ui.Text(chip, st.turns.ToString(), 22, Color.white, TextAnchor.LowerLeft, true).Outlined(Color.black, 2);
+                var n = Rift.Head(chip, st.turns.ToString(), 36, Color.white, TextAnchor.LowerLeft).Outlined(Color.black, 2);
                 n.rectTransform.Fill(-4, -6, 0, 0);
                 n.raycastTarget = false;
                 // A status that just landed pops in so the eye catches it.

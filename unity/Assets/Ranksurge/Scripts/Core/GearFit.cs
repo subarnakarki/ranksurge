@@ -88,6 +88,51 @@ namespace Ranksurge.Core
             return gain;
         }
 
+        /// <summary>
+        /// The one thing that decides it, to follow "Better for Kai:" or "Weaker for Kai:": "speed matters most". What counts most is
+        /// different for each hunter, so a piece with less attack can still be the better one. Null when nothing stands out.
+        /// </summary>
+        public string Why(GearItem it)
+        {
+            double gain = Gain(it);
+            return Worn(it.slot) == it || Math.Abs(gain) <= Near ? null : Reason(new[] { it }, gain);
+        }
+
+        /// <summary>The same for several pieces put on together: what the whole change is good for, not one piece of it.</summary>
+        public string Why(IEnumerable<GearItem> set)
+        {
+            var on = set.Where(g => g != null && Worn(g.slot) != g).ToList();
+            double gain = on.Sum(Gain);
+            return gain <= Near ? null : Reason(on, gain);
+        }
+
+        string Reason(IEnumerable<GearItem> on, double gain)
+        {
+            var points = new double[5];
+            foreach (var it in on)
+            {
+                var now = Points(it); var was = Points(Worn(it.slot));
+                for (int i = 0; i < 5; i++) points[i] += now[i] - was[i];
+            }
+            double sets = gain - points.Sum(), way = Math.Sign(gain);
+            int most = Enumerable.Range(0, 5).OrderByDescending(i => points[i] * way).First();
+            if (sets * way > points[most] * way) return gain > 0 ? "it completes more of a set" : "it breaks up a set";
+            string stat = StatWords.Names[most].ToLowerInvariant();
+            return gain > 0 ? $"{stat} matters most" : $"it gives up too much {stat}";
+        }
+
+        /// <summary>What a piece gives this hunter in points, by stat, in the order of <see cref="StatWords.Names"/>.</summary>
+        double[] Points(GearItem it)
+        {
+            var p = new double[5];
+            if (it == null) return p;
+            var m = Gear.ItemStats(it);
+            p[0] = _to.Main(new StatBlock { hp = m.hp }); p[1] = _to.Main(new StatBlock { atk = m.atk }); p[2] = _to.Main(new StatBlock { def = m.def });
+            p[3] = _to.Main(new StatBlock { spd = m.spd }); p[4] = _to.Main(new StatBlock { crit = m.crit });
+            foreach (var r in it.subs) p[r.stat == SubStat.HpPct ? 0 : r.stat == SubStat.AtkPct ? 1 : r.stat == SubStat.DefPct ? 2 : r.stat == SubStat.Spd ? 3 : 4] += _to.Roll(r);
+            return p;
+        }
+
         public static string Words(double gain) => gain > Near ? "Better" : gain < -Near ? "Weaker" : "About the same";
 
         /// <summary>Set changes from wearing a piece (or taking the slot's off, with null), as the player reads them. Good ones first.</summary>
@@ -183,7 +228,14 @@ namespace Ranksurge.Core
             return string.Join(", ", Enumerable.Range(0, v.Length).Where(i => v[i] != 0).Select(i => $"{Names[i]} {StatDetail.Format(i, v[i])}"));
         }
 
+        /// <summary>What wearing a piece adds: "+7 Speed", "+61 Attack, +120 Health".</summary>
+        public static string Adds(GearItem it)
+        {
+            var v = StatDetail.Values(Gear.ItemStats(it, it.enhance));
+            return string.Join(", ", Enumerable.Range(0, v.Length).Where(i => v[i] != 0).Select(i => $"+{StatDetail.Format(i, v[i])} {Names[i]}"));
+        }
+
         /// <summary>Lower case, for the middle of a sentence.</summary>
-        public static string Slot(GearSlot s) => s == GearSlot.Armor ? "armour" : Gear.SlotName(s).ToLowerInvariant();
+        public static string Slot(GearSlot s) => Gear.SlotName(s).ToLowerInvariant();
     }
 }

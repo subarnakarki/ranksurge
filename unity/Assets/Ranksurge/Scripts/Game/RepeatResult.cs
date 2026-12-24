@@ -9,75 +9,69 @@ namespace Ranksurge.Game
     /// <summary>One loot screen for a chain of repeat runs: wins, everything earned added up, and the gear that dropped.</summary>
     public static class RepeatResult
     {
-        const int MaxTiles = 15;
+        const int MaxTiles = 10;
 
         public static void Open(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, RepeatOutcome r,
             Difficulty tier = Difficulty.Normal)
         {
-            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.88f), "repeat-result");
+            var shade = Popup.Shade(root, Rift.Ink.WithA(0.9f), "repeat-result");
             void Close() { if (shade) Object.Destroy(shade.gameObject); }
 
             bool any = r.wins > 0;
-            var color = any ? Palette.Gold : Palette.HpEnemy;
-            var panel = Ui.Panel(shade.transform, Palette.PanelDark, "panel");
-            panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
-            panel.rectTransform.offsetMin = new Vector2(40, -760); panel.rectTransform.offsetMax = new Vector2(-40, 760);
-            var frame = Ui.Image(panel.transform, Art.GlassEdge, color.WithA(0.5f), "frame");
-            frame.rectTransform.Fill(-3, -3, -3, -3);
-
-            var title = Ui.Text(panel.transform, $"Repeat ×{times}", 72, any ? Palette.GoldLight : Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(color, 3);
-            title.rectTransform.Strip(true, -30, 100, 30);
-            string record = r.stoppedByLoss ? $"{r.wins} of {times} won. A loss ended the chain early." : $"{r.wins} of {r.runs} won";
-            var sub = Ui.Text(panel.transform, $"{GameData.Districts[d].name}  {d + 1}-{b + 1}{(tier == Difficulty.Normal ? "" : " · " + Difficulties.Name(tier))}  ·  {record}", 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
-            sub.rectTransform.Strip(true, -132, 50, 30);
-
-            var lines = new List<string>
+            var panel = Rift.Panel(shade.transform, Rift.Box, "panel");
+            Rift.Head(panel.transform, r.stoppedByLoss ? $"Won {r.wins}, then lost" : $"Won {r.wins} of {r.runs}", 112, any ? Rift.Ask : Rift.Text, TextAnchor.MiddleLeft).Fits(70).rectTransform.Strip(true, -26, 128, 44);
+            string place = $"{Arena.StageName(d, b)}{(tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(tier))}";
+            Rift.Words(panel.transform, r.stoppedByLoss ? $"{place}. The loss ended the {times} repeats early" : place, 40, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -152, 56, 46);
+            float mx = 46;
+            void Got(string kind, string amount)
             {
-                (r.crystals > 0 ? $"<color=#7DD3FC>◆</color> {r.crystals} crystals    " : "") + $"<color=#F2C86B>●</color> {r.gold:N0} gold    {r.xp} XP" + (r.energySpent > 0 ? $"    <color=#FACC15>−{r.energySpent} energy</color>" : ""),
-            };
+                var m = Rift.Money(panel.transform, kind, amount, 46, Rift.Text).Put(0, 1, mx, -226);
+                mx += m.sizeDelta.x + 32;
+            }
+            if (r.crystals > 0) Got("crystals", r.crystals.ToString());
+            Got("gold", Chrome.Short(r.gold));
+            Got("xp", Chrome.Short(r.xp));
+            if (r.energySpent > 0) Got("energy", "−" + r.energySpent);
+
+            var lines = new List<string>();
             if (r.kaiLevelsGained > 0) lines.Add($"Kai +{r.kaiLevelsGained} levels, {r.statPointsGained} stat points to spend");
             if (r.leveledUp.Count > 0) lines.Add("Leveled up: " + string.Join(", ", r.leveledUp.Select(GameData.UnitName)));
             if (r.stones > 0) lines.Add($"Evolve stones +{r.stones}");
             var cores = Infusion.Kinds.Where(a => r.cores[(int)a] > 0).Select(a => $"<color={Affinities.Hex(a)}>{a} +{r.cores[(int)a]}</color>").ToList();
             if (cores.Count > 0) lines.Add("Cores: " + string.Join("  ", cores));
             if (r.echoShards > 0) lines.Add($"Echo shards +{r.echoShards} for {GameData.UnitName("echo:" + r.echoShardsFor)}");
-            if (r.dailyQuestCrystals > 0) lines.Add($"<color=#7DD3FC>Daily quest done: +{r.dailyQuestCrystals} crystals</color>");
+            if (r.dailyQuestCrystals > 0) lines.Add($"Daily quest done: +{r.dailyQuestCrystals} crystals");
             if (r.autoSalvaged > 0) lines.Add($"Sold {r.autoSalvaged} drop{(r.autoSalvaged > 1 ? "s" : "")} by your rule for {r.autoGold:N0} gold");
-            if (r.overflow > 0) lines.Add($"<color=#E39B2E>Stash full: {r.overflow} item{(r.overflow > 1 ? "s" : "")} turned into {r.overflowGold:N0} gold</color>");
-            var summary = Ui.Text(panel.transform, string.Join("\n", lines), 32, Palette.TextMain, TextAnchor.UpperCenter, true);
-            summary.horizontalOverflow = HorizontalWrapMode.Wrap;
-            summary.rectTransform.Strip(true, -200, 60 + lines.Count * 46, 40);
-
-            float top = 200 + 60 + lines.Count * 46 + 20;
-            var lootLabel = Ui.Text(panel.transform, r.loot.Count == 0 ? "No gear dropped" : $"Gear  ·  {r.loot.Count}", 28, Palette.TextDim, TextAnchor.MiddleLeft, true);
-            lootLabel.rectTransform.Strip(true, -top, 50, 50);
-            const float size = 150, gap = 18;
+            if (r.overflow > 0) lines.Add($"<color=#FFCF6B>Stash full: {r.overflow} item{(r.overflow > 1 ? "s" : "")} turned into {r.overflowGold:N0} gold</color>");
+            float top = 316;
+            if (lines.Count > 0)
+            {
+                var summary = Rift.Words(panel.transform, string.Join("\n", lines), 38, Rift.Text);
+                summary.rectTransform.Strip(true, -top, 100, 46);
+                top += summary.preferredHeight + 24;
+            }
+            Rift.Words(panel.transform, r.loot.Count == 0 ? "No gear dropped" : $"{r.loot.Count} gear. Tap one to look at it", 40, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.Strip(true, -top, 56, 46);
+            const float w = 166, h = 224, gap = 16;
             var all = ItemArt.ByRarity(r.loot).ToList();
             var shown = all.Take(MaxTiles).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
-                var tile = ItemTile.Make(panel.transform, shown[i], size);
-                tile.rectTransform.At(0, 1, 50 + (i % 5) * (size + gap), -(top + 60 + (i / 5) * (size + gap)), size, size);
-                ItemTile.Tappable(tile, all, i);
+                int nth = i;
+                var tile = Rift.GearTile(panel.transform, shown[i], 118);
+                tile.color = Rift.Lift;
+                tile.rectTransform.At(0, 1, 46 + (i % 5) * (w + gap - 1), -(top + 74 + (i / 5) * (h + gap)), w, h);
+                tile.Tappable(() => ItemDetail.Open(all, nth));
             }
-            if (all.Count > 0)
-            {
-                var tapHint = Ui.Text(panel.transform, "Tap an item for details", 24, Palette.TextDim, TextAnchor.MiddleRight, true);
-                tapHint.rectTransform.Strip(true, -top, 50, 50);
-                tapHint.raycastTarget = false;
-            }
+            float bottom = top + 74 + (shown.Count + 4) / 5 * (h + gap);
             if (all.Count > MaxTiles)
             {
-                var more = Ui.Text(panel.transform, $"+{all.Count - MaxTiles} more  <size=24><color=#F2C86B>· tap to see all {all.Count}</color></size>", 26, Palette.TextDim, TextAnchor.MiddleLeft, true);
-                more.rectTransform.Strip(true, -(top + 60 + 3 * (size + gap)), 46, 50);
-                more.Tappable(() => ItemList.Open(all, "Gear"));
+                Rift.Button(panel.transform, $"See all {all.Count}", () => ItemList.Open(all, "Gear"), 40, Rift.Lift).Rt().Strip(true, -bottom, 104, 46);
+                bottom += 124;
             }
+            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 984, bottom + 210);
 
-            var again = Ui.Button(panel.transform, $"Again ×{times}", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths, tier); },
-                any ? Ui.Style.Primary : Ui.Style.Secondary, 40);
-            again.GetComponent<RectTransform>().AtC(0.5f, 0, -230, 90, 420, 120);
-            var done = Ui.Button(panel.transform, "Done", () => App.I.Show(new MapScreen(d)), Ui.Style.Secondary, 40);
-            done.GetComponent<RectTransform>().AtC(0.5f, 0, 230, 90, 420, 120);
+            Ui.Button(panel.transform, $"{times} more", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths, tier); }, Ui.Style.Secondary, 46).Rt().AtC(0.5f, 0, -228, 108, 430, 140);
+            Ui.Button(panel.transform, "Done", () => App.I.Show(new MapScreen(d)), Ui.Style.Primary, 46).Rt().AtC(0.5f, 0, 228, 108, 430, 140);
         }
     }
 }

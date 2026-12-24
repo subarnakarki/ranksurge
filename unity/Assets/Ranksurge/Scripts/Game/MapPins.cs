@@ -44,8 +44,8 @@ namespace Ranksurge.Game
                 var name = Rift.Words(box.transform, p.name, 40, ink, TextAnchor.MiddleCenter, true, "name");
                 Text sub = p.sub == null ? null : Rift.Words(box.transform, p.sub, Rift.Small, p.state == State.Sealed ? Rift.Better : p.state == State.Next ? Rift.Ask : Rift.Dim, TextAnchor.MiddleCenter, true, "sub");
                 float w = Mathf.Clamp(Mathf.Max(name.preferredWidth, sub ? sub.preferredWidth : 0) + 48, 150, widest);
-                name.Fits(28).rectTransform.Fill(16, sub ? 46 : 0, 16, sub ? 4 : 0);
-                if (sub) sub.Fits(26).rectTransform.Fill(16, 6, 16, 56);
+                name.Fits().rectTransform.Fill(16, sub ? 46 : 0, 16, sub ? 4 : 0);
+                if (sub) sub.Fits().rectTransform.Fill(16, 6, 16, 56);
                 box.Tappable(p.tap);
                 labels.Add(box.rectTransform); widths.Add(w);
             }

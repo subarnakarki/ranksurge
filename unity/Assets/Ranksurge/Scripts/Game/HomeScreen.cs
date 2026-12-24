@@ -187,7 +187,7 @@ namespace Ranksurge.Game
             chip.rectTransform.At(0, 1, 32, -22, 330, 112);
             var pic = Ui.Rect(chip.transform, "face").At(0, 1, 0, 0, 112, 112);
             Rift.Portrait(pic, "kai", 112, 112);
-            Rift.Words(chip.transform, $"Kai, {Save.kai.level}", 44, Rift.Text, TextAnchor.MiddleLeft, true).Fits(28).rectTransform.Fill(130, 0, 16, 0);
+            Rift.Words(chip.transform, $"Kai, {Save.kai.level}", 44, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(130, 0, 16, 0);
             chip.Tappable(() => App.Show(new HunterScreen("kai", 0)));
         }
 
@@ -222,7 +222,7 @@ namespace Ranksurge.Game
                 var foe = Breach.Enemies(d, b, tier).OrderByDescending(e => e.boss).First();
                 var pic = Ui.Image(cut.transform, Art.MonsterBody(foe.id, foe.boss), Color.white, "foe");
                 pic.preserveAspect = true;
-                pic.rectTransform.AtC(0.5f, 0.5f, 260, -h * 0.02f, 560, h * 0.96f);
+                pic.rectTransform.AtC(0.5f, 0.5f, 310, -h * 0.02f, 480, h * 0.96f);
                 // A soft dark patch on the left, so the name reads over any painting.
                 Ui.Image(cut.transform, Art.Glow, Rift.Ink, "dark").rectTransform.AtC(0.5f, 0.5f, -260, 0, 1100, h * 1.3f);
             }
@@ -232,8 +232,8 @@ namespace Ranksurge.Game
             bool boss = b == GameData.BreachesPerDistrict - 1;
             string title = !more ? "Kaelport is safe" : boss ? place.bossName : Arena.StageName(d, b);
             string sub = !more ? "Fight any breach again from the map" : $"{place.name}, {(boss ? "last breach" : $"breach {b + 1} of {GameData.BreachesPerDistrict}")}{(tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(tier))}";
-            Rift.Head(rip, title, 104, Rift.Text, TextAnchor.LowerLeft).Shadowed(4, 0.8f).Fits(56).rectTransform.At(0, 0.5f, 170, 26, 600, 130);
-            Rift.Words(rip, sub, 40, Rift.Text, TextAnchor.UpperLeft, true).Shadowed(3, 0.8f).Fits(30).rectTransform.At(0, 0.5f, 174, -68, 560, 56);
+            Rift.Head(rip, title, 104, Rift.Text, TextAnchor.LowerLeft).Shadowed(4, 0.8f).Fits(56).rectTransform.At(0, 0.5f, 100, 71, 560, 220);
+            Rift.Words(rip, sub, 40, Rift.Text, TextAnchor.UpperLeft, true).Shadowed(3, 0.8f).Fits().rectTransform.At(0, 0.5f, 104, -68, 600, 56);
             var tap = Ui.Image(rip, Art.Pixel, Color.clear, "look-through");
             tap.rectTransform.Fill(60, h * 0.12f, 60, h * 0.12f);
             tap.Tappable(Fight);
@@ -243,9 +243,9 @@ namespace Ranksurge.Game
         void Doors(float up)
         {
             var doors = new List<(string label, Color ink, float share, Action open)>();
-            if (Places(Save) > 1) doors.Add((GameData.Districts[PlaceOf(Save)].name, Rift.Text, 1.25f, Move));
+            if (Places(Save) > 1) doors.Add(("Move to…", Rift.Text, 1.1f, Move));
             int n = Today.Ready(Save, LoginCalendar.Today, Energy.Now());
-            if (n > 0) doors.Add((n == 1 ? "1 reward ready" : n + " rewards ready", Rift.Ask, 1.45f, () => App.Show(new TodayScreen())));
+            if (n > 0) doors.Add((n == 1 ? "1 reward" : n + " rewards", Rift.Ask, 1.45f, () => App.Show(new TodayScreen())));
             if (Ladder.Unlocked(Save)) doors.Add(("Arena", Rift.Text, 0.8f, () => App.Show(new ArenaScreen())));
             doors.Add(("More", CloudSync.Status == CloudSync.State.Waiting ? Rift.Ask : Rift.Text, 0.75f, More));
             const float gap = 12, side = 32;
@@ -283,7 +283,7 @@ namespace Ranksurge.Game
                 pic.preserveAspect = true;
                 pic.rectTransform.At(0, 0.5f, 36, 0, 92, 92);
                 Rift.Words(row.transform, title, 48, Rift.Text, TextAnchor.LowerLeft, true).rectTransform.At(0, 1, 168, -26, 760, 64);
-                Rift.Words(row.transform, about, 38, lit ? Rift.Ask : Rift.Dim).Fits(30).rectTransform.At(0, 1, 168, -96, 760, 56);
+                Rift.Words(row.transform, about, 38, lit ? Rift.Ask : Rift.Dim).Fits().rectTransform.At(0, 1, 168, -96, 760, 56);
                 y += 206;
             }
             Row("sys-shard-shop", "Shop", "Spend shards", () => App.Show(new ShardShopScreen()));
@@ -292,7 +292,6 @@ namespace Ranksurge.Game
                 int back = Expeditions.ReadyCount(Save, Energy.Now()), away = Expeditions.State(Save).trips.Count;
                 Row("sys-expeditions", "Trips", back > 0 ? $"{back} back with rewards" : away > 0 ? $"{away} away" : "Send hunters out for gold", () => App.Show(new ExpeditionsScreen()), back > 0);
             }
-            Row("sys-daily", "Daily rewards", LoginCalendar.Ready ? "Today's reward is ready" : "Taken for today", () => LoginCalendar.Open(() => App.Show(new HomeScreen())), LoginCalendar.Ready);
             Row("sys-handbook", "Handbook", "Types, statuses and how things work", () => App.Show(new HandbookScreen(() => new HomeScreen())));
             bool wait = CloudSync.Status == CloudSync.State.Waiting;
             Row("sys-settings", "Settings", wait ? "Cloud save needs an answer" : "Sound, saving and more", () => App.Show(new SettingsScreen(() => new HomeScreen())), wait);
@@ -319,7 +318,7 @@ namespace Ranksurge.Game
                 cell.rectTransform.At(0, 1, Rift.Side + i * (face + gap), -300, face, 232);
                 cell.Tappable(() => Swap(who));
                 Rift.Portrait(cell.transform, who, face, 176);
-                Rift.Words(cell.transform, Rift.First(who), Rift.Small, Rift.Text, TextAnchor.MiddleCenter, true).Fits(24).rectTransform.Strip(false, 4, 48, 4);
+                Rift.Words(cell.transform, Rift.First(who), Rift.Small, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 4, 48, 4);
             }
             Rift.Button(dock, bench.Count > Bench ? $"All {bench.Count}" : "Team", () => App.Show(new TeamScreen(null, () => App.Show(new HomeScreen()), slot))).Rt().At(1, 1, -Rift.Side, -300, face, 232);
         }
@@ -365,10 +364,10 @@ namespace Ranksurge.Game
         /// <summary>First visit: the guide, then one tip at a time. The login gift waits on Today.</summary>
         void Greet()
         {
-            if (Guide.Once(Guide.HomeIntro, "Welcome home", "Your team stands here. Tap a hunter to step close and turn them. The next breach is open in the sky.", _next)) return;
+            if (Guide.Once(Guide.HomeIntro, "Welcome home", "Your team stands here. Tap a hunter to step close and turn them. The next breach is open in the sky.", _next, true)) return;
             if (_arenaDoor != null && Guide.Once(Guide.ArenaIntro, "The arena is open",
-                "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.", _arenaDoor)) return;
-            Guide.NextTip();
+                "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.", _arenaDoor, true)) return;
+            Guide.NextTip(top: true);
         }
     }
 }

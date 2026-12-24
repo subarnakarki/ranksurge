@@ -52,7 +52,7 @@ namespace Ranksurge.Core
         {
             if (!Active(s, now)) throw new RulesException("No monthly pass");
             if (string.IsNullOrEmpty(today)) throw new RulesException("No date");
-            if (!CalendarDay.IsNew(Of(s).lastClaimDay, today)) throw new RulesException("Today's pass reward is already claimed");
+            if (!CalendarDay.IsNew(Of(s).lastClaimDay, today)) throw new RulesException("Today's pass reward is already collected");
             Of(s).lastClaimDay = today;
             s.crystals += DailyCrystals;
             Energy.GiveFreeRefill(s, DailyRefills);

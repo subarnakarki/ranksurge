@@ -14,17 +14,15 @@ namespace Ranksurge.Game
         {
             // World-space art so the drifting surge sparks render over it.
             Chrome.WorldBackdrop(World, "loading-banner", 0, 0.0f);
-            var glow = Ui.Image(Root, Art.Glow, Palette.Gold.WithA(0.45f), "glow");
+            var glow = Ui.Image(Root, Art.Glow, Rift.Ink.WithA(0.9f), "glow");
             glow.rectTransform.AtC(0.5f, 0, 0, 520, 1200, 420);
-            var logo = Ui.Text(Root, "RANKSURGE", 150, Palette.GoldLight, TextAnchor.MiddleCenter, true).Outlined(Palette.GoldDeep, 4).Shadowed(8, 0.8f);
-            logo.rectTransform.AtC(0.5f, 0, 0, 520, 1100, 200);
-            var tag = Ui.Text(Root, "Hunters of Kaelport", 44, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            tag.rectTransform.AtC(0.5f, 0, 0, 410, 900, 60);
-            var tap = Ui.Text(Root, "Tap to start", 44, Palette.Gold, TextAnchor.MiddleCenter, true).Shadowed();
-            tap.rectTransform.AtC(0.5f, 0, 0, 230, 700, 70);
+            var logo = Rift.Head(Root, "Rank Surge", 250, Rift.Text, TextAnchor.MiddleCenter).Shadowed(8, 0.8f);
+            logo.rectTransform.AtC(0.5f, 0, 0, 540, 1080, 270);
+            Rift.Words(Root, "Hunters of Kaelport", 48, Rift.Text, TextAnchor.MiddleCenter, true).Shadowed().rectTransform.AtC(0.5f, 0, 0, 400, 900, 66);
+            var tap = Rift.Words(Root, "Tap to start", 52, Rift.Go, TextAnchor.MiddleCenter, true).Shadowed();
+            tap.rectTransform.AtC(0.5f, 0, 0, 250, 700, 76);
             tap.gameObject.AddComponent<Pulse>();
-            var ver = Ui.Text(Root, "v" + Application.version, 24, Palette.TextDim, TextAnchor.LowerRight);
-            ver.rectTransform.At(1, 0, -24, 20, 400, 40);
+            Rift.Words(Root, "Version " + Application.version, Rift.Small, Rift.Text, TextAnchor.MiddleRight).Shadowed().rectTransform.At(1, 0, -32, 30, 500, 108);
 
             var hit = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "start");
             hit.rectTransform.Fill();
@@ -32,8 +30,8 @@ namespace Ranksurge.Game
             hit.Tappable(Start);
             App.StartCoroutine(LogoIn(logo.rectTransform));
 
-            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new TitleScreen())), Ui.Style.Ghost, 26);
-            set.GetComponent<RectTransform>().At(0, 0, 24, 20, 220, 64);
+            var set = Ui.Button(Root, "Settings", () => App.Show(new SettingsScreen(() => new TitleScreen())), Ui.Style.Secondary, 40);
+            set.Rt().At(0, 0, 32, 30, 280, 108);
         }
 
         static IEnumerator LogoIn(RectTransform t)

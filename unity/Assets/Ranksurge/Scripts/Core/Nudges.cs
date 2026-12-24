@@ -34,9 +34,9 @@ namespace Ranksurge.Core
         /// <summary>The single most useful thing to do next, in order of what's waiting.</summary>
         public static Next WhatNext(PlayerSave s, int claimableMissions, bool loginReady)
         {
-            if (loginReady) return new Next("Claim today's login reward", Where.Daily);
+            if (loginReady) return new Next("Collect today's reward", Where.Daily);
             if (claimableMissions > 0)
-                return new Next(claimableMissions == 1 ? "Claim a mission reward" : $"Claim {claimableMissions} mission rewards", Where.Missions);
+                return new Next(claimableMissions == 1 ? "Collect a mission reward" : $"Collect {claimableMissions} mission rewards", Where.Missions);
             if (s.kai.unspentPoints > 0) return new Next($"Spend Kai's {s.kai.unspentPoints} stat points", Where.Barracks);
             int fresh = s.unseen?.Count ?? 0;
             if (fresh > 0) return new Next(fresh == 1 ? "Meet your new hunter" : $"Meet your {fresh} new hunters", Where.Barracks);

@@ -55,10 +55,10 @@ namespace Ranksurge.Game
             Rift.Header(root, "Stash", $"{have} of {Progression.StashLimit}{(have >= Progression.StashLimit ? ", full" : near ? ", nearly full" : "")}", Close, 0, near ? Rift.Ask : Rift.Dim);
 
             var names = new List<string> { "Rank" }; names.AddRange(Stats.Select(StatWords.Name));
-            float total = names.Sum(n => n.Length + 3f), room = 1080 - 64 - 5 * 10, x = 32;
+            float total = names.Sum(n => n.Length + 4f), room = 1080 - 64 - 5 * 10, x = 32;
             for (int i = 0; i < names.Count; i++)
             {
-                int k = i - 1; float w = room * (names[i].Length + 3f) / total;
+                int k = i - 1; float w = room * (names[i].Length + 4f) / total;
                 Rift.Choice(root, names[i], _sort == k, () => { _sort = k; Fill(); }, 36).Rt().At(0, 1, x, -192, w, 116);
                 x += w + 10;
             }
@@ -86,9 +86,12 @@ namespace Ranksurge.Game
             string pieces = $"{list.Count} {(_slot == null ? "piece" : StatWords.Slot(_slot.Value))}{(list.Count == 1 || _slot == GearSlot.Boots || _slot == GearSlot.Armor ? "" : _slot == GearSlot.Accessory ? "" : "s")}";
             if (_slot == GearSlot.Accessory) pieces = $"{list.Count} accessor{(list.Count == 1 ? "y" : "ies")}";
             Rift.Words(root, _sort < 0 ? pieces : $"{pieces} with extra {StatWords.Name(Stats[_sort]).ToLowerInvariant()}", 36, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.At(0, 1, 32, -456, 600, 60);
-            var up = Ui.Image(root, Art.Up, Rift.Better, "arrow");
-            up.rectTransform.At(1, 1, -430, -468, 36, 36);
-            Rift.Words(root, "Best upgrade for someone", 34, Rift.Dim, TextAnchor.MiddleRight).Fits(26).rectTransform.At(1, 1, -32, -456, 390, 60);
+            if (_best.Count > 0)
+            {
+                var up = Ui.Image(root, Art.Up, Rift.Better, "arrow");
+                up.rectTransform.At(1, 1, -478, -468, 36, 36);
+                Rift.Words(root, "Best upgrade for someone", 34, Rift.Dim, TextAnchor.MiddleRight).Fits().rectTransform.At(1, 1, -32, -456, 436, 60);
+            }
 
             float foot = _sale != null ? 380 : 230;
             var view = Scroll.Make((RectTransform)root, "stash-list", 0, foot, 0, 526);
@@ -101,20 +104,24 @@ namespace Ranksurge.Game
             }
             bool relics = _slot == GearSlot.Relic;
             int spare = relics ? 0 : _s.inventory.Count(g => Selling.Spare(g) && (_slot == null || g.slot == _slot));
+            if (have == 0)
+            {
+                // Nothing to sort or sell yet: the way to get some is the button.
+                if (HomeScreen.NextFight(_s, out int d, out int b, out var tier))
+                    Rift.Main(root, "Next fight", () => { Rift.Close(_sheet); App.I.Show(new FightScreen(d, b, tier)); }, "Fights drop gear").Rt().Strip(false, 40, 164, Rift.Side);
+                return;
+            }
             var sell = Rift.Main(root, "Sell spare gear", () => new SellSheet(_s, _slot, Sold).Open());
             sell.Rt().Strip(false, 40, 164, Rift.Side);
-            sell.SetEnabled(spare > 0, relics ? "Relics always stay" : "Nothing to sell");
+            if (spare == 0) sell.Off(relics ? "Relics always stay" : "Everything here is kept safe or special");
         }
 
         void Tile(RectTransform cell, GearItem it, string value)
         {
-            var bg = Rift.Panel(cell, Rift.Box, "tile");
+            var bg = Rift.GearTile(cell, it, 160, value);
             bg.rectTransform.Fill();
             bg.Tappable(() => { _piece = it; Fill(); });
-            Rift.GearIcon(bg.transform, it, 160).rectTransform.At(0.5f, 1, 0, -40, 160, 160);
-            Rift.Grade(bg.transform, ItemRank.Of(it), 0, 0, 72);
             if (_best.ContainsKey(it)) Ui.Image(bg.transform, Art.Up, Rift.Better, "arrow").rectTransform.At(1, 1, -14, -14, 40, 40);
-            Rift.Words(bg.transform, value ?? $"Lv {it.itemLevel}{(it.enhance > 0 ? " +" + it.enhance : "")}", 38, Rift.Text, TextAnchor.MiddleCenter, true).Fits(26).rectTransform.Strip(false, 10, 50, 8);
         }
 
         void Sold(Sale sale)
@@ -141,9 +148,9 @@ namespace Ranksurge.Game
             var top = Rift.Panel(root, Rift.Box, "piece");
             top.rectTransform.Strip(true, -200, 220, Rift.Side);
             Rift.Piece(top.transform, it, 26);
-            var main = StatWords.Main(it, it.enhance);
+            var main = StatWords.Adds(it);
             var notes = StatWords.Special(_s, it);
-            Rift.Words(root, main + (notes.Count > 0 ? "\n" + string.Join("\n", notes) : ""), 40, Rift.Text).Fits(28).rectTransform.Strip(true, -440, notes.Count > 0 ? 190 : 56, Rift.Side);
+            Rift.Words(root, main + (notes.Count > 0 ? "\n" + string.Join("\n", notes) : ""), 40, Rift.Text).Fits().rectTransform.Strip(true, -440, notes.Count > 0 ? 190 : 56, Rift.Side);
 
             float y = notes.Count > 0 ? 650 : 520;
             // The hunter this was opened for comes first, then whoever gains most.
@@ -162,15 +169,15 @@ namespace Ranksurge.Game
                 face.preserveAspect = true;
                 face.rectTransform.At(0, 0.5f, 22, 0, 116, 116);
                 Rift.Words(row.transform, Rift.First(key), 44, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 164, -22, 440, 58);
-                Rift.Words(row.transform, Gains(key, it, gain), 36, gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near && sets[i] == null ? Rift.Bad : Rift.Dim, TextAnchor.MiddleLeft).Fits(26).rectTransform.At(0, 1, 164, -82, cell.rect.width - 164 - 240, 52);
-                if (sets[i] is (bool good, string text)) Rift.Words(row.transform, text.Split(':')[0], 36, good ? Rift.Better : Rift.Bad, TextAnchor.MiddleLeft).Fits(26).rectTransform.At(0, 1, 164, -134, cell.rect.width - 164 - 240, 52);
+                Rift.Words(row.transform, Gains(key, it, gain), 36, gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near && sets[i] == null ? Rift.Bad : Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 164, -82, cell.rect.width - 164 - 240, 52);
+                if (sets[i] is (bool good, string text)) Rift.Words(row.transform, text.Split(':')[0], 36, good ? Rift.Better : Rift.Bad, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 164, -134, cell.rect.width - 164 - 240, 52);
                 Rift.Button(row.transform, "Wear", () => Wear(it, key), 40, Rift.Ink).Rt().At(1, 0.5f, -20, 0, 196, 116);
             });
 
             float third = (Rift.Wide - 40) / 3;
             Rift.Button(root, "Improve", () => new ImproveSheet(_s, it, () => { _touched = true; Fill(); }).Open(), 38).Rt().At(0, 0, Rift.Side, 60, third, 132);
             Rift.Button(root, it.locked ? "Kept safe" : "Keep safe", () => { if (Chrome.Try(() => Progression.ToggleLock(_s, it.id))) Fill(); }, 38, null, it.locked ? Rift.Good : Rift.Text).Rt().At(0.5f, 0, 0, 60, third, 132);
-            var sell = Rift.Button(root, $"Sell, {Gear.SalvageValue(it):N0}", () => SellOne(it), 38);
+            var sell = Rift.Button(root, $"Sell for\n{Gear.SalvageValue(it):N0} gold", () => SellOne(it), 38);
             sell.Rt().At(1, 0, -Rift.Side, 60, third, 132);
             sell.SetEnabled(!it.locked, "It is kept safe. Turn that off to sell it");
         }
@@ -258,7 +265,7 @@ namespace Ranksurge.Game
             Rift.Button(root, _look ? "Back to choices" : "See what goes", () => { _look = !_look; Fill(); }).Rt().Strip(false, 226, 132, Rift.Side);
             var sell = Rift.Main(root, go.Count == 0 ? "Nothing to sell" : $"Sell {go.Count} piece{(go.Count == 1 ? "" : "s")}", () => Sell(go), go.Count == 0 ? null : $"+{go.Sum(Gear.SalvageValue):N0} gold");
             sell.Rt().Strip(false, 40, 164, Rift.Side);
-            sell.SetEnabled(go.Count > 0, "Pick a higher rank to sell more");
+            if (go.Count == 0) sell.Off("Pick a higher rank to sell more");
         }
 
         void Choices(Transform root, List<GearItem> go)
@@ -286,9 +293,9 @@ namespace Ranksurge.Game
                 var bar = Ui.Image(col.transform, Art.Pixel, Palette.Hex("#4A4060"), "all");
                 bar.rectTransform.At(0.5f, 0, 0, 156, w, h);
                 // Only the part that really goes is lit: kept upgrades show as the dark rest of the bar.
-                if (sells && out_ > 0) Ui.Image(col.transform, Art.Pixel, Rift.Go, "goes").rectTransform.At(0.5f, 0, 0, 156, w, Mathf.Max(8, h * out_ / Mathf.Max(1, all)));
+                if (sells && out_ > 0) Ui.Image(col.transform, Art.Pixel, Rift.Ask, "goes").rectTransform.At(0.5f, 0, 0, 156, w, Mathf.Max(8, h * out_ / Mathf.Max(1, all)));
                 Rift.Grade(col.transform, g, w / 2 - 44, -390 + 146, 88);
-                Rift.Words(col.transform, sells ? $"Sell {out_}" : $"Keep {all}", 38, sells ? Rift.Go : Rift.Dim, TextAnchor.MiddleCenter, true).Fits(26).rectTransform.Strip(false, 4, 50);
+                Rift.Words(col.transform, sells ? $"Sell {out_}" : $"Keep {all}", 38, sells ? Rift.Ask : Rift.Dim, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 4, 50);
             }
 
             float y = 560;
@@ -296,7 +303,7 @@ namespace Ranksurge.Game
             y += 164;
             Rift.Setting(c, y, 140, "Keep enhanced gear", "Anything at +1 or higher", _rule.keepEnhanced ? "On" : "Off", _rule.keepEnhanced, () => { _rule.keepEnhanced = !_rule.keepEnhanced; Fill(); });
             y += 164;
-            y = Chips(c, y, "Kinds to sell", null, SellRule.Slots.Select(x => x == GearSlot.Armor ? "Armour" : Gear.SlotName(x)).ToArray(), i => _rule.SlotOn(SellRule.Slots[i]), i => { _rule.SetSlot(SellRule.Slots[i], !_rule.SlotOn(SellRule.Slots[i])); Fill(); });
+            y = Chips(c, y, "Kinds to sell", null, SellRule.Slots.Select(x => Gear.SlotName(x)).ToArray(), i => _rule.SlotOn(SellRule.Slots[i]), i => { _rule.SetSlot(SellRule.Slots[i], !_rule.SlotOn(SellRule.Slots[i])); Fill(); });
             y = Chips(c, y, "Keep the best rolls of", "Stays if that stat rolled as high as it can", Stats.Select(StatWords.Name).ToArray(), i => (_rule.keepStats & (1 << (int)Stats[i])) != 0, i => { _rule.keepStats ^= 1 << (int)Stats[i]; Fill(); });
             // A stash of nothing but Legendaries has no use for this choice.
             if (_s.inventory.Where(Selling.Spare).Select(g => g.rarity).Distinct().Count() > 1 || _rule.rarities != 15)
@@ -348,10 +355,10 @@ namespace Ranksurge.Game
         {
             Rift.Words(c, title, 44, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.Strip(true, -y, 56, Rift.Side);
             if (about != null) Rift.Words(c, about, 36, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.Strip(true, -y - 56, 48, Rift.Side);
-            float top = y + (about != null ? 114 : 66), total = names.Sum(n => n.Length + 3f), room = Rift.Wide - 14 * (names.Length - 1), x = Rift.Side;
+            float top = y + (about != null ? 114 : 66), total = names.Sum(n => n.Length + 4f), room = Rift.Wide - 14 * (names.Length - 1), x = Rift.Side;
             for (int i = 0; i < names.Length; i++)
             {
-                int k = i; float w = room * (names[i].Length + 3f) / total;
+                int k = i; float w = room * (names[i].Length + 4f) / total;
                 Rift.Choice(c, names[i], on(i), () => tap(k), 36).Rt().At(0, 1, x, -top, w, 116);
                 x += w + 14;
             }

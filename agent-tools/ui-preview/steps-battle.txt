@@ -1,0 +1,15 @@
+# The fight: the first one with its hint, statuses, numbers in the air, a boss, an oath, someone's numbers.
+save kai,yuna,haru,sera,noelle,doha 24 20 3 40
+battle 0 1
+shot battle-first
+battle 0 1
+status 1 AtkUp
+status 5 Burn,DefDown,Mark
+pop 5 DefDown
+pop 1 AtkUp
+shot battle-status
+battle 3 3 NoHealing
+shot battle-boss
+battle 0 1
+hold 5
+shot battle-hold

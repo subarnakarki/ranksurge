@@ -296,13 +296,11 @@ namespace Ranksurge.Game
         // Moonlit Glass shapes (plan 1.8). White alpha only, tinted by the Image colour.
 
         /// <summary>Glass card: rounded rectangle, radius 28 px at 1x, 9-sliced.</summary>
-        public static Sprite Glass => CachedSliced("glass", 96, 36, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 28, 1.5f));
-        /// <summary>The thin edge drawn over a glass card, with a brighter top highlight.</summary>
-        public static Sprite GlassEdge => CachedSliced("glass-edge", 96, 36, (x, y, w, h) =>
+        /// <summary>A thin line round a cut box (see Cut).</summary>
+        public static Sprite CutEdge => CachedSliced("cut-edge", 96, 40, (x, y, w, h) =>
         {
-            float outer = RoundRectAlpha(x, y, w, h, 28, 1.5f), inner = RoundRectAlpha(x - 2, y - 2, w - 4, h - 4, 26, 1.5f, 2);
-            float top = y >= h - 4 ? 0.35f : 0f; // a faint lit top edge
-            return Mathf.Clamp01(outer - inner + top * outer);
+            float cut = (w - 1 - x) + y - 33;
+            return Mathf.Clamp01(cut * 0.7f + 0.5f) * (x < 4 || y < 4 || x >= w - 4 || y >= h - 4 || cut < 5 ? 1 : 0);
         });
         /// <summary>Full pill (round ends), 9-sliced so it stretches to any width.</summary>
         public static Sprite Pill => CachedSliced("pill", 128, 63, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 64, 1.5f));

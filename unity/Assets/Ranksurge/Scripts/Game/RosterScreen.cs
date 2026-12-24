@@ -47,7 +47,7 @@ namespace Ranksurge.Game
             Choices();
             string about = _by == By.NotMet ? "Tap one to see who they are" : _by == By.Level ? "Highest level first"
                 : _foe == "the next fight" ? _fight.line : $"Against {_fight.type}, {_foe}'s type";
-            Rift.Words(Root, about, 40, _by == By.Fight ? Rift.Good : Rift.Dim, TextAnchor.MiddleLeft).Fits(30).rectTransform.Strip(true, -346, 60, Rift.Side);
+            Rift.Words(Root, about, 40, _by == By.Fight ? Rift.Good : Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -346, 60, Rift.Side);
 
             _keys = Sorted();
             _trainable = Nudges.Trainable(Save);
@@ -64,7 +64,7 @@ namespace Ranksurge.Game
         void Choices()
         {
             var all = new List<(string label, By by, float share)>();
-            if (_fight?.line != null) all.Add(("For " + _foe, By.Fight, 1.7f));
+            if (_fight?.line != null) all.Add(("Next fight", By.Fight, 1.35f));
             all.Add(("Level", By.Level, 1)); all.Add(("Not met", By.NotMet, 1));
             float sum = all.Sum(c => c.share) + 1, w = Rift.Wide - 14 * all.Count, x = Rift.Side;
             foreach (var c in all)
@@ -115,14 +115,14 @@ namespace Ranksurge.Game
                 strip.rectTransform.Strip(true, -(face - 54), 54);
                 Rift.Words(strip.transform, tag, Rift.Small, fresh ? Rift.Ink : Rift.Text, TextAnchor.MiddleCenter, true).rectTransform.Fill();
             }
-            Rift.Words(card.transform, Rift.First(key), 42, Rift.Text, TextAnchor.MiddleCenter, true).Fits(28).rectTransform.Strip(true, -face - 8, 56, 8);
+            Rift.Words(card.transform, Rift.First(key), 42, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(true, -face - 8, 56, 8);
             string second = !met ? TeamHelp.Role(key).Split(',')[0] : $"Level {Progression.LevelOf(Save, key)}";
-            Rift.Words(card.transform, second, Rift.Small + 2, Rift.Dim, TextAnchor.MiddleCenter).Fits(28).rectTransform.Strip(true, -face - 62, 46, 8);
+            Rift.Words(card.transform, second, Rift.Small + 2, Rift.Dim, TextAnchor.MiddleCenter).Fits().rectTransform.Strip(true, -face - 62, 46, 8);
             int suits = Suits(key);
             var (third, tone) = _by != By.Level && suits > 0 ? ($"Good vs {_fight.type}", Rift.Good) : _by != By.Level && suits < 0 ? ($"Weak to {_fight.type}", Rift.Bad)
                 : key == "kai" && met && Save.kai.unspentPoints > 0 ? ($"{Save.kai.unspentPoints} points to spend", Rift.Ask)
                 : met && _trainable.Contains(key) ? ("Can train", Rift.Ask) : (GameData.TypeOf(key).ToString(), Rift.Dim);
-            Rift.Words(card.transform, third, Rift.Small, tone, TextAnchor.MiddleCenter, true).Fits(28).rectTransform.Strip(true, -face - 108, 46, 8);
+            Rift.Words(card.transform, third, Rift.Small, tone, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(true, -face - 108, 46, 8);
         }
     }
 

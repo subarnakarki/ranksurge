@@ -1,6 +1,6 @@
 # Launch polish: both reviews of the dark look, fixed
 
-Version 1.0, 2026-12-24. Status: being built, in the same pull request as [the dark look](2026-12-24-dark-screens-build.md) (#218).
+Version 1.1, 2026-12-24. Status: built, waiting for the merge and the phone check, in the same pull request as [the dark look](2026-12-24-dark-screens-build.md) (#218).
 
 Subarna asked for a code review and a separate review of the design, the player experience and the look, with **every finding fixed before the merge**, because launch is close. Both were done on 894615e by agents that did not write the code.
 
@@ -34,3 +34,34 @@ What each one became is listed at the end of this plan.
 ## Rules kept
 
 Nothing about rewards, odds, prices or fights changes. No win rates. No new art. Marcellus is only for the Night Post.
+
+## What each design finding became
+
+| Finding | Now |
+|---|---|
+| M1 old look | Tutorial, Recruit, battle, Shop, Trips, Arena, Settings, Handbook, Wardrobe, story, title and every pop-up use the same parts as the new screens. |
+| M2 wrong tips | Every tip names buttons that exist. |
+| M3 dead orange buttons | Gear and Stash offer the next fight when there is nothing to wear or sell. A button that can't work is grey and says why. |
+| M4 several names | Recruit, Trips, Shop, Daily rewards, Collect, turn bar, Defense, Armor and Rank Surge, everywhere. The first tab is Home. |
+| M5 flat victory | The place across the top, the beaten boss behind the title, then the four who won, with who levelled up and who landed the last hit. |
+| S1 one tap spends the gold | Training starts at one level. The player raises it. |
+| S2 "better" looks worse | A line says why, worked out from the whole change: "Better for Kai: speed matters most". Opened rows say it for one piece, weaker ones too. |
+| S3 money symbols | Painted icons everywhere. |
+| S4 single screens | Fixed with each restyle. Trips, Arena and Recruit have a way on when they are empty, closed or too dear. |
+| S5 rank colours | One table for hunters and gear. |
+| S6 gear tiles | Level and enhancement on each, a light behind dark pieces, and "Empty" on empty places. |
+| S7 rows that open | An arrow, and "Tap a piece to try it on". |
+| S8 weak text over paintings | A fade behind page titles, and white subtitles. |
+| S9 small text | Shrinking stops at 34. Longer words wrap or were shortened. |
+| S10 back button | A plate with a light edge. |
+| S11 before a fight | Lined up, "Your team" always there with the tip beside it, oaths from the third sealed breach, more room above Start fight. |
+| S12 wording | "Hits for about 778, then 871 at the next level", "Enhance, 608 gold", "Sell for 241 gold", plain words for echo ranks. |
+| S13 orange | The sell bars are yellow. Team's "Done" is a plain button. |
+| S14 team on a new save | "Your team", "Everyone is on the team", and a button to Recruit. |
+| S15 tutorial | A tap on the ringed button works at once. Cards on Home sit above the team, and tips come at most once per win. |
+| S16 Kai's bar | Thinner, with the XP to the next level and "Fights raise Kai's level". |
+| S17 daily rewards | Says a recruit costs 100 and pays 50 back. The row in More is gone. Today opens the calendar. |
+| P1 to P9 | Done as suggested. |
+| P10 broken outlines | Those buttons are gone. |
+
+The numbers behind stars, training costs, rewards and odds are unchanged. Checked with `agent-tools/ui-preview` at 1080x2340 and 1080x1920. Those are previews, not in-engine screenshots. Still only checkable on a phone: vibration, movement, 3D models behind pages and how the light behind gear looks.

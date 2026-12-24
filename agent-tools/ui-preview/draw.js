@@ -9,7 +9,7 @@ const paint = async ({ d, imgs, who, scale }) => {
     if (d.body.back && got[d.body.back]) { // About as CameraBackdrop hangs it: the painted floor starts just above the farthest feet.
       const b = got[d.body.back], want = Math.min(d.h, ...all.map(w => w.feet)) - d.h * 0.025; let k = Math.max(1080 / b.width, d.h / b.height), k0 = k, y = 0;
       for (; k <= k0 * 1.5; k *= 1.01) { y = want - d.body.floor * b.height * k; if (y <= 0 && y + b.height * k >= d.h * 0.85) break; } y = Math.min(0, Math.max(y, d.h - b.height * k)); g.drawImage(b, (1080 - b.width * k) / 2, y, b.width * k, b.height * k); }
-    for (const w of all) { if (!who[w.who]) continue; const p = await load(who[w.who]), k = (w.feet - w.head) / 1.9 * 3 / p.height; /* hunter-shots.js: a 3 m frame, a 1.9 m hunter, feet 5% up */ g.drawImage(p, w.x - p.width * k / 2, w.feet - p.height * k * 0.95, p.width * k, p.height * k); } }
+    for (const w of all) { if (w.pic && got[w.pic]) { const p = got[w.pic], k = (w.feet - w.head) / p.height; g.drawImage(p, w.x - p.width * k / 2, w.head, p.width * k, p.height * k); continue; } if (!who[w.who]) continue; const p = await load(who[w.who]), k = (w.feet - w.head) / 1.9 * 3 / p.height; /* hunter-shots.js: a 3 m frame, a 1.9 m hunter, feet 5% up */ g.drawImage(p, w.x - p.width * k / 2, w.feet - p.height * k * 0.95, p.width * k, p.height * k); } }
   const tints = {}; const tint = (i, key, col) => { const id = key + col; if (tints[id]) return tints[id]; const c = new OffscreenCanvas(i.width, i.height), x = c.getContext('2d'); const solid = col.replace(/,[^,]*\)$/, ',1)'); x.drawImage(i, 0, 0); if (solid !== 'rgba(255,255,255,1)') { x.globalCompositeOperation = 'multiply'; x.fillStyle = solid; x.fillRect(0, 0, i.width, i.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(i, 0, 0); } return tints[id] = c; };
   const alpha = c => +c.match(/([\d.]+)\)$/)[1];
   const picture = (i, col, dx, dy) => { const src = tint(got[i.src], i.src, col), [u, v, w, h] = i.uv; g.globalAlpha = alpha(col); g.save(); g.translate(dx, dy);
@@ -40,9 +40,9 @@ const paint = async ({ d, imgs, who, scale }) => {
   for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.json'))) {
     const d = JSON.parse(fs.readFileSync(path.join(dir, f))), name = f.replace('.json', '');
     if (!fonts) { await page.evaluate(async list => { for (const [n, u] of list) { const x = new FontFace(n, `url(${u})`); await x.load(); document.fonts.add(x); } }, fs.readdirSync(d.fonts).filter(x => x.endsWith('.ttf')).map(x => [x.replace('.ttf', ''), url(path.join(d.fonts, x))])); fonts = true; }
-    const imgs = {}; for (const i of d.items) if (i.src) imgs[i.src] ||= url(i.src); if (d.body?.back) imgs[d.body.back] = url(d.body.back);
+    const imgs = {}; for (const i of d.items) if (i.src) imgs[i.src] ||= url(i.src); if (d.body?.back) imgs[d.body.back] = url(d.body.back); for (const w of d.body?.who || []) if (w.pic) imgs[w.pic] = url(w.pic);
     for (const i of d.items) if (i.by?.src) imgs[i.by.src] ||= url(i.by.src);
-    const who = {}; for (const w of d.body?.who || []) { const f = bodies && [w.who, w.who + '-d'].map(k => path.join(bodies, `front-${k}.webp`)).find(fs.existsSync); if (f) who[w.who] = url(f); else console.log(`${name}: no picture of ${w.who}`); }
+    const who = {}; for (const w of (d.body?.who || []).filter(w => !w.pic)) { const f = bodies && [w.who, w.who + '-d'].map(k => path.join(bodies, `front-${k}.webp`)).find(fs.existsSync); if (f) who[w.who] = url(f); else console.log(`${name}: no picture of ${w.who}`); }
     const r = await page.evaluate(paint, { d, imgs, who, scale: +scale });
     fs.writeFileSync(path.join(dir, name + '.jpg'), Buffer.from(r.url.split(',')[1], 'base64')); for (const n of new Set(r.notes)) console.log(`${name}: ${n}`);
   }

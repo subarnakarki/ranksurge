@@ -101,7 +101,7 @@ namespace Ranksurge.Game
             else Spot("house", "Lantern House", DistrictsLine(districts), null, 0);
             PlaceSpots();
 
-            Chrome.TopBar(Root, Save, "Lantern House", null, energy: true);
+            Chrome.TopBar(Root, Save, "Lantern House");
             Rail();
             NextBreach();
             WhatNext(claim);
@@ -303,10 +303,10 @@ namespace Ranksurge.Game
             if (tb) tb.rectTransform.AtC(0, 0.5f, 184, -34, 56, 56);
             int level = Progression.LevelOf(Save, key);
             string type = GameData.TypeOf(key).ToString();
-            Ui.Title(panel.transform, GameData.UnitName(key), 48, Palette.Gold, TextAnchor.MiddleLeft).rectTransform.AtC(0, 1, 500, -60, 560, 64);
+            Rift.Head(panel.transform, GameData.UnitName(key), 48, Palette.Gold, TextAnchor.MiddleLeft).rectTransform.AtC(0, 1, 500, -60, 560, 64);
             Ui.Text(panel.transform, $"Level {level} · Rank {Chrome.KeyRank(key, Save)} · {type}", 28, Palette.TextMain, TextAnchor.MiddleLeft)
                 .rectTransform.AtC(0, 1, 500, -116, 560, 40);
-            Ui.Text(panel.transform, $"Power <color=#F2C86B>{Progression.Power(Save, key):N0}</color>", 28, Palette.TextDim, TextAnchor.MiddleLeft)
+            Ui.Text(panel.transform, $"Power <color=#FFCF6B>{Progression.Power(Save, key):N0}</color>", 28, Palette.TextDim, TextAnchor.MiddleLeft)
                 .rectTransform.AtC(0, 1, 500, -160, 560, 40);
             var gear = Ui.Button(panel.transform, "Gear", () => App.Show(new GearScreen(key, () => App.Show(new HomeScreen()))), Ui.Style.Primary, 30);
             gear.GetComponent<RectTransform>().AtC(0, 0, 330, 60, 200, 76);
@@ -443,7 +443,7 @@ namespace Ranksurge.Game
             var pe = Ui.Image(pill.transform, Art.PillEdge, Palette.GlassEdge.WithA(0.3f), "edge");
             pe.rectTransform.Fill();
             pe.raycastTarget = false;
-            var t = Ui.Text(pill.transform, $"<color=#F2C86B>Next</color>  {next.text}  ›", 28, Palette.TextMain, TextAnchor.MiddleCenter, true);
+            var t = Ui.Text(pill.transform, $"<color=#FFCF6B>Next</color>  {next.text}  ›", 28, Palette.TextMain, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill(16, 0, 16, 0);
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 28;
             pill.Tappable(() =>

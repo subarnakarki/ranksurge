@@ -45,7 +45,7 @@ namespace Ranksurge.Core
             (2, "Every star: +8% health, attack and defense", stars >= 2),
             (HardenedAt, $"Battle-hardened: +{HardenedBonus * 100:0}% health and defense", stars >= HardenedAt),
             (AwakenAt, $"Awakened: +{AwakenedAtkBonus * 100:0}% attack, ultimate starts {AwakenedUltStart:0}% more charged, awakened look", stars >= AwakenAt),
-            (AwakenAt + 1, "Every copy after that: shards for the Shard Shop", stars >= AwakenAt),
+            (AwakenAt + 1, "Every copy after that: shards for the Shop", stars >= AwakenAt),
         };
 
         /// <summary>Chooses the look a hunter wears: "" (base), "awakened" at 6 stars, or a skin they own.</summary>

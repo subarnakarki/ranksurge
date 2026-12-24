@@ -70,7 +70,7 @@ namespace Ranksurge.Core
         /// <summary>Every slot a unit can wear, in the order the gear page shows them.</summary>
         public static readonly GearSlot[] Slots = { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots, GearSlot.Accessory, GearSlot.Ring, GearSlot.Relic };
 
-        public static string SlotName(GearSlot s) => s == GearSlot.Armor ? "Armour" : s.ToString();
+        public static string SlotName(GearSlot s) => s.ToString();
         static readonly SubStat[] SubPool = { SubStat.AtkPct, SubStat.HpPct, SubStat.DefPct, SubStat.Spd, SubStat.Crit };
 
         static double RollSub(Rng rng, SubStat k)
@@ -308,14 +308,5 @@ namespace Ranksurge.Core
             if (m.crit != 0) parts.Add($"CRIT +{m.crit * 100:0.#}%");
             return string.Join(" · ", parts);
         }
-
-        public static string SubLabel(SubRoll s) => s.stat switch
-        {
-            SubStat.AtkPct => $"ATK +{s.value}%",
-            SubStat.HpPct => $"HP +{s.value}%",
-            SubStat.DefPct => $"DEF +{s.value}%",
-            SubStat.Spd => $"SPD +{s.value}",
-            _ => $"CRIT +{Math.Round(s.value * 100)}%",
-        };
     }
 }

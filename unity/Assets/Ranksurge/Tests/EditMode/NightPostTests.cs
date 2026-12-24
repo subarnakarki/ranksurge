@@ -121,13 +121,13 @@ namespace Ranksurge.Tests
             var s = Save(12, "yuna");
             s.gold = Training.CostAt(10) + Training.CostAt(11) + 1;
             Assert.AreEqual(12, Training.Reach(s, "yuna"));
-            Assert.AreEqual(12, Training.Suggest(s, "yuna"));
+            Assert.AreEqual(11, Training.Suggest(s, "yuna"), "one level at a time unless the player asks for more");
             Assert.Throws<RulesException>(() => Training.To(s, "yuna", 13));
             Assert.AreEqual(10, s.Hunter("yuna").level, "all or none");
             s.gold = 0;
             Assert.AreEqual(11, Training.Suggest(s, "yuna"), "the next level is shown even when it can't be paid");
             s.gold = int.MaxValue;
-            Assert.AreEqual(15, Training.Suggest(s, "yuna"));
+            Assert.AreEqual(11, Training.Suggest(s, "yuna"), "a full purse is not spent by one tap");
             Assert.AreEqual(Progression.LevelCapOf(s, "yuna"), Training.Reach(s, "yuna"));
             Assert.Throws<RulesException>(() => Training.To(s, "yuna", Progression.LevelCapOf(s, "yuna") + 1));
         }

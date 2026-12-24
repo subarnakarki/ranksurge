@@ -43,7 +43,7 @@ namespace Ranksurge.Core
             new Daily { title = "Beat a district boss", kind = MissionKind.BossWin, target = 1, crystals = 80 },
             new Daily { title = "Recruit a hunter", kind = MissionKind.Recruit, target = 1, crystals = 50 },
             new Daily { title = "Enhance gear 3 times", kind = MissionKind.Enhance, target = 3, gold = 2000 },
-            new Daily { title = "Train hunters or upgrade skills twice", kind = MissionKind.Train, target = 2, gold = 2000 },
+            new Daily { title = "Train or upgrade skills twice", kind = MissionKind.Train, target = 2, gold = 2000 },
         };
 
         public const int ChestCrystals = 150;
@@ -135,7 +135,7 @@ namespace Ranksurge.Core
             if (string.IsNullOrEmpty(today)) throw new RulesException("No date");
             if (i < 0 || i >= Dailies.Length) throw new RulesException("No such mission");
             var m = State(s, today);
-            if (DailyClaimed(s, i, today)) throw new RulesException("Already claimed");
+            if (DailyClaimed(s, i, today)) throw new RulesException("Already collected");
             if (!DailyDone(s, i, today)) throw new RulesException("Mission not done yet");
             m.dailyClaimed |= 1 << i;
             s.crystals += Dailies[i].crystals; s.gold += Dailies[i].gold;
@@ -145,8 +145,8 @@ namespace Ranksurge.Core
         {
             if (string.IsNullOrEmpty(today)) throw new RulesException("No date");
             var m = State(s, today);
-            if (m.chestClaimed) throw new RulesException("Already claimed");
-            if (!AllDailiesClaimed(s, today)) throw new RulesException("Claim all of today's missions first");
+            if (m.chestClaimed) throw new RulesException("Already collected");
+            if (!AllDailiesClaimed(s, today)) throw new RulesException("Collect all of today's missions first");
             m.chestClaimed = true;
             s.crystals += ChestCrystals;
             Energy.GiveFreeRefill(s);
@@ -155,7 +155,7 @@ namespace Ranksurge.Core
         public static void ClaimAchievement(PlayerSave s, int i)
         {
             if (i < 0 || i >= Achievements.Length) throw new RulesException("No such achievement");
-            if (AchievementClaimed(s, i)) throw new RulesException("Already claimed");
+            if (AchievementClaimed(s, i)) throw new RulesException("Already collected");
             if (!AchievementDone(s, i)) throw new RulesException("Not done yet");
             State(s, null).achievementsClaimed |= 1L << i;
             s.crystals += Achievements[i].crystals; s.gold += Achievements[i].gold;
