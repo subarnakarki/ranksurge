@@ -6,7 +6,10 @@
 // Numbers come from Core/BattleLayout.cs, Game/Arena.cs and Game/BattleFraming.cs; keep them in step. Effects are stand-ins for the game's particles. Previews, not in-engine screenshots.
 const fs = require('fs'), path = require('path'), { withThree, run, REPO } = require('./lib'), { hunterItem, monsterItem } = require('./game-items');
 const ALLY = [[-2.6, -1.6], [-1.52, -3.58], [-3.3, 3.9], [-1.19, 1.13]], ADD = [[1.97, -3.53], [1.3, -1.6], [3.06, -1.18], [1.44, 2.11], [2.86, 3.12]], BOSS = [2.4, .4];
-const MINION = { wolf: .6, 'hive-soldier': .65, lurker: .75, drake: .8, golem: .9 }, heightOf = id => id.startsWith('boss-') ? 5.3 * (id === 'boss-drake' ? 1.3 : 1) : 3.3 * (MINION[id] || 1);
+// Heights come from the game's own table, so a preview can't show last week's sizes.
+const LAYOUT = fs.readFileSync(path.join(REPO, 'unity/Assets/Ranksurge/Scripts/Core/BattleLayout.cs'), 'utf8'), num = n => +LAYOUT.match(new RegExp(n + ' = ([\\d.]+)f'))[1];
+const scales = n => Object.fromEntries([...LAYOUT.match(new RegExp(n + ' = new[^;]*?\\};', 's'))[0].matchAll(/\["(\w+)"\] = ([\d.]+)f/g)].map(m => [m[1], +m[2]])), MINIONS = scales('MinionScale'), BOSSES = scales('BossScale');
+const heightOf = id => id.startsWith('boss-') ? num('BossHeight') * (BOSSES[id.slice(5)] || 1) : num('EnemyHeight') * (MINIONS[id === 'hive-soldier' ? 'ant' : id] || 1);
 run(async () => {
   const [file, out, ...only] = process.argv.slice(2); if (!out) throw new Error('usage: node battle-shot.js <moments.json> <out-dir> [moment ...]');
   const all = JSON.parse(fs.readFileSync(file, 'utf8')); fs.mkdirSync(out, { recursive: true });
@@ -23,7 +26,7 @@ run(async () => {
           const b = o.size(), foot = Math.min(Math.max((b.max.x - b.min.x) / 2, (b.max.z - b.min.z) / 2, .35), u.height * .9); u.core = Math.max(.3, Math.min(foot, .25 * u.height)); }
         // BattleLayout.PackEnemies
         const taken = units.filter(u => u.ally).map(u => ({ at: u.home, r: u.core })), free = ADD.slice(), clear = (p, r) => taken.every(t => Math.hypot(p[0] - t.at[0], p[1] - t.at[1]) >= r + t.r + .3);
-        units.filter(u => !u.ally).sort((a, b) => b.core - a.core).forEach((u, k) => { let p;
+        const [big, ...rest] = units.filter(u => !u.ally).sort((a, b) => b.core - a.core); [big, ...rest.sort((a, b) => a.core - b.core)].filter(Boolean).forEach((u, k) => { let p;
           if (!k) p = [BOSS[0], BOSS[1] + Math.max(0, u.core - 1)];
           else { const i = free.findIndex(q => clear(q, u.core)); if (i >= 0) p = free.splice(i, 1)[0]; else { p = (free.shift() || BOSS).slice(); for (let s = 0; s < 24 && !clear(p, u.core); s++) p = [p[0] + .0875, p[1] - .35]; } }
           u.home = p; taken.push({ at: p, r: u.core }); });

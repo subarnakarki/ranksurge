@@ -37,6 +37,11 @@ of width x height x length):
 | Drake | 0.80 | 3.30 to 2.64 | 3.54 to 2.83 | 3.59 to 2.87 | 6.89, 7.51, 6.67 |
 | Golem | 0.90 | 3.30 to 2.97 | 2.89 to 2.60 | 3.15 to 2.84 | 5.30, 1.60, 3.38 |
 
+**Changed 2026-12-24:** at 0.60 the wolf reached a hunter's hip (Subarna: "wolf is so tiny now"). It is now 0.80: height 2.64,
+bulk 2.99, length 5.70, of which 3.59 is body and the rest tail. Lengths are compared without the wolf's tail; height and bulk
+still count it. After the biggest enemy, smaller ones now stand in front of bigger ones, so the wolf hides nobody. Previews at
+battle scale: [before and after](art/wolf-size-2026-12-24.jpg), not in-engine.
+
 The rule: every minion is less bulky than the least bulky boss (Demon, 3.11) and shorter than every boss in its longest
 direction. The other 16 already pass and keep their size. Bosses and Echoes do not change. This is a size in battle only: the
 models, stats and descriptions are the same, so no design text needs an edit.
