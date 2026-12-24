@@ -1,7 +1,9 @@
 # Rift UI: a new look, new flows and what would bring players back
 
-**Version 1.1** · history:
+**Version 1.2** · history:
 
+- 1.2 (2026-12-24): Subarna asked for the battle mock to be redrawn to look like a real battle, and for the map screen. Battle is now
+  seven moments with a panel no taller than today's. The map is drawn. No battle background or map needs new art.
 - 1.1 (2026-12-24): four changes from Subarna. No win rates are shown to players. Home shows the real team as 3D models and
   changes with a swap. The city is redesigned. A hunter can be turned and zoomed from Home and on their own page. New
   hunters must not need extra art for any of this. All hunters in the mocks were redrawn from main at `ae614ab`.
@@ -13,7 +15,8 @@
 
 **Mocks:** [tappable canvas](https://claude.ai/artifact/ANGugEmfhbCcLGfgsuvaX7) (private to Subarna until shared) and
 pictures: [the fight](art/rift-ui/1-fight.jpg), [Home and hunters](art/rift-ui/2-hunters.jpg), [after the fight](art/rift-ui/3-after-the-fight.jpg),
-[recruit and coming back](art/rift-ui/4-come-back.jpg). They are mocks, not in-engine screenshots. A phone check of the
+[recruit and coming back](art/rift-ui/4-come-back.jpg), [a battle](art/rift-ui/5-battle.jpg),
+[an ultimate and an early breach](art/rift-ui/6-battle-ultimate.jpg), [the map](art/rift-ui/7-map.jpg). They are mocks, not in-engine screenshots. A phone check of the
 real build is still the final gate.
 
 **How this was checked.** Every screen's code was read with the `game-ui-ux`, `game-feel` and `rpg` guides. The win numbers in
@@ -69,6 +72,26 @@ in the mock are paintings the game already has (`Backdrops/`), so no new art is 
 - **The trade:** the 360 degree walk round the square goes, because a painting has no back. You turn the hunters instead. The 3D
   square stays in the project until Subarna has seen the new Home on a phone.
 
+## Battle
+
+The controls change; the field does not. Slots, camera, models and all 28 paintings (`Backdrops/`) stay as they are.
+
+- **Panel height.** The camera keeps feet above 21% of the screen (`BattleLayout.FeetMin`) **[Code]**, so the panel starts at 667 of 844.
+  The first mock took a third of the screen and would have covered the front row.
+- **What is in it.** The turn chain, then the skills. While a hit plays, one line says what happened instead of the skills.
+- **Kai's extra buttons.** Kai can have up to four inherited skills and a Relic besides the usual three **[Code]**. On Kai's turn the chain shortens to
+  make room. The mock shows two; five needs its own layout before building.
+- **Team health moves to the top left**, with shield and ultimate charge. The two left slots overlap on screen, so bars over heads collide.
+- **A pointer marks who is acting.** In this team Kai stands behind Gunho, and the ground ring alone cannot be seen there.
+- **The ultimate** comes through a tear, with the portrait the game already has.
+
+## Map
+
+- **It uses the eight paintings the game has** (`Maps/`), with the same pins and rings as today.
+- **Light spreads as you win.** Districts not freed are grey. A lock says which district opens it.
+- **Tap a district** for its four breaches: fight a sealed one again, step into the next, or make a freed district your home.
+- **Difficulty** is one button at the top right. The daily quest, arena and settings strip on today's map moves to Today and City.
+
 ## Rule: a new hunter needs no extra art
 
 Everything here uses only what a hunter must already have to join the game: the model with its textures, the weapon and its grip,
@@ -88,7 +111,7 @@ the portrait, and the type and role in `GameData`. All 50 have a portrait and a 
 | **The tear on Home** | The next boss is visible through a rip over the city, behind your own team | Breaches over Kaelport are the story | Yes, as far as we found |
 | **Stand where you won** | Freed districts become your home view | Progress you can see | Changing home backgrounds is common; earning them by freeing the city is less so |
 | **Stitches** | Oaths hold the tear shut; cut one for a harder fight and more attack | Oaths exist but read as a settings list | Yes, as far as we found |
-| **The chain** | Turn order is a chain. Hold a skill to see damage, who falls and which turns break; let go to cast | Kai's chain-dagger; turn order is already computed | Partly: [turn-order bars](https://www.icy-veins.com/honkai-star-rail/combat-basics) are common |
+| **The chain** | Turn order is a chain. Aim to see who falls and which turns break; tap a skill to cast | Kai's chain-dagger; turn order is already computed | Partly: [turn-order bars](https://www.icy-veins.com/honkai-star-rail/combat-basics) are common |
 | **Where the line broke** | Defeat shows the same chain, the turn it snapped, and what the team was missing | Every fight records its events | Yes, as far as we found |
 | **Light that climbs** | Pick levels and light fills the 3D hunter, with the cost and the gain shown first | Lanterns and rifts are this world's light | Yes, as far as we found |
 | **37 steps away** | The S guarantee is a figure walking toward you | Same odds, same prices, shown honestly | The counter is common, the walk is not |
@@ -108,9 +131,9 @@ Order is **[Judgement]**. Effort: S under a day, M a few days, L a week or more 
 | 5 | Today: every chore on one screen, collect all, send the same trips again | 5 | M |
 | 6 | Train to a level in one go, cost and gain shown first; the same for gear | 7 | M |
 | 7 | Hunters sorted by type against this fight, plus the ones not met | 6 | M |
-| 8 | Hold a skill to see the outcome | | M |
+| 8 | See who falls first before you cast | | M |
 | 9 | Night Post after some hours away, with a share button | 8 | M |
-| 10 | One name per place: City, Hunters, Breach, Recruit, Today | 4 | S |
+| 10 | One name per place: City, Hunters, Map, Recruit, Today | 4 | S |
 | 11 | Opt-in notifications, only "hunters are back" and "energy is full" | 8 | M |
 | 12 | Saved teams, for example story, boss and arena | | S |
 | 13 | Swap the "Recruit a hunter" daily: it pays 50 crystals and costs 100 | | S |
@@ -125,15 +148,17 @@ above it goes from 1 to 2 wins in 100, so the effect is small there. Decide on p
 
 ## What the mocks leave out
 
-Arena, Shop, Expeditions, Gear, Skills, Story, Settings and the map are not drawn; they would follow the same rules. Hunters are
-previews of the shipped models with the game's light copied by hand, not in-engine screenshots. The wolf uses the Moonfang Alpha's
-picture. Levels, damage, costs and rewards are examples, drawn before the balance change of 24 December. Each mock is separate, so a swap in one does not carry to the next.
+Arena, Shop, Expeditions, Gear, Skills, Story and Settings are not drawn; they would follow the same rules. Hunters are
+previews of the shipped models with the game's light copied by hand, not in-engine screenshots. In the battle
+mocks the slash, sparks and glow are stand-ins for the game's effects. Six of the seven moments are one fight played by the real rules (seed
+1035, Kai 38, hunters at 34, no gear); the loss is seed 1007 with Bram for Gunho. Rewards are examples. The Wolf's small round icon uses the
+Moonfang Alpha's picture. Each mock is separate, so a swap in one does not carry to the next.
 
 ## Questions for Subarna
 
 1. **Is this the look?** Recommended: yes.
 2. **Replace the 3D square on Home with the freed places?** Recommended: yes, after a phone check. The cost is the 360 degree walk.
-3. **Keep the damage preview when holding a skill?** It shows one skill's result, not a chance of winning. Recommended: keep.
+3. **Keep "Falls first" on the enemy you aim at?** It shows one skill's result, not a chance of winning, and must only appear when the kill is certain. Recommended: keep.
 4. **What is built first?** Recommended: Home with the turn-around view, then the fight loop.
 
 ## Build order once picked
@@ -142,13 +167,14 @@ One PR each, each reviewed by a different agent:
 
 1. Home: freed places, the tear, tap to turn, zoom and swap. The hunter page gets the same view. Time it on a slow phone.
 2. The fight sheet, team picker and defeat screen, with a `Core` helper that names what a team is missing, and tests.
-3. Navigation, Today and the Night Post.
-4. Battle chain and hold-to-see.
+3. Navigation, the map, Today and the Night Post.
+4. Battle panel, turn chain, team health and the pointer.
 5. Hunters list, training and Recruit.
 
 ## Files
 
 - `agent-tools/ui-mocks/`: the screens (`screens.py`), art cuts, builder and photographer.
 - `agent-tools/hunter-shots.js`: cut-outs and turn sheets of any hunter with the weapon in hand and the game's light.
-- `agent-tools/fight-odds/`: the win numbers, for balance work only.
+- `agent-tools/battle-shot.js`: draws a moment of a fight with the game's slots, camera and paintings; `ui-mocks/battle.json` holds the seven.
+- `agent-tools/fight-odds/`: the win numbers, for balance work only; `WATCH=<seed>` prints one fight turn by turn.
 - The four pictures of 17 December are deleted; their script, `tools/ui/mock_polish.py`, is still there.

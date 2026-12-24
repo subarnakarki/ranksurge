@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Rift UI redesign](2026-12-24-rift-ui-redesign.md) | A new look and new flows drawn from scratch as eleven mocks: the breach torn open over the city, your 3D team on Home that you can tap and turn, oaths as stitches, turn order as a chain, one place for dailies, plus thirteen ranked quality-of-life changes | 1.1: mocks, waiting on Subarna's pick |
+| [Rift UI redesign](2026-12-24-rift-ui-redesign.md) | A new look and new flows drawn from scratch as eighteen mocks: the breach torn open over the city, your 3D team on Home that you can tap and turn, oaths as stitches, turn order as a chain, battles drawn with the real models and camera, a map that lights up as you win, one place for dailies, plus thirteen ranked quality-of-life changes | 1.2: mocks, waiting on Subarna's pick |
 | [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.1: built, in review |
 | [The hit shows the target](2026-12-23-subtle-target-marker.md) | No floor ring under attacked enemies: the hit flashes red, throws red sparks and shakes the unit; a thin gold floor arc marks only the enemy the player tapped | 1.0: built in #213; Subarna liked the build from before the merge with main |
 | [Cloud save, at a later date](2026-12-23-cloud-save-for-launch.md) | What must be fixed before cloud save is on; backup codes stay until then; what protects paid content | 1.1: later |
