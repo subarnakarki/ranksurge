@@ -150,7 +150,7 @@ namespace Ranksurge.Core
         public static float[] Defeat()
         {
             const float beat = 60f / 76;
-            var buf = new float[(int)(8.6f * Rate)];
+            var buf = new float[(int)(8.8f * Rate)];
             (float at, float beats, int bass, int[] chord, int[] top)[] parts =
             {
                 (0, 2, 38, new[] { 50, 57, 65 }, new[] { 77, 76 }), (2, 2, 34, new[] { 53, 58, 62 }, new[] { 74, 70 }),

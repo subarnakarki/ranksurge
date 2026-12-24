@@ -536,7 +536,7 @@ namespace Ranksurge.Game
             string then = info.kind == SkillKind.Single ? "then tap a goblin" : "then tap it again";
             string line = ult ? $"My ultimate is charged. Tap it, {then}." : $"Watch this. Tap my skill, {then}.";
             _guideOpen = true;
-            TutorialPrompt.Show(speaker, line, _skillButtons[(int)slot].Rt, () => _guideOpen = false, top: true);
+            TutorialPrompt.Show(speaker, line, _skillButtons[(int)slot].Rt, () => _guideOpen = false, top: true, hint: "Tap once, then tap the bright skill");
             while (_guideOpen) yield return null;
             if (TutorialFlow.AutoPlay) App.StartCoroutine(AutoPick(u.id, slot));
         }
@@ -883,7 +883,7 @@ namespace Ranksurge.Game
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
                     // Said once a fight. After that the small icon under the health bar shows who has it and for how long.
-                    if (_told.Add(e.status)) StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}");
+                    if (_told.Add(e.status)) StatusPopup(v, e.status, UnitView.StatusName(e.status), e.turns, UnitView.StatusEffect(e.status));
                     // One rising or falling tone for each kind an action adds, however many it hits.
                     bool good = UnitView.IsBuff(e.status);
                     if (good ? !_goodHeard : !_badHeard) Sfx.Play(good ? Sfx.Good : Sfx.Bad, 0.7f);
@@ -1274,10 +1274,9 @@ namespace Ranksurge.Game
         /// <summary>The highest combat text may start, just under the header.</summary>
         float PopCeiling => _popLayer.rect.height * 0.5f - HeaderReserve - 60f;
 
-        /// <summary>When each unit's last number popped, and the pills still up over it.</summary>
+        /// <summary>When each unit's last number popped, and the pills still up.</summary>
         readonly Dictionary<string, float> _numberAt = new Dictionary<string, float>();
-        readonly RectTransform[] _pills = new RectTransform[4];
-        Vector2 _pillAt;
+        readonly RectTransform[] _pills = new RectTransform[8];
         /// <summary>Effects already explained in this fight.</summary>
         readonly HashSet<StatusId> _told = new HashSet<StatusId>();
 
@@ -1330,31 +1329,29 @@ namespace Ranksurge.Game
         /// A pill with the status icon, its name and what it does, the first time an effect lands in a fight. Buffs get a green edge,
         /// debuffs red.
         /// </summary>
-        const float PillW = 580;
-        float PillRoom => Mathf.Max(0, _pillLayer.rect.width / 2 - PillW / 2 - 8);
+        const float PillW = 760, PillH = 158, PillStep = PillH + 8;
 
-        void StatusPopup(UnitView v, StatusId id, string title, string detail)
+        void StatusPopup(UnitView v, StatusId id, string title, int turns, string effect)
         {
-            // All pills on screen share one stack, 122 px apart, over the unit that got the first, so none covers another.
-            // Where the header leaves no room above, they go under the number instead.
-            if (_pills.All(x => !x)) _pillAt = PopAt(v, 0);
+            // In the sky under the header, one below the other: over the units they hid health bars and each other.
             int place = Mathf.Max(0, Array.FindIndex(_pills, x => !x));
-            var pos = _pillAt;
-            pos.y += pos.y + 45f + place * 122f <= PopCeiling ? 45f + place * 122f : -150f - place * 122f;
-            // Whole on the screen, also over someone at its edge.
-            pos.x = Mathf.Clamp(pos.x, -PillRoom, PillRoom);
+            // The header hangs below a phone's camera cut-out; the pill layer starts at the glass.
+            float top = _pillLayer.InverseTransformPoint(Root.TransformPoint(new Vector3(0, Root.rect.yMax))).y;
+            float y = top - HeaderReserve - 64f - PillH / 2 - place * PillStep;
             var color = Palette.Hex(UnitView.StatusHex(id));
             var rt = _pills[place] = Ui.Rect(_pillLayer, "status-pop");
-            rt.AtC(0.5f, 0.5f, pos.x, pos.y, PillW, 114);
+            rt.AtC(0.5f, 0.5f, 0, y, PillW, PillH);
             var bg = Rift.Panel(rt, Rift.Ink.WithA(0.92f), "bg");
             bg.rectTransform.Fill();
             var edge = Ui.Image(rt, Art.CutEdge, (UnitView.IsBuff(id) ? Rift.Better : Rift.Bad).WithA(0.9f), "edge");
             edge.rectTransform.Fill(-2, -2, -2, -2);
             var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white, "icon");
-            icon.rectTransform.At(0, 0.5f, 10, 0, 92, 92);
+            icon.rectTransform.At(0, 0.5f, 14, 0, 104, 104);
             icon.preserveAspect = true;
-            Rift.Words(rt, title, 38, color, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 116, -8, PillW - 140, 50);
-            Rift.Words(rt, detail, 36, Rift.Text, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 116, -58, PillW - 140, 48);
+            Rift.Words(rt, title, 38, color, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -8, PillW - 154, 48);
+            // Said once a fight, so it also says who: the card does not stand over them.
+            Rift.Words(rt, $"On {(v.IsHunter ? Rift.First(v.DefId) : v.Name)}, {turns} {(turns == 1 ? "turn" : "turns")}", 36, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -56, PillW - 154, 46);
+            Rift.Words(rt, char.ToUpperInvariant(effect[0]) + effect.Substring(1), 36, Rift.Text, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 134, -102, PillW - 154, 48);
             foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;

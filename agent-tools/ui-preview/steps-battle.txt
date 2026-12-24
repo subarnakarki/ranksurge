@@ -5,10 +5,11 @@ shot battle-first
 battle 0 1
 status 1 AtkUp
 status 5 Burn,DefDown,Mark
-pop 5 DefDown
+pop 5 Poison
 pop 1 AtkUp
 shot battle-status
 battle 3 3 NoHealing
+pop 5 Burn
 shot battle-boss
 battle 0 1
 hold 5

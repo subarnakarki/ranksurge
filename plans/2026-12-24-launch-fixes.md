@@ -6,10 +6,10 @@
 
 | Report | Fix |
 |---|---|
-| "Once status effect is added once, I don't think we need to show it again. There's so much overlap and it looks weird." | The card with the picture and the words shows the first time an effect lands in a fight, and never again in that fight. After that the small icon and its turns under the health bar say who has it. Poison and burn show their number with one word under it. A skipped turn says "Turn skipped". Nothing pops up when an effect ends. If two new effects land at once, their cards share one stack and never cover each other. |
+| "Once status effect is added once, I don't think we need to show it again. There's so much overlap and it looks weird." | The card with the picture and the words shows the first time an effect lands in a fight, and never again in that fight. After that the small icon and its turns under the health bar say who has it. Poison and burn show their number with one word under it. A skipped turn says "Turn skipped". Nothing pops up when an effect ends. The card stands in the sky under the header, clear of the health bars (on a short screen a second card can briefly cover the top one), and says who has the effect. Two at once stand one below the other. Its words were cut off before; now they fit. |
 
 | "Once a battle is over, there's just silence. Either it fades into normal music or we have separate audio for victory and defeat." | Both. The battle music steps back to half while the last one falls, then a new victory or defeat piece of about 8 seconds takes over on its first note, and the calm music comes in as it ends. Before, the battle music was cut and only a short sound played. The pieces are made in code like the other music, so there are no new files. With music at 0 the short sound still plays. |
-| "Switching apps, and then going back in, music is no longer working." | On the way back the game asked Android whether other music was playing, and Android most likely counted the game's own sound. The game then muted its music until it was restarted. Coming back can now only turn the music on. If the player's own music was on when the game started, ours still stays off, and + in Settings turns it on. |
+| "Switching apps, and then going back in, music is no longer working." | On the way back the game asked Android whether other music was playing, and Android most likely counted the game's own sound. The game then muted its music until it was restarted. Coming back can now only turn the music on. The cause is read from the code, not proven on a phone. If the player's own music was on when the game started, ours still stays off, and may stay off after theirs has ended; + in Settings turns it on. |
 
 ## From the code review
 
@@ -34,6 +34,16 @@
 
 No reward, price, odds or fight number changed.
 
+## From the review of this change
+
+| Finding | Fix |
+|---|---|
+| The tutorial hint named "Bring in the best" when the button said "Start fight" | The hint follows the button. |
+| The victory piece could start again if the next music was still being made | It never restarts. Music that is ready plays until then. |
+| A card could stand over the wrong unit, and a fifth one covered another | See the status cards above. |
+| The first tap on a guided skill only closes the line | The hint says so. |
+| Smaller ones | The Settings line about the player's own music changes at once, "Better" is said even when no single stat explains it, and the defeat piece ends inside its length. |
+
 ## Previews
 
-[Screens](art/rift-ui/20-launch-fixes.jpg) and [gear pictures, before above after](art/rift-ui/21-gear-pictures-lifted.jpg). Previews, not in-engine screenshots. The status cards move, and the music and switching apps need the real thing, so those can only be judged on a phone. `agent-tools/sound-check` writes the new music as files to listen to.
+[Screens](art/rift-ui/20-launch-fixes.jpg), [status cards](art/rift-ui/22-status-cards.jpg) and [gear pictures, before above after](art/rift-ui/21-gear-pictures-lifted.jpg). Previews, not in-engine screenshots. The status cards move, and the music and switching apps need the real thing, so those can only be judged on a phone. `agent-tools/sound-check` writes the new music as files to listen to.

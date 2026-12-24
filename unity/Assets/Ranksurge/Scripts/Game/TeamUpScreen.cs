@@ -31,7 +31,7 @@ namespace Ranksurge.Game
             string line = equip
                 ? $"{name} is the strongest one you recruited. Tap the button to bring them in."
                 : $"Everyone has gear on. {Arena.StageName(0, 0)} is still open. Let's clear it.";
-            TutorialPrompt.Show("kai", line, btn.Rt(), AutoPlayTap(btn), top: true, hint: "Tap Bring in the best");
+            TutorialPrompt.Show("kai", line, btn.Rt(), AutoPlayTap(btn), top: true, hint: equip ? "Tap Bring in the best" : "Tap Start fight");
         }
 
         /// <summary>AutoPlay presses the one button once the prompt closes.</summary>

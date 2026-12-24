@@ -83,25 +83,27 @@ namespace Ranksurge.Game
         {
             float dt = Mathf.Min(Time.unscaledDeltaTime, LongestStep);
             // The end of the victory or defeat piece: the calm loop comes in as it fades. The same if the phone stopped it halfway.
-            if (Once(_playing) && _want == _playing && (_a.clip == null || _a.time > _a.clip.length - LastPart || !_a.isPlaying && !AudioListener.pause && Application.isFocused))
-                _want = Track.City;
+            bool over = Once(_playing) && (_a.clip == null || _a.time > _a.clip.length - LastPart || !_a.isPlaying && !AudioListener.pause && Application.isFocused);
+            if (over && _want == _playing) _want = Track.City;
+            // Its follower is still being made: something that is ready plays until then, so the piece neither starts over nor leaves a gap.
+            var next = Ready(_want) ? _want : !over ? _playing : _want == Track.Boss && Ready(Track.Battle) ? Track.Battle : Ready(Track.City) ? Track.City : _playing;
             // A track that is still being computed starts as soon as it is ready; until then the old one plays on.
-            if (_want != _playing && Ready(_want))
+            if (next != _playing)
             {
                 // The old track fades out on _b while the new one starts on _a.
                 (_a, _b) = (_b, _a);
                 (_inA, _inB) = (0, _inA);
                 _levelB = _levelA;
                 // The victory piece starts on its first note, at full level; the battle loop goes from where it was, never up again.
-                if (Once(_want)) { _inA = 1; _levelB *= _dip; _dip = 1; }
-                _a.clip = _want == Track.None ? null : Clip(_want);
-                _levelA = _want == Track.City || _want == Track.Story ? 0.7f : 0.8f;
-                _a.loop = !Once(_want);
+                if (Once(next)) { _inA = 1; _levelB *= _dip; _dip = 1; }
+                _a.clip = next == Track.None ? null : Clip(next);
+                _levelA = next == Track.City || next == Track.Story ? 0.7f : 0.8f;
+                _a.loop = !Once(next);
                 if (_a.clip != null) { _a.time = 0; _a.Play(); }
-                _playing = _want;
+                _playing = next;
             }
             // Changing headphones can stop every source: start the loop again.
-            else if (_a.clip != null && !_a.isPlaying && !AudioListener.pause && Application.isFocused) _a.Play();
+            else if (_a.clip != null && !Once(_playing) && !_a.isPlaying && !AudioListener.pause && Application.isFocused) _a.Play();
 
             float dip = 1;
             foreach (var d in _dips.Values) dip = Mathf.Min(dip, d);
@@ -118,6 +120,7 @@ namespace Ranksurge.Game
         {
             // Coming back can only bring our music back, never turn it off: Android counts the game's own sound, which is already
             // on again by now, so a "yes" here says nothing. Taking it at its word left the game without music after switching apps.
+            // For the same reason it may stay off after the player's own music has ended: + in Settings turns it on.
             if (!paused && PlayersOwn) PlayersOwn = OtherMusicPlaying();
         }
 
