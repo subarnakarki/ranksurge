@@ -36,7 +36,6 @@ namespace Ranksurge.Game
                 (r.crystals > 0 ? $"<color=#7DD3FC>◆</color> {r.crystals} crystals    " : "") + $"<color=#F2C86B>●</color> {r.gold:N0} gold    {r.xp} XP" + (r.energySpent > 0 ? $"    <color=#FACC15>−{r.energySpent} energy</color>" : ""),
             };
             if (r.kaiLevelsGained > 0) lines.Add($"Kai +{r.kaiLevelsGained} levels, {r.statPointsGained} stat points to spend");
-            if (r.rankAfter != r.rankBefore) lines.Add($"<color=#F2C86B>RANK UP: {r.rankBefore} → {r.rankAfter}</color>");
             if (r.leveledUp.Count > 0) lines.Add("Leveled up: " + string.Join(", ", r.leveledUp.Select(GameData.UnitName)));
             if (r.stones > 0) lines.Add($"Evolve stones +{r.stones}");
             var cores = Infusion.Kinds.Where(a => r.cores[(int)a] > 0).Select(a => $"<color={Affinities.Hex(a)}>{a} +{r.cores[(int)a]}</color>").ToList();

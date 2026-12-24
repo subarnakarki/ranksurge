@@ -130,7 +130,7 @@ namespace Ranksurge.Core
         public long installedAt;
         /// <summary>Analytics events already logged once (see Analytics), with seconds since install.</summary>
         public List<AnalyticsEvent> analytics = new List<AnalyticsEvent>();
-        /// <summary>Surge Sigils to place on hunters (see Sigils). The tutorial spends the first on Kai's rank-up.</summary>
+        /// <summary>Surge Sigils to place on hunters (see Sigils). The tutorial spends the first on Kai's level boost.</summary>
         public int sigils;
         /// <summary>Sigil refunds used so far (Sigils.FreeRefunds in all).</summary>
         public int sigilRefunds;
@@ -188,7 +188,7 @@ namespace Ranksurge.Core
         public int[] cores = new int[4];
         public List<GearItem> loot = new List<GearItem>();
         public List<string> leveledUp = new List<string>();
-        public string rankBefore, rankAfter, echoShardsFor;
+        public string echoShardsFor;
         /// <summary>True when a loss ended the chain before every run was played.</summary>
         public bool stoppedByLoss;
         /// <summary>Drops auto-salvaged, and drops turned into gold because the stash was full (gold already paid).</summary>
@@ -331,7 +331,7 @@ namespace Ranksurge.Core
         {
             if (!IsBreachOpen(s, district, breach, tier)) throw new RulesException($"Breach {district}:{breach} is locked on {Difficulties.Name(tier)}");
             if (now == 0) now = Energy.Now();
-            var o = new BreachOutcome { rankBefore = GameData.RankOf(s.kai.level), tier = tier };
+            var o = new BreachOutcome { rankBefore = GameData.KaiRank(s.cleared), tier = tier };
             o.rankAfter = o.rankBefore;
             int replayCost = Energy.CostFor(s, district, breach, tier);
             s.stats.battles++;
@@ -447,7 +447,7 @@ namespace Ranksurge.Core
             if (isBoss) Missions.Track(s, MissionKind.BossWin, 1, today);
 
             o.won = true; o.firstClear = firstClear; o.crystals = rw.crystals + tierBonus; o.gold = rw.gold; o.xp = rw.xp; o.loot = loot;
-            o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.RankOf(s.kai.level);
+            o.kaiLevelsGained = gained; o.statPointsGained = gained * GameData.StatPointsPerLevel; o.rankAfter = GameData.KaiRank(s.cleared);
             // The district ending scene belongs to the Normal story.
             o.districtCleared = isBoss && firstClear && tier == Difficulty.Normal ? district : -1;
             o.echoOffer = isBoss && s.EchoOf(d.bossMonsterId) == null ? d.bossMonsterId : null;
@@ -507,7 +507,7 @@ namespace Ranksurge.Core
             if (have < need) throw new RulesException($"Not enough energy: {times} runs need {need}, you have {have}");
             var oathList = (oaths ?? Enumerable.Empty<OathId>()).ToList();
             var rng = new Rng(seed);
-            var r = new RepeatOutcome { rankBefore = GameData.RankOf(s.kai.level) };
+            var r = new RepeatOutcome();
             for (int i = 0; i < times; i++)
             {
                 var result = Battle.Run(TeamSetup(s, district, breach, seed + 7919L * (i + 1), oathList, tier));
@@ -526,7 +526,6 @@ namespace Ranksurge.Core
                 foreach (var key in o.leveledUp) if (!r.leveledUp.Contains(key)) r.leveledUp.Add(key);
                 if (o.echoShards > 0) { r.echoShards += o.echoShards; r.echoShardsFor = o.echoShardsFor; }
             }
-            r.rankAfter = GameData.RankOf(s.kai.level);
             return r;
         }
 
@@ -886,43 +885,43 @@ namespace Ranksurge.Core
             return list[0];
         }
 
-        // ---------- Kai rank-up ----------
+        // ---------- Kai's level boost (the tutorial's Surge Sigil) ----------
 
-        /// <summary>Kai's ranks and the first level of each (GameData.RankOf).</summary>
-        public static readonly (string rank, int level)[] KaiRanks = { ("E", 1), ("D", 10), ("C", 20), ("B", 30), ("A", 40), ("S", 50) };
+        /// <summary>The levels a boost lifts Kai to, in order. His rank is separate: only bosses raise it (GameData.KaiRank).</summary>
+        public static readonly int[] KaiBoostLevels = { 1, 10, 20, 30, 40, 50 };
 
-        /// <summary>The first level of Kai's next rank, or 0 at S.</summary>
-        public static int KaiNextRankLevel(PlayerSave s)
+        /// <summary>The level Kai's next boost reaches, or 0 past the last one.</summary>
+        public static int KaiNextBoostLevel(PlayerSave s)
         {
-            foreach (var r in KaiRanks) if (r.level > s.kai.level) return r.level;
+            foreach (int level in KaiBoostLevels) if (level > s.kai.level) return level;
             return 0;
         }
 
-        /// <summary>Surge Sigils and gold to rank Kai up from his current rank to the next (E to D costs the least).</summary>
-        public static (int sigils, int gold) KaiRankUpCost(PlayerSave s)
+        /// <summary>Surge Sigils and gold for Kai's next level boost (the first costs the least).</summary>
+        public static (int sigils, int gold) KaiBoostCost(PlayerSave s)
         {
-            int rank = Array.FindLastIndex(KaiRanks, r => r.level <= s.kai.level);
-            return (rank + 1, 500 * (rank + 1) * (rank + 1));
+            int step = Array.FindLastIndex(KaiBoostLevels, level => level <= s.kai.level) + 1;
+            return (step, 500 * step * step);
         }
 
-        /// <summary>Why Kai can't rank up now, or null if he can.</summary>
-        public static string KaiRankUpBlock(PlayerSave s)
+        /// <summary>Why Kai can't take a level boost now, or null if he can.</summary>
+        public static string KaiBoostBlock(PlayerSave s)
         {
-            if (KaiNextRankLevel(s) == 0) return "Kai is already S rank";
-            var c = KaiRankUpCost(s);
+            if (KaiNextBoostLevel(s) == 0) return "Kai has no level boosts left";
+            var c = KaiBoostCost(s);
             if (s.sigils < c.sigils) return "Not enough Surge Sigils";
             if (s.gold < c.gold) return "Not enough gold";
             return null;
         }
 
-        /// <summary>Spends sigils and gold to lift Kai to the first level of his next rank, with the stat points those levels give.
+        /// <summary>Spends sigils and gold to lift Kai to his next boost level, with the stat points those levels give.
         /// Returns the levels gained.</summary>
-        public static int KaiRankUp(PlayerSave s)
+        public static int KaiBoost(PlayerSave s)
         {
-            var why = KaiRankUpBlock(s);
+            var why = KaiBoostBlock(s);
             if (why != null) throw new RulesException(why);
-            var c = KaiRankUpCost(s);
-            int target = KaiNextRankLevel(s), gained = target - s.kai.level;
+            var c = KaiBoostCost(s);
+            int target = KaiNextBoostLevel(s), gained = target - s.kai.level;
             s.sigils -= c.sigils;
             s.gold -= c.gold;
             s.kai.level = target;

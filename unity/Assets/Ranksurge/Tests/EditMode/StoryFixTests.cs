@@ -99,8 +99,8 @@ namespace Ranksurge.Tests
         [Test]
         public void KaisBadgeFollowsHisCard()
         {
-            Assert.AreEqual("E", GameData.KaiPortraitRank(12, 1), "level D but the Goblin Warlord still stands");
-            Assert.AreEqual("D", GameData.KaiPortraitRank(12, 4));
+            Assert.AreEqual("E", GameData.KaiRank(1), "the Goblin Warlord still stands");
+            Assert.AreEqual("D", GameData.KaiRank(4));
             Assert.AreEqual("E", GameData.Hunters["kai"].RankLabel);
         }
     }

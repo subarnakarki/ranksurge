@@ -304,7 +304,7 @@ namespace Ranksurge.Game
             int level = Progression.LevelOf(Save, key);
             string type = GameData.TypeOf(key).ToString();
             Ui.Title(panel.transform, GameData.UnitName(key), 48, Palette.Gold, TextAnchor.MiddleLeft).rectTransform.AtC(0, 1, 500, -60, 560, 64);
-            Ui.Text(panel.transform, $"Level {level} · Rank {GameData.RankOf(level)} · {type}", 28, Palette.TextMain, TextAnchor.MiddleLeft)
+            Ui.Text(panel.transform, $"Level {level} · Rank {Chrome.KeyRank(key, Save)} · {type}", 28, Palette.TextMain, TextAnchor.MiddleLeft)
                 .rectTransform.AtC(0, 1, 500, -116, 560, 40);
             Ui.Text(panel.transform, $"Power <color=#F2C86B>{Progression.Power(Save, key):N0}</color>", 28, Palette.TextDim, TextAnchor.MiddleLeft)
                 .rectTransform.AtC(0, 1, 500, -160, 560, 40);

@@ -165,7 +165,7 @@ namespace Ranksurge.Game
             _rim = IsEnemy ? 0.35f : 0.55f;
             bool echo = u.kind == UnitKind.Echo;
             _echo = echo;
-            int look = echo ? RankLook.EchoStars(u.stars) : DefId == "kai" ? RankLook.KaiStars(GameData.RankOf(u.level)) : IsHunter ? u.stars : 0;
+            int look = echo ? RankLook.EchoStars(u.stars) : DefId == "kai" ? RankLook.KaiStars(HunterModels.KaiRank()) : IsHunter ? u.stars : 0;
             // On the 3D battlefield hunters get no star layers (aura, rune ring, motes, halo, wings): their
             // gold glow washed the models out (Subarna, 2026-12-15). Painted cards keep them.
             if (look >= 2 && !_3d)

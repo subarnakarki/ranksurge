@@ -71,7 +71,7 @@ namespace Ranksurge.Game
             return 400;
         }
 
-        /// <summary>The guided first fight has one way on: Continue to the rank-up after a win, Retry after a loss.</summary>
+        /// <summary>The guided first fight has one way on: Continue to Kai's level up after a win, Retry after a loss.</summary>
         bool Guided()
         {
             if (!Tutorial.Active(_save)) return false;

@@ -12,7 +12,7 @@ namespace Ranksurge.Game
     ///   Meshy clip library, in Assets/Ranksurge/Models/Hunters/{model}/{model}.fbx plus 2K/1K
     ///   textures. The editor setup builds each one a prefab at Resources/Models/Hunters/{model}
     ///   carrying a <see cref="HunterRig"/> with its texture and controller. Kai is one hunter with six
-    ///   rank models (kai-e ... kai-s) that swap as his license rank goes up. See
+    ///   rank models (kai-e ... kai-s) that swap as his story rank goes up. See
     ///   plans/2026-12-13-meshy-batch-1-import.md.
     /// - Older models below, under Resources/Models/{Folder}/, cut to three named skill clips.
     ///
@@ -71,7 +71,7 @@ namespace Ranksurge.Game
         static Clip C(float impact, float length) => new Clip(impact, length);
         static (string, Clip) C(string clip, float impact, float length) => (clip, new Clip(impact, length));
 
-        /// <summary>Kai's license rank letter (E..S). App points this at the save; the model swaps with it.</summary>
+        /// <summary>Kai's rank letter (E..S), from the bosses beaten (GameData.KaiRank). App points this at the save; the model swaps with it.</summary>
         public static System.Func<string> KaiRank = () => "E";
 
         /// <summary>Kai's rank models, lowest first. kai-d is the Emberchain Vanguard model.</summary>

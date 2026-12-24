@@ -8,7 +8,7 @@ namespace Ranksurge.Game
     /// Real 3D hunters for the arena, generated in Meshy from the approved character sheets,
     /// auto-rigged on a Mixamo humanoid skeleton. The finished Meshy batch (2026-12-13) are rig
     /// models with the full clip library, their held weapon, hair and cloth sway and a neutral
-    /// light; Kai swaps between six rank models as his license rank rises. The rest are the older
+    /// light; Kai swaps between six rank models as his story rank rises. The rest are the older
     /// three-clip models. Each plays a Basic, Skill or Ultimate clip chosen to match the move; see
     /// <see cref="HunterModels"/> and plans/2026-12-13-meshy-batch-1-import.md. Hunters without a
     /// model fight as their painted sprite cards (UnitView falls back when Has is false).
