@@ -76,8 +76,9 @@ namespace Ranksurge.Game
         public static void BattleEnd(bool won)
         {
             Play(won ? Track.Victory : Track.Defeat);
-            if (_i == null || PlayersOwn || Volumes.Music <= 0) Sfx.Play(won ? Sfx.Victory : Sfx.Defeat, 0.9f);
+            if (_i == null || PlayersOwn || Volumes.Music <= 0) Cue(won);
         }
+        static void Cue(bool won) => Sfx.Play(won ? Sfx.Victory : Sfx.Defeat, 0.9f);
 
         void Update()
         {
@@ -97,6 +98,8 @@ namespace Ranksurge.Game
                 // The victory piece starts on its first note, at full level; the battle loop goes from where it was, never up again.
                 if (Once(next)) { _inA = 1; _levelB *= _dip; _dip = 1; }
                 _a.clip = next == Track.None ? null : Clip(next);
+                // The piece could not be made: the short effect still says how it ended.
+                if (Once(next) && _a.clip == null && !PlayersOwn && Volumes.Music > 0) Cue(next == Track.Victory);
                 _levelA = next == Track.City || next == Track.Story ? 0.7f : 0.8f;
                 _a.loop = !Once(next);
                 if (_a.clip != null) { _a.time = 0; _a.Play(); }

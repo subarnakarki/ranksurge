@@ -42,6 +42,9 @@ No reward, price, odds or fight number changed.
 | The victory piece could start again if the next music was still being made | It never restarts. Music that is ready plays until then. |
 | A card could stand over the wrong unit, and a fifth one covered another | See the status cards above. |
 | The first tap on a guided skill only closes the line | The hint says so. |
+| "It completes more of a set" was also said of evolved, forged and relic pieces | They now say "it is further evolved" or "it has the stronger power". |
+| Plates did not leave room for the whole status row | The room is measured from the row itself. |
+| If a victory or defeat piece could not be made, the result was silent | The short sound plays instead. |
 | Smaller ones | The Settings line about the player's own music changes at once, "Better" is said even when no single stat explains it, and the defeat piece ends inside its length. |
 
 ## Previews

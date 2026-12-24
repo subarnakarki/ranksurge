@@ -457,7 +457,7 @@ namespace Ranksurge.Game
                 if (!Hud) return (0, 0);
                 float h = Hud.rect.height;
                 bool statuses = _statusRow && _statusRow.childCount > 0;
-                float bottom = statuses ? (_ult ? 136f : 124f) : h;
+                float bottom = statuses ? _statusRow.rect.height - _statusRow.anchoredPosition.y : h;
                 bottom = Mathf.Max(bottom, h);
                 return (bottom * _plateScale, (bottom - h) * 0.5f * _plateScale);
             }

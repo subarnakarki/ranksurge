@@ -112,9 +112,12 @@ namespace Ranksurge.Core
             var on = set.Where(g => g != null && Worn(g.slot) != g).ToList();
             // The whole new set against the whole old one: one at a time, each piece of a new set would look like it only breaks the old.
             var after = SetsWith(on);
-            double Bonus(Dictionary<string, int> sets) => sets.Where(x => GearSets.Get(x.Key) != null).Sum(x => _to.Set(x.Key, x.Value));
             return on.Sum(g => Gear.ItemScore(g, _to) - (Worn(g.slot) != null ? _scores[g.slot] : 0)) + Bonus(after) - Bonus(_sets);
         }
+
+        double Bonus(Dictionary<string, int> sets) => sets.Where(x => GearSets.Get(x.Key) != null).Sum(x => _to.Set(x.Key, x.Value));
+
+        static double Evolved(GearItem it) => it == null ? 0 : Gear.StageScore * Math.Max(0, Math.Min(GearGrowth.MaxStage, it.stage));
 
         string Reason(IReadOnlyList<GearItem> on, double gain)
         {
@@ -124,7 +127,9 @@ namespace Ranksurge.Core
                 var now = Points(it); var was = Points(Worn(it.slot));
                 for (int i = 0; i < 5; i++) points[i] += now[i] - was[i];
             }
-            double sets = gain - points.Sum(), way = Math.Sign(gain);
+            double sets = Bonus(SetsWith(on)) - Bonus(_sets), way = Math.Sign(gain);
+            // What is left is neither stats nor sets: evolution, and powers (a relic's, a forged piece's, an infusion, a duo half).
+            double evolved = on.Sum(g => Evolved(g) - Evolved(Worn(g.slot))), powers = gain - points.Sum() - sets - evolved;
             // Pairs give stats too. A stat the pieces raise but a lost pair takes back is not the reason: its number would be red.
             var total = points.ToArray();
             void Pairs(Dictionary<string, int> of, int sign)
@@ -133,6 +138,9 @@ namespace Ranksurge.Core
             }
             Pairs(SetsWith(on), 1); Pairs(_sets, -1);
             int most = Enumerable.Range(0, 5).OrderByDescending(i => total[i] * way > 0).ThenByDescending(i => points[i] * way).First();
+            double rest = Math.Max(evolved * way, powers * way);
+            if (rest > points[most] * way && rest > sets * way)
+                return evolved * way >= powers * way ? gain > 0 ? "it is further evolved" : "it is less evolved" : gain > 0 ? "it has the stronger power" : "it gives up a stronger power";
             if (sets * way > points[most] * way) return gain > 0 ? "it completes more of a set" : "it breaks up a set";
             if (total[most] * way <= 0) return null;
             string stat = StatWords.Names[most].ToLowerInvariant();
