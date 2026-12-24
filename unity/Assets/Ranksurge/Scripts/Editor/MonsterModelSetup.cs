@@ -108,7 +108,7 @@ namespace Ranksurge.EditorTools
                 back.duration = 0.3f;
             }
 
-            void OneShot(string state, string clipName, float speed, bool returns)
+            void OneShot(string state, string clipName, float speed, bool returns, float contact = -1f)
             {
                 if (clipName == null || !clips.TryGetValue(clipName, out var clip)) return;
                 var st = sm.AddState(state);
@@ -121,11 +121,11 @@ namespace Ranksurge.EditorTools
                 enter.duration = 0.1f;
                 enter.canTransitionToSelf = state == "Hit";
                 if (!returns) return;
-                ReturnToIdle(st, idle, state == "Hit" ? 0.8f : 0.95f, 0.3f);
+                ReturnToIdle(st, idle, state == "Hit" ? 0.8f : contact >= 0 ? MonsterModels.ExitTime(contact, clip.length) : 0.95f, 0.3f);
             }
 
             foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
-                OneShot(HunterModels.State(slot), MonsterModels.SlotClip(key, slot), 1f, true);
+                OneShot(HunterModels.State(slot), MonsterModels.SlotClip(key, slot), 1f, true, MonsterModels.ImpactDelay(key, slot));
             OneShot("Hit", "HitReaction", HunterModelSetup.HitSpeed, true);
             OneShot("Death", "Dead", MonsterModels.DeathSpeed(key), false);
             OneShot("Run", "Running", 1.1f, true);

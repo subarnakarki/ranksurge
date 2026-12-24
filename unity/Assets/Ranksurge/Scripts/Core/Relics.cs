@@ -32,7 +32,7 @@ namespace Ranksurge.Core
             } },
             new RelicDef { id = "idol", name = "Storm Idol", skill = new SkillDef
             {
-                slot = SkillSlot.Relic, name = "Idol Storm", kind = SkillKind.All, mult = 0.7, cooldown = 4, fx = "thunder-rain",
+                slot = SkillSlot.Relic, name = "Idol Storm", kind = SkillKind.All, mult = 1.0, cooldown = 4, fx = "thunder-rain",
                 description = "Lightning hits every enemy.",
             } },
             new RelicDef { id = "seal", name = "Warden Seal", skill = new SkillDef

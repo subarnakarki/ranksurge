@@ -85,6 +85,27 @@ namespace Ranksurge.Tests
             }
         }
 
+        /// <summary>Every attack leaves FollowThrough seconds after its contact (or at 95% of a short clip), so no monster
+        /// goes on swinging at nobody through the next fighter's turn; and every body has its reach measured.</summary>
+        [Test]
+        public void AttacksEndSoonAfterTheirContact()
+        {
+            foreach (var key in MonsterModels.Keys)
+            {
+                Assert.IsTrue(MonsterModels.HasReach(key), key + " has no reach (agent-tools/plant_attacks.py prints it)");
+                var controller = UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(
+                    MonsterModelSetup.Dir(key) + "/" + key + "-controller.controller");
+                foreach (var slot in new[] { Core.SkillSlot.Basic, Core.SkillSlot.Skill, Core.SkillSlot.Ultimate })
+                {
+                    var state = controller.layers[0].stateMachine.states.First(s => s.state.name == HunterModels.State(slot)).state;
+                    float length = ((AnimationClip)state.motion).length, contact = MonsterModels.ImpactDelay(key, slot);
+                    Assert.Less(contact, length, key + " " + slot + " lands after its clip");
+                    foreach (var t in state.transitions)
+                        Assert.AreEqual(Mathf.Min(contact + MonsterModels.FollowThrough, 0.95f * length), t.exitTime * length, 0.02f, key + " " + slot);
+                }
+            }
+        }
+
         [Test]
         public void EveryMonsterHasItsOwnDeathEffects()
         {

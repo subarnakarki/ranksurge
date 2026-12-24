@@ -74,7 +74,7 @@ namespace Ranksurge.Game
             if (sr.sprite != null)
             {
                 var size = sr.sprite.bounds.size;
-                float h = App.I.HalfHeight * 2f, w = App.WorldWidth;
+                float h = App.I.HalfHeight * 2f, w = App.I.VisibleWidth;
                 float s = Mathf.Max(w / size.x, h / size.y) * 1.02f;
                 go.transform.localScale = new Vector3(s, s, 1);
             }
@@ -86,7 +86,7 @@ namespace Ranksurge.Game
             shade.sortingOrder = Fx.OrderBack - 5;
             shade.flipY = true;
             var b = shade.sprite.bounds.size;
-            shade.transform.localScale = new Vector3(App.WorldWidth / b.x * 1.05f, 7f / b.y, 1);
+            shade.transform.localScale = new Vector3(App.I.VisibleWidth / b.x * 1.05f, 7f / b.y, 1);
             shade.transform.position = new Vector3(0, -App.I.HalfHeight + 3.5f, 0);
             return sr;
         }
@@ -231,7 +231,7 @@ namespace Ranksurge.Game
                     var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "claim-dot");
                     dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
                     dot.gameObject.AddComponent<Pulse>();
-                    var n = Ui.Text(dot.transform, claim.ToString(), 26, Palette.Parchment, TextAnchor.MiddleCenter, true);
+                    var n = Ui.Text(dot.transform, claim.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
                     n.rectTransform.Fill();
                 }
                 // The Map tab also leads from a district's route map back up to the world map.
@@ -241,52 +241,43 @@ namespace Ranksurge.Game
 
         // ---------- toasts and dialogs ----------
 
-        public static void Toast(string message, Color? color = null)
+        public static void Toast(string message, Color? color = null) => Toasts.Show(message, color ?? Palette.TextMain);
+
+        /// <summary>
+        /// Modal dialog with up to two buttons, as tall as its text. Returns the panel so callers can add content.
+        /// Back closes it without choosing either button. Use <see cref="Ui.Style.Danger"/> when OK destroys something.
+        /// </summary>
+        public static RectTransform Dialog(string title, string body, string okLabel, Action ok, string cancelLabel = "Cancel", Action cancel = null,
+            Ui.Style style = Ui.Style.Primary, Action closed = null)
         {
             var root = App.I.UiRoot;
-            var panel = Ui.Panel(root, Palette.Navy.WithA(0.92f), "toast");
-            panel.rectTransform.AtC(0.5f, 0.5f, 0, 300, 860, 120);
-            var t = Ui.Text(panel.transform, message, 34, color ?? Palette.TextMain, TextAnchor.MiddleCenter, true);
-            t.rectTransform.Fill(20, 0, 20, 0);
-            var g = panel.gameObject.AddComponent<CanvasGroup>();
-            g.blocksRaycasts = false;
-            App.I.StartCoroutine(ToastRoutine(panel.rectTransform, g));
-        }
-
-        static IEnumerator ToastRoutine(RectTransform rt, CanvasGroup g)
-        {
-            g.alpha = 0;
-            yield return Tween.All(Tween.Fade(g, 1, 0.15f), Tween.MoveLocal(rt, rt.localPosition + Vector3.up * 40, 0.25f, Ease.OutCubic, true));
-            yield return Tween.WaitReal(1.6f);
-            yield return Tween.Fade(g, 0, 0.3f);
-            if (rt) UnityEngine.Object.Destroy(rt.gameObject);
-        }
-
-        /// <summary>Modal dialog with up to two buttons. Returns the panel so callers can add content.</summary>
-        public static RectTransform Dialog(string title, string body, string okLabel, Action ok, string cancelLabel = "Cancel", Action cancel = null)
-        {
-            var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.72f), "dialog");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.72f), "dialog", above: 70);
+            void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
+            OverlayBack.Set(shade.gameObject, () => { Close(); closed?.Invoke(); });
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 900, 620);
             var t = Ui.Title(panel.transform, title, 52, Palette.Gold).Shadowed(2f, 0.6f);
             t.rectTransform.Strip(true, -30, 80);
             var b = Ui.Text(panel.transform, body, 36, Palette.TextMain, TextAnchor.UpperCenter);
-            b.rectTransform.Fill(50, 160, 50, 130);
-            void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
-            var okBtn = Ui.Button(panel.transform, okLabel, () => { Close(); ok?.Invoke(); }, Ui.Style.Primary, 40);
+            b.rectTransform.Fill(50, 170, 50, 130);
+            // Sized from the words, so a long question never runs under its own buttons.
+            float room = Mathf.Max(620, root.rect.height - 80);
+            while (b.fontSize > 26 && b.preferredHeight + 320 > room) b.fontSize -= 2;
+            panel.rectTransform.sizeDelta = new Vector2(900, Mathf.Clamp(b.preferredHeight + 320, 480, room));
+            var okBtn = Ui.Button(panel.transform, okLabel, () => { Close(); ok?.Invoke(); }, style, 40);
             if (cancelLabel != null)
             {
-                okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 200, 90, 360, 110);
+                okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 210, 90, 390, 110);
                 var c = Ui.Button(panel.transform, cancelLabel, () => { Close(); cancel?.Invoke(); }, Ui.Style.Secondary, 40);
-                c.GetComponent<RectTransform>().AtC(0.5f, 0, -200, 90, 360, 110);
+                c.GetComponent<RectTransform>().AtC(0.5f, 0, -210, 90, 390, 110);
             }
             else okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 90, 420, 110);
             App.I.StartCoroutine(Tween.Punch(panel.transform, 0.08f, 0.25f));
             return panel.rectTransform;
         }
+
+        /// <summary>Back on the first screens: asks before closing the game.</summary>
+        public static void LeaveGame() => Dialog("Leave the game?", "Your progress is saved.", "Leave", () => { App.I.Persist(); Application.Quit(); }, "Stay");
 
         /// <summary>Runs a progression action and shows its rule message instead of throwing.</summary>
         public static bool Try(Action action)

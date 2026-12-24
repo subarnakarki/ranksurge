@@ -38,7 +38,7 @@ namespace Ranksurge.Core
     public static class EchoForge
     {
         public const double ReplayChance = 0.15;
-        public const double BurnChance = 0.5, HowlPushMult = 1.2, ChitinTaken = 0.85, RiftStepMeter = 40, HungerHeal = 0.2;
+        public const double BurnChance = 0.5, HowlPushMult = 1.2, HowlPush = 8, ChitinTaken = 0.85, RiftStepMeter = 40, HungerHeal = 0.2;
         public const int BurnTurns = 2, RallyTurns = 2;
 
         public static readonly ForgedPiece[] All =
@@ -57,7 +57,7 @@ namespace Ranksurge.Core
         public static string PerkText(ForgePerk p) => p switch
         {
             ForgePerk.Cleave => "Basic attacks have a 50% chance to burn for 2 turns.",
-            ForgePerk.Howl => "Your skill pushes targets' turn meters back 20% more.",
+            ForgePerk.Howl => "Your skill pushes targets' turn meters back 20% more, or by 8% if it had no push.",
             ForgePerk.Chitin => "You take 15% less damage.",
             ForgePerk.Taunt => "Enemies aim at you more often.",
             ForgePerk.Rally => "Your ultimate gives every ally Attack Up for 2 turns.",

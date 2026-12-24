@@ -12,6 +12,7 @@ jobs:
   test:
     name: Typecheck, test and build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -23,6 +24,7 @@ jobs:
     # GDD design targets (Auto battle length, campaign length) against simulated players.
     name: Design targets
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

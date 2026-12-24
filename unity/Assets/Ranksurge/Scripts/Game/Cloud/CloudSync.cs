@@ -59,13 +59,15 @@ namespace Ranksurge.Game
                 if (!string.IsNullOrEmpty(json))
                 {
                     cloud = JsonUtility.FromJson<PlayerSave>(json);
+                    // Written by a newer version: leave it alone. This phone's save can't replace it either.
+                    if (cloud != null && cloud.version > PlayerSave.Version) throw new NewerSaveException();
                     if (cloud != null) { Progression.Migrate(cloud); Progression.Validate(cloud); }
                 }
                 var local = App.I.Save;
                 switch (SaveSync.Choose(local, cloud))
                 {
                     case SyncChoice.Same: Done(cloud); break;
-                    case SyncChoice.KeepCloud: UseCloud(cloud); break;
+                    case SyncChoice.KeepCloud: if (Free) UseCloud(cloud); else Set(State.Waiting); break;
                     case SyncChoice.KeepLocal: _busy = false; await Push(); return;
                     case SyncChoice.Ask: Ask(local, cloud); return;
                 }
@@ -100,6 +102,7 @@ namespace Ranksurge.Game
             // Not busy while the choice is open: if the dialog goes away with the screen, Settings' Sync now asks again.
             _busy = false;
             Set(State.Waiting);
+            if (!Free) return;
             string When(PlayerSave s) => s.meta.savedAt > 0
                 ? DateTimeOffset.FromUnixTimeMilliseconds(s.meta.savedAt).ToLocalTime().ToString("MMM d, h:mm tt")
                 : "earlier";
@@ -120,6 +123,15 @@ namespace Ranksurge.Game
                 _ = Push();
             });
         }
+
+        /// <summary>
+        /// True where a question or another save may come up: home, the title, and the guided start (a player who
+        /// reinstalled gets their game back there). Anywhere else, such as a fight, the answer waits for the next visit home.
+        /// </summary>
+        static bool Free => App.I.ScreenName == nameof(HomeScreen) || App.I.ScreenName == nameof(TitleScreen) || TutorialFlow.Active;
+
+        /// <summary>Home calls this as it opens: a choice still waiting is worked out again and asked again.</summary>
+        public static void Visit() { if (Status == State.Waiting) Start(); }
 
         static void WentOffline(Exception e)
         {
@@ -162,7 +174,8 @@ namespace Ranksurge.Game
                 var json = JsonUtility.ToJson(save);
                 _dirty = false;
                 await Backend.Save(json);
-                SaveStore.WriteQuiet(save);
+                // The player may have started over or loaded a backup during the upload: that one stays.
+                if (App.I.Save == save) SaveStore.WriteQuiet(save);
                 LastSynced = DateTime.Now;
                 Set(State.Synced);
             }

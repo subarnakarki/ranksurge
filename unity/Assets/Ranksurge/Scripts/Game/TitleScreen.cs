@@ -23,7 +23,7 @@ namespace Ranksurge.Game
             var tap = Ui.Text(Root, "Tap to start", 44, Palette.Gold, TextAnchor.MiddleCenter, true).Shadowed();
             tap.rectTransform.AtC(0.5f, 0, 0, 230, 700, 70);
             tap.gameObject.AddComponent<Pulse>();
-            var ver = Ui.Text(Root, "Unity MVP build", 24, Palette.TextDim, TextAnchor.LowerRight);
+            var ver = Ui.Text(Root, "v" + Application.version, 24, Palette.TextDim, TextAnchor.LowerRight);
             ver.rectTransform.At(1, 0, -24, 20, 400, 40);
 
             var hit = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "start");
@@ -44,6 +44,8 @@ namespace Ranksurge.Game
             yield return Tween.Value(0.6f, k => { if (!t) return; t.localScale = Vector3.one * Mathf.Lerp(1.3f, 1f, k); g.alpha = k; }, Ease.OutCubic);
             Sfx.Play(Sfx.Reveal, 0.5f);
         }
+
+        public override void Back() { if (!TutorialFlow.Active) Chrome.LeaveGame(); }
 
         public override void Tick(float dt)
         {

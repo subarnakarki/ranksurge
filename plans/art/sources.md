@@ -52,3 +52,29 @@ Every painting in the game, where it came from and when. All must be original an
 | kai-key.jpg — replaced 2026-12-20 (story/cutscene backdrop) | Muse image generation composed natively in 9:16 from the approved evolved Kai-S design reference (kai-s-evolved.png: eclipse halo, eclipse chest core, wyrm-scale mantle, goblin-iron pauldron, full gold dagger and chains) — plans/2026-12-20-kai-s-key-art-icon-banner.md | Zara | 2026-12-20 |
 | loading-banner.png — replaced again 2026-12-20 (title screen) | Muse image generation composed natively at the slot size from the evolved Kai-S reference and the old banner's layout: evolved Kai-S over Kaelport, Eclipse Wyrm coiled around the eclipse, KAELPORT station sign — plans/2026-12-20-kai-s-key-art-icon-banner.md | Zara | 2026-12-20 |
 | app-icon.png, app-icon-round.png, app-icon-back.png, app-icon-fore.png (Assets/Ranksurge/Icon) — rebuilt 2026-12-20 | Built in code by tools/icons/make_app_icon.py from a new Muse-generated evolved Kai-S icon painting (square face composition, eclipse halo behind the head) — plans/2026-12-20-kai-s-key-art-icon-banner.md | Zara | 2026-12-20 |
+| kai-cutin.png — replaced 2026-12-23; kai-d, kai-c, kai-b, kai-a and kai-s `-cutin.png` — right edge repaired 2026-12-23 | The E card is the owner's own painting, sent again whole, fitted to 721×956. The other five keep the shipped painting; a smeared strip at the right edge was filled in code with mirrored background from the same picture | Subarna (paintings), Claude (repair) | 2026-12-23 |
+| monster-lurker, rivetling, orrery, dockfang, stallskulk, strongbox, wraith, golem `.png` — background cleaned 2026-12-23 | Leftover grey between limbs and under the feet cleared by agent-tools/clear_card_grey.py; the creatures are untouched | Claude | 2026-12-23 |
+| Model textures of kofi, mags, bao, toma, diego, calla, boss-wolf and lurker — repaired 2026-12-23 | Brand-like marks, stray patches and torn jacket sides painted out in code (agent-tools/touch_up_texture.py, patch_jacket_sides.py) | Claude | 2026-12-23 |
+
+## Shipped art with no row yet
+
+Found by comparing this list with the art folder on 2026-12-23. How each was made has to come from the person who made it: the last column is
+what the repository shows, not proof. Fill in the tool, the person, the date and the terms, then move the row up.
+
+| Files | In the game since | What the repository shows |
+|---|---|---|
+| The 13 newest hunters' `-cutin.png`: anton, brix, estelle, isolde, jola, kiri, liv, malik, nikolai, noelle, oren, rowan, tamsin | 2026-12-20 | Prompts in the hunter plans |
+| The 13 newest minion cards: anchorback, breachmaw, broodling, dockfang, emberwing, lurker, orrery, rivetling, serpent, shardling, stallskulk, strongbox, whelp | 2026-12-21 to 12-22 | Some are painted; eight were cut from model previews with agent-tools/cut_card_art.py |
+| 28 battle paintings, `Backdrops/backdrop-<district>-1..4.jpg` | see git log | None found |
+| The pictures in `Maps` | 2026-12-19 | None found |
+| Painted item icons in `Items`, and the skill and `forged-` icons | 2026-12-21 | None found |
+| 3D models, their textures, clips and weapon props | 2026-12-14 on | Meshy, by the model plans; the terms of the plan in use at the time are not written down |
+| Voice clips and any sound that is not made in code | see tools/voices/README.md | The tool is named there; the terms are not in this list |
+
+`harbor-7-bg.jpg`, `subway-9-bg.jpg`, `skyline-bg.jpg`, `red-spire-bg.jpg`, `rift-core-bg.jpg` and `hollow-sun-bg.jpg`, listed above, are no longer shipped.
+
+## Store listing: declaring AI-made pictures
+
+When a picture is added to the Google Play listing (icon, banner, screenshots, videos), look for the box that declares AI-made or AI-edited content, read its
+wording that day, and tick it for each picture it covers. The game's paintings are AI-made, so expect it to apply to the icon, the banner and the screenshots
+([help page](https://support.google.com/googleplay/android-developer/answer/17262077), read 2026-12-23).

@@ -164,7 +164,7 @@ namespace Ranksurge.Game
                 case "ring": Fx.Flash(Art.RingTex, at, c.Color, c.Num(0) * h * 0.12f, c.Num(0) * h, c.Num(1), 0, 2.6f); break;
                 case "flash": Fx.Flash(Art.GlowTex, at, c.Color, c.Num(0) * h * 0.4f, c.Num(0) * h, c.Num(1), 0, 3f); break;
                 case "wave":
-                    Fx.Flash(Art.RingTex, at + Vector3.up * 0.04f, c.Color, c.Num(0) * h * 0.12f, c.Num(0) * h, c.Num(1), 0, 2.4f).transform.rotation = Quaternion.Euler(80, 0, 0);
+                    Fx.GroundRing(at, c.Color, c.Num(0) * h * 0.12f, c.Num(0) * h, c.Num(1), 2.4f);
                     break;
                 case "pillar": App.I.StartCoroutine(Pillar(at, c.Color, c.Num(0) * h, c.Num(1) * h, c.Num(2))); break;
                 case "dark": App.I.StartCoroutine(Darken(at, c.Num(0), c.Num(1), h)); break;

@@ -16,9 +16,7 @@ namespace Ranksurge.Game
         {
             string today = LoginCalendar.Today;
             long now = Energy.Now();
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "energy-sheet");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.75f), "energy-sheet");
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
             shade.Tappable(Close);
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
@@ -44,11 +42,11 @@ namespace Ranksurge.Game
             // A saved free refill comes first: it costs nothing and doesn't use up today's paid refills.
             int free = s.energy?.freeRefills ?? 0;
             Row(panel.transform, ref y, $"Free refill  <size=26><color=#A7ADC4>You have {free}. From the daily mission chest and day 7 of the login calendar.</color></size>",
-                free > 0 ? "Use" : "None", free > 0 && Energy.RefillBlock(s, today, now, true) == null,
+                free > 0 ? "Use" : "None", Energy.RefillBlock(s, today, now, true),
                 () => DoRefill(s, today, true, Close, done));
             int left = Energy.RefillsLeft(s, today), price = Energy.RefillPrice(s, today);
             Row(panel.transform, ref y, $"Refill +{cap}  <size=26><color=#A7ADC4>{(left > 0 ? $"{left} of {Energy.MaxRefillsPerDay} left today. Price goes up after each one." : "No refills left today. They reset at midnight.")}</color></size>",
-                left > 0 ? $"◆ {price}" : "Done", Energy.RefillBlock(s, today, now, false) == null,
+                left > 0 ? $"◆ {price}" : "Done", Energy.RefillBlock(s, today, now, false),
                 () => Chrome.Dialog("Refill energy?", $"Spend {price} crystals for {cap} energy? You'll have {s.crystals - price:N0} crystals left.", "Refill",
                     () => DoRefill(s, today, false, Close, done)));
             var tonic = Ui.Text(panel.transform, $"The Shard Shop sells an energy tonic too: {Energy.TonicEnergy} energy for {Energy.TonicShards} shards, twice a day.",
@@ -67,7 +65,7 @@ namespace Ranksurge.Game
                 : $"+1 in {Energy.Clock(secs)}  ·  1 every {Energy.SecondsPerPoint / 60} minutes";
         }
 
-        static void Row(Transform panel, ref float y, string text, string label, bool on, Action act)
+        static void Row(Transform panel, ref float y, string text, string label, string why, Action act)
         {
             var row = Ui.Panel(panel, Palette.PanelDark, "row");
             row.rectTransform.anchorMin = new Vector2(0, 1); row.rectTransform.anchorMax = new Vector2(1, 1);
@@ -80,7 +78,7 @@ namespace Ranksurge.Game
             t.rectTransform.Fill(30, 10, 260, 10);
             var b = Ui.Button(row.transform, label, act, Ui.Style.Primary, 32);
             b.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 220, 100);
-            b.SetEnabled(on);
+            b.SetEnabled(why == null, why);
             y += 166;
         }
 
@@ -89,7 +87,7 @@ namespace Ranksurge.Game
             int got = 0;
             if (!Chrome.Try(() => got = Energy.Refill(s, today, Energy.Now(), free))) return;
             close();
-            Sfx.Play(Sfx.Ult, 0.5f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.25f, 1.3f);
             Chrome.Toast($"+{got} energy", Palette.Gold);
             done?.Invoke();
         }

@@ -14,9 +14,11 @@ namespace Ranksurge.Core
         public StatBlock stars;
         /// <summary>Added by Kai's stat points (Kai only).</summary>
         public StatBlock points;
+        /// <summary>Added by Surge Sigils.</summary>
+        public StatBlock sigils;
         /// <summary>Added by worn gear, main stats and extra stats.</summary>
         public StatBlock gear;
-        public StatBlock withoutGear => start + levels + stars + points;
+        public StatBlock withoutGear => start + levels + stars + points + sigils;
         public StatBlock total => withoutGear + gear;
     }
 
@@ -28,7 +30,9 @@ namespace Ranksurge.Core
         public static StatParts Breakdown(PlayerSave s, string key)
         {
             var p = new StatParts();
-            var b = Progression.BaseStats(s, key);
+            var full = Progression.BaseStats(s, key);
+            var b = Progression.OwnStats(s, key, Progression.LevelOf(s, key));
+            p.sigils = full - b;
             if (key == "kai")
             {
                 p.start = GameData.HunterStats("kai", 1);
@@ -50,7 +54,7 @@ namespace Ranksurge.Core
                 p.levels = Minus(lv, p.start);
                 p.stars = Minus(b, lv);
             }
-            p.gear = Gear.GearBonus(b, Progression.GearOf(s, key));
+            p.gear = Gear.GearBonus(full, Progression.GearOf(s, key));
             return p;
         }
 

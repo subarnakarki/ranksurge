@@ -17,15 +17,14 @@ namespace Ranksurge.Game
         public static void Open(IList<GearItem> items, int index, Action back = null)
         {
             if (items == null || items.Count == 0) return;
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.96f), "item-detail");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.96f), "item-detail");
             Build(shade, items, Mathf.Clamp(index, 0, items.Count - 1), back);
         }
 
         static void Build(Image shade, IList<GearItem> items, int index, Action back)
         {
             Ui.Clear(shade.transform);
+            Popup.Dim(shade, Palette.NavyDeep.WithA(0.96f));
             var it = items[index];
             var save = App.I != null ? App.I.Save : null;
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); back?.Invoke(); }
@@ -113,9 +112,7 @@ namespace Ranksurge.Game
         public static void Open(IList<GearItem> items, string title)
         {
             if (items == null || items.Count == 0) return;
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.96f), "item-list");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.96f), "item-list");
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
             OverlayBack.Set(shade.gameObject, Close);
 

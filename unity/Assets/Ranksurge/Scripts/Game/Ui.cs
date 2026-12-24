@@ -43,8 +43,28 @@ namespace Ranksurge.Game
             s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             s.referenceResolution = Reference;
             s.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            s.matchWidthOrHeight = 0f; // keep the width, let tall phones get more height
+            FitCanvas(s);
             return c;
+        }
+
+        /// <summary>True on a screen squatter than 9:16: an open foldable or a tablet.</summary>
+        public static bool Wide(float width, float height) => width * Reference.y > height * Reference.x + 0.5f;
+
+        /// <summary>
+        /// Phones keep the 1080 width and get more height when they are tall. A screen squatter than 9:16 keeps the 1920
+        /// height instead: the controls stay in a 1080 wide column in the middle (App.ApplySafeArea) and art fills the sides.
+        /// </summary>
+        public static void FitCanvas(CanvasScaler s) => s.matchWidthOrHeight = Wide(Screen.width, Screen.height) ? 1f : 0f;
+
+        /// <summary>
+        /// Gives a part of the screen its own canvas, so a change in it doesn't make Unity put the rest together
+        /// again. It keeps its place in the drawing order. Pass touch when something in it can be tapped.
+        /// </summary>
+        public static RectTransform OwnCanvas(this RectTransform rt, bool touch = false)
+        {
+            rt.gameObject.AddComponent<Canvas>();
+            if (touch) rt.gameObject.AddComponent<GraphicRaycaster>();
+            return rt;
         }
 
         public static void EnsureEventSystem()
@@ -189,6 +209,7 @@ namespace Ranksurge.Game
             txt.rectTransform.Fill(24, 0, 24, 0);
             btn.onClick.AddListener(() => { Sfx.Play(Sfx.Click, 0.5f); onClick?.Invoke(); });
             bg.gameObject.AddComponent<Pressable>();
+            bg.gameObject.AddComponent<TapArea>();
             return btn;
         }
 
@@ -201,11 +222,13 @@ namespace Ranksurge.Game
             if (t != null) t.text = label;
         }
 
-        public static void SetEnabled(this Button b, bool on)
+        /// <param name="why">Shown when the faded button is tapped, for example "Needs 1,200 more gold".</param>
+        public static void SetEnabled(this Button b, bool on, string why = null)
         {
             b.interactable = on;
             var g = Ui.GetOrAdd<CanvasGroup>(b.gameObject);
-            g.alpha = on ? 1f : 0.45f;
+            g.alpha = on ? 1f : 0.65f;
+            if (why != null || b.GetComponent<WhyNot>()) GetOrAdd<WhyNot>(b.gameObject).reason = on ? null : why;
         }
 
         /// <summary>Makes any graphic tappable.</summary>
@@ -216,6 +239,7 @@ namespace Ranksurge.Game
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() => { Sfx.Play(Sfx.Click, 0.4f); onClick?.Invoke(); });
             if (g.gameObject.GetComponent<Pressable>() == null) g.gameObject.AddComponent<Pressable>();
+            GetOrAdd<TapArea>(g.gameObject);
             return b;
         }
 

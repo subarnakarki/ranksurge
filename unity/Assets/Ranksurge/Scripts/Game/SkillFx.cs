@@ -73,9 +73,6 @@ namespace Ranksurge.Game
             }
         }
 
-        /// <summary>Seconds before the clip's contact frame that an effect starts, when its own build-up is part of the move.</summary>
-        public static float Lead(string fx) => fx == "tether-storm" ? 0.15f : 0f;
-
         /// <summary>
         /// Plays one target's effect on every target, 0.08 s apart, and ends when the last one has.
         /// Group skills use this so that everyone they hit is seen being hit.
@@ -149,10 +146,12 @@ namespace Ranksurge.Game
             var t = ts[0];
             yield return Windup(a);
             Sfx.Play(Sfx.Chain, 0.8f);
-            var from = a.Center + Vector3.up * (a.IsEnemy ? -0.3f : 0.4f);
+            // Thrown while the attacker is still lunging, so the near end stays with the body.
+            var lift = Vector3.up * (a.IsEnemy ? -0.3f : 0.4f);
+            var from = a.Center + lift;
             var lr = Fx.Line(Art.ChainTex, c, 0.32f, 2, 2.6f, true, 3f);
             var glow = Fx.Line(Art.BeamTex, c, 0.7f, 2, 1.4f);
-            yield return Tween.Value(0.16f, k => { var p = Vector3.Lerp(from, t.Center, k); lr.SetPosition(0, from); lr.SetPosition(1, p); glow.SetPosition(0, from); glow.SetPosition(1, p); }, Ease.OutCubic);
+            yield return Tween.Value(BattleFeel.ChainFlight, k => { from = a.Center + lift; var p = Vector3.Lerp(from, t.Center, k); lr.SetPosition(0, from); lr.SetPosition(1, p); glow.SetPosition(0, from); glow.SetPosition(1, p); }, Ease.OutCubic);
             Fx.Flash(Art.SlashTex, t.Center, Color.Lerp(c, Color.white, 0.3f), 1.8f, 2.6f, 0.22f, UnityEngine.Random.Range(0, 360), 3f);
             Fx.Impact(t.Center, c, hook ? 1.3f : 1f);
             Sfx.Play(hook ? Sfx.HeavyHit : Sfx.Hit, 0.8f);
@@ -183,7 +182,7 @@ namespace Ranksurge.Game
             var lines = new List<LineRenderer>();
             for (int i = 0; i < 6; i++) lines.Add(Fx.Line(Art.ChainTex, c, 0.28f, 2, 3f, true, 3f));
             Sfx.Play(Sfx.Chain, 1f);
-            Sfx.Play(Sfx.Ult, 0.6f);
+            Sfx.Play(Sfx.Ult, 0.42f);
             var vortex = Fx.GlowSprite(Art.RingTex, center, c, 1f, 0, 3f);
             // 360-degree chain vortex around Kai himself: two counter-rotating horizontal
             // chain rings (XZ plane) plus the lines lashing out to the enemies.
@@ -317,7 +316,7 @@ namespace Ranksurge.Game
             }
             else yield return DashTo(a, Toward(a, t, 1.2f), 0.13f);
             Fx.Impact(t.Center, c, meteor ? 1.6f : 1f);
-            Fx.Flash(Art.RingTex, t.Feet, c, 0.5f, meteor ? 6f : 3.5f, 0.4f, 0, 2.5f);
+            Fx.GroundRing(t.Feet, c, 0.5f, meteor ? 6f : 3.5f, 0.4f, 2.5f);
             if (meteor) Fx.Burst(Fx.Kind.Debris, t.Feet, Palette.Parchment, 16, 6f, 0.3f, 0.9f, 90, 140, 0.4f, 0.5f, 400);
             Fx.Burst(Fx.Kind.Smoke, t.Feet, new Color(0.25f, 0.22f, 0.2f, 0.6f), 8, 1.5f, 1.2f, 0.9f, 90, 160, 0.6f);
             Sfx.Play(meteor ? Sfx.Boom : Sfx.HeavyHit, 0.9f);
@@ -335,8 +334,8 @@ namespace Ranksurge.Game
             yield return MoveBody(a, home, 0.1f, Ease.InCubic);
             Sfx.Play(Sfx.Boom, 0.9f);
             Fx.Shake(0.8f);
-            Fx.Flash(Art.RingTex, a.Feet, c, 1f, 9f, 0.6f, 0, 2.2f);
-            yield return new WaitForSeconds(0.15f);
+            Fx.GroundRing(a.Feet, c, 1f, 9f, 0.6f, 2.2f);
+            yield return new WaitForSeconds(BattleFeel.QuakeSpread);
             for (int i = 0; i < ts.Count; i++)
             {
                 Fx.Burst(Fx.Kind.Debris, ts[i].Feet, c, 10, 5f, 0.25f, 0.8f, 90, 120, 0.4f, 0.5f, 300);
@@ -351,13 +350,13 @@ namespace Ranksurge.Game
         {
             // The boss roars: red pulse, then shockwaves roll over the whole team.
             var b = Still(a) ? null : a.Body; var s = a.Body.localScale;
-            Sfx.Play(Sfx.Ult, 0.7f, 0.6f);
+            Sfx.Play(Sfx.Ult, 0.49f, 0.6f);
             Fx.Flash(Art.GlowTex, a.Center, Palette.Ember, 2f, 7f, 0.5f, 0, 2.5f);
             yield return Tween.Value(0.35f, k => { if (b) b.localScale = s * (1 + 0.12f * Mathf.Sin(k * Mathf.PI)); }, Ease.Linear);
             Fx.Shake(0.6f);
             for (int w = 0; w < 2; w++)
             {
-                Fx.Flash(Art.RingTex, a.Feet, c, 1f, 14f, 0.6f, 0, 2.5f);
+                Fx.GroundRing(a.Feet, c, 1f, 14f, 0.6f, 2.5f);
                 yield return new WaitForSeconds(0.18f);
             }
             Sfx.Play(Sfx.Boom, 0.8f);
@@ -408,7 +407,7 @@ namespace Ranksurge.Game
                 Sfx.Play(Sfx.Zap, 0.8f, 0.9f + i * 0.08f);
                 App.I.StartCoroutine(Fx.Bolt(t.Center + new Vector3(UnityEngine.Random.Range(-1f, 1f), 9f, 0), t.Center, c, 0.6f, 0.4f, 16, 0.6f));
                 Fx.Impact(t.Center, c, 1.2f);
-                Fx.Flash(Art.RingTex, t.Feet, c, 0.5f, 4f, 0.35f, 0, 2.5f);
+                Fx.GroundRing(t.Feet, c, 0.5f, 4f, 0.35f, 2.5f);
                 impact(i);
                 Fx.Shake(0.35f);
                 yield return new WaitForSeconds(0.14f);
@@ -421,7 +420,7 @@ namespace Ranksurge.Game
             yield return Charge(a, c, 0.4f);
             var home = a.Body.position;
             yield return MoveBody(a, home + Vector3.up * 0.8f, 0.2f, Ease.OutCubic);
-            Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
+            Sfx.Play(Sfx.Ult, 0.35f, 1.2f);
             // Lightning leaps from the caster to each enemy in turn, then all of them burst.
             var prev = a.Center;
             for (int i = 0; i < ts.Count; i++)
@@ -537,15 +536,16 @@ namespace Ranksurge.Game
 
         static IEnumerator PetalsOne(IFxUnit a, IFxUnit t, Color c, Action hit)
         {
-            var pink = Palette.Hex("#FDA4AF");
+            // Petals in the hunter's own colour, lightened: crimson for Yuna, rose for Odette.
+            var petal = Color.Lerp(c, Color.white, 0.35f);
             for (int i = 0; i < 8; i++)
             {
-                Fx.Burst(Fx.Kind.Petal, Vector3.Lerp(a.Center, t.Center, i / 8f), pink, 4, 2.5f, 0.35f, 0.7f, 0, 360, 0.4f, 0.5f, 360);
+                Fx.Burst(Fx.Kind.Petal, Vector3.Lerp(a.Center, t.Center, i / 8f), petal, 4, 2.5f, 0.35f, 0.7f, 0, 360, 0.4f, 0.5f, 360);
                 yield return new WaitForSeconds(0.025f);
             }
-            Fx.Flash(Art.SlashTex, t.Center, pink, 2f, 3f, 0.25f, 30, 3f);
-            Fx.Flash(Art.SlashTex, t.Center, pink, 2f, 3f, 0.25f, 150, 3f);
-            Fx.Burst(Fx.Kind.Petal, t.Center, pink, 20, 5f, 0.35f, 0.9f, 90, 360, 0.3f, 0.5f, 420);
+            Fx.Flash(Art.SlashTex, t.Center, petal, 2f, 3f, 0.25f, 30, 3f);
+            Fx.Flash(Art.SlashTex, t.Center, petal, 2f, 3f, 0.25f, 150, 3f);
+            Fx.Burst(Fx.Kind.Petal, t.Center, petal, 20, 5f, 0.35f, 0.9f, 90, 360, 0.3f, 0.5f, 420);
             Fx.Impact(t.Center, c);
             Sfx.Play(Sfx.Slash, 0.8f, 1.2f);
             hit();
@@ -612,7 +612,7 @@ namespace Ranksurge.Game
         static IEnumerator Verdict(IFxUnit a, List<IFxUnit> ts, Color c, Action<int> impact)
         {
             yield return Charge(a, c, 0.45f);
-            Sfx.Play(Sfx.Ult, 0.6f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.42f, 1.3f);
             var pillars = new List<LineRenderer>();
             foreach (var t in ts)
             {
@@ -625,7 +625,7 @@ namespace Ranksurge.Game
             for (int i = 0; i < ts.Count; i++)
             {
                 Fx.Impact(ts[i].Center, c, 1.3f);
-                Fx.Flash(Art.RingTex, ts[i].Feet, c, 0.5f, 5f, 0.45f, 0, 2.5f);
+                Fx.GroundRing(ts[i].Feet, c, 0.5f, 5f, 0.45f, 2.5f);
                 impact(i);
             }
             Fx.Shake(0.8f);
@@ -666,7 +666,7 @@ namespace Ranksurge.Game
                 yield return MoveBody(a, home, 0.1f, Ease.InCubic);
                 Fx.Shake(0.5f);
                 Sfx.Play(Sfx.HeavyHit, 0.8f, 0.7f);
-                Fx.Flash(Art.RingTex, a.Feet, c, 1f, 12f, 0.6f, 0, 2.5f);
+                Fx.GroundRing(a.Feet, c, 1f, 12f, 0.6f, 2.5f);
             }
             else yield return Charge(a, c, 0.22f);
             Sfx.Play(Sfx.Shield, 0.8f);

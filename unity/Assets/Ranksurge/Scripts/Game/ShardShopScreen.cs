@@ -58,7 +58,8 @@ namespace Ranksurge.Game
                 var buy = Ui.Button(row.transform, $"{(Picker(o) ? "Choose" : "Buy")}\n<size=30>{Shards(o.price)}</size>",
                     () => Pick(o), Ui.Style.Primary, 36);
                 buy.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 250, 170);
-                buy.SetEnabled(afford && any);
+                buy.SetEnabled(afford && any, !afford ? $"Needs {o.price - Save.shards:N0} more shards"
+                    : o.kind == OfferKind.EnergyTonic ? Energy.TonicBlock(Save, LoginCalendar.Today, Energy.Now()) : "No hunter can use this right now");
                 y += 250;
             }
             view.content.sizeDelta = new Vector2(0, y);
@@ -81,9 +82,7 @@ namespace Ranksurge.Game
                 return;
             }
             // Hunter picker: a sheet over the shop with every hunter this offer can give.
-            var shade = Ui.Image(Root, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "picker");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(Root, Palette.NavyDeep.WithA(0.75f), "picker");
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.Fill(30, 180, 30, 180);
             var t = Ui.Text(panel.transform, o.name, 44, Palette.GoldLight, TextAnchor.MiddleCenter, true);
@@ -145,7 +144,7 @@ namespace Ranksurge.Game
         {
             ShopResult r = default;
             if (!Chrome.Try(() => r = ShardShop.Buy(Save, o.id, hunterId, null, LoginCalendar.Today))) return;
-            Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
+            Sfx.Play(Sfx.Ult, 0.25f, 1.2f);
             string msg = o.kind switch
             {
                 OfferKind.SkillBook => $"Skill book added. You have {Save.skillBooks}.",

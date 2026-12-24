@@ -15,8 +15,7 @@ namespace Ranksurge.Game
         public static void Show(UnitState u, bool showAlliesUlt)
         {
             var root = App.I.UiRoot;
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.72f), "unit-sheet");
-            shade.rectTransform.Fill();
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.72f), "unit-sheet");
             shade.Tappable(() => Object.Destroy(shade.gameObject));
 
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
@@ -46,10 +45,10 @@ namespace Ranksurge.Game
             bool atkUp = u.statuses.Any(s => s.id == StatusId.AtkUp), defDown = u.statuses.Any(s => s.id == StatusId.DefDown);
             Line(sb, "Health", $"{Mathf.CeilToInt((float)u.hp):N0} / {u.maxHp:N0}  ({u.hp / Mathf.Max(1, u.maxHp) * 100:0}%)");
             if (u.shield >= 1) Line(sb, "Shield", $"{Mathf.CeilToInt((float)u.shield):N0}");
-            Line(sb, "Attack", atkUp ? $"{u.atk:N0}  <color=#FCD34D>→ {u.atk * (1 + Battle.Rules.AtkUp):N0} with Attack up</color>" : $"{u.atk:N0}");
+            Line(sb, "Attack", atkUp ? $"{u.atk:N0}  <color=#FCD34D>→ {u.atk * (1 + u.atkUp):N0} with Attack up</color>" : $"{u.atk:N0}");
             Line(sb, "Defense", defDown ? $"{u.def:N0}  <color=#C4B5FD>→ {u.def * (1 - Battle.Rules.DefDown):N0} with Defense down</color>" : $"{u.def:N0}");
             Line(sb, "Speed", $"{u.spd:0}  <color=#B9B2A6>(+{u.spd * Battle.Rules.MeterRate:0.#}% turn meter per tick)</color>");
-            Line(sb, "Crit chance", $"{u.crit * 100:0.#}%  <color=#B9B2A6>(crits deal {Battle.Rules.CritMult * 100:0}%)</color>");
+            Line(sb, "Crit chance", $"{Mathf.Min(100, (float)u.crit * 100):0.#}%  <color=#B9B2A6>(crits deal {Battle.CritDamage(u.crit) * 100:0}%)</color>");
             Line(sb, "Turn meter", $"{u.turnMeter * 100:0}%  <color=#B9B2A6>(acts at 100%)</color>");
             if (u.side == Side.Ally && u.kind != UnitKind.Monster) Line(sb, "Ultimate", u.ultCharge >= 1 ? "<color=#F2C86B>Ready</color>" : $"{u.ultCharge * 100:0}%");
             var typeLine = Affinities.SheetLine(u.affinity);
@@ -58,7 +57,7 @@ namespace Ranksurge.Game
             sb.Append("\n<b><color=#F2C86B>Statuses</color></b>\n");
             if (u.statuses.Count == 0) sb.Append("<color=#B9B2A6>None</color>\n");
             foreach (var st in u.statuses)
-                sb.Append($"<color={UnitView.StatusHex(st.id)}>{UnitView.StatusName(st.id)}</color>: {UnitView.StatusEffect(st.id)}, {st.turns} {(st.turns == 1 ? "turn" : "turns")} left\n");
+                sb.Append($"<color={UnitView.StatusHex(st.id)}>{UnitView.StatusName(st.id)}</color>: {(st.id == StatusId.AtkUp ? $"+{u.atkUp * 100:0.#}% attack" : UnitView.StatusEffect(st.id))}, {st.turns} {(st.turns == 1 ? "turn" : "turns")} left\n");
 
             sb.Append("\n<b><color=#F2C86B>Skills</color></b>\n");
             foreach (var sk in u.skills)

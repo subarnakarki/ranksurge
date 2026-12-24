@@ -229,11 +229,14 @@ namespace Ranksurge.Core
         /// <summary>
         /// How far a melee attacker steps toward a target <paramref name="dist"/> away: it stops at the
         /// target's edge plus its own radius and a swing's reach (so it never walks into a big body), and
-        /// never nearer than LungeStopMin, and never more than LungeMax.
+        /// never nearer than LungeStopMin, and never more than LungeMax. An attacker whose own strike lands
+        /// <paramref name="reach"/> metres ahead of its feet comes closer when it has to, but never so close that
+        /// the two bodies overlap.
         /// </summary>
-        public static float LungeStep(float dist, float targetRadius, float attackerRadius)
+        public static float LungeStep(float dist, float targetRadius, float attackerRadius, float reach = 0f)
         {
             float stop = Math.Max(LungeStopMin, targetRadius + attackerRadius + LungeReach);
+            if (reach > 0) stop = Math.Max(targetRadius + attackerRadius, Math.Min(stop, targetRadius + reach));
             return Math.Max(0, Math.Min(dist - stop, LungeMax));
         }
     }

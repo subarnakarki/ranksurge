@@ -98,5 +98,29 @@ namespace Ranksurge.Tests
             float y = BestBand(100, 0, 600, bands, 300);
             Assert.AreEqual(103, y, 0.01f);
         }
+
+        [Test]
+        public void TheThreeDViewIsDrawnAtMost1080Wide()
+        {
+            Assert.AreEqual(1f, RenderScale(720, 1600));
+            Assert.AreEqual(1f, RenderScale(1080, 2400));
+            Assert.AreEqual(1080, 1440 * RenderScale(1440, 3200), 0.5f);
+            Assert.AreEqual(RenderScale(1440, 3200), RenderScale(3200, 1440), "the short side counts, however it is held");
+            Assert.GreaterOrEqual(RenderScale(4000, 4000), 0.5f, "never blurred past half");
+        }
+
+        [Test]
+        public void ReusingTheLastResultGivesTheSameAnswer()
+        {
+            var pins = Enumerable.Range(0, 5).Select(i => new Box(i * 40, 300, 240, 170)).ToArray();
+            var fresh = Declutter(pins, new[] { Rail }, Screen);
+            var used = new Box[5];
+            for (int i = 0; i < 5; i++) used[i] = new Box(999, 999, 9, 9);
+            Assert.AreSame(used, Declutter(pins, new[] { Rail }, Screen, into: used));
+            CollectionAssert.AreEqual(fresh, used);
+            Assert.AreSame(used, SeparateVertical(pins, Screen, into: used));
+            CollectionAssert.AreEqual(SeparateVertical(pins, Screen), used);
+            Assert.AreEqual(3, Declutter(pins.Take(3).ToArray(), new[] { Rail }, Screen, into: used).Length, "a different count gets a new array");
+        }
     }
 }

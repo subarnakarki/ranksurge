@@ -100,17 +100,37 @@ namespace Ranksurge.Game
             return ps;
         }
 
+        static bool _warm;
+
+        /// <summary>
+        /// Makes the effect pictures and particle systems a battle can need, one a frame, so the first shield or
+        /// ultimate doesn't stop to draw them. Runs once per game, while the first battle opens.
+        /// </summary>
+        public static IEnumerator Prewarm()
+        {
+            if (_warm) yield break;
+            foreach (Kind k in System.Enum.GetValues(typeof(Kind))) { Emitter(k); yield return null; }
+            var pictures = new System.Func<Object>[]
+            {
+                () => Art.HexTex, () => Art.SpeedLines, () => Art.SlashTex, () => Art.RingTex, () => Art.BeamTex,
+                () => Art.ChainTex, () => Art.BoltTex, () => Art.NoiseTex, () => Art.FadeDownTex,
+            };
+            foreach (var make in pictures) { make(); yield return null; }
+            _warm = true;
+        }
+
         /// <summary>Emits count particles at pos, flying outward in a spread around dirDeg.</summary>
         public static void Burst(Kind kind, Vector3 pos, Color color, int count, float speed, float size, float life,
             float dirDeg = 90, float spreadDeg = 360, float radius = 0.05f, float speedJitter = 0.5f, float spin = 0)
         {
             var ps = Emitter(kind);
             var ep = new ParticleSystem.EmitParams();
+            var facing = Facing;
             for (int i = 0; i < count; i++)
             {
                 float ang = (dirDeg + Random.Range(-spreadDeg, spreadDeg) * 0.5f) * Mathf.Deg2Rad;
-                var dir = new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0);
-                var off = (Vector3)(Random.insideUnitCircle * radius);
+                var dir = facing * new Vector3(Mathf.Cos(ang), Mathf.Sin(ang), 0);
+                var off = facing * (Vector3)(Random.insideUnitCircle * radius);
                 ep.position = pos + off;
                 ep.velocity = dir * speed * Random.Range(1 - speedJitter, 1 + speedJitter);
                 ep.startSize = size * Random.Range(0.6f, 1.3f);
@@ -130,6 +150,27 @@ namespace Ranksurge.Game
             var sr = GlowSprite(tex, pos, color, fromScale, rotation, intensity, order);
             App.I.StartCoroutine(FlashRoutine(sr, fromScale, toScale, duration, ease ?? Ease.OutCubic, holdAlpha));
             return sr;
+        }
+
+        /// <summary>
+        /// A ring (or other mark) lying on the ground at a fighter's feet, under the fighters. The same size
+        /// spreads wider on screen lying down than it did standing up, so it is drawn a little smaller.
+        /// </summary>
+        public static SpriteRenderer GroundRing(Vector3 feet, Color color, float fromScale, float toScale, float duration,
+            float intensity = 2.5f, Texture2D tex = null, float roll = 0)
+        {
+            var sr = Flash(tex != null ? tex : Art.RingTex, feet + Vector3.up * 0.04f, color, fromScale * GroundScale, toScale * GroundScale, duration, 0, intensity, OrderBack);
+            sr.transform.rotation = Quaternion.Euler(90, roll, 0);
+            sr.sharedMaterial = Art.AdditiveGround;
+            return sr;
+        }
+        public const float GroundScale = 0.85f;
+
+        /// <summary>The way the camera looks: effect sprites and bursts are drawn flat to it. The battle camera
+        /// looks across the field at 45 degrees, so anything drawn in the world's X/Y plane is squeezed to 0.7 of its width.</summary>
+        static Quaternion Facing
+        {
+            get { var cam = App.I != null ? App.I.Cam : null; return cam != null ? cam.transform.rotation : Quaternion.identity; }
         }
 
         // Reduce flashing: where and when effects flashed in the last second.
@@ -172,7 +213,7 @@ namespace Ranksurge.Game
             go.transform.SetParent(Root, false);
             go.transform.position = pos;
             go.transform.localScale = new Vector3(scale, scale, 1);
-            go.transform.rotation = Quaternion.Euler(0, 0, rotation);
+            go.transform.rotation = Facing * Quaternion.Euler(0, 0, rotation);
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Art.S(tex);
             sr.sharedMaterial = Art.Additive;
@@ -222,7 +263,7 @@ namespace Ranksurge.Game
             var pts = new Vector3[segments + 1];
             while (t < duration)
             {
-                var perp = Vector3.Cross(b - a, Vector3.forward).normalized;
+                var perp = Vector3.Cross(b - a, Facing * Vector3.forward).normalized;
                 for (int i = 0; i <= segments; i++)
                 {
                     float k = i / (float)segments;
@@ -255,7 +296,13 @@ namespace Ranksurge.Game
                 if (core) core.transform.position = p;
                 if (hot) hot.transform.position = p;
                 var dir = p - prev;
-                if (core && dir.sqrMagnitude > 0.0001f && !spinHead) core.transform.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg);
+                if (core && dir.sqrMagnitude > 0.0001f && !spinHead)
+                {
+                    // The head points along its path as the camera sees it.
+                    var facing = Facing;
+                    var seen = Quaternion.Inverse(facing) * dir;
+                    core.transform.rotation = facing * Quaternion.Euler(0, 0, Mathf.Atan2(seen.y, seen.x) * Mathf.Rad2Deg);
+                }
                 if (core && spinHead) core.transform.Rotate(0, 0, 900 * Time.deltaTime);
                 Burst(trail, p, color, 2, 0.6f, size * 0.45f, 0.35f, 0, 360, size * 0.2f);
                 prev = p;
@@ -265,9 +312,23 @@ namespace Ranksurge.Game
             if (hot) Object.Destroy(hot.gameObject);
         }
 
+        static readonly List<IFxUnit> _missed = new List<IFxUnit>();
+
+        /// <summary>True while an action that misses everyone is playing: nothing lands, so nothing shakes, freezes or thuds.</summary>
+        public static bool Whiff { get; private set; }
+
+        /// <summary>Names the targets the playing action misses, so its effect shows no contact on them. Pass nothing once it is over.</summary>
+        public static void Misses(IEnumerable<IFxUnit> missed = null, bool all = false)
+        {
+            _missed.Clear();
+            if (missed != null) _missed.AddRange(missed);
+            Whiff = all;
+        }
+
         /// <summary>Standard hit: flash, sparks and a ring at the target.</summary>
         public static void Impact(Vector3 p, Color color, float power = 1f)
         {
+            foreach (var m in _missed) if ((m.Center - p).sqrMagnitude < 0.36f) return;
             // Both start near full size: the hit-stop holds the first frame, so that is the one people see.
             Flash(Art.GlowTex, p, color, 1.6f * power, 2.6f * power, 0.28f, 0, 3f);
             Flash(Art.RingTex, p, color, 1.2f * power, 2.8f * power, 0.35f, 0, 2.5f);
@@ -280,7 +341,7 @@ namespace Ranksurge.Game
         static float _trauma;
         /// <summary>Shakes the camera at least this hard. Hits close together take the strongest instead of adding up,
         /// so 3x speed does not shake harder than 1x.</summary>
-        public static void Shake(float amount) { _trauma = Mathf.Clamp(amount, _trauma, 1.2f); }
+        public static void Shake(float amount) { if (!Whiff) _trauma = Mathf.Clamp(amount, _trauma, 1.2f); }
         /// <summary>Adds to the shake: the long rumbles of the death cues are built from small steps.</summary>
         public static void Rumble(float amount) { _trauma = Mathf.Min(1.2f, _trauma + amount); }
 
@@ -305,15 +366,17 @@ namespace Ranksurge.Game
         /// </summary>
         public static IEnumerator HitStop(float seconds)
         {
+            if (Whiff) yield break;
             float end = Time.realtimeSinceStartup + Mathf.Clamp(seconds, HitStopMin, HitStopMax);
             if (end > _stopUntil) _stopUntil = end;
             Time.timeScale = 0.03f;
             while (Time.realtimeSinceStartup < end) yield return null;
-            if (Time.realtimeSinceStartup >= _stopUntil) Time.timeScale = App.I.TimeScale;
+            if (Time.realtimeSinceStartup >= _stopUntil) App.I.ApplyTime();
         }
 
         public static void ClearAll()
         {
+            Misses();
             foreach (var ps in _emitters.Values) if (ps) ps.Clear();
             if (_root == null) return;
             for (int i = _root.childCount - 1; i >= 0; i--)

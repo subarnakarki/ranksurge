@@ -141,6 +141,8 @@ namespace Ranksurge.Game
             var hunters = ordered.Where(k => !k.StartsWith("echo:")).ToList();
             var echoes = ordered.Where(k => k.StartsWith("echo:")).ToList();
             var view = Scroll.Make(Root, "grid", 0, 180, 0, 610);
+            _toMake.Clear();
+            _trainable = Nudges.Trainable(Save);
             float y = 6;
             if (hunters.Count == 0 && echoes.Count == 0)
             {
@@ -151,6 +153,41 @@ namespace Ranksurge.Game
             y = Section(view.content, "Hunters", hunters, y);
             y = Section(view.content, "Boss echoes", echoes, y);
             view.content.sizeDelta = new Vector2(0, y + 20);
+            _grid = view;
+            FillCards(_gridAt, 0);
+        }
+
+        ScrollRect _grid;
+        List<string> _trainable;
+        /// <summary>Where the list was scrolled to, so a rebuild makes the cards on screen first.</summary>
+        float _gridAt;
+        /// <summary>Cards not made yet: top edge down from the list's top, and what makes them.</summary>
+        readonly List<(float top, Action make)> _toMake = new List<(float, Action)>();
+        const float CardH = 430;
+
+        /// <summary>
+        /// Makes the cards in view (and a row either side) at once, then a few more each frame. All fifty with
+        /// their portraits in one go froze the screen as it opened.
+        /// </summary>
+        void FillCards(float at, int extra)
+        {
+            float top = at - CardH, bottom = at + (_grid ? _grid.viewport.rect.height : 0) + CardH;
+            for (int i = 0; i < _toMake.Count; i++)
+            {
+                var c = _toMake[i];
+                bool inView = c.top + CardH > top && c.top < bottom;
+                if (!inView && extra <= 0) continue;
+                if (!inView) extra--;
+                _toMake.RemoveAt(i--);
+                c.make();
+            }
+        }
+
+        public override void Tick(float dt)
+        {
+            if (!_grid) return;
+            _gridAt = _grid.content.anchoredPosition.y;
+            if (_toMake.Count > 0) FillCards(_gridAt, 2);
         }
 
         float Section(RectTransform content, string title, List<string> keys, float y)
@@ -161,23 +198,26 @@ namespace Ranksurge.Game
             var line = Ui.Image(content, Art.Pixel, Palette.Gold.WithA(0.35f), "rule");
             line.rectTransform.Strip(true, -y - 56, 2, 30);
             y += 72;
-            const int cols = 3; const float w = 330, h = 430, gap = 20;
+            const int cols = 3; const float w = 330, h = CardH, gap = 20;
             for (int i = 0; i < keys.Count; i++)
             {
                 string key = keys[i];
                 float x = 30 + (i % cols) * (w + gap), cy = y + (i / cols) * (h + gap);
-                var card = Card(content, key, w, h);
-                card.rectTransform.At(0, 1, x, -cy, w, h);
-                card.Tappable(() =>
+                _toMake.Add((cy, () =>
                 {
-                    if (_slot >= 0)
+                    var card = Card(content, key, w, h);
+                    card.rectTransform.At(0, 1, x, -cy, w, h);
+                    card.Tappable(() =>
                     {
-                        var t = Save.team.ToList();
-                        t[_slot] = key;
-                        if (Chrome.Try(() => Progression.SetTeam(Save, t))) { Sfx.Play(Sfx.Shield, 0.5f, 1.3f); Chrome.Toast($"{GameData.UnitName(key)} joined the team", Palette.Gold); _slot = -1; App.Show(this); }
-                    }
-                    else App.Show(new HunterScreen(key));
-                });
+                        if (_slot >= 0)
+                        {
+                            var t = Save.team.ToList();
+                            t[_slot] = key;
+                            if (Chrome.Try(() => Progression.SetTeam(Save, t))) { Sfx.Play(Sfx.Shield, 0.5f, 1.3f); Chrome.Toast($"{GameData.UnitName(key)} joined the team", Palette.Gold); _slot = -1; App.Show(this); }
+                        }
+                        else App.Show(new HunterScreen(key));
+                    });
+                }));
             }
             return y + ((keys.Count + cols - 1) / cols) * (h + gap) + 10;
         }
@@ -221,7 +261,7 @@ namespace Ranksurge.Game
                 t.rectTransform.Fill();
                 tag.gameObject.AddComponent<Pulse>();
             }
-            else if ((key == "kai" && Save.kai.unspentPoints > 0) || Nudges.Trainable(Save).Contains(key))
+            else if ((key == "kai" && Save.kai.unspentPoints > 0) || _trainable.Contains(key))
             {
                 // A red dot when this hunter has something waiting: Kai's stat points, or training the gold covers.
                 var dot = Ui.Image(card.transform, Art.Circle, Palette.Hex("#F87171"), "todo-dot");
@@ -237,7 +277,8 @@ namespace Ranksurge.Game
     {
         public static ScrollRect Make(RectTransform parent, string name, float left, float bottom, float right, float top)
         {
-            var root = Ui.Rect(parent, name).Fill(left, bottom, right, top);
+            // Its own canvas, so scrolling a long list doesn't rebuild the rest of the screen each frame.
+            var root = Ui.Rect(parent, name).Fill(left, bottom, right, top).OwnCanvas(touch: true);
             var sr = root.gameObject.AddComponent<ScrollRect>();
             var viewport = Ui.Rect(root, "viewport").Fill();
             viewport.gameObject.AddComponent<RectMask2D>();
@@ -257,6 +298,22 @@ namespace Ranksurge.Game
             sr.decelerationRate = 0.12f;
             return sr;
         }
+
+        /// <summary>Where each list under a screen is scrolled to, by the list's name.</summary>
+        public static Dictionary<string, float> Read(Transform root)
+        {
+            var at = new Dictionary<string, float>();
+            foreach (var sr in root.GetComponentsInChildren<ScrollRect>()) if (sr.content) at[sr.name] = sr.content.anchoredPosition.y;
+            return at;
+        }
+
+        /// <summary>Puts lists back, never past the end of one that got shorter.</summary>
+        public static void Write(Transform root, Dictionary<string, float> at)
+        {
+            foreach (var sr in root.GetComponentsInChildren<ScrollRect>())
+                if (sr.content && at.TryGetValue(sr.name, out var y))
+                    sr.content.anchoredPosition = new Vector2(0, Mathf.Clamp(y, 0, Mathf.Max(0, sr.content.rect.height - sr.viewport.rect.height)));
+        }
     }
 
     /// <summary>One unit up close: art, stats, Kai's stat points, training, skill upgrades and gear.</summary>
@@ -265,6 +322,7 @@ namespace Ranksurge.Game
         readonly string _key;
         static int _tab;
 
+        public override string Place => $"{base.Place} {_key} {_tab} {(_tab == 2 ? GearPanel.Showing : "")}";
         public HunterScreen(string key) { _key = key; }
         /// <summary>Opens on a tab: 0 stats, 1 skills, 2 gear.</summary>
         public HunterScreen(string key, int tab) { _key = key; _tab = tab; }
@@ -310,7 +368,8 @@ namespace Ranksurge.Game
             if (tb) tb.rectTransform.AtC(0, 1, 185, -295, 54, 54);
             var name = Ui.Text(Root, GameData.UnitName(_key), 60, Palette.GoldLight, TextAnchor.MiddleLeft, true).Outlined(color.WithA(0.8f), 3).Shadowed(4, 0.8f);
             name.rectTransform.At(0, 1, 236, -150, 640, 84);
-            var lvl = Ui.Text(Root, $"Lv {Progression.LevelOf(Save, _key)}   <color=#F2C86B>{Ui.Stars(Progression.StarsOf(Save, _key))}</color>   ⚡ {Progression.Power(Save, _key):N0}", 34, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
+            string Line() => $"Lv {Progression.LevelOf(Save, _key)}   <color=#F2C86B>{Ui.Stars(Progression.StarsOf(Save, _key))}</color>   ⚡ {Progression.Power(Save, _key):N0}";
+            var lvl = Ui.Text(Root, Line(), 34, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
             lvl.rectTransform.At(0, 1, 238, -236, 700, 50);
             string rank = Chrome.KeyRank(_key, Save);
             var badge = Ui.Image(Root, Art.Diamond, Palette.Rank(rank), "rank");
@@ -319,7 +378,7 @@ namespace Ranksurge.Game
             r.rectTransform.Fill();
             Tabs(-340);
             var content = Ui.Rect(Root, "content").Fill(30, 40, 30, 450);
-            new GearPanel(this, content, Save, _key).Build();
+            new GearPanel(this, content, Save, _key, () => lvl.text = Line()).Build();
         }
 
         public override void Back() => App.Show(new RosterScreen());
@@ -415,7 +474,7 @@ namespace Ranksurge.Game
             var parts = StatDetail.Breakdown(Save, _key);
             var shown = StatDetail.Values(_withoutGear ? parts.withoutGear : parts.total);
             var start = StatDetail.Values(parts.start); var lv = StatDetail.Values(parts.levels);
-            var starV = StatDetail.Values(parts.stars); var pt = StatDetail.Values(parts.points); var gr = StatDetail.Values(parts.gear);
+            var starV = StatDetail.Values(parts.stars); var pt = StatDetail.Values(parts.points); var gr = StatDetail.Values(parts.gear); var sg = StatDetail.Values(parts.sigils);
             for (int i = 0; i < 5; i++)
             {
                 var row = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "stat" + i);
@@ -425,8 +484,9 @@ namespace Ranksurge.Game
                 var v = Ui.Text(row.transform, StatDetail.Format(i, shown[i]), 38, Palette.TextMain, TextAnchor.UpperRight, true);
                 v.rectTransform.Fill(0, 0, 30, 6);
                 string Part(string label, double d) => Math.Abs(d) < 1e-6 ? null : $"{label} {StatDetail.FormatDelta(i, d)}";
-                var bits = new[] { $"Base {StatDetail.Format(i, start[i])}", Part("Levels", lv[i]), Part("Stars", starV[i]), Part("Points", pt[i]),
+                var bits = new[] { $"Base {StatDetail.Format(i, start[i])}", Part("Levels", lv[i]), Part("Stars", starV[i]), Part("Points", pt[i]), Part("Sigils", sg[i]),
                     _withoutGear ? null : Part("<color=#4ADE80>Gear</color>", gr[i]) }.Where(x => x != null);
+                if (i == 4 && shown[i] > 1) bits = bits.Append($"over 100% adds {(Battle.CritDamage(shown[i]) - Battle.Rules.CritMult) * 100:0}% crit damage");
                 var detail = Ui.Text(row.transform, string.Join("  ·  ", bits), 24, Palette.TextDim, TextAnchor.LowerLeft);
                 detail.rectTransform.Fill(30, 8, 30, 0);
             }
@@ -447,12 +507,25 @@ namespace Ranksurge.Game
                     string st = stats[i];
                     var btn = Ui.Button(c, labels[i], () => { if (Chrome.Try(() => Progression.SpendStatPoint(Save, st))) { Sfx.Play(Sfx.Coin, 0.5f); App.Show(this); } }, Ui.Style.Secondary, 30);
                     btn.GetComponent<RectTransform>().At(0, 1, i * 345, -y, 330, 96);
-                    btn.SetEnabled(Save.kai.unspentPoints > 0);
+                    btn.SetEnabled(Save.kai.unspentPoints > 0, "No stat points. Each level gives 5.");
                 }
                 y += 110;
-                var tip = Ui.Text(c, "Kai grows by fighting. Each level gives 5 stat points.", 26, Palette.TextDim, TextAnchor.MiddleLeft);
+                var tip = Ui.Text(c, $"One point: STR +{GameData.StrAtk:0.#} attack · VIT +{GameData.VitHp:0} health, +{GameData.VitDef:0.#} defense · AGI +{GameData.AgiSpd:0.#} speed, +{GameData.AgiCrit * 100:0.##}% crit", 26, Palette.TextDim, TextAnchor.MiddleLeft);
                 tip.rectTransform.Strip(true, -y, 44);
+                tip.resizeTextForBestFit = true; tip.resizeTextMinSize = 20; tip.resizeTextMaxSize = 26;
                 y += 60;
+                var sp = Save.kai.statPoints;
+                if (Save.kai.statResets > 0 && sp.str + sp.vit + sp.agi > 0)
+                {
+                    var reset = Ui.Button(c, "Take all points back  (free, once)", () => Chrome.Dialog("Take all points back?",
+                        $"All {sp.str + sp.vit + sp.agi} spent points come back for you to spend again. You can do this once.", "Take back", () =>
+                        {
+                            int n = 0;
+                            if (Chrome.Try(() => n = Progression.ResetStatPoints(Save))) { Chrome.Toast($"{n} points to spend", Palette.Gold); App.Show(this); }
+                        }), Ui.Style.Secondary, 30);
+                    reset.GetComponent<RectTransform>().Strip(true, -y, 90);
+                    y += 110;
+                }
             }
             else
             {
@@ -469,7 +542,7 @@ namespace Ranksurge.Game
                     }
                 }, Ui.Style.Primary, 36);
                 btn.GetComponent<RectTransform>().Strip(true, -y, 110);
-                btn.SetEnabled(!cap && Save.gold >= cost);
+                btn.SetEnabled(!cap && Save.gold >= cost, cap ? (echoKey ? "Rank this Echo up to raise the cap" : "Level cap reached") : $"Needs {cost - Save.gold:N0} more gold");
                 var gain = UpgradePreview.Train(Save, _key);
                 if (gain.Count > 0)
                 {
@@ -481,8 +554,52 @@ namespace Ranksurge.Game
                 if (Save.Hunter(_key) is HunterProgress hp) y = AscensionPanel(c, hp, y);
                 else if (echoKey) y = EchoRankPanel(c, Save.EchoOf(_key.Substring(5)), y);
             }
-            if (!_key.StartsWith("echo:")) y = LooksPanel(c, y);
+            if (!_key.StartsWith("echo:")) { y = SigilPanel(c, y); y = LooksPanel(c, y); }
             c.sizeDelta = new Vector2(0, y + 20);
+        }
+
+        /// <summary>Surge Sigils on this hunter: +1% attack or health each, five at most, and two refunds for the whole game.</summary>
+        float SigilPanel(RectTransform c, float y)
+        {
+            var on = Sigils.On(Save, _key);
+            // Before the first one there is nothing to decide here yet.
+            if (Save.sigils == 0 && on.Total == 0 && Save.sigilRefunds == 0 && !Difficulties.Unlocked(Save, Difficulty.Medium)) return y;
+            bool worn = on.Total > 0;
+            float h = worn ? 370 : 260;
+            var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "sigils");
+            box.rectTransform.Strip(true, -y, h);
+            var head = Ui.Text(box.transform, $"Surge Sigils   <color=#F2C86B>{new string('◆', on.Total)}</color><color=#8A8FA8>{new string('◇', Sigils.MaxPerHunter - on.Total)}</color>", 36, Palette.GoldLight, TextAnchor.MiddleLeft, true);
+            head.rectTransform.Strip(true, -16, 56, 30);
+            string has = worn ? $"+{on.atk}% attack, +{on.hp}% health.  " : "";
+            var sub = Ui.Text(box.transform, $"{has}You have {Save.sigils}. Each Medium and Hard boss pays one the first time.", 28, Palette.TextDim, TextAnchor.MiddleLeft);
+            sub.rectTransform.Strip(true, -72, 44, 30);
+            sub.resizeTextForBestFit = true; sub.resizeTextMinSize = 20; sub.resizeTextMaxSize = 28;
+            var why = Sigils.Block(Save, _key);
+            void Add(string label, bool attack, float x)
+            {
+                var b = Ui.Button(box.transform, label, () =>
+                {
+                    if (!Chrome.Try(() => Sigils.Place(Save, _key, attack))) return;
+                    Sfx.Play(Sfx.Reveal, 0.6f, 1.2f);
+                    App.Show(this);
+                }, Ui.Style.Primary, 32);
+                b.GetComponent<RectTransform>().AtC(x, 1, 0, -182, 450, 100);
+                b.SetEnabled(why == null, why);
+            }
+            Add("+1% attack", true, 0.26f);
+            Add("+1% health", false, 0.74f);
+            if (worn)
+            {
+                int left = Sigils.RefundsLeft(Save);
+                var back = Ui.Button(box.transform, $"Take them back  ({left} of {Sigils.FreeRefunds} left)", () => Chrome.Dialog("Take these sigils back?",
+                    $"All {on.Total} sigils on {GameData.UnitName(_key)} come back to you. You can do this {(left == 1 ? "one more time" : "twice")}, on any hunter.", "Take back", () =>
+                    {
+                        if (Chrome.Try(() => Sigils.Refund(Save, _key))) App.Show(this);
+                    }), Ui.Style.Ghost, 30);
+                back.GetComponent<RectTransform>().AtC(0.5f, 1, 0, -302, 620, 96);
+                back.SetEnabled(left > 0, Sigils.RefundBlock(Save, _key));
+            }
+            return y + h + 20;
         }
 
         /// <summary>The Echo's rank, its shards toward the next one, what each rank gives, and the rank-up button.</summary>
@@ -504,7 +621,7 @@ namespace Ranksurge.Game
             float ty = 116;
             foreach (var (tier, text, unlocked) in track)
             {
-                string mark = unlocked ? "<color=#4ADE80>✓</color>" : "<color=#5B5560>○</color>";
+                string mark = unlocked ? "<color=#4ADE80>✓</color>" : "<color=#A7ADC4>○</color>";
                 var line = Ui.Text(box.transform, $"{mark}  <color=#F2C86B>{tier}  </color>{text}", 27, unlocked ? Palette.TextMain : Palette.TextDim, TextAnchor.MiddleLeft);
                 line.rectTransform.Strip(true, -ty, 46, 30);
                 line.resizeTextForBestFit = true; line.resizeTextMinSize = 18; line.resizeTextMaxSize = 27;
@@ -515,7 +632,7 @@ namespace Ranksurge.Game
             {
                 if (Chrome.Try(() => EchoRank.RankUp(Save, e.id)))
                 {
-                    Sfx.Play(Sfx.Ult, 0.6f, 1.2f);
+                    Sfx.Play(Sfx.Ult, 0.3f, 1.2f);
                     Chrome.Toast($"{GameData.UnitName(_key)} reached Echo rank {e.tier}", Palette.Gold);
                     App.Show(this);
                 }
@@ -523,7 +640,7 @@ namespace Ranksurge.Game
             var rt = b.GetComponent<RectTransform>();
             rt.anchorMin = new Vector2(0, 0); rt.anchorMax = new Vector2(1, 0); rt.pivot = new Vector2(0.5f, 0);
             rt.offsetMin = new Vector2(24, 20); rt.offsetMax = new Vector2(-24, 100);
-            b.SetEnabled(!top && e.shards >= need);
+            b.SetEnabled(!top && e.shards >= need, top ? null : $"Needs {need - e.shards} more Echo shards");
             return y + h + 20;
         }
 
@@ -534,14 +651,14 @@ namespace Ranksurge.Game
             float h = 110 + track.Count * 50 + 120;
             var box = Ui.Panel(c, new Color(1, 1, 1, 0.05f), "ascension");
             box.rectTransform.Strip(true, -y, h);
-            var head = Ui.Text(box.transform, $"Ascension   <color=#F2C86B>{Ui.Stars(hp.stars)}</color><color=#5B5560>{new string('★', Ascension.MaxStars - hp.stars)}</color>", 36, Palette.GoldLight, TextAnchor.MiddleLeft, true);
+            var head = Ui.Text(box.transform, $"Ascension   <color=#F2C86B>{Ui.Stars(hp.stars)}</color><color=#8A8FA8>{new string('★', Ascension.MaxStars - hp.stars)}</color>", 36, Palette.GoldLight, TextAnchor.MiddleLeft, true);
             head.rectTransform.Strip(true, -16, 56, 30);
             var sub = Ui.Text(box.transform, hp.stars < Ascension.MaxStars ? "Summon this hunter again to add a star." : $"Max stars. New copies give {Ascension.ShardsPerCopy[GameData.Hunters[_key].rank ?? HunterRank.B]} shards.", 26, Palette.TextDim, TextAnchor.MiddleLeft);
             sub.rectTransform.Strip(true, -70, 40, 30);
             float ty = 116;
             foreach (var (stars, text, unlocked) in track)
             {
-                string mark = unlocked ? "<color=#4ADE80>✓</color>" : "<color=#5B5560>○</color>";
+                string mark = unlocked ? "<color=#4ADE80>✓</color>" : "<color=#A7ADC4>○</color>";
                 string label = stars > Ascension.MaxStars ? "" : $"{stars}★  ";
                 var line = Ui.Text(box.transform, $"{mark}  <color=#F2C86B>{label}</color>{text}", 27, unlocked ? Palette.TextMain : Palette.TextDim, TextAnchor.MiddleLeft);
                 line.rectTransform.Strip(true, -ty, 46, 30);
@@ -592,7 +709,7 @@ namespace Ranksurge.Game
                 rt.anchorMin = new Vector2(col / 2f, 1); rt.anchorMax = new Vector2((col + 1) / 2f, 1);
                 rt.pivot = new Vector2(0.5f, 1);
                 rt.offsetMin = new Vector2(24, -(90 + row * 110 + 96)); rt.offsetMax = new Vector2(-24, -(90 + row * 110));
-                b.SetEnabled(!on && (can || skin != null));
+                b.SetEnabled(!on && (can || skin != null), on ? null : "Opens at 6 stars");
             }
             if (skins)
             {
@@ -655,10 +772,10 @@ namespace Ranksurge.Game
                 bool max = block == "Max level";
                 var btn = Ui.Button(row.transform, max ? "Max level" : $"Upgrade  ● {cost:N0}", () =>
                 {
-                    if (Chrome.Try(() => Progression.UpgradeSkill(Save, _key, slot))) { Sfx.Play(Sfx.Ult, 0.5f, 1.4f); App.Show(this); }
+                    if (Chrome.Try(() => Progression.UpgradeSkill(Save, _key, slot))) { Sfx.Play(Sfx.Ult, 0.25f, 1.4f); App.Show(this); }
                 }, Ui.Style.Primary, 28);
                 btn.GetComponent<RectTransform>().At(1, 0, -20, 16, 320, 70);
-                btn.SetEnabled(block == null);
+                btn.SetEnabled(block == null, block == "Not enough gold" ? $"Needs {cost - Save.gold:N0} more gold" : block);
                 bool bookOk = false;
                 if (!max && Save.skillBooks > 0)
                 {
@@ -669,7 +786,7 @@ namespace Ranksurge.Game
                 {
                     var book = Ui.Button(row.transform, $"Use book ({Save.skillBooks})", () =>
                     {
-                        if (Chrome.Try(() => Progression.UpgradeSkill(Save, _key, slot, useBook: true))) { Sfx.Play(Sfx.Ult, 0.5f, 1.4f); App.Show(this); }
+                        if (Chrome.Try(() => Progression.UpgradeSkill(Save, _key, slot, useBook: true))) { Sfx.Play(Sfx.Ult, 0.25f, 1.4f); App.Show(this); }
                     }, Ui.Style.Secondary, 26);
                     book.GetComponent<RectTransform>().At(1, 0, -350, 16, 260, 70);
                 }

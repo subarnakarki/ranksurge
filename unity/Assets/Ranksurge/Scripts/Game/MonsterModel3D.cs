@@ -160,7 +160,7 @@ namespace Ranksurge.Game
         /// <summary>Seconds until the playing clip's hit lands (the shared library's measured impact
         /// frames), so effects and damage wait for the strike instead of firing at the wind-up.</summary>
         public float ImpactDelay(SkillSlot slot) =>
-            MonsterModels.ImpactDelay(slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
+            MonsterModels.ImpactDelay(Key, slot) / (_animator != null ? Mathf.Max(0.5f, _animator.speed) : 1f);
 
         public void PlayAttack() => PlaySkill(SkillSlot.Basic);
         public void PlayUltimate() => PlaySkill(SkillSlot.Ultimate);
@@ -192,8 +192,9 @@ namespace Ranksurge.Game
         void Trigger(string name)
         {
             if (_down) return;
-            if (_animator != null && _animator.runtimeAnimatorController != null)
-                _animator.SetTrigger(name);
+            if (_animator == null || _animator.runtimeAnimatorController == null) return;
+            foreach (var move in HunterModels.Moves) if (move != name) _animator.ResetTrigger(move);
+            _animator.SetTrigger(name);
         }
 
         public void SetActive(bool on) => Root.gameObject.SetActive(on);

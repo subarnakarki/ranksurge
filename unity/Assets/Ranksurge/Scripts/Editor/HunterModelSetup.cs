@@ -81,7 +81,7 @@ namespace Ranksurge.EditorTools
 
         /// <summary>Bump when the generated controllers change shape (parameters, states, speeds),
         /// so an editor that already has controllers rebuilds them on open.</summary>
-        public const int ControllerVersion = 2;
+        public const int ControllerVersion = 3;
         static string StampPath => Root + "/.controllers-version";
 
         static bool StampCurrent =>
@@ -253,6 +253,7 @@ namespace Ranksurge.EditorTools
             // Only some hunters have a painted face yet, so a missing one is not an error.
             rig.faceMap = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "-face.png");
             rig.controller = controller;
+            if (HunterModels.TryModeledWeapon(model, out var weapon)) rig.weaponTip = TipOnBone(inst, weapon);
             var animator = inst.GetComponent<Animator>();
             if (animator != null)
             {
@@ -262,6 +263,34 @@ namespace Ranksurge.EditorTools
             Directory.CreateDirectory(RigPrefabDir);
             PrefabUtility.SaveAsPrefabAsset(inst, RigPrefab(model));
             Object.DestroyImmediate(inst);
+        }
+
+        /// <summary>
+        /// A mesh weapon's registered tip in its bone's own space. The tip is a share of the height in the bind pose, so
+        /// it goes through the mesh's bind matrix; the pose the file stands in is a different one (Sera's trail used to
+        /// start half her height away from her sword).
+        /// </summary>
+        static Vector3 TipOnBone(GameObject inst, HunterModels.ModeledWeapon weapon)
+        {
+            foreach (var smr in inst.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                int At(string name) => System.Array.FindIndex(smr.bones, b => b != null && b.name == name);
+                int bone = At(weapon.Bone), hips = At("mixamorig:Hips"), head = At("mixamorig:Head");
+                if (bone < 0 || hips < 0 || head < 0) continue;
+                var bind = smr.sharedMesh.bindposes;
+                // Some files stand along Y and some along Z: up is the axis from the hips to the head.
+                Vector3 spine = bind[head].inverse.GetColumn(3) - bind[hips].inverse.GetColumn(3);
+                bool y = Mathf.Abs(spine.y) > Mathf.Abs(spine.z);
+                float floor = float.MaxValue, top = float.MinValue;
+                foreach (var v in smr.sharedMesh.vertices)
+                {
+                    floor = Mathf.Min(floor, y ? v.y : v.z);
+                    top = Mathf.Max(top, y ? v.y : v.z);
+                }
+                var t = weapon.Tip * (top - floor);
+                return bind[bone].MultiplyPoint3x4(y ? new Vector3(t.x, t.y + floor, t.z) : new Vector3(t.x, -t.z, t.y + floor));
+            }
+            return Vector3.zero;
         }
 
         /// <summary>The rig model whose FBX or textures live at this asset path, or null.</summary>

@@ -11,10 +11,11 @@ namespace Ranksurge.EditorTools
     /// Import settings and generated assets for the standalone Meshy weapon props
     /// (plans/2026-12-15-weapon-props.md). Like the hunter models, the repo carries scripts
     /// and art, not generated Unity assets: each prop's source FBX and base texture live in
-    /// Assets/Ranksurge/Models/Weapons, and this builds a URP Lit material and a prefab per
+    /// Assets/Ranksurge/Models/Weapons, and this builds a material and a prefab per
     /// prop at Resources/Models/Weapons, which Hunter3D loads by name. Meshy weapon exports
     /// carry only a base-colour texture (their materials read metallic 0, roughness 0.8), so
-    /// the material takes the map plus fixed metal/smoothness values.
+    /// the material takes the map plus a fixed highlight. It uses the hunters' own shader, so a weapon shares its
+    /// owner's light, haze, hit flash and dissolve.
     /// </summary>
     public static class WeaponPropSetup
     {
@@ -38,8 +39,18 @@ namespace Ranksurge.EditorTools
             return null;
         }
 
+        /// <summary>The fighters' shader, so a weapon is lit, flashes and dissolves with its owner.</summary>
+        public const string PropShader = "Ranksurge/Hunter";
+
         public static bool NeedsSetup =>
-            AllProps.Any(n => File.Exists(SourceFbx(n)) && !File.Exists(PrefabPath(n)));
+            AllProps.Any(n => File.Exists(SourceFbx(n)) && (!File.Exists(PrefabPath(n)) || !UsesPropShader(n)));
+
+        /// <summary>False for a material made before the props moved to the fighters' shader.</summary>
+        static bool UsesPropShader(string name)
+        {
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath(name));
+            return mat != null && mat.shader != null && mat.shader.name == PropShader;
+        }
 
         [MenuItem("Ranksurge/Set Up Weapon Props")]
         public static void Apply()
@@ -72,7 +83,7 @@ namespace Ranksurge.EditorTools
 
         static Material BuildMaterial(string name)
         {
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
+            var shader = Shader.Find(PropShader);
             if (shader == null) return null;
             string path = MaterialPath(name);
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -82,28 +93,14 @@ namespace Ranksurge.EditorTools
                 AssetDatabase.CreateAsset(mat, path);
             }
             mat.shader = shader;
-            mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(BaseMapPath(name)));
-            // The shading is baked into the Meshy map; a touch of metalness and mid
-            // smoothness keep the steel reading as steel under the arena light.
-            mat.SetFloat("_Metallic", 0.25f);
-            mat.SetFloat("_Smoothness", 0.4f);
-            // Kai's rank blades and chain link carry their gold in the base map (runes,
-            // guard, chain wrap). URP Lit alone washed that gold out under the flat arena
-            // light — on device the S dagger read as a plain dark blade with no gold at
-            // all (plans/2026-12-15-kai-battle-weapon.md). Feed the same map to emission
-            // under a warm tint: the gold texels glow gold, the near-black blade texels
-            // stay dark.
-            if (name.StartsWith("kai-blade-") || name == "kai-chain-link")
-            {
-                mat.SetTexture("_EmissionMap", AssetDatabase.LoadAssetAtPath<Texture2D>(BaseMapPath(name)));
-                mat.SetColor("_EmissionColor", new Color(1.0f, 0.78f, 0.34f) * 1.15f);
-                mat.EnableKeyword("_EMISSION");
-            }
-            else
-            {
-                mat.SetTexture("_EmissionMap", null);
-                mat.DisableKeyword("_EMISSION");
-            }
+            mat.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(BaseMapPath(name)));
+            // The shading is baked into the Meshy map; a soft highlight keeps the steel reading as steel.
+            mat.SetFloat("_Gloss", 0.22f);
+            // Kai's rank blades and chain link carry their gold in the base map (runes, guard, chain
+            // wrap), and under a flat light the S dagger read as a plain dark blade
+            // (plans/2026-12-15-kai-battle-weapon.md). The gold texels glow; the near-black ones stay dark.
+            mat.SetColor("_Glow", name.StartsWith("kai-blade-") || name == "kai-chain-link"
+                ? new Color(1.0f, 0.78f, 0.34f) * 1.15f : Color.black);
             EditorUtility.SetDirty(mat);
             return mat;
         }

@@ -140,6 +140,9 @@ namespace Ranksurge.Tests
             float step = LungeStep(7f, 3.2f, 0.7f);
             Assert.AreEqual(7f - (3.2f + 0.7f + LungeReach), step, 1e-4, "stops at the boss's edge plus its own radius");
             Assert.AreEqual(5.6f - LungeStopMin, LungeStep(5.6f, 0.5f, 0.5f), 1e-4, "small targets keep the old stop");
+            Assert.AreEqual(5f - (0.6f + 1.4f), LungeStep(5f, 0.6f, 0.6f, 1.4f), 1e-4, "a short reach (the Anchorback) comes closer");
+            Assert.AreEqual(5f - (0.6f + 1f), LungeStep(5f, 0.6f, 1f, 0.5f), 1e-4, "but never into the target");
+            Assert.AreEqual(LungeStep(7f, 0.6f, 0.6f), LungeStep(7f, 0.6f, 0.6f, 5f), 1e-4, "a long reach keeps the common stop");
         }
 
         [Test]

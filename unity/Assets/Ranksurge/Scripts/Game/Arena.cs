@@ -196,6 +196,8 @@ namespace Ranksurge.Game
             if (Painted)
             {
                 BuildPainted(backdrop);
+                ArenaWeather.Build(_root, district);
+                PostFx.Mood(Mathf.Clamp(district, 0, 6));
                 ApplyGlobals(0);
                 return;
             }
@@ -231,7 +233,8 @@ namespace Ranksurge.Game
                 var f = u.Feet;
                 _shadows[n++] = new Vector4(f.x, f.z, u.Height, s);
             }
-            Shader.SetGlobalVectorArray("_ArenaShadow", _shadows);
+            Shader.SetGlobalVectorArray(ShadowId, _shadows);
+            Shader.SetGlobalFloat(ShadowCountId, n);
 
             float t = Time.time;
             foreach (var sp in _spinners)
@@ -242,10 +245,26 @@ namespace Ranksurge.Game
             }
         }
 
+        static readonly int ShadowId = Shader.PropertyToID("_ArenaShadow"), ShadowCountId = Shader.PropertyToID("_ArenaShadowCount"),
+            PointPosId = Shader.PropertyToID("_ArenaPointPos"), PointColorId = Shader.PropertyToID("_ArenaPointColor"),
+            PointCountId = Shader.PropertyToID("_ArenaPointCount");
+
+        /// <summary>Gives an object a material of its own that is freed with it (destroying the object alone would leave it).</summary>
+        static void OwnMaterial(GameObject go, Material m)
+        {
+            go.GetComponent<Renderer>().sharedMaterial = m;
+            var owner = go.GetComponent<OwnedMaterial>();
+            if (owner == null) owner = go.AddComponent<OwnedMaterial>();
+            else if (owner.Material != null) Object.Destroy(owner.Material);
+            owner.Material = m;
+        }
+
         void ApplyGlobals(float t)
         {
             var th = _theme;
             Shader.SetGlobalVector("_ArenaSunDir", th.sunDir.normalized);
+            // SetGlobalColor passes these as they are, without the change to linear colour that a material's
+            // colour gets. Every district was tuned to that, so don't "correct" it here.
             Shader.SetGlobalColor("_ArenaSunColor", th.sun);
             Shader.SetGlobalColor("_ArenaSkyColor", th.ambientSky);
             Shader.SetGlobalColor("_ArenaGroundColor", th.ambientGround);
@@ -270,8 +289,10 @@ namespace Ranksurge.Game
                 _pointCol[i] = new Vector4(c.r, c.g, c.b, 1);
                 if (l.glow) l.glow.sharedMaterial.SetColor("_Emission", new Color(l.glowColor.r, l.glowColor.g, l.glowColor.b, l.glowColor.a * k));
             }
-            Shader.SetGlobalVectorArray("_ArenaPointPos", _pointPos);
-            Shader.SetGlobalVectorArray("_ArenaPointColor", _pointCol);
+            Shader.SetGlobalVectorArray(PointPosId, _pointPos);
+            Shader.SetGlobalVectorArray(PointColorId, _pointCol);
+            // Lit lamps fill the slots from the first, so the shaders stop there instead of testing all eight per pixel.
+            Shader.SetGlobalFloat(PointCountId, Mathf.Min(_lamps.Count, MaxPoints));
         }
 
         // ---------- sky, skyline, ground ----------
@@ -325,10 +346,11 @@ namespace Ranksurge.Game
 
             // No battle circle: Subarna asked for no glowing rings on the floor (2026-12-15).
 
+            var lamp = _theme.lamp.a > 0 ? _theme.lamp : _theme.rift;
             // The breach light from above and two side lamps, so the fighters keep their district light.
-            _lamps.Add(new Lamp { pos = new Vector3(_theme.riftX * 0.4f, 26, 50), range = 95, color = _theme.rift * 0.55f, pulse = 1.3f, phase = 0.5f });
-            _lamps.Add(new Lamp { pos = new Vector3(-7, 5, AllyZ + 2), range = 16, color = _theme.rift * 0.35f, flicker = 0.05f, phase = 1.7f });
-            _lamps.Add(new Lamp { pos = new Vector3(7, 5, EnemyZ - 2), range = 16, color = _theme.rift * 0.35f, flicker = 0.05f, phase = 3.1f });
+            _lamps.Add(new Lamp { pos = new Vector3(_theme.riftX * 0.4f, 26, 50), range = 95, color = lamp * 0.55f, pulse = 1.3f, phase = 0.5f });
+            _lamps.Add(new Lamp { pos = new Vector3(-7, 5, AllyZ + 2), range = 16, color = lamp * 0.35f, flicker = 0.05f, phase = 1.7f });
+            _lamps.Add(new Lamp { pos = new Vector3(7, 5, EnemyZ - 2), range = 16, color = lamp * 0.35f, flicker = 0.05f, phase = 3.1f });
         }
 
         void BuildGround(float farZ)
@@ -363,7 +385,7 @@ namespace Ranksurge.Game
                 m.mainTextureScale = new Vector2(Mathf.Round(w / 2.5f), Mathf.Round(h / 3f));
                 m.SetFloat("_EmitMask", 1);
                 m.SetColor("_Emission", new Color(windows.r, windows.g, windows.b, R(0.8f, 1.8f)));
-                b.GetComponent<Renderer>().sharedMaterial = m;
+                OwnMaterial(b, m);
                 if (R(0, 1) < 0.35f)
                 {
                     var beacon = Sphere("beacon", new Vector3(x, h + 0.4f, z), 0.5f);
@@ -898,7 +920,7 @@ namespace Ranksurge.Game
                     m.mainTextureScale = new Vector2(2, Mathf.Round(h / 2.6f));
                     m.SetFloat("_EmitMask", 1);
                     m.SetColor("_Emission", new Color(warm.r, warm.g, warm.b, R(0.5f, 1.3f)));
-                    b.GetComponent<Renderer>().sharedMaterial = m;
+                    OwnMaterial(b, m);
                     Box("roof", new Vector3(x, h + 0.6f, z), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(0, 0, side * 8), woodDark);
                 }
 
@@ -912,7 +934,7 @@ namespace Ranksurge.Game
                 m.mainTextureScale = new Vector2(2, Mathf.Round(h / 2.6f));
                 m.SetFloat("_EmitMask", 1);
                 m.SetColor("_Emission", new Color(warm.r, warm.g, warm.b, R(0.5f, 1.3f)));
-                b.GetComponent<Renderer>().sharedMaterial = m;
+                OwnMaterial(b, m);
                 Box("roof", new Vector3(x, h + 0.6f, -22), new Vector3(w + 0.8f, 1.2f, 7.2f), new Vector3(-8, 0, 0), woodDark);
             }
             Skyline(48, 75, 14, 8, 22, Palette.Hex("#22191C"), warm, 80);
@@ -1234,7 +1256,7 @@ namespace Ranksurge.Game
             }
             var aw = Box("awning", at + new Vector3(0, 3.45f, 0), new Vector3(2.6f, 0.08f, 3.5f), new Vector3(0, 0, side * 16), Color.white);
             var m = new Material(Mat("awning", StripeTex(), awning)) { name = "awning" };
-            aw.GetComponent<Renderer>().sharedMaterial = m;
+            OwnMaterial(aw, m);
             for (int k = 0; k < 3; k++)
                 Crate(at + new Vector3(-side * 0.2f + R(-0.4f, 0.4f), 1.1f, -1 + k * 1.0f), R(0.35f, 0.55f));
             var lantern = Sphere("lantern", at + new Vector3(-side * 1.1f, 2.7f, R(-1, 1)), 0.38f);
@@ -1373,7 +1395,7 @@ namespace Ranksurge.Game
             var m = new Material(r.sharedMaterial) { name = "glow" };
             m.SetColor("_Color", Color.Lerp(m.GetColor("_Color"), color, 0.5f));
             m.SetColor("_Emission", new Color(color.r, color.g, color.b, strength));
-            r.sharedMaterial = m;
+            OwnMaterial(go, m);
         }
 
         void Spin(GameObject go, float speed, float bob) =>
@@ -1729,6 +1751,8 @@ namespace Ranksurge.Game
             public GroundKind ground;
             public float tileSize, wet;
             public Color groundTint, groundGlow;
+            /// <summary>Lamp colour in front of the district's paintings, where it isn't the rift's.</summary>
+            public Color lamp;
             public Color fog, skyTop, skyHorizon, rift, sun, ambientSky, ambientGround, unitTint;
             public Vector3 sunDir;
             public float fogStart, fogEnd, fogMax;
@@ -1785,7 +1809,7 @@ namespace Ranksurge.Game
                     {
                         key = "harbor", ground = GroundKind.Concrete, tileSize = 8, wet = 0.75f,
                         groundTint = Palette.Hex("#8E99A4"), fog = Palette.Hex("#13202C"), skyTop = Palette.Hex("#060B14"), skyHorizon = Palette.Hex("#1E3448"),
-                        rift = Palette.Hex("#7DD3FC"), sun = Palette.Hex("#7FA8D6") * 0.9f, ambientSky = Palette.Hex("#2A3A50"), ambientGround = Palette.Hex("#121A22"),
+                        rift = Palette.Hex("#7DD3FC"), lamp = Palette.Hex("#FFA25C"), sun = Palette.Hex("#7FA8D6") * 0.9f, ambientSky = Palette.Hex("#2A3A50"), ambientGround = Palette.Hex("#121A22"),
                         unitTint = Palette.Hex("#E6F2FF"), sunDir = new Vector3(-0.3f, -0.7f, -0.6f), fogStart = 16, fogEnd = 85, fogMax = 0.85f, riftX = -18, riftTilt = -10,
                     };
                     case 2: return new Theme
@@ -1799,7 +1823,7 @@ namespace Ranksurge.Game
                     {
                         key = "skyline", ground = GroundKind.Concrete, tileSize = 6, wet = 0.15f,
                         groundTint = Palette.Hex("#A5ACB5"), fog = Palette.Hex("#2B3348"), skyTop = Palette.Hex("#0D1022"), skyHorizon = Palette.Hex("#5A4A78"),
-                        rift = Palette.Hex("#CBD5E1"), sun = Palette.Hex("#C8C2E8"), ambientSky = Palette.Hex("#3F4766"), ambientGround = Palette.Hex("#1F2230"),
+                        rift = Palette.Hex("#CBD5E1"), lamp = Palette.Hex("#6FA0FF"), sun = Palette.Hex("#C8C2E8"), ambientSky = Palette.Hex("#3F4766"), ambientGround = Palette.Hex("#1F2230"),
                         unitTint = Palette.Hex("#F3F0FF"), sunDir = new Vector3(0.45f, -0.6f, -0.65f), fogStart = 20, fogEnd = 110, fogMax = 0.8f, riftX = 20, riftTilt = 18,
                     };
                     case 4: return new Theme
@@ -1899,6 +1923,18 @@ namespace Ranksurge.Game
             m.flipY = true;
             m.sortingOrder = _sr.sortingOrder;
             m.sharedMaterial = _sr.sharedMaterial;
+            // The copy is upside down, so lamps and doorways would stand on their heads: a short dark fade
+            // from the painting's last strip of floor covers it.
+            var fade = new GameObject("backdrop-fade");
+            fade.transform.SetParent(transform, false);
+            var f = fade.AddComponent<SpriteRenderer>();
+            f.sprite = Art.S(Art.FadeDownTex);
+            f.color = new Color(0.02f, 0.02f, 0.04f, 0.85f);
+            f.sortingOrder = _sr.sortingOrder + 1;
+            var fb = f.sprite.bounds.size;
+            const float above = 0.03f, tall = 0.3f;
+            fade.transform.localScale = new Vector3(b.size.x * 1.02f / fb.x, b.size.y * tall / fb.y, 1);
+            fade.transform.localPosition = new Vector3(0, -b.size.y * (0.5f + tall * 0.5f - above), 0);
         }
 
         /// <summary>

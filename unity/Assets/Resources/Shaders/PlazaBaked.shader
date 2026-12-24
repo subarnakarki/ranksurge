@@ -44,6 +44,7 @@ Shader "Ranksurge/PlazaBaked"
             float4 _ArenaFog;
             float4 _ArenaPointPos[8];
             float4 _ArenaPointColor[8];
+            float _ArenaPointCount;     // how many of the eight are lit
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float2 uv : TEXCOORD0; };
             struct v2f
@@ -70,7 +71,7 @@ Shader "Ranksurge/PlazaBaked"
                 if (_LampGain > 0)
                 {
                     float3 pool = 0;
-                    for (int q = 0; q < 8; q++)
+                    for (int q = 0; q < min(8, (int)_ArenaPointCount); q++)
                     {
                         float4 p = _ArenaPointPos[q];
                         if (p.w <= 0) continue;
@@ -87,7 +88,7 @@ Shader "Ranksurge/PlazaBaked"
                     // Darker stones (the puddles in the bake) shine more than the lit tops.
                     float wet = _Wet * (1.15 - saturate(dot(col, float3(0.299, 0.587, 0.114)) * 2.2));
                     float3 spec = 0;
-                    for (int k = 0; k < 8; k++)
+                    for (int k = 0; k < min(8, (int)_ArenaPointCount); k++)
                     {
                         float4 p = _ArenaPointPos[k];
                         if (p.w <= 0) continue;

@@ -10,7 +10,7 @@ namespace Ranksurge.Core
         public int hours;
         /// <summary>Unix seconds when the trip left and when it comes back.</summary>
         public long start, end;
-        /// <summary>The reward level, fixed when the trip leaves (breaches cleared then).</summary>
+        /// <summary>The reward level, fixed when the trip leaves (the hardest breach cleared then).</summary>
         public int level;
     }
 
@@ -56,8 +56,8 @@ namespace Ranksurge.Core
         public static List<string> Bench(PlayerSave s) =>
             s.hunters.Select(h => h.id).Where(id => !s.team.Contains(id) && !Away(s, id)).ToList();
 
-        public static int Level(PlayerSave s) =>
-            Math.Max(1, Math.Min(s.cleared, GameData.Districts.Length * GameData.BreachesPerDistrict));
+        /// <summary>What trips pay by: the hardest breach cleared, on any difficulty.</summary>
+        public static int Level(PlayerSave s) => Math.Max(1, Difficulties.BestLevel(s));
 
         /// <summary>What a trip of this length pays at this level, before it leaves. The core type follows the hunter's type.</summary>
         public static ExpeditionReward Preview(string hunterId, int hours, int level) => new ExpeditionReward
@@ -103,9 +103,13 @@ namespace Ranksurge.Core
             return t;
         }
 
-        /// <summary>Seconds until the trip is back, never more than its length (a clock set back doesn't add time).</summary>
-        public static long SecondsLeft(ExpeditionTrip t, long now) =>
-            Math.Max(0, Math.Min(t.end - now, t.hours * 3600L));
+        /// <summary>Seconds until the trip is back. A trip that starts in the future (the clock was ahead and has been set
+        /// right) starts again from now, so it never takes longer than its own length.</summary>
+        public static long SecondsLeft(ExpeditionTrip t, long now)
+        {
+            if (now < t.start) { t.start = now; t.end = now + t.hours * 3600L; }
+            return Math.Max(0, Math.Min(t.end - now, t.hours * 3600L));
+        }
 
         public static bool Done(ExpeditionTrip t, long now) => SecondsLeft(t, now) == 0;
 

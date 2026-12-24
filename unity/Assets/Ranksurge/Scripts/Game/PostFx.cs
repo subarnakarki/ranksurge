@@ -52,8 +52,9 @@ namespace Ranksurge.Game
             tone.mode.Override(TonemappingMode.Neutral);
 
             if (!profile.TryGet(out ColorAdjustments color)) color = profile.Add<ColorAdjustments>(true);
-            color.saturation.Override(8f);
-            color.contrast.Override(6f);
+            color.saturation.Override(RestSaturation);
+            color.contrast.Override(RestContrast);
+            _color = color;
         }
 
         /// <summary>Briefly pushes bloom up for ultimates and big hits.</summary>
@@ -63,7 +64,51 @@ namespace Ranksurge.Game
             yield return Tween.Value(duration, k => { if (Bloom != null) Bloom.intensity.value = RestBloom + extra * (1 - k); }, Ease.OutQuad);
         }
 
-        /// <summary>Back to resting bloom, when a screen change stops a pulse.</summary>
-        public static void Reset() { if (Bloom != null) Bloom.intensity.value = RestBloom; }
+        /// <summary>Back to resting bloom and colour, when a screen change stops a pulse or leaves a battle.</summary>
+        public static void Reset()
+        {
+            if (Bloom != null) Bloom.intensity.value = RestBloom;
+            Mood(-1);
+        }
+
+        /// <summary>
+        /// Caps the 3D view on very sharp phones (ScreenLayout.RenderScale). The interface is drawn over it at full
+        /// sharpness. Not in the editor, where it would change the pipeline asset on disk.
+        /// </summary>
+        public static void FitSharpness(int width, int height)
+        {
+#if !UNITY_EDITOR
+            var urp = UniversalRenderPipeline.asset;
+            if (urp != null) urp.renderScale = Ranksurge.Core.ScreenLayout.RenderScale(width, height);
+#endif
+        }
+
+        static ColorAdjustments _color;
+        const float RestSaturation = 8f, RestContrast = 6f;
+
+        /// <summary>
+        /// A small push of the colour step towards a district's own mood; -1 is the neutral look. It runs in the
+        /// colour table the game already pays for. Kept small, so outfits still read the same in every district.
+        /// </summary>
+        public static void Mood(int district)
+        {
+            if (_color == null) return;
+            var filter = Color.white;
+            float saturation = RestSaturation, contrast = RestContrast, exposure = 0;
+            switch (district)
+            {
+                case 0: filter = Palette.Hex("#FFF4E6"); break;                                    // lantern warmth
+                case 1: filter = Palette.Hex("#EFF7FF"); saturation = 4f; break;                   // wet and cold
+                case 2: filter = Palette.Hex("#F4FFEE"); contrast = 9f; break;                     // sickly tunnel light
+                case 3: filter = Palette.Hex("#EDF2FF"); contrast = 9f; break;                     // high blue night
+                case 4: filter = Palette.Hex("#FFF0EB"); contrast = 0f; exposure = 0.12f; break;   // embers; the darks were too dark to read
+                case 5: filter = Palette.Hex("#FAF0FF"); saturation = 13f; break;                  // the rift's own colours
+                case 6: filter = Palette.Hex("#FFF9EC"); contrast = 10f; exposure = -0.05f; break; // eclipse
+            }
+            _color.colorFilter.Override(filter);
+            _color.saturation.Override(saturation);
+            _color.contrast.Override(contrast);
+            _color.postExposure.Override(exposure);
+        }
     }
 }

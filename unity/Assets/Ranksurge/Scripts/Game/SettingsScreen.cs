@@ -22,8 +22,9 @@ namespace Ranksurge.Game
 
             float y = -20;
             y = Section(body, y, "Sound");
-            y = MusicRow(body, y);
-            y = SfxRow(body, y);
+            y = VolumeRow(body, y, "Music", Music.PlayersOwn ? "Paused while your own music plays" : "Calm in the city, faster in battle", () => Volumes.Music, v => Volumes.Music = v);
+            y = VolumeRow(body, y, "Sound effects", "Hits, skills and rewards", () => Volumes.Effects, v => Volumes.Effects = v);
+            y = VolumeRow(body, y, "Voices", "Spoken lines in story scenes", () => Volumes.Voices, v => Volumes.Voices = v);
             y = Section(body, y - 30, "Battle feel");
             y = ChoiceRow(body, y, "Screen shake", "How far hits move the picture", FeelSettings.ShakeName, FeelSettings.Shake > 0,
                 () => FeelSettings.Shake = (FeelSettings.Shake + 2) % 3);
@@ -47,8 +48,8 @@ namespace Ranksurge.Game
             y = HandbookRow(body, y);
             y = TipsAgainRow(body, y);
             y = Section(body, y - 30, "About");
-            var info = Resources.Load<TextAsset>("BuildInfo");
-            string build = info != null ? info.text.Trim() : "Build made in the editor";
+            y = ErrorRow(body, y);
+            string build = ErrorReport.BuildLine;
             var guide = TutorialFlow.FinishedLine(App.Save);
             if (guide != null) build += "\n" + guide;
             var about = Ui.Text(body, $"Ranksurge {Application.version}\n{build}\nAll art, music and sound were made for this game.\n" +
@@ -81,20 +82,19 @@ namespace Ranksurge.Game
             return row;
         }
 
-        float MusicRow(RectTransform body, float y)
+        float VolumeRow(RectTransform body, float y, string label, string hint, Func<float> get, Action<float> set)
         {
-            var row = Row(body, y, "Music", "Calm in the city, faster in battle");
+            var row = Row(body, y, label, hint);
             var bar = Bar.Make(row, Palette.Gold, new Color(1, 1, 1, 0.12f));
             bar.GetComponent<RectTransform>().At(0, 0, 30, 18, 560, 22);
-            bar.Set(Music.Volume, true);
-            var pct = Ui.Text(row, Pct(Music.Volume), 36, Palette.GoldLight, TextAnchor.MiddleCenter, true);
+            bar.Set(get(), true);
+            var pct = Ui.Text(row, Pct(get()), 36, Palette.GoldLight, TextAnchor.MiddleCenter, true);
             pct.rectTransform.At(1, 0.5f, -150, 0, 120, 70);
             void Step(float d)
             {
-                Music.Volume = Mathf.Round((Music.Volume + d) * 10) / 10f;
-                bar.Set(Music.Volume);
-                pct.text = Pct(Music.Volume);
-                Sfx.Play(Sfx.Click);
+                set(Mathf.Round((get() + d) * 10) / 10f);
+                bar.Set(get());
+                pct.text = Pct(get());
             }
             Ui.Button(row, "−", () => Step(-0.1f), Ui.Style.Secondary, 56).GetComponent<RectTransform>().At(1, 0.5f, -280, 0, 110, 110);
             Ui.Button(row, "+", () => Step(0.1f), Ui.Style.Secondary, 56).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 110, 110);
@@ -103,27 +103,12 @@ namespace Ranksurge.Game
 
         static string Pct(float v) => Mathf.RoundToInt(v * 100) + "%";
 
-        float SfxRow(RectTransform body, float y)
-        {
-            var row = Row(body, y, "Sound effects", "Hits, skills and rewards");
-            Button b = null;
-            b = Ui.Button(row, Sfx.Muted ? "Off" : "On", () =>
-            {
-                Sfx.SetMuted(!Sfx.Muted);
-                Sfx.Play(Sfx.Click);
-                App.Show(this);
-            }, Sfx.Muted ? Ui.Style.Secondary : Ui.Style.Primary, 38);
-            b.GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
-            return y - 190;
-        }
-
         float ChoiceRow(RectTransform body, float y, string label, string hint, string value, bool lit, Action change)
         {
             var row = Row(body, y, label, hint);
             Ui.Button(row, value, () =>
             {
                 change();
-                Sfx.Play(Sfx.Click);
                 App.Show(this);
             }, lit ? Ui.Style.Primary : Ui.Style.Secondary, 38).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
@@ -142,8 +127,7 @@ namespace Ranksurge.Game
             {
                 Ui.Button(row, "Sync now", () =>
                 {
-                    Sfx.Play(Sfx.Click);
-                    if (CloudSync.Status == CloudSync.State.Synced) { App.Persist(); _ = CloudSync.Push(); }
+                        if (CloudSync.Status == CloudSync.State.Synced) { App.Persist(); _ = CloudSync.Push(); }
                     else CloudSync.Start();
                 }, Ui.Style.Secondary, 34).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 260, 110);
             }
@@ -198,6 +182,18 @@ namespace Ranksurge.Game
             return y - 190;
         }
 
+        float ErrorRow(RectTransform body, float y)
+        {
+            int n = ErrorReport.Count;
+            var row = Row(body, y, "Error report", n == 0 ? "No errors recorded on this phone" : n == 1 ? "1 error kept on this phone" : n + " errors kept on this phone");
+            Ui.Button(row, "Copy", () =>
+            {
+                GUIUtility.systemCopyBuffer = ErrorReport.Text();
+                Chrome.Toast("Error report copied. Paste it in a message to us.");
+            }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
+            return y - 190;
+        }
+
         float BackupRow(RectTransform body, float y)
         {
             var row = Row(body, y, "Backup code", "Copy your progress as a code to keep in a note or email");
@@ -205,7 +201,6 @@ namespace Ranksurge.Game
             {
                 App.Persist();
                 GUIUtility.systemCopyBuffer = SaveStore.ToCode(Save);
-                Sfx.Play(Sfx.Click);
                 Chrome.Toast("Backup code copied. Paste it somewhere safe.");
             }, Ui.Style.Secondary, 36).GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 240, 110);
             return y - 190;
@@ -242,7 +237,7 @@ namespace Ranksurge.Game
         {
             Chrome.Dialog(title,
                 $"It has {SaveSync.Describe(next)}.\nYou have {SaveSync.Describe(Save)}.\n\nIt replaces the game on this phone and in your cloud save. Copy a backup code of this game first if you might want it back.",
-                "Load", () =>
+                "Load", style: Ui.Style.Danger, ok: () =>
                 {
                     App.ImportSave(next);
                     after?.Invoke();
@@ -253,7 +248,8 @@ namespace Ranksurge.Game
         float ResetRow(RectTransform body, float y)
         {
             var row = Row(body, y, "Start a new game", "Erases hunters, gear and progress, here and in the cloud");
-            Ui.Button(row, "Erase", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save. It can't be undone.", "Erase", () =>
+            Ui.Button(row, "Erase", () => Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save. It can't be undone." +
+                "\n\nCopy a backup code first (above) if you might want this game back.", "Erase", style: Ui.Style.Danger, ok: () =>
             {
                 App.ResetSave();
                 Chrome.Toast("New game started");

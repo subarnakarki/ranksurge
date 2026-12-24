@@ -48,14 +48,15 @@ namespace Ranksurge.Core
         public static int CostFor(PlayerSave s, int district, int breach, Difficulty tier = Difficulty.Normal) =>
             Progression.IsBreachCleared(s, district, breach, tier) ? Cost(district, breach) : 0;
 
-        /// <summary>Counts the energy that came back since the last count. A clock that went backwards gives nothing until it
-        /// catches up, and a jump forward gives at most a full meter, because the timer stops at the cap.</summary>
+        /// <summary>Counts the energy that came back since the last count. A clock that went backwards gives nothing and starts
+        /// the timer again from now, so nobody waits longer than one normal timer. A jump forward gives at most a full meter,
+        /// because the timer stops at the cap.</summary>
         public static int Tick(PlayerSave s, long now)
         {
             var e = Of(s);
             int cap = Cap(s, now);
             if (e.lastTick <= 0) { e.amount = Math.Max(e.amount, cap); e.lastTick = now; return e.amount; }
-            if (now < e.lastTick) return e.amount;
+            if (now < e.lastTick) { e.lastTick = now; return e.amount; }
             if (e.amount >= cap) { e.lastTick = now; return e.amount; }
             long points = (now - e.lastTick) / SecondsPerPoint;
             if (points <= 0) return e.amount;
@@ -100,7 +101,7 @@ namespace Ranksurge.Core
         static EnergyState Day(PlayerSave s, string today)
         {
             var e = Of(s);
-            if (today != null && e.day != today) { e.day = today; e.refillsToday = 0; e.tonicsToday = 0; }
+            if (today != null && CalendarDay.IsNew(e.day, today)) { e.day = today; e.refillsToday = 0; e.tonicsToday = 0; }
             return e;
         }
 

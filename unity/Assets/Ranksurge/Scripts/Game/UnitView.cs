@@ -78,6 +78,11 @@ namespace Ranksurge.Game
         public LongPress Hold;
 
         static MaterialPropertyBlock _mpb;
+        static readonly int FlashId = Shader.PropertyToID("_Flash"), RimId = Shader.PropertyToID("_Rim"),
+            DissolveId = Shader.PropertyToID("_Dissolve"), EdgeId = Shader.PropertyToID("_EdgeColor");
+        /// <summary>The look last handed to the renderers, so a unit standing still costs nothing.</summary>
+        (Color flash, Color rim, float dissolve, float gear, int parts) _applied = (default, default, -1, -1, -1);
+        Color _nameTint = Palette.TextMain;
         float _flash, _rim, _dissolve;
         Color _flashColor = Color.white, _rimColor;
         const float QuickFade = 6f, StruckFade = 2.6f;
@@ -189,7 +194,7 @@ namespace Ranksurge.Game
                 _rig = new MonsterModel3D(Root, monsterKey, Glow, height);
                 // Real models face local +Z like the hunters (the Meshy export), not -Z like
                 // the code-built bodies, so they take the hunters' stance call.
-                _rig.Root.rotation = Arena.StanceFacing(feet, IsEnemy, false);
+                _rig.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
                 _body.enabled = false;
                 _rim = 0.2f;
             }
@@ -227,7 +232,7 @@ namespace Ranksurge.Game
             Home = feet;
             Root.position = feet;
             if (_hunter != null) _hunter.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
-            if (_rig != null) _rig.Root.rotation = Arena.StanceFacing(feet, IsEnemy, false);
+            if (_rig != null) _rig.Root.rotation = _homeFacing = Arena.StanceFacing(feet, IsEnemy, false);
             if (_model != null) _model.Root.rotation = Arena.StanceFacing(feet, IsEnemy, true);
         }
 
@@ -344,7 +349,7 @@ namespace Ranksurge.Game
             float w = Boss ? 300 : 150;
             Hud.AtC(0.5f, 0.5f, 0, 0, w, 90);
 
-            _nameText = Ui.Text(Hud, "", 26, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
+            _nameText = Ui.Text(Hud, "", 28, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 0, 34);
             // The type icon sits immediately before the name text (SetName measures the text and
             // parks the badge at its left edge). A def with no AffinityOf entry gets no badge.
@@ -355,14 +360,15 @@ namespace Ranksurge.Game
             }
             // Long names ("Lv 13 Hive Soldier") wrapped onto the HP bar; keep them on one line.
             _nameText.verticalOverflow = VerticalWrapMode.Truncate;
-            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 16; _nameText.resizeTextMaxSize = 26;
+            _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 20; _nameText.resizeTextMaxSize = 28;
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, Palette.NavyDeep.WithA(0.8f), true);
-            _hp.GetComponent<RectTransform>().Strip(true, -34, 26);
+            _hp.GetComponent<RectTransform>().Strip(true, -34, 30);
             // Health as numbers on the bar.
-            _hpText = Ui.Text(_hp.transform, "", 19, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
+            _hpText = Ui.Text(_hp.transform, "", 24, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.85f), 2);
             _hpText.rectTransform.Fill();
+            _hpText.resizeTextForBestFit = true; _hpText.resizeTextMinSize = 18; _hpText.resizeTextMaxSize = 24;
             _hpText.raycastTarget = false;
-            float y = -62;
+            float y = -66;
             if (showUlt)
             {
                 _ult = Bar.Make(Hud, Palette.Gold, Palette.NavyDeep.WithA(0.75f));
@@ -387,6 +393,15 @@ namespace Ranksurge.Game
             PlaceHud();
         }
 
+        /// <summary>
+        /// Moves a plate only when it has somewhere to go: any write, however small, makes Unity put the whole
+        /// layer together again. A quarter of a UI unit can't be seen.
+        /// </summary>
+        public static void Move(RectTransform rt, Vector2 at)
+        {
+            if ((rt.anchoredPosition - at).sqrMagnitude > 0.0625f) rt.anchoredPosition = at;
+        }
+
         /// <summary>Keeps the name, bars and tap area on the unit as the camera moves.</summary>
         public void PlaceHud()
         {
@@ -404,7 +419,7 @@ namespace Ranksurge.Game
                 PlateTarget = p + new Vector2(0, 30);
                 // The battle screen pushes stacked plates apart after every unit has placed its own
                 // (BattleScreen.SeparatePlates); until then a plate sits on its target.
-                Hud.anchoredPosition = PlateTarget + PlateNudge;
+                Move(Hud, PlateTarget + PlateNudge);
             }
             if (!_hitArea) return;
             var body = Root.position;
@@ -412,8 +427,9 @@ namespace Ranksurge.Game
             {
                 float h = Mathf.Max(60f, head.y - foot.y);
                 var rt = _hitArea.rectTransform;
-                rt.anchoredPosition = (foot + head) * 0.5f;
-                rt.sizeDelta = new Vector2(Mathf.Max(120f, h * 0.6f), h);
+                Move(rt, (foot + head) * 0.5f);
+                var size = new Vector2(Mathf.Max(120f, h * 0.6f), h);
+                if ((rt.sizeDelta - size).sqrMagnitude > 1f) rt.sizeDelta = size;
             }
         }
 
@@ -474,7 +490,7 @@ namespace Ranksurge.Game
         void SetEmphasis(bool on, float dt)
         {
             _plateScale = Mathf.MoveTowards(_plateScale, on ? 1f : BattleLayout.IdlePlateScale, dt * 2.5f);
-            if (Hud) Hud.localScale = new Vector3(_plateScale, _plateScale, 1);
+            if (Hud && Hud.localScale.x != _plateScale) Hud.localScale = new Vector3(_plateScale, _plateScale, 1);
             if (on == _emph) return;
             _emph = on;
             WriteName();
@@ -521,9 +537,17 @@ namespace Ranksurge.Game
 
         public void SetUlt(double charge) { if (_ult) _ult.Set((float)(charge / 100.0), false); }
 
+        readonly List<(StatusId id, int turns)> _chips = new List<(StatusId, int)>();
+
         public void SetStatuses(List<StatusState> statuses)
         {
             if (!_statusRow) return;
+            // Called after every action for every unit: nothing to do when the chips already say this.
+            bool same = statuses.Count == _chips.Count;
+            for (int i = 0; same && i < statuses.Count; i++) same = _chips[i] == (statuses[i].id, statuses[i].turns);
+            if (same) return;
+            _chips.Clear();
+            foreach (var st in statuses) _chips.Add((st.id, st.turns));
             Ui.Clear(_statusRow);
             const float Size = 50, Gap = 6;
             float start = -(statuses.Count * (Size + Gap) - Gap) / 2 + Size / 2;
@@ -606,7 +630,10 @@ namespace Ranksurge.Game
                 float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * (targetable ? 8f : 6f));
                 var nc = active ? Color.Lerp(Palette.TextMain, Palette.SurgeGold, 0.6f + 0.4f * pulse)
                     : targetable ? Color.Lerp(Palette.TextMain, Palette.HpEnemy, 0.35f + 0.65f * pulse) : Palette.TextMain;
-                _nameText.color = Color.Lerp(_nameText.color, nc, 1 - Mathf.Exp(-dt * 14f));
+                _nameTint = Color.Lerp(_nameTint, nc, 1 - Mathf.Exp(-dt * 14f));
+                // The letters stay white and the renderer tints them: a new text colour would draw every letter again.
+                _nameText.color = Color.white;
+                _nameText.canvasRenderer.SetColor(_nameTint);
             }
             float rimTarget = (active ? 1.1f : HasModel ? 0.2f : IsEnemy ? 0.35f : 0.55f) * _rimBoost;
             // No rim glow on 3D hunters at all (Subarna, 2026-12-15: "remove the yellow glow around
@@ -619,22 +646,31 @@ namespace Ranksurge.Game
 
         void Apply()
         {
+            var flash = new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash);
+            var rim = new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim);
+            // Counted, so a part that joins later (a weapon swapped in) gets the look too.
+            int parts = (_model != null ? _model.Renderers.Count + _model.GearRenderers.Count : 0)
+                + (_rig != null ? _rig.Renderers.Count + _rig.PropRenderers.Count : 0)
+                + (_hunter != null ? _hunter.Renderers.Count + _hunter.GearRenderers.Count : 0);
+            var look = (flash, rim, _dissolve, _gearFade, parts);
+            if (look.Equals(_applied)) return;
+            _applied = look;
             if (_mpb == null) _mpb = new MaterialPropertyBlock();
             if (HasModel)
             {
+                SetDissolving(_dissolve > 0 || _gearFade > 0);
                 _mpb.Clear();
                 SetFx(_mpb);
                 if (_model != null) foreach (var r in _model.Renderers) if (r) r.SetPropertyBlock(_mpb);
                 if (_rig != null) foreach (var r in _rig.Renderers) if (r) r.SetPropertyBlock(_mpb);
-                // Boss props can't dissolve (URP Lit), so they appear once the body is half formed.
-                if (_rig != null) foreach (var r in _rig.PropRenderers) if (r) r.enabled = _dissolve < 0.5f;
-                if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); foreach (var r in _hunter.GearRenderers) if (r) r.SetPropertyBlock(_mpb); }
+                if (_rig != null) ApplyGear(_rig.PropRenderers);
+                if (_hunter != null) { foreach (var r in _hunter.Renderers) if (r) r.SetPropertyBlock(_mpb); ApplyGear(_hunter.GearRenderers); }
                 if (_gearFade > 0 && _model != null && _model.GearRenderers.Count > 0)
                 {
                     if (_gearMpb == null) _gearMpb = new MaterialPropertyBlock();
                     _gearMpb.Clear();
                     SetFx(_gearMpb);
-                    _gearMpb.SetFloat("_Dissolve", Mathf.Max(_dissolve, _gearFade));
+                    _gearMpb.SetFloat(DissolveId, Mathf.Max(_dissolve, _gearFade));
                     foreach (var r in _model.GearRenderers) if (r) { r.SetPropertyBlock(_gearMpb); r.enabled = _gearFade < 1; }
                 }
                 return;
@@ -644,12 +680,52 @@ namespace Ranksurge.Game
             _body.SetPropertyBlock(_mpb);
         }
 
+        /// <summary>
+        /// Weapons dissolve with their owner. A part whose shader can't (Kai's plain chain links, a missing
+        /// prop's stand-in) appears and goes when the body is half formed, so nothing hangs in the air alone.
+        /// </summary>
+        void ApplyGear(List<Renderer> gear)
+        {
+            foreach (var r in gear)
+            {
+                if (!r) continue;
+                r.SetPropertyBlock(_mpb);
+                if (!r.sharedMaterial || !r.sharedMaterial.HasProperty(DissolveId)) r.enabled = _dissolve < 0.5f;
+            }
+        }
+
+        /// <summary>
+        /// Switches the unit's materials to the shader version that can break up, only while it forms or dies.
+        /// Weapon and block-built materials can be shared between units, so those stay on it: one unit standing up mustn't
+        /// stop another's weapon from breaking up.
+        /// </summary>
+        void SetDissolving(bool on)
+        {
+            if (_model != null) Dissolving(_model.Renderers, on, false);
+            if (_model != null) Dissolving(_model.GearRenderers, on, false);
+            if (_rig != null) Dissolving(_rig.Renderers, on, true);
+            if (_rig != null) Dissolving(_rig.PropRenderers, on, false);
+            if (_hunter != null) Dissolving(_hunter.Renderers, on, true);
+            if (_hunter != null) Dissolving(_hunter.GearRenderers, on, false);
+        }
+
+        static void Dissolving(List<Renderer> parts, bool on, bool own)
+        {
+            foreach (var r in parts)
+            {
+                var m = r ? r.sharedMaterial : null;
+                if (!m) continue;
+                if (on) m.EnableKeyword("RS_DISSOLVE");
+                else if (own) m.DisableKeyword("RS_DISSOLVE");
+            }
+        }
+
         void SetFx(MaterialPropertyBlock b)
         {
-            b.SetColor("_Flash", new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
-            b.SetColor("_Rim", new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
-            b.SetFloat("_Dissolve", _dissolve);
-            b.SetColor("_EdgeColor", Glow.Hdr(2f));
+            b.SetColor(FlashId, new Color(_flashColor.r, _flashColor.g, _flashColor.b, _flash));
+            b.SetColor(RimId, new Color(_rimColor.r, _rimColor.g, _rimColor.b, _rim));
+            b.SetFloat(DissolveId, _dissolve);
+            b.SetColor(EdgeId, Glow.Hdr(2f));
         }
 
         // ---------- reactions ----------
@@ -670,20 +746,26 @@ namespace Ranksurge.Game
         /// <summary>True for a 3D model whose controller has a Victory clip.</summary>
         public bool CanCheer => (_hunter != null && _hunter.CanCheer) || (_rig != null && _rig.CanCheer);
 
-        /// <summary>Turns the 3D hunter from its home facing toward a point, by k (0 home, 1 facing it).</summary>
+        /// <summary>The 3D body that turns with the unit: a hunter's or a monster's, or null.</summary>
+        Transform Turning => _hunter != null ? _hunter.Root : _rig != null ? _rig.Root : null;
+
+        /// <summary>How far in front of its feet a monster strikes, in metres (0 for hunters, who use the common stop).</summary>
+        public float Reach => _rig != null ? MonsterModels.Reach(_rig.Key) * Height : 0f;
+
+        /// <summary>Turns the 3D body from its home facing toward a point, by k (0 home, 1 facing it).</summary>
         public void Face(Vector3 point, float k)
         {
-            if (_hunter == null) return;
+            if (Turning == null) return;
             var d = point - Root.position; d.y = 0;
             var to = d.sqrMagnitude > 0.01f ? Quaternion.LookRotation(d) : _homeFacing;
-            _hunter.Root.rotation = Quaternion.Slerp(_homeFacing, to, Mathf.Clamp01(k));
+            Turning.rotation = Quaternion.Slerp(_homeFacing, to, Mathf.Clamp01(k));
         }
 
         /// <summary>Moves the unit's feet to a point, turning toward <paramref name="faceAt"/> on the way.</summary>
         public IEnumerator StepTo(Vector3 feet, float duration, System.Func<float, float> ease, Vector3? faceAt = null)
         {
             var from = Root.position;
-            float k0 = faceAt.HasValue && _hunter != null ? FacingK(faceAt.Value) : 0f;
+            float k0 = faceAt.HasValue && Turning != null ? FacingK(faceAt.Value) : 0f;
             yield return Tween.Value(duration, k =>
             {
                 if (!Root) return;
@@ -697,22 +779,22 @@ namespace Ranksurge.Game
             var d = point - Root.position; d.y = 0;
             if (d.sqrMagnitude < 0.01f) return 0f;
             float full = Quaternion.Angle(_homeFacing, Quaternion.LookRotation(d));
-            return full < 0.5f ? 1f : 1f - Quaternion.Angle(_hunter.Root.rotation, Quaternion.LookRotation(d)) / full;
+            return full < 0.5f ? 1f : 1f - Quaternion.Angle(Turning.rotation, Quaternion.LookRotation(d)) / full;
         }
 
         /// <summary>Back to the exact home spot and home facing (toward the enemy line).</summary>
         public IEnumerator ReturnHome(float duration)
         {
             var from = Root.position;
-            var turn = _hunter != null ? _hunter.Root.rotation : _homeFacing;
+            var turn = Turning != null ? Turning.rotation : _homeFacing;
             yield return Tween.Value(duration, k =>
             {
                 if (!Root) return;
                 Root.position = Vector3.Lerp(from, Home, k);
-                if (_hunter != null) _hunter.Root.rotation = Quaternion.Slerp(turn, _homeFacing, k);
+                if (Turning != null) Turning.rotation = Quaternion.Slerp(turn, _homeFacing, k);
             }, Ease.OutCubic);
             if (Root) Root.position = Home;
-            if (_hunter != null) _hunter.Root.rotation = _homeFacing;
+            if (Turning != null) Turning.rotation = _homeFacing;
         }
         /// <summary>Seconds until the 3D clip's hit lands, so effects and damage can wait for it.</summary>
         public float SkillImpactDelay(SkillSlot slot) =>
@@ -751,6 +833,20 @@ namespace Ranksurge.Game
             _knock++;    // any shake still running from an earlier hit stops here
             if (PullToward.HasValue && !last) App.I.StartCoroutine(Pull(PullToward.Value));
             else App.I.StartCoroutine(last ? Tween.Move(Root, Root.position + dir * knock, 0.18f, Ease.OutQuad) : Knock(dir * knock));
+        }
+
+        /// <summary>The attack goes past: a quick step aside and back.</summary>
+        public void Dodge()
+        {
+            if (Dead || Staged) return;
+            var side = _3d ? Vector3.Cross(Vector3.up, Arena.FormationSide).normalized : Vector3.right;
+            int mine = ++_knock; // a shake still running stops, and a hit during the step takes over
+            App.I.StartCoroutine(Step());
+            IEnumerator Step()
+            {
+                yield return Tween.Move(Root, Home + side * (_3d ? 0.4f : 0.2f), 0.08f, Ease.OutQuad);
+                if (!Dead && mine == _knock) yield return Tween.Move(Root, Home, 0.12f, Ease.OutCubic);
+            }
         }
 
         int _knock;
@@ -812,7 +908,7 @@ namespace Ranksurge.Game
             // The focus arc may still be lit, and nothing updates it once the unit is down.
             _arc.enabled = false; _arcA = 0;
             if (_rig != null || _hunter != null) App.I.StartCoroutine(FadeFlash());
-            Sfx.Play(Sfx.Boom, 0.7f, 1.3f);
+            if (IsEnemy) Sfx.Play(Sfx.Boom, 0.7f, 1.3f); else Sfx.Play(Sfx.Fallen, 0.7f);
             Fx.Burst(Fx.Kind.Ember, Center, Glow, 30, 3f, 0.25f, 1.2f, 90, 140, _height * 0.3f);
             // 3D models fall first: a hunter's Dead clip has it down at about 1.3 s (frame 62 of 89 at
             // 1.6x speed), so the dissolve waits until it's on the ground (2026-12-14 playtest).

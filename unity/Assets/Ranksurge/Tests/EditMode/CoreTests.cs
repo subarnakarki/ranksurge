@@ -898,10 +898,19 @@ namespace Ranksurge.Tests
             Assert.AreEqual(BlockedBy.Cooldown, info.blockedBy);
             Assert.AreEqual(2, info.cooldownLeft);
 
-            // Old saves: a Relic with an unknown skill is repaired, and new slots start empty.
-            relic.relic = "gone";
+            // Old saves: a Relic with no skill is repaired. One this version doesn't know is kept aside as it is,
+            // never turned into another Relic, and comes back when it is known.
+            relic.relic = "";
             Progression.Migrate(s);
             Assert.AreEqual(Relics.All[0].id, relic.relic);
+            relic.relic = "gone";
+            Progression.Migrate(s);
+            Assert.AreEqual("gone", s.parked.gear.Single().relic);
+            Assert.IsFalse(s.inventory.Contains(relic));
+            relic.relic = Relics.All[1].id;
+            Progression.Migrate(s);
+            Assert.IsTrue(s.inventory.Contains(relic));
+            Assert.AreEqual(Relics.All[1].id, relic.relic);
         }
 
         [Test]
@@ -2282,14 +2291,19 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void AClockSetBackGivesNothingUntilItCatchesUp()
+        public void AClockSetBackGivesNothingAndStartsTheTimerAgain()
         {
             var s = Progression.NewSave();
             Energy.Tick(s, T0);
             s.energy.amount = 10; s.energy.lastTick = T0;
-            Assert.AreEqual(10, Energy.Amount(s, T0 - 86400));
-            Assert.AreEqual(10, Energy.Amount(s, T0 + 100));
-            Assert.AreEqual(11, Energy.Amount(s, T0 + 360));
+            // The clock was a year ahead and is set right: nothing for the gap, then one point every six minutes as usual.
+            long back = T0 - 365L * 86400;
+            Assert.AreEqual(10, Energy.Amount(s, back));
+            Assert.AreEqual(10, Energy.Amount(s, back + 100));
+            Assert.AreEqual(11, Energy.Amount(s, back + 360));
+            Assert.AreEqual(20, Energy.Amount(s, back + 3600));
+            // Going back again and again gives nothing.
+            for (int i = 1; i <= 20; i++) Assert.AreEqual(20, Energy.Amount(s, back - i * 3600));
         }
 
         [Test]
@@ -2530,7 +2544,9 @@ namespace Ranksurge.Tests
             var t = Expeditions.Start(s, "aya", 2, T0);
             Assert.AreEqual(60, Expeditions.ReturnNowCost(t, T0), "2 hours = 60 crystals");
             Assert.AreEqual(1, Expeditions.ReturnNowCost(t, T0 + 2 * 3600 - 1));
-            Assert.AreEqual(60, Expeditions.ReturnNowCost(t, T0 - 5000), "a clock set back never costs more");
+            // Its own trip: a clock set back starts a trip again from then.
+            var other = WithBench();
+            Assert.AreEqual(60, Expeditions.ReturnNowCost(Expeditions.Start(other, "aya", 2, T0), T0 - 5000), "a clock set back never costs more");
             s.crystals = 10;
             Assert.Throws<RulesException>(() => Expeditions.ReturnNow(s, "aya", T0 + 60));
             Assert.IsTrue(Expeditions.Away(s, "aya"), "a refused return leaves the trip running");

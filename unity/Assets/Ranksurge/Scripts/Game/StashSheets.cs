@@ -17,9 +17,7 @@ namespace Ranksurge.Game
         /// <summary>Opens the sheet. <paramref name="done"/> runs after a salvage, to refresh the screen behind.</summary>
         public static void Open(PlayerSave s, Action done = null, GearSlot? slot = null)
         {
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "bulk-salvage");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.75f), "bulk-salvage");
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
             panel.rectTransform.offsetMin = new Vector2(30, -480); panel.rectTransform.offsetMax = new Vector2(-30, 480);
@@ -63,7 +61,7 @@ namespace Ranksurge.Game
                 var e = Ui.Text(row.transform, list.Count == 0 ? "Nothing to salvage" : $"{list.Count} pieces  ·  +{gold:N0} gold", 26, Palette.TextDim, TextAnchor.UpperLeft, true);
                 e.rectTransform.At(0, 0, 30, 18, 640, 60);
                 var go = Ui.Button(row.transform, "Salvage", () => Chrome.Dialog($"Salvage {list.Count} pieces?",
-                    $"{Labels[max]}{where} gear in your stash breaks down into {gold:N0} gold. Lock anything you want to keep first.", "Salvage", () =>
+                    $"{Labels[max]}{where} gear in your stash breaks down into {gold:N0} gold. Lock anything you want to keep first.", "Salvage", style: Ui.Style.Danger, ok: () =>
                     {
                         var (count, got) = Progression.BulkSalvage(s, max, slot);
                         Close();
@@ -73,7 +71,7 @@ namespace Ranksurge.Game
                         done?.Invoke();
                     }), list.Count > 0 ? Ui.Style.Primary : Ui.Style.Ghost, 28);
                 go.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 200, 90);
-                go.SetEnabled(list.Count > 0);
+                go.SetEnabled(list.Count > 0, "Nothing here to salvage");
                 y += 166;
             }
         }
@@ -90,9 +88,7 @@ namespace Ranksurge.Game
         public static void Open(PlayerSave s, Action done = null)
         {
             var a = s.autoSalvage ?? (s.autoSalvage = new AutoSalvage());
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "auto-salvage");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.75f), "auto-salvage");
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
             panel.rectTransform.offsetMin = new Vector2(30, -560); panel.rectTransform.offsetMax = new Vector2(-30, 560);
@@ -107,7 +103,9 @@ namespace Ranksurge.Game
 
             void Close() => UnityEngine.Object.Destroy(shade.gameObject);
             void Reopen() { App.I.Persist(); Close(); Open(s, done); }
-            var close = Ui.Button(panel.transform, "Done", () => { _legendaryArmed = false; Close(); done?.Invoke(); }, Ui.Style.Primary, 34);
+            void Finish() { _legendaryArmed = false; Close(); done?.Invoke(); }
+            OverlayBack.Set(shade.gameObject, Finish);
+            var close = Ui.Button(panel.transform, "Done", Finish, Ui.Style.Primary, 34);
             close.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 70, 320, 96);
 
             float y = 190;

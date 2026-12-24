@@ -112,7 +112,6 @@ namespace Ranksurge.Game
                     if (tt == Tier) return;
                     Difficulties.Select(Save, tt);
                     App.Persist();
-                    Sfx.Play(Sfx.Click, 0.6f);
                     App.Show(new WorldMapScreen());
                 });
             }

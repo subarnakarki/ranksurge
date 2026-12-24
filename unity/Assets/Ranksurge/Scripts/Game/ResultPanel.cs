@@ -52,6 +52,13 @@ namespace Ranksurge.Game
             frame.rectTransform.Fill(-3, -3, -3, -3);
             var body = Ui.Rect(panel.transform, "body").Fill(50, buttonsH, 50, 40);
 
+            if (won)
+            {
+                // One sound for the best thing in the list: a rank, a level, or the loot.
+                if (_o.rankAfter != _o.rankBefore) Sfx.Play(Sfx.RevealBig, 0.8f);
+                else if (_o.kaiLevelsGained > 0 || _o.leveledUp.Count > 0) Sfx.Play(Sfx.Reveal, 0.7f, 1.2f);
+                else Sfx.Play(Sfx.Coin, 0.6f);
+            }
             float y = 0;
             Row(body, ref y, $"{GameData.Districts[_district].name}  {_district + 1}-{_breach + 1}{(_o.tier == Difficulty.Normal ? "" : " · " + Difficulties.Name(_o.tier))}", Palette.TextDim, 34);
             if (won)
@@ -144,6 +151,7 @@ namespace Ranksurge.Game
             }
             var map = Ui.Button(next, "Map", () => Leave(() => App.I.Show(new MapScreen(_district))), Ui.Style.Secondary, 40);
             map.GetComponent<RectTransform>().At(0, 0.5f, 0, 0, won ? 250 : 380, 120);
+            OverlayBack.Set(shade.gameObject, () => { if (map) map.onClick.Invoke(); });
             if (won)
             {
                 // Redo the same breach from here (Subarna, 2026-12-15), through the map's energy gate.

@@ -31,6 +31,7 @@ namespace Ranksurge.Game
             shade.gameObject.AddComponent<GraphicRaycaster>();
             Action close = () => { if (shade) UnityEngine.Object.Destroy(shade.gameObject); };
             OnTap(shade, close);
+            OverlayBack.Set(shade.gameObject, close);
 
             var safe = Ui.Rect(shade.rectTransform, "safe");
             safe.anchorMin = app.UiRoot.anchorMin; safe.anchorMax = app.UiRoot.anchorMax;

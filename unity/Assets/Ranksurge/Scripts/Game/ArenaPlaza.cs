@@ -24,6 +24,46 @@ namespace Ranksurge.Game
         static bool _plazaTried;
         static readonly Dictionary<string, Material> _plazaMats = new Dictionary<string, Material>();
 
+        /// <summary>One part of the square, in the arrays a Mesh takes.</summary>
+        sealed class PlazaArrays { public PlazaMesh.Part part; public Vector3[] vertices, normals; public Vector2[] uv; public int[] triangles; }
+
+        static System.Threading.Tasks.Task<List<PlazaArrays>> _plazaReading;
+
+        /// <summary>
+        /// Starts reading the square's 6.5 MB mesh file on another thread, so the first visit home only has to
+        /// hand the arrays over. The game calls it as it boots; opening Home without it does the same and waits.
+        /// </summary>
+        public static void PreparePlaza()
+        {
+            if (_plaza != null || _plazaReading != null) return;
+            var data = Resources.Load<TextAsset>(PlazaFolder + "plaza");
+            if (data == null) return;
+            var bytes = data.bytes;
+            Resources.UnloadAsset(data);
+            _plazaReading = System.Threading.Tasks.Task.Run(() => ReadPlaza(bytes));
+        }
+
+        /// <summary>Runs off the main thread: plain arrays only, no engine objects.</summary>
+        static List<PlazaArrays> ReadPlaza(byte[] bytes)
+        {
+            var list = new List<PlazaArrays>();
+            foreach (var p in PlazaMesh.Read(bytes).Parts)
+            {
+                int n = p.VertexCount;
+                var a = new PlazaArrays { part = p, vertices = new Vector3[n], normals = new Vector3[n], uv = new Vector2[n], triangles = new int[p.indices.Length] };
+                for (int i = 0; i < n; i++)
+                {
+                    a.vertices[i] = new Vector3(p.positions[i * 3], p.positions[i * 3 + 1], p.positions[i * 3 + 2]);
+                    a.uv[i] = new Vector2(p.uvs[i * 2], p.uvs[i * 2 + 1]);
+                    // Baked surfaces need no lighting normals; an up normal keeps the vertex layout complete.
+                    a.normals[i] = p.normals != null ? new Vector3(p.normals[i * 3], p.normals[i * 3 + 1], p.normals[i * 3 + 2]) : new Vector3(0, 1, 0);
+                }
+                for (int i = 0; i < a.triangles.Length; i++) a.triangles[i] = p.indices[i];
+                list.Add(a);
+            }
+            return list;
+        }
+
         /// <summary>The baked square, or null when its assets aren't in the build (then the old street is used).</summary>
         static List<PlazaPiece> LoadPlaza()
         {
@@ -31,42 +71,23 @@ namespace Ranksurge.Game
             _plazaTried = true;
             foreach (var a in PlazaAtlases)
                 if (Resources.Load<Texture2D>(PlazaFolder + a) == null) { Debug.LogWarning("Lantern Plaza: atlas missing: " + a); return null; }
-            var data = Resources.Load<TextAsset>(PlazaFolder + "plaza");
-            if (data == null) return null;
-            PlazaMesh baked;
-            try { baked = PlazaMesh.Read(data.bytes); }
+            PreparePlaza();
+            var reading = _plazaReading;
+            _plazaReading = null;
+            if (reading == null) return null;
+            List<PlazaArrays> read;
+            try { read = reading.GetAwaiter().GetResult(); }
             catch (System.Exception e) { Debug.LogWarning("Lantern Plaza: " + e.Message); return null; }
-            finally { Resources.UnloadAsset(data); }
 
             var pieces = new List<PlazaPiece>();
-            foreach (var p in baked.Parts)
+            foreach (var a in read)
             {
-                int n = p.VertexCount;
-                var v = new Vector3[n]; var uv = new Vector2[n];
-                for (int i = 0; i < n; i++)
-                {
-                    v[i] = new Vector3(p.positions[i * 3], p.positions[i * 3 + 1], p.positions[i * 3 + 2]);
-                    uv[i] = new Vector2(p.uvs[i * 2], p.uvs[i * 2 + 1]);
-                }
+                var p = a.part;
                 var mesh = new Mesh { name = "plaza-" + p.name, hideFlags = HideFlags.DontUnloadUnusedAsset };
-                mesh.vertices = v;
-                mesh.uv = uv;
-                if (p.normals != null)
-                {
-                    var nr = new Vector3[n];
-                    for (int i = 0; i < n; i++) nr[i] = new Vector3(p.normals[i * 3], p.normals[i * 3 + 1], p.normals[i * 3 + 2]);
-                    mesh.normals = nr;
-                }
-                else
-                {
-                    // Baked surfaces need no lighting normals; an up normal keeps the vertex layout complete.
-                    var nr = new Vector3[n];
-                    for (int i = 0; i < n; i++) nr[i] = Vector3.up;
-                    mesh.normals = nr;
-                }
-                var tris = new int[p.indices.Length];
-                for (int i = 0; i < tris.Length; i++) tris[i] = p.indices[i];
-                mesh.triangles = tris;
+                mesh.vertices = a.vertices;
+                mesh.uv = a.uv;
+                mesh.normals = a.normals;
+                mesh.triangles = a.triangles;
                 mesh.RecalculateBounds();
                 mesh.UploadMeshData(true);
                 pieces.Add(new PlazaPiece { mesh = mesh, atlas = p.atlas, ground = p.ground });
@@ -123,7 +144,8 @@ namespace Ranksurge.Game
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 r.receiveShadows = false;
                 var tex = Resources.Load<Texture2D>(PlazaFolder + PlazaAtlases[p.atlas]);
-                r.sharedMaterial = PlazaMat(PlazaAtlases[p.atlas] + (p.ground ? "-wet" : ""), tex, p.ground ? 0.75f : 0f, 1f, p.ground ? 1f : 0.6f);
+                r.sharedMaterial = PlazaMat(PlazaAtlases[p.atlas] + (p.ground ? "-wet" : ""), tex, p.ground ? 0.75f : 0f, 1f,
+                    p.ground ? 1f : p.atlas == 2 ? 0f : 0.6f); // no lamp reaches the outer town's walls, so they skip the lamp loop
             }
 
             // The sea past the quay at the end of the market street, under the whole town.

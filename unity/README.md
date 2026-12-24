@@ -45,7 +45,7 @@ To turn it on:
 
 ## CI
 
-`.github/workflows/unity.yml` always runs the rules tests and the compile check. The Unity edit-mode tests and the
+`.github/workflows/unity.yml` runs the rules tests and the compile check whenever the game changes. The Unity edit-mode tests and the
 Android APK build run once these repository secrets exist:
 
 - `UNITY_LICENSE`: the contents of your Unity license file (`.ulf`)
@@ -53,6 +53,8 @@ Android APK build run once these repository secrets exist:
 
 A Personal license works. See [game-ci activation](https://game.ci/docs/github/activation). Each push to `main` then
 publishes the APK to the `unity-latest` prerelease on GitHub, and every run attaches it as an artifact.
+The label "build" on a pull request builds an APK of it. "Ready to merge" is the one check to require on `main`.
+The version players see is set in `Assets/Ranksurge/Scripts/Core/GameVersion.cs`.
 
 ## Check the rules without Unity
 

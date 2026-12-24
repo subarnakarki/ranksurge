@@ -4,7 +4,7 @@ public static partial class Program {
     static readonly JsonSerializerOptions J=new JsonSerializerOptions{IncludeFields=true};
     static PlayerSave Copy(PlayerSave s)=>JsonSerializer.Deserialize<PlayerSave>(JsonSerializer.Serialize(s,J),J);
     static string SaveDir=>Environment.GetEnvironmentVariable("SAVES")??Out+"saves0/";
-    static List<UnitDef> Foes(int idx,int level){ var l=Breach.Enemies(idx/4,idx%4); foreach(var u in l) u.level=level; return l; }
+    static List<UnitDef> Foes(int idx,int level){ var l=Breach.Enemies(idx/4,idx%4); foreach(var u in l) { u.level=level; u.bonus=default; } return l; } // plain monsters: the story table is left out
     static List<UnitDef> Team(PlayerSave s)=>s.team.Where(k=>k!="").Select(k=>Progression.UnitDefOf(s,k)).ToList();
     public static int[] AllIdx=Enumerable.Range(0,28).ToArray(), BossIdx={3,7,11,15,19,23,27};
     // win rate with enemies at one level, spread evenly over the line-ups

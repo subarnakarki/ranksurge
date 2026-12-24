@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Ranksurge.Core;
 using UnityEngine;
 
@@ -24,6 +25,17 @@ namespace Ranksurge.Game
             t = Resources.Load<Texture2D>("Art/" + name);
             _tex[name] = t;
             return t;
+        }
+
+        /// <summary>
+        /// Drops the lists' hold on paintings read from the build, so Unity can free the ones no screen shows. The
+        /// next use reads them again. Art made in code (shapes, round portraits) stays: making it again is slower.
+        /// </summary>
+        public static void ForgetPainted()
+        {
+            foreach (var key in _tex.Keys.Where(k => !k.StartsWith("gen:")).ToList()) _tex.Remove(key);
+            // Painted() keys end in "@pivot"; sprites of made textures are "tex:..." or a plain name.
+            foreach (var key in _sprites.Keys.Where(k => k.Contains("@") && !k.StartsWith("tex:")).ToList()) _sprites.Remove(key);
         }
 
         public static Sprite Painted(string name, float pivotY = 0.5f)
@@ -337,6 +349,18 @@ namespace Ranksurge.Game
 
         static Material _add, _sprite;
         public static Material Additive => _add != null ? _add : (_add = NewMat("Ranksurge/Additive", "Sprites/Default"));
+        /// <summary>The same glow, hidden behind whatever stands in front of it: for rings on the ground.</summary>
+        public static Material AdditiveGround
+        {
+            get
+            {
+                if (_addGround != null) return _addGround;
+                _addGround = new Material(Additive) { name = "additive-ground" };
+                if (_addGround.HasProperty("_ZTest")) _addGround.SetFloat("_ZTest", (float)UnityEngine.Rendering.CompareFunction.LessEqual);
+                return _addGround;
+            }
+        }
+        static Material _addGround;
         public static Material SpriteFx => _sprite != null ? _sprite : (_sprite = NewMat("Ranksurge/SpriteFx", "Sprites/Default"));
 
         static Material NewMat(string shader, string fallback)
@@ -445,28 +469,25 @@ namespace Ranksurge.Game
         static Texture2D MakeMonsterRound(string monsterId, bool boss)
         {
             var body = MonsterBody(monsterId, boss);
-            var src = ReadableCopy(body.texture);
             var glow = Palette.Hex(GameData.Monsters[monsterId].glow);
             const int S = 256;
             var t = new Texture2D(S, S, TextureFormat.RGBA32, false);
             var px = new Color32[S * S];
-            bool readable = src != null;
+            // A square of the card's upper part, in pixels: shares of width and height squash a card that isn't square.
+            float half = Mathf.Min(body.texture.width * 0.45f, body.texture.height * 0.36f);
+            float hu = half / body.texture.width, hv = half / body.texture.height;
+            var crop = CropPixels(body.texture, new Rect(0.5f - hu, 0.98f - 2 * hv, 2 * hu, 2 * hv), S);
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
             {
                 float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1, r = Len(u, v);
                 float a = Mathf.Clamp01((1 - r) * S * 0.5f);
                 var bg = Color.Lerp(glow * 0.45f, Palette.VoidCarbon, Mathf.Clamp01(r));
-                var c = bg;
-                if (readable)
-                {
-                    var b = src.GetPixelBilinear(0.5f + u * 0.45f, 0.62f + v * 0.36f);
-                    c = Color.Lerp(bg, b, b.a);
-                }
+                Color b = crop[y * S + x];
+                var c = Color.Lerp(bg, b, b.a);
                 c.a = a;
                 px[y * S + x] = c;
             }
             t.SetPixels32(px);
-            ReleaseCopy(src, body.texture);
             return Finish(t);
         }
 
@@ -519,7 +540,7 @@ namespace Ranksurge.Game
             { "ines", new Framing(0.5059f, 0.2385f, 0.3013f) },
             { "jax", new Framing(0.5035f, 0.1370f, 0.2082f) },
             { "juno", new Framing(0.5203f, 0.2113f, 0.2688f) },
-            { "kai", new Framing(0.5687f, 0.1402f, 0.1998f) },
+            { "kai", new Framing(0.4853f, 0.1566f, 0.2152f) },
             { "kai-a", new Framing(0.4355f, 0.1423f, 0.1946f) },
             { "kai-b", new Framing(0.4161f, 0.1506f, 0.2061f) },
             { "kai-c", new Framing(0.4313f, 0.1527f, 0.2050f) },
@@ -588,15 +609,12 @@ namespace Ranksurge.Game
         /// </summary>
         static Texture2D MakePaintedRound(string hunterId) => Finish(BuildRound(hunterId));
 
-        static Texture2D BuildRound(string hunterId)
-        {
-            var tex = Tex(hunterId + "-cutin");
-            var src = ReadableCopy(tex);
-            try { return BuildRound(src, hunterId); }
-            finally { ReleaseCopy(src, tex); }
-        }
+        static Texture2D BuildRound(string hunterId) => BuildRound(Tex(hunterId + "-cutin"), hunterId);
 
-        /// <summary>Crops the round from a readable portrait, using <paramref name="hunterId"/>'s eye/chin entry.</summary>
+        /// <summary>The round's size in pixels: a little over the largest one on screen (240 of 1080 on a 1440 pixel phone).</summary>
+        const int RoundSize = 320;
+
+        /// <summary>Crops the round from a portrait, using <paramref name="hunterId"/>'s eye/chin entry.</summary>
         static Texture2D BuildRound(Texture2D src, string hunterId)
         {
             int w = src.width, h = src.height;
@@ -604,24 +622,54 @@ namespace Ranksurge.Game
             if (_framing.TryGetValue(hunterId, out var f)) { eyeX = f.EyeX * w; eyeY = f.EyeY * h; chinY = f.ChinY * h; }
             float side = (chinY - eyeY) / 0.18f;
             float left = eyeX - side * 0.5f, top = eyeY - 0.35f * side; // top-down, like the framing table
-            const int S = 512;
-            var t = new Texture2D(S, S, TextureFormat.RGBA32, false);
-            var px = new Color32[S * S];
+            const int S = RoundSize;
+            // Measured top-down, but texture rows run bottom-up: the crop's lower edge is top + side.
+            var px = CropPixels(src, new Rect(left / w, 1 - (top + side) / h, side / w, side / h), S);
             for (int y = 0; y < S; y++) for (int x = 0; x < S; x++)
             {
                 float u = (x + 0.5f) / S * 2 - 1, v = (y + 0.5f) / S * 2 - 1;
                 float a = Mathf.Clamp01((1 - Len(u, v)) * S * 0.5f);
-                // The crop is measured top-down, but texture rows (output and source) run bottom-up:
-                // output row y is (S - 1 - y) rows below the top of the circle.
-                float su = Mathf.Clamp01((left + (x + 0.5f) / S * side) / w);
-                float sv = Mathf.Clamp01(1 - (top + (S - 1 - y + 0.5f) / S * side) / h);
-                var c = src.GetPixelBilinear(su, sv);
-                c.a *= a;
-                px[y * S + x] = c;
+                if (a < 1) { int i = y * S + x; px[i].a = (byte)(px[i].a * a); }
             }
+            var t = new Texture2D(S, S, TextureFormat.RGBA32, false);
             t.SetPixels32(px);
             t.Apply();
             return t;
+        }
+
+        /// <summary>
+        /// A square piece of a texture as size x size pixels, bottom row first; <paramref name="uv"/> may reach past
+        /// the edges, which repeat. Imported art isn't readable, so the graphics chip cuts and scales it and only the
+        /// small result is read back, not the whole portrait.
+        /// </summary>
+        static Color32[] CropPixels(Texture2D src, Rect uv, int size)
+        {
+            if (src.isReadable)
+            {
+                var px = new Color32[size * size];
+                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+                    px[y * size + x] = src.GetPixelBilinear(Mathf.Clamp01(uv.x + (x + 0.5f) / size * uv.width), Mathf.Clamp01(uv.y + (y + 0.5f) / size * uv.height));
+                return px;
+            }
+            var prev = RenderTexture.active;
+            var wrap = src.wrapMode;
+            var rt = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGB32);
+            var copy = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            try
+            {
+                src.wrapMode = TextureWrapMode.Clamp;
+                Graphics.Blit(src, rt, uv.size, uv.position);
+                RenderTexture.active = rt;
+                copy.ReadPixels(new Rect(0, 0, size, size), 0, 0);
+                return copy.GetPixels32();
+            }
+            finally
+            {
+                src.wrapMode = wrap;
+                RenderTexture.active = prev;
+                RenderTexture.ReleaseTemporary(rt);
+                ReleaseCopy(copy, src);
+            }
         }
 
         /// <summary>The awakened round: the normal round plus awaken.py's gold grade, ring and sparkles.</summary>
@@ -926,6 +974,66 @@ namespace Ranksurge.Game
         }
 
         /// <summary>White texture with alpha from f(x, y), x and y in -1..1.</summary>
+        /// <summary>The small shapes of the ultimates' own layers (SkillFx.UltLayers): note, flake, heart, star, wave, door, web.</summary>
+        public static Texture2D ShapeTex(string shape) => CachedTex("shape-" + shape, () => Alpha(128, 128, (x, y) => ShapeAt(shape, x, y)));
+
+        static float ShapeAt(string shape, float x, float y)
+        {
+            const float soft = 14f;
+            float r = Len(x, y), ang = Mathf.Atan2(y, x);
+            switch (shape)
+            {
+                case "note":
+                    float head = 0.24f - Len((x + 0.2f) * 0.8f, y + 0.55f);
+                    float stem = Mathf.Min(0.05f - Mathf.Abs(x - 0.06f), Mathf.Min(y + 0.55f, 0.75f - y));
+                    float flag = Mathf.Min(0.09f - Mathf.Abs(y - 0.68f + (x - 0.06f) * 0.9f), Mathf.Min(x - 0.02f, 0.5f - x));
+                    return Mathf.Clamp01(Mathf.Max(head, Mathf.Max(stem, flag)) * soft);
+                case "flake":
+                {
+                    // Six arms, each with a pair of barbs.
+                    float sector = Mathf.PI / 3f, a = Mathf.Abs(Mathf.Repeat(ang + sector * 0.5f, sector) - sector * 0.5f);
+                    float along = r * Mathf.Cos(a), off = r * Mathf.Sin(a);
+                    float arm = Mathf.Min(0.045f - off, 0.88f - along);
+                    float barb = Mathf.Min(0.035f - Mathf.Abs(off - (along - 0.45f) * 0.8f) * 0.75f, Mathf.Min(along - 0.45f, 0.72f - along));
+                    return Mathf.Clamp01(Mathf.Max(arm, barb) * 18f);
+                }
+                case "heart":
+                {
+                    float hx = x * 1.25f, hy = y * 1.25f + 0.1f, q = hx * hx + hy * hy - 0.75f;
+                    return Mathf.Clamp01(-(q * q * q - hx * hx * hy * hy * hy) * 6f);
+                }
+                case "star":
+                    return Mathf.Clamp01((0.32f + 0.55f * Mathf.Pow(0.5f + 0.5f * Mathf.Cos((ang - Mathf.PI * 0.5f) * 5f), 3f) - r) * 8f);
+                case "wave":
+                {
+                    // Three crests, one over another, fading at the ends.
+                    float best = 0;
+                    for (int i = 0; i < 3; i++)
+                        best = Mathf.Max(best, Mathf.Exp(-Mathf.Pow((y - 0.42f + i * 0.4f - 0.14f * Mathf.Sin(x * 6f + i * 1.3f)) / 0.07f, 2)) * (1 - i * 0.25f));
+                    return best * Mathf.Clamp01((1 - Mathf.Abs(x)) * 3f);
+                }
+                case "door":
+                {
+                    // An arched doorway with light in it.
+                    float top = y > 0.25f ? Len(x / 0.5f, (y - 0.25f) / 0.6f) : Mathf.Abs(x) / 0.5f;
+                    float inside = y < -0.9f ? 0 : Mathf.Clamp01((1 - top) * 10f);
+                    float rim = Mathf.Exp(-Mathf.Pow((top - 0.93f) / 0.07f, 2)) * (y < -0.9f ? 0 : 1);
+                    return Mathf.Clamp01(rim + inside * 0.3f);
+                }
+                case "web":
+                {
+                    float spoke = Mathf.PI / 4f, a = Mathf.Abs(Mathf.Repeat(ang + spoke * 0.5f, spoke) - spoke * 0.5f);
+                    float line = Mathf.Exp(-Mathf.Pow(r * Mathf.Sin(a) / 0.018f, 2));
+                    float ring = Mathf.Repeat(r * Mathf.Cos(spoke * 0.5f - a) * 4.2f, 1f) - 0.5f;
+                    return Mathf.Max(line, Mathf.Exp(-ring * ring * 90f)) * Mathf.Clamp01((0.92f - r) * 8f);
+                }
+                default: return Mathf.Clamp01((1 - r) * soft);
+            }
+        }
+
+        /// <summary>Clear at the top, dark below: hides a seam under a painting.</summary>
+        public static Texture2D FadeDownTex => CachedTex("fade-down", () => Alpha(4, 64, (x, y) => Mathf.SmoothStep(0, 1, (1 - y) * 0.9f)));
+
         static Texture2D Alpha(int w, int h, Func<float, float, float> f)
         {
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);

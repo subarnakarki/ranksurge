@@ -60,6 +60,7 @@ namespace Ranksurge.Game
             _voice = host.AddComponent<AudioSource>();
             _voice.playOnAwake = false;
             _voice.spatialBlend = 0;
+            _voice.volume = Volumes.Voices * Volumes.Voices;
 
             BuildUi();
             App.StartCoroutine(Run());
@@ -70,7 +71,9 @@ namespace Ranksurge.Game
         /// <summary>Back during the tutorial skips the scene, like the Skip button.</summary>
         public override void TutorialBack() => Finish();
 
-        public override void Close() => Music.Duck = false;
+        public override void Close() => Music.Release(this);
+
+        public override Music.Track Song => Music.Track.Story;
 
         // ---------- UI ----------
 
@@ -188,7 +191,7 @@ namespace Ranksurge.Game
 
             var clip = Resources.Load<AudioClip>("Voice/" + Story.VoiceKey(_scene.id, index));
             float hold = (float)Story.ReadSeconds(l.text);
-            if (clip != null) { _voice.clip = clip; _voice.Play(); hold = clip.length + 0.6f; Music.Duck = true; }
+            if (clip != null) { _voice.clip = clip; _voice.Play(); hold = clip.length + 0.6f; if (Volumes.Voices > 0) Music.Dip(this, 0.35f); }
 
             // Type the line out; a tap shows it all.
             _tapped = false;
@@ -211,7 +214,7 @@ namespace Ranksurge.Game
                 yield return null;
             }
             _voice.Stop();
-            Music.Duck = false;
+            Music.Release(this);
             _talking = 0;
             _tapped = false;
         }
@@ -267,7 +270,7 @@ namespace Ranksurge.Game
         /// <summary>The night of the Surge: a dark sky over the Kaelport skyline, with a gold crack that can open across it.</summary>
         void BuildSky()
         {
-            float hh = App.I.HalfHeight, w = App.WorldWidth;
+            float hh = App.I.HalfHeight, w = App.I.VisibleWidth;
             var sky = new GameObject("sky").AddComponent<SpriteRenderer>();
             sky.transform.SetParent(_set, false);
             sky.sprite = Art.GradientV;

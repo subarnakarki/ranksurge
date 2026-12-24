@@ -1,6 +1,7 @@
 // Plays the real rules in unity/Assets/Ranksurge/Scripts/Core without Unity (plans/2026-12-23-balance-review.md).
 //   dotnet run -c Release --project agent-tools/balance-sim -- journey <players> <days> [habits 0-4] [story fights a session]
 //   dotnet run -c Release --project agent-tools/balance-sim -- hunters|kits|gear|ladder|status|play|teams|require|misc|odds <battles>, or margin <battles> <stage 0-83>
+//   dotnet run -c Release --project agent-tools/balance-sim -- calibrate <players> <rounds>   (prints Breach.Strength; 24 players and 4 rounds take about 2 minutes)
 // Run journey first: some of the others read the saves it writes. OUT sets the folder (default: a balance-sim folder in temp),
 // SAVES reads saves from elsewhere, VIT=1 makes players put Kai's points in Vitality.
 using System; using System.IO; using System.Collections.Generic; using System.Linq; using System.Threading.Tasks; using Ranksurge.Core;
@@ -9,7 +10,7 @@ public static partial class Program {
     static double Med(IEnumerable<double> x){var l=x.OrderBy(v=>v).ToList();return l.Count==0?double.NaN:l[l.Count/2];}
     static double Pc(IEnumerable<double> x,double p){var l=x.OrderBy(v=>v).ToList();return l.Count==0?double.NaN:l[Math.Min(l.Count-1,(int)(l.Count*p))];}
     static void Main(string[] a){ var sw=System.Diagnostics.Stopwatch.StartNew(); int n=a.Length>1?int.Parse(a[1]):100; int m=a.Length>2?int.Parse(a[2]):60;
-        if(a[0]=="journey") Journeys(n,m,a.Length>3?int.Parse(a[3]):0,a.Length>4?int.Parse(a[4]):999); else { Extra(a); return; } Console.WriteLine($"[{sw.Elapsed.TotalSeconds:0}s]"); }
+        if(a[0]=="journey") Journeys(n,m,a.Length>3?int.Parse(a[3]):0,a.Length>4?int.Parse(a[4]):999); else if(a[0]=="calibrate") Calibrate(n,m); else { Extra(a); return; } Console.WriteLine($"[{sw.Elapsed.TotalSeconds:0}s]"); }
     static void Journeys(int n,int days,int mode,int per){
         var js=new Journey[n]; Parallel.For(0,n,i=>{var j=new Journey(i+1){keepSaves=i<40&&mode<=1,mode=mode,perSession=per};j.Run(days);js[i]=j;});
         Console.WriteLine($"{n} players, {days} days, mode {mode}, {per} story fights a session");

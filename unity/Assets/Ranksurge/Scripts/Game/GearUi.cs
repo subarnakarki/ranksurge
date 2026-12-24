@@ -216,10 +216,14 @@ namespace Ranksurge.Game
         public static GearSlot? Filter; public static string Focus; static string _for;
         /// <summary>How many stash tiles to draw: a page at a time, so a stash of thousands stays quick.</summary>
         public const int Page = 60;
-        static int _shown = Page; static GearSlot? _shownFor; static float? _keepScroll;
+        static int _shown = Page; static GearSlot? _shownFor;
 
-        public GearPanel(GameScreen screen, RectTransform content, PlayerSave s, string key)
+        /// <summary>Called when something here changed the unit's numbers without reopening the page.</summary>
+        readonly Action _changed;
+
+        public GearPanel(GameScreen screen, RectTransform content, PlayerSave s, string key, Action changed = null)
         {
+            _changed = changed;
             _screen = screen; _c = content; _s = s; _key = key;
             if (_for != key) { Filter = null; Focus = null; _for = key; _shown = Page; }
             _filter = Filter; _focus = Focus;
@@ -227,7 +231,71 @@ namespace Ranksurge.Game
             if (_focus != null && !_s.inventory.Any(g => g.id == _focus)) _focus = Focus = null;
         }
 
+        /// <summary>Reopens the page: for changes that move tiles about (a new filter, an enhance, a salvage).</summary>
         void Refresh() { Filter = _filter; Focus = _focus; App.I.Show(_screen); }
+
+        Image _wornRow, _detail;
+        Text _count;
+        ScrollRect _view;
+        bool _full;
+        readonly Dictionary<string, (Image tile, Vector2 at)> _tiles = new Dictionary<string, (Image, Vector2)>();
+
+        /// <summary>
+        /// After a pick, an equip or a lock no tile moves, so only the worn row, the detail and the tiles that
+        /// changed are drawn again; rebuilding a page of 60 tiles made each tap lag.
+        /// </summary>
+        void Redraw(params string[] ids)
+        {
+            bool ok = _wornRow && _detail && _view && _count && _full == Progression.StashCount(_s) >= Progression.StashLimit
+                && (_focus == null || _tiles.ContainsKey(_focus));
+            if (!ok) { Refresh(); return; }
+            Filter = _filter; Focus = _focus;
+            Replace(ref _wornRow, Worn);
+            Replace(ref _detail, Detail);
+            _count.text = CountLine();
+            foreach (var id in ids.Distinct())
+            {
+                var it = id == null ? null : _s.inventory.FirstOrDefault(g => g.id == id);
+                if (it == null || !_tiles.TryGetValue(id, out var old)) continue;
+                UnityEngine.Object.Destroy(old.tile.gameObject);
+                StashTile(it, old.at);
+            }
+            _changed?.Invoke();
+        }
+
+        static void Replace(ref Image part, Action build)
+        {
+            var old = part;
+            int at = old.transform.GetSiblingIndex();
+            build();
+            part.transform.SetSiblingIndex(at);
+            old.gameObject.SetActive(false);
+            UnityEngine.Object.Destroy(old.gameObject);
+        }
+
+        const float TileSize = 188;
+
+        void StashTile(GearItem item, Vector2 at)
+        {
+            var tile = ItemTile.Make(_view.content, item, TileSize, _key, item.id == _focus);
+            tile.rectTransform.At(0, 1, at.x, at.y, TileSize, TileSize);
+            tile.Tappable(() =>
+            {
+                string was = _focus;
+                _focus = _focus == item.id ? null : item.id;
+                Redraw(was, item.id);
+            });
+            _tiles[item.id] = (tile, at);
+        }
+
+        /// <summary>The stash count against the limit: amber when nearly full, red when full or over.</summary>
+        string CountLine()
+        {
+            int stash = Progression.StashCount(_s);
+            string tone = stash >= Progression.StashLimit ? "#EF4444" : stash >= Progression.StashWarnAt ? "#E39B2E" : "#B9B2A6";
+            return (_filter == null ? "" : $"{Gear.SlotName(_filter.Value)} {_s.inventory.Count(g => g.slot == _filter)}  ·  ")
+                + $"<color={tone}>Stash {stash:N0} / {Progression.StashLimit}</color>";
+        }
 
         public void Build()
         {
@@ -243,6 +311,7 @@ namespace Ranksurge.Game
         {
             var row = Ui.Panel(_c, Palette.NavyDeep.WithA(0.5f), "worn");
             row.rectTransform.Strip(true, 0, 300);
+            _wornRow = row;
             var slots = Gear.Slots;
             float colW = 1020f / slots.Length;
             const float tileSize = 128;
@@ -268,9 +337,10 @@ namespace Ranksurge.Game
                 var s = slot; var item = it;
                 tile.Tappable(() =>
                 {
+                    var filter = _filter; string was = _focus;
                     _filter = _filter == s && item?.id == _focus ? (GearSlot?)null : s;
                     _focus = item?.id;
-                    Refresh();
+                    if (_filter == filter) Redraw(was, _focus); else Refresh();
                 });
             }
         }
@@ -278,18 +348,19 @@ namespace Ranksurge.Game
         static string MainStat(GearItem it) => Gear.MainLine(it).Replace(" · ", "\n");
 
         /// <summary>Height of the selected-item panel: text on top, a row of small actions, then the main actions.</summary>
-        const float DetailH = 360;
+        const float DetailH = 410;
 
         void Detail()
         {
             var p = Ui.Panel(_c, new Color(1, 1, 1, 0.06f), "detail");
             p.rectTransform.Strip(true, -316, DetailH);
+            _detail = p;
             var it = _focus != null ? _s.inventory.FirstOrDefault(g => g.id == _focus) : null;
             if (it == null)
             {
                 string sets = SetSummary(Progression.GearOf(_s, _key));
                 var hint = Ui.Text(p.transform, sets.Length > 0 ? sets :
-                    $"Tap an item below to put it on {GameData.UnitName(_key)}.\n<size=26><color=#B9B2A6>Tap an item marked ON to take it off. Tap a slot above to show only that slot.</color></size>",
+                    $"Tap an item below to look at it, then Equip to put it on {GameData.UnitName(_key)}.\n<size=26><color=#B9B2A6>Tap a slot above to show only that slot.</color></size>",
                     sets.Length > 0 ? 24 : 30, Palette.TextMain, sets.Length > 0 ? TextAnchor.UpperLeft : TextAnchor.MiddleCenter, true);
                 hint.horizontalOverflow = HorizontalWrapMode.Wrap;
                 hint.rectTransform.Fill(20, 110, 20, 14);
@@ -319,12 +390,12 @@ namespace Ranksurge.Game
                 {
                     if (Chrome.Try(() => GearGrowth.Evolve(_s, it.id, new Rng(DateTime.UtcNow.Ticks & 0x7fffffff))))
                     {
-                        Sfx.Play(Sfx.Ult, 0.6f, 1.1f);
+                        Sfx.Play(Sfx.Ult, 0.3f, 1.1f);
                         Chrome.Toast($"{it.name} evolved: {GearGrowth.StageNames[it.stage]}", Palette.Gold);
                         Refresh();
                     }
                 }, why == null ? Ui.Style.Primary : Ui.Style.Ghost, 22);
-                evoBtn.SetEnabled(why == null);
+                evoBtn.SetEnabled(why == null, why);
                 small.Add(evoBtn);
             }
             var full = Ui.Button(p.transform, "Compare stats", () => StatSheet.ItemCompare(_s, _key, cmpItem, () => Tap(cmpItem)), Ui.Style.Secondary, 24);
@@ -350,50 +421,48 @@ namespace Ranksurge.Game
                 lines[1] = "<size=26>" + string.Join(" · ", up.Select(HunterScreen.Arrow)) + $"  <size=22><color=#B9B2A6>at +{it.enhance + 1}</color></size></size>";
                 desc = string.Join("\n", lines);
             }
-            var t = Ui.Text(p.transform, desc + "\n<size=24>" + owner + "</size>", 30, Palette.TextMain, TextAnchor.UpperLeft, true);
-            t.rectTransform.Fill(246, 154, 16, 12);
+            var t = Ui.Text(p.transform, desc + "\n<size=26>" + owner + "</size>", 30, Palette.TextMain, TextAnchor.UpperLeft, true);
+            t.rectTransform.Fill(246, 200, 16, 12);
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
             t.verticalOverflow = VerticalWrapMode.Truncate;
 
             var item = it;
             var eq = Ui.Button(p.transform, mine ? "Take off" : "Equip", () => Tap(item), mine ? Ui.Style.Secondary : Ui.Style.Primary, 26);
-            eq.GetComponent<RectTransform>().At(0, 0, 246, 14, 220, 64);
+            eq.GetComponent<RectTransform>().At(0, 0, 246, 14, 220, 88);
             var en = Ui.Button(p.transform, it.enhance >= Gear.MaxEnhance ? "Max" : $"Enhance ● {Gear.EnhanceCost(it):N0}", () =>
             {
                 if (Chrome.Try(() => Progression.Enhance(_s, item.id))) { Sfx.Play(Sfx.HeavyHit, 0.5f, 1.4f); Refresh(); }
             }, Ui.Style.Secondary, 26);
-            en.GetComponent<RectTransform>().At(0, 0, 476, 14, 300, 64);
-            en.SetEnabled(it.enhance < Gear.MaxEnhance && _s.gold >= Gear.EnhanceCost(it));
+            en.GetComponent<RectTransform>().At(0, 0, 480, 14, 292, 88);
+            en.SetEnabled(it.enhance < Gear.MaxEnhance && _s.gold >= Gear.EnhanceCost(it),
+                it.enhance >= Gear.MaxEnhance ? "Fully enhanced" : $"Needs {Gear.EnhanceCost(it) - _s.gold:N0} more gold");
             var sv = Ui.Button(p.transform, $"Salvage +{Gear.SalvageValue(it):N0}", () =>
             {
-                Chrome.Dialog("Salvage?", $"{item.name} breaks down into {Gear.SalvageValue(item):N0} gold.", "Salvage", () =>
+                Chrome.Dialog("Salvage?", $"{item.name} breaks down into {Gear.SalvageValue(item):N0} gold.", "Salvage", style: Ui.Style.Danger, ok: () =>
                 {
                     if (Chrome.Try(() => Progression.Salvage(_s, item.id))) { Sfx.Play(Sfx.Coin, 0.6f); _focus = null; Refresh(); }
                 });
             }, Ui.Style.Ghost, 24);
-            sv.GetComponent<RectTransform>().At(1, 0, -14, 14, 220, 64);
-            sv.SetEnabled(!it.Equipped && !it.locked);
+            sv.GetComponent<RectTransform>().At(1, 0, -14, 14, 220, 88);
+            sv.SetEnabled(!it.Equipped && !it.locked, it.Equipped ? "Take it off first" : "It is locked. Unlock it first.");
             var lk = Ui.Button(p.transform, it.locked ? "Locked" : "Lock", () =>
             {
                 bool now = Progression.ToggleLock(_s, item.id);
-                Sfx.Play(Sfx.Click);
                 Chrome.Toast(now ? $"{item.name} is locked: it can't be salvaged" : $"{item.name} unlocked");
-                Refresh();
+                Redraw(item.id);
             }, it.locked ? Ui.Style.Primary : Ui.Style.Secondary, 24);
             small.Add(lk);
             const float rowLeft = 246, rowRight = 14, rowGap = 10;
             float avail = 1020 - rowLeft - rowRight; // the gear page is 1020 wide, as in the worn row above
             float w = Mathf.Min(240, (avail - rowGap * (small.Count - 1)) / small.Count);
             for (int i = 0; i < small.Count; i++)
-                small[i].GetComponent<RectTransform>().At(0, 0, rowLeft + i * (w + rowGap), 88, w, 56);
+                small[i].GetComponent<RectTransform>().At(0, 0, rowLeft + i * (w + rowGap), 114, w, 76);
         }
 
         /// <summary>A sheet over the gear page to infuse a weapon with Ember, Frost or Storm, one core each.</summary>
         void InfusePicker(GearItem it)
         {
-            var shade = Ui.Image(App.I.UiRoot, Art.Pixel, Palette.NavyDeep.WithA(0.75f), "infuse-picker");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.75f), "infuse-picker");
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
             // A fixed-height panel, centred, so the three rows never cover Close on short screens.
             panel.rectTransform.anchorMin = new Vector2(0, 0.5f); panel.rectTransform.anchorMax = new Vector2(1, 0.5f);
@@ -438,7 +507,7 @@ namespace Ranksurge.Game
                         }
                     }), why == null ? Ui.Style.Primary : Ui.Style.Ghost, 28);
                 go.GetComponent<RectTransform>().At(1, 0.5f, -20, 0, 180, 90);
-                go.SetEnabled(why == null);
+                go.SetEnabled(why == null, why);
                 y += 166;
             }
         }
@@ -456,8 +525,8 @@ namespace Ranksurge.Game
             foreach (var kv in GearSets.Count(worn).OrderByDescending(kv => kv.Value))
             {
                 var set = GearSets.Get(kv.Key);
-                string two = kv.Value >= GearSets.TwoPiece ? "<color=#4ADE80>" : "<color=#7A7480>";
-                string four = kv.Value >= GearSets.FourPiece ? "<color=#4ADE80>" : "<color=#7A7480>";
+                string two = kv.Value >= GearSets.TwoPiece ? "<color=#4ADE80>" : "<color=#A7ADC4>";
+                string four = kv.Value >= GearSets.FourPiece ? "<color=#4ADE80>" : "<color=#A7ADC4>";
                 lines.Add($"<color=#C4B5FD>{set.name}</color> {kv.Value}/4   {two}2: {Gear.SubLabel(set.two)}</color>   {four}4: {GearSets.EffectText(set.four)}</color>");
             }
             return string.Join("\n", lines.Take(4));
@@ -465,7 +534,7 @@ namespace Ranksurge.Game
 
         void Chips()
         {
-            var row = Ui.Rect(_c, "chips").Strip(true, -316 - DetailH - 16, 140);
+            var row = Ui.Rect(_c, "chips").Strip(true, -316 - DetailH - 16, 176);
             var opts = new List<(string label, GearSlot? slot)> { ("All", null) };
             var bySlot = _s.inventory.GroupBy(g => g.slot).ToDictionary(g => g.Key, g => g.Count());
             foreach (var sl in Gear.Slots) opts.Add((Gear.SlotName(sl), sl));
@@ -476,14 +545,14 @@ namespace Ranksurge.Game
                 int n = o.slot == null ? _s.inventory.Count : bySlot.TryGetValue(o.slot.Value, out var c) ? c : 0;
                 bool on = _filter == o.slot;
                 var b = Ui.Button(row, $"{o.label} {n}", () => { _filter = o.slot; Refresh(); }, on ? Ui.Style.Primary : Ui.Style.Secondary, 24);
-                b.GetComponent<RectTransform>().At(0, 1, (i % 4) * 255, -(i / 4) * 70, 245, 62);
+                b.GetComponent<RectTransform>().At(0, 1, (i % 4) * 255, -(i / 4) * 90, 245, 80);
             }
         }
 
         void Stash()
         {
             var items = ItemArt.ByRarity(_s.inventory.Where(g => _filter == null || g.slot == _filter)).ToList();
-            var view = Scroll.Make(_c, "stash", 0, 0, 0, 316 + DetailH + 170);
+            var view = _view = Scroll.Make(_c, "stash", 0, 0, 0, 316 + DetailH + 206);
             if (items.Count == 0)
             {
                 var none = Ui.Text(view.content, "No gear here yet. Clear breaches to find some.", 30, Palette.TextDim);
@@ -491,7 +560,7 @@ namespace Ranksurge.Game
                 return;
             }
             int stash = Progression.StashCount(_s);
-            bool full = stash >= Progression.StashLimit;
+            bool full = _full = stash >= Progression.StashLimit;
             if (!full)
             {
                 var bulk = Ui.Button(view.content, "Bulk salvage", BulkSalvagePicker, Ui.Style.Secondary, 26);
@@ -500,13 +569,9 @@ namespace Ranksurge.Game
             var autoBtn = Ui.Button(view.content, _s.autoSalvage != null && _s.autoSalvage.Any ? "Auto-salvage On" : "Auto-salvage",
                 () => AutoSalvageSheet.Open(_s, Refresh), Ui.Style.Secondary, 24);
             autoBtn.GetComponent<RectTransform>().At(1, 1, full ? -6 : -266, -6, 250, 66);
-            // The stash count against the limit: amber when nearly full, red when full or over.
-            string tone = full ? "#EF4444" : stash >= Progression.StashWarnAt ? "#E39B2E" : "#B9B2A6";
-            string head = (_filter == null ? "" : $"{Gear.SlotName(_filter.Value)} {items.Count}  ·  ")
-                + $"<color={tone}>Stash {stash:N0} / {Progression.StashLimit}</color>";
-            var count = Ui.Text(view.content, head, 24, Palette.TextDim, TextAnchor.MiddleLeft, true);
+            var count = _count = Ui.Text(view.content, CountLine(), 24, Palette.TextDim, TextAnchor.MiddleLeft, true);
             count.rectTransform.At(0, 1, 6, -6, 480, 66);
-            const int cols = 5; const float size = 188, gap = 20;
+            const int cols = 5; const float size = TileSize, gap = 20;
             int lastRarity = -1; float y = 86; int col = 0;
             if (full)
             {
@@ -536,28 +601,37 @@ namespace Ranksurge.Game
                     y += 50;
                     lastRarity = it.rarity;
                 }
-                var tile = ItemTile.Make(view.content, it, size, _key, it.id == _focus);
-                tile.rectTransform.At(0, 1, col * (size + gap), -y, size, size);
-                var item = it;
-                tile.Tappable(() => Tap(item));
+                StashTile(it, new Vector2(col * (size + gap), -y));
                 if (++col == cols) { col = 0; y += size + gap; }
             }
             if (col != 0) y += size + gap;
             if (items.Count > _shown)
             {
                 int left = items.Count - _shown;
-                var more = Ui.Button(view.content, $"Show {Math.Min(Page, left)} more  ·  {left} left", () => { _keepScroll = view.content.anchoredPosition.y; _shown += Page; Refresh(); }, Ui.Style.Secondary, 28);
+                var more = Ui.Button(view.content, $"Show {Math.Min(Page, left)} more  ·  {left} left", () => { _shown += Page; Refresh(); }, Ui.Style.Secondary, 28);
                 more.GetComponent<RectTransform>().AtC(0.5f, 1, 0, -y - 50, 600, 80);
                 y += 110;
             }
             view.content.sizeDelta = new Vector2(0, y + 20);
-            // Show more rebuilds the screen: stay where the player was instead of jumping back to the top.
-            if (_keepScroll is float keep) { view.content.anchoredPosition = new Vector2(0, keep); _keepScroll = null; }
         }
 
-        /// <summary>One tap: put the item on this unit, or take it off if they already wear it.</summary>
+        /// <summary>What the stash shows, so a refresh keeps its place and a new filter starts at the top.</summary>
+        public static string Showing => Filter?.ToString() ?? "all";
+
+        /// <summary>Puts the item on this unit, or takes it off if they already wear it. Asks before taking it off someone else.</summary>
         void Tap(GearItem it)
         {
+            if (it.Equipped && it.equippedBy != _key)
+            {
+                Chrome.Dialog("Move this item?", $"{GameData.UnitName(it.equippedBy)} is wearing {it.name}. Take it off them and put it on {GameData.UnitName(_key)}?", "Move", () => Wear(it));
+                return;
+            }
+            Wear(it);
+        }
+
+        void Wear(GearItem it)
+        {
+            string was = _focus, swapped = WornIn(it.slot)?.id;
             _focus = it.id;
             bool mine = it.equippedBy == _key;
             string from = it.Equipped && !mine ? it.equippedBy : null;
@@ -566,7 +640,7 @@ namespace Ranksurge.Game
                 Sfx.Play(Sfx.Shield, 0.5f, mine ? 0.9f : 1.25f);
                 if (mine) Chrome.Toast("Took off " + it.name);
                 else if (from != null) Chrome.Toast($"Moved {it.name} from {GameData.UnitName(from)}", Palette.Gold);
-                Refresh();
+                Redraw(was, swapped, it.id);
             }
         }
     }

@@ -101,9 +101,11 @@ namespace Ranksurge.Core
         public double bossChance;
         /// <summary>On a skill that hits nobody (a pure team shield or buff): goes on the chosen enemy (Oren's Harbor Beacon).</summary>
         public bool oneFoe;
+        /// <summary>Above 0: Attack up of this size instead of the standard one (a pure buff that grew with its skill level).</summary>
+        public double power;
 
         public StatusApply(StatusId id, int turns, double chance = 1, bool onAllies = false, int stacks = 1)
-        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; this.stacks = stacks; ifMarked = false; bossChance = 0; oneFoe = false; }
+        { this.id = id; this.turns = turns; this.chance = chance; this.onAllies = onAllies; this.stacks = stacks; ifMarked = false; bossChance = 0; oneFoe = false; power = 0; }
     }
 
     public sealed class SkillDef
@@ -150,6 +152,8 @@ namespace Ranksurge.Core
         public double hp, atk, def, spd, crit;
         public StatBlock(double hp, double atk, double def, double spd, double crit)
         { this.hp = hp; this.atk = atk; this.def = def; this.spd = spd; this.crit = crit; }
+        public static StatBlock operator -(StatBlock a, StatBlock b) =>
+            new StatBlock(a.hp - b.hp, a.atk - b.atk, a.def - b.def, a.spd - b.spd, a.crit - b.crit);
         public static StatBlock operator +(StatBlock a, StatBlock b) =>
             new StatBlock(a.hp + b.hp, a.atk + b.atk, a.def + b.def, a.spd + b.spd, a.crit + b.crit);
     }
@@ -254,6 +258,8 @@ namespace Ranksurge.Core
         public bool guard;
         public List<SkillInfo> skills = new List<SkillInfo>();
         public List<StatusState> statuses = new List<StatusState>();
+        /// <summary>The Attack up on this unit now, as a share of its attack (0 for none).</summary>
+        public double atkUp;
     }
 
     public struct BattleAction

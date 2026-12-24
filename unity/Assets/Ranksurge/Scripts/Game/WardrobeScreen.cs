@@ -150,7 +150,8 @@ namespace Ranksurge.Game
             var mrt = main.GetComponent<RectTransform>();
             mrt.anchorMin = new Vector2(0, 0); mrt.anchorMax = new Vector2(1, 0); mrt.pivot = new Vector2(0.5f, 0);
             mrt.offsetMin = new Vector2(30, 60); mrt.offsetMax = new Vector2(-30, 180);
-            main.SetEnabled(!worn && has && (owned || Save.crystals >= k.price));
+            main.SetEnabled(!worn && has && (owned || Save.crystals >= k.price), !has ? $"Recruit {GameData.UnitName(k.hunter)} first"
+                : worn ? null : $"Needs {k.price - Save.crystals:N0} more crystals");
             if (has && !owned && Save.crystals < k.price)
             {
                 var need = Ui.Text(box.transform, $"You have {WardrobeScreen.Crystals(Save.crystals)}. Clear breaches and missions for more.", 24, Palette.TextDim, TextAnchor.MiddleCenter, true);
@@ -180,7 +181,7 @@ namespace Ranksurge.Game
             if (_model == null) return;
             _model.PlaySkill(slot);
             _energy = slot == SkillSlot.Ultimate ? 1f : 0.5f;
-            Sfx.Play(slot == SkillSlot.Ultimate ? Sfx.Ult : Sfx.Reveal, 0.5f, 1.1f);
+            Sfx.Play(slot == SkillSlot.Ultimate ? Sfx.Ult : Sfx.Reveal, slot == SkillSlot.Ultimate ? 0.25f : 0.5f, 1.1f);
         }
 
         void Buy()
@@ -190,8 +191,8 @@ namespace Ranksurge.Game
             {
                 if (!Chrome.Try(() => Skins.Buy(Save, k.id))) return;
                 App.Persist();
-                Sfx.Play(Sfx.Ult, 0.5f, 1.2f);
-                Chrome.Dialog(k.name, $"{k.name} is yours. Wear it now?", "Wear it", Wear, "Later", () => App.Show(this));
+                Sfx.Play(Sfx.Ult, 0.25f, 1.2f);
+                Chrome.Dialog(k.name, $"{k.name} is yours. Wear it now?", "Wear it", Wear, "Later", () => App.Show(this), closed: () => App.Show(this));
             });
         }
 

@@ -90,13 +90,13 @@ namespace Ranksurge.Game
             {
                 // Candle motes rising around her, and now and then a ring of hymn light at her feet.
                 Fx.Burst(Fx.Kind.Ember, feet, Candle, 1, 0.9f, 0.16f, 2.2f, 90, 25, 0.2f);
-                if (UnityEngine.Random.value < 0.12f) Fx.Flash(Art.RingTex, u.Feet, Candle.WithA(0.5f), 0.6f, 2.4f, 1.2f, 0, 1.1f, Fx.OrderBack);
+                if (UnityEngine.Random.value < 0.12f) Fx.GroundRing(u.Feet, Candle.WithA(0.5f), 0.6f, 2.4f, 1.2f, 1.1f);
             }
             else
             {
                 // Indigo motes drifting up like loose thread, and now and then a faint sigil underfoot.
                 Fx.Burst(Fx.Kind.Ember, feet, UnityEngine.Random.value < 0.5f ? Indigo : Thread, 1, 0.7f, 0.15f, 2.4f, 80, 60, 0.3f);
-                if (UnityEngine.Random.value < 0.1f) Fx.Flash(Art.HexTex, u.Feet, Indigo.WithA(0.45f), 0.6f, 2.2f, 1.3f, UnityEngine.Random.Range(0, 60), 1.1f, Fx.OrderBack);
+                if (UnityEngine.Random.value < 0.1f) Fx.GroundRing(u.Feet, Indigo.WithA(0.45f), 0.6f, 2.2f, 1.3f, 1.1f, Art.HexTex, UnityEngine.Random.Range(0, 60));
             }
         }
 
@@ -142,7 +142,7 @@ namespace Ranksurge.Game
             {
                 var t = ts[i];
                 Fx.Flash(Art.RingTex, t.Top + Vector3.up * 0.3f, Dawn, 0.4f, 1.5f, 0.9f, 0, 2.4f);
-                Fx.Flash(Art.RingTex, t.Feet, Candle, 0.5f, 3.4f, 0.7f, 0, 2f, Fx.OrderBack);
+                Fx.GroundRing(t.Feet, Candle, 0.5f, 3.4f, 0.7f, 2f);
                 Fx.Burst(Fx.Kind.Plus, t.Feet + Vector3.up * 0.5f, Dawn, 8, 1.8f, 0.35f, 1f, 90, 50, 0.8f);
                 Fx.Burst(Fx.Kind.Ember, t.Feet, Candle, 16, 2.4f, 0.18f, 1.2f, 90, 40, 0.8f);
                 impact(i);
@@ -156,7 +156,7 @@ namespace Ranksurge.Game
             // The field darkens to the longest night, then a gold dawn breaks behind the allies.
             App.I.StartCoroutine(FieldTint(new Color(0.15f, 0.18f, 0.45f), 0.55f, 1.3f, 0.6f));
             yield return Charge(a, Candle, 0.45f);
-            Sfx.Play(Sfx.Ult, 0.7f, 0.9f);
+            Sfx.Play(Sfx.Ult, 0.49f, 0.9f);
             var center = ts.Count > 0 ? Centroid(ts) : a.Center;
             var sun = center + Vector3.up * 3.5f;
             Fx.Flash(Art.GlowTex, sun, Dawn, 2f, 14f, 1.4f, 0, 2.6f, Fx.OrderBack, Ease.OutCubic, 0.5f);
@@ -170,7 +170,7 @@ namespace Ranksurge.Game
             {
                 var t = ts[i];
                 Fx.Burst(Fx.Kind.Ember, t.Top + Vector3.up * 2.5f, Candle, 26, 2.5f, 0.22f, 1.4f, -90, 50, 1f);
-                Fx.Flash(Art.RingTex, t.Feet, Dawn, 0.5f, 4.5f, 0.8f, 0, 2.2f, Fx.OrderBack);
+                Fx.GroundRing(t.Feet, Dawn, 0.5f, 4.5f, 0.8f, 2.2f);
                 var hex = Fx.GlowSprite(Art.HexTex, t.Center, Candle, 0.5f, 0, 2.2f);
                 App.I.StartCoroutine(HexPulse(hex, 3.6f));
                 Fx.Burst(Fx.Kind.Plus, t.Feet + Vector3.up * 0.5f, Dawn, 10, 2f, 0.38f, 1.1f, 90, 50, 0.8f);
@@ -228,7 +228,7 @@ namespace Ranksurge.Game
         static IEnumerator TwelveNights(IFxUnit a, List<IFxUnit> ts, Action<int> impact)
         {
             yield return Charge(a, Indigo, 0.3f);
-            Sfx.Play(Sfx.Ult, 0.45f, 1.4f);
+            Sfx.Play(Sfx.Ult, 0.32f, 1.4f);
             // Twelve indigo candles light in a row over the enemies, then each one strikes down.
             var center = Centroid(ts);
             var marks = new List<Vector3>();
@@ -263,7 +263,7 @@ namespace Ranksurge.Game
             // enemy wind into it, and it slams shut.
             App.I.StartCoroutine(FieldTint(new Color(0.12f, 0.08f, 0.35f), 0.7f, 1.6f, 0.7f));
             yield return Charge(a, Indigo, 0.5f);
-            Sfx.Play(Sfx.Ult, 0.75f, 0.75f);
+            Sfx.Play(Sfx.Ult, 0.52f, 0.75f);
             var center = Centroid(ts);
             var eclipse = center + Vector3.up * 3.2f;
             Fx.Burst(Fx.Kind.Smoke, eclipse, new Color(0.05f, 0.03f, 0.12f, 0.9f), 18, 1.2f, 1.6f, 1.6f, 90, 360, 0.6f);
@@ -328,7 +328,7 @@ namespace Ranksurge.Game
             Sfx.Play(Sfx.Boom, 0.9f, 0.8f);
             Fx.Burst(Fx.Kind.Debris, t.Feet, new Color(0.15f, 0.13f, 0.14f), 18, 6.5f, 0.32f, 0.9f, 90, 140, 0.4f, 0.5f, 400);
             Fx.Burst(Fx.Kind.Ember, t.Center, coal, 40, 7f, 0.28f, 0.9f);
-            Fx.Flash(Art.RingTex, t.Feet, Indigo, 0.5f, 6f, 0.45f, 0, 2.4f);
+            Fx.GroundRing(t.Feet, Indigo, 0.5f, 6f, 0.45f, 2.4f);
             Fx.Impact(t.Center, coal, 1.5f);
             impact(0);
             Fx.Shake(0.8f);
@@ -342,7 +342,7 @@ namespace Ranksurge.Game
             var home = a.Body.position;
             yield return Charge(a, c, 0.35f);
             // A lightning sleigh run: he streaks across the whole enemy line, leaving a crackling trail.
-            Sfx.Play(Sfx.Ult, 0.6f, 1.3f);
+            Sfx.Play(Sfx.Ult, 0.42f, 1.3f);
             var order = ts.OrderBy(t => t.Center.x).ToList();
             var prev = a.Center;
             for (int i = 0; i < order.Count; i++)
@@ -438,7 +438,7 @@ namespace Ranksurge.Game
             {
                 var t = ts[i];
                 Fx.Burst(Fx.Kind.Petal, t.Top, i % 2 == 0 ? c : red, 12, 3f, 0.3f, 1f, 90, 120, 0.3f, 0.5f, 200);
-                Fx.Flash(Art.RingTex, t.Feet, c, 0.5f, 3f, 0.5f, 0, 2f, Fx.OrderBack);
+                Fx.GroundRing(t.Feet, c, 0.5f, 3f, 0.5f, 2f);
                 impact(i);
             }
             yield return new WaitForSeconds(0.3f);
@@ -457,7 +457,7 @@ namespace Ranksurge.Game
             var center = Centroid(ts);
             var beam = Fx.Line(Art.BeamTex, Color.Lerp(c, Color.white, 0.4f), 0.2f, 2, 3.2f);
             beam.SetPosition(0, a.Center); beam.SetPosition(1, center);
-            Sfx.Play(Sfx.Ult, 0.5f, 1.4f);
+            Sfx.Play(Sfx.Ult, 0.35f, 1.4f);
             yield return Tween.Value(0.2f, k => { if (beam) beam.widthMultiplier = Mathf.Lerp(0.2f, 3f, k); }, Ease.OutExpo);
             for (int i = 0; i < ts.Count; i++)
             {

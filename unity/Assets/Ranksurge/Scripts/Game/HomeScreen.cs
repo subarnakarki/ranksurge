@@ -106,9 +106,29 @@ namespace Ranksurge.Game
             WhatNext(claim);
             Chrome.BottomNav(Root, Chrome.Tab.Home);
             Greet();
+            CatchUp();
+            CloudSync.Visit();
         }
 
-        public override void Back() => App.Show(new TitleScreen());
+        /// <summary>Things the player earned but missed: a first Echo bind when the game was closed on the result screen,
+        /// and finished missions paid when the day changed.</summary>
+        void CatchUp()
+        {
+            if (Tutorial.Active(Save)) return;
+            var lines = Progression.BindMissed(Save, new Rng(DateTime.Now.Ticks & 0x7fffffff))
+                .Select(d => $"{GameData.Districts[d].bossName}'s echo joined your hunters").ToList();
+            var late = Missions.TakeLate(Save, LoginCalendar.Today);
+            var pay = new List<string>();
+            if (late.crystals > 0) pay.Add($"{late.crystals} crystals");
+            if (late.gold > 0) pay.Add($"{late.gold:N0} gold");
+            if (late.refills > 0) pay.Add(late.refills > 1 ? $"{late.refills} energy refills" : "an energy refill");
+            if (pay.Count > 0) lines.Add("Yesterday's missions: " + string.Join(", ", pay));
+            if (lines.Count == 0) return;
+            App.Persist();
+            Chrome.Toast(string.Join("\n", lines.Take(3)), Palette.Gold);
+        }
+
+        public override void Back() => Chrome.LeaveGame();
 
         static string DistrictsLine(int cleared) => cleared <= 0 ? "Sera's guild"
             : cleared >= GameData.Districts.Length ? "Kaelport is safe"
@@ -266,9 +286,9 @@ namespace Ranksurge.Game
         void Card(string key)
         {
             CloseCard();
-            var shade = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "card-shade");
-            shade.rectTransform.Fill();
+            var shade = Popup.Shade(Root, new Color(0, 0, 0, 0), "card-shade");
             shade.Tappable(DismissCard);
+            OverlayBack.Set(shade.gameObject, DismissCard);
             _card = shade.rectTransform;
             var panel = Ui.Panel(shade.transform, Palette.PanelMid, "hunter-card");
             panel.rectTransform.AtC(0.5f, 0, 0, 640, 860, 330);
@@ -332,7 +352,7 @@ namespace Ranksurge.Game
             }
             if (open != null)
             {
-                Action go = () => { Sfx.Play(Sfx.Click, 0.6f); open(); };
+                Action go = open;
                 disc.Tappable(go);
                 label.Tappable(go);
             }
@@ -347,7 +367,7 @@ namespace Ranksurge.Game
             RailButton("sys-daily", "Daily", () => LoginCalendar.Open(), ready, ref y);
             RailButton("sys-shard-shop", "Shop", () => App.Show(new ShardShopScreen()), false, ref y);
             RailButton("sys-handbook", "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), false, ref y);
-            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), false, ref y);
+            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), CloudSync.Status == CloudSync.State.Waiting, ref y);
         }
 
         void RailButton(string icon, string label, Action open, bool dot, ref float y)
@@ -369,7 +389,7 @@ namespace Ranksurge.Game
                 d.rectTransform.AtC(1, 1, -8, -8, 24, 24);
                 d.gameObject.AddComponent<Pulse>();
             }
-            disc.Tappable(() => { Sfx.Play(Sfx.Click, 0.6f); open(); });
+            disc.Tappable(open);
             _railTop = y + RailButtonH * 0.5f;
             y += RailStep;
         }
@@ -427,7 +447,6 @@ namespace Ranksurge.Game
             t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 28;
             pill.Tappable(() =>
             {
-                Sfx.Play(Sfx.Click, 0.6f);
                 switch (next.where)
                 {
                     case Nudges.Where.Daily: LoginCalendar.Open(); break;
@@ -442,7 +461,7 @@ namespace Ranksurge.Game
         void Greet()
         {
             if (Guide.Once(Guide.HomeIntro, "Welcome to the Lantern House",
-                "This is your guild's home. Drag to turn all the way around the square, drag up or down to tilt, and pinch to zoom right in on your team. Tap a pin to recruit, train your hunters or read the notice board, or tap a hunter to step closer and see their card. The big button takes you to the next breach.",
+                "This is your guild's home. Drag to look around, and tap a pin to go somewhere.",
                 _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
                 return;
             if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
@@ -499,6 +518,7 @@ namespace Ranksurge.Game
         }
 
         readonly List<ScreenLayout.Box> _pinBoxes = new List<ScreenLayout.Box>();
+        ScreenLayout.Box[] _pinPlaced;
         readonly List<RectTransform> _pinRects = new List<RectTransform>();
         readonly ScreenLayout.Box[] _railBox = new ScreenLayout.Box[1];
 
@@ -527,7 +547,7 @@ namespace Ranksurge.Game
             float railLo = RailBottom - RailButtonH * 0.5f, railHi = Mathf.Max(_railTop, railLo + RailButtonH);
             var rail = new ScreenLayout.Box(w * 0.5f - RailX, -h * 0.5f + (railLo + railHi) * 0.5f, RailW, railHi - railLo);
             _railBox[0] = rail;
-            var placed = ScreenLayout.Declutter(_pinBoxes, _railBox, bounds);
+            var placed = _pinPlaced = ScreenLayout.Declutter(_pinBoxes, _railBox, bounds, into: _pinPlaced);
             for (int i = 0; i < placed.Length; i++) _pinRects[i].anchoredPosition = new Vector2(placed[i].x, placed[i].y);
         }
     }

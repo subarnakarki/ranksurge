@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
@@ -72,6 +73,9 @@ namespace Ranksurge.EditorTools
                 Debug.Log("Ranksurge build: signing with the local gitignored dev keystore");
                 return;
             }
+            // On GitHub a missing key is a fault: testers could not update over a build with the debug key.
+            if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GITHUB_SHA")))
+                throw new BuildFailedException("Ranksurge build: the signing key is missing. Check the ANDROID_KEYSTORE_* or PLAY_UPLOAD_* secrets.");
             PlayerSettings.Android.useCustomKeystore = false;
             Debug.LogWarning("Ranksurge build: no signing key supplied, using Unity's debug key; this APK may need a reinstall instead of an upgrade");
         }
@@ -86,6 +90,7 @@ namespace Ranksurge.EditorTools
             EditorUserBuildSettings.buildAppBundle = bundle;
             // Play Asset Delivery is not used yet; the whole game ships in the base module.
             if (bundle) PlayerSettings.Android.splitApplicationBinary = false;
+            KeepSymbols(bundle);
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ProjectSetup.ScenePath },
@@ -97,6 +102,20 @@ namespace Ranksurge.EditorTools
             var s = report.summary;
             Debug.Log($"Ranksurge build ({(bundle ? "app bundle" : "APK")}, version code {PlayerSettings.Android.bundleVersionCode}): {s.result}, {s.totalSize / (1024f * 1024f):0.0} MB, {s.totalErrors} errors, at {path}");
             if (s.result != BuildResult.Succeeded && exitOnFail) EditorApplication.Exit(1);
+        }
+
+        /// <summary>
+        /// Writes a symbols .zip next to the build, so a crash inside the engine or the compiled game can be read later. The
+        /// app bundle carries them too, which lets Play Console show readable crashes by itself.
+        /// </summary>
+        static void KeepSymbols(bool bundle)
+        {
+#if UNITY_ANDROID
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.level = Unity.Android.Types.DebugSymbolLevel.SymbolTable;
+            UnityEditor.Android.UserBuildSettings.DebugSymbols.format = bundle
+                ? Unity.Android.Types.DebugSymbolFormat.Zip | Unity.Android.Types.DebugSymbolFormat.IncludeInBundle
+                : Unity.Android.Types.DebugSymbolFormat.Zip;
+#endif
         }
 
         /// <summary>Gitignored Resources text the About section shows, so a phone's installed build can be identified.</summary>

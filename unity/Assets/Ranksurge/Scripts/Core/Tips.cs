@@ -60,7 +60,7 @@ namespace Ranksurge.Core
                 body = "A bound boss echo fights for you like a hunter. Put it in your team of four, level it up and use its skills.",
                 unlocked = s => s.echoes != null && s.echoes.Count > 0 },
             new Tip { id = "echo-rank", title = "Echo ranks", where = "Hunters, then tap an Echo",
-                body = "Beat an Echo's boss again to earn its shards. Enough shards raise the Echo's rank: better stats, a higher level cap and, at rank 5, a stronger ultimate.",
+                body = "Beat an Echo's boss again to earn its shards. Enough shards raise the Echo's rank: better stats, a higher level cap and, at rank 5, 20% more power on its strongest move.",
                 unlocked = s => s.echoes != null && s.echoes.Any(e => e.shards > 0 || e.tier > 1) },
             new Tip { id = "shop", title = "The Shard Shop", where = "Lantern House, Shard Shop",
                 body = "Extra copies of a hunter at max stars turn into shards. Spend them in the Shard Shop on hunters, Echo shards, skill books and gear.",

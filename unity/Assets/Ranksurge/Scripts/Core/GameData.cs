@@ -100,8 +100,8 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Arrow", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A precise shot."),
-                    S(K, "Volt Arrow", SkillKind.Single, "volt-arrow", mult: 1.8, push: 20, cd: 3, ranged: true, desc: "A charged arrow that knocks back the turn meter by 20%."),
-                    S(U, "Thunder Rain", SkillKind.All, "thunder-rain", mult: 1.3, desc: "Lightning arrows rain on every enemy."),
+                    S(K, "Volt Arrow", SkillKind.Single, "volt-arrow", mult: 1.98, push: 20, cd: 3, ranged: true, desc: "A charged arrow that knocks back the turn meter by 20%."),
+                    S(U, "Thunder Rain", SkillKind.All, "thunder-rain", mult: 1.43, desc: "Lightning arrows rain on every enemy."),
                 },
             },
             ["jax"] = new HunterData
@@ -156,8 +156,8 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Draw Cut", SkillKind.Single, "slash", mult: 1.1, desc: "A lightning-fast draw cut."),
-                    S(K, "Crimson Arc", SkillKind.All, "crimson-arc", mult: 1, cd: 3, desc: "A wide arc that hits every enemy and lowers defense for 1 turn.", st: new StatusApply(StatusId.DefDown, 1)),
-                    S(U, "Thousand Petals", SkillKind.Single, "petals", mult: 4, desc: "A storm of crimson cuts on one enemy."),
+                    S(K, "Crimson Arc", SkillKind.All, "crimson-arc", mult: 1.1, cd: 3, desc: "A wide arc that hits every enemy and lowers defense for 1 turn.", st: new StatusApply(StatusId.DefDown, 1)),
+                    S(U, "Thousand Petals", SkillKind.Single, "petals", mult: 4.4, desc: "A storm of crimson cuts on one enemy."),
                 },
             },
             ["sera"] = new HunterData
@@ -191,7 +191,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Twin Fang", SkillKind.Single, "slash", mult: 1, desc: "Two fast cuts on one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.3)),
                     S(K, "Static Step", SkillKind.Single, "volt", mult: 1.9, push: 25, cd: 3, desc: "Blinks through one enemy and knocks back its turn meter by 25%."),
-                    S(U, "Raijin Dance", SkillKind.Single, "petals", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
+                    S(U, "Raijin Dance", SkillKind.Single, "arc-storm", mult: 3.8, desc: "A storm of crackling cuts on one enemy."),
                 },
             },
             ["ines"] = new HunterData
@@ -212,8 +212,8 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Railshot", SkillKind.Single, "arrow", mult: 1, ranged: true, desc: "A charged slug at one enemy."),
-                    S(K, "Overcharge", SkillKind.Single, "volt-arrow", mult: 1.7, push: 15, cd: 3, ranged: true, desc: "Pierces one enemy and lowers its defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
-                    S(U, "Ion Barrage", SkillKind.All, "thunder-rain", mult: 1.4, desc: "Rains charged rounds on every enemy."),
+                    S(K, "Overcharge", SkillKind.Single, "volt-arrow", mult: 1.87, push: 15, cd: 3, ranged: true, desc: "Pierces one enemy and lowers its defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Ion Barrage", SkillKind.All, "thunder-rain", mult: 1.54, desc: "Rains charged rounds on every enemy."),
                 },
             },
             ["pip"] = new HunterData
@@ -223,8 +223,8 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Quick Stab", SkillKind.Single, "slash", mult: 0.95, desc: "A quick stab."),
-                    S(K, "Frostbite", SkillKind.Single, "ice", mult: 1.5, cd: 3, desc: "A freezing cut that lowers one enemy's defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
-                    S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.1, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn meters by 20%."),
+                    S(K, "Frostbite", SkillKind.Single, "ice", mult: 1.65, cd: 3, desc: "A freezing cut that lowers one enemy's defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Whiteout", SkillKind.All, "blizzard", mult: 1.21, push: 20, desc: "A blinding flurry hits every enemy and knocks back their turn meters by 20%."),
                 },
             },
             // Unity-side additions (Dec 11, later): three more hunters.
@@ -270,7 +270,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Burnout Hook", SkillKind.Single, "slash", mult: 1.1, desc: "A flaming hook at one enemy, sometimes setting it alight.", st: new StatusApply(StatusId.Burn, 1, 0.3)),
                     S(K, "Hook and Drift", SkillKind.All, "crimson-arc", mult: 1, cd: 3, desc: "A drifting arc of fire that burns every enemy.", st: new StatusApply(StatusId.Burn, 2)),
-                    S(U, "Final Take", SkillKind.Single, "rampage", mult: 4, desc: "A spinning stunt finish on one enemy that breaks its guard.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Final Take", SkillKind.Single, "meteor-fist", mult: 4, desc: "A spinning stunt finish on one enemy that breaks its guard.", st: new StatusApply(StatusId.DefDown, 2)),
                 },
             },
             ["tavita"] = new HunterData
@@ -292,7 +292,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Flare Shot", SkillKind.Single, "fire", mult: 1, ranged: true, desc: "A flare round at one enemy that can crack its defense.", st: new StatusApply(StatusId.DefDown, 1, 0.5)),
                     S(K, "A Toast to You", SkillKind.Shield, "shield", value: 0, cd: 3, desc: "Raises every ally's attack for 2 turns.", st: new StatusApply(StatusId.AtkUp, 2, 1, true)),
-                    S(U, "Champagne Tower", SkillKind.All, "fireball", mult: 1.6, desc: "Hits every enemy and lowers their defense, and raises every ally's attack.", st: new[] { new StatusApply(StatusId.DefDown, 2), new StatusApply(StatusId.AtkUp, 2, 1, true) }),
+                    S(U, "Champagne Tower", SkillKind.All, "fireball", mult: 1.76, desc: "Hits every enemy and lowers their defense, and raises every ally's attack.", st: new[] { new StatusApply(StatusId.DefDown, 2), new StatusApply(StatusId.AtkUp, 2, 1, true) }),
                 },
             },
             ["bao"] = new HunterData
@@ -324,8 +324,8 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Grave Chill", SkillKind.Single, "ice", mult: 1, desc: "A chilling cut at one enemy that can crack its defense.", st: new StatusApply(StatusId.DefDown, 1, 0.4)),
-                    S(K, "Last Rites", SkillKind.All, "blizzard", mult: 1, cd: 3, desc: "Hits every enemy and lowers their defense.", st: new StatusApply(StatusId.DefDown, 2)),
-                    S(U, "Frozen Wake", SkillKind.All, "blizzard", mult: 2.3, desc: "A frozen wake over every enemy: lowers defense and can freeze them solid.", st: new[] { new StatusApply(StatusId.DefDown, 2), new StatusApply(StatusId.Stun, 1, 0.3) }),
+                    S(K, "Last Rites", SkillKind.All, "blizzard", mult: 1.1, cd: 3, desc: "Hits every enemy and lowers their defense.", st: new StatusApply(StatusId.DefDown, 2)),
+                    S(U, "Frozen Wake", SkillKind.All, "blizzard", mult: 2.53, desc: "A frozen wake over every enemy: lowers defense and can freeze them solid.", st: new[] { new StatusApply(StatusId.DefDown, 2), new StatusApply(StatusId.Stun, 1, 0.3) }),
                 },
             },
             ["kofi"] = new HunterData
@@ -356,7 +356,7 @@ namespace Ranksurge.Core
                 title = "Gravity Arc", lore = "The Rift Core lab intern who was standing inside the first Surge, and walked out with gravity on a string.", look = "Light skin with freckles, pale gold eyes that glow faintly, distracted, curious expression, messy silver-white hair.",
                 skills = new[]
                 {
-                    S(B, "Arc Toss", SkillKind.Single, "surge-hook", mult: 1, ranged: true, desc: "A bending boomerang throw at one enemy."),
+                    S(B, "Arc Toss", SkillKind.Single, "chain", mult: 1, ranged: true, desc: "A bending boomerang throw at one enemy."),
                     S(K, "Gravity Well", SkillKind.All, "tether-storm", mult: 1, cd: 3, desc: "A gravity well over every enemy that can stun them.", st: new StatusApply(StatusId.Stun, 1, 0.5)),
                     S(U, "Event Horizon", SkillKind.All, "tether-storm", mult: 2.4, desc: "Crushes every enemy: stuns them and lowers their defense.", st: new[] { new StatusApply(StatusId.Stun, 1), new StatusApply(StatusId.DefDown, 2) }),
                 },
@@ -479,7 +479,7 @@ namespace Ranksurge.Core
                 {
                     S(B, "Bite", SkillKind.Single, "claw", mult: 1.1, desc: "A pick bite at one enemy that can poison it.", st: new StatusApply(StatusId.Poison, 2, 0.4)),
                     S(K, "Web Drop", SkillKind.Single, "acid", mult: 1.8, cd: 3, desc: "Three stacks of Poison on one enemy.", st: new StatusApply(StatusId.Poison, 3, stacks: 3)),
-                    S(U, "Widow's Descent", SkillKind.Single, "rampage", mult: 3.9, desc: "Two stacks of Poison on one enemy, and lowers its defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
+                    S(U, "Widow's Descent", SkillKind.Single, "meteor-fist", mult: 3.9, desc: "Two stacks of Poison on one enemy, and lowers its defense.", st: new[] { new StatusApply(StatusId.Poison, 3, stacks: 2), new StatusApply(StatusId.DefDown, 2) }),
                 },
             },
 
@@ -607,9 +607,9 @@ namespace Ranksurge.Core
                 skills = new[]
                 {
                     S(B, "Spade Swing", SkillKind.Single, "slam", mult: 1, desc: "A swing of the grave spade at one enemy."),
-                    S(K, "Grave Mark", SkillKind.Single, "umbral-mark", mult: 1.2, cd: 3, desc: "Marks one enemy for the grave and lowers its defense for 2 turns.",
+                    S(K, "Grave Mark", SkillKind.Single, "umbral-mark", mult: 1.32, cd: 3, desc: "Marks one enemy for the grave and lowers its defense for 2 turns.",
                         st: new[] { new StatusApply(StatusId.Mark, 2), new StatusApply(StatusId.DefDown, 2) }),
-                    S(U, "Six Feet Under", SkillKind.All, "slam", mult: 2, desc: "Splits the ground under every enemy and marks them for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
+                    S(U, "Six Feet Under", SkillKind.All, "slam", mult: 2.2, desc: "Splits the ground under every enemy and marks them for 2 turns.", st: new StatusApply(StatusId.Mark, 2)),
                 },
             },
             ["brix"] = new HunterData
@@ -767,8 +767,10 @@ namespace Ranksurge.Core
             return order[Math.Min(byLevel, allowed)];
         }
 
-        public static int XpToNext(int level) => 70 + level * 65;
+        public static int XpToNext(int level) => 70 + level * 65 + 3 * level * level;
         public const int StatPointsPerLevel = 5;
+        /// <summary>What one of Kai's points adds. Set so that no single stat is the only good choice (measured with agent-tools/balance-sim).</summary>
+        public const double VitHp = 20, VitDef = 1.0, StrAtk = 6, AgiSpd = 0.55, AgiCrit = 0.0025;
 
         public static StatBlock HunterStats(string id, int level, int stars = 1, StatPoints? points = null)
         {
@@ -779,11 +781,11 @@ namespace Ranksurge.Core
                 var p = points ?? new StatPoints();
                 var b = h.baseStats;
                 return new StatBlock(
-                    b.hp * k + p.vit * 42,
-                    b.atk * k + p.str * 3.2,
-                    b.def * k + p.vit * 1.8,
-                    h.spd + Math.Floor(level / 8.0) + p.agi * 0.35,
-                    h.crit + p.agi * 0.0025);
+                    b.hp * k + p.vit * VitHp,
+                    b.atk * k + p.str * StrAtk,
+                    b.def * k + p.vit * VitDef,
+                    h.spd + Math.Floor(level / 8.0) + p.agi * AgiSpd,
+                    h.crit + p.agi * AgiCrit);
             }
             var rb = RankBase[h.rank.Value];
             double kk = (1 + 0.09 * (level - 1)) * (1 + 0.08 * (stars - 1));

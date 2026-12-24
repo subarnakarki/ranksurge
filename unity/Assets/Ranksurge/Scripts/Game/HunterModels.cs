@@ -505,6 +505,9 @@ namespace Ranksurge.Game
         /// <summary>Animator state and trigger for a skill slot. Relic skills use the Skill clip.</summary>
         public static string State(SkillSlot slot) => slot == SkillSlot.Basic ? "Basic" : slot == SkillSlot.Ultimate ? "Ultimate" : "Skill";
 
+        /// <summary>The three attack states, whose triggers never wait behind one another.</summary>
+        public static readonly string[] Moves = { "Basic", "Skill", "Ultimate" };
+
         static bool TryClip(string id, SkillSlot slot, out Clip clip)
         {
             clip = default;

@@ -27,7 +27,14 @@ namespace Ranksurge.Game
 
         float _timeScale = 1f;
         /// <summary>Battle speed (1 or 2). Hit-stop dips below it briefly and returns here.</summary>
-        public float TimeScale { get => _timeScale; set { _timeScale = value; Time.timeScale = value; } }
+        public float TimeScale { get => _timeScale; set { _timeScale = value; ApplyTime(); } }
+
+        bool _paused;
+        /// <summary>Stops game time (the battle's pause sheet) without losing the battle speed.</summary>
+        public bool Paused { get => _paused; set { _paused = value; ApplyTime(); } }
+
+        /// <summary>The one place game time is set: hit-stop, battle speed and pause all end here.</summary>
+        public void ApplyTime() => Time.timeScale = _paused ? 0f : _timeScale;
 
         GameScreen _screen;
         Rect _safe;
@@ -50,7 +57,9 @@ namespace Ranksurge.Game
             I = this;
             Missions.Clock = () => LoginCalendar.Today;
             DontDestroyOnLoad(gameObject);
-            Application.targetFrameRate = 60;
+            ErrorReport.Init();
+            Application.targetFrameRate = _frameRate = 60;
+            Application.lowMemory += FreeMemory;
             UnityEngine.Screen.sleepTimeout = SleepTimeout.NeverSleep;
             UnityEngine.Screen.orientation = ScreenOrientation.Portrait;
             QualitySettings.vSyncCount = 0;
@@ -70,7 +79,8 @@ namespace Ranksurge.Game
             Sfx.Init(gameObject);
             Music.Init(gameObject);
             PerfReadout.Init(gameObject);
-            Save = SaveStore.Load();
+            var stored = SaveStore.Load(out var save);
+            Save = save;
             Art.LookOf = id =>
             {
                 var look = Skins.LookOf(Save, id);
@@ -81,10 +91,29 @@ namespace Ranksurge.Game
             };
             // Kai's 3D model follows his license rank: kai-e ... kai-s (plans/2026-12-13-meshy-batch-1-import.md).
             HunterModels.KaiRank = () => Save?.kai != null ? GameData.RankOf(Save.kai.level) : "E";
-            // A new install drops straight into the guided first 10 minutes (the prologue cutscene); everyone else gets the title.
+            // A save that can't be read is never replaced on its own: the player chooses. Until then there is no save,
+            // so nothing is written and nothing syncs.
+            if (stored == SaveState.Unreadable || stored == SaveState.TooNew) { Show(new SaveTroubleScreen(stored)); return; }
+            StartGame();
+        }
+
+        /// <summary>Opens the game on the loaded save. A new install drops straight into the guided first 10 minutes
+        /// (the prologue cutscene); everyone else gets the title.</summary>
+        void StartGame()
+        {
             TutorialFlow.Boot(this);
+            // The home square is read while the title shows.
+            if (!Tutorial.Active(Save)) Arena.PreparePlaza();
             Show(Tutorial.Active(Save) ? TutorialFlow.Route() : new TitleScreen());
             CloudSync.Start();
+        }
+
+        /// <summary>The player's choice on the save trouble screen: a rescued save, or null for a new game.</summary>
+        public void Recover(PlayerSave rescued)
+        {
+            Save = rescued ?? Progression.NewSave(storyStart: true);
+            Persist();
+            StartGame();
         }
 
         void SetupCamera()
@@ -112,11 +141,14 @@ namespace Ranksurge.Game
 
         void FitCamera()
         {
-            float aspect = (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height);
+            // Squatter than 9:16 (tablets, open foldables): keep the 9:16 height and show more at the sides, like the canvas.
+            float aspect = Mathf.Min((float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height), Ui.Reference.x / Ui.Reference.y);
             Cam.orthographicSize = WorldWidth / aspect * 0.5f;
             // In 3D the horizontal view stays fixed, so taller phones see more ground and sky, not less width.
             Cam.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(_hFov * 0.5f * Mathf.Deg2Rad) / Mathf.Max(0.1f, aspect)) * Mathf.Rad2Deg;
-            _res = new Vector2Int(UnityEngine.Screen.width, UnityEngine.Screen.height);
+            var res = new Vector2Int(UnityEngine.Screen.width, UnityEngine.Screen.height);
+            if (res != _res) PostFx.FitSharpness(res.x, res.y);
+            _res = res;
         }
 
         /// <summary>Switches the world camera to perspective for a 3D scene. The horizontal field of view is kept on every phone shape.</summary>
@@ -163,6 +195,9 @@ namespace Ranksurge.Game
         /// <summary>Half the visible world height (9.6 on a 9:16 phone, more on taller phones).</summary>
         public float HalfHeight => Cam.orthographicSize;
 
+        /// <summary>The visible world width: WorldWidth on phones, more on a tablet. For art that must reach the edges.</summary>
+        public float VisibleWidth => Cam.orthographicSize * 2f * Mathf.Max(0.1f, (float)UnityEngine.Screen.width / Mathf.Max(1, UnityEngine.Screen.height));
+
         Canvas MakeUi()
         {
             var canvas = Ui.MakeCanvas("Canvas", 10);
@@ -179,15 +214,28 @@ namespace Ranksurge.Game
             var sa = UnityEngine.Screen.safeArea;
             _safe = sa;
             float w = Mathf.Max(1, UnityEngine.Screen.width), h = Mathf.Max(1, UnityEngine.Screen.height);
-            UiRoot.anchorMin = new Vector2(sa.xMin / w, sa.yMin / h);
-            UiRoot.anchorMax = new Vector2(sa.xMax / w, sa.yMax / h);
+            float x0 = sa.xMin, x1 = sa.xMax;
+            if (Ui.Wide(w, h))
+            {
+                // A 1080 wide column in the middle of the safe area.
+                float column = Mathf.Min(sa.width, Ui.Reference.x * h / Ui.Reference.y), mid = (x0 + x1) / 2;
+                x0 = mid - column / 2; x1 = mid + column / 2;
+            }
+            UiRoot.anchorMin = new Vector2(x0 / w, sa.yMin / h);
+            UiRoot.anchorMax = new Vector2(x1 / w, sa.yMax / h);
             UiRoot.offsetMin = UiRoot.offsetMax = Vector2.zero;
         }
 
         void Update()
         {
             if (UnityEngine.Screen.safeArea != _safe) ApplySafeArea();
-            if (UnityEngine.Screen.width != _res.x || UnityEngine.Screen.height != _res.y) FitCamera();
+            if (UnityEngine.Screen.width != _res.x || UnityEngine.Screen.height != _res.y)
+            {
+                FitCamera();
+                foreach (var s in FindObjectsOfType<CanvasScaler>()) Ui.FitCanvas(s);
+                ApplySafeArea();
+            }
+            PaceFrames();
             // Screens may move the camera in Tick; shake goes on top afterwards.
             _screen?.Tick(Time.deltaTime);
             CloudSync.Tick();
@@ -195,11 +243,35 @@ namespace Ranksurge.Game
             Cam.transform.SetPositionAndRotation(_camHome + _camRot * Shake, _camRot);
             // During the guided steps Back does nothing, except where a screen routes it safely (TutorialBack).
             // An overlay with its own Back (item details, item list) closes first, top one only.
-            if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (OverlayBack.CloseTop(UiFullRoot) || OverlayBack.CloseTop(UiRoot)) { } else if (TutorialFlow.Active) _screen?.TutorialBack(); else _screen?.Back(); }
         }
 
-        void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); } }
-        void OnApplicationQuit() { Persist(); CloudSync.Flush(); }
+        int _frameRate;
+        float _lastTouch;
+        /// <summary>Home left alone this long drops to 30 frames a second, so a phone lying on the table stays cool.</summary>
+        public const float IdleSeconds = 20f;
+
+        void PaceFrames()
+        {
+            if (Input.touchCount > 0 || Input.anyKey || !(_screen is HomeScreen)) _lastTouch = Time.unscaledTime;
+            int want = Time.unscaledTime - _lastTouch > IdleSeconds ? 30 : 60;
+            if (want != _frameRate) Application.targetFrameRate = _frameRate = want;
+        }
+
+        int _battles;
+        /// <summary>After this many battles, the portraits, backdrops and models no longer on screen are let go.</summary>
+        const int BattlesPerTidy = 4;
+
+        /// <summary>Lets go of loaded art nobody is showing. It stalls for a moment, so it runs as a screen opens, or when
+        /// Android says memory is short.</summary>
+        static void FreeMemory()
+        {
+            Art.ForgetPainted();
+            Resources.UnloadUnusedAssets();
+        }
+
+        void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); ErrorReport.Flush(); } }
+        void OnApplicationQuit() { Persist(); CloudSync.Flush(); ErrorReport.Flush(); }
 
         /// <summary>Writes the save on this phone, and queues an upload to the cloud copy when something changed.</summary>
         public void Persist() { if (Save != null && SaveStore.Write(Save)) CloudSync.MarkDirty(); }
@@ -216,9 +288,16 @@ namespace Ranksurge.Game
         /// <summary>Replaces the current screen. Clears world objects, effects and UI of the old one.</summary>
         public void Show(GameScreen next)
         {
+            // Showing the same place again (after a claim, an upgrade...) keeps each list where the player left it.
+            var leaving = _screen;
+            var place = _screen?.Place;
+            var lists = place != null && next.Place == place ? Scroll.Read(UiRoot) : null;
             StopAllCoroutines();
+            _paused = false;
             TimeScale = 1f;
-            _screen?.Close();
+            // A screen that opened only half may fail to close as well; the next one must still open.
+            try { _screen?.Close(); }
+            catch (Exception e) { Debug.LogException(e); }
             Fx.ClearAll();
             // A bloom pulse stopped half way would leave the whole game too bright.
             PostFx.Reset();
@@ -228,8 +307,29 @@ namespace Ranksurge.Game
             if (_persp) Camera2D();
             SkyColor(Palette.Ink);
             _screen = next;
-            Music.Play(next is BattleScreen ? Music.Track.Battle : Music.Track.City);
-            next.Open(this);
+            Music.Play(next.Song);
+            try { next.Open(this); }
+            catch (Exception e) { OpenFailed(next, e); return; }
+            // A screen may send the player on as it opens; its lists are then not this one's.
+            if (lists != null && _screen == next) Scroll.Write(UiRoot, lists);
+            if (leaving is BattleScreen && !(_screen is BattleScreen) && ++_battles % BattlesPerTidy == 0) FreeMemory();
+        }
+
+        float _failedAt = -100f;
+
+        /// <summary>
+        /// A screen broke while opening. Records why, tells the player and goes home instead of leaving a half-built screen.
+        /// If home itself breaks, or it happens again at once, the title is next, and it waits for a tap: this can't loop.
+        /// </summary>
+        void OpenFailed(GameScreen next, Exception e)
+        {
+            Debug.LogException(e);
+            if (_screen != next) return; // it had already sent the player on to a screen that works
+            bool again = Time.unscaledTime - _failedAt < 10f;
+            _failedAt = Time.unscaledTime;
+            Chrome.Toast("That screen couldn't open. Your progress is safe.", Palette.GoldLight);
+            if (Save == null || next is TitleScreen) return;
+            Show(again || next is HomeScreen || TutorialFlow.Active ? (GameScreen)new TitleScreen() : new HomeScreen());
         }
 
         /// <summary>Starts a fresh save (used by Settings).</summary>
@@ -277,7 +377,7 @@ namespace Ranksurge.Game
         {
             var sp = Cam.WorldToScreenPoint(world);
             // The canvas is an overlay in the game; the capture tests draw it through the camera instead.
-            var canvas = rect.GetComponentInParent<Canvas>();
+            var canvas = Canvas;
             var uiCam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, sp, uiCam, out var local);
             pos = local - rect.rect.center;
@@ -295,6 +395,10 @@ namespace Ranksurge.Game
         protected PlayerSave Save => App.Save;
 
         public void Open(App app) { App = app; Build(); }
+        /// <summary>Names what is on screen. Showing the same place again keeps its lists where they were.</summary>
+        public virtual string Place => GetType().Name;
+        /// <summary>The music for this screen.</summary>
+        public virtual Music.Track Song => Music.Track.City;
         protected abstract void Build();
         public virtual void Tick(float dt) { }
         public virtual void Close() { }
@@ -303,7 +407,7 @@ namespace Ranksurge.Game
         public virtual void TutorialBack() { }
     }
 
-    /// <summary>Stores the save in PlayerPrefs as JSON. A broken save is kept aside and a new one started.</summary>
+    /// <summary>Stores the save in PlayerPrefs as JSON. A save that can't be read is kept aside and the player is asked.</summary>
     public static class SaveStore
     {
         /// <summary>The PlayerPrefs key that holds the save (the capture test puts the old one back afterwards).</summary>
@@ -321,26 +425,27 @@ namespace Ranksurge.Game
             }
         }
 
-        public static PlayerSave Load()
+        static readonly SaveVault Vault = new SaveVault(Key, k => PlayerPrefs.GetString(k, ""),
+            (k, v) => { if (v == "") PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, v); PlayerPrefs.Save(); },
+            JsonUtility.FromJson<PlayerSave>);
+
+        /// <summary>
+        /// Loads the stored save, or makes a new one on a first start. When there is a save that can't be used, the result
+        /// says why, <paramref name="save"/> is null and nothing stored is overwritten (see SaveVault).
+        /// </summary>
+        public static SaveState Load(out PlayerSave save)
         {
-            var json = PlayerPrefs.GetString(Key, "");
-            if (!string.IsNullOrEmpty(json))
-            {
-                try
-                {
-                    var s = JsonUtility.FromJson<PlayerSave>(json);
-                    if (s != null) { Progression.Migrate(s); Progression.Validate(s); Write(s); return s; }
-                }
-                catch (Exception e)
-                {
-                    Debug.LogWarning("Save could not be read, starting fresh: " + e.Message);
-                    PlayerPrefs.SetString(Key + ".broken", json);
-                }
-            }
-            var fresh = Progression.NewSave(storyStart: true);
-            Write(fresh);
-            return fresh;
+            var state = Vault.Load(out save);
+            if (state == SaveState.Unreadable || state == SaveState.TooNew) { Debug.LogWarning("Save not loaded: " + state); return state; }
+            if (state == SaveState.None) save = Progression.NewSave(storyStart: true);
+            // Outside the reading: a phone that can't write now must not make a good save look broken.
+            try { Write(save); }
+            catch (Exception e) { Debug.LogWarning("Save could not be written: " + e.Message); }
+            return state;
         }
+
+        /// <summary>The save from the last launch that worked, or null.</summary>
+        public static PlayerSave LastGood() => Vault.LastGood();
 
         /// <summary>Writes the save if it changed since the last write, stamping a new revision. True when it changed.</summary>
         public static bool Write(PlayerSave s)
@@ -355,30 +460,15 @@ namespace Ranksurge.Game
         public static string ToCode(PlayerSave s) => SaveCode.Encode(JsonUtility.ToJson(s));
 
         /// <summary>Reads a backup code into a save. Throws RulesException when the code or the save in it is bad.</summary>
-        public static PlayerSave FromCode(string code) => Parse(SaveCode.Decode(code));
+        public static PlayerSave FromCode(string code) => Vault.Read(SaveCode.Decode(code));
 
         /// <summary>True when an earlier save could not be read and was kept aside.</summary>
-        public static bool HasBroken => !string.IsNullOrEmpty(PlayerPrefs.GetString(Key + ".broken", ""));
+        public static bool HasBroken => Vault.HasBroken;
 
         /// <summary>The save that was kept aside, if it can be read now (a newer version may know how). Null if not.</summary>
-        public static PlayerSave ReadBroken()
-        {
-            try { return Parse(PlayerPrefs.GetString(Key + ".broken", "")); }
-            catch (Exception e) { Debug.LogWarning("Kept-aside save still can't be read: " + e.Message); return null; }
-        }
+        public static PlayerSave ReadBroken() => Vault.ReadBroken();
 
-        public static void ClearBroken() { PlayerPrefs.DeleteKey(Key + ".broken"); PlayerPrefs.Save(); }
-
-        static PlayerSave Parse(string json)
-        {
-            PlayerSave s;
-            try { s = JsonUtility.FromJson<PlayerSave>(json); }
-            catch (Exception) { throw new RulesException("That save couldn't be read"); }
-            if (s == null || s.kai == null) throw new RulesException("That save couldn't be read");
-            Progression.Migrate(s);
-            Progression.Validate(s);
-            return s;
-        }
+        public static void ClearBroken() => Vault.ClearBroken();
 
         /// <summary>Writes the save as it is, with no new revision (after a sync).</summary>
         public static void WriteQuiet(PlayerSave s)

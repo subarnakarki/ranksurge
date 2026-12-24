@@ -14,9 +14,7 @@ namespace Ranksurge.Game
         public static void Open(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, RepeatOutcome r,
             Difficulty tier = Difficulty.Normal)
         {
-            var shade = Ui.Image(root, Art.Pixel, Palette.NavyDeep.WithA(0.88f), "repeat-result");
-            shade.rectTransform.Fill();
-            shade.raycastTarget = true;
+            var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.88f), "repeat-result");
             void Close() { if (shade) Object.Destroy(shade.gameObject); }
 
             bool any = r.wins > 0;

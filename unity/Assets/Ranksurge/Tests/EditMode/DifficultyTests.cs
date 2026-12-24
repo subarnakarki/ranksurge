@@ -81,7 +81,7 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void MonstersAreTenAndTwentyLevelsAboveNormal()
+        public void EachTierStartsWhereTheOneBeforeEnded()
         {
             for (int d = 0; d < GameData.Districts.Length; d++)
                 for (int b = 0; b < GameData.BreachesPerDistrict; b++)
@@ -95,8 +95,8 @@ namespace Ranksurge.Tests
                         Assert.AreEqual(n[i].id, m[i].id, "same line-up on Medium");
                         Assert.AreEqual(n[i].id, h[i].id, "same line-up on Hard");
                         Assert.AreEqual(n[i].boss, h[i].boss);
-                        Assert.AreEqual(n[i].level + 10, m[i].level);
-                        Assert.AreEqual(n[i].level + 20, h[i].level);
+                        Assert.AreEqual(n[i].level + Total, m[i].level);
+                        Assert.AreEqual(n[i].level + 2 * Total, h[i].level);
                     }
                 }
         }
@@ -109,9 +109,9 @@ namespace Ranksurge.Tests
             var h = Breach.Enemies(LastDistrict, LastBreach, Difficulty.Hard);
             for (int i = 0; i < n.Count; i++)
             {
-                var sn = GameData.MonsterStats(n[i].id, n[i].level, n[i].boss);
-                var sm = GameData.MonsterStats(m[i].id, m[i].level, m[i].boss);
-                var sh = GameData.MonsterStats(h[i].id, h[i].level, h[i].boss);
+                var sn = GameData.MonsterStats(n[i].id, n[i].level, n[i].boss) + n[i].bonus;
+                var sm = GameData.MonsterStats(m[i].id, m[i].level, m[i].boss) + m[i].bonus;
+                var sh = GameData.MonsterStats(h[i].id, h[i].level, h[i].boss) + h[i].bonus;
                 Assert.Greater(sm.hp, sn.hp); Assert.Greater(sh.hp, sm.hp);
                 Assert.Greater(sm.atk, sn.atk); Assert.Greater(sh.atk, sm.atk);
             }
@@ -122,7 +122,7 @@ namespace Ranksurge.Tests
         {
             var s = Progression.NewSave();
             s.cleared = Total; s.clearedMedium = Total; s.energy.amount = 1000; s.energy.lastTick = 1;
-            int normalL = GameData.BreachLevel(0, 0), hardL = Difficulties.Level(0, 0, Difficulty.Hard);
+            int normalL = GameData.BreachLevel(0, 0), hardL = Difficulties.RewardLevel(0, 0, Difficulty.Hard);
             Assert.AreEqual(normalL + 20, hardL);
             int crystals = s.crystals;
             var o = Progression.FinishBreach(s, 0, 0, Side.Ally, new Rng(4), null, 1, Difficulty.Hard);
