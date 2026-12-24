@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.1: built, in review |
+| [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.2: merged in #214, follow-up in review |
 | [The hit shows the target](2026-12-23-subtle-target-marker.md) | No floor ring under attacked enemies: the hit flashes red, throws red sparks and shakes the unit; a thin gold floor arc marks only the enemy the player tapped | 1.0: built in #213; Subarna liked the build from before the merge with main |
 | [Cloud save, at a later date](2026-12-23-cloud-save-for-launch.md) | What must be fixed before cloud save is on; backup codes stay until then; what protects paid content | 1.1: later |
 | [Story pacing and mode rewards](2026-12-23-story-pacing-and-mode-rewards.md) | Normal, Medium and Hard finished near days 7, 16 and 30, weekly Ladder rewards, Expeditions that grow past Normal, Surge Sigils that boost any hunter, an endless tower after launch | 2.0: built, tower waits |

@@ -39,7 +39,8 @@ namespace Ranksurge.Game
             restore.SetEnabled(good != null);
             Ui.Button(panel.transform, "Paste a backup code", Paste, good != null ? Ui.Style.Secondary : Ui.Style.Primary, 40).GetComponent<RectTransform>().AtC(0.5f, 0, 0, y - 140, 700, 110);
             Ui.Button(panel.transform, "Start a new game", () => Chrome.Dialog("Start a new game?",
-                "You begin again from the prologue. The save we couldn't read is kept aside, so an update may still bring it back.",
+                SaveStore.Kept ? "You begin again from the prologue. The save we couldn't read is kept aside, so an update may still bring it back."
+                    : "You begin again from the prologue. There is no room to keep the save we couldn't read, so it is erased for good.",
                 "Start new", () => App.Recover(null)), Ui.Style.Ghost, 36).GetComponent<RectTransform>().AtC(0.5f, 0, 0, y - 280, 700, 110);
         }
 

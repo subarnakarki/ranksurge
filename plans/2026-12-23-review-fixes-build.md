@@ -1,6 +1,6 @@
 # Every review finding: the build
 
-Version 1.1, 2026-12-23. The owner asked for every finding from every skill review to be fixed in one new pull request, after
+Version 1.2, 2026-12-23. The owner asked for every finding from every skill review to be fixed in one new pull request, after
 #212 is merged. All nine groups are built. Numbers are the finding numbers in each review; the reviews hold the evidence and fixes.
 One pull request, one commit per group below, so each part can be reviewed and undone alone.
 
@@ -86,6 +86,21 @@ Reviews: [save](2026-12-23-save-safety-review.md), [screens](2026-12-23-ui-ux-re
 - **Target** (9): the test APK targets Android 16 too.
 - **Smaller** (10): an upload no longer writes an old save back, actions are pinned, only the publishing job can write, and only `main` saves Unity's library.
 - Every job has a time limit, except the old web client's, which is being retired.
+
+### After the independent review
+
+Another agent reviewed #214 and found no blocker. Its twelve findings, fixed in a follow-up:
+
+- **Saves:** restoring one damaged save keeps the others. When a damaged save can't be kept aside, the new game dialog says it will be erased. Gear that
+  comes back goes to the stash if its slot is taken. If the save trouble screen itself breaks, the player can try again.
+- **Dates:** moving the date three days or more back and forth pays again, as moving it forward always has. Only a server's clock can stop either, so the
+  comment now says so.
+- **CI:** moving a file out of `unity/` counts as a game change, "Ready to merge" waits for the hunter model checks, a store build can't be dropped by a
+  push, and other labels don't cancel tests.
+- **Unity build on `main`:** #214 was merged before its Unity checks finished, and they failed. Two balance tests used internal members of the
+  rules, which Unity builds as an assembly of their own. The two methods are public now, and `unity/ci/Rules` gives the quick checks the same split, so
+  this fails in two minutes and not only in Unity.
+- **Small:** build output removed from `agent-tools/sound-check`, a flood of errors no longer writes the file every frame, one old comment.
 
 ## Needs something from the owner first
 

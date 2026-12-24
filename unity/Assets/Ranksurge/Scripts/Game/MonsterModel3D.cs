@@ -23,7 +23,7 @@ namespace Ranksurge.Game
         /// <summary>Always empty: real boss models wear no code-built gear (Monster3D's
         /// DressBoss crowns belong to the primitive bodies). Kept for UnitView parity.</summary>
         public readonly List<Renderer> GearRenderers = new List<Renderer>();
-        /// <summary>The boss props' renderers (AttachProps). Their URP Lit material has no dissolve, so
+        /// <summary>The boss props' renderers (AttachProps). They dissolve with their own copy of the shader, and
         /// UnitView shows them only while the body is more than half formed: they do not float in the air
         /// before the boss forms in, or stay solid through its death dissolve.</summary>
         public readonly List<Renderer> PropRenderers = new List<Renderer>();
