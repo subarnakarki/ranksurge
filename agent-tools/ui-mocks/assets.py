@@ -13,7 +13,9 @@ FACES = dict(kai=('kai-d', 88, 38), haru=('haru', 96, 55), noelle=('noelle', 92,
              ezra=('ezra', 102, 52), teo=('teo', 92, 65), pip=('pip', 105, 50), dex=('dex', 90, 50), rowan=('rowan', 100, 37), juno=('juno', 85, 48))
 BACK = dict(roof=ART + 'Backdrops/backdrop-skyline-1.jpg', harbor=ART + 'Backdrops/backdrop-harbor-7-1.jpg', hive=ART + 'Backdrops/backdrop-subway-9-4.jpg', street=ART + 'Backdrops/backdrop-old-market-1.jpg',
             map=ART + 'Maps/map-kaelport.jpg', **{'map-' + k: f'{ART}Maps/map-{k}.jpg' for k in ('old-market', 'harbor-7', 'subway-9')})
-ICONS = ('aff-ember aff-frost aff-storm aff-surge cur-crystals cur-gold cur-energy cur-skill-book cur-xp forged-hive-knight-s-crest skill-ember-cleave '
+ITEMS = 'dagger longsword katana war-lance rune-staff gauntlets storm-bow chain-blade hunter-coat breach-plate shade-cloak raid-vest mana-ring rift-amulet echo-earring guild-sigil'.split()
+ICONS = ('slot-weapon slot-armor slot-accessory slot-helm slot-boots slot-ring slot-relic '
+         'aff-ember aff-frost aff-storm aff-surge cur-crystals cur-gold cur-energy cur-skill-book cur-xp forged-hive-knight-s-crest skill-ember-cleave '
          'skill-solar-flare skill-supernova nav-home nav-hunters nav-map nav-missions nav-recruit line-back line-swap line-info '
          'line-check line-lock skill-chain-lash skill-surge-hook skill-tether-storm skill-warlord-s-sweep skill-moonfang-rush').split()
 
@@ -29,6 +31,7 @@ def main(out, front=None, back=None, turns=None, fights=None):
     Image.open(ART + 'ant-boss-cutin.png').convert('RGB').save(out + '/hive-photo.jpg', quality=88)
     for k, f in dict(boss='ant-boss', soldier='monster-ant', wolf='wolf-boss', **{'monster-lurker': 'monster-lurker', 'monster-stallskulk': 'monster-stallskulk'}).items(): shutil.copy(ART + f + '.png', f'{out}/{k}.png')
     for k in ICONS: Image.open(f'{ART}Icons/{k}.png').convert('RGBA').resize((128, 128), Image.LANCZOS).save(f'{out}/{k}.png')
+    for k in ITEMS: Image.open(f'{ART}Items/{k}.png').convert('RGBA').resize((128, 128), Image.LANCZOS).save(f'{out}/it-{k}.png')
     for folder, pre in ((front, 'front'), (back, 'back')):
         for f in os.listdir(folder) if folder else ():
             im = Image.open(f'{folder}/{f}'); w, h = im.size; half = int(h * .4)      # 2.4 m wide, 3 m tall, feet 5% up, centred on the hunter

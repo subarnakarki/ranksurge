@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-24: The team and gear screens are drawn as mocks with the nine fixes, and gear gets another way to be sold than by rarity, based on its stats, per Subarna ("yes, draw the team and gear screens with the nine fixes"). Item ranks were Subarna's idea and are a proposal, not decided. See plans/2026-12-24-team-and-gear-review.md.
 - 2026-12-24: The battle mock is redrawn to show what battles really look like, and the map screen is added to the mocks, per Subarna ("yes, redraw the battle mock and add the map screen"). See plans/2026-12-24-rift-ui-redesign.md v1.2.
 - 2026-12-24: Players are never shown win rates ("it shoud not be shown"), Home shows the real team as 3D models, the city is redesigned to look fresh and clean, a hunter can be turned from Home and from their page, and new hunters must not need extra art for these screens, per Subarna. See plans/2026-12-24-rift-ui-redesign.md.
 - 2026-12-24: The UI mocks of 17 December are removed and the redesign starts from scratch, mocks before any code, per Subarna ("Remove the mocks from the 17th and start from scratch"). The new UI should be modern, fit how this game works and do things other games do not. See plans/2026-12-24-rift-ui-redesign.md.

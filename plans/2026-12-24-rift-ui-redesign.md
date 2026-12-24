@@ -1,7 +1,9 @@
 # Rift UI: a new look, new flows and what would bring players back
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-24): twenty-five screens. New team, gear, stash and selling screens, and the nine fixes from the
+  [team and gear review](2026-12-24-team-and-gear-review.md). Pictures 1 to 7 show version 1.2, before those fixes.
 - 1.2 (2026-12-24): Subarna asked for the battle mock to be redrawn to look like a real battle, and for the map screen. Battle is now
   seven moments with a panel no taller than today's. The map is drawn. No battle background or map needs new art.
 - 1.1 (2026-12-24): four changes from Subarna. No win rates are shown to players. Home shows the real team as 3D models and
@@ -16,7 +18,7 @@
 **Mocks:** [tappable canvas](https://claude.ai/artifact/ANGugEmfhbCcLGfgsuvaX7) (private to Subarna until shared) and
 pictures: [the fight](art/rift-ui/1-fight.jpg), [Home and hunters](art/rift-ui/2-hunters.jpg), [after the fight](art/rift-ui/3-after-the-fight.jpg),
 [recruit and coming back](art/rift-ui/4-come-back.jpg), [a battle](art/rift-ui/5-battle.jpg),
-[an ultimate and an early breach](art/rift-ui/6-battle-ultimate.jpg), [the map](art/rift-ui/7-map.jpg). They are mocks, not in-engine screenshots. A phone check of the
+[an ultimate and an early breach](art/rift-ui/6-battle-ultimate.jpg), [the map](art/rift-ui/7-map.jpg), [the team](art/rift-ui/8-team.jpg), [gear](art/rift-ui/9-gear.jpg), [stash and selling](art/rift-ui/10-stash-and-sell.jpg). They are mocks, not in-engine screenshots. A phone check of the
 real build is still the final gate.
 
 **How this was checked.** Every screen's code was read with the `game-ui-ux`, `game-feel` and `rpg` guides. The win numbers in

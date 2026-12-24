@@ -1,7 +1,12 @@
 # Team and gear review, and a critique of the Rift mocks
 
-Version 1.0, 2026-12-24. Asked for by Subarna: "how teams are added and weapons are equipped. Right now it's very confusing to
-equip, unequip, see what's locked, what's unlocked". Review and proposal only: no game code or mocks changed.
+Version 1.1, 2026-12-24. Asked for by Subarna: "how teams are added and weapons are equipped. Right now it's very confusing to
+equip, unequip, see what's locked, what's unlocked". No game code has changed.
+
+1.1: Subarna said yes to drawing the screens with the nine fixes, and asked for a way to sell gear by its stats once everything is
+Legendary, maybe with item ranks. Both are drawn: [team](art/rift-ui/8-team.jpg), [gear](art/rift-ui/9-gear.jpg),
+[stash and selling](art/rift-ui/10-stash-and-sell.jpg). They are mocks, not in-engine screenshots.
+
 Goes with [the Rift redesign](2026-12-24-rift-ui-redesign.md).
 
 An independent reviewer used the design critique, accessibility, game UI, UI polish, UX copy and UI/UX skills. A second trace of
@@ -75,7 +80,41 @@ Taps from Home **[Judgement]**: equip 4-6 to 4, take off 4-5 to 3, swap before a
 ignores a hunter's role, so neither is enough alone. Undo and swapping gear between two hunters in one step need new Core code and tests.
 No new art is needed.
 
+## Selling when everything is Legendary
+
+**Why it is hard today [Code].** Bulk salvage offers only Common, Rare and below, or Epic and below (`Game/StashSheets.cs`), so it
+never touches a Legendary. Auto-salvage takes every new Legendary or none. The stash stops at 600 pieces. Two Legendaries of the same slot and
+level differ only in their three extra stats and their set, and nothing sums those up.
+
+**Item ranks, S to D (proposal).** The rank is how high the extra stats landed between the worst and best they can roll, averaged: S from 85%,
+A 68%, B 50%, C 32%, D below. It never changes, and enhancing does not affect it. It is shown as a cut-corner tile, unlike hunter
+rank badges. Common pieces have no extra stats, so they have no rank. Rarity stays as the frame colour.
+
+**[Measured, `agent-tools/stash-sim`]** 200,000 Legendary drops: S 3.9%, A 14.4%, B 32.7%, C 30.6%, D 18.5%. In a made-up stash of 560
+Legendaries (ten hunters, seed 7):
+
+| Sell | Pieces | Gold |
+|---|---|---|
+| D | 127 | 46,255 |
+| C and below | 266 | 98,858 |
+| B and below | 432 | 159,216 |
+
+These keep the piece that is the biggest upgrade for each hunter's slot, even at a low rank. Only 17 pieces were that.
+Another 154 beat something a hunter wears but are not the best one free, so "better than what someone wears" would keep far too many.
+
+**Stash screen.** Sort by rank or by any one stat, filter by slot. A green arrow marks a best upgrade. Tap a piece to see who needs it.
+
+**Sell screen.** Tap a rank: it and everything below goes, with the count and gold on the button. "Keep each hunter's best upgrade" is on.
+"Keep the best rolls of" protects pieces where a chosen stat rolled as high as it can. The same rules can run on new drops. "See
+what goes" lists it first, and Undo brings it back. Worn, kept safe, Relic, forged, duo, evolved and infused pieces are never taken.
+"Sell" replaces the word "Salvage" in the mocks.
+
+**To build it:** a rank function and the keep rule in Core with tests, a stored auto-sell rule, and Undo (hold the sold pieces until the
+screen closes). A high rank does not mean right for every hunter, because `ItemScore` ignores role. That is why the stat sort is there.
+
 ## Fixes the Rift mocks need
+
+All nine are now applied to the mocks.
 
 1. **Gear has no screen**, and its button on Haru's page raises the training level by mistake **[Seen]**.
 2. **Who goes in** has no way to take someone out, no empty slot, no levels, and teal means two things **[Seen]**.
@@ -90,7 +129,7 @@ No new art is needed.
 
 ## Questions for Subarna
 
-1. Draw these team and gear screens as mocks next? Suggested: yes, with the nine fixes.
+1. Are the rank limits right? Suggested: keep them, so an S stays about 1 drop in 25.
 2. Should a new weapon change what the hunter holds? Suggested: no. It would need weapon models for every hunter, so say plainly that
    weapons add stats.
 3. The fight sheet shows "suggested power" (`MapScreen.cs:416-420`). It is not a win rate. Keep it? Suggested: yes.

@@ -1,10 +1,11 @@
-"""Builds the UI mocks from screens.py.
+"""Builds the UI mocks from screens.py and gear_screens.py.
 usage: python build.py <asset-dir> <out-dir> [urls.json]
 Without urls.json the pages point at the asset files and carry a small stand-in for the canvas runtime, for shoot.js.
 With it ({"file": "url"}) they are canvas artboards.
 """
 import json, os, re, sys
 from screens import S
+import gear_screens  # adds the team, gear and stash screens to S
 
 def main(assets, out, urls=None):
     os.makedirs(out, exist_ok=True)
