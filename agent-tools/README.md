@@ -28,6 +28,9 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `cut_card_art.py <out-dir> <name>=<preview>...` | Cuts `monster-<name>.png` card art out of a preview picture |
 | `balance-sim/` | Plays whole accounts and test battles on the real rules: days to finish, win rates, hunter and upgrade value; `calibrate` prints the story strength table in `Core/Breach.cs`. Usage in `Program.cs` |
 | `sound-check/` | Writes the made-in-code sounds and music as .wav files to listen to, and prints their loudness on headphones and on a phone speaker. Usage in `Program.cs` |
+| `fight-odds/` `<team> <bench> <kai level> <hunter level> <district> <breach> [fights]` | How often a team wins one breach on Auto, and what each swap, oath or level would change. Example in `Program.cs` |
+| `ui-mocks/` | Phone screens drawn as web pages from the game's own art. `assets.py <out> [fronts] [backs] [turns]`, `build.py <assets> <out> [urls.json]`, `node shoot.js <build> <out>`; the screens are in `screens.py`. The model pictures come from `hunter-shots.js`; the fonts go in the asset folder first |
+| `hunter-shots.js <out-dir> <hunter>[:<prop>]...` | Transparent pictures of hunters, weapon in hand, lit like the game's Hunter shader. `YAW`, `CLIP`, `RIM`; `TURN=24` makes a sheet of angles |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
 | `monster_sizes.py <sizes.txt>` | Lists every monster's size in battle from `fbx-to-glb.js` output, and flags minions as big as a boss |
 | `battle-scale.js <out.png> <fbx>\|<texture>\|<height>\|<Clip@seconds>\|<label> ...` | Draws models side by side at their battle heights, posed from their clips |

@@ -2,6 +2,8 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-24: Players are never shown win rates ("it shoud not be shown"), Home shows the real team as 3D models, the city is redesigned to look fresh and clean, a hunter can be turned from Home and from their page, and new hunters must not need extra art for these screens, per Subarna. See plans/2026-12-24-rift-ui-redesign.md.
+- 2026-12-24: The UI mocks of 17 December are removed and the redesign starts from scratch, mocks before any code, per Subarna ("Remove the mocks from the 17th and start from scratch"). The new UI should be modern, fit how this game works and do things other games do not. See plans/2026-12-24-rift-ui-redesign.md.
 - 2026-12-23: Story pacing is set by a strength for each stage and slower levels, not by weaker gear as first planned, because simulated players still finished in six days and weaker gear would hurt every account. See plans/2026-12-23-story-pacing-and-mode-rewards.md.
 - 2026-12-23: Every finding from every skill review is fixed in one new PR after #212 is merged. Backup codes stay for now, cloud save is worked on at a later date, and codes are not meant for production once it ships, per Subarna. See plans/2026-12-23-review-fixes-build.md and plans/2026-12-23-cloud-save-for-launch.md.
 - 2026-12-23: Surge Sigils boost any owned hunter, not only Kai: +1% attack or health each, at most 5 on one hunter, per Subarna ("work on any hunter limit of 5 and free refunds up to 2 refunds"). Read as two refunds per player in total. See plans/2026-12-23-story-pacing-and-mode-rewards.md.
