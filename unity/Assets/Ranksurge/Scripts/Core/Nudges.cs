@@ -27,19 +27,19 @@ namespace Ranksurge.Core
         static IEnumerable<GearItem> TeamWeapons(PlayerSave s) =>
             s.inventory.Where(g => g.Equipped && s.team.Contains(g.equippedBy) && Infusion.CanInfuse(g));
 
-        /// <summary>How many things wait in the Barracks: new hunters, Kai's stat points, training and cores.</summary>
+        /// <summary>How many things wait: new hunters, Kai's stat points, training and cores.</summary>
         public static int Barracks(PlayerSave s) =>
             (s.unseen?.Count ?? 0) + (s.kai.unspentPoints > 0 ? 1 : 0) + Trainable(s).Count + (CoresToSpend(s) ? 1 : 0);
 
         /// <summary>The single most useful thing to do next, in order of what's waiting.</summary>
         public static Next WhatNext(PlayerSave s, int claimableMissions, bool loginReady)
         {
-            if (loginReady) return new Next("Claim today's login reward", Where.Daily);
+            if (loginReady) return new Next("Collect today's reward", Where.Daily);
             if (claimableMissions > 0)
-                return new Next(claimableMissions == 1 ? "Claim a mission reward at the notice board" : $"Claim {claimableMissions} mission rewards at the notice board", Where.Missions);
-            if (s.kai.unspentPoints > 0) return new Next($"Spend Kai's {s.kai.unspentPoints} stat points in the Barracks", Where.Barracks);
+                return new Next(claimableMissions == 1 ? "Collect a mission reward" : $"Collect {claimableMissions} mission rewards", Where.Missions);
+            if (s.kai.unspentPoints > 0) return new Next($"Spend Kai's {s.kai.unspentPoints} stat points", Where.Barracks);
             int fresh = s.unseen?.Count ?? 0;
-            if (fresh > 0) return new Next(fresh == 1 ? "Meet your new hunter in the Barracks" : $"Meet your {fresh} new hunters in the Barracks", Where.Barracks);
+            if (fresh > 0) return new Next(fresh == 1 ? "Meet your new hunter" : $"Meet your {fresh} new hunters", Where.Barracks);
             var train = Trainable(s);
             if (train.Count > 0)
             {

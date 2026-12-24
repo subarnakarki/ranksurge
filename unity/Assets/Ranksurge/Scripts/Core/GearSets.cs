@@ -18,7 +18,7 @@ namespace Ranksurge.Core
         Ignite,
         /// <summary>Hits heal the wearer for 15% of the damage dealt.</summary>
         Leech,
-        /// <summary>After an ultimate, the wearer gains 30% turn meter.</summary>
+        /// <summary>After an ultimate, the wearer gains 30% turn bar.</summary>
         Momentum,
         /// <summary>Hits deal 40% more to enemies below 35% health.</summary>
         Execute,
@@ -108,7 +108,7 @@ namespace Ranksurge.Core
             SetEffect.Reflect => "Your shields send 30% of the damage they absorb back at the attacker.",
             SetEffect.Ignite => "Critical hits set the target burning for 2 turns.",
             SetEffect.Leech => "Hits heal you for 15% of the damage dealt.",
-            SetEffect.Momentum => "After an ultimate, gain 30% turn meter.",
+            SetEffect.Momentum => "After an ultimate, gain 30% turn bar.",
             SetEffect.Execute => "Hits deal 40% more to enemies below 35% health.",
             _ => "",
         };

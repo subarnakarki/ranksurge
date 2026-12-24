@@ -31,13 +31,13 @@ namespace Ranksurge.Core
             new Duo { id = "horns", name = "Warhorns", halves = new[] { "Hunter's Horn", "Answering Ring" }, effect = DuoEffect.RallyCall },
         };
 
-        /// <summary>Turn meter both partners gain when either crits (once per action).</summary>
+        /// <summary>Turn bar both partners gain when either crits (once per action).</summary>
         public const double CritSurgeMeter = 10;
         /// <summary>Share of max health both partners heal when either lands a killing blow.</summary>
         public const double BloodOathHeal = 0.1;
         /// <summary>Damage each partner takes while the other is still standing.</summary>
         public const double GuardLinkTaken = 0.9;
-        /// <summary>Turn meter the partner gains when either uses an ultimate.</summary>
+        /// <summary>Turn bar the partner gains when either uses an ultimate.</summary>
         public const double RallyCallMeter = 25;
         /// <summary>Chance a boss win drops a duo half.</summary>
         public const double DropChance = 0.25;
@@ -46,10 +46,10 @@ namespace Ranksurge.Core
 
         public static string EffectText(DuoEffect e) => e switch
         {
-            DuoEffect.CritSurge => $"when either partner crits, both gain {CritSurgeMeter:0}% turn meter",
+            DuoEffect.CritSurge => $"when either partner crits, both gain {CritSurgeMeter:0}% turn bar",
             DuoEffect.BloodOath => $"when either partner lands a kill, both heal {BloodOathHeal * 100:0}%",
             DuoEffect.GuardLink => $"both take {(1 - GuardLinkTaken) * 100:0}% less damage while the other stands",
-            DuoEffect.RallyCall => $"when either partner uses an ultimate, the other gains {RallyCallMeter:0}% turn meter",
+            DuoEffect.RallyCall => $"when either partner uses an ultimate, the other gains {RallyCallMeter:0}% turn bar",
             _ => "",
         };
 

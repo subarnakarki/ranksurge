@@ -133,6 +133,17 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ABiggerMinionNeverStandsInFrontOfASmallerOne()
+        {
+            // Broodling, wolf, Hive Soldier: the biggest takes the far spot, then the smallest goes in front.
+            var radii = new[] { 0.54f, 0.83f, 0.66f };
+            var at = PackEnemies(radii, Anchor, Slots, Team);
+            AssertClear(at, radii);
+            Assert.AreEqual(Slots[0].away, at[0].away, 1e-3, "the smallest takes the front slot");
+            Assert.Greater(at[2].away, at[0].away, "the wolf stands behind it");
+        }
+
+        [Test]
         public void LungesStopAtTheEdgeOfABigBody()
         {
             Assert.AreEqual(0, LungeStep(3f, 0.6f, 0.6f), 1e-4, "already close: no step");
@@ -158,8 +169,9 @@ namespace Ranksurge.Tests
         [Test]
         public void MinionsStandBelowTheirBosses()
         {
-            // Length per metre of height, from the FBX bind poses: long bodies are what made minions outgrow bosses.
-            foreach (var (id, minion, boss) in new[] { ("wolf", 2.161f, 1.232f), ("ant", 1.586f, 0.917f) })
+            // Length per metre of height, from the FBX bind poses: long bodies are what made minions outgrow bosses. Tails are
+            // left out on both sides: the wolf's is over a third of its length, and counting it made the body tiny.
+            foreach (var (id, minion, boss) in new[] { ("wolf", 1.361f, 1.031f), ("ant", 1.586f, 0.917f) })
             {
                 float h = HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Monster, defId = id });
                 float b = HeightOf(new UnitState { side = Side.Enemy, kind = UnitKind.Monster, defId = id, boss = true });

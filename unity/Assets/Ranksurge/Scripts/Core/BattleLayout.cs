@@ -76,10 +76,11 @@ namespace Ranksurge.Core
         /// <summary>Minions drawn smaller than the ordinary monster height. Height alone made long, four-legged
         /// bodies huge: the wolf minion was longer than the wolf boss (Subarna, 2026-12-23: minions "smaller than
         /// the bosses"). With these, every minion is less bulky than any boss; the measurements are in
-        /// plans/2026-12-23-battle-feel-and-size-build.md. "ant" is the Hive Soldier.</summary>
+        /// plans/2026-12-23-battle-feel-and-size-build.md. "ant" is the Hive Soldier. The wolf was 0.60 for a day, which
+        /// reached a hunter's hip (Subarna, 2026-12-24: "wolf is so tiny now"): over a third of its length is tail.</summary>
         public static readonly Dictionary<string, float> MinionScale = new Dictionary<string, float>
         {
-            ["wolf"] = 0.60f, ["ant"] = 0.65f, ["lurker"] = 0.75f, ["drake"] = 0.80f, ["golem"] = 0.90f,
+            ["wolf"] = 0.80f, ["ant"] = 0.65f, ["lurker"] = 0.75f, ["drake"] = 0.80f, ["golem"] = 0.90f,
         };
 
         /// <summary>How tall an ordinary (not boss) monster stands, by its GameData id.</summary>
@@ -172,7 +173,8 @@ namespace Ranksurge.Core
         /// Places a wave. <paramref name="radii"/> are each enemy's footprint radius (half its bounds'
         /// width on the ground); <paramref name="placed"/> are units already standing (the team) with
         /// their radii. The largest enemy takes <paramref name="bigAnchor"/>, pushed straight back by its
-        /// own size (straight back) so its front edge sits where a normal unit's would; every smaller one takes the first
+        /// own size (straight back) so its front edge sits where a normal unit's would; the others, smallest first so a
+        /// bigger body never covers a smaller one, each take the first
         /// of <paramref name="slots"/> (in preference order: forward, lower-centre-right) whose footprint
         /// clears everything placed by PackGap, or slides from its best slot toward the camera until it
         /// does. Returns a spot per enemy, in the input order.
@@ -182,6 +184,7 @@ namespace Ranksurge.Core
             var taken = new List<(P2 at, float r)>(placed);
             var result = new P2[radii.Count];
             var order = Enumerable.Range(0, radii.Count).OrderByDescending(i => radii[i]).ThenBy(i => i).ToList();
+            if (order.Count > 2) order = order.Take(1).Concat(order.Skip(1).OrderBy(i => radii[i]).ThenBy(i => i)).ToList();
             var free = new List<P2>(slots);
             bool Clear(P2 p, float r) => taken.All(t => P2.Dist(p, t.at) >= r + t.r + PackGap);
             for (int k = 0; k < order.Count; k++)

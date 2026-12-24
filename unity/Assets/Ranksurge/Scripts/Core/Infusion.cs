@@ -5,7 +5,7 @@ namespace Ranksurge.Core
 {
     /// <summary>
     /// Type infusion. Breaches drop Ember, Frost and Storm cores. Infusing a weapon with a core gives it that type's
-    /// on-hit effect: Ember can set the target burning, Frost pushes the target's turn meter back, and Storm sends a
+    /// on-hit effect: Ember can set the target burning, Frost pushes the target's turn bar back, and Storm sends a
     /// small chained hit to a second enemy after a single-target hit. Infusion can be swapped at any time for one core
     /// of the new type, so a weapon can be tuned to the district being played. It doesn't change the wearer's type.
     /// </summary>
@@ -16,7 +16,7 @@ namespace Ranksurge.Core
 
         public const double EmberChance = 0.35;
         public const int EmberTurns = 2;
-        /// <summary>Turn meter (out of 100) a Frost hit takes from its target.</summary>
+        /// <summary>Turn bar (out of 100) a Frost hit takes from its target.</summary>
         public const double FrostPush = 10;
         /// <summary>Share of the hit a Storm chain deals to the second enemy.</summary>
         public const double StormShare = 0.25;
@@ -76,7 +76,7 @@ namespace Ranksurge.Core
 
         public static string EffectText(Affinity a) =>
             a == Affinity.Ember ? $"Hits have a {EmberChance * 100:0}% chance to burn for {EmberTurns} turns."
-            : a == Affinity.Frost ? $"Hits push the target's turn meter back {FrostPush:0}%."
+            : a == Affinity.Frost ? $"Hits push the target's turn bar back {FrostPush:0}%."
             : a == Affinity.Storm ? $"Single-target hits chain {StormShare * 100:0}% to a second enemy."
             : "Not infused.";
     }

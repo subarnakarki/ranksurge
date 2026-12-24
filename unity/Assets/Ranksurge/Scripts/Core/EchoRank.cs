@@ -17,7 +17,7 @@ namespace Ranksurge.Core
         /// <summary>Echo shards to go from rank i+1 to i+2 (index 0 is rank 1 to 2).</summary>
         public static readonly int[] Cost = { 10, 20, 35, 50 };
         static readonly int[] Caps = { 40, 55, 70, 85, Breach.HunterLevelCap };
-        public static readonly string[] Names = { "Bound", "Awakening", "Armoured", "Crowned", "Sworn" };
+        public static readonly string[] Names = { "Bound", "Awakening", "Armored", "Crowned", "Sworn" };
         /// <summary>The sworn Echo's strongest move is this much stronger (Battle.StrongestMove).</summary>
         public const double SwornMult = 1.2;
 
@@ -32,11 +32,11 @@ namespace Ranksurge.Core
             var t = Clamp(tier);
             return new List<(int, string, bool)>
             {
-                (1, "A ghost of the boss in your gold", true),
-                (2, $"Its gear returns, faded. +7% stats, level cap {Caps[1]}", t >= 2),
-                (3, $"Gear solid again, with an aura. +14% stats, level cap {Caps[2]}", t >= 3),
-                (4, $"A rune circle and rising sparks. +21% stats, level cap {Caps[3]}", t >= 4),
-                (5, $"Sworn: a halo, and its strongest move is 20% stronger. +28% stats, level cap {Caps[4]}", t >= 5),
+                (1, "Fights on your side, as a gold ghost of the boss", true),
+                (2, $"+7% to every stat, and levels up to {Caps[1]}. Its gear starts to show", t >= 2),
+                (3, $"+14% to every stat, and levels up to {Caps[2]}. Its gear is whole and it glows", t >= 3),
+                (4, $"+21% to every stat, and levels up to {Caps[3]}. Sparks rise around it", t >= 4),
+                (5, $"+28% to every stat, and levels up to {Caps[4]}. Its strongest move hits 20% harder", t >= 5),
             };
         }
 

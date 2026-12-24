@@ -118,7 +118,7 @@ namespace Ranksurge.Core
         /// <summary>Heal or shield size as a fraction of max health.</summary>
         public double value;
         public double shieldValue;
-        /// <summary>Turn meter pushed back on each target, in percent.</summary>
+        /// <summary>Turn bar pushed back on each target, in percent.</summary>
         public double push;
         public int cooldown;
         public bool ranged;
@@ -130,9 +130,9 @@ namespace Ranksurge.Core
         // Unity-side kit extras for the Radiant, Umbral and winter hunters (plans/2026-12-20-new-hunters-join.md).
         /// <summary>Single-target strikes per use (Tamsin's Burst Mode). 0 counts as 1.</summary>
         public int hits;
-        /// <summary>Turn meter, in percent, filled on every ally after the skill (Nikolai's Open the Sack).</summary>
+        /// <summary>Turn bar, in percent, filled on every ally after the skill (Nikolai's Open the Sack).</summary>
         public double allyMeter;
-        /// <summary>Turn meter, in percent, filled on the caster after the skill (Brix's Christmas Eve Express).</summary>
+        /// <summary>Turn bar, in percent, filled on the caster after the skill (Brix's Christmas Eve Express).</summary>
         public double selfMeter;
         /// <summary>Extra damage share against a Marked target (Jola's Nine Lives Rend: 0.5 is 50% more).</summary>
         public double markedBonus;

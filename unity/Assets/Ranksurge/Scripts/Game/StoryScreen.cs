@@ -16,30 +16,27 @@ namespace Ranksurge.Game
 
         protected override void Build()
         {
-            Chrome.UiBackdrop(FullRoot, "kai-key", 0.8f);
-            Chrome.TopBar(Root, Save, $"Story · Season {Story.Season}", Back);
-            var view = Scroll.Make(Root, "scenes", 30, 60, 30, 170);
+            Ui.Image(FullRoot, Art.Pixel, Rift.Ink, "ink").rectTransform.Fill();
+            var view = Scroll.Make(Root, "scenes", 0, 0, 0, 190);
             var open = Story.Unlocked(Save).Select(s => s.id).ToHashSet();
-            float y = 10;
+            float y = 0;
             foreach (var sc in Story.All)
             {
                 bool on = open.Contains(sc.id);
-                var row = Ui.Panel(view.content, new Color(0, 0, 0, on ? 0.55f : 0.3f), "scene").rectTransform;
-                row.Strip(true, -y, 150);
-                string where = sc.kind == StoryKind.Prologue ? "Prologue" : GameData.Districts[sc.district].name + (sc.kind == StoryKind.Opening ? " · Opening" : " · Ending");
-                var tag = Ui.Text(row, where, 24, on ? Palette.Gold : Palette.TextDim, TextAnchor.MiddleLeft, true);
-                tag.rectTransform.At(0, 1, 30, -18, 700, 40);
-                var title = Ui.Text(row, on ? sc.title : "Locked", 38, on ? Palette.TextMain : Palette.TextDim, TextAnchor.MiddleLeft, true);
-                title.rectTransform.At(0, 1, 30, -62, 700, 64);
+                var row = Rift.Row(view.content, y, 160, "scene");
+                if (!on) row.GetComponent<Image>().color = Rift.Box.WithA(0.55f);
+                string where = sc.kind == StoryKind.Prologue ? "Prologue" : GameData.Districts[sc.district].name + (sc.kind == StoryKind.Opening ? ", opening" : ", ending");
+                Rift.Words(row, where, 36, on ? Rift.Ask : Rift.Dim, TextAnchor.MiddleLeft, true).Fits(Rift.Small).rectTransform.At(0, 1, 30, -18, 640, 50);
+                Rift.Head(row, on ? sc.title : "Not seen yet", 58, on ? Rift.Text : Rift.Dim, TextAnchor.MiddleLeft).Fits(40).rectTransform.At(0, 1, 30, -68, 640, 74);
                 if (on)
                 {
                     string id = sc.id;
-                    Ui.Button(row, "Watch", () => App.Show(new CutsceneScreen(id, () => new StoryScreen(_back))), Ui.Style.Secondary, 34)
-                        .GetComponent<RectTransform>().At(1, 0.5f, -24, 0, 220, 100);
+                    Rift.Button(row, "Watch", () => App.Show(new CutsceneScreen(id, () => new StoryScreen(_back))), 42, Rift.Lift).Rt().At(1, 0.5f, -20, 0, 230, 120);
                 }
-                y += 166;
+                y += 176;
             }
-            view.content.sizeDelta = new Vector2(0, y + 30);
+            view.content.sizeDelta = new Vector2(0, y + 80);
+            Chrome.TopBar(Root, null, "Story", Back);
         }
     }
 }

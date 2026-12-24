@@ -99,7 +99,7 @@ namespace Ranksurge.Game
 
     /// <summary>
     /// A guided prompt: one line in the cutscene subtitle box, spoken by a story character, with a gold ring on the one
-    /// thing to tap. A tap anywhere closes it; until then it covers the screen so nothing else can be pressed.
+    /// thing to tap. A tap anywhere closes it, and a tap on the ringed thing works at once; nothing else can be pressed.
     /// </summary>
     public static class TutorialPrompt
     {
@@ -138,21 +138,28 @@ namespace Ranksurge.Game
             if (!top && avoid != null && avoid.Count > 0) app.StartCoroutine(PlaceClear(safe, box.Box, focus, avoid));
             box.SetSpeaker(speakerId);
             box.Line.text = line;
-            var hint = Ui.Text(box.Box, "Tap to continue", 22, Palette.TextDim.WithA(0.7f), TextAnchor.LowerRight);
-            hint.rectTransform.Strip(false, 12, 30, 30);
-            hint.raycastTarget = false;
+            // As tall as its words, with the hint under them.
+            box.Box.sizeDelta = new Vector2(1000, Mathf.Max(BoxHeight, 50 + box.Line.preferredHeight + 84));
+            Rift.Words(box.Box, focus ? "Tap the glowing one" : "Tap to continue", Rift.Small, Rift.Dim, TextAnchor.LowerRight).rectTransform.Strip(false, 16, 46, 36);
 
-            GameObject ring = null;
+            // The ring shows from the start, and a tap on what it points at works straight away.
+            if (focus) Ring(focus);
             bool closed = false;
             void Close()
             {
                 if (closed) return;
                 closed = true;
                 if (shade) UnityEngine.Object.Destroy(shade.gameObject);
-                if (focus) ring = Ring(focus);
                 done?.Invoke();
             }
             shade.Tappable(Close);
+            var target = focus ? focus.GetComponent<Button>() : null;
+            if (target != null && target.interactable)
+            {
+                shade.gameObject.AddComponent<TapThrough>().At = focus;
+                // What the button does comes first. If it opened another screen, this prompt went with the old one.
+                target.onClick.AddListener(() => { if (shade) Close(); });
+            }
 
             var g = box.Box.gameObject.AddComponent<CanvasGroup>();
             app.StartCoroutine(Tween.Value(0.2f, k => { if (g) g.alpha = k; }, Ease.OutCubic, unscaled: true));
@@ -162,7 +169,7 @@ namespace Ranksurge.Game
         }
 
         /// <summary>The box's bottom edge, from the safe area's bottom, when nothing needs avoiding.</summary>
-        public const float BoxBottom = 320, BoxHeight = 250, ClearBelow = 180, ClearAbove = 140;
+        public const float BoxBottom = 320, BoxHeight = 270, ClearBelow = 180, ClearAbove = 140;
 
         static IEnumerator PlaceClear(RectTransform safe, RectTransform box, RectTransform focus, IList<RectTransform> avoid)
         {
@@ -188,7 +195,7 @@ namespace Ranksurge.Game
             box.anchoredPosition = new Vector2(0, y);
         }
 
-        /// <summary>The pulsing gold ring on the thing to tap.</summary>
+        /// <summary>The glow on the thing to tap.</summary>
         public static GameObject Ring(RectTransform focus)
         {
             Guide.Ring(focus);
@@ -203,5 +210,12 @@ namespace Ranksurge.Game
             for (int i = focus.childCount - 1; i >= 0; i--)
                 if (focus.GetChild(i).name == "guide-ring") UnityEngine.Object.Destroy(focus.GetChild(i).gameObject);
         }
+    }
+
+    /// <summary>A full-screen shade that lets a tap through where one thing stands.</summary>
+    public sealed class TapThrough : MonoBehaviour, ICanvasRaycastFilter
+    {
+        public RectTransform At;
+        public bool IsRaycastLocationValid(Vector2 point, Camera cam) => !At || !RectTransformUtility.RectangleContainsScreenPoint(At, point, null);
     }
 }

@@ -96,7 +96,7 @@ namespace Ranksurge.Game
             var sub = new SubtitleBox(Root);
             _box = sub.Box; _plate = sub.Plate; _name = sub.Name; _line = sub.Line;
 
-            _narration = Ui.Text(Root, "", 38, Palette.TextMain, TextAnchor.MiddleCenter).Shadowed();
+            _narration = Rift.Words(Root, "", 42, Rift.Text, TextAnchor.MiddleCenter).Shadowed();
             _narration.fontStyle = FontStyle.Italic;
             _narration.rectTransform.At(0.5f, 0, 0, 30, 1000, 240);
             _narration.rectTransform.pivot = new Vector2(0.5f, 0);
@@ -112,9 +112,9 @@ namespace Ranksurge.Game
             var hit = Ui.Image(Root, Art.Pixel, new Color(0, 0, 0, 0), "tap");
             hit.rectTransform.Fill();
             hit.Tappable(() => _tapped = true);
-            var skip = Ui.Button(Root, "Skip  ›", Finish, Ui.Style.Ghost, 30);
+            var skip = Ui.Button(Root, "Skip", Finish, Ui.Style.Secondary, 40);
             skip.GetComponent<RectTransform>().At(1, 1, -24, -40, 200, 70);
-            _hint = Ui.Text(Root, "Tap to continue", 22, Palette.TextDim.WithA(0.7f), TextAnchor.MiddleRight);
+            _hint = Rift.Words(Root, "Tap to continue", Rift.Small, Rift.Text, TextAnchor.MiddleRight);
             _hint.rectTransform.At(1, 0, -30, 290, 400, 30);
             _hint.raycastTarget = false;
             _box.gameObject.SetActive(false);

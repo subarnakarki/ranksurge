@@ -1,0 +1,35 @@
+save kai,haru,toma,noelle,mina,doha,yuna,lio,jax,aya,sera,anselm,mirelle 31 31 2 60
+sealed 11
+points 5 2
+echo goblin 20 9
+shards 120
+day mina doha
+open recruit
+shot o-recruit
+open shop
+shot o-shop
+open arena
+shot o-arena
+open trips
+shot o-trips
+open settings
+shot o-settings
+scroll 1500
+shot o-settings2
+open handbook
+shot o-handbook
+open home
+login
+shot o-login
+open home
+esheet
+shot o-energy
+open home
+dialog
+shot o-dialog
+open home
+guide
+shot o-guide
+open home
+pause
+shot o-pause

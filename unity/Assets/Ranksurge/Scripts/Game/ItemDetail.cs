@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using Ranksurge.Core;
 using UnityEngine;
@@ -6,135 +5,70 @@ using UnityEngine.UI;
 
 namespace Ranksurge.Game
 {
-    /// <summary>
-    /// Full-screen item details: the item's art, name and every stat (from <see cref="ItemSheet"/>), with Back,
-    /// and Previous / Next to step through the other items it was opened with. Opens over the current screen.
-    /// </summary>
+    /// <summary>One piece of loot on a page of its own: every number (from <see cref="ItemSheet"/>), and arrows to the others that dropped.</summary>
     public static class ItemDetail
     {
-        const float HeaderH = 560, NavH = 210;
-
-        public static void Open(IList<GearItem> items, int index, Action back = null)
+        public static void Open(IList<GearItem> items, int index)
         {
             if (items == null || items.Count == 0) return;
-            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.96f), "item-detail");
-            Build(shade, items, Mathf.Clamp(index, 0, items.Count - 1), back);
+            Image sheet = null;
+            void Close() => Rift.Close(sheet);
+            sheet = Rift.Sheet("item-detail", Close);
+            Fill(sheet, items, Mathf.Clamp(index, 0, items.Count - 1), Close);
         }
 
-        static void Build(Image shade, IList<GearItem> items, int index, Action back)
+        static void Fill(Image sheet, IList<GearItem> items, int index, System.Action close)
         {
-            Ui.Clear(shade.transform);
-            Popup.Dim(shade, Palette.NavyDeep.WithA(0.96f));
+            Rift.Reset(sheet);
             var it = items[index];
-            var save = App.I != null ? App.I.Save : null;
-            void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); back?.Invoke(); }
-            void Go(int i) { if (shade) Build(shade, items, i, back); }
-            OverlayBack.Set(shade.gameObject, Close);
-
-            var rc = ItemArt.Rarity(it.rarity);
-            var glow = Ui.Image(shade.transform, Art.Glow, rc.WithA(0.35f), "glow");
-            glow.rectTransform.AtC(0.5f, 1, 0, -280, 900, 560);
-            glow.raycastTarget = false;
-
-            var backBtn = Ui.Button(shade.transform, "Back", Close, Ui.Style.Secondary, 34);
-            backBtn.GetComponent<RectTransform>().At(0, 1, 30, -30, 230, 100);
-            var head = Ui.Text(shade.transform, "Item details", 40, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
-            head.rectTransform.At(0.5f, 1, 24, -30, 420, 100);
-            head.raycastTarget = false;
-            var headIcon = Ui.Image(shade.transform, Icons.Get("line-item-details"), Palette.Gold, "title-icon");
-            headIcon.preserveAspect = true;
-            headIcon.rectTransform.AtC(0.5f, 1, -150, -80, 56, 56);
-            headIcon.raycastTarget = false;
-            if (items.Count > 1)
-            {
-                var count = Ui.Text(shade.transform, $"{index + 1} of {items.Count}", 32, Palette.TextDim, TextAnchor.MiddleRight, true);
-                count.rectTransform.At(1, 1, -40, -30, 220, 100);
-                count.raycastTarget = false;
-            }
-
-            var tile = ItemTile.Make(shade.transform, it, 240);
-            tile.rectTransform.AtC(0.5f, 1, 0, -280, 240, 240);
-            var name = Ui.Text(shade.transform, it.name, 46, rc, TextAnchor.MiddleCenter, true).Shadowed();
-            name.rectTransform.Strip(true, -418, 64, 40);
-            name.raycastTarget = false;
-            var sub = Ui.Text(shade.transform, ItemSheet.Subtitle(it), 28, Palette.TextDim, TextAnchor.MiddleCenter, true);
-            sub.rectTransform.Strip(true, -484, 44, 40);
-            sub.raycastTarget = false;
-
+            var root = sheet.transform;
             bool many = items.Count > 1;
-            var view = Scroll.Make(shade.rectTransform, "sections", 40, many ? NavH : 50, 40, HeaderH);
-            float y = 0;
-            foreach (var sec in ItemSheet.Build(save, it))
-            {
-                float h = 66;
-                foreach (var line in sec.lines) h += LineHeight(line);
-                h += 18;
-                var card = Ui.Panel(view.content, Palette.PanelMid.WithA(0.85f), "section");
-                card.rectTransform.Strip(true, -y, h);
-                var title = Ui.Text(card.transform, sec.title, 32, Palette.Gold, TextAnchor.MiddleLeft, true);
-                title.rectTransform.Strip(true, -10, 52, 28);
-                title.raycastTarget = false;
-                float ly = 66;
-                foreach (var line in sec.lines)
-                {
-                    float lh = LineHeight(line);
-                    var t = Ui.Text(card.transform, line, 30, Palette.TextMain, TextAnchor.UpperLeft);
-                    t.horizontalOverflow = HorizontalWrapMode.Wrap;
-                    t.rectTransform.Strip(true, -ly, lh, 28);
-                    t.raycastTarget = false;
-                    ly += lh;
-                }
-                y += h + 16;
-            }
-            view.content.sizeDelta = new Vector2(0, y + 10);
-
+            Rift.Header(root, StatWords.ShortName(it), many ? $"Drop {index + 1} of {items.Count}" : "Dropped just now", close, many ? 300 : 0);
             if (many)
             {
-                var prev = Ui.Button(shade.transform, "Previous", () => Go(index - 1), Ui.Style.Secondary, 36);
-                prev.GetComponent<RectTransform>().AtC(0.5f, 0, -250, 100, 440, 116);
-                prev.SetEnabled(index > 0);
-                var next = Ui.Button(shade.transform, "Next", () => Go(index + 1), Ui.Style.Primary, 36);
-                next.GetComponent<RectTransform>().AtC(0.5f, 0, 250, 100, 440, 116);
-                next.SetEnabled(index < items.Count - 1);
+                Rift.Step(root, -182, -1, () => Fill(sheet, items, (index + items.Count - 1) % items.Count, close));
+                Rift.Step(root, -32, 1, () => Fill(sheet, items, (index + 1) % items.Count, close));
             }
-            App.I.StartCoroutine(Tween.Punch(tile.transform, 0.06f, 0.2f));
-        }
+            var top = Rift.Panel(root, Rift.Box, "piece");
+            top.rectTransform.Strip(true, -200, 220, Rift.Side);
+            Rift.Piece(top.transform, it, 26);
 
-        /// <summary>About 52 characters fit a line at size 30 across the panel; long lines wrap.</summary>
-        static float LineHeight(string line) => 42 * Mathf.Max(1, Mathf.CeilToInt(line.Length / 52f));
+            var list = Scroll.Make((RectTransform)root, "sections", 0, 20, 0, 446).content;
+            float y = 10;
+            foreach (var sec in ItemSheet.Build(App.I.Save, it))
+            {
+                Rift.Head(list, sec.title, 56, Rift.Text, TextAnchor.MiddleLeft).rectTransform.Strip(true, -y, 72, Rift.Side);
+                y += 78;
+                foreach (var line in sec.lines)
+                {
+                    // About half the letter size a letter: the font's own measure isn't ready before the first frame.
+                    float h = 52 * Mathf.Max(1, Mathf.CeilToInt(line.Length * 20f / Rift.Wide)) + 4;
+                    Rift.Words(list, line, 40, Rift.Dim).rectTransform.Strip(true, -y, h, Rift.Side);
+                    y += h;
+                }
+                y += 34;
+            }
+            list.sizeDelta = new Vector2(0, y + 20);
+        }
     }
 
-    /// <summary>Every item from one battle or repeat chain as a grid; tap one for its details.</summary>
+    /// <summary>Every piece from a chain of repeat fights as a grid; tap one for its numbers.</summary>
     public static class ItemList
     {
-        const float Size = 180, Gap = 18;
-
         public static void Open(IList<GearItem> items, string title)
         {
             if (items == null || items.Count == 0) return;
-            var shade = Popup.Shade(App.I.UiRoot, Palette.NavyDeep.WithA(0.96f), "item-list");
-            void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
-            OverlayBack.Set(shade.gameObject, Close);
-
-            var backBtn = Ui.Button(shade.transform, "Back", Close, Ui.Style.Secondary, 34);
-            backBtn.GetComponent<RectTransform>().At(0, 1, 30, -30, 230, 100);
-            var head = Ui.Text(shade.transform, $"{title}  ·  {items.Count}", 40, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
-            head.rectTransform.At(0.5f, 1, 0, -30, 560, 100);
-            head.raycastTarget = false;
-            var hint = Ui.Text(shade.transform, "Tap an item to see its details", 28, Palette.TextDim, TextAnchor.MiddleCenter, true);
-            hint.rectTransform.Strip(true, -140, 44, 40);
-            hint.raycastTarget = false;
-
-            var view = Scroll.Make(shade.rectTransform, "grid", 0, 40, 0, 200);
-            float left = (1080 - 5 * Size - 4 * Gap) / 2f;
-            for (int i = 0; i < items.Count; i++)
+            Image sheet = null;
+            void Close() => Rift.Close(sheet);
+            sheet = Rift.Sheet("item-list", Close);
+            Rift.Header(sheet.transform, title, $"{items.Count} pieces. Tap one to look at it", Close);
+            var view = Scroll.Make(sheet.rectTransform, "grid", 0, 20, 0, 200);
+            LazyGrid.On(view, items.Count, 4, 16, 32, _ => 270, (cell, i) =>
             {
-                var tile = ItemTile.Make(view.content, items[i], Size);
-                tile.rectTransform.At(0, 1, left + (i % 5) * (Size + Gap), -(i / 5) * (Size + Gap), Size, Size);
-                ItemTile.Tappable(tile, items, i);
-            }
-            int rows = (items.Count + 4) / 5;
-            view.content.sizeDelta = new Vector2(0, rows * (Size + Gap) + 20);
+                var tile = Rift.GearTile(cell, items[i], 160);
+                tile.rectTransform.Fill();
+                tile.Tappable(() => ItemDetail.Open(items, i));
+            });
         }
     }
 }

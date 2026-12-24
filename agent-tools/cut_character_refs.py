@@ -44,7 +44,10 @@ def main():
         flat = Image.new("RGBA", src.size, GREY)
         flat.alpha_composite(cut)
         name = os.path.splitext(os.path.basename(path))[0].replace("-cutin", "") + ".png"
-        flat.convert("RGB").save(os.path.join(a.out_dir, name))
+        out = os.path.join(a.out_dir, name)
+        if os.path.exists(out) and any(os.path.samefile(out, i) for i in a.images):
+            raise SystemExit(f"{out} is one of the paintings being cut: choose another OUT_DIR")
+        flat.convert("RGB").save(out)
         pairs.append((src, flat))
         print(name)
     if a.sheet:

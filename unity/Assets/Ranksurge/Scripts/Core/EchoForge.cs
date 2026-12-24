@@ -9,7 +9,7 @@ namespace Ranksurge.Core
         None,
         /// <summary>Basic attacks have a 50% chance to set the target burning for 2 turns.</summary>
         Cleave,
-        /// <summary>The wearer's skill pushes its targets' turn meters back 20% more.</summary>
+        /// <summary>The wearer's skill pushes its targets' turn bars back 20% more.</summary>
         Howl,
         /// <summary>The wearer takes 15% less damage.</summary>
         Chitin,
@@ -17,7 +17,7 @@ namespace Ranksurge.Core
         Taunt,
         /// <summary>The wearer's ultimate gives every ally Attack Up for 2 turns.</summary>
         Rally,
-        /// <summary>The wearer starts each battle with 40% more turn meter.</summary>
+        /// <summary>The wearer starts each battle with 40% more turn bar.</summary>
         RiftStep,
         /// <summary>Defeating an enemy heals the wearer for 20% of their health.</summary>
         Hunger,
@@ -57,11 +57,11 @@ namespace Ranksurge.Core
         public static string PerkText(ForgePerk p) => p switch
         {
             ForgePerk.Cleave => "Basic attacks have a 50% chance to burn for 2 turns.",
-            ForgePerk.Howl => "Your skill pushes targets' turn meters back 20% more, or by 8% if it had no push.",
+            ForgePerk.Howl => "Your skill pushes targets' turn bars back 20% more, or by 8% if it had no push.",
             ForgePerk.Chitin => "You take 15% less damage.",
             ForgePerk.Taunt => "Enemies aim at you more often.",
             ForgePerk.Rally => "Your ultimate gives every ally Attack Up for 2 turns.",
-            ForgePerk.RiftStep => "Start each battle with 40% more turn meter.",
+            ForgePerk.RiftStep => "Start each battle with 40% more turn bar.",
             ForgePerk.Hunger => "Defeating an enemy heals you for 20% of your health.",
             _ => "",
         };

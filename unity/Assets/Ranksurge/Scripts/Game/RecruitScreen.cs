@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace Ranksurge.Game
 {
-    /// <summary>The Summoning Gate: spend crystals to call hunters through a rift, with a reveal sequence per call.</summary>
+    /// <summary>Recruit: spend crystals to bring hunters through a rift, with a reveal each time.</summary>
     public sealed class RecruitScreen : GameScreen
     {
         float _spark, _spin;
@@ -35,56 +35,58 @@ namespace Ranksurge.Game
             _core.transform.SetParent(World, true);
             if (_tutorial) { BuildTutorial(); return; }
 
-            Chrome.TopBar(Root, Save, "Summoning Rift", () => App.Show(new HomeScreen()));
+            Chrome.TopBar(Root, Save, "Recruit", () => App.Show(new HomeScreen()));
 
-            var title = Ui.Text(Root, "Call hunters through the rift", 40, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            title.rectTransform.Strip(true, -150, 60, 30);
-
-            var shop = Ui.Panel(Root, Palette.PanelDark, "shards");
-            shop.rectTransform.Strip(false, 780, 120, 30);
-            var bal = Ui.Text(shop.transform, $"Shards  {ShardShopScreen.Shards(Save.shards)}", 34, Palette.TextMain, TextAnchor.MiddleLeft, true);
-            bal.rectTransform.At(0, 0.5f, 30, 0, 460, 80);
-            var shopBtn = Ui.Button(shop.transform, "Shard Shop", () => App.Show(new ShardShopScreen()), Ui.Style.Secondary, 34);
-            shopBtn.GetComponent<RectTransform>().At(1, 0.5f, -16, 0, 340, 96);
-
-            var panel = Ui.Panel(Root, Palette.PanelDark, "info");
-            panel.rectTransform.Strip(false, 200, 560, 30);
+            const float dockH = 860;
+            var dock = Rift.Dock(Root, dockH);
             int until = Recruit.UntilGuarantee(Save.pity);
-            var pity = Ui.Text(panel.transform, $"An S-rank hunter is guaranteed within <color=#F2C86B>{until}</color> calls", 32, Palette.TextMain, TextAnchor.MiddleCenter, true);
-            pity.rectTransform.Strip(true, -20, 60, 20);
-            var bar = Bar.Make(panel.transform, Palette.Gold, Palette.NavyDeep.WithA(0.6f));
-            bar.GetComponent<RectTransform>().Strip(true, -90, 22, 60);
+            Rift.Head(dock, until == 1 ? "The next one is S rank" : $"S rank within {until}", 76, Rift.Text, TextAnchor.MiddleLeft).rectTransform.Strip(true, -42, 92, Rift.Side);
+            var bar = Bar.Make(dock, Rift.Ask, Rift.Lift);
+            bar.GetComponent<RectTransform>().Strip(true, -146, 20, Rift.Side);
             bar.Set(Save.pity / (float)Recruit.SRankGuarantee, true);
-
-            var odds = string.Join("   ", Ranks.Select(r => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(r.ToString()))}>{r}</color> {Recruit.Odds[r]:0.0}%"));
-            var oddsT = Ui.Text(panel.transform, odds, 30, Palette.TextDim, TextAnchor.MiddleCenter, true);
-            oddsT.rectTransform.Strip(true, -130, 56, 20);
-            var dup = Ui.Text(panel.transform, "A hunter you already have gains a star, up to 6. After that, copies become shards.", 25, Palette.TextDim, TextAnchor.MiddleCenter);
-            dup.rectTransform.Strip(true, -186, 44, 20);
-
-            var one = Ui.Button(panel.transform, $"Call ×1\n<size=30>◆ {Recruit.CostSingle}</size>", () => Call(1), Ui.Style.Secondary, 40);
-            one.GetComponent<RectTransform>().At(0, 0, 30, 40, 470, 220);
-            one.SetEnabled(Save.crystals >= Recruit.CostSingle, Short(Recruit.CostSingle));
-            var ten = Ui.Button(panel.transform, $"Call ×10\n<size=30>◆ {Recruit.CostTen}  (save 10%)</size>", () => AskTen(() => Call(10)), Ui.Style.Primary, 40);
-            ten.GetComponent<RectTransform>().At(1, 0, -30, 40, 470, 220);
-            ten.SetEnabled(Save.crystals >= Recruit.CostTen, Short(Recruit.CostTen));
-            if (Save.crystals < Recruit.CostSingle)
+            // The chance of each rank, in its own cell, so a rank and its number can't come apart.
+            const float gap = 12, cw = (Rift.Wide - 4 * gap) / 5;
+            for (int i = 0; i < Ranks.Length; i++)
             {
-                var need = Ui.Text(panel.transform, "Clear breaches and the daily quest to earn crystals.", 26, Palette.Hex("#FCA5A5"), TextAnchor.MiddleCenter, true);
-                need.rectTransform.Strip(false, 4, 36, 20);
+                var cell = Rift.Panel(dock, Rift.Box, "odds").rectTransform.At(0, 1, Rift.Side + i * (cw + gap), -190, cw, 92);
+                Rift.Head(cell, Ranks[i].ToString(), 60, Palette.Rank(Ranks[i].ToString()), TextAnchor.MiddleCenter).rectTransform.At(0, 0.5f, 8, 0, 50, 80);
+                Rift.Words(cell, $"{Recruit.Odds[Ranks[i]]:0.#}%", 38, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.At(0, 0.5f, 64, 0, cw - 66, 80);
             }
+            Rift.Words(dock, "Someone you already have gains a star, up to 6. After that, copies turn into shards.", 36, Rift.Dim).rectTransform.Strip(true, -300, 100, Rift.Side);
+
+            bool one = Save.crystals >= Recruit.CostSingle, ten = Save.crystals >= Recruit.CostTen;
+            const float half = (Rift.Wide - 20) / 2;
+            var b1 = Rift.Buy(dock, "Recruit 1", "crystals", Recruit.CostSingle.ToString(), () => Call(1), one && !ten, 48);
+            b1.Rt().At(0, 1, Rift.Side, -412, half, 160);
+            if (!one) b1.Off(Short(Recruit.CostSingle));
+            var b10 = Rift.Buy(dock, "Recruit 10", "crystals", Recruit.CostTen + ", 1 free", () => AskTen(() => Call(10)), ten, 48);
+            b10.Rt().At(1, 1, -Rift.Side, -412, half, 160);
+            if (!ten) b10.Off(Short(Recruit.CostTen));
+
+            // Out of crystals: the one thing that brings more.
+            float upper = dockH + 30;
+            if (!one)
+            {
+                Rift.Main(Root, "Next fight", () => App.Show(new WorldMapScreen()), "Every new breach pays crystals", 64).Rt().At(0.5f, 0, 0, upper, 760, 150);
+                upper += 176;
+            }
+            var shop = Rift.Panel(Root, Rift.Ink.WithA(0.88f), "shards");
+            shop.rectTransform.Strip(false, upper, 128, Rift.Side);
+            shop.Tappable(() => App.Show(new ShardShopScreen(() => new RecruitScreen())));
+            Rift.Money(shop.transform, "shards", $"{Save.shards:N0} shards", 42, Rift.Text).Put(0, 0.5f, 28, 0);
+            Rift.Words(shop.transform, "Open the shop", 40, Rift.Text, TextAnchor.MiddleRight, true).rectTransform.Fill(500, 0, 40, 0);
             if (Save.sTickets > 0)
             {
-                // Day 7 of the login calendar gives an S-rank ticket: one guaranteed S-rank hunter.
-                var ticket = Ui.Button(Root, $"Use S-rank ticket ({Save.sTickets})", () => Chrome.Dialog("Use the S-rank ticket?",
-                    $"It calls one S-rank hunter. You have {Save.sTickets}.", "Use it", UseTicket), Ui.Style.Primary, 36);
-                ticket.GetComponent<RectTransform>().Strip(false, 920, 120, 30);
-                TutorialFlow.IconLeft(ticket, Icons.Currency("s-ticket"));
+                // Day 7 of the daily rewards gives an S-rank ticket: one guaranteed S-rank hunter.
+                var ticket = Rift.Panel(Root, Rift.Ask, "ticket");
+                ticket.rectTransform.Strip(false, upper + 146, 136, Rift.Side);
+                ticket.Tappable(() => Chrome.Dialog("Use the S-rank ticket?", $"It recruits one S-rank hunter. You have {Save.sTickets}.", "Use it", UseTicket));
+                Rift.Coin(ticket.transform, "s-ticket").rectTransform.At(0, 0.5f, 24, 0, 96, 96);
+                Rift.Words(ticket.transform, Save.sTickets == 1 ? "Use your S-rank ticket" : $"Use an S-rank ticket ({Save.sTickets})", 44, Rift.Ink, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(142, 0, 30, 0);
             }
             Chrome.BottomNav(Root, Chrome.Tab.Recruit);
-            Guide.Once(Guide.SummonIntro, "Summon hunters",
-                $"Spend crystals to recruit. Ten at once costs less than ten singles, and at least every {Recruit.SRankGuarantee}th summon is S rank. " +
-                "New hunters wait for you in Hunters.", top: true);
+            Guide.Once(Guide.SummonIntro, "Recruit hunters",
+                $"Crystals bring new hunters. Ten at once costs less, and one in every {Recruit.SRankGuarantee} is S rank for certain. They wait for you in Hunters.", top: true);
         }
 
         /// <summary>During a reveal, Back does what a tap does: shows every card, then leaves by Continue.</summary>
@@ -107,7 +109,7 @@ namespace Ranksurge.Game
             if (_busy) return;
             if (Save.crystals < Recruit.CostTen || PlayerPrefs.GetString(AskKey, "") == LoginCalendar.Today) { go(); return; }
             bool quiet = false;
-            var panel = Chrome.Dialog("Call ten hunters?", $"This spends {Recruit.CostTen} crystals. You'll have {Save.crystals - Recruit.CostTen:N0} left.\n\n\n", "Call ×10", () =>
+            var panel = Chrome.Dialog("Recruit ten?", $"This spends {Recruit.CostTen} crystals. You'll have {Save.crystals - Recruit.CostTen:N0} left.\n\n\n", "Recruit 10", () =>
             {
                 if (quiet) { PlayerPrefs.SetString(AskKey, LoginCalendar.Today); PlayerPrefs.Save(); }
                 go();
@@ -117,8 +119,8 @@ namespace Ranksurge.Game
             {
                 quiet = !quiet;
                 box.SetLabel((quiet ? "✓  " : "") + "Don't ask again today");
-            }, Ui.Style.Ghost, 32);
-            box.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 215, 560, 90);
+            }, Ui.Style.Ghost, 38);
+            box.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 250, 844, 104);
         }
 
         /// <summary>The free pull: rolled once and saved before the reveal, so a relaunch replays the same cards.</summary>
@@ -218,8 +220,8 @@ namespace Ranksurge.Game
             if (_tutorial)
             {
                 // One way on: the reveal is done, and the step moves to building the team.
-                var next = Ui.Button(exits, "Continue", () => { Tutorial.FinishSummon(Save); App.Persist(); TutorialFlow.Go(); }, Ui.Style.Primary, 40);
-                next.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 520, 120);
+                var next = Ui.Button(exits, "Continue", () => { Tutorial.FinishSummon(Save); App.Persist(); TutorialFlow.Go(); }, Ui.Style.Primary, 48);
+                next.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 700, 140);
                 if (TutorialFlow.AutoPlay) App.StartCoroutine(AutoContinue(exitGroup, next));
             }
             else if (repeat > 0)
@@ -234,20 +236,21 @@ namespace Ranksurge.Game
                     Call(repeat);
                 }
                 void AskAgain() { _busy = false; AskTen(Repeat); _busy = true; }
-                var again = Ui.Button(exits, $"Again ×{repeat}  ◆ {cost}", repeat == 10 ? (Action)AskAgain : Repeat, Ui.Style.Primary, 36);
-                again.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -360, 0, 330, 120);
-                again.SetEnabled(Save.crystals >= cost, Short(cost));
-                var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Secondary, 36);
-                ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 0, 0, 330, 120);
-                var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
-                heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 360, 0, 330, 120);
+                bool can = Save.crystals >= cost;
+                var again = Rift.Buy(exits, $"Recruit {repeat}", "crystals", cost.ToString(), repeat == 10 ? (Action)AskAgain : Repeat, false, 40);
+                again.Rt().AtC(0.5f, 0.5f, -346, 0, 316, 150);
+                if (!can) again.Off(Short(cost));
+                var heroes = Ui.Button(exits, "Hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 42);
+                heroes.Rt().AtC(0.5f, 0.5f, -14, 0, 316, 150);
+                var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 44);
+                ok.Rt().AtC(0.5f, 0.5f, 332, 0, 344, 150);
             }
             else
             {
-                var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 40);
-                ok.GetComponent<RectTransform>().AtC(0.5f, 0.5f, -235, 0, 420, 120);
-                var heroes = Ui.Button(exits, "View hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 36);
-                heroes.GetComponent<RectTransform>().AtC(0.5f, 0.5f, 235, 0, 420, 120);
+                var heroes = Ui.Button(exits, "Hunters", () => { _busy = false; App.Show(new RosterScreen()); }, Ui.Style.Secondary, 44);
+                heroes.Rt().AtC(0.5f, 0.5f, -244, 0, 468, 140);
+                var ok = Ui.Button(exits, "Continue", () => { _busy = false; App.Show(new RecruitScreen()); }, Ui.Style.Primary, 44);
+                ok.Rt().AtC(0.5f, 0.5f, 244, 0, 468, 140);
             }
             App.StartCoroutine(ShowExits(exitGroup, results.Count == 1 ? 5f : 9f));
             var skipHint = Hint(cards, results.Count == 1 ? "Tap to reveal" : "Tap to show all", "reveal-all");
@@ -267,6 +270,7 @@ namespace Ranksurge.Game
             Fx.Shake(best >= HunterRank.A ? 0.6f : 0.3f);
             App.StartCoroutine(PostFx.Pulse(best >= HunterRank.A ? 1.4f : 0.6f, 0.6f));
             Sfx.Play(best >= HunterRank.A ? Sfx.RevealBig : Sfx.Reveal, 1f);
+            Haptics.Play(best == HunterRank.S ? Buzz.Heavy : best == HunterRank.A ? Buzz.Medium : Buzz.Light);
             if (_skip) shade.color = Palette.NavyDeep.WithA(0.78f);
             else yield return Tween.Value(0.3f, k => { if (shade) shade.color = Palette.NavyDeep.WithA(0.78f * k); });
 
@@ -275,12 +279,11 @@ namespace Ranksurge.Game
 
             _skip = true;
             if (skipHint) UnityEngine.Object.Destroy(skipHint.gameObject);
-            var details = Hint(cards, "Tap a hunter to see their stats, abilities and story", "hunter-info");
+            var details = Hint(cards, "Tap a hunter to see what they can do", "hunter-info");
             details.AtC(0.5f, 0.5f, 0, -478, 1000, 56);
             if (results.Any(r => r.isNew) && !_tutorial)
             {
-                var hint = Ui.Text(cards, "New hunters are marked New in Hunters. Tap a team slot there to add them.", 26, Palette.TextDim, TextAnchor.MiddleCenter, true).Shadowed();
-                hint.rectTransform.AtC(0.5f, 0.5f, 0, -540, 1000, 56);
+                Rift.Words(cards, "New ones wait in Hunters, ready for the team.", 36, Rift.Dim, TextAnchor.MiddleCenter).Shadowed().rectTransform.AtC(0.5f, 0.5f, 0, -540, 1000, 56);
             }
             yield return ShowExits(exitGroup, 0);
         }
@@ -313,7 +316,7 @@ namespace Ranksurge.Game
         {
             var row = Ui.Rect(parent, "hint");
             row.AtC(0.5f, 0.5f, 0, 0, 1000, 56);
-            var t = Ui.Text(row, text, 30, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            var t = Rift.Words(row, text, 40, Rift.Text, TextAnchor.MiddleCenter, true).Shadowed();
             t.rectTransform.Fill();
             var sprite = Icons.System(icon);
             if (sprite != null)
@@ -333,17 +336,17 @@ namespace Ranksurge.Game
             yield return Pop(card, r);
             var h = GameData.Hunters[r.hunterId];
             var type = GameData.TypeOf(r.hunterId);
-            var t = Ui.Text(layer, $"{h.title}\n<size=26><color=#A7ADC4>{h.weapon} · {h.role}</color>\n<color={Affinities.Hex(type)}>{Affinities.Describe(type)}</color></size>", 32, Palette.TextMain, TextAnchor.UpperCenter, true).Shadowed();
-            t.rectTransform.AtC(0.5f, 0.5f, 0, -330, 1000, 180);
+            Rift.Words(layer, h.title, 44, Rift.Text, TextAnchor.MiddleCenter, true).Shadowed().rectTransform.AtC(0.5f, 0.5f, 0, -272, 1000, 60);
+            Rift.Words(layer, $"{h.weapon}, {h.role.ToLowerInvariant()}\n<color={Affinities.Hex(type)}>{Affinities.Describe(type)}</color>", 38, Rift.Dim, TextAnchor.UpperCenter).Shadowed()
+                .rectTransform.AtC(0.5f, 0.5f, 0, -368, 1000, 120);
         }
 
         IEnumerator Grid(RectTransform layer, List<RecruitResult> results)
         {
             // Two rows of five tall cards fill the stage's width; a tap lands the rest at once.
             const float w = 200, h = 400, gap = 10;
-            var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(g.Key.ToString()))}>{g.Key}</color> ×{g.Count()}");
-            var sum = Ui.Text(layer, string.Join("     ", counts), 36, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            sum.rectTransform.AtC(0.5f, 0.5f, 0, 520, 1000, 60);
+            var counts = results.GroupBy(r => r.rank).OrderByDescending(g => g.Key).Select(g => $"{g.Count()} <color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(g.Key.ToString()))}>{g.Key}</color>");
+            Rift.Head(layer, string.Join("     ", counts), 68, Rift.Text, TextAnchor.MiddleCenter).Shadowed().rectTransform.AtC(0.5f, 0.5f, 0, 520, 1000, 84);
             for (int i = 0; i < results.Count; i++)
             {
                 int row = i / 5, col = i % 5;
@@ -353,24 +356,22 @@ namespace Ranksurge.Game
             }
         }
 
-        static string Tag(RecruitResult r) => r.isNew ? "<color=#F2C86B>New</color>"
-            : r.awakened ? "<color=#F2C86B>Awakened</color>"
-            : r.shards > 0 ? $"+{r.shards} <color=#C084FC>◆</color>"
-            : $"<color=#F2C86B>{Ui.Stars(r.starsAfter)}</color>";
+        /// <summary>What this one brought: a new hunter, a star, or shards.</summary>
+        static string Tag(RecruitResult r) => r.isNew ? "New" : r.awakened ? "Awakened" : r.shards > 0 ? $"+{r.shards} shards" : $"{r.starsAfter} stars";
 
         RectTransform Card(RectTransform parent, RecruitResult r, bool big)
         {
             float k = big ? 1.8f : 1f;
             var rc = Palette.Rank(r.rank.ToString());
             var hc = Chrome.UnitColor(r.hunterId, true);
-            var card = Ui.Panel(parent, new Color(0.07f, 0.065f, 0.075f, 0.97f), "card");
+            var card = Rift.Panel(parent, Rift.Box, "card");
             var glow = Ui.Image(card.transform, Art.Glow, rc.WithA(r.rank >= HunterRank.A ? 0.8f : 0.4f), "glow");
             glow.rectTransform.Fill(-60 * k, -60 * k, -60 * k, -60 * k);
             glow.transform.SetAsFirstSibling();
             if (r.rank >= HunterRank.A) glow.gameObject.AddComponent<Pulse>();
 
             // The painting fills the card above the name, cropped at the sides like a gacha card.
-            float nameH = 64 * k;
+            float nameH = big ? 124 : 104;
             var box = Ui.Rect(card.rectTransform, "art").Fill(5, nameH, 5, 5);
             box.gameObject.AddComponent<RectMask2D>();
             var tint = Ui.Image(box, Art.GradientV, Color.Lerp(hc, rc, 0.4f).WithA(0.45f), "tint");
@@ -380,27 +381,19 @@ namespace Ranksurge.Game
             pic.preserveAspect = true;
             pic.rectTransform.At(0.5f, 1, 0, 0, boxH * 0.8f, boxH);
 
-            var frame = Ui.Image(card.transform, Art.GlassEdge, rc, "frame");
+            var frame = Ui.Image(card.transform, Art.CutEdge, rc, "frame");
             frame.rectTransform.Fill(-2, -2, -2, -2);
             var badge = Ui.Image(card.transform, Art.Diamond, rc, "rank");
             badge.rectTransform.At(0, 1, 6, -6, 62 * k, 62 * k);
-            var rt = Ui.Text(badge.transform, r.rank.ToString(), (int)(32 * k), Palette.GoldInk, TextAnchor.MiddleCenter, true);
-            rt.rectTransform.Fill();
+            Rift.Head(badge.transform, r.rank.ToString(), (int)(42 * k), Rift.Ink, TextAnchor.MiddleCenter).rectTransform.Fill();
 
-            var tagBg = Ui.Panel(card.transform, Palette.NavyDeep.WithA(0.72f), "tag");
-            tagBg.rectTransform.At(1, 1, -6, -10, 112 * k, 40 * k);
-            var tag = Ui.Text(tagBg.transform, Tag(r), (int)(24 * k), Palette.TextMain, TextAnchor.MiddleCenter, true);
-            tag.rectTransform.Fill(4, 2, 4, 2);
-            tag.resizeTextForBestFit = true; tag.resizeTextMinSize = 12; tag.resizeTextMaxSize = (int)(24 * k);
-
+            // Under the painting, in two lines: who, and what this one brought.
+            float tagH = big ? 52 : 44;
+            Rift.Words(card.transform, Tag(r), big ? 40 : Rift.Small, r.isNew || r.awakened ? Rift.Ask : Rift.Dim, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 6, tagH, 4);
+            Rift.Head(card.transform, big ? GameData.Hunters[r.hunterId].name : Rift.First(r.hunterId), big ? 72 : 52, Rift.Text, TextAnchor.MiddleCenter).Fits(36)
+                .rectTransform.Strip(false, tagH + 2, nameH - tagH - 2, 6);
             var tb = Icons.TypeBadgeFor(card.transform, r.hunterId);
-            if (tb) tb.rectTransform.AtC(1, 0, -27 * k, nameH + 27 * k, 54 * k, 54 * k);
-
-            // One line for the name: long names shrink rather than wrap over the tag.
-            var name = Ui.Text(card.transform, GameData.Hunters[r.hunterId].name, (int)(28 * k), Palette.GoldLight, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
-            name.rectTransform.Strip(false, 4, nameH - 6, 6);
-            name.horizontalOverflow = HorizontalWrapMode.Wrap;
-            name.resizeTextForBestFit = true; name.resizeTextMinSize = 14; name.resizeTextMaxSize = (int)(28 * k);
+            if (tb) tb.rectTransform.AtC(1, 0, -32 * k, nameH + 32 * k, 54 * k, 54 * k);
 
             card.Tappable(() => HunterPeek.Show(Save, r.hunterId, Tag(r), () => _busy = false, !_tutorial));
             return card.rectTransform;

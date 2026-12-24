@@ -111,131 +111,64 @@ namespace Ranksurge.Game
 
         // ---------- top bar and navigation ----------
 
-        /// <summary>The top bar: back button, title, crystals and gold, and (on the map and home screens) energy.</summary>
-        public static RectTransform TopBar(RectTransform root, PlayerSave s, string title, Action back = null, bool energy = false)
+        /// <summary>The top of a screen: Back, a headline, and crystals and gold when <paramref name="s"/> is given. It is 170 high.</summary>
+        public static void TopBar(RectTransform root, PlayerSave s, string title, Action back = null)
         {
-            var bar = Ui.Rect(root, "topbar").Strip(true, 0, 130);
-            // Moonlit Glass: a navy wash that fades out downward, so the scene shows through under the bar.
-            var bg = Ui.Image(bar, Art.GradientV, Palette.NavyDeep.WithA(0.85f), "bg");
-            bg.rectTransform.Fill(0, -40, 0, 0);
-            float x = 24;
-            if (back != null)
-            {
-                // Round glass back button with the line "back" icon.
-                var b = Ui.Button(bar, "", back, Ui.Style.Secondary);
-                b.GetComponent<RectTransform>().At(0, 0.5f, 24, 0, 92, 92);
-                var arrow = Ui.Image(b.transform, Icons.Get("line-back"), Palette.TextMain, "icon");
-                arrow.preserveAspect = true;
-                arrow.rectTransform.AtC(0.5f, 0.5f, -2, 0, 56, 56);
-                x = 136;
-            }
-            var t = Ui.Title(bar, title, 46, Palette.TextMain, TextAnchor.MiddleLeft).Shadowed(2f, 0.6f);
-            // With the energy pill there's less room, so a long title shrinks to fit rather than running under it.
-            float titleW = energy ? 1080 - 516 - 230 - 12 - x : 520;
-            t.rectTransform.At(0, 0.5f, x, 0, titleW, 100);
-            if (energy) { t.resizeTextForBestFit = true; t.resizeTextMinSize = 26; t.resizeTextMaxSize = 46; }
-            var crystals = Currency(bar, "crystals", s.crystals, -24);
-            Currency(bar, "gold", s.gold, -270);
-            if (energy) EnergyPill(bar, s, -516, crystals);
-            return bar;
+            Rift.Fade(root, 230);
+            if (back != null) Rift.BackButton(root, back);
+            float left = back != null ? 200 : Rift.Side, right = s != null ? 480 : 40;
+            var t = Rift.Head(root, title, 104, Rift.Text, TextAnchor.MiddleLeft).Shadowed(4, 0.7f).Fits(56);
+            t.rectTransform.Strip(true, -22, 132);
+            t.rectTransform.offsetMin = new Vector2(left, t.rectTransform.offsetMin.y); t.rectTransform.offsetMax = new Vector2(-right, t.rectTransform.offsetMax.y);
+            if (s != null) Rift.Purse(root, s, energy: false);
         }
 
-        /// <summary>Energy now and its cap, kept up to date; tapping it opens the energy sheet.</summary>
-        static void EnergyPill(RectTransform bar, PlayerSave s, float x, Text crystals)
-        {
-            var pill = GlassPill(bar, "energy");
-            pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
-            var g = Ui.Image(pill.transform, Icons.Currency("energy"), Color.white, "icon");
-            g.preserveAspect = true;
-            g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
-            var v = Ui.Text(pill.transform, "", 34, Palette.TextMain, TextAnchor.MiddleRight, true);
-            v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
-            v.gameObject.AddComponent<EnergyClock>().Bind(s, v, (sv, now) => $"{Energy.Amount(sv, now)}<size=24><color=#A7ADC4>/{Energy.Cap(sv, now)}</color></size>");
-            v.text = $"{Energy.Amount(s, Energy.Now())}<size=24><color=#A7ADC4>/{Energy.Cap(s, Energy.Now())}</color></size>";
-            pill.Tappable(() => EnergySheet.Open(s, () => { if (crystals) crystals.text = Short(s.crystals); }));
-        }
-
-        static Text Currency(RectTransform bar, string kind, int value, float x)
-        {
-            var pill = GlassPill(bar, "pill");
-            pill.rectTransform.At(1, 0.5f, x, 0, 230, 70);
-            var g = Ui.Image(pill.transform, Icons.Currency(kind), Color.white, "icon");
-            g.preserveAspect = true;
-            g.rectTransform.At(0, 0.5f, 8, 0, 58, 58);
-            var v = Ui.Text(pill.transform, Short(value), 36, Palette.TextMain, TextAnchor.MiddleRight, true);
-            v.rectTransform.At(1, 0.5f, -18, 0, 160, 60);
-            return v;
-        }
-
-        /// <summary>A see-through navy pill with a thin white edge: the Moonlit Glass currency chip.</summary>
-        static Image GlassPill(RectTransform parent, string name)
-        {
-            var pill = Ui.Image(parent, Art.Pill, Palette.Glass.WithA(0.7f), name);
-            var edge = Ui.Image(pill.transform, Art.PillEdge, Palette.GlassEdge, "edge");
-            edge.rectTransform.Fill();
-            return pill;
-        }
-
-        public static string Short(int v) => v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");
+        public static string Short(int v) => v >= 1000000000 ? (v / 1000000000f).ToString("0.#") + "B" : v >= 1000000 ? (v / 1000000f).ToString("0.#") + "M" : v >= 10000 ? (v / 1000f).ToString("0.#") + "K" : v.ToString("N0");
 
         public enum Tab { Home, Map, Heroes, Recruit, Missions }
 
+        static readonly (Tab tab, string label, Func<GameScreen> open)[] Tabs =
+        {
+            (Tab.Home, "Home", () => new HomeScreen()), (Tab.Heroes, "Hunters", () => new RosterScreen()), (Tab.Map, "Map", () => new WorldMapScreen()),
+            (Tab.Recruit, "Recruit", () => new RecruitScreen()), (Tab.Missions, "Today", () => new TodayScreen()),
+        };
+
+        /// <summary>The five places, on ink. A line over the open one; a count or a dot where something waits.</summary>
         public static void BottomNav(RectTransform root, Tab current)
         {
             var nav = Ui.Rect(root, "nav").Strip(false, 0, 170);
-            // Glass bar with rounded top corners; the rounded bottom hangs off the screen.
-            var bg = Ui.Image(nav, Art.Glass, Palette.Navy.WithA(0.86f), "bg");
-            bg.rectTransform.Fill(0, -60, 0, 0);
-            var edge = Ui.Image(bg.transform, Art.GlassEdge, Palette.GlassEdge, "edge");
-            edge.rectTransform.Fill();
-            string[] labels = { "Home", "Map", "Hunters", "Recruit", "Missions" };
-            Func<GameScreen>[] make = { () => new HomeScreen(), () => new WorldMapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
-            int tabs = labels.Length;
-            for (int i = 0; i < tabs; i++)
+            var bg = Ui.Image(nav, Art.Pixel, Rift.Ink, "bg");
+            bg.rectTransform.Fill(-3000, -3000, -3000, 0); // past the home bar, and the sides of a tablet
+            bg.raycastTarget = true;
+            var s = App.I.Save;
+            for (int i = 0; i < Tabs.Length; i++)
             {
-                int k = i;
-                bool on = (int)current == i;
+                var (tab, label, open) = Tabs[i];
+                bool on = tab == current;
                 var cell = Ui.Image(nav, Art.Pixel, new Color(0, 0, 0, 0), "tab" + i);
-                cell.rectTransform.anchorMin = new Vector2(i / (float)tabs, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / (float)tabs, 1);
+                cell.rectTransform.anchorMin = new Vector2(i / (float)Tabs.Length, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / (float)Tabs.Length, 1);
                 cell.rectTransform.offsetMin = cell.rectTransform.offsetMax = Vector2.zero;
-                if (on)
-                {
-                    // A soft gold pill behind the active tab's icon.
-                    var pill = Ui.Image(cell.transform, Art.Pill, Palette.Gold.WithA(0.2f), "active");
-                    pill.rectTransform.AtC(0.5f, 0.5f, 0, 26, 132, 84);
-                }
-                var icon = Ui.Image(cell.transform, Icons.Nav((Tab)k), on ? Palette.Gold : Palette.TextMain.WithA(0.7f), "icon");
+                var ink = on ? Rift.Text : Rift.Dim;
+                if (on) Ui.Image(cell.transform, Art.Pixel, Rift.Text, "on").rectTransform.Strip(true, 0, 8, 14);
+                var icon = Ui.Image(cell.transform, Icons.Nav(tab), ink, "icon");
                 icon.preserveAspect = true;
-                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 64, 64);
-                var t = Ui.Text(cell.transform, labels[i], 28, on ? Palette.Gold : Palette.TextMain.WithA(0.7f), TextAnchor.MiddleCenter, on);
-                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 216, 50);
-                var unseen = App.I.Save?.unseen;
-                if (k == 2 && !on && unseen != null && unseen.Count > 0)
+                icon.rectTransform.AtC(0.5f, 0.5f, 0, 24, 68, 68);
+                Rift.Words(cell.transform, label, 36, ink, TextAnchor.MiddleCenter, true).Fits().rectTransform.AtC(0.5f, 0.5f, 0, -42, 210, 50);
+                if (!on && s != null)
                 {
-                    // A count on the Hunters tab while newly recruited hunters wait to be seen.
-                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#BEF264"), "new-dot");
-                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
-                    var n = Ui.Text(dot.transform, unseen.Count.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
-                    n.rectTransform.Fill();
-                }
-                else if (k == 2 && !on && App.I.Save != null && Nudges.Barracks(App.I.Save) > 0)
-                {
-                    // A plain red dot when something else waits in the Barracks: stat points, training or cores.
-                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "todo-dot");
-                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 26, 26);
-                }
-                int claim = k == 4 && !on && App.I.Save != null ? Missions.Claimable(App.I.Save, LoginCalendar.Today) : 0;
-                if (claim > 0)
-                {
-                    // Rewards waiting on the Missions tab.
-                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "claim-dot");
-                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
-                    dot.gameObject.AddComponent<Pulse>();
-                    var n = Ui.Text(dot.transform, claim.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
-                    n.rectTransform.Fill();
+                    int fresh = tab == Tab.Heroes ? s.unseen?.Count ?? 0 : 0, claim = tab == Tab.Missions ? Today.Ready(s, LoginCalendar.Today, Energy.Now()) : 0;
+                    if (fresh + claim > 0)
+                    {
+                        // Hunters nobody has looked at yet, or rewards to take.
+                        var dot = Ui.Image(cell.transform, Art.Circle, Rift.Ask, tab == Tab.Heroes ? "new-dot" : "claim-dot");
+                        dot.rectTransform.AtC(0.5f, 0.5f, 44, 52, 48, 48);
+                        Rift.Words(dot.transform, (fresh + claim).ToString(), 30, Rift.Ink, TextAnchor.MiddleCenter, true).rectTransform.Fill();
+                    }
+                    else if (tab == Tab.Heroes && Nudges.Barracks(s) > 0) // stat points, training or cores
+                        Ui.Image(cell.transform, Art.Circle, Rift.Ask, "todo-dot").rectTransform.AtC(0.5f, 0.5f, 44, 52, 24, 24);
                 }
                 // The Map tab also leads from a district's route map back up to the world map.
-                if (!on || k == (int)Tab.Map) cell.Tappable(() => App.I.Show(make[k]()));
+                if (!on || tab == Tab.Map) cell.Tappable(() => App.I.Show(open()));
             }
         }
 
@@ -254,24 +187,24 @@ namespace Ranksurge.Game
             var shade = Popup.Shade(root, Palette.NavyDeep.WithA(0.72f), "dialog", above: 70);
             void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
             OverlayBack.Set(shade.gameObject, () => { Close(); closed?.Invoke(); });
-            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
-            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 900, 620);
-            var t = Ui.Title(panel.transform, title, 52, Palette.Gold).Shadowed(2f, 0.6f);
-            t.rectTransform.Strip(true, -30, 80);
-            var b = Ui.Text(panel.transform, body, 36, Palette.TextMain, TextAnchor.UpperCenter);
-            b.rectTransform.Fill(50, 170, 50, 130);
+            var panel = Rift.Panel(shade.transform, Rift.Box, "panel");
+            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 940, 620);
+            var t = Rift.Head(panel.transform, title, 76, Rift.Text, TextAnchor.MiddleLeft, "title").Fits(48);
+            t.rectTransform.Strip(true, -34, 96, 48);
+            var b = Rift.Words(panel.transform, body, 40, Rift.Text, TextAnchor.UpperLeft);
+            b.rectTransform.Fill(48, 210, 48, 142);
             // Sized from the words, so a long question never runs under its own buttons.
             float room = Mathf.Max(620, root.rect.height - 80);
-            while (b.fontSize > 26 && b.preferredHeight + 320 > room) b.fontSize -= 2;
-            panel.rectTransform.sizeDelta = new Vector2(900, Mathf.Clamp(b.preferredHeight + 320, 480, room));
-            var okBtn = Ui.Button(panel.transform, okLabel, () => { Close(); ok?.Invoke(); }, style, 40);
+            while (b.fontSize > 30 && b.preferredHeight + 372 > room) b.fontSize -= 2;
+            panel.rectTransform.sizeDelta = new Vector2(940, Mathf.Clamp(b.preferredHeight + 372, 480, room));
+            var okBtn = Ui.Button(panel.transform, okLabel, () => { Close(); ok?.Invoke(); }, style, 44);
             if (cancelLabel != null)
             {
-                okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 210, 90, 390, 110);
-                var c = Ui.Button(panel.transform, cancelLabel, () => { Close(); cancel?.Invoke(); }, Ui.Style.Secondary, 40);
-                c.GetComponent<RectTransform>().AtC(0.5f, 0, -210, 90, 390, 110);
+                okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 216, 110, 412, 132);
+                var c = Ui.Button(panel.transform, cancelLabel, () => { Close(); cancel?.Invoke(); }, Ui.Style.Secondary, 44);
+                c.GetComponent<RectTransform>().AtC(0.5f, 0, -216, 110, 412, 132);
             }
-            else okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 90, 420, 110);
+            else okBtn.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 844, 132);
             App.I.StartCoroutine(Tween.Punch(panel.transform, 0.08f, 0.25f));
             return panel.rectTransform;
         }
