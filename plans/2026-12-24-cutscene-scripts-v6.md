@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.2** (2026-12-24): prologue and chapter 1 approved by Subarna, chapter 2 to be reviewed again; voices picked for Kai and Sera.
 **Version 1.1** (2026-12-24): Veyra is a woman.
 **Version 1.0** (2026-12-24): first full draft, for the owner to read before anything is generated.
 
@@ -34,7 +35,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 ## Prologue: The Night the Market Woke (45 s, Kai E)
 
-*Read to Subarna on 2026-12-24, no changes asked.*
+*Approved by Subarna, 2026-12-24.*
 
 **Cast:** Kai (`kai`), Sera (`sera`), Goblins, a Stallskulk. **Place:** `backdrop-old-market`, rain, lanterns.
 **Sound:** rain on awnings, market chatter, a low hum that grows, then the air tearing.
@@ -51,6 +52,8 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 40-45 | Both turn to the breach, side by side. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. And try not to die. |
 
 ## Chapter 1: Old Market
+
+*Approved by Subarna, 2026-12-24.*
 
 ### Opening (25 s, Kai E)
 **Cast:** Kai, Sera, Goblins, Stallskulks, a Strongbox Brute, a Canal Lurker. **Sound:** breaking crates, goblin chatter, a war horn.
@@ -74,6 +77,8 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 28-35 | Sera holds out a hand. Kai looks at the iron on his shoulder, then takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Then I'm staying. |
 
 ## Chapter 2: Harbor 7
+
+*Subarna wants to review this one again.*
 
 ### Opening (25 s, Kai D)
 **Cast:** Kai (`kai-d`), Narae, smugglers in plain coats, Dockfang Hounds, an Anchorback Crab, a Bilge Serpent. **Place:** `backdrop-harbor-7`. **Sound:** waves, crane motors, a far howl.
@@ -221,7 +226,10 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 3. **The Bureau officer**, a new face, and the closed-eye badge.
 4. **Younger Veyra and Sera** for the chapter 6 memory.
 5. **Darker clothes for Veyra**, or a yes to keep the present art and lean on the violet light.
-6. **Voices:** Kai, Sera, Narae, Gunho, Veyra, the Bureau officer, and one treated voice for the four bosses who speak.
+6. **Voices**, one per character in every scene, made with Higgsfield's Eleven v4 (`elevenlabs_v4`) and acting notes in square brackets:
+   - **Kai: Callan** (`d8061b90-ff25-5882-8384-7a6a28806f30`), picked by Subarna, 2026-12-24.
+   - **Sera: Quinn** (`80914268-dfae-4f76-8306-36f2d55f58f8`), picked by Subarna, 2026-12-24.
+   - Still to cast: Narae, Gunho, Veyra, the Bureau officer, and one treated voice for the four bosses who speak.
 
 ## In the game, after the scripts are approved
 
