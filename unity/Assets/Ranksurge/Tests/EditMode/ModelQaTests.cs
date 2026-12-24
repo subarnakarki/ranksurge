@@ -322,8 +322,9 @@ namespace Ranksurge.Tests
                 var states = States(ControllerOf(Resources.Load<GameObject>(MonsterModels.ResourcePath(key))));
                 foreach (var name in new[] { "Idle" }.Concat(OneShotStates).Concat(MonsterModels.IdlesFor(key)))
                     Assert.IsTrue(states.ContainsKey(name), key + " controller has no " + name + " state");
-                // The Canal Lurker spits from where he stands: his Attack take is a long pounce.
-                Assert.AreEqual(key == "lurker" ? "Skill1" : "Attack", MotionName(states["Basic"]), key + " Basic");
+                // Two Attack takes are a long pounce: the Canal Lurker spits from where he stands, and the Dockfang Hound
+                // mauls with his short lunge (plans/2026-12-23-animation-camera-review.md, finding 2).
+                Assert.AreEqual(key == "lurker" ? "Skill1" : key == "dockfang" ? "DoubleCombo" : "Attack", MotionName(states["Basic"]), key + " Basic");
                 Assert.AreEqual("DoubleCombo", MotionName(states["Skill"]), key + " Skill");
                 Assert.AreEqual("TripleCombo", MotionName(states["Ultimate"]), key + " Ultimate");
             }
