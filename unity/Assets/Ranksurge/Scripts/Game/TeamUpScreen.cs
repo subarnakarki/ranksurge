@@ -81,7 +81,7 @@ namespace Ranksurge.Game
             face.preserveAspect = true;
             var tb = Icons.TypeBadgeFor(card.transform, key);
             if (tb) tb.rectTransform.AtC(0.5f, 1, 71, -191, 56, 56);
-            string rank = key == "kai" ? GameData.RankOf(Save.kai.level) : (GameData.Hunters.TryGetValue(key, out var hd) && hd.rank.HasValue ? hd.rank.Value.ToString() : "");
+            string rank = key == "kai" ? GameData.KaiRank(Save.cleared) : (GameData.Hunters.TryGetValue(key, out var hd) && hd.rank.HasValue ? hd.rank.Value.ToString() : "");
             var name = Ui.Text(card.transform, GameData.UnitName(key), 28, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             name.rectTransform.AtC(0.5f, 1, 0, -250, w - 10, 44);
             var r = Ui.Text(card.transform, rank, 44, Palette.Rank(rank), TextAnchor.MiddleCenter, true).Shadowed();
@@ -92,13 +92,14 @@ namespace Ranksurge.Game
     }
 
     /// <summary>
-    /// Kai's rank-up: Surge Sigils and gold lift him to the next license rank at once (E to D in the tutorial).
+    /// Kai's level boost: Surge Sigils and gold lift him several levels at once (1 to 10 in the tutorial). His rank stays
+    /// where the story has it: only a boss's fall raises that (GameData.KaiRank).
     /// The tutorial grants the materials on the way in, so the one button always works there.
     /// </summary>
     public sealed class RankUpScreen : GameScreen
     {
         Image _face;
-        Text _rank;
+        Text _level;
 
         protected override void Build()
         {
@@ -106,7 +107,7 @@ namespace Ranksurge.Game
             if (Tutorial.Step(Save) == TutorialStep.RankUp && Tutorial.GrantRankUp(Save, TutorialFlow.Pacing)) App.Persist();
 
             Chrome.WorldBackdrop(World, Art.MenuBackdrop(Save), 0, 0.55f);
-            var title = Ui.Text(Root, "Rank up", 64, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
+            var title = Ui.Text(Root, "Level up", 64, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
             title.rectTransform.Strip(true, -140, 90, 30);
             var icon = Ui.Image(Root, Icons.System("rank-up"), Color.white, "icon");
             icon.rectTransform.AtC(0.5f, 1, -260, -185, 80, 80);
@@ -121,29 +122,28 @@ namespace Ranksurge.Game
             var tb = Icons.TypeBadgeFor(_face.transform, "kai");
             if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 163, -163, 104, 104);
 
-            string now = GameData.RankOf(Save.kai.level);
-            int nextLevel = Progression.KaiNextRankLevel(Save);
-            string next = nextLevel > 0 ? GameData.RankOf(nextLevel) : now;
-            _rank = Ui.Text(Root, nextLevel > 0 ? $"<color=#{Hex(now)}>{now}</color>  ›  <color=#{Hex(next)}>{next}</color>" : now, 96, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(6);
-            _rank.rectTransform.AtC(0.5f, 0.5f, 0, -20, 900, 130);
-            var lv = Ui.Text(Root, nextLevel > 0 ? $"Kai  Lv {Save.kai.level}  ›  Lv {nextLevel}" : "Kai is at the top rank", 36, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            string rank = GameData.KaiRank(Save.cleared);
+            int nextLevel = Progression.KaiNextBoostLevel(Save);
+            _level = Ui.Text(Root, nextLevel > 0 ? $"Lv {Save.kai.level}  ›  Lv {nextLevel}" : $"Lv {Save.kai.level}", 96, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(6);
+            _level.rectTransform.AtC(0.5f, 0.5f, 0, -20, 900, 130);
+            var lv = Ui.Text(Root, $"Kai  ·  <color=#{Hex(rank)}>{rank} rank</color>", 36, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
             lv.rectTransform.AtC(0.5f, 0.5f, 0, -110, 900, 56);
 
-            var cost = Progression.KaiRankUpCost(Save);
+            var cost = Progression.KaiBoostCost(Save);
             var costRow = Ui.Rect(Root, "cost");
             costRow.AtC(0.5f, 0.5f, 0, -210, 900, 80);
             Cost(costRow, -200, Icons.Currency("sigil"), $"{Save.sigils}/{cost.sigils} Surge Sigil", Save.sigils >= cost.sigils);
             Cost(costRow, 220, Icons.Currency("gold"), $"{Save.gold:N0}/{cost.gold:N0} gold", Save.gold >= cost.gold);
 
-            var btn = Ui.Button(Root, "Rank up Kai", RankUp, Ui.Style.Primary, 44);
+            var btn = Ui.Button(Root, "Level up Kai", LevelUp, Ui.Style.Primary, 44);
             var brt = btn.GetComponent<RectTransform>();
             brt.AtC(0.5f, 0, 0, 380, 620, 140);
             TutorialFlow.IconLeft(btn, Icons.System("rank-up"), 80);
             bool guided = Tutorial.Step(Save) == TutorialStep.RankUp;
-            btn.SetEnabled(guided || Progression.KaiRankUpBlock(Save) == null, Progression.KaiRankUpBlock(Save));
+            btn.SetEnabled(guided || Progression.KaiBoostBlock(Save) == null, Progression.KaiBoostBlock(Save));
 
             if (guided)
-                TutorialPrompt.Show("kai", "Stage 1 paid out a Surge Sigil. That's enough to make D rank. Tap Rank up Kai.", brt,
+                TutorialPrompt.Show("kai", "Stage 1 paid out a Surge Sigil. That's enough to get a lot stronger. Tap Level up Kai.", brt,
                     () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); }, top: true);
         }
 
@@ -160,21 +160,20 @@ namespace Ranksurge.Game
 
         public override void Back() => App.Show(new HomeScreen());
 
-        void RankUp()
+        void LevelUp()
         {
             bool guided = Tutorial.Step(Save) == TutorialStep.RankUp;
             int gained = 0;
-            if (!Chrome.Try(() => gained = guided ? Tutorial.RankUpKai(Save, TutorialFlow.Pacing, TutorialFlow.Now) : Progression.KaiRankUp(Save))) return;
+            if (!Chrome.Try(() => gained = guided ? Tutorial.RankUpKai(Save, TutorialFlow.Pacing, TutorialFlow.Now) : Progression.KaiBoost(Save))) return;
             App.Persist();
-            string rank = GameData.RankOf(Save.kai.level);
             Sfx.Play(Sfx.RevealBig, 0.9f);
             Fx.Shake(0.4f);
             App.StartCoroutine(PostFx.Pulse(1.2f, 0.6f));
             if (_face) _face.sprite = Art.HeroRound("kai");
-            if (_rank) _rank.text = $"<color=#{Hex(rank)}>{rank}</color>";
-            Chrome.Toast($"Kai is now {rank} rank (+{gained} levels)", Palette.SurgeCore);
+            if (_level) _level.text = $"Lv {Save.kai.level}";
+            Chrome.Toast($"Kai is now level {Save.kai.level} (+{gained} levels)", Palette.SurgeCore);
             if (guided)
-                TutorialPrompt.Show("kai", $"{rank} rank. Now the Old Market has a boss, and I want it.", null, TutorialFlow.Go);
+                TutorialPrompt.Show("kai", "Still E rank on paper. The Old Market has a boss, and I want it.", null, TutorialFlow.Go);
             else App.Show(new RankUpScreen());
         }
     }

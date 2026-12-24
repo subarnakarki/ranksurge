@@ -14,7 +14,7 @@ namespace Ranksurge.Core
         public double spd, crit = 0.12, hpMul = 1, defMul = 1;
         public StatBlock baseStats; // player only
         public SkillDef[] skills;
-        /// <summary>Kai's rank depends on the save (see Chrome.KeyRank and KaiPortraitRank); a save-free label shows his starting E.</summary>
+        /// <summary>Kai's rank depends on the save (see KaiRank); a save-free label shows his starting E.</summary>
         public string RankLabel => isPlayer ? "E" : rank.ToString();
     }
 
@@ -745,26 +745,21 @@ namespace Ranksurge.Core
         public static bool IsGuard(string hunterId) =>
             Hunters.TryGetValue(hunterId, out var h) && (h.role.Contains("Tank") || h.role.Contains("Bruiser"));
 
-        /// <summary>Player rank from level: E 1-9, D 10-19, C 20-29, B 30-39, A 40-49, S 50+.</summary>
-        public static string RankOf(int level) => level >= 50 ? "S" : level >= 40 ? "A" : level >= 30 ? "B" : level >= 20 ? "C" : level >= 10 ? "D" : "E";
+        /// <summary>Kai's ranks, lowest first, and the district whose boss must fall for each (index into Districts, -1: none).</summary>
+        static readonly (string rank, int district)[] KaiRankBosses = { ("E", -1), ("D", 0), ("C", 1), ("B", 2), ("A", 3), ("S", 6) };
 
         /// <summary>
-        /// Kai's portrait rank: his level rank, held back until he has beaten the boss that rank's look inherits
-        /// from (plans/2026-12-19-kai-boss-inherited-ranks.md). D needs the Goblin Warlord (Old Market), C the
-        /// Moonfang Alpha (Harbor 7), B the Hive Knight (Subway Line 9), A the Iron Colossus (Skyline Towers) and
-        /// S the Eclipse Wyrm (Hollow Sun). The tutorial's rank-up to D comes before the Goblin Warlord, so his
-        /// card stays on the E look until that boss falls. <paramref name="cleared"/> is <c>PlayerSave.cleared</c>.
+        /// Kai's rank, as the story tells it: only a boss's first fall raises it, never his level
+        /// (plans/2026-12-24-kai-rank-follows-story.md). D needs the Goblin Warlord (Old Market), C the Moonfang Alpha
+        /// (Harbor 7), B the Hive Knight (Subway Line 9), A the Iron Colossus (Skyline Towers) and S the Eclipse Wyrm
+        /// (Hollow Sun). <paramref name="cleared"/> is <c>PlayerSave.cleared</c>, the Normal story's progress.
         /// </summary>
-        public static string KaiPortraitRank(int level, int cleared)
+        public static string KaiRank(int cleared)
         {
-            string[] order = { "E", "D", "C", "B", "A", "S" };
-            // District whose boss must be beaten for each rank (index into order), Hollow Sun is district 7 (index 6).
-            int[] bossDistrict = { -1, 0, 1, 2, 3, 6 };
-            int byLevel = Array.IndexOf(order, RankOf(level));
-            int allowed = 0;
-            for (int r = 1; r < order.Length; r++)
-                if (cleared >= (bossDistrict[r] + 1) * BreachesPerDistrict) allowed = r;
-            return order[Math.Min(byLevel, allowed)];
+            string rank = "E";
+            foreach (var r in KaiRankBosses)
+                if (cleared >= (r.district + 1) * BreachesPerDistrict) rank = r.rank;
+            return rank;
         }
 
         public static int XpToNext(int level) => 70 + level * 65 + 3 * level * level;

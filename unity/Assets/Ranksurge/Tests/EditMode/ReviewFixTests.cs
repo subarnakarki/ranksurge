@@ -59,15 +59,15 @@ namespace Ranksurge.Tests
         }
 
         [Test]
-        public void SigilSourcesExactlyCoverTheRankPathCost()
+        public void SigilSourcesExactlyCoverTheLevelBoostCosts()
         {
-            // Rank-up sigil costs by Kai's level at each rank threshold: 1+2+3+4+5.
+            // Sigil costs of Kai's level boosts, from each boost level: 1+2+3+4+5.
             var s = Progression.NewSave();
             int total = 0;
             foreach (int lv in new[] { 1, 10, 20, 30, 40 })
             {
                 s.kai.level = lv;
-                total += Progression.KaiRankUpCost(s).sigils;
+                total += Progression.KaiBoostCost(s).sigils;
             }
             Assert.AreEqual(15, total);
             // Sources: the tutorial's 1 plus one per district boss on Medium and on Hard.

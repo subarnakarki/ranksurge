@@ -26,7 +26,7 @@ namespace Ranksurge.Game
         /// <summary>The star layers a roster key shows: a hunter's stars, Kai's rank, or an Echo's rank.</summary>
         public static int ForKey(PlayerSave s, string key)
         {
-            if (key == "kai") return KaiStars(GameData.RankOf(s.kai.level));
+            if (key == "kai") return KaiStars(GameData.KaiRank(s.cleared));
             if (key.StartsWith("echo:")) { var e = s.EchoOf(key.Substring(5)); return e != null ? EchoStars(e.tier) : 0; }
             return Progression.StarsOf(s, key);
         }

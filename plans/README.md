@@ -4,6 +4,9 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Making the cutscenes](2026-12-24-cutscene-production.md) | The six agreed production picks: Veyra and Kai repaint prompts, clean references, portrait format, video playback with today's scenes as fallback, downloads after install | 1.0: references done, repaints and playback to come |
+| [Cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md) | All 15 story scenes as timed shots with dialogue, minions, rank-ups on screen and Veyra's motive, ready for video generation | 1.1: draft, waiting for Subarna to read |
+| [Kai's rank follows the story](2026-12-24-kai-rank-follows-story.md) | Kai's rank rises only when a chapter boss first falls, on every screen; the tutorial's boost after stage 1 is a level up, not a rank up | 1.0: built, waiting on review |
 | [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.2: merged in #214, follow-up in review |
 | [The hit shows the target](2026-12-23-subtle-target-marker.md) | No floor ring under attacked enemies: the hit flashes red, throws red sparks and shakes the unit; a thin gold floor arc marks only the enemy the player tapped | 1.0: built in #213; Subarna liked the build from before the merge with main |
 | [Cloud save, at a later date](2026-12-23-cloud-save-for-launch.md) | What must be fixed before cloud save is on; backup codes stay until then; what protects paid content | 1.1: later |

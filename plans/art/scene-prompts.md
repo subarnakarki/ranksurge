@@ -47,7 +47,7 @@ The same boss as above, close and dramatic, in its district. Add "dramatic low a
 
 ## Story (4:5, full scene) → `import_art.py portrait veyra`
 
-**Veyra, the Hollow Herald:** An androgynous former S-rank hunter in their thirties, pale skin, long silver-white hair drifting as if underwater, calm half-closed violet eyes and a soft, almost kind smile. Wearing a long tattered white-and-black hunter's coat with a high collar, its hem dissolving into black motes, a black sun sigil glowing faintly at the chest. One open hand raised with a small black sun hovering above the palm. Background: a dark void with a faint eclipse behind them.
+**Veyra, the Hollow Herald:** A female former S-rank hunter, a woman in her thirties, pale skin, long silver-white hair drifting as if underwater, calm half-closed violet eyes and a soft, almost kind smile. Wearing a long tattered white-and-black hunter's coat with a high collar, its hem dissolving into black motes, a black sun sigil glowing faintly at the chest. One open hand raised with a small black sun hovering above the palm. Background: a dark void with a faint eclipse behind her.
 
 ## District backdrops (9:16, no characters) → `import_art.py backdrop <district id>`
 

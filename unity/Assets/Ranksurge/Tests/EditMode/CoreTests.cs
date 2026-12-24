@@ -2271,7 +2271,7 @@ namespace Ranksurge.Tests
             Assert.AreEqual(Energy.BaseCap, Energy.Amount(s, T0));
             var old = Progression.NewSave(); old.energy = null; Progression.Migrate(old);
             Assert.AreEqual(Energy.BaseCap, Energy.Amount(old, T0), "a save from before energy gets a full meter");
-            s.kai.level = 50;
+            s.cleared = Difficulties.Total;
             Assert.AreEqual(Energy.BaseCap + 5 * Energy.CapPerRank, Energy.Cap(s, T0), "S rank adds 10 to the cap");
         }
 
@@ -2592,34 +2592,56 @@ namespace Ranksurge.Tests
 
 namespace Ranksurge.Tests
 {
-    /// <summary>Kai's rank portraits wait for the boss each look inherits from (plans/2026-12-19-kai-boss-inherited-ranks.md).</summary>
-    public class KaiPortraitRankTests
+    /// <summary>Kai's one rank comes from the bosses beaten, never his level (plans/2026-12-24-kai-rank-follows-story.md).</summary>
+    public class KaiRankTests
     {
         const int B = GameData.BreachesPerDistrict;
 
         [Test]
-        public void TutorialRankUpKeepsTheRookieLookUntilTheGoblinWarlordFalls()
-        {
-            Assert.AreEqual("D", GameData.RankOf(10));
-            Assert.AreEqual("E", GameData.KaiPortraitRank(10, 1), "level 10 after Old Market 1, Warlord not beaten");
-            Assert.AreEqual("D", GameData.KaiPortraitRank(10, B), "Warlord beaten");
-        }
-
-        [Test]
         public void EachRankWaitsForItsBoss()
         {
-            Assert.AreEqual("C", GameData.KaiPortraitRank(25, 2 * B));
-            Assert.AreEqual("D", GameData.KaiPortraitRank(25, 2 * B - 1), "Moonfang Alpha not beaten");
-            Assert.AreEqual("A", GameData.KaiPortraitRank(45, 4 * B));
-            Assert.AreEqual("A", GameData.KaiPortraitRank(55, 6 * B), "S waits for the Eclipse Wyrm in Hollow Sun");
-            Assert.AreEqual("S", GameData.KaiPortraitRank(55, 7 * B));
+            Assert.AreEqual("E", GameData.KaiRank(0));
+            Assert.AreEqual("E", GameData.KaiRank(1), "the first stage alone gives no rank");
+            Assert.AreEqual("E", GameData.KaiRank(B - 1), "Goblin Warlord not beaten");
+            Assert.AreEqual("D", GameData.KaiRank(B));
+            Assert.AreEqual("D", GameData.KaiRank(2 * B - 1), "Moonfang Alpha not beaten");
+            Assert.AreEqual("C", GameData.KaiRank(2 * B));
+            Assert.AreEqual("B", GameData.KaiRank(3 * B));
+            Assert.AreEqual("A", GameData.KaiRank(4 * B));
+            Assert.AreEqual("A", GameData.KaiRank(5 * B), "the Crimson Warlord adds to the A look");
+            Assert.AreEqual("A", GameData.KaiRank(7 * B - 1), "S waits for the Eclipse Wyrm in Hollow Sun");
+            Assert.AreEqual("S", GameData.KaiRank(7 * B));
         }
 
         [Test]
-        public void BeatingBossesNeverRaisesItAboveHisLevel()
+        public void ThroughTheWholeStoryOnlyBossWinsRankKaiUp()
         {
-            Assert.AreEqual("E", GameData.KaiPortraitRank(5, 7 * B));
-            Assert.AreEqual("B", GameData.KaiPortraitRank(35, 7 * B));
+            var s = Progression.NewSave();
+            s.kai.level = 60; // far past every old level threshold
+            var ups = new List<string>();
+            for (int d = 0; d < GameData.Districts.Length; d++)
+                for (int b = 0; b < B; b++)
+                {
+                    var o = Progression.FinishBreach(s, d, b, Side.Ally, new Rng(d * 10 + b));
+                    if (o.rankBefore != o.rankAfter) ups.Add($"{GameData.Districts[d].bossName}:{b + 1} {o.rankBefore}>{o.rankAfter}");
+                }
+            CollectionAssert.AreEqual(new[]
+            {
+                "Goblin Warlord:4 E>D", "Moonfang Alpha:4 D>C", "Hive Knight:4 C>B", "Iron Colossus:4 B>A", "Eclipse Wyrm:4 A>S",
+            }, ups);
+        }
+
+        [Test]
+        public void LosingToABossOrReplayingItNeverRanksHimUp()
+        {
+            var s = Progression.NewSave();
+            for (int b = 0; b < B - 1; b++) Progression.FinishBreach(s, 0, b, Side.Ally, new Rng(b));
+            var lost = Progression.FinishBreach(s, 0, B - 1, Side.Enemy, new Rng(9));
+            Assert.AreEqual("E", lost.rankAfter);
+            Progression.FinishBreach(s, 0, B - 1, Side.Ally, new Rng(9));
+            var again = Progression.FinishBreach(s, 0, B - 1, Side.Ally, new Rng(10));
+            Assert.AreEqual("D", again.rankBefore);
+            Assert.AreEqual("D", again.rankAfter);
         }
     }
 }
