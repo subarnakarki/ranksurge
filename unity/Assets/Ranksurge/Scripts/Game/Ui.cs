@@ -257,7 +257,12 @@ namespace Ranksurge.Game
 
         public static void Clear(Transform t)
         {
-            for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.Destroy(t.GetChild(i).gameObject);
+            // Same edit-mode rule as OrangeOff.On: DestroyImmediate when not playing.
+            for (int i = t.childCount - 1; i >= 0; i--)
+            {
+                var child = t.GetChild(i).gameObject;
+                if (Application.isPlaying) UnityEngine.Object.Destroy(child); else UnityEngine.Object.DestroyImmediate(child);
+            }
         }
 
         /// <summary>Screen point to a local position in a RectTransform (overlay canvas).</summary>
@@ -288,7 +293,8 @@ namespace Ranksurge.Game
             GetComponent<Image>().color = Rift.Go;
             var words = GetComponentsInChildren<Text>();
             for (int i = 0; i < words.Length && i < _was.Length; i++) words[i].color = _was[i];
-            Destroy(this);
+            // Plain Destroy is banned in edit mode, where the screen rule tests run this.
+            if (Application.isPlaying) Destroy(this); else DestroyImmediate(this);
         }
     }
 
