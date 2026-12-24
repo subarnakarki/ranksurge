@@ -109,9 +109,9 @@ namespace Ranksurge.Game
         /// <summary>
         /// Shows <paramref name="line"/> said by <paramref name="speakerId"/>. <paramref name="focus"/> gets a pulsing ring
         /// that stays after the prompt closes (Clear removes it). <paramref name="top"/> moves the box to the top of the
-        /// screen so it doesn't cover the controls it points at.
+        /// screen so it doesn't cover the controls it points at. <paramref name="hint"/> says what to tap, under the line.
         /// </summary>
-        public static GameObject Show(string speakerId, string line, RectTransform focus = null, Action done = null, bool top = false, IList<RectTransform> avoid = null)
+        public static GameObject Show(string speakerId, string line, RectTransform focus = null, Action done = null, bool top = false, IList<RectTransform> avoid = null, string hint = null)
         {
             var app = App.I;
             var shade = Ui.Image(app.UiFullRoot, Art.Pixel, Palette.NavyDeep.WithA(0.35f), "tutorial-prompt");
@@ -122,6 +122,7 @@ namespace Ranksurge.Game
             canvas.overrideSorting = true;
             canvas.sortingOrder = 80;
             shade.gameObject.AddComponent<GraphicRaycaster>();
+            if (focus) Spotlight.On(shade, focus);
 
             var safe = Ui.Rect(shade.rectTransform, "safe");
             safe.anchorMin = app.UiRoot.anchorMin; safe.anchorMax = app.UiRoot.anchorMax;
@@ -136,11 +137,13 @@ namespace Ranksurge.Game
             // With things to keep clear (a map's stages), the box takes the height that covers the fewest
             // of them, the focus counting most, once the screen has laid out (UI fixes plan 1.0, fix 8).
             if (!top && avoid != null && avoid.Count > 0) app.StartCoroutine(PlaceClear(safe, box.Box, focus, avoid));
+            var target = focus ? focus.GetComponent<Button>() : null;
+            bool works = target != null && target.interactable;
             box.SetSpeaker(speakerId);
             box.Line.text = line;
             // As tall as its words, with the hint under them.
             box.Box.sizeDelta = new Vector2(1000, Mathf.Max(BoxHeight, 50 + box.Line.preferredHeight + 84));
-            Rift.Words(box.Box, focus ? "Tap the glowing one" : "Tap to continue", Rift.Small, Rift.Dim, TextAnchor.LowerRight).rectTransform.Strip(false, 16, 46, 36);
+            Rift.Words(box.Box, hint ?? (works ? "Tap the bright one" : "Tap to continue"), Rift.Small, Rift.Dim, TextAnchor.LowerRight).rectTransform.Strip(false, 16, 46, 36);
 
             // The ring shows from the start, and a tap on what it points at works straight away.
             if (focus) Ring(focus);
@@ -153,8 +156,7 @@ namespace Ranksurge.Game
                 done?.Invoke();
             }
             shade.Tappable(Close);
-            var target = focus ? focus.GetComponent<Button>() : null;
-            if (target != null && target.interactable)
+            if (works)
             {
                 shade.gameObject.AddComponent<TapThrough>().At = focus;
                 // What the button does comes first. If it opened another screen, this prompt went with the old one.
@@ -209,6 +211,57 @@ namespace Ranksurge.Game
             if (!focus) return;
             for (int i = focus.childCount - 1; i >= 0; i--)
                 if (focus.GetChild(i).name == "guide-ring") UnityEngine.Object.Destroy(focus.GetChild(i).gameObject);
+        }
+    }
+
+    /// <summary>Leaves one thing bright: the shade is drawn as four sides around it, and follows it when it moves.</summary>
+    public sealed class Spotlight : MonoBehaviour
+    {
+        const float Air = 12;
+        RectTransform _shade, _at;
+        readonly RectTransform[] _sides = new RectTransform[4];
+        readonly Vector3[] _corners = new Vector3[4];
+        Vector4 _hole = new Vector4(-1, -1, -1, -1);
+
+        public static void On(Image shade, RectTransform at)
+        {
+            var s = shade.gameObject.AddComponent<Spotlight>();
+            s._shade = shade.rectTransform; s._at = at;
+            for (int i = 0; i < 4; i++)
+            {
+                var side = Ui.Image(shade.transform, Art.Pixel, shade.color, "side");
+                side.raycastTarget = false;
+                s._sides[i] = side.rectTransform;
+            }
+            // The shade itself still takes the taps.
+            shade.color = shade.color.WithA(0);
+            s.Place();
+        }
+
+        void LateUpdate() => Place();
+
+        void Place()
+        {
+            var hole = Vector4.zero;
+            var r = _shade.rect;
+            if (_at && r.width > 0 && r.height > 0)
+            {
+                _at.GetWorldCorners(_corners);
+                Vector3 lo = _shade.InverseTransformPoint(_corners[0]), hi = _shade.InverseTransformPoint(_corners[2]);
+                hole = new Vector4(Mathf.Clamp01((lo.x - Air - r.xMin) / r.width), Mathf.Clamp01((lo.y - Air - r.yMin) / r.height),
+                    Mathf.Clamp01((hi.x + Air - r.xMin) / r.width), Mathf.Clamp01((hi.y + Air - r.yMin) / r.height));
+            }
+            if (hole == _hole) return;
+            _hole = hole;
+            Side(0, 0, 0, 1, hole.y); Side(1, 0, hole.w, 1, 1);
+            Side(2, 0, hole.y, hole.x, hole.w); Side(3, hole.z, hole.y, 1, hole.w);
+        }
+
+        void Side(int i, float x0, float y0, float x1, float y1)
+        {
+            var s = _sides[i];
+            s.anchorMin = new Vector2(x0, y0); s.anchorMax = new Vector2(x1, y1);
+            s.offsetMin = s.offsetMax = Vector2.zero;
         }
     }
 

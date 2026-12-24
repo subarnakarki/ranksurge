@@ -109,6 +109,48 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ASwapOfWholeSetsIsCountedTogetherAndSaysWhy()
+        {
+            GearItem[] Four(string set, int level) => new[] { GearSlot.Weapon, GearSlot.Armor, GearSlot.Boots, GearSlot.Helm }.Select(x => Piece(x, level: level, set: set)).ToArray();
+            var old = Four("rail", 10); var fresh = Four("rift", 14);
+            var fit = new GearFit(old);
+            Assert.AreEqual(fresh.Sum(g => Gear.ItemScore(g, GearWorth.Anyone)) - old.Sum(g => Gear.ItemScore(g, GearWorth.Anyone)), fit.Gain(fresh), 1e-6, "one full set for another: only the pieces differ");
+            Assert.Less(fresh.Sum(g => fit.Gain(g)), fit.Gain(fresh), "one at a time each only breaks the old set");
+            Assert.IsNotNull(fit.Why(fresh));
+            Assert.IsNull(fit.Why(old), "nothing changes");
+        }
+
+        [Test]
+        public void EveryRealSuggestionSaysWhy()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var s = Save("haru"); s.Hunter("haru").level = 6 * seed; var rng = new Rng((uint)seed);
+                void Find(int n, int level) { for (int i = 0; i < n; i++) { var g = Gear.RollItem(rng, level); g.id = $"g{level}-{i}"; s.inventory.Add(g); } }
+                Find(40, 3 * seed); Progression.AutoEquip(s, "haru"); Find(40, 6 * seed);
+                var fit = new GearFit(s, "haru"); var best = Progression.BestGear(s, "haru");
+                string why = fit.Why(best);
+                if (fit.Gain(best) > GearFit.Near) Assert.IsNotNull(why, $"seed {seed}");
+                if (why == null || !why.EndsWith(" matters most")) continue;
+                StatBlock With(IEnumerable<GearItem> on) => Gear.GearBonus(Progression.BaseStats(s, "haru"), on);
+                var was = With(Progression.GearOf(s, "haru")); var now = With(best); string stat = why.Replace(" matters most", "");
+                double up = stat == "health" ? now.hp - was.hp : stat == "attack" ? now.atk - was.atk : stat == "defense" ? now.def - was.def : stat == "speed" ? now.spd - was.spd : now.crit - was.crit;
+                Assert.Greater(up, 0, $"seed {seed}: says {stat} matters most, so it must go up");
+                Assert.GreaterOrEqual(fit.Gain(best), -0.51, $"seed {seed}: the best set is never worse than what is on");
+            }
+        }
+
+        [Test]
+        public void AnOldRuleWithEveryKindOfGearOffIsOff()
+        {
+            var s = Save();
+            s.autoSalvage = new AutoSalvage { rarities = 0b0011 };
+            foreach (var x in SellRule.Slots) s.autoSalvage.SetSlot(x, false);
+            Assert.IsTrue(s.autoSalvage.Any, "the rarity is still on, so Settings must ask DropRule instead");
+            Assert.IsNull(Selling.DropRule(s));
+        }
+
+        [Test]
         public void SetChangesAreSaidBeforeWearing()
         {
             var worn = new[] { Piece(GearSlot.Weapon, set: "rail"), Piece(GearSlot.Armor, set: "rail"), Piece(GearSlot.Boots, set: "rail"), Piece(GearSlot.Helm) };

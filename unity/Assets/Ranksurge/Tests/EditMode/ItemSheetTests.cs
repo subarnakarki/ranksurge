@@ -26,7 +26,7 @@ namespace Ranksurge.Tests
             var subs = secs.First(x => x.title == "Extra stats").lines;
             CollectionAssert.AreEqual(new[] { "Attack\u00A0+6%", "Crit\u00A0+5%" }, subs);
             var up = secs.First(x => x.title == "Upgrade").lines;
-            Assert.AreEqual("Enhance +3 of 10", up[0]);
+            Assert.AreEqual("Enhanced 3 of 10", up[0]);
             StringAssert.StartsWith("Next enhance costs", up[1]);
             Assert.AreEqual("In your stash", secs.Last().lines[0]);
         }

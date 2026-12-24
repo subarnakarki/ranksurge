@@ -1,0 +1,36 @@
+# Launch fixes after #218
+
+#218 (the dark look) was merged on 2026-12-24 at 20:04 UTC, while the second round of both reviews was still being fixed. This is the rest of that round, plus one report from playing the build. Plan of the first round: [launch polish](2026-12-24-launch-polish.md).
+
+## From playing build 564
+
+| Report | Fix |
+|---|---|
+| "Once status effect is added once, I don't think we need to show it again. There's so much overlap and it looks weird." | The card with the picture and the words shows the first time an effect lands in a fight, and never again in that fight. After that the small icon and its turns under the health bar say who has it. Poison and burn show their number with one word under it. A skipped turn says "Turn skipped". Nothing pops up when an effect ends. If two new effects land at once, their cards share one stack and never cover each other. |
+
+## From the code review
+
+| Finding | Fix |
+|---|---|
+| Settings can't open for an old save that kept a rarity on and every kind of gear off | Settings asks the sell rule itself. A test holds it. |
+| "TURN METER" left in battle | "Turn bar down", the size of its pair. |
+| Hints that say "Tap the glowing one" when any tap goes on | "Tap to continue" unless the bright thing really is a button that works. |
+
+## From the design review
+
+| Finding | Fix |
+|---|---|
+| Most suggestions of several pieces gave no reason | The new set is measured against the old one as a whole. The reason never names a stat that goes down. Two tests. |
+| Health numbers too small on plates at rest | A taller bar and one size, 34 at the smallest. |
+| Tutorial button dimmed under the shade | The shade leaves the button bright, and the hint names it. |
+| Dark helms, boots and coats hard to see | Their pictures have lighter shadows, same drawing (`agent-tools/lift_icons.py`). The light behind them is gone: the pictures are solid, so it never showed. |
+| Sell list tiles without a level | Same tiles as the stash. |
+| Long enemy names before a fight | Two lines when needed, and the type is said the same way for all. |
+| "On Auto" too close to Start fight | More room, and its row ends at the edge. |
+| Smaller ones | White lines on Today, the type badge clear of the name, Kai's face clear of the line above it, "The first breach paid out", the "Weapon" chip fits, "Enhanced 3 of 10", a light buzz when training. |
+
+No reward, price, odds or fight number changed.
+
+## Previews
+
+[Screens](art/rift-ui/20-launch-fixes.jpg) and [gear pictures, before above after](art/rift-ui/21-gear-pictures-lifted.jpg). Previews, not in-engine screenshots. The status cards move, so they can only be judged on a phone.

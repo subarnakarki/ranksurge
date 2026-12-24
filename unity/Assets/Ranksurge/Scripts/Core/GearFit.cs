@@ -102,11 +102,21 @@ namespace Ranksurge.Core
         public string Why(IEnumerable<GearItem> set)
         {
             var on = set.Where(g => g != null && Worn(g.slot) != g).ToList();
-            double gain = on.Sum(Gain);
+            double gain = Gain(on);
             return gain <= Near ? null : Reason(on, gain);
         }
 
-        string Reason(IEnumerable<GearItem> on, double gain)
+        /// <summary>Points gained by putting several pieces on together.</summary>
+        public double Gain(IEnumerable<GearItem> set)
+        {
+            var on = set.Where(g => g != null && Worn(g.slot) != g).ToList();
+            // The whole new set against the whole old one: one at a time, each piece of a new set would look like it only breaks the old.
+            var after = SetsWith(on);
+            double Bonus(Dictionary<string, int> sets) => sets.Where(x => GearSets.Get(x.Key) != null).Sum(x => _to.Set(x.Key, x.Value));
+            return on.Sum(g => Gear.ItemScore(g, _to) - (Worn(g.slot) != null ? _scores[g.slot] : 0)) + Bonus(after) - Bonus(_sets);
+        }
+
+        string Reason(IReadOnlyList<GearItem> on, double gain)
         {
             var points = new double[5];
             foreach (var it in on)
@@ -115,11 +125,24 @@ namespace Ranksurge.Core
                 for (int i = 0; i < 5; i++) points[i] += now[i] - was[i];
             }
             double sets = gain - points.Sum(), way = Math.Sign(gain);
-            int most = Enumerable.Range(0, 5).OrderByDescending(i => points[i] * way).First();
+            // Pairs give stats too. A stat the pieces raise but a lost pair takes back is not the reason: its number would be red.
+            var total = points.ToArray();
+            void Pairs(Dictionary<string, int> of, int sign)
+            {
+                foreach (var x in of) if (x.Value >= GearSets.TwoPiece && GearSets.Get(x.Key) is { } set) total[Index(set.two.stat)] += sign * _to.Roll(set.two);
+            }
+            Pairs(SetsWith(on), 1); Pairs(_sets, -1);
+            int most = Enumerable.Range(0, 5).OrderByDescending(i => total[i] * way > 0).ThenByDescending(i => points[i] * way).First();
             if (sets * way > points[most] * way) return gain > 0 ? "it completes more of a set" : "it breaks up a set";
+            if (total[most] * way <= 0) return null;
             string stat = StatWords.Names[most].ToLowerInvariant();
             return gain > 0 ? $"{stat} matters most" : $"it gives up too much {stat}";
         }
+
+        /// <summary>Pieces per set with these on in place of what they swap out.</summary>
+        Dictionary<string, int> SetsWith(IReadOnlyList<GearItem> on) => GearSets.Count(_worn.Values.Where(g => on.All(x => x.slot != g.slot)).Concat(on));
+
+        static int Index(SubStat s) => s == SubStat.HpPct ? 0 : s == SubStat.AtkPct ? 1 : s == SubStat.DefPct ? 2 : s == SubStat.Spd ? 3 : 4;
 
         /// <summary>What a piece gives this hunter in points, by stat, in the order of <see cref="StatWords.Names"/>.</summary>
         double[] Points(GearItem it)
@@ -129,7 +152,7 @@ namespace Ranksurge.Core
             var m = Gear.ItemStats(it);
             p[0] = _to.Main(new StatBlock { hp = m.hp }); p[1] = _to.Main(new StatBlock { atk = m.atk }); p[2] = _to.Main(new StatBlock { def = m.def });
             p[3] = _to.Main(new StatBlock { spd = m.spd }); p[4] = _to.Main(new StatBlock { crit = m.crit });
-            foreach (var r in it.subs) p[r.stat == SubStat.HpPct ? 0 : r.stat == SubStat.AtkPct ? 1 : r.stat == SubStat.DefPct ? 2 : r.stat == SubStat.Spd ? 3 : 4] += _to.Roll(r);
+            foreach (var r in it.subs) p[Index(r.stat)] += _to.Roll(r);
             return p;
         }
 

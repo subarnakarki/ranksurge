@@ -136,8 +136,8 @@ namespace Ranksurge.Game
 
         float AutoSalvageRow(RectTransform body, float y)
         {
-            bool on = Save.autoSalvage != null && Save.autoSalvage.Any;
-            return Act(body, y, "Sell new drops", on ? Selling.Describe(Selling.DropRule(Save)) : "Off. Drops you don't want can sell themselves", "Set up",
+            var rule = Selling.DropRule(Save); // null when it is off, and for an old save that kept a rarity on with every kind of gear off
+            return Act(body, y, "Sell new drops", rule != null ? Selling.Describe(rule) : "Off. Drops you don't want can sell themselves", "Set up",
                 () => new SellSheet(Save, null, null, () => App.Show(new SettingsScreen(_back))).Open());
         }
 

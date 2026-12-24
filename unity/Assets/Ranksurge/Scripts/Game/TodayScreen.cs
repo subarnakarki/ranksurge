@@ -205,7 +205,7 @@ namespace Ranksurge.Game
             if (got) sub = paid.got.Words.Length == 0 ? "Collected" : "Collected " + paid.got.Words;
             else if (done) sub = c.kind == ChoreKind.Quest ? c.pays.Words + " added" : c.kind == ChoreKind.Arena ? "All used. New ones at midnight" : c.kind == ChoreKind.Goals ? "All collected" : "Collected";
             Rift.Words(row.transform, title, 46, ready || done ? Rift.Ask : Rift.Text, TextAnchor.LowerLeft, true).Shadowed(3, 0.8f).Fits().rectTransform.At(0, 1, textX, -22, room, 60);
-            var s = Rift.Words(row.transform, sub, 38, ready ? Rift.Text : Rift.Dim).Shadowed(3, 0.8f).Fits();
+            var s = Rift.Words(row.transform, sub, 38, Rift.Text).Shadowed(3, 0.8f).Fits();
             s.rectTransform.At(0, 1, textX, -84, room, 98); // a trip's rewards can take two lines
             if (c.kind == ChoreKind.Trip && c.state == ChoreState.Open) _clocks.Add((s, c.who));
             if (go != null && !ready) Rift.Head(row.transform, "›", 84, Rift.Dim, TextAnchor.MiddleCenter, "go").rectTransform.At(1, 1, -30, -14, 70, 124);

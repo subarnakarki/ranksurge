@@ -65,7 +65,7 @@ namespace Ranksurge.Core
             if (special.lines.Count > 0) list.Add(special);
 
             var up = new ItemSection("Upgrade");
-            up.lines.Add($"Enhance +{it.enhance} of {Gear.MaxEnhance}");
+            up.lines.Add($"Enhanced {it.enhance} of {Gear.MaxEnhance}");
             up.lines.Add(it.enhance >= Gear.MaxEnhance ? "Fully enhanced" : $"Next enhance costs {Gear.EnhanceCost(it):N0} gold");
             up.lines.Add($"Sells for {Gear.SalvageValue(it):N0} gold");
             list.Add(up);

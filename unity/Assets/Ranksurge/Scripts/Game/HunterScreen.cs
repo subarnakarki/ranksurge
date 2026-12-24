@@ -60,7 +60,7 @@ namespace Ranksurge.Game
             var type = Icons.TypeBadgeFor(Root, _key);
             if (type)
             {
-                type.rectTransform.At(0, 1, 200, -120, 54, 54);
+                type.rectTransform.At(0, 1, 200, -127, 50, 50);
                 sub.rectTransform.offsetMin += new Vector2(70, 0);
             }
             if (!Echo) Rift.Button(Root, "Art", Looks, 44, Rift.Ink.WithA(0.72f)).Rt().At(1, 1, -32, -22, 200, 132);
@@ -186,6 +186,7 @@ namespace Ranksurge.Game
             int to = _to;
             if (!Chrome.Try(() => Training.To(Save, _key, to))) return;
             Sfx.Play(Sfx.Reveal, 0.6f, 1.3f);
+            Haptics.Play(Buzz.Light);
             _hunter?.Cheer();
             Chrome.Toast($"{Rift.First(_key)} is level {Level}", Rift.Good);
             _to = CanTrain ? Training.Suggest(Save, _key) : Level;

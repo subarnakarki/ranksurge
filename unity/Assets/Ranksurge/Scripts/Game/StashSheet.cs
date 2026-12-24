@@ -351,16 +351,19 @@ namespace Ranksurge.Game
             Rift.Main(root, "Done", Close).Rt().Strip(false, 40, 164, Rift.Side);
         }
 
+        /// <summary>A chip's share of its row: by its letters, with W and M as wide as they are.</summary>
+        static float Room(string name) => name.Length + 4f + name.Count(x => "WMwm".IndexOf(x) >= 0) * 0.8f;
+
         static float Chips(Transform c, float y, string title, string about, string[] names, Func<int, bool> on, Action<int> tap)
         {
             Rift.Words(c, title, 44, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.Strip(true, -y, 56, Rift.Side);
             if (about != null) Rift.Words(c, about, 36, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.Strip(true, -y - 56, 48, Rift.Side);
-            float top = y + (about != null ? 114 : 66), total = names.Sum(n => n.Length + 4f), room = Rift.Wide - 14 * (names.Length - 1), x = Rift.Side;
+            float top = y + (about != null ? 114 : 66), total = names.Sum(Room), room = Rift.Wide - 10 * (names.Length - 1), x = Rift.Side;
             for (int i = 0; i < names.Length; i++)
             {
-                int k = i; float w = room * (names[i].Length + 4f) / total;
-                Rift.Choice(c, names[i], on(i), () => tap(k), 36).Rt().At(0, 1, x, -top, w, 116);
-                x += w + 14;
+                int k = i; float w = room * Room(names[i]) / total;
+                Rift.Choice(c, names[i], on(i), () => tap(k), 34).Rt().At(0, 1, x, -top, w, 116);
+                x += w + 10;
             }
             return top + 146;
         }
@@ -371,14 +374,12 @@ namespace Ranksurge.Game
             var list = go.OrderByDescending(ItemRank.ForSelling).ThenByDescending(ItemRank.Quality).ToList();
             Rift.Words(root, list.Count == 0 ? "Nothing would go." : "Highest ranks first. Tap a piece to keep it safe.", 38, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.Strip(true, -192, 56, Rift.Side);
             var view = Scroll.Make((RectTransform)root, "sell-list", 0, 376, 0, 262);
-            LazyGrid.On(view, list.Count, 5, 16, Rift.Side, _ => 186, (cell, i) =>
+            LazyGrid.On(view, list.Count, 5, 16, Rift.Side, _ => 232, (cell, i) =>
             {
                 var it = list[i];
-                var bg = Rift.Panel(cell, Rift.Box, "goes");
+                var bg = Rift.GearTile(cell, it, 126);
                 bg.rectTransform.Fill();
                 bg.Tappable(() => { if (Chrome.Try(() => Progression.ToggleLock(_s, it.id))) { Chrome.Toast($"{StatWords.ShortName(it)} is kept safe"); Fill(); } });
-                Rift.GearIcon(bg.transform, it, 140).rectTransform.At(0.5f, 0.5f, 6, -6, 140, 140);
-                Rift.Grade(bg.transform, ItemRank.Of(it), 0, 0, 62);
             });
         }
 

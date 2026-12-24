@@ -147,7 +147,7 @@ namespace Ranksurge.Game
                 });
                 var day7 = Root.Find("login/panel/day" + (LoginRewards.Days - 1)) as RectTransform;
                 TutorialPrompt.Show("sera", "Play each day for a reward. Day 7 gives an S-rank ticket: one S-rank hunter, guaranteed.", day7, AutoClaim, top: true);
-            }, avoid: stages);
+            }, avoid: stages, hint: "Tap to continue");
         }
 
         /// <summary>AutoPlay: collects today's reward once the calendar's prompt closes.</summary>

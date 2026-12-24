@@ -606,8 +606,7 @@ namespace Ranksurge.Game
                         Fx.Burst(Fx.Kind.Ember, v.Center, tc, 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
                         Sfx.Play(psn ? Sfx.Poison : Sfx.Fire, 0.5f);
                         v.Hit(tc, BattleFeel.Basic.Knock);
-                        Popup(v, "-" + e.amount, tc, 52);
-                        StatusPopup(v, psn ? StatusId.Poison : StatusId.Burn, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn", $"-{e.amount} health");
+                        Popup(v, "-" + e.amount, tc, 52, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn");
                         SyncHp(v, e.hp, e.shield);
                         yield return new WaitForSeconds(0.45f);
                         break;
@@ -615,14 +614,13 @@ namespace Ranksurge.Game
                     case EventType.Stunned:
                     {
                         bool charm = e.status == StatusId.Charm;
-                        StatusPopup(v, charm ? StatusId.Charm : StatusId.Stun, charm ? "Charmed" : "Stunned", "turn skipped");
+                        Popup(v, "Turn skipped", Palette.Hex(UnitView.StatusHex(charm ? StatusId.Charm : StatusId.Stun)), 44, charm ? "Charmed" : "Stunned");
                         Fx.Flash(Art.RingTex, v.Top, Palette.Hex(UnitView.StatusHex(charm ? StatusId.Charm : StatusId.Stun)), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                         Sfx.Play(Sfx.Stun, 0.6f);
                         yield return new WaitForSeconds(0.55f);
                         break;
                     }
                     case EventType.StatusExpired:
-                        StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", true);
                         RefreshStatuses(v);
                         break;
                     case EventType.Death:
@@ -878,13 +876,14 @@ namespace Ranksurge.Game
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
                     if (e.amountF < 0) Popup(v, "Turn bar up", Rift.Good, 44, null, -70);
-                    else Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    else Popup(v, "Turn bar down", Palette.Hex("#C4B5FD"), 44, null, -70);
                     v.SetTurnMeter(e.turnMeter);
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}");
+                    // Said once a fight. After that the small icon under the health bar shows who has it and for how long.
+                    if (_told.Add(e.status)) StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}");
                     // One rising or falling tone for each kind an action adds, however many it hits.
                     bool good = UnitView.IsBuff(e.status);
                     if (good ? !_goodHeard : !_badHeard) Sfx.Play(good ? Sfx.Good : Sfx.Bad, 0.7f);
@@ -900,7 +899,6 @@ namespace Ranksurge.Game
                     break;
                 case EventType.StatusExpired:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", true);
                     RefreshStatuses(v);
                     break;
             }
@@ -1278,7 +1276,10 @@ namespace Ranksurge.Game
 
         /// <summary>When each unit's last number popped, and the pills still up over it.</summary>
         readonly Dictionary<string, float> _numberAt = new Dictionary<string, float>();
-        readonly Dictionary<string, RectTransform[]> _pills = new Dictionary<string, RectTransform[]>();
+        readonly RectTransform[] _pills = new RectTransform[4];
+        Vector2 _pillAt;
+        /// <summary>Effects already explained in this fight.</summary>
+        readonly HashSet<StatusId> _told = new HashSet<StatusId>();
 
         /// <summary>
         /// Combat text runs on real time, so a hit-stop does not freeze it and 3x does not cut it to a blink
@@ -1326,52 +1327,52 @@ namespace Ranksurge.Game
         }
 
         /// <summary>
-        /// A pill with the status icon, its name and what it does, so the player sees which effect landed, ticked
-        /// or ended. Buffs get a green edge, debuffs red; an ending effect is dimmed.
+        /// A pill with the status icon, its name and what it does, the first time an effect lands in a fight. Buffs get a green edge,
+        /// debuffs red.
         /// </summary>
         const float PillW = 580;
         float PillRoom => Mathf.Max(0, _pillLayer.rect.width / 2 - PillW / 2 - 8);
 
-        void StatusPopup(UnitView v, StatusId id, string title, string detail, bool ended = false)
+        void StatusPopup(UnitView v, StatusId id, string title, string detail)
         {
-            // Each pill takes the first free place over its unit, 122 px apart. Where the header leaves no room
-            // above, they go under the number instead.
-            if (!_pills.TryGetValue(v.Id, out var up)) _pills[v.Id] = up = new RectTransform[4];
-            int place = Mathf.Max(0, Array.FindIndex(up, x => !x));
-            var pos = PopAt(v, 0);
+            // All pills on screen share one stack, 122 px apart, over the unit that got the first, so none covers another.
+            // Where the header leaves no room above, they go under the number instead.
+            if (_pills.All(x => !x)) _pillAt = PopAt(v, 0);
+            int place = Mathf.Max(0, Array.FindIndex(_pills, x => !x));
+            var pos = _pillAt;
             pos.y += pos.y + 45f + place * 122f <= PopCeiling ? 45f + place * 122f : -150f - place * 122f;
             // Whole on the screen, also over someone at its edge.
             pos.x = Mathf.Clamp(pos.x, -PillRoom, PillRoom);
             var color = Palette.Hex(UnitView.StatusHex(id));
-            var rt = up[place] = Ui.Rect(_pillLayer, "status-pop");
+            var rt = _pills[place] = Ui.Rect(_pillLayer, "status-pop");
             rt.AtC(0.5f, 0.5f, pos.x, pos.y, PillW, 114);
-            var bg = Rift.Panel(rt, Rift.Ink.WithA(ended ? 0.75f : 0.92f), "bg");
+            var bg = Rift.Panel(rt, Rift.Ink.WithA(0.92f), "bg");
             bg.rectTransform.Fill();
-            var edge = Ui.Image(rt, Art.CutEdge, (UnitView.IsBuff(id) ? Rift.Better : Rift.Bad).WithA(ended ? 0.35f : 0.9f), "edge");
+            var edge = Ui.Image(rt, Art.CutEdge, (UnitView.IsBuff(id) ? Rift.Better : Rift.Bad).WithA(0.9f), "edge");
             edge.rectTransform.Fill(-2, -2, -2, -2);
-            var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white.WithA(ended ? 0.55f : 1f), "icon");
+            var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white, "icon");
             icon.rectTransform.At(0, 0.5f, 10, 0, 92, 92);
             icon.preserveAspect = true;
-            Rift.Words(rt, title, 38, ended ? Rift.Dim : color, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 116, -8, PillW - 140, 50);
-            Rift.Words(rt, detail, 36, ended ? Rift.Dim : Rift.Text, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 116, -58, PillW - 140, 48);
+            Rift.Words(rt, title, 38, color, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 116, -8, PillW - 140, 50);
+            Rift.Words(rt, detail, 36, Rift.Text, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 116, -58, PillW - 140, 48);
             foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
             // The number reads first.
             float wait = _numberAt.TryGetValue(v.Id, out var at) ? Mathf.Clamp(at + BattleFeel.PillDelay - Time.unscaledTime, 0, BattleFeel.PillDelay) : 0;
-            App.StartCoroutine(StatusPopupRoutine(rt, g, ended, wait));
+            App.StartCoroutine(StatusPopupRoutine(rt, g, wait));
         }
 
-        IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, bool ended, float wait)
+        IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, float wait)
         {
             var start = rt.anchoredPosition;
             g.alpha = 0;
             if (wait > 0) yield return TextTween(wait, _ => { });
-            yield return TextTween(BattleFeel.TextSeconds(ended ? BattleFeel.PillEndedSeconds : BattleFeel.PillSeconds, App.TimeScale), k =>
+            yield return TextTween(BattleFeel.TextSeconds(BattleFeel.PillSeconds, App.TimeScale), k =>
             {
                 if (!rt) return;
                 // pops in, holds long enough to read, then drifts up and fades
-                rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(ended ? 0.8f : 1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
+                rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
                 rt.anchoredPosition = start + Vector2.up * (k > 0.65f ? (k - 0.65f) / 0.35f * 60f : 0);
                 g.alpha = k < 0.08f ? k / 0.08f : k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
             });

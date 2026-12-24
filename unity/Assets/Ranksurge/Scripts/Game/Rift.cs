@@ -332,8 +332,6 @@ namespace Ranksurge.Game
         {
             var rc = ItemArt.Rarity(it.rarity);
             var disc = Ui.Image(parent, Art.Circle, Color.Lerp(Disc, rc, 0.2f), "gear-icon");
-            // The paintings are dark: a light behind them, so helms and boots can be told apart by their outline.
-            Ui.Image(disc.transform, Art.Glow, Color.Lerp(Color.white, rc, 0.35f).WithA(0.55f), "light").rectTransform.Fill();
             var icon = Ui.Image(disc.transform, ItemArt.Icon(it) ?? Icons.Slot(it.slot), Color.white, "icon");
             icon.preserveAspect = true;
             icon.rectTransform.Fill(size * 0.03f, size * 0.03f, size * 0.03f, size * 0.03f);

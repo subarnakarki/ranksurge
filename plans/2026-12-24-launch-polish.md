@@ -49,7 +49,7 @@ Nothing about rewards, odds, prices or fights changes. No win rates. No new art.
 | S3 money symbols | Painted icons everywhere. |
 | S4 single screens | Fixed with each restyle. Trips, Arena and Recruit have a way on when they are empty, closed or too dear. |
 | S5 rank colours | One table for hunters and gear. |
-| S6 gear tiles | Level and enhancement on each, a light behind dark pieces, and "Empty" on empty places. |
+| S6 gear tiles | Level and enhancement on each, dark pictures lifted ([launch fixes](2026-12-24-launch-fixes.md)), and "Empty" on empty places. |
 | S7 rows that open | An arrow, and "Tap a piece to try it on". |
 | S8 weak text over paintings | A fade behind page titles, and white subtitles. |
 | S9 small text | Shrinking stops at 34. Longer words wrap or were shortened. |
@@ -64,4 +64,8 @@ Nothing about rewards, odds, prices or fights changes. No win rates. No new art.
 | P1 to P9 | Done as suggested. |
 | P10 broken outlines | Those buttons are gone. |
 
-The numbers behind stars, training costs, rewards and odds are unchanged. Checked with `agent-tools/ui-preview` at 1080x2340 and 1080x1920. Those are previews, not in-engine screenshots. Still only checkable on a phone: vibration, movement, 3D models behind pages and how the light behind gear looks.
+The numbers behind stars, training costs, rewards and odds are unchanged. Checked with `agent-tools/ui-preview` at 1080x2340 and 1080x1920. Those are previews, not in-engine screenshots. Still only checkable on a phone: vibration, movement and 3D models behind pages.
+
+## Previews
+
+Before and after: [first set](art/rift-ui/17-launch-polish-before-after.jpg), [second set](art/rift-ui/18-launch-polish-before-after-2.jpg). [Battle now](art/rift-ui/19-launch-polish-battle.jpg). The tool can't draw the painting behind Recruit, so its top is black there.

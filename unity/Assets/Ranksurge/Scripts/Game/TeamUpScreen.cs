@@ -31,7 +31,7 @@ namespace Ranksurge.Game
             string line = equip
                 ? $"{name} is the strongest one you recruited. Tap the button to bring them in."
                 : $"Everyone has gear on. {Arena.StageName(0, 0)} is still open. Let's clear it.";
-            TutorialPrompt.Show("kai", line, btn.Rt(), AutoPlayTap(btn), top: true);
+            TutorialPrompt.Show("kai", line, btn.Rt(), AutoPlayTap(btn), top: true, hint: "Tap Bring in the best");
         }
 
         /// <summary>AutoPlay presses the one button once the prompt closes.</summary>
@@ -93,8 +93,8 @@ namespace Ranksurge.Game
             string rank = GameData.KaiRank(Save.cleared);
             Rift.Title(Root, "Make Kai stronger", $"{rank} rank, power {Progression.Power(Save, "kai"):N0}");
             var pic = Rift.Panel(Root, Rift.Box, "kai");
-            pic.rectTransform.AtC(0.5f, 0.5f, 0, 250, 640, 640);
-            Rift.Portrait(pic.transform, "kai", 640, 640);
+            pic.rectTransform.AtC(0.5f, 0.5f, 0, 160, 640, 450); // clear of the line Kai says above it, on a short phone too
+            Rift.Portrait(pic.transform, "kai", 640, 450);
             var tb = Icons.TypeBadgeFor(pic.transform, "kai");
             if (tb) tb.rectTransform.At(1, 0, -14, 14, 104, 104);
 
@@ -113,8 +113,8 @@ namespace Ranksurge.Game
             btn.SetEnabled(guided || Progression.KaiBoostBlock(Save) == null, Progression.KaiBoostBlock(Save));
 
             if (guided)
-                TutorialPrompt.Show("kai", "Stage 1 paid out a Surge Sigil. That's enough to get a lot stronger. Tap Level up Kai.", brt,
-                    () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); }, top: true);
+                TutorialPrompt.Show("kai", "The first breach paid out a Surge Sigil. That's enough to get a lot stronger. Tap Level up Kai.", brt,
+                    () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); }, top: true, hint: "Tap Level up Kai");
         }
 
         /// <summary>What it takes and what you have. Red words when it is not enough.</summary>
