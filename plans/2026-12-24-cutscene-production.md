@@ -1,12 +1,14 @@
 # Making the cutscenes: art, format, playback
 
+**Version 1.1** (2026-12-24): prompts moved to their own file and grown to all seven pictures; Kai's E portrait changes his
+posture and light as well as his face, because Subarna wants the sad, dull look gone.
 **Version 1.0** (2026-12-24): first version. Subarna agreed all six picks below ("That looks good").
 Scripts: [cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md). Nothing is generated until Subarna says so.
 
 | # | Pick | Status |
 |---|---|---|
 | 1 | Veyra's coat goes mostly black with violet edges, so she can't be mistaken for Sera | Prompt below, needs painting |
-| 2 | Kai's E portrait gets a steady look with a hint of a smile; nothing else changes | Prompt below, needs painting |
+| 2 | Kai's E portrait turns confident, with a half smile; same face and clothes | Prompt below, needs painting |
 | 3 | Video references of Kai lose the stone dungeon; the cards in the game stay as they are | Done: `plans/art/cutscene-refs/` |
 | 4 | 9:16 portrait, no text in the picture | In the script rules |
 | 5 | The cutscene screen plays a scene's video if it has one, and today's scene if not | Planned below |
@@ -14,19 +16,7 @@ Scripts: [cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md). Nothing is ge
 
 ## Prompts
 
-Both are edits: attach the named picture and paste the prompt.
-
-**Veyra.** Attach `unity/Assets/Resources/Art/veyra-cutin.png`, save as `portrait-veyra.png`.
-
-```text
-Edit this painting and keep the same woman, face, long silver-white hair, violet eyes, soft almost kind smile, pose, raised hand with the small black sun, eclipse and violet background. Change only her clothes: her long tattered hunter's coat is now deep matte black, with thin glowing violet light along the edges, the collar and the torn hem, and the hem dissolving into black motes. No white or pale fabric anywhere. The black sun sigil still glows violet at her chest. Keep the same dark rich painterly anime style, the same framing and the whole figure in view. No text, no logo, no border, no watermark.
-```
-
-**Kai, E rank.** Attach `unity/Assets/Resources/Art/kai-cutin.png`, save as `hunter-kai.png`.
-
-```text
-Edit this painting and change only the young man's facial expression. He is calm and sure of himself: level brows, steady amber eyes looking straight at the viewer, relaxed forehead, mouth closed with a small half smile at one corner. No worry, fear or sadness. Keep everything else exactly the same: the same face, age, black hair with the copper streak, olive jacket, rust-red scarf, pose, short broad dagger, chain, street, breach, lighting, painterly anime style and framing. No text, no logo, no border, no watermark.
-```
+All seven pictures are in [Gemini prompts for the cutscenes](art/cutscene-prompts.md).
 
 After painting: check each against the old picture, import with `tools/art/import_art.py`, and re-cut the reference.
 

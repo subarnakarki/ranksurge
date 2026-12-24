@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Making the cutscenes](2026-12-24-cutscene-production.md) | The six agreed production picks: Veyra and Kai repaint prompts, clean references, portrait format, video playback with today's scenes as fallback, downloads after install | 1.0: references done, repaints and playback to come |
+| [Making the cutscenes](2026-12-24-cutscene-production.md) | The six agreed production picks: Veyra and Kai repaint prompts, clean references, portrait format, video playback with today's scenes as fallback, downloads after install | 1.1: references done, seven prompts ready, repaints and playback to come |
 | [Cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md) | All 15 story scenes as timed shots with dialogue, minions, rank-ups on screen and Veyra's motive, ready for video generation | 1.1: draft, waiting for Subarna to read |
 | [Kai's rank follows the story](2026-12-24-kai-rank-follows-story.md) | Kai's rank rises only when a chapter boss first falls, on every screen; the tutorial's boost after stage 1 is a level up, not a rank up | 1.0: built, waiting on review |
 | [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.2: merged in #214, follow-up in review |

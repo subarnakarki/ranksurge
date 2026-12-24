@@ -34,6 +34,8 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 ## Prologue: The Night the Market Woke (45 s, Kai E)
 
+*Read to Subarna on 2026-12-24, no changes asked.*
+
 **Cast:** Kai (`kai`), Sera (`sera`), Goblins, a Stallskulk. **Place:** `backdrop-old-market`, rain, lanterns.
 **Sound:** rain on awnings, market chatter, a low hum that grows, then the air tearing.
 
