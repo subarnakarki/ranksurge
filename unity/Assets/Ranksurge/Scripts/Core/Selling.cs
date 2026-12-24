@@ -40,17 +40,16 @@ namespace Ranksurge.Core
         /// </summary>
         public static Dictionary<GearItem, List<string>> BestUpgrades(PlayerSave s, bool plainOnly = false)
         {
-            var free = s.inventory.Where(g => plainOnly ? !g.Equipped && !Progression.IsSpecial(g) : !g.Equipped)
-                .Select(g => (item: g, score: (double)Gear.ItemScore(g))).ToLookup(x => x.item.slot);
+            var free = s.inventory.Where(g => plainOnly ? !g.Equipped && !Progression.IsSpecial(g) : !g.Equipped).ToLookup(g => g.slot);
             var worn = s.inventory.Where(g => g.Equipped).ToLookup(g => g.equippedBy);
             var best = new Dictionary<GearItem, List<string>>();
             foreach (var key in Progression.RosterKeys(s))
             {
-                var fit = new GearFit(worn[key]);
+                var fit = new GearFit(worn[key], GearWorth.For(s, key));
                 foreach (var slot in free)
                 {
                     GearItem top = null; double most = GearFit.Near;
-                    foreach (var (item, score) in slot) { double gain = fit.Gain(item, score); if (gain > most) { most = gain; top = item; } }
+                    foreach (var item in slot) { double gain = fit.Gain(item); if (gain > most) { most = gain; top = item; } }
                     if (top == null) continue;
                     if (!best.TryGetValue(top, out var who)) best[top] = who = new List<string>();
                     who.Add(key);

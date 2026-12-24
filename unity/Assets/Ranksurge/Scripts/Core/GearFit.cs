@@ -5,6 +5,49 @@ using System.Linq;
 namespace Ranksurge.Core
 {
     /// <summary>
+    /// How many points each stat is worth to one hunter. Percent stats grow with the hunter, so 1% attack is worth more at
+    /// level 72 than at level 1; crit and speed multiply attack, so they grow with it too. A main stat is worth the same to
+    /// everyone. Auto-equip, "Better" and "keep each hunter's best upgrade" all count in these points.
+    /// </summary>
+    public sealed class GearWorth
+    {
+        const double PerHp = 1 / 8.0, PerAtk = 3, PerDef = 2;
+        /// <summary>Points for 100% crit and for doubling speed, as a share of the points in the hunter's own attack. Chosen by fights: agent-tools/gear-check.</summary>
+        public const double CritShare = 0.5, SpdShare = 1.8;
+
+        /// <summary>A middling hunter, for sorting gear that is for nobody yet.</summary>
+        public static readonly GearWorth Anyone = new GearWorth();
+
+        readonly double _hpPct = 6, _atkPct = 8, _defPct = 4, _spd = 10, _crit = 1500;
+
+        GearWorth() { MostFromSets = Gear.FourPieceScore + 2 * Gear.TwoPieceScore; }
+
+        /// <param name="own">The hunter's stats without gear.</param>
+        public GearWorth(StatBlock own)
+        {
+            double atk = own.atk * PerAtk;
+            _hpPct = own.hp * PerHp / 100; _atkPct = atk / 100; _defPct = own.def * PerDef / 100;
+            _crit = atk * CritShare; _spd = atk * SpdShare / Math.Max(1, own.spd);
+            // Seven pieces hold at most one set of four and another pair, or three pairs.
+            double pair = GearSets.All.Max(x => Roll(x.two));
+            MostFromSets = Gear.FourPieceScore + 3 * pair;
+        }
+
+        public static GearWorth For(PlayerSave s, string key) => new GearWorth(Progression.BaseStats(s, key));
+
+        public double Main(StatBlock m) => m.atk * PerAtk + m.hp * PerHp + m.def * PerDef + m.crit * _crit + m.spd * _spd;
+
+        public double Roll(SubRoll r) => r.value * (r.stat == SubStat.AtkPct ? _atkPct : r.stat == SubStat.HpPct ? _hpPct : r.stat == SubStat.DefPct ? _defPct : r.stat == SubStat.Spd ? _spd : _crit);
+
+        /// <summary>What wearing this many pieces of a set adds beyond the pieces.</summary>
+        public double Set(string id, int pieces) =>
+            (pieces >= GearSets.TwoPiece ? this == Anyone ? Gear.TwoPieceScore : Roll(GearSets.Get(id).two) : 0) + (pieces >= GearSets.FourPiece ? Gear.FourPieceScore : 0);
+
+        /// <summary>The most any seven pieces can get from sets.</summary>
+        public readonly double MostFromSets;
+    }
+
+    /// <summary>
     /// What a piece is worth to one hunter, on top of what they wear now, in the points auto-equip uses: item scores
     /// plus set bonuses. What they wear is read once, so comparing a whole stash is quick.
     /// </summary>
@@ -16,33 +59,32 @@ namespace Ranksurge.Core
         readonly Dictionary<GearSlot, GearItem> _worn = new Dictionary<GearSlot, GearItem>();
         readonly Dictionary<string, int> _sets;
 
-        public GearFit(PlayerSave s, string key) : this(Progression.GearOf(s, key)) { }
+        readonly GearWorth _to;
+        readonly Dictionary<GearSlot, double> _scores = new Dictionary<GearSlot, double>();
 
-        public GearFit(IEnumerable<GearItem> worn)
+        public GearFit(PlayerSave s, string key) : this(Progression.GearOf(s, key), GearWorth.For(s, key)) { }
+
+        /// <param name="to">Who it is for. Left out, a middling hunter.</param>
+        public GearFit(IEnumerable<GearItem> worn, GearWorth to = null)
         {
+            _to = to ?? GearWorth.Anyone;
             var list = worn.ToList();
-            foreach (var g in list) _worn[g.slot] = g;
+            foreach (var g in list) { _worn[g.slot] = g; _scores[g.slot] = Gear.ItemScore(g, _to); }
             _sets = GearSets.Count(list);
         }
 
         public GearItem Worn(GearSlot slot) => _worn.TryGetValue(slot, out var g) ? g : null;
 
-        static double Bonus(int pieces) =>
-            (pieces >= GearSets.TwoPiece ? Gear.TwoPieceScore : 0) + (pieces >= GearSets.FourPiece ? Gear.FourPieceScore : 0);
-
         /// <summary>Points gained by wearing this instead of what is in its slot.</summary>
-        public double Gain(GearItem it) => Gain(it, Gear.ItemScore(it));
-
-        /// <summary>The same, with the item's score already known.</summary>
-        public double Gain(GearItem it, double score)
+        public double Gain(GearItem it)
         {
             var old = Worn(it.slot);
             if (old == it) return 0;
-            double gain = score - (old != null ? Gear.ItemScore(old) : 0);
+            double gain = Gear.ItemScore(it, _to) - (old != null ? _scores[it.slot] : 0);
             string leaves = old != null && GearSets.Get(old.set) != null ? old.set : null, joins = GearSets.Get(it.set) != null ? it.set : null;
             if (leaves == joins) return gain;
-            if (leaves != null) gain += Bonus(_sets[leaves] - 1) - Bonus(_sets[leaves]);
-            if (joins != null) { _sets.TryGetValue(joins, out int n); gain += Bonus(n + 1) - Bonus(n); }
+            if (leaves != null) gain += _to.Set(leaves, _sets[leaves] - 1) - _to.Set(leaves, _sets[leaves]);
+            if (joins != null) { _sets.TryGetValue(joins, out int n); gain += _to.Set(joins, n + 1) - _to.Set(joins, n); }
             return gain;
         }
 

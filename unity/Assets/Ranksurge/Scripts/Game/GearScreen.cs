@@ -205,7 +205,7 @@ namespace Ranksurge.Game
             int have = Progression.StashCount(Save);
             Rift.Button(dock, $"Stash, {have} of {Progression.StashLimit}", () => new StashSheet(Save, _key, Changed).Open(), 40, null, have >= Progression.StashWarnAt ? Rift.Ask : (Color?)null)
                 .Rt().At(1, 0, -Rift.Side, 226, half * 1.2f, 132);
-            var best = Gear.BestGear(Progression.AutoEquipPool(Save, _key));
+            var best = Progression.BestGear(Save, _key);
             bool better = best.Any(g => g.equippedBy != _key);
             var main = Rift.Main(dock, better ? "Wear better gear" : any == null ? "No gear yet" : "This is your best gear", () => { _try = best; _said = null; _undo = null; Refresh(); }, better ? "Won't take gear from other hunters" : null, 68);
             main.Rt().Strip(false, 40, 164, Rift.Side);

@@ -78,11 +78,34 @@ namespace Ranksurge.Tests
             var fourth = Piece(GearSlot.Helm, set: "rail");
             Assert.AreEqual(Gear.FourPieceScore, fit.Gain(fourth), 1e-6, "the same piece in the set completes four");
             Assert.AreEqual(-Gear.TwoPieceScore, new GearFit(worn.Take(2)).Gain(Piece(GearSlot.Weapon)), 1e-6, "breaking a pair costs its bonus");
-            Assert.AreEqual(Gear.ItemScore(fourth), new GearFit(new GearItem[0]).Gain(fourth), 1e-6, "an empty slot gains the whole piece");
+            Assert.AreEqual(Gear.ItemScore(fourth, GearWorth.Anyone), new GearFit(new GearItem[0]).Gain(fourth), 1e-6, "an empty slot gains the whole piece");
             Assert.AreEqual(0, fit.Gain(worn[0]), "what is already on changes nothing");
             Assert.AreEqual("Better", GearFit.Words(50));
             Assert.AreEqual("About the same", GearFit.Words(-2));
             Assert.AreEqual("Weaker", GearFit.Words(-50));
+        }
+
+        [Test]
+        public void PercentStatsAreWorthMoreToAStrongerHunter()
+        {
+            var roll = Piece(GearSlot.Helm, level: 1, subs: new[] { (SubStat.AtkPct, 8.0) }); var flat = Piece(GearSlot.Helm, level: 1);
+            double At(int level) { var to = new GearWorth(GameData.HunterStats("haru", level)); return Gear.ItemScore(roll, to) - Gear.ItemScore(flat, to); }
+            var own = GameData.HunterStats("haru", 72);
+            Assert.AreEqual(own.atk * 0.08 * 3, At(72), 1e-6, "8% attack is worth the attack it adds, at 3 points each");
+            Assert.Greater(At(72), At(5) * 3);
+        }
+
+        [Test]
+        public void BetterAgreesWithWhatAutoEquipPicks()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var s = Save("haru"); s.Hunter("haru").level = 6 * seed; var rng = new Rng((uint)seed);
+                for (int i = 0; i < 60; i++) { var g = Gear.RollItem(rng, 1 + i % (6 * seed)); g.id = "g" + i; s.inventory.Add(g); }
+                Progression.AutoEquip(s, "haru");
+                var fit = new GearFit(s, "haru");
+                foreach (var g in s.inventory.Where(g => !g.Equipped)) Assert.LessOrEqual(fit.Gain(g), 0.51, $"seed {seed}: one swap should not beat the best set");
+            }
         }
 
         [Test]
@@ -144,7 +167,7 @@ namespace Ranksurge.Tests
             var s = Save();
             foreach (var g in Gear.Slots.Where(x => x != GearSlot.Ring)) s.inventory.Add(Piece(g, level: 60, on: "kai", subs: Best));
             foreach (var h in s.hunters.ToList()) foreach (var g in Gear.Slots) s.inventory.Add(Piece(g, level: 60, on: h.id, subs: Best));
-            var first = Piece(GearSlot.Ring, level: 10, subs: Worst); var second = Piece(GearSlot.Ring, level: 5, subs: Worst);
+            var first = Piece(GearSlot.Ring, level: 40, subs: Worst); var second = Piece(GearSlot.Ring, level: 5, subs: Worst);
             var fast = Piece(GearSlot.Ring, level: 1, subs: new[] { (SubStat.Spd, 4.0), (SubStat.HpPct, 3.0), (SubStat.AtkPct, 3.0) });
             s.inventory.AddRange(new[] { first, second, fast });
             var up = Selling.BestUpgrades(s);

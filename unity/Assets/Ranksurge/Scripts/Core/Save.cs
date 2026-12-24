@@ -681,10 +681,13 @@ namespace Ranksurge.Core
         public static List<GearItem> AutoEquipPool(PlayerSave s, string key) =>
             s.inventory.Where(g => !g.Equipped || g.equippedBy == key).ToList();
 
+        /// <summary>What auto-equip would put on this hunter.</summary>
+        public static List<GearItem> BestGear(PlayerSave s, string key) => Gear.BestGear(AutoEquipPool(s, key), GearWorth.For(s, key));
+
         public static void AutoEquip(PlayerSave s, string key)
         {
             if (!Owns(s, key)) throw new RulesException("Not owned: " + key);
-            AutoEquip(s, key, Gear.BestGear(AutoEquipPool(s, key)));
+            AutoEquip(s, key, BestGear(s, key));
         }
 
         /// <summary>Puts on a set already worked out (the preview's), so the search isn't run twice.</summary>
@@ -741,12 +744,12 @@ namespace Ranksurge.Core
         /// <summary>True when someone on the team wears nothing in that slot, or something that scores lower.</summary>
         public static bool IsUpgradeForTeam(PlayerSave s, GearItem g)
         {
-            double score = Gear.ItemScore(g);
             foreach (var key in s.team)
             {
                 if (string.IsNullOrEmpty(key)) continue;
+                var to = GearWorth.For(s, key);
                 var worn = s.inventory.FirstOrDefault(i => i.equippedBy == key && i.slot == g.slot);
-                if (worn == null || Gear.ItemScore(worn) < score) return true;
+                if (worn == null || Gear.ItemScore(worn, to) < Gear.ItemScore(g, to)) return true;
             }
             return false;
         }

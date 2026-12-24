@@ -31,7 +31,11 @@
 
 ## Found while checking
 
-"Better" comes from the game's own auto-equip points, which count +1% attack the same at level 1 and level 72. In 220 offers per level on made-up stashes, following it lowered a hunter's power in 3% of offers at level 12 and 15% at level 72 (on average it still raised power by 7% there). The screen shows every stat that would drop before anything is worn. Changing the points changes auto-equip and "keep each hunter's best upgrade", so it waits for Subarna.
+**Better gear, fixed 2026-12-24 (Subarna: "Fix better gear also").** The points gave 1% attack the same worth at level 1 and level 72. Each stat now counts for what it adds to that hunter (`GearWorth` in `Core/GearFit.cs`): percent stats by the hunter's own stats, crit and speed by their attack. "Better", "Wear better gear", auto-equip, "keep each hunter's best upgrade" and the new-drops rule all use it. Set effects, relics and forged or evolved pieces keep their old points.
+
+Checked with `agent-tools/gear-check`: two copies of a team with the same stash, one dressed the old way and one the new, fight each other. On 400 new stashes per level (8,000 fights each), the new choice wins 58, 55, 53, 51 and 52 of 100 at levels 5, 12, 30, 50 and 72.
+
+A correction: the earlier note here said following "Better" lowered power in up to 15% of offers and called that the fault. Power leaves out crit and speed, so most of those pieces were fair trades, and that share barely changes (now 14 to 17%). Offers that lower both power and damage are the real mistakes: 5 to 8% before, 2 to 4% now.
 
 ## How it is checked
 

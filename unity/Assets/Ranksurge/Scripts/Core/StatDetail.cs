@@ -76,7 +76,7 @@ namespace Ranksurge.Core
 
         /// <summary>The unit's total stats if the auto-equip picked the best gear (without changing anything).</summary>
         public static StatBlock WithBestGear(PlayerSave s, string key) =>
-            WithGear(s, key, Gear.BestGear(Progression.AutoEquipPool(s, key)));
+            WithGear(s, key, Progression.BestGear(s, key));
 
         /// <summary>A unit's stats wearing exactly these items.</summary>
         public static StatBlock WithGear(PlayerSave s, string key, List<GearItem> worn)

@@ -1,0 +1,15 @@
+/home/user/ranksurge/agent-tools/gear-check/bin/Release/net8.0/gear-check
+/home/user/ranksurge/agent-tools/gear-check/bin/Release/net8.0/gear-check.deps.json
+/home/user/ranksurge/agent-tools/gear-check/bin/Release/net8.0/gear-check.runtimeconfig.json
+/home/user/ranksurge/agent-tools/gear-check/bin/Release/net8.0/gear-check.dll
+/home/user/ranksurge/agent-tools/gear-check/bin/Release/net8.0/gear-check.pdb
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.AssemblyInfoInputs.cache
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.AssemblyInfo.cs
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.csproj.CoreCompileInputs.cache
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.sourcelink.json
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.dll
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/refint/gear-check.dll
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.pdb
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/gear-check.genruntimeconfig.cache
+/home/user/ranksurge/agent-tools/gear-check/obj/Release/net8.0/ref/gear-check.dll

@@ -178,15 +178,14 @@ namespace Ranksurge.Core
         /// <summary>Score value of a forged perk, an evolution stage, an infusion, and set bonuses, for auto-equip and compare.</summary>
         public const int ForgedScore = 300, StageScore = 150, InfusionScore = 200, DuoScore = 150, TwoPieceScore = 120, FourPieceScore = 600;
 
-        public static int ItemScore(GearItem it)
+        /// <summary>What a piece is worth to nobody in particular, for sorting lists. To choose gear for a hunter, pass who it is for.</summary>
+        public static int ItemScore(GearItem it) => JsMath.RoundInt(ItemScore(it, GearWorth.Anyone));
+
+        /// <summary>What a piece is worth to one hunter: its percent stats count for what they add to that hunter.</summary>
+        public static double ItemScore(GearItem it, GearWorth to)
         {
-            var m = ItemStats(it);
-            double s = m.atk * 3 + m.hp / 8 + m.def * 2 + m.crit * 1500 + m.spd * 10;
-            foreach (var sub in it.subs)
-            {
-                var v = sub.value;
-                s += sub.stat == SubStat.AtkPct ? v * 8 : sub.stat == SubStat.HpPct ? v * 6 : sub.stat == SubStat.DefPct ? v * 4 : sub.stat == SubStat.Spd ? v * 10 : v * 1500;
-            }
+            double s = to.Main(ItemStats(it));
+            foreach (var sub in it.subs) s += to.Roll(sub);
             if (it.slot == GearSlot.Relic) s += 400 * Relics.Power(it);
             // A forged piece carries a perk (once its Echo is bound) and an evolved piece
             // represents stones and item XP already spent: value both so auto-equip and
@@ -198,7 +197,7 @@ namespace Ranksurge.Core
             if (Infusion.IsInfused(it)) s += InfusionScore;
             // A duo half is worth keeping on for the partner it may link with.
             if (Resonance.Get(it.duo) != null) s += DuoScore;
-            return JsMath.RoundInt(s);
+            return s;
         }
 
         public static int EnhanceCost(GearItem it) => EnhanceCost(it.enhance, it.itemLevel, it.rarity);
@@ -217,9 +216,6 @@ namespace Ranksurge.Core
         /// <summary>Most candidates auto-equip compares in one slot, and most combinations it scores in one search.</summary>
         public const int MaxCandidatesPerSlot = 6;
         public const long MaxCombos = 200_000;
-        /// <summary>The most set bonus points any 7-piece combination can earn: one 4-piece set plus another 2-piece.</summary>
-        const double MaxSetBonus = FourPieceScore + 2 * TwoPieceScore;
-
         /// <summary>
         /// The best worn set from the pool, valuing set completion as well as item scores: a 2-piece bonus and
         /// especially a 4-piece effect are worth points, so auto-equip completes sets instead of silently
@@ -229,11 +225,13 @@ namespace Ranksurge.Core
         /// <see cref="MaxCombos"/> combinations, so a stash of thousands stays fast. Each item is scored once.
         /// Ties prefer what is already worn, so auto-equip doesn't churn equal gear.
         /// </summary>
-        public static List<GearItem> BestGear(IEnumerable<GearItem> items)
+        public static List<GearItem> BestGear(IEnumerable<GearItem> items, GearWorth to = null)
         {
+            to = to ?? GearWorth.Anyone;
+            double maxSetBonus = to.MostFromSets;
             var list = items.ToList();
             var score = new Dictionary<GearItem, double>(list.Count);
-            foreach (var it in list) if (!score.ContainsKey(it)) score[it] = ItemScore(it) + (it.Equipped ? 0.5 : 0);
+            foreach (var it in list) if (!score.ContainsKey(it)) score[it] = (to == GearWorth.Anyone ? ItemScore(it) : ItemScore(it, to)) + (it.Equipped ? 0.5 : 0);
 
             var perSlot = new List<List<GearItem>>();
             foreach (var slot in Slots)
@@ -256,11 +254,7 @@ namespace Ranksurge.Core
             double Bonus(List<GearItem> worn)
             {
                 double b = 0;
-                foreach (var kv in GearSets.Count(worn))
-                {
-                    if (kv.Value >= GearSets.TwoPiece) b += TwoPieceScore;
-                    if (kv.Value >= GearSets.FourPiece) b += FourPieceScore;
-                }
+                foreach (var kv in GearSets.Count(worn)) b += to.Set(kv.Key, kv.Value);
                 return b;
             }
 
@@ -282,7 +276,7 @@ namespace Ranksurge.Core
                 {
                     double next = sum + score[it];
                     // Candidates are sorted, so once one can't win, none after it can.
-                    if (next + rest[i + 1] + MaxSetBonus <= bestScore) break;
+                    if (next + rest[i + 1] + maxSetBonus <= bestScore) break;
                     current.Add(it);
                     Search(i + 1, next);
                     current.RemoveAt(current.Count - 1);
