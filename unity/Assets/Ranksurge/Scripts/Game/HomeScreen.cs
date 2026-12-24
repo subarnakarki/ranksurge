@@ -65,7 +65,7 @@ namespace Ranksurge.Game
             _ui = Ui.Rect(Root, "home-ui").Fill();
             CatchUp(); // before drawing: what it hands over can finish a goal, and Home counts those
             Refresh();
-            Greet();
+            if (!NightPost()) Greet();
             CloudSync.Visit();
         }
 
@@ -358,6 +358,9 @@ namespace Ranksurge.Game
             App.Persist();
             Chrome.Toast(string.Join("\n", lines.Take(3)), Palette.Gold);
         }
+
+        /// <summary>The front page, when the player has been away for hours. Also called when the game comes back to the front on this screen.</summary>
+        public bool NightPost() => NightPostPage.Show(Save, () => App.Show(new HomeScreen()));
 
         /// <summary>First visit: the guide, then one tip at a time. The login gift waits on Today.</summary>
         void Greet()

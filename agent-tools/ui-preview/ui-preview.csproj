@@ -12,7 +12,7 @@
     <Compile Include="*.cs" />
     <!-- The real screens. Add a file here to preview it; what it needs and isn't listed goes in Stubs.cs. -->
     <Compile Include="$(Game)Ui.cs;$(Game)Popup.cs;$(Game)OverlayBack.cs;$(Game)TapArea.cs;$(Game)Palette.cs;$(Game)Icons.cs;$(Game)Art.cs;$(Game)Chrome.cs;$(Game)Tween.cs;$(Game)Rift.cs" />
-    <Compile Include="$(Game)TeamScreen.cs;$(Game)GearScreen.cs;$(Game)GearSheets.cs;$(Game)StashSheet.cs;$(Game)GearUi.cs;$(Game)RosterScreen.cs;$(Game)HomeScreen.cs;$(Game)HunterStage.cs;$(Game)FightScreen.cs;$(Game)ResultPanel.cs;$(Game)MapScreen.cs;$(Game)WorldMapScreen.cs;$(Game)MapPins.cs;$(Game)PaintedMap.cs;$(Game)TodayScreen.cs" />
+    <Compile Include="$(Game)TeamScreen.cs;$(Game)GearScreen.cs;$(Game)GearSheets.cs;$(Game)StashSheet.cs;$(Game)GearUi.cs;$(Game)RosterScreen.cs;$(Game)HomeScreen.cs;$(Game)HunterStage.cs;$(Game)FightScreen.cs;$(Game)ResultPanel.cs;$(Game)MapScreen.cs;$(Game)WorldMapScreen.cs;$(Game)MapPins.cs;$(Game)PaintedMap.cs;$(Game)TodayScreen.cs;$(Game)HunterScreen.cs;$(Game)HunterSheets.cs;$(Game)HunterPeek.cs;$(Game)NightPostPage.cs" />
     <ProjectReference Include="../../unity/ci/Rules/Rules.csproj" />
   </ItemGroup>
 </Project>

@@ -705,6 +705,50 @@ namespace Ranksurge.Game
             return true;
         }
 
+        public const int PrintW = 904, PrintH = 860;
+
+        /// <summary>
+        /// A boss's painting as a newspaper picture: grey, light enough to read, and broken into ink dots. Made from the painting
+        /// the game already has, so a new district needs nothing extra.
+        /// </summary>
+        public static Texture2D Newsprint(string monsterId) => CachedTex("newsprint-" + monsterId, () =>
+        {
+            const int S = 512;
+            var src = BossCutin(monsterId).texture;
+            // As wide as the painting, a little below its top, where the head is.
+            float tall = Mathf.Min(1, (float)PrintH / PrintW * src.width / src.height);
+            var from = CropPixels(src, new Rect(0, Mathf.Max(0, 1 - tall - 0.05f), 1, tall), S);
+            var grey = new float[S * S];
+            var count = new int[256];
+            for (int i = 0; i < grey.Length; i++)
+            {
+                float a = from[i].a / 255f, g = Mathf.Lerp(0.55f, (from[i].r * 0.3f + from[i].g * 0.59f + from[i].b * 0.11f) / 255f, a);
+                grey[i] = g; count[(int)(g * 255)]++;
+            }
+            // Night paintings are nearly black: stretch from the darkest to the brightest that covers any area.
+            int lo = 0, hi = 255;
+            for (int n = 0; lo < 254 && (n += count[lo]) < grey.Length * 0.02f; lo++) { }
+            for (int n = 0; hi > lo + 1 && (n += count[hi]) < grey.Length * 0.02f; hi--) { }
+            Color32 ink = new Color32(27, 24, 32, 255), paper = new Color32(217, 213, 209, 255);
+            var px = new Color32[PrintW * PrintH];
+            const float cell = 7f;
+            for (int y = 0; y < PrintH; y++) for (int x = 0; x < PrintW; x++)
+            {
+                float g = grey[y * S / PrintH * S + x * S / PrintW];
+                g = Mathf.Pow(Mathf.Clamp01((g * 255 - lo) / (hi - lo)), 0.55f);
+                // Dots on a grid turned 45 degrees: 0 in a dot's middle, 1 between dots.
+                float u = (x + y) / cell * 0.7071f, v = (x - y) / cell * 0.7071f;
+                float dot = 0.5f - 0.25f * (Mathf.Cos(u * 2 * Mathf.PI) + Mathf.Cos(v * 2 * Mathf.PI));
+                // Mostly tone and partly dots, so a face still reads at phone size.
+                float light = Mathf.Lerp(g, Mathf.Clamp01((g - dot) * 3.5f + 0.5f), 0.45f);
+                px[y * PrintW + x] = Color32.Lerp(ink, paper, light);
+            }
+            var t = new Texture2D(PrintW, PrintH, TextureFormat.RGBA32, false);
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        });
+
         /// <summary>
         /// A square piece of a texture as size x size pixels, bottom row first; <paramref name="uv"/> may reach past
         /// the edges, which repeat. Imported art isn't readable, so the graphics chip cuts and scales it and only the

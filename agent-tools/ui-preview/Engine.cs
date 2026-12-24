@@ -29,7 +29,7 @@ namespace UnityEngine
         public static implicit operator Color32(Color c) => new Color32(B(c.r), B(c.g), B(c.b), B(c.a)); public static implicit operator Color(Color32 c) => new Color(c.r / 255f, c.g / 255f, c.b / 255f, c.a / 255f); static byte B(float v) => (byte)MathF.Round(Mathf.Clamp01(v) * 255);
         public static void RGBToHSV(Color c, out float h, out float s, out float v) { v = MathF.Max(c.r, MathF.Max(c.g, c.b)); float m = MathF.Min(c.r, MathF.Min(c.g, c.b)), d = v - m; s = v > 0 ? d / v : 0; h = d == 0 ? 0 : v == c.r ? ((c.g - c.b) / d + 6) % 6 / 6 : v == c.g ? ((c.b - c.r) / d + 2) / 6 : ((c.r - c.g) / d + 4) / 6; }
         public static Color HSVToRGB(float h, float s, float v) { float F(float n) { float k = (n + h * 6) % 6; return v - v * s * MathF.Max(0, MathF.Min(k, MathF.Min(4 - k, 1))); } return new Color(F(5), F(3), F(1)); } }
-    public struct Color32 { public byte r, g, b, a; public Color32(byte x, byte y, byte z, byte w) { r = x; g = y; b = z; a = w; } }
+    public struct Color32 { public static Color32 Lerp(Color32 a, Color32 b, float t) => Color.Lerp(a, b, t); public byte r, g, b, a; public Color32(byte x, byte y, byte z, byte w) { r = x; g = y; b = z; a = w; } }
     public static class ColorUtility { public static bool TryParseHtmlString(string s, out Color c) { c = Color.white; try { s = s.TrimStart('#'); byte P(int i) => Convert.ToByte(s.Substring(i, 2), 16); c = new Color32(P(0), P(2), P(4), s.Length >= 8 ? P(6) : (byte)255); return true; } catch { return false; } }
         public static string ToHtmlStringRGB(Color c) { Color32 x = c; return $"{x.r:X2}{x.g:X2}{x.b:X2}"; } }
     public static class Mathf { public const float PI = MathF.PI, Deg2Rad = MathF.PI / 180, Rad2Deg = 180 / MathF.PI, Infinity = float.PositiveInfinity; public static float Clamp01(float v) => v < 0 ? 0 : v > 1 ? 1 : v; public static float Clamp(float v, float a, float b) => v < a ? a : v > b ? b : v; public static int Clamp(int v, int a, int b) => v < a ? a : v > b ? b : v;
@@ -116,7 +116,7 @@ namespace UnityEngine
         public static T GetBuiltinResource<T>(string n) where T : Object => null; public static void UnloadAsset(Object o) { }
     }
     public class Renderer : Component { } public class SpriteRenderer : Renderer { public Sprite sprite; public Color color = Color.white; public int sortingOrder; public bool flipY; } public class Camera : Behaviour { public Vector3 WorldToScreenPoint(Vector3 p) => p; }
-    public static class PlayerPrefs { static readonly Dictionary<string, int> _v = new Dictionary<string, int>(); public static int GetInt(string k, int d = 0) => _v.TryGetValue(k, out var v) ? v : d; public static void SetInt(string k, int v) => _v[k] = v; public static void Save() { } }
+    public static class PlayerPrefs { static readonly Dictionary<string, int> _v = new Dictionary<string, int>(); public static int GetInt(string k, int d = 0) => _v.TryGetValue(k, out var v) ? v : d; public static void SetInt(string k, int v) => _v[k] = v; static readonly Dictionary<string, string> _t = new Dictionary<string, string>(); public static string GetString(string k, string d = "") => _t.TryGetValue(k, out var v) ? v : d; public static void SetString(string k, string v) => _t[k] = v; public static void Save() { } }
     public class CanvasGroup : Behaviour { public float alpha = 1; public bool interactable, blocksRaycasts; } public class Canvas : Behaviour { public bool overrideSorting; public int sortingOrder; public RenderMode renderMode; public Canvas rootCanvas => this; }
 
     /// <summary>8-bit PNGs, bottom row first as Unity keeps them. A JPEG only gives its size.</summary>
@@ -138,7 +138,7 @@ namespace UnityEngine
 namespace UnityEngine.Rendering { public enum CompareFunction { Always, LessEqual } public enum BlendMode { One, Zero, SrcAlpha } }
 namespace UnityEngine.EventSystems
 {
-    public class PointerEventData { public Vector2 delta, position; public bool dragging; public int pointerId; } public class EventSystem : MonoBehaviour { public static EventSystem current; public int pixelDragThreshold; } public class StandaloneInputModule : MonoBehaviour { }
+    public class PointerEventData { public Vector2 delta, position; public bool dragging; public int pointerId; public Camera pressEventCamera; } public class EventSystem : MonoBehaviour { public static EventSystem current; public int pixelDragThreshold; } public class StandaloneInputModule : MonoBehaviour { }
     public interface IPointerDownHandler { } public interface IPointerUpHandler { } public interface IPointerExitHandler { } public interface IPointerClickHandler { void OnPointerClick(PointerEventData e); } public interface IBeginDragHandler { } public interface IDragHandler { } public interface IEndDragHandler { }
 }
 namespace UnityEngine.Events { public class UnityEvent { readonly List<Action> _a = new List<Action>(); public void AddListener(Action a) => _a.Add(a); public void RemoveAllListeners() => _a.Clear(); public void Invoke() { foreach (var a in _a.ToArray()) a(); } } }

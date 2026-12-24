@@ -604,7 +604,7 @@ namespace Ranksurge.Core
         public static int TrainCost(PlayerSave s, string key)
         {
             if (key == "kai") throw new RulesException("Kai levels up only by fighting");
-            return JsMath.RoundInt(GameData.XpToNext(LevelOf(s, key)) * 3);
+            return Training.CostAt(LevelOf(s, key));
         }
 
         /// <summary>The highest level training can reach: an Echo's rank sets its cap.</summary>

@@ -1,6 +1,7 @@
 // Runs the game's real menu screens without Unity and writes what each one draws, for draw.js to turn into pictures.
 //   dotnet run -- <out-dir> <WxH> <steps.txt>    then    node draw.js <out-dir> [pictures of hunters]
 // Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3>|map [district 0-6]|today|goals | day [hunter back from a trip] [hunter away] | sealed <normal> [medium] | close <team slot> (Home, step close) |
+// away <hours> [boss district] [who struck last] [turns] (then open home: the Night Post) | points <Kai's stat points> [sigils] | echo <boss> <level> <shards> | gold <amount> |
 // result <district> <breach> won|lost | back |
 // tap <button's words or name>[#n] | scroll <down> | shot <name>. See steps.txt. Not animated and not lit like the game: a check of the
 // layout and the words, not of how it looks on a phone.
@@ -37,6 +38,10 @@ static class Program
         else if (what == "close") { ((HomeScreen)_app.Current).StepClose(int.Parse(w[0])); }
         else if (what == "day") Day(w);
         else if (what == "sealed") { _app.Save.cleared = int.Parse(w[0]); _app.Save.clearedMedium = w.Length > 1 ? int.Parse(w[1]) : 0; }
+        else if (what == "away") { Ranksurge.Game.NightPostPage.Stamp(); PlayerPrefs.SetInt("nightpost.seen", (int)(Energy.Now() - long.Parse(w[0]) * 3600)); if (w.Length > 1) NightPostPage.Note(int.Parse(w[1]), Difficulty.Normal, w[2], int.Parse(w[3])); }
+        else if (what == "points") { _app.Save.kai.unspentPoints = int.Parse(w[0]); _app.Save.sigils = w.Length > 1 ? int.Parse(w[1]) : 0; }
+        else if (what == "echo") { _app.Save.echoes.Add(new EchoProgress { id = w[0], rank = "E", level = int.Parse(w[1]), shards = int.Parse(w[2]) }); }
+        else if (what == "gold") _app.Save.gold = int.Parse(w[0]);
         else if (what == "result") Result(int.Parse(w[0]), int.Parse(w[1]), w[2] == "won");
         else if (what == "tap") Tap(rest);
         else if (what == "back") { if (!OverlayBack.CloseTop(_app.UiRoot)) _app.Current.Back(); }

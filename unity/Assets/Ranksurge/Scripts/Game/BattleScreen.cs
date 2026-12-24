@@ -1545,6 +1545,8 @@ namespace Ranksurge.Game
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
             var arena = _rival != null ? Ladder.Finish(Save, _rival, winner, LoginCalendar.Today) : null;
             var outcome = _rival != null || _prologue != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"), 0, _tier);
+            if (outcome != null && outcome.won && outcome.firstClear && _breach == GameData.BreachesPerDistrict - 1)
+                NightPostPage.Note(_district, _tier, _review.LastBlow, _review.Turns);
             // The guide's steps move on in the same save as the fight's rewards, so a kill now can't split them.
             if (_prologue != null && winner == Side.Ally) Tutorial.WinPrologue(Save, TutorialFlow.Now);
             if (_tutorialStage) Tutorial.FinishStage1(Save, TutorialFlow.Pacing, winner, TutorialFlow.Now);

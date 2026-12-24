@@ -12,13 +12,18 @@ namespace Ranksurge.Core
         public int Turns { get; private set; }
         public bool Healed { get; private set; }
         public bool Shielded { get; private set; }
+        /// <summary>The team member whose hit felled the boss. Null when there was no boss, or a status finished it.</summary>
+        public string LastBlow { get; private set; }
 
         readonly Dictionary<string, string> _keys = new Dictionary<string, string>();
         readonly Dictionary<string, int> _taken = new Dictionary<string, int>();
+        readonly HashSet<string> _bosses;
+        string _hitBoss;
 
         /// <param name="units">Everyone in the fight, at its start.</param>
         public FightReview(IEnumerable<UnitState> units)
         {
+            _bosses = new HashSet<string>(units.Where(u => u.side == Side.Enemy && u.boss).Select(u => u.id));
             foreach (var u in units.Where(u => u.side == Side.Ally)) _keys[u.id] = u.kind == UnitKind.Hunter ? u.defId : "echo:" + u.defId;
         }
 
@@ -27,6 +32,10 @@ namespace Ranksurge.Core
             if (turn > Turns) Turns = turn;
             foreach (var e in events)
             {
+                if (e.type == EventType.Damage && e.targetId != null && _bosses.Contains(e.targetId))
+                    _hitBoss = e.sourceId != null && _keys.TryGetValue(e.sourceId, out var by) ? by : null;
+                if (e.type == EventType.StatusTick && _bosses.Contains(e.unitId)) _hitBoss = null; // a burn has no one's name on it
+                if (e.type == EventType.Death && _bosses.Contains(e.unitId)) LastBlow = _hitBoss;
                 if (e.type == EventType.Death) { if (_keys.TryGetValue(e.unitId, out var who)) Fell.Add(new Fall { key = who, turn = turn }); continue; }
                 if (e.targetId == null || !_keys.TryGetValue(e.targetId, out var key)) continue;
                 if (e.type == EventType.Damage) { _taken.TryGetValue(key, out int sum); _taken[key] = sum + e.amount; }

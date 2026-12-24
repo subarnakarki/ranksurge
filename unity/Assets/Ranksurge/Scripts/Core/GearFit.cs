@@ -126,9 +126,9 @@ namespace Ranksurge.Core
     public static class StatWords
     {
         /// <summary>In the order of <see cref="StatDetail.Values"/>.</summary>
-        public static readonly string[] Names = { "Health", "Attack", "Defence", "Speed", "Crit" };
+        public static readonly string[] Names = { "Health", "Attack", "Defense", "Speed", "Crit" };
 
-        public static string Name(SubStat k) => k == SubStat.AtkPct ? "Attack" : k == SubStat.HpPct ? "Health" : k == SubStat.DefPct ? "Defence" : k == SubStat.Spd ? "Speed" : "Crit";
+        public static string Name(SubStat k) => k == SubStat.AtkPct ? "Attack" : k == SubStat.HpPct ? "Health" : k == SubStat.DefPct ? "Defense" : k == SubStat.Spd ? "Speed" : "Crit";
 
         public static string Value(SubStat k, double v) => k == SubStat.Crit ? $"{Math.Round(v * 100)}%" : k == SubStat.Spd ? $"{v:0}" : $"{v:0}%";
 

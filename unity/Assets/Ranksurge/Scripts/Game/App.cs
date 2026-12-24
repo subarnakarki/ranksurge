@@ -269,8 +269,14 @@ namespace Ranksurge.Game
             Resources.UnloadUnusedAssets();
         }
 
-        void OnApplicationPause(bool paused) { if (paused) { Persist(); CloudSync.Flush(); ErrorReport.Flush(); } }
-        void OnApplicationQuit() { Persist(); CloudSync.Flush(); ErrorReport.Flush(); }
+        void OnApplicationPause(bool paused)
+        {
+            NightPostPage.Stamp();
+            if (!paused) { (_screen as HomeScreen)?.NightPost(); return; }
+            PlayerPrefs.Save(); // Android may end a paused game without a quit
+            Persist(); CloudSync.Flush(); ErrorReport.Flush();
+        }
+        void OnApplicationQuit() { NightPostPage.Stamp(); Persist(); CloudSync.Flush(); ErrorReport.Flush(); }
 
         /// <summary>Writes the save on this phone, and queues an upload to the cloud copy when something changed.</summary>
         public void Persist() { if (Save != null && SaveStore.Write(Save)) CloudSync.MarkDirty(); }

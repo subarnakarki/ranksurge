@@ -84,6 +84,19 @@ namespace Ranksurge.Game
             return b;
         }
 
+        /// <summary>
+        /// Turns an orange button off: grey, with what is missing in yellow. A faded orange one still looked like it would work.
+        /// Tapping it says <paramref name="why"/>.
+        /// </summary>
+        public static Button Off(this Button b, string why)
+        {
+            b.SetEnabled(false, why);
+            b.GetComponent<CanvasGroup>().alpha = 1;
+            b.GetComponent<Image>().color = Raised;
+            foreach (var t in b.GetComponentsInChildren<Text>()) t.color = t.gameObject.name == "sub" ? Ask : Dim;
+            return b;
+        }
+
         public static RectTransform Rt(this Component c) => (RectTransform)c.transform;
 
         /// <summary>A picture with a sentence beside it and a button on the right, for one setting or upgrade.</summary>

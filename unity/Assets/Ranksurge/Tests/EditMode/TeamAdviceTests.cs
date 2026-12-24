@@ -91,7 +91,7 @@ namespace Ranksurge.Tests
             var dir = Directory.GetCurrentDirectory();
             while (dir != null && !Directory.Exists(Path.Combine(dir, "Assets/Ranksurge/Scripts/Game"))) dir = Path.GetDirectoryName(dir);
             Assert.IsNotNull(dir, "the game's scripts were not found");
-            foreach (var page in new[] { "HomeScreen", "HunterStage", "FightScreen", "ResultPanel", "TeamScreen", "GearScreen", "MapPins", "MapScreen", "WorldMapScreen", "TodayScreen" })
+            foreach (var page in new[] { "HomeScreen", "HunterStage", "FightScreen", "ResultPanel", "TeamScreen", "GearScreen", "MapPins", "MapScreen", "WorldMapScreen", "TodayScreen", "RosterScreen", "HunterScreen", "HunterSheets", "NightPostPage" })
             {
                 var code = File.ReadAllText(Path.Combine(dir, "Assets/Ranksurge/Scripts/Game", page + ".cs"));
                 var bad = Regex.Match(code, @"(Art\.Painted|Art\.Tex|Icons\.Get|Resources\.Load[^(]*)\([^;\n]*\b(key|_key|who|hunterId)\b");
