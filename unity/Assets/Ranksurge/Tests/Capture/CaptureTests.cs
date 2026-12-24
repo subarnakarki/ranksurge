@@ -1243,7 +1243,7 @@ namespace Ranksurge.Tests
                 canvas.planeDistance = 1f;
                 cam.targetTexture = rt;
                 Time.captureFramerate = Fps;
-                App.I.Show(new HomeScreen());
+                App.I.Show(new SquareScreen());
                 for (int f = 0; f < 10; f++) yield return null;
                 foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None))
                     if (mf.sharedMesh != null && mf.sharedMesh.name.StartsWith("plaza-core")) plaza = true;
@@ -1259,7 +1259,7 @@ namespace Ranksurge.Tests
                 };
                 foreach (var (name, pose) in poses)
                 {
-                    HomeScreen.HeldPose = pose;
+                    SquareScreen.HeldPose = pose;
                     for (int f = 0; f < 45; f++)
                     {
                         Fov(cam, HometownLayout.HFov, (float)W / H);
@@ -1272,7 +1272,7 @@ namespace Ranksurge.Tests
             }
             finally
             {
-                HomeScreen.HeldPose = null;
+                SquareScreen.HeldPose = null;
                 Time.captureFramerate = 0;
                 cam.targetTexture = null;
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;

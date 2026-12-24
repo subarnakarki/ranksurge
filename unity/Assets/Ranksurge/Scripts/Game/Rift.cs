@@ -146,6 +146,30 @@ namespace Ranksurge.Game
 
         public static void Close(Image sheet) { if (sheet) UnityEngine.Object.Destroy(sheet.gameObject); }
 
+        /// <summary>Energy, crystals and gold at the top right.</summary>
+        public static void Purse(Transform parent, PlayerSave s)
+        {
+            const float w = 640;
+            var box = Panel(parent, Ink.WithA(0.78f), "purse");
+            box.rectTransform.At(1, 1, -32, -22, w, 112);
+            Text One(int i, string icon, string value)
+            {
+                var part = Ui.Rect(box.transform, icon);
+                part.anchorMin = new Vector2(i / 3f, 0); part.anchorMax = new Vector2((i + 1) / 3f, 1); part.offsetMin = part.offsetMax = Vector2.zero;
+                var pic = Ui.Image(part, Icons.Currency(icon), Color.white, "icon");
+                pic.preserveAspect = true;
+                pic.rectTransform.At(0, 0.5f, 14, 0, 60, 60);
+                var t = Words(part, value, 40, Text, TextAnchor.MiddleLeft, true).Fits(28);
+                t.rectTransform.Fill(82, 0, 14, 0);
+                return t;
+            }
+            var energy = One(0, "energy", Energy.Amount(s, Energy.Now()).ToString());
+            energy.gameObject.AddComponent<EnergyClock>().Bind(s, energy, (sv, now) => Energy.Amount(sv, now).ToString());
+            var crystals = One(1, "crystals", Chrome.Short(s.crystals));
+            One(2, "gold", Chrome.Short(s.gold));
+            box.Tappable(() => EnergySheet.Open(s, () => { if (crystals) crystals.text = Chrome.Short(s.crystals); }));
+        }
+
         // ---------- hunters ----------
 
         /// <summary>The hunter's face and chest from their own portrait, cropped by the game's face table.</summary>

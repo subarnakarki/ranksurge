@@ -276,29 +276,66 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             var color = Chrome.KeyColor(_key);
-            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.8f);
-            var glow = Ui.Image(Root, Art.Glow, color.WithA(0.55f), "glow");
-            glow.rectTransform.AtC(0.5f, 1, 0, -560, 1300, 900);
-            glow.gameObject.AddComponent<Pulse>();
-            // Stars show on the portrait: aura, rune and wings behind it, sparks and a halo in front.
-            int stars = RankLook.ForKey(Save, _key);
-            var lookColor = _key.StartsWith("echo:") ? Palette.SurgeGold : color;
-            UiRankLook.Add(Root, new Vector2(120, -560), new Vector2(560, 820), stars, lookColor, false);
-            var body = Ui.Image(Root, Chrome.KeyBody(_key), Color.white, "art");
-            body.preserveAspect = true;
-            body.rectTransform.AtC(0.5f, 1, 120, -560, 900, 820);
-            UiRankLook.Add(Root, new Vector2(120, -560), new Vector2(560, 820), stars, lookColor, true);
-            var shade = Ui.Image(Root, Art.GradientV, Palette.NavyDeep.WithA(0.9f), "shade");
-            shade.rectTransform.Strip(false, 0, 1180);
+            // The live model on a painted stage, turned and zoomed the same way as on Home.
+            _set = new GameObject("hunter-stage").transform;
+            _set.SetParent(World, false);
+            Aim();
+            _arena = new Arena(_set, 3, stage: 0, backdrop: Art.StageBackdrop(GameData.Districts[3].id, 0));
+            _hunter = new HunterStage(_set, _key, ModelHeight, Vector3.zero, 0, 2.4f) { Turned = _lastTurned };
+            CameraBackdrop.Live = new[] { Vector3.zero };
+            var pad = Ui.Image(FullRoot, Art.Pixel, Color.clear, "turn-pad");
+            pad.rectTransform.Fill();
+            pad.raycastTarget = true;
+            var cam = pad.gameObject.AddComponent<HomeCameraPad>();
+            cam.Swing = dx => _hunter.Turned -= dx * 0.35f;
+            cam.Zoom = k => { _near = Mathf.Clamp(_near * k, 0.45f, 1.1f); Aim(); };
+            Ui.Image(FullRoot, Art.GradientV, Rift.Ink.WithA(0.8f), "shade-top").rectTransform.Strip(true, 0, 420);
+            var floor = Ui.Image(Root, Art.Pixel, Rift.Ink.WithA(0.93f), "floor");
+            floor.rectTransform.Fill(-3000, -3000, -3000, 960);
+            floor.raycastTarget = true; // dragging the lists must not turn the hunter
+            var fade = Ui.Image(Root, Art.GradientV, Rift.Ink.WithA(0.93f), "fade"); // clear at the top, into the floor
+            fade.rectTransform.Strip(true, -640, 320, -3000);
+            fade.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+            fade.rectTransform.anchoredPosition = new Vector2(0, -800);
+            fade.rectTransform.localScale = new Vector3(1, -1, 1);
 
             Chrome.TopBar(Root, Save, "", () => App.Show(new RosterScreen()));
             Header(color);
+            HomeScreen.TurnButtons(Root, Root.rect.height - 730, () => _hunter, () => { _near = _near < 0.5f ? 1 : _near - 0.25f; Aim(); });
             Tabs(-980);
             if (_tab == 0) Stats(Scroll.Make(Root, "stats", 30, 40, 30, 1090).content);
             else Skills(Scroll.Make(Root, "skills", 30, 40, 30, 1090).content); // scrolls on short screens
         }
 
         public override void Back() => App.Show(new RosterScreen());
+
+        const float ModelHeight = 1.9f, HFov = 26f;
+        Transform _set;
+        Arena _arena;
+        HunterStage _hunter;
+        float _t, _near = 1;
+        // Tapping a tab or a skill builds the page again: the hunter stays as they were turned.
+        float _lastTurned;
+
+        void Aim()
+        {
+            float tall = FullRoot.rect.height, low = Root.anchorMin.y * tall + Root.offsetMin.y;
+            var (pos, rot) = HunterStage.Look(ModelHeight, tall, low + Root.rect.height - 750, 190, _near, HFov, 190);
+            App.Camera3D(pos, pos + rot * Vector3.forward, HFov);
+        }
+
+        public override void Tick(float dt)
+        {
+            _t += dt;
+            _arena?.Tick(dt, Array.Empty<UnitView>());
+            _hunter?.Tick(_t);
+        }
+
+        public override void Close()
+        {
+            CameraBackdrop.Live = null;
+            if (_hunter != null) _lastTurned = _hunter.Turned;
+        }
 
         void Header(Color color)
         {

@@ -341,6 +341,14 @@ namespace Ranksurge.Game
             float top = Along((x + 1) * 50, 0, 39f, 7, 11f, 15, 42f, 24, 19f, 31, 50f, 42, 8f, 50, 36f, 58, 17f, 69, 53f, 77, 22f, 88, 44f, 95, 14f, 100, 39f);
             return Mathf.Clamp01((1 - y) * 28 - top + 0.5f);
         }));
+        // The rip in the sky on Home: its top and bottom edges, as (percent across, percent down) pairs.
+        static float TearTop(float u) => Along(u, 0, 60f, 8, 47f, 14, 54f, 25, 27f, 33, 35f, 46, 7f, 55, 18f, 69, 2f, 78, 20f, 89, 13f, 100, 29f);
+        static float TearEnd(float u) => Along(u, 0, 70f, 10, 80f, 21, 75f, 30, 93f, 43, 85f, 53, 98f, 66, 71f, 75, 80f, 86, 48f, 92, 55f, 100, 47f);
+        static float InTear(float x, float y) { float u = (x + 1) * 50, v = (1 - y) * 50; return Mathf.Min(v - TearTop(u), TearEnd(u) - v); }
+        /// <summary>The shape of the rip, to cut a picture with (a Mask).</summary>
+        public static Sprite Tear => Cached("tear", () => Alpha(512, 320, (x, y) => Mathf.Clamp01(InTear(x, y) * 2f)));
+        /// <summary>Its burning edge, drawn over the cut.</summary>
+        public static Sprite TearRim => Cached("tear-rim", () => Alpha(512, 320, (x, y) => { float d = InTear(x, y); return Mathf.Clamp01(d * 1.6f + 1f) * Mathf.Clamp01((2.6f - d) * 0.9f); }));
         /// <summary>A small up arrow: a better piece.</summary>
         public static Sprite Up => Cached("up", () => Alpha(64, 64, (x, y) => Mathf.Clamp01((0.8f - y - Mathf.Abs(x) * 1.7f) * 16f) * Mathf.Clamp01((y + 0.75f) * 32f)));
 

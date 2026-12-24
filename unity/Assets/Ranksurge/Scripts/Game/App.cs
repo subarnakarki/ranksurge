@@ -102,8 +102,6 @@ namespace Ranksurge.Game
         void StartGame()
         {
             TutorialFlow.Boot(this);
-            // The home square is read while the title shows.
-            if (!Tutorial.Active(Save)) Arena.PreparePlaza();
             Show(Tutorial.Active(Save) ? TutorialFlow.Route() : new TitleScreen());
             CloudSync.Start();
         }

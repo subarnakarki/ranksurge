@@ -1,7 +1,8 @@
 # Rift UI: a new look, new flows and what would bring players back
 
-**Version 1.4** · history:
+**Version 1.5** · history:
 
+- 1.5 (2026-12-24): Subarna picked this dark look. The screens are built in [the dark screens](2026-12-24-dark-screens-build.md).
 - 1.4 (2026-12-24): oaths show pictures of what you give up instead of stitches, per Subarna, and the fixes from the
   [last review](2026-12-24-ui-themes.md), which also draws three other looks. Pictures 1 to 7 are redrawn; picture 8 shows 1.3.
 - 1.3 (2026-12-24): twenty-five screens. New team, gear, stash and selling screens, and the nine fixes from the
@@ -15,7 +16,7 @@
   quality-of-life ideas; then for mocks before any code, with the 17 December mocks removed and a fresh start; then for a
   modern UI that fits this game and does things other games do not.
 
-**Status:** mocks ready, waiting on Subarna's pick of a look. Only the team, gear, stash and selling screens and the oath pictures are built.
+**Status:** look picked, being built. Only the team, gear, stash and selling screens and the oath pictures are built.
 
 **Mocks:** [tappable canvas](https://claude.ai/artifact/ANGugEmfhbCcLGfgsuvaX7) (private to Subarna until shared) and
 pictures: [the fight](art/rift-ui/1-fight.jpg), [Home and hunters](art/rift-ui/2-hunters.jpg), [after the fight](art/rift-ui/3-after-the-fight.jpg),

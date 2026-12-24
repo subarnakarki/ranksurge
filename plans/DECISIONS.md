@@ -2,6 +2,8 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-24: The interface keeps the current dark look, not Line, Market or Page, per Subarna ("I like the current dark theme the most. Let's do that"). Read as the go-ahead to build the remaining dark mocks in the game. See plans/2026-12-24-dark-screens-build.md.
+- 2026-12-24: "Better gear" is worked out for the hunter who would wear it, per Subarna ("Fix better gear also."). See plans/2026-12-24-team-and-gear-build.md.
 - 2026-12-24: The wolf minion grows from 60% to 80% of the ordinary monster height, per Subarna ("wolf is so tiny now.... fix that"). It is still less bulky than every boss, and smaller enemies now stand in front of bigger ones so it hides nobody. See plans/2026-12-23-battle-feel-and-size-build.md.
 - 2026-12-24: The team and gear screens are built in the game, per Subarna ("yes to all three, start building the team and gear screens"). Read as also agreeing to: item ranks S, A, B, C and D from 85, 68, 50 and 32% of the best roll; weapons only add stats and never change the 3D weapon; "Suggested power" stays. The oath pictures are redrawn to show what each oath does ("the icons for oats dont really make sense"). See plans/2026-12-24-team-and-gear-build.md.
 - 2026-12-24: The team and gear screens are drawn as mocks with the nine fixes, and gear gets another way to be sold than by rarity, based on its stats, per Subarna ("yes, draw the team and gear screens with the nine fixes"). Item ranks were Subarna's idea and are a proposal, not decided. See plans/2026-12-24-team-and-gear-review.md.

@@ -266,7 +266,7 @@ namespace Ranksurge.Game
             ring.Tappable(() =>
             {
                 if (!open) { Chrome.Toast("Clear the breach before this one first"); return; }
-                new BreachSheet(Root, Save, _district, bb).Open();
+                App.Show(new FightScreen(_district, bb, Tier));
             });
             ring.raycastTarget = true;
         }
@@ -285,156 +285,9 @@ namespace Ranksurge.Game
         }
     }
 
-    /// <summary>The panel before a fight: enemies, rewards, the team, oaths and Fight.</summary>
-    public sealed class BreachSheet
+    /// <summary>What starting a breach needs: enough energy, and room in the stash for a chain of repeats. The page itself is FightScreen.</summary>
+    public static class BreachSheet
     {
-        readonly RectTransform _root;
-        readonly PlayerSave _s;
-        readonly int _d, _b;
-        readonly Difficulty _t;
-        readonly HashSet<OathId> _oaths = new HashSet<OathId>();
-
-        public BreachSheet(RectTransform root, PlayerSave s, int d, int b, IEnumerable<OathId> oaths = null)
-        {
-            _root = root; _s = s; _d = d; _b = b; _t = Difficulties.Selected(s);
-            if (oaths != null) _oaths.UnionWith(oaths);
-        }
-
-        /// <summary>To the team screen for this fight, and back to this same sheet with the oaths still taken.</summary>
-        void EditTeam() => App.I.Show(new TeamScreen(TeamScreen.Fight.At(_d, _b, _t), () =>
-        {
-            App.I.Show(new MapScreen(_d));
-            new BreachSheet(App.I.UiRoot, _s, _d, _b, _oaths).Open();
-        }));
-
-        public void Open()
-        {
-            var shade = Popup.Shade(_root, Palette.NavyDeep.WithA(0.7f), "sheet");
-            void Close() { if (shade) UnityEngine.Object.Destroy(shade.gameObject); }
-            shade.Tappable(Close);
-
-            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "panel");
-            panel.rectTransform.At(0.5f, 0, 0, 0, 1080, 1320);
-            panel.raycastTarget = true;
-            panel.gameObject.AddComponent<Button>(); // swallow taps so they don't close the sheet
-            var edge = Ui.Image(panel.transform, Art.Pixel, Palette.Gold.WithA(0.5f), "edge");
-            edge.rectTransform.Strip(true, 0, 3, 40);
-
-            bool boss = _b == GameData.BreachesPerDistrict - 1;
-            var d = GameData.Districts[_d];
-            int level = Difficulties.Level(_d, _b, _t);
-            var title = Ui.Text(panel.transform, boss ? $"Boss  {d.bossName}" : $"Breach {_d + 1}-{_b + 1}", 56, boss ? Palette.HpEnemy : Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
-            title.rectTransform.Strip(true, -30, 80, 50);
-            var sub = Ui.Text(panel.transform, $"{d.name} · {Arena.StageName(_d, _b)} · {(_t == Difficulty.Normal ? "" : Difficulties.Name(_t) + " · ")}Enemy level {level}", 32, Palette.TextDim, TextAnchor.MiddleLeft);
-            sub.rectTransform.Strip(true, -110, 50, 50);
-
-            // Enemies
-            var enemies = Breach.Enemies(_d, _b, _t);
-            var row = Ui.Rect(panel.transform, "enemies").Strip(true, -180, 180, 50);
-            for (int i = 0; i < enemies.Count; i++)
-            {
-                var e = enemies[i];
-                var f = Ui.Image(row, Art.Circle, e.boss ? Palette.HpEnemy : Palette.Hex("#7F1D1D"), "e" + i);
-                f.rectTransform.At(0, 0.5f, i * 190, 0, 160, 160);
-                var pic = Ui.Image(f.transform, Art.MonsterRound(e.id, e.boss), Color.white, "pic");
-                pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
-                var tb = Icons.TypeBadgeFor(f.transform, e.id);
-                if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 57, -57, 48, 48);
-                var lv = Ui.Text(f.transform, $"Lv {e.level}", 24, Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
-                lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
-            }
-            // Which types hit these enemies hard: helps pick the team.
-            var foeTypes = enemies.Select(x => GameData.TypeOf(x.id)).Where(a => !Affinities.IsNeutral(a)).Distinct().ToList();
-            if (foeTypes.Count > 0)
-            {
-                var tip = Ui.Text(panel.transform, "Strong here: " + string.Join("  ", foeTypes.Select(a => $"<color={Affinities.Hex(Affinities.WeakTo(a))}>● {Affinities.WeakTo(a)}</color>")), 26, Palette.TextDim, TextAnchor.MiddleRight, true);
-                tip.rectTransform.Strip(true, -110, 50, 50);
-            }
-
-            // Rewards
-            var rw = Breach.Rewards(Difficulties.RewardLevel(_d, _b, _t), !Progression.IsBreachCleared(_s, _d, _b, _t), _t == Difficulty.Normal);
-            string crystalsPart = rw.crystals > 0 ? $"<color=#7DD3FC>◆ {rw.crystals}</color>   " : "";
-            // Sealing a tier pays a one-time crystal bonus; say so on the sheet that starts the fight.
-            bool sealsTier = _t != Difficulty.Normal && _d == GameData.Districts.Length - 1 && _b == GameData.BreachesPerDistrict - 1
-                && !Progression.IsBreachCleared(_s, _d, _b, _t);
-            string sealPart = sealsTier ? $"   <color=#7DD3FC>◆ {Difficulties.TierCompletionCrystals} for sealing {Difficulties.Name(_t)}</color>" : "";
-            var rewards = Ui.Text(panel.transform, $"Rewards  {crystalsPart}<color=#F2C86B>● {rw.gold:N0}</color>   {rw.xp} XP   + gear drops{sealPart}", 32, Palette.TextMain, TextAnchor.MiddleLeft, true);
-            rewards.rectTransform.Strip(true, -380, 60, 50);
-            // Replays cost energy; a first clear is free.
-            int cost = Energy.CostFor(_s, _d, _b, _t);
-            var energyLine = Ui.Text(panel.transform, cost > 0 ? $"<color=#FACC15>{cost} energy</color> per run" : "First clear: no energy", 30, Palette.TextDim, TextAnchor.MiddleRight, true);
-            energyLine.rectTransform.Strip(true, -320, 50, 50);
-
-            // Team
-            var teamLabel = Ui.Text(panel.transform, TeamLine(), 32, Palette.TextDim, TextAnchor.MiddleLeft, true);
-            teamLabel.rectTransform.Strip(true, -460, 50, 50);
-            var team = Ui.Rect(panel.transform, "team").Strip(true, -520, 170, 50);
-            for (int i = 0; i < _s.team.Count; i++)
-            {
-                var key = _s.team[i];
-                var f = Ui.Image(team, Art.Circle, string.IsNullOrEmpty(key) ? new Color(1, 1, 1, 0.1f) : Chrome.KeyColor(key), "m" + i);
-                f.rectTransform.At(0, 0.5f, i * 190, 0, 160, 160);
-                if (string.IsNullOrEmpty(key)) { var plus = Ui.Text(f.transform, "+", 70, Palette.TextDim); plus.rectTransform.Fill(); continue; }
-                var pic = Ui.Image(f.transform, Chrome.KeyRound(key), Color.white, "pic");
-                pic.rectTransform.Fill(6, 6, 6, 6); pic.preserveAspect = true;
-                var tb = Icons.TypeBadgeFor(f.transform, key);
-                if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 57, -57, 48, 48);
-                var lv = Ui.Text(f.transform, $"Lv {Progression.LevelOf(_s, key)}", 24, Palette.TextMain, TextAnchor.MiddleCenter, true).Outlined(Color.black, 2);
-                lv.rectTransform.AtC(0.5f, 0, 0, 8, 160, 34);
-            }
-            var edit = Ui.Button(team, "Edit team", EditTeam, Ui.Style.Secondary, 30);
-            edit.GetComponent<RectTransform>().At(1, 0.5f, 0, 0, 190, 90);
-
-            // Oaths
-            var oathLabel = Ui.Text(panel.transform, "Oaths: take a restriction for more attack", 30, Palette.TextDim, TextAnchor.MiddleLeft, true);
-            oathLabel.rectTransform.Strip(true, -710, 50, 50);
-            int k = 0;
-            foreach (var o in Oaths.All.Values)
-            {
-                var oath = o;
-                var chip = Ui.Panel(panel.transform, new Color(1, 1, 1, 0.07f), "oath");
-                chip.rectTransform.Strip(true, -770 - k * 100, 88, 50);
-                chip.color = _oaths.Contains(oath.id) ? Palette.Bad.WithA(0.75f) : new Color(1, 1, 1, 0.07f);
-                var sign = Ui.Image(chip.transform, Icons.Oath(oath.id), Color.white, "icon");
-                sign.preserveAspect = true;
-                sign.rectTransform.At(0, 0.5f, 14, 0, 72, 72);
-                var t = Ui.Text(chip.transform, $"<b>{o.name}</b>  <color=#FCA5A5>+{o.attackBonus:P0} attack</color>\n<size=24>{o.description}</size>", 30, Palette.TextMain, TextAnchor.MiddleLeft);
-                t.rectTransform.Fill(102, 0, 24, 0);
-                chip.Tappable(() =>
-                {
-                    if (!_oaths.Remove(oath.id)) _oaths.Add(oath.id);
-                    chip.color = _oaths.Contains(oath.id) ? Palette.Bad.WithA(0.75f) : new Color(1, 1, 1, 0.07f);
-                });
-                k++;
-            }
-
-            var fight = Ui.Button(panel.transform, boss ? "Face the boss" : "Fight", () => Fight(), boss ? Ui.Style.Danger : Ui.Style.Primary, 52);
-            if (Progression.IsBreachCleared(_s, _d, _b, _t))
-            {
-                // Cleared before: fight it again several times on Auto, with one loot screen at the end.
-                fight.GetComponent<RectTransform>().AtC(0.5f, 0, -250, 110, 460, 140);
-                var rep = Ui.Text(panel.transform, "Repeat on Auto", 26, Palette.TextDim, TextAnchor.MiddleCenter, true);
-                rep.rectTransform.AtC(0.5f, 0, 261, 216, 480, 40);
-                var choices = Progression.RepeatChoices(_s);
-                float step = 500f / choices.Length;
-                for (int i = 0; i < choices.Length; i++)
-                {
-                    int n = choices[i];
-                    var b = Ui.Button(panel.transform, "×" + n, () => { Close(); Repeat(_root, _s, _d, _b, n, _oaths.ToList(), _t); }, Ui.Style.Secondary, 40);
-                    b.GetComponent<RectTransform>().AtC(0.5f, 0, 20 + step * (i + 0.5f), 110, step - 16, 140);
-                }
-            }
-            else fight.GetComponent<RectTransform>().AtC(0.5f, 0, 0, 110, 640, 140);
-            App.I.StartCoroutine(Tween.Value(0.25f, x => { if (panel) panel.rectTransform.anchoredPosition = new Vector2(0, Mathf.Lerp(-600, 0, x)); }, Ease.OutCubic));
-        }
-        /// <summary>The team's Power beside what this district asks for: red when well short, amber when a little short.</summary>
-        string TeamLine()
-        {
-            int have = Progression.TeamPower(_s), need = Breach.PowerFor(_d, _t);
-            string color = have >= need ? "#4ADE80" : have >= need * 0.85f ? "#FACC15" : "#F87171";
-            return need == 0 ? $"Your team · power {have:N0}" : $"Your team · power <color={color}>{have:N0}</color> · suggested {need:N0}";
-        }
-
         /// <summary>
         /// Checks the stash has room for what the chain could drop, then runs it. When it might not, the player
         /// can sell spare gear first or go ahead with the extras turned into gold.
@@ -475,15 +328,5 @@ namespace Ranksurge.Game
             EnergySheet.Short(s, cost, 1, 0, _ => { });
             return false;
         }
-
-        /// <summary>A district's first breach plays its opening scene the first time (Normal only; Medium and Hard go straight in).</summary>
-        void Fight()
-        {
-            int d = _d, b = _b; var oaths = _oaths; var t = _t;
-            if (!EnoughForReplay(_s, d, b, t)) return;
-            if (b == 0 && t == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, b, oaths));
-            else App.I.Show(new BattleScreen(d, b, oaths, t));
-        }
     }
-
 }

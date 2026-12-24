@@ -115,7 +115,8 @@ namespace UnityEngine
         public static T Load<T>(string n) where T : Object { if (Got.TryGetValue(n, out var o)) return o as T; string f = new[] { ".png", ".jpg", ".ttf" }.Select(x => System.IO.Path.Combine(Folder, n + x)).FirstOrDefault(File.Exists); o = f == null ? null : f.EndsWith(".ttf") ? (Object)new Font() : new Texture2D(f); if (!(o is null)) o.name = System.IO.Path.GetFileNameWithoutExtension(f); Got[n] = o; return o as T; }
         public static T GetBuiltinResource<T>(string n) where T : Object => null; public static void UnloadAsset(Object o) { }
     }
-    public class Renderer : Component { } public class SpriteRenderer : Renderer { public Sprite sprite; public Color color = Color.white; public int sortingOrder; public bool flipY; } public class Camera : Behaviour { }
+    public class Renderer : Component { } public class SpriteRenderer : Renderer { public Sprite sprite; public Color color = Color.white; public int sortingOrder; public bool flipY; } public class Camera : Behaviour { public Vector3 WorldToScreenPoint(Vector3 p) => p; }
+    public static class PlayerPrefs { static readonly Dictionary<string, int> _v = new Dictionary<string, int>(); public static int GetInt(string k, int d = 0) => _v.TryGetValue(k, out var v) ? v : d; public static void SetInt(string k, int v) => _v[k] = v; }
     public class CanvasGroup : Behaviour { public float alpha = 1; public bool interactable, blocksRaycasts; } public class Canvas : Behaviour { public bool overrideSorting; public int sortingOrder; public RenderMode renderMode; public Canvas rootCanvas => this; }
 
     /// <summary>8-bit PNGs, bottom row first as Unity keeps them. A JPEG only gives its size.</summary>

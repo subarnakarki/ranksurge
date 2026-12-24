@@ -3,10 +3,13 @@
 //   node draw.js <out-dir> [folder with front-<hunter>.webp from hunter-shots.js] [scale, 1 = 1080 wide]
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const paint = async ({ d, imgs, who, scale }) => {
-  const cv = document.createElement('canvas'); cv.width = 1080 * scale; cv.height = Math.round(d.h * scale); const g = cv.getContext('2d'); g.scale(scale, scale); const notes = [];
+  let cv = document.createElement('canvas'); cv.width = 1080 * scale; cv.height = Math.round(d.h * scale); let g = cv.getContext('2d'); g.scale(scale, scale); const notes = [];
   const load = async u => { const i = new Image(); i.src = u; await i.decode(); return i; }; const got = {}; for (const [k, u] of Object.entries(imgs)) got[k] = await load(u);
-  if (d.body) { if (d.body.back && got[d.body.back]) { const b = got[d.body.back], k = Math.max(1080 / b.width, d.h / b.height); g.drawImage(b, (1080 - b.width * k) / 2, (d.h - b.height * k) / 2, b.width * k, b.height * k); }
-    if (who) { const p = await load(who), c = new OffscreenCanvas(p.width, p.height).getContext('2d'); c.drawImage(p, 0, 0); const px = c.getImageData(0, 0, p.width, p.height).data; let t = p.height, b = 0; for (let y = 0; y < p.height; y++) for (let x = 0; x < p.width; x++) if (px[(y * p.width + x) * 4 + 3] > 60) { t = Math.min(t, y); b = y; } const k = (d.body.feet - d.body.head) / (b - t); g.drawImage(p, 540 - p.width * k / 2, d.body.head - t * k, p.width * k, p.height * k); } }
+  if (d.body) { const all = d.body.who;
+    if (d.body.back && got[d.body.back]) { // About as CameraBackdrop hangs it: the painted floor starts just above the farthest feet.
+      const b = got[d.body.back], want = Math.min(d.h, ...all.map(w => w.feet)) - d.h * 0.025; let k = Math.max(1080 / b.width, d.h / b.height), k0 = k, y = 0;
+      for (; k <= k0 * 1.5; k *= 1.01) { y = want - d.body.floor * b.height * k; if (y <= 0 && y + b.height * k >= d.h * 0.85) break; } y = Math.min(0, Math.max(y, d.h - b.height * k)); g.drawImage(b, (1080 - b.width * k) / 2, y, b.width * k, b.height * k); }
+    for (const w of all) { if (!who[w.who]) continue; const p = await load(who[w.who]), k = (w.feet - w.head) / 1.9 * 3 / p.height; /* hunter-shots.js: a 3 m frame, a 1.9 m hunter, feet 5% up */ g.drawImage(p, w.x - p.width * k / 2, w.feet - p.height * k * 0.95, p.width * k, p.height * k); } }
   const tints = {}; const tint = (i, key, col) => { const id = key + col; if (tints[id]) return tints[id]; const c = new OffscreenCanvas(i.width, i.height), x = c.getContext('2d'); const solid = col.replace(/,[^,]*\)$/, ',1)'); x.drawImage(i, 0, 0); if (solid !== 'rgba(255,255,255,1)') { x.globalCompositeOperation = 'multiply'; x.fillStyle = solid; x.fillRect(0, 0, i.width, i.height); x.globalCompositeOperation = 'destination-in'; x.drawImage(i, 0, 0); } return tints[id] = c; };
   const alpha = c => +c.match(/([\d.]+)\)$/)[1];
   const picture = (i, col, dx, dy) => { const src = tint(got[i.src], i.src, col), [u, v, w, h] = i.uv; g.globalAlpha = alpha(col); g.save(); g.translate(dx, dy);
@@ -24,7 +27,11 @@ const paint = async ({ d, imgs, who, scale }) => {
     if (Math.max(...L.wide) > i.w + 1 && i.w > 0) notes.push(`too wide by ${Math.round(Math.max(...L.wide) - i.w)}: "${plain}"`); else if (L.tall > i.h + 6 + (i.over ? size * 0.35 : 0)) notes.push(`too tall by ${Math.round(L.tall - i.h)} at ${size}px: "${plain}"`); if (size * i.s < 26) notes.push(`small, ${Math.round(size * i.s)}px: "${plain}"`);
     const row = Math.floor(i.al / 3), side = i.al % 3, y0 = row === 0 ? 0 : row === 1 ? (i.h - L.tall) / 2 : i.h - L.tall; const go = (dx, dy, one) => { g.save(); g.translate(i.x + dx, i.y + dy); g.scale(i.s, i.s); L.lines.forEach((l, n) => { let x = side === 0 ? 0 : side === 1 ? (i.w - L.wide[n]) / 2 : i.w - L.wide[n]; for (const e of l) { g.font = `${e.px}px "${i.font}"`; g.fillStyle = one || e.col; g.fillText(e.w, x, y0 + L.up + n * L.step); x += e.wd; } }); g.restore(); };
     for (const f of i.fx) for (const [a, b] of f.line ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : [[1, 1]]) go(f.dx * a, f.dy * b, f.c); go(0, 0); };
-  for (const i of d.items) { g.save(); if (i.clip) { g.beginPath(); g.rect(i.clip[0], i.clip[1], i.clip[2] - i.clip[0], i.clip[3] - i.clip[1]); g.clip(); } if (i.t === 'rect') { g.fillStyle = i.col; g.fillRect(i.x, i.y, i.w, i.h); } else if (i.t === 'img') { for (const f of i.fx) picture(i, f.c, f.dx, f.dy); picture(i, i.col, 0, 0); } else words(i); g.restore(); }
+  const under = [];
+  for (const i of d.items) {
+    if (i.t === 'mask') { under.push([g, i.by]); const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; g = c.getContext('2d'); g.scale(scale, scale); continue; }
+    if (i.t === 'unmask') { const [back, by] = under.pop(); g.globalCompositeOperation = 'destination-in'; const c = document.createElement('canvas'), top = g; c.width = cv.width; c.height = cv.height; g = c.getContext('2d'); g.scale(scale, scale); picture(by, by.col, 0, 0); top.setTransform(1, 0, 0, 1, 0, 0); top.drawImage(c, 0, 0); back.save(); back.setTransform(1, 0, 0, 1, 0, 0); back.drawImage(top.canvas, 0, 0); back.restore(); g = back; continue; }
+    g.save(); if (i.clip) { g.beginPath(); g.rect(i.clip[0], i.clip[1], i.clip[2] - i.clip[0], i.clip[3] - i.clip[1]); g.clip(); } if (i.t === 'rect') { g.fillStyle = i.col; g.fillRect(i.x, i.y, i.w, i.h); } else if (i.t === 'img') { for (const f of i.fx) picture(i, f.c, f.dx, f.dy); picture(i, i.col, 0, 0); } else words(i); g.restore(); }
   return { url: cv.toDataURL('image/jpeg', 0.92), notes };
 };
 (async () => {
@@ -34,7 +41,9 @@ const paint = async ({ d, imgs, who, scale }) => {
     const d = JSON.parse(fs.readFileSync(path.join(dir, f))), name = f.replace('.json', '');
     if (!fonts) { await page.evaluate(async list => { for (const [n, u] of list) { const x = new FontFace(n, `url(${u})`); await x.load(); document.fonts.add(x); } }, fs.readdirSync(d.fonts).filter(x => x.endsWith('.ttf')).map(x => [x.replace('.ttf', ''), url(path.join(d.fonts, x))])); fonts = true; }
     const imgs = {}; for (const i of d.items) if (i.src) imgs[i.src] ||= url(i.src); if (d.body?.back) imgs[d.body.back] = url(d.body.back);
-    const pic = d.body && bodies && [d.body.who, d.body.who + '-d'].map(k => path.join(bodies, `front-${k}.webp`)).find(fs.existsSync); const r = await page.evaluate(paint, { d, imgs, who: pic ? url(pic) : null, scale: +scale });
+    for (const i of d.items) if (i.by?.src) imgs[i.by.src] ||= url(i.by.src);
+    const who = {}; for (const w of d.body?.who || []) { const f = bodies && [w.who, w.who + '-d'].map(k => path.join(bodies, `front-${k}.webp`)).find(fs.existsSync); if (f) who[w.who] = url(f); else console.log(`${name}: no picture of ${w.who}`); }
+    const r = await page.evaluate(paint, { d, imgs, who, scale: +scale });
     fs.writeFileSync(path.join(dir, name + '.jpg'), Buffer.from(r.url.split(',')[1], 'base64')); for (const n of new Set(r.notes)) console.log(`${name}: ${n}`);
   }
   await b.close();

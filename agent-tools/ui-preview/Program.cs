@@ -1,6 +1,7 @@
 // Runs the game's real menu screens without Unity and writes what each one draws, for draw.js to turn into pictures.
 //   dotnet run -- <out-dir> <WxH> <steps.txt>    then    node draw.js <out-dir> [pictures of hunters]
-// Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open team|gear <who>|roster|hunter <who>|breach |
+// Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3> | close <team slot> (Home, step close) |
+// result <district> <breach> won|lost | back |
 // tap <button's words or name>[#n] | scroll <down> | shot <name>. See steps.txt. Not animated and not lit like the game: a check of the
 // layout and the words, not of how it looks on a phone.
 using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Text.Json;
@@ -32,7 +33,9 @@ static class Program
     {
         var w = rest.Split(' ');
         if (what == "save") _app.Save = MakeSave(w);
-        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
+        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
+        else if (what == "close") { ((HomeScreen)_app.Current).StepClose(int.Parse(w[0])); }
+        else if (what == "result") Result(int.Parse(w[0]), int.Parse(w[1]), w[2] == "won");
         else if (what == "tap") Tap(rest);
         else if (what == "back") { if (!OverlayBack.CloseTop(_app.UiRoot)) _app.Current.Back(); }
         else if (what == "scroll") { foreach (var s in _canvas.GetComponentsInChildren<ScrollRect>().TakeLast(1)) s.content.anchoredPosition = new Vector2(s.content.anchoredPosition.x, Mathf.Clamp(float.Parse(rest), 0, Mathf.Max(0, s.content.rect.height - s.viewport.rect.height))); }
@@ -40,9 +43,23 @@ static class Program
         else throw new Exception("no such step");
     }
 
+    /// <summary>Plays the breach on the real rules until it ends the way asked, then opens the page after it. The rewards are the real ones.</summary>
+    static void Result(int d, int b, bool won)
+    {
+        var s = _app.Save;
+        for (int seed = 1; seed < 400; seed++)
+        {
+            var x = new Battle(Progression.TeamSetup(s, d, b, seed)); var review = new FightReview(x.Units); var ev = new List<BattleEvent>(); string id; int g = 0;
+            while (x.Outcome == null && (id = x.NextActor(ev)) != null && g++ < 5000) { review.Note(ev, x.Turn); ev.Clear(); review.Note(x.Act(x.AutoAction(id)), x.Turn); } review.Note(ev, x.Turn);
+            if ((x.Outcome == Side.Ally) != won) continue;
+            _app.Show(new Blank()); Ui.Clear(_app.UiRoot); new ResultPanel(_app.UiRoot, s, d, b, Progression.FinishBreach(s, d, b, x.Outcome.Value, new Rng(seed), "2026-12-24"), new List<OathId>(), review).Open(); return;
+        }
+        throw new Exception("no fight of 400 ended that way");
+    }
+
     static PlayerSave MakeSave(string[] a)
     {
-        var all = a[0].Split(','); int district = int.Parse(a[3]), want = int.Parse(a[4]); var rng = new Rng(7); var s = Progression.NewSave(); s.inventory.Clear(); s.kai.level = int.Parse(a[1]); s.cleared = (district + 1) * GameData.BreachesPerDistrict; s.gold = 48200; s.crystals = 1240;
+        var all = a[0].Split(','); int district = int.Parse(a[3]), want = int.Parse(a[4]); var rng = new Rng(7); var s = Progression.NewSave(); s.inventory.Clear(); s.kai.level = int.Parse(a[1]); s.cleared = (district + 1) * GameData.BreachesPerDistrict; s.gold = 48200; s.tutorialStep = (int)TutorialStep.Done; s.crystals = 1240;
         foreach (var id in all.Where(x => x != "kai" && s.Hunter(x) == null)) s.hunters.Add(new HunterProgress { id = id }); foreach (var h in s.hunters) h.level = int.Parse(a[2]); s.team = Enumerable.Range(0, 4).Select(i => i < all.Length ? all[i] : null).ToList();
         void Farm(int n, int from) { for (int i = 0; Progression.StashCount(s) < n; i++) { int d = from + i % (district + 1 - from); s.inventory.AddRange(Gear.RollLoot(rng, GameData.BreachLevel(d, GameData.BreachesPerDistrict - 1), new[] { true }, GameData.Districts[d].bossName, d).Where(g => g.rarity == 3)); } }
         if (want > 0) { Farm(want / 2, 0); foreach (var k in all) Progression.AutoEquip(s, k); Farm(want, Math.Max(0, district - 1)); } return s;
@@ -94,6 +111,7 @@ static class Program
                 else if (p is Text z && !string.IsNullOrEmpty(z.text)) item = new { t = "text", x, y, w = size.x, h = size.y, s = Math.Abs(sx), col, clip, fx, text = z.text, font = z.font ? z.font.name : "NunitoSans-SemiBold", size = z.fontSize, min = z.resizeTextForBestFit ? z.resizeTextMinSize : 0, max = z.resizeTextMaxSize, al = (int)z.alignment, wrap = z.horizontalOverflow == HorizontalWrapMode.Wrap, over = z.verticalOverflow == VerticalWrapMode.Overflow, line = z.lineSpacing };
                 if (item != null) list.Add((order, item));
             }
+            var mask = g.GetComponent<Mask>(); if (mask && list.Count > 0) { var by = list[^1].item; if (!mask.showMaskGraphic) list.RemoveAt(list.Count - 1); list.Add((order, new { t = "mask", by })); }
             var btn = g.GetComponent<Button>(); if (btn && btn.enabled && !hidden && w > 0 && (w < 100 || h < 100)) { var pad = g.Parts.OfType<Graphic>().FirstOrDefault()?.raycastPadding ?? default; float tw = w - pad.x - pad.z, th = h - pad.y - pad.w; if (tw < 99 || th < 99) { Console.WriteLine($"{name}: small button {tw:0}x{th:0} \"{g.name}\""); fail++; } }
             if (g.GetComponent<RectMask2D>() || g.GetComponent<Mask>()) clip = clip == null ? new[] { x, y, x + w, y + h } : new[] { Math.Max(clip[0], x), Math.Max(clip[1], y), Math.Min(clip[2], x + w), Math.Min(clip[3], y + h) };
             foreach (var c in r.Kids.OfType<RectTransform>().ToArray())
@@ -101,12 +119,17 @@ static class Program
                 var s = c.Size; float px = size.x * (c.anchorMin.x + (c.anchorMax.x - c.anchorMin.x) * c.pivot.x) + c.anchoredPosition.x, py = size.y * (c.anchorMin.y + (c.anchorMax.y - c.anchorMin.y) * c.pivot.y) + c.anchoredPosition.y; var k = c.localScale; if (k.x == 0 || k.y == 0) continue;
                 float left = px - s.x * (k.x < 0 ? 1 - c.pivot.x : c.pivot.x) * Math.Abs(k.x), top = size.y - py - s.y * (1 - c.pivot.y) * Math.Abs(k.y); Walk(c, x + left * Math.Abs(sx), y + top * Math.Abs(sy), sx * k.x, sy * k.y, alpha, clip, order);
             }
+            if (mask) list.Add((order, new { t = "unmask" }));
         }
+        foreach (var gr in _canvas.GetComponentsInChildren<CanvasGroup>()) gr.alpha = 1; _app.Current?.Tick(0.016f); for (int n = 0; n < 60; n++) _app.Current?.Tick(0.016f);
         Walk(_canvas, 0, 0, 1, 1, 1, null, 0); object body = null;
-        if (App.Cam is { } cam && App.Body is { } b0)
+        if (App.View is { } cam)
         {
-            var d = cam.at - cam.from; float far = MathF.Sqrt(d.sqrMagnitude), pitch = MathF.Atan2(-d.y, MathF.Sqrt(d.x * d.x + d.z * d.z)); float Y(float up) { float dy = up - cam.from.y, dz = MathF.Sqrt(d.x * d.x + d.z * d.z); float z = dz * MathF.Cos(pitch) - dy * MathF.Sin(pitch), v = dy * MathF.Cos(pitch) + dz * MathF.Sin(pitch); return _canvas.sizeDelta.y / 2 - v / z / MathF.Tan(cam.fov / 2 * Mathf.Deg2Rad) * 540; }
-            body = new { who = b0.key, feet = Y(0), head = Y(b0.height), back = App.Backdrop == null ? null : Resources.Load<Texture2D>("Art/" + App.Backdrop)?.Path };
+            var d = cam.at - cam.from; float flat = MathF.Sqrt(d.x * d.x + d.z * d.z), pitch = MathF.Atan2(-d.y, flat), k = 540 / MathF.Tan(cam.fov / 2 * Mathf.Deg2Rad);
+            // Every camera here looks along z, tilted down a little.
+            (float x, float y) At(Vector3 p) { p -= cam.from; float z = p.z * MathF.Cos(pitch) - p.y * MathF.Sin(pitch), v = p.y * MathF.Cos(pitch) + p.z * MathF.Sin(pitch); return (540 + p.x / z * k, _canvas.sizeDelta.y / 2 - v / z * k); }
+            var who = App.Bodies.Where(b => b.root && b.root.gameObject.activeInHierarchy).OrderByDescending(b => b.root.position.z).Select(b => { var f = At(b.root.position); return new { who = b.key, x = f.x, feet = f.y, head = At(b.root.position + Vector3.up * b.height).y }; }).ToList();
+            body = new { who, floor = App.Backdrop == null ? 0.62f : Art.BackdropFloor(App.Backdrop), back = App.Backdrop == null ? null : Resources.Load<Texture2D>("Art/" + App.Backdrop)?.Path };
         }
         File.WriteAllText(Path.Combine(_out, name + ".json"), JsonSerializer.Serialize(new { h = _canvas.sizeDelta.y, fonts = Path.Combine(Resources.Folder, "Fonts"), body, items = list.OrderBy(x => x.order).Select(x => x.item) }));
     }

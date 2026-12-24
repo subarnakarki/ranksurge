@@ -28,6 +28,8 @@ namespace Ranksurge.Game
         /// <summary>Set for an arena fight against a rival guild instead of a breach.</summary>
         readonly Rival _rival;
         Battle _battle;
+        /// <summary>Who fell and when, for the defeat page.</summary>
+        FightReview _review;
         readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
 
         static bool _auto;
@@ -110,6 +112,7 @@ namespace Ranksurge.Game
                     ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
                     : Progression.TeamSetup(Save, _district, _breach, seed, _oaths, _tier));
 
+            _review = new FightReview(_battle.Units);
             App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.BattleHFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
             _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach,
@@ -421,7 +424,13 @@ namespace Ranksurge.Game
             HideTargeting();
             string id;
             int guard = 0;
-            while (_battle.Outcome == null && (id = _battle.NextActor()) != null && guard++ < 5000) _battle.Act(_battle.AutoAction(id));
+            var start = new List<BattleEvent>();
+            while (_battle.Outcome == null && (id = _battle.NextActor(start)) != null && guard++ < 5000)
+            {
+                _review.Note(start, _battle.Turn); start.Clear();
+                _review.Note(_battle.Act(_battle.AutoAction(id)), _battle.Turn);
+            }
+            _review.Note(start, _battle.Turn);
             _active = null;
             RefreshUnits();
             RefreshTurnStrip();
@@ -509,6 +518,7 @@ namespace Ranksurge.Game
                 if (_statusSeen) { _statusSeen = false; yield return BattleTip(Tips.Statuses); }
                 var start = new List<BattleEvent>();
                 var actor = _battle.NextActor(start);
+                _review.Note(start, _battle.Turn);
                 if (start.Count > 0) yield return PlayStartEvents(start);
                 if (actor == null) break;
                 _active = actor;
@@ -540,6 +550,7 @@ namespace Ranksurge.Game
                 }
                 HideTargeting();
                 var events = _battle.Act(action);
+                _review.Note(events, _battle.Turn);
                 yield return Animate(events);
                 _active = null;
                 RefreshUnits();
@@ -1575,7 +1586,7 @@ namespace Ranksurge.Game
                 TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left a free summon behind. Let's see who answers."
                     : "Again. Stay on your feet this time.", null, TutorialFlow.Go);
             else if (_rival != null) ArenaResult.Open(Root, _rival, arena);
-            else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
+            else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths, _review).Open();
         }
     }
 

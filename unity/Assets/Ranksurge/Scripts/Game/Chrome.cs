@@ -180,62 +180,48 @@ namespace Ranksurge.Game
 
         public enum Tab { Home, Map, Heroes, Recruit, Missions }
 
+        static readonly (Tab tab, string label, Func<GameScreen> open)[] Tabs =
+        {
+            (Tab.Home, "City", () => new HomeScreen()), (Tab.Heroes, "Hunters", () => new RosterScreen()), (Tab.Map, "Map", () => new WorldMapScreen()),
+            (Tab.Recruit, "Recruit", () => new RecruitScreen()), (Tab.Missions, "Today", () => new MissionsScreen()),
+        };
+
+        /// <summary>The five places, on ink. A line over the open one; a count or a dot where something waits.</summary>
         public static void BottomNav(RectTransform root, Tab current)
         {
             var nav = Ui.Rect(root, "nav").Strip(false, 0, 170);
-            // Glass bar with rounded top corners; the rounded bottom hangs off the screen.
-            var bg = Ui.Image(nav, Art.Glass, Palette.Navy.WithA(0.86f), "bg");
-            bg.rectTransform.Fill(0, -60, 0, 0);
-            var edge = Ui.Image(bg.transform, Art.GlassEdge, Palette.GlassEdge, "edge");
-            edge.rectTransform.Fill();
-            string[] labels = { "Home", "Map", "Hunters", "Recruit", "Missions" };
-            Func<GameScreen>[] make = { () => new HomeScreen(), () => new WorldMapScreen(), () => new RosterScreen(), () => new RecruitScreen(), () => new MissionsScreen() };
-            int tabs = labels.Length;
-            for (int i = 0; i < tabs; i++)
+            var bg = Ui.Image(nav, Art.Pixel, Rift.Ink, "bg");
+            bg.rectTransform.Fill(-3000, -3000, -3000, 0); // past the home bar, and the sides of a tablet
+            bg.raycastTarget = true;
+            var s = App.I.Save;
+            for (int i = 0; i < Tabs.Length; i++)
             {
-                int k = i;
-                bool on = (int)current == i;
+                var (tab, label, open) = Tabs[i];
+                bool on = tab == current;
                 var cell = Ui.Image(nav, Art.Pixel, new Color(0, 0, 0, 0), "tab" + i);
-                cell.rectTransform.anchorMin = new Vector2(i / (float)tabs, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / (float)tabs, 1);
+                cell.rectTransform.anchorMin = new Vector2(i / (float)Tabs.Length, 0); cell.rectTransform.anchorMax = new Vector2((i + 1) / (float)Tabs.Length, 1);
                 cell.rectTransform.offsetMin = cell.rectTransform.offsetMax = Vector2.zero;
-                if (on)
-                {
-                    // A soft gold pill behind the active tab's icon.
-                    var pill = Ui.Image(cell.transform, Art.Pill, Palette.Gold.WithA(0.2f), "active");
-                    pill.rectTransform.AtC(0.5f, 0.5f, 0, 26, 132, 84);
-                }
-                var icon = Ui.Image(cell.transform, Icons.Nav((Tab)k), on ? Palette.Gold : Palette.TextMain.WithA(0.7f), "icon");
+                var ink = on ? Rift.Text : Rift.Dim;
+                if (on) Ui.Image(cell.transform, Art.Pixel, Rift.Text, "on").rectTransform.Strip(true, 0, 8, 14);
+                var icon = Ui.Image(cell.transform, Icons.Nav(tab), ink, "icon");
                 icon.preserveAspect = true;
-                icon.rectTransform.AtC(0.5f, 0.5f, 0, 26, 64, 64);
-                var t = Ui.Text(cell.transform, labels[i], 28, on ? Palette.Gold : Palette.TextMain.WithA(0.7f), TextAnchor.MiddleCenter, on);
-                t.rectTransform.AtC(0.5f, 0.5f, 0, -38, 216, 50);
-                var unseen = App.I.Save?.unseen;
-                if (k == 2 && !on && unseen != null && unseen.Count > 0)
+                icon.rectTransform.AtC(0.5f, 0.5f, 0, 24, 68, 68);
+                Rift.Words(cell.transform, label, 36, ink, TextAnchor.MiddleCenter, true).Fits(28).rectTransform.AtC(0.5f, 0.5f, 0, -42, 210, 50);
+                if (!on && s != null)
                 {
-                    // A count on the Hunters tab while newly recruited hunters wait to be seen.
-                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#BEF264"), "new-dot");
-                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
-                    var n = Ui.Text(dot.transform, unseen.Count.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
-                    n.rectTransform.Fill();
-                }
-                else if (k == 2 && !on && App.I.Save != null && Nudges.Barracks(App.I.Save) > 0)
-                {
-                    // A plain red dot when something else waits in the Barracks: stat points, training or cores.
-                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "todo-dot");
-                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 26, 26);
-                }
-                int claim = k == 4 && !on && App.I.Save != null ? Missions.Claimable(App.I.Save, LoginCalendar.Today) : 0;
-                if (claim > 0)
-                {
-                    // Rewards waiting on the Missions tab.
-                    var dot = Ui.Image(cell.transform, Art.Circle, Palette.Hex("#F87171"), "claim-dot");
-                    dot.rectTransform.AtC(0.5f, 0.5f, 40, 52, 44, 44);
-                    dot.gameObject.AddComponent<Pulse>();
-                    var n = Ui.Text(dot.transform, claim.ToString(), 26, Palette.Ink, TextAnchor.MiddleCenter, true);
-                    n.rectTransform.Fill();
+                    int fresh = tab == Tab.Heroes ? s.unseen?.Count ?? 0 : 0, claim = tab == Tab.Missions ? Missions.Claimable(s, LoginCalendar.Today) : 0;
+                    if (fresh + claim > 0)
+                    {
+                        // Hunters nobody has looked at yet, or rewards to take.
+                        var dot = Ui.Image(cell.transform, Art.Circle, Rift.Ask, tab == Tab.Heroes ? "new-dot" : "claim-dot");
+                        dot.rectTransform.AtC(0.5f, 0.5f, 44, 52, 48, 48);
+                        Rift.Words(dot.transform, (fresh + claim).ToString(), 30, Rift.Ink, TextAnchor.MiddleCenter, true).rectTransform.Fill();
+                    }
+                    else if (tab == Tab.Heroes && Nudges.Barracks(s) > 0) // stat points, training or cores
+                        Ui.Image(cell.transform, Art.Circle, Rift.Ask, "todo-dot").rectTransform.AtC(0.5f, 0.5f, 44, 52, 24, 24);
                 }
                 // The Map tab also leads from a district's route map back up to the world map.
-                if (!on || k == (int)Tab.Map) cell.Tappable(() => App.I.Show(make[k]()));
+                if (!on || tab == Tab.Map) cell.Tappable(() => App.I.Show(open()));
             }
         }
 

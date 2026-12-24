@@ -32,7 +32,7 @@ namespace Ranksurge.Game
                     var most = foes.Select(x => GameData.TypeOf(x.id)).Where(a => !Affinities.IsNeutral(a)).GroupBy(a => a).OrderByDescending(g => g.Count()).FirstOrDefault();
                     if (most != null) f.type = most.Key;
                 }
-                if (!Affinities.IsNeutral(f.type)) f.line = boss != null ? $"{GameData.UnitName(boss.id)} is {f.type} type" : $"Watch for {f.type} types";
+                if (!Affinities.IsNeutral(f.type)) f.line = boss != null ? $"{GameData.Districts[d].bossName} is {f.type} type" : $"Watch for {f.type} types";
                 return f;
             }
         }
@@ -202,7 +202,9 @@ namespace Ranksurge.Game
                 Rift.Button(dock, Rift.Whose(on) + " gear", () => App.Show(new GearScreen(on, () => App.Show(this)))).Rt().At(1, 0, -Rift.Side, 226, Rift.Wide / 2 - 10, 132);
             }
             else Rift.Words(dock, "Changes are saved as you make them.", 38, Rift.Dim, TextAnchor.MiddleCenter).rectTransform.Strip(false, 240, 100, Rift.Side);
-            Rift.Main(dock, _fight != null ? "Back to the fight" : "Done", () => { _wants = null; Back(); }).Rt().Strip(false, 40, 164, Rift.Side);
+            // A full team is asking who makes room: no bright button until that is answered.
+            if (_wants != null) Rift.Words(dock, "Tap one of the four at the top", 44, Rift.Ask, TextAnchor.MiddleCenter, true).rectTransform.Strip(false, 40, 164, Rift.Side);
+            else Rift.Main(dock, _fight != null ? "Back to the fight" : "Done", Back).Rt().Strip(false, 40, 164, Rift.Side);
         }
 
         // ---------- changing the team ----------

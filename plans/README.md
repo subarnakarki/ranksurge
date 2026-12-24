@@ -4,7 +4,8 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Last mock review and three other looks](2026-12-24-ui-themes.md) | What the final design review found and fixed, and three other themes for the interface: station signs, a market stall and a comic page | 1.0: Line recommended, waiting on Subarna's pick |
+| [The dark look: the build](2026-12-24-dark-screens-build.md) | Home with your 3D team and the next breach in the sky, turning a hunter, the page before a fight, defeat and victory; then map, dailies and battle | 1.0: steps 1 and 2 built, waiting for Subarna's look on a phone |
+| [Last mock review and three other looks](2026-12-24-ui-themes.md) | What the final design review found and fixed, and three other themes for the interface: station signs, a market stall and a comic page | 1.1: decided, the current dark look stays |
 | [Team and gear: the build](2026-12-24-team-and-gear-build.md) | The team, gear, stash and selling screens in the game, item ranks S to D, undo, and oath pictures that say what is lost | 1.1: built, waiting for Subarna's look on a phone |
 | [Team and gear review](2026-12-24-team-and-gear-review.md) | Why adding hunters and equipping gear is confusing today, thirteen findings with code lines, new team and gear screens, item ranks S to D, and selling spare Legendaries by rank and stats | 1.1: approved, see the build |
 | [Rift UI redesign](2026-12-24-rift-ui-redesign.md) | A new look and new flows drawn from scratch as twenty-five mocks: the breach torn open over the city, your 3D team on Home that you can tap and turn, oaths as pictures of what you give up, turn order as a chain, battles drawn with the real models and camera, a map that lights up as you win, one place for dailies, plus thirteen ranked quality-of-life changes | 1.4: mocks, waiting on Subarna's pick |
