@@ -100,6 +100,8 @@ Another agent reviewed #214 and found no blocker. Its twelve findings, fixed in 
 - **Unity build on `main`:** #214 was merged before its Unity checks finished, and they failed. Two balance tests used internal members of the
   rules, which Unity builds as an assembly of their own. The two methods are public now, and `unity/ci/Rules` gives the quick checks the same split, so
   this fails in two minutes and not only in Unity.
+- **First full Unity run (build 549):** 328 of 329 tests passed. `MonsterClipsCompleteAndSlotted` still expected the Dockfang Hound's old pounce as his
+  basic; it now names his short lunge, beside the Canal Lurker's exception.
 - **Small:** build output removed from `agent-tools/sound-check`, a flood of errors no longer writes the file every frame, one old comment.
 
 ## Needs something from the owner first
