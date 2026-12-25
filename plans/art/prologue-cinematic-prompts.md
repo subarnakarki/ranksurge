@@ -15,8 +15,8 @@ GPT Image 2.6, high, 2K. Files in `cutscene-refs/cinematic/`.
 | --- | --- |
 | `kai-turnaround.jpg` | `6ca598bc-74da-43b8-b434-dfff529f9ee3` |
 | `kai-faces.jpg` | `927451e9-a8a7-4a67-94a8-7a4ba10414ea` |
-| `sera-turnaround.jpg` | `1b4ac395-6a72-40bd-a151-7a30a6790bba` |
-| `sera-faces.jpg` | `be8c058f-a84d-4979-af64-32ca76325c62` |
+| `sera-turnaround.jpg` | `8f86475d-7185-414e-9aba-42cbf283d506` (skin corrected 2026-12-25; the prologue clips were made from the older, tanner `1b4ac395-6a72-40bd-a151-7a30a6790bba`) |
+| `sera-faces.jpg` | `3194d7d9-a66f-425e-a0c8-1b3a368e0b6a` (corrected; the clips used `be8c058f-a84d-4979-af64-32ca76325c62`) |
 | `goblin.jpg` | `2cfdb2cc-dbc6-42ee-abd1-1876508e5a5b` |
 | `stallskulk.jpg` | `939ca16e-ae15-43f9-99f9-ddde487eb665` |
 | `kai-nine.jpg` | `e2ea1f82-d7c6-459d-81cd-57679ab70c76` |
