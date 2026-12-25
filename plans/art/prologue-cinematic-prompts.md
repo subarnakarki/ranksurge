@@ -1,5 +1,6 @@
 # Prologue video prompts, cinematic look (Kling 4.5)
 
+**Version 1.1** (2026-12-25): clips 2 and 3 redone. First clip 2 (`b18624a2-834e-48ba-ac44-5b19a65e8307`) went from stern to wide-eyed, and Subarna wants one expression; it now starts on the chain and rises to a face that is already surprised. First clip 3 (`1122e7f4-cf05-4a6c-b83a-9602eccbf971`) was greyer than the rest and had bubbles on the lens.
 **Version 1.0** (2026-12-25). Subarna picked the look from two test pictures ("The new images look good. I think we should keep this theme for all videos") and asked for the whole prologue to be redone in it, with the reference pictures redrawn first. This replaces the prologue prompts in [the video prompts](cutscene-video-prompts.md), which stay there as history. Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md).
 
 **The look, for every cutscene:** very thin sharp lines, realistic proportions, deep hard-edged shadows hiding half the face, crushed blacks, cold blue night against hot amber light, lights that bloom, mist, fine rain, wet reflections. Never painterly, never flat cartoon color.
@@ -53,12 +54,12 @@ TALK. Nobody speaks.
 
 ## Clip 2: "That's weird." (4 s)
 
-Kling job `b18624a2-834e-48ba-ac44-5b19a65e8307`, 480p draft. Images: 1 kai-turnaround, 2 kai-faces, 3 market-dark, 4 look-kai-ramen.
+Kling job `23bd8e7c-723b-4a98-a7ca-1e1f8cf75536`, 480p draft. Images: 1 kai-turnaround, 2 kai-faces, 3 market-dark, 4 look-kai-ramen.
 
 ```text
 SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only his voice, breathing and sound effects. Fizzing sparks, chain links ringing one after another, one short breath, steady soft rain, a low electric hum from the chain.
 
-4-second dark cinematic anime scene, one shot: at the stall in the blacked-out market of <<<image_3>>> KAI is quietly surprised as the chain on his wrist lights up by itself.
+4-second dark cinematic anime scene, one shot: at the stall in the blacked-out market of <<<image_3>>> the chain on KAI's wrist lights up by itself, and the camera rises to his quietly surprised face.
 
 CHARACTERS. The model sheets never appear on screen. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin, no scratches, iron chain round his right wrist, torn rust-red scarf; a low, dry young voice. He is alone.
 
@@ -67,31 +68,31 @@ EDITING. One continuous shot, no cuts, fades or black frames. All lanterns are b
 LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_4>>>: very thin sharp linework, sharp angular face, fine wet hair strands, layered irises, hard-edged deep cel shadows, crushed blacks, burning gold light with bloom from below, thin cold blue rim light, fine rain, mist. High contrast. No flat even lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
 
 SHOT.
-1 (0-4s) CLOSE on his face and raised right wrist, seated, very slow PUSH-IN: amber sparks scatter off the lens in darkness and become gold light racing link by link up the chain round his wrist, lighting his face from below. 0.5s: he sees it and goes still, and from here to the last frame his face holds ONE single expression, the second face of <<<image_2>>>: quietly surprised and confused, eyes a little wide, both eyebrows slightly raised, lips just parted. No frown, no single raised eyebrow, no head shake, no blink, no change of expression. His eyes stay on the chain, his chest rises with one short breath, his hair and scarf move in the wind, gold light pulses on his skin. 1.6s: with that same face, only his lips moving, he says it in one quick, plain breath, both words short, no pause, no drawn-out vowel. KAI: "That's weird." He keeps the same look and the same pose, eyes on the glowing chain, to the last frame.
+1 (0-4s) EXTREME CLOSE-UP on his right wrist held up in front of his chest, his face NOT in frame yet: amber sparks scatter off the lens in darkness, and gold light races link by link up the dark iron chain. 0.7-1.4s: smooth CRANE UP along the chain and scarf to a tight close-up of his face, lit gold from below, the glowing wrist still in the lower edge of the frame. From the first moment his face is visible until the last frame it holds ONE single unchanging expression, exactly the second face of <<<image_2>>>: quietly surprised and confused, eyes a little wide, both eyebrows raised and soft, forehead relaxed, lips just parted, eyes on the chain. He already looks surprised when we first see him. No frown, no lowered brows, no anger, no single raised eyebrow, no head shake, no blink, no change of expression. Hair and scarf move in the wind, gold light pulses on his skin. 1.9s: with that same face, only his lips moving, he says it in one quick, plain breath, both words short and equal, no pause, no drawn-out vowel. KAI: "That's weird." He keeps the same look and pose, very slow PUSH-IN, to the last frame.
 
 TALK. Only the written line, in English, by Kai, mouth moving. No subtitles.
 ```
 
 ## Clip 3: the breach opens (10 s)
 
-Kling job `1122e7f4-cf05-4a6c-b83a-9602eccbf971`, 480p draft. Images: 1 kai-turnaround, 2 kai-faces, 3 goblin, 4 stallskulk, 5 market-dark, 6 look-kai-ramen.
+Kling job `ba95d714-cea3-472b-8840-44a73a49c965`, 480p draft. Images: 1 kai-turnaround, 2 kai-faces, 3 goblin, 4 stallskulk, 5 market-dark, 6 look-kai-ramen.
 
 ```text
-SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only breathing and sound effects. One second of near silence with only rain, then the sky tearing like metal, wind, screams, goblin shrieks, boots in water, chain rattle.
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only breathing and sound effects. Half a second of only rain, then the sky tearing like metal, wind, screams, goblin shrieks, boots in water, chain rattle.
 
 10-second dark cinematic anime thriller: a breach tears open the blacked-out market street of <<<image_5>>>, monsters pour out, and KAI runs at them while everyone else flees.
 
-CHARACTERS. The model sheets never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin, no scratches, iron chain on right wrist joined to the dagger. GOBLINS: exactly <<<image_3>>>, each with one head, fast, wild. STALLSKULK: exactly <<<image_4>>>. Fleeing crowd in modern raincoats. No blood. Damage stays once done. Nobody speaks.
+CHARACTERS. The model sheets never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin, no scratches, iron chain on right wrist joined to the dagger. GOBLINS: exactly <<<image_3>>>, each with one head, fast, lean, faces mostly in shadow. STALLSKULK: exactly <<<image_4>>>. Fleeing crowd in dark modern raincoats. No blood. Damage stays once done. Nobody speaks.
 
-EDITING. 4 shots, continuity editing. Every cut is hidden inside matching movement or shape. No fades, jump cuts or repeats. Kai moves left to right, crowd and goblins the other way. Rainy night; every lantern burst and dead, every window dark; the only light is the violet breach, the gold chain and lightning.
+EDITING. 4 shots, continuity editing. Every cut is hidden inside matching movement or shape. No fades, jump cuts or repeats. The street is exactly the picture <<<image_5>>>, just as dark: near-black buildings, black stormy sky, torn black lanterns hanging, every window dark. The only light is the violet breach, the gold chain and green lanterns.
 
-LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_6>>> in every shot: very thin sharp linework, sharp angular faces, fine hair strands, hard-edged deep cel shadows hiding half of faces, crushed blacks, thin rim light, light that burns and blooms, mist, fine rain, mirror-wet stone. Fluid sakuga motion, crisp smears on fast moves. Cold blue-black, violet, hot gold, rust red. High contrast. No flat even lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering and darkness of <<<image_5>>> and <<<image_6>>> in every shot: very thin sharp linework, sharp angular faces, fine hair strands, hard-edged deep cel shadows hiding half of faces, crushed blacks filling most of the frame, thin violet rim light, light that burns and blooms, mist, fine rain, mirror-wet stone. Fluid sakuga motion, crisp smears. Blue-black, violet, hot gold, rust red. Very high contrast, low key. No grey haze, no pale sky, no bright ambient light, no flat lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. The lens stays dry: no water drops, bubbles or circles on it. No text.
 
 SHOTS.
-1 (0-3s) LOW WIDE down the dead black street, rain falling, half a second of stillness, then HANDHELD jolt: a thin line of white-gold light splits the air from sky to ground. 0.6-1.1s impact frames, separate flat ink drawings filling the frame: white with one black jagged crack from top to bottom; black with the crack blazing white; white with the crack black and burning gold at its edges -> 1.1-3s colour slams back: the crack rips wide, violet fire with a gold rim and a starless dark inside, paving stones splitting toward us, the whole street mirrored in violet. A ring of white wind bursts out; stalls lift and break, awnings tear, crates and rainwater fly at the camera, and one open black umbrella slams over the lens. Cut on the umbrella.
+1 (0-3s) LOW WIDE down the black street, slow PUSH-IN through fine rain, then HANDHELD jolt: a thin line of white-gold light splits the air from sky to ground. 0.6-1.1s impact frames, separate flat ink drawings filling the frame: white with one black jagged crack from top to bottom; black with the crack blazing white; white with the crack black and burning gold at its edges -> 1.1-3s colour slams back: the crack rips wide and towering, violet fire with a gold rim and a starless dark inside, paving stones splitting toward us, the street mirrored in violet, everything else black silhouette. A shockwave bursts out; stalls lift and break, awnings tear, crates and rainwater fly at the camera, and one open black umbrella slams over the lens. Cut on the umbrella.
 2 (3-4.8s) EXTREME LOW ANGLE, then WHIP PAN: the umbrella rips away. Three goblins burst out of the violet light as black shapes with burning yellow eyes and land in puddles, water exploding, jagged teeth, spiked clubs raised; the first screams into the lens, the second springs off its back and leaps right over the camera, claws spread. The camera whips after it, up into the dark, to a broken beam. Cut on the whip.
 3 (4.8-6.4s) CLOSE, fast PUSH-IN: the whip stops on the Stallskulk hanging upside down from the beam like a bat, purple hood dripping, face lost in shadow. One brass lantern on its chains flares sick green, then the next, then all; green eyes ignite, the grin splits wide over needle teeth, two rusty knives slide open beside its face. It lets go and drops straight at the lens. Cut on the drop.
-4 (6.4-10s) STEEP LOW ANGLE, fast PULL-BACK: the crowd streams past both sides of the camera and away, coats flapping, faces terrified; through the middle Kai comes the other way, one walking step, then a full sprint straight at us, violet light behind him, jaw set, mouth closed, amber eyes glowing in the shadow of his hair, water bursting under his boots, scarf cracking behind him. He snaps the dagger into his right hand, the chain flares gold, he plants one boot on a crate and launches over the camera; his torn rust-red scarf sweeps across the lens and fills the whole frame, cloth folds rushing past, still moving at the last frame.
+4 (6.4-10s) STEEP LOW ANGLE, fast PULL-BACK: the crowd streams past both sides of the camera as dark shapes edged in violet, coats flapping, faces terrified; through the middle Kai comes the other way, one walking step, then a full sprint straight at us, the towering violet breach behind him, jaw set, mouth closed, amber eyes glowing in the shadow of his hair, water bursting under his boots, scarf cracking behind him. He snaps the dagger into his right hand, the chain flares gold, he plants one boot on a crate and launches over the camera; his torn rust-red scarf sweeps across the lens and fills the whole frame, cloth folds rushing past, still moving at the last frame.
 
 TALK. Nobody speaks.
 ```
@@ -196,3 +197,16 @@ TALK. Nobody speaks.
 **market-dark** (from `0b920454-6968-4d1b-8fde-78280dc7cf23`, `01ed9a3a-1bfa-47dd-9378-5e0071f3210d`): Background frame from a big-budget modern dark-fantasy action anime TV series, 2020s digital production. Exactly the same street, camera, buildings, ramen stall and rendering style as picture 1, but every light is dead, as in picture 2: all paper lanterns are burst, torn, black and hanging, every window is dark, the stall is dark. Some crates and fruit are spilled, one broken umbrella lies on the stones. The only light is a faint violet glow from far down the street, cold blue ambient light on roof edges, and dim violet reflections on the wet stones. Deep blue-black shadows, crushed blacks, mist, fine rain, very thin clean linework. Tense and ominous, but the shapes of the street stay readable. Crisp digital anime compositing. No lit lanterns, no warm light, no brushstrokes, no watercolor, no paint texture, no thick outlines, no photo, no people, no text, no lettering, no logos.
 
 **city-sky** (from `0b920454-6968-4d1b-8fde-78280dc7cf23`): Background frame from a big-budget modern dark-fantasy action anime TV series, 2020s digital production, in the same rendering style as the picture (style only, a different place and time of day): very thin clean linework, high contrast, light bloom, crisp digital compositing. A modern city avenue in daylight seen from low on the pavement, tall glass towers on both sides, cold blue shadowed street, hard sunlight on the upper floors. Across the clear blue sky between the towers a huge jagged burning gold crack has split open like broken glass, gold light and bloom pouring through it, windows breaking high up, glass shards glittering in the air. Awe and dread. Realistic architecture and proportions, precise detail. No brushstrokes, no watercolor, no paint texture, no thick outlines, no cartoon colors, no photo, no people, no text, no signs, no logos, no brand marks.
+
+## Edit of draft 8 (65.9 s, 480p)
+
+| Clip | Starts | Join into it |
+| --- | --- | --- |
+| 1 sky, ramen, lanterns | 0.0 | Eye match inside the clip: iris size and place already equal; the hard cut at 4.375 s is a 0.42 s fade from a held last frame of the boy |
+| 2 "That's weird." | 11.4 | 0.25 s fade, sparks into the dark chain |
+| 3 breach | 16.0 | cut |
+| 4 fight | 26.6 | 0.21 s wipe on the scarf |
+| 5 talk | 39.1 | 0.21 s white flash on Sera's cut |
+| 6 into the battle | 58.3 | 0.42 s white flash on the breach light |
+
+No music yet.
