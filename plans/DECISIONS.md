@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-25: The 19 skills of AKCodez/higgsfield-claude-skills are installed for every agent and used for the cutscene prompts, per Subarna ("Install these skills into the repo and use them for the video generation help"). Our choices, open to change: Kling 4.5 stays the video model, and our cutscene rules win where a skill differs. See plans/2026-12-25-video-prompt-skills.md.
 - 2026-12-24: A battle ends in its own victory or defeat music, which flows into the calm music, per Subarna ("either fades into normal music or we have a separate audio"). Our choice, open to change: music the player starts after opening the game no longer turns ours off, because that check muted the game after switching apps. See plans/2026-12-24-launch-fixes.md.
 - 2026-12-24: A status effect is explained once a fight, the first time it lands, per Subarna ("Once status effect is added once, I don't think we need to show it again"). Read as also covering the cards for each tick and for an effect wearing off. The icons under the health bar stay. See plans/2026-12-24-launch-fixes.md.
 - 2026-12-24: The dark look (#218) gets a code review and a separate design and player review, and every finding of both is fixed before it is merged, per Subarna ("all of its findings should be fixed", "Before the merge"). Read as including the screens that still had the old look. See plans/2026-12-24-launch-polish.md.

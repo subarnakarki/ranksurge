@@ -1,5 +1,110 @@
 {
   "skills": {
+    "01-cinematic": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "5b9b18662c6be3b21ffa3cd018d0da9541dc6d535d82b7680b1037dbcd8728b9",
+      "skillPath": "01-cinematic/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "02-3d-cgi": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "413be122f00d4d169e99b4b8e41560135c08ab3acd63e1ddef975867948412a2",
+      "skillPath": "02-3d-cgi/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "03-cartoon": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "3348e1b53a5df7f29bbcdb65f8b7bd6c7696396493251d981f0be411dabedfff",
+      "skillPath": "03-cartoon/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "04-comic-to-video": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "975deae5555140ad180ea77b12cadde1b7067bdbc72c239c8c88f63dba62e5ca",
+      "skillPath": "04-comic-to-video/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "05-fight-scenes": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "0bf6f06a06caecbcbe86189876e6ef5bcd9dc17c304ffdaa921152265fa8ce9f",
+      "skillPath": "05-fight-scenes/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "06-motion-design-ad": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "46eed4c6babfecbe8dfa1523cc53aaa290bf11dcd5b16e630991a93083e52b51",
+      "skillPath": "06-motion-design-ad/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "07-ecommerce-ad": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "a1895be47dcf127cbad557ce61092d432517c2693dc75a2625f65f7fb4f6330e",
+      "skillPath": "07-ecommerce-ad/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "08-anime-action": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "1a11f6180124288f32797615797d0d0ba79b482c0b91b156d57919a2cd33a2ea",
+      "skillPath": "08-anime-action/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "09-product-360": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "eda5e8a5bb4c619e7e36a3b9c723322959e2cfd7b4745d43ef38e5272b038fae",
+      "skillPath": "09-product-360/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "10-music-video": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "60f4a1de0cb76aced025340103e6a97d617bf2ad943e1f48b0b97f2ae28bd4c6",
+      "skillPath": "10-music-video/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "11-social-hook": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "1800dfdff519d9979eefed8cc2ffaaf525386967d7155e5e7e6e8a7ec59771c6",
+      "skillPath": "11-social-hook/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "12-brand-story": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "5f8855308b1af56623168fcca040b332e3eafc0b455a5634ea7194b2f04c586a",
+      "skillPath": "12-brand-story/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "13-fashion-lookbook": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "3396870e1abcbd52eb30fcf2e020dc1a2b4670de9723e1f190ef0e0a75b629e2",
+      "skillPath": "13-fashion-lookbook/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "14-food-beverage": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "9b826be234c0a54297ed3e0e1c5bb1fbcf7235d086930ebe7ac880fd86cf7309",
+      "skillPath": "14-food-beverage/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "15-real-estate": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "037081205012781563cb780f07803bca5dd7229e648b67dbe629e5b4eca5ba86",
+      "skillPath": "15-real-estate/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
     "audio-design": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "25322f6d81b0eb243bcfe2c890252cb6fc986481ed1ff6995dfb9c0dc31ea2d6",
@@ -42,6 +147,13 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "higgsfield-image-auto": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "204a398c81d59dd01b27ac9ae3857f0aa58b97109c8e23a78fbb047d9a0c03cf",
+      "skillPath": "higgsfield-image-auto/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
     "performance-optimization": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "a879f5955e9513726289759e6c79b888c733ceafbe0a3f94c4297812ef16949c",
@@ -63,11 +175,32 @@
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
       "sourceType": "github"
     },
+    "seedance-auto-generate": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "35f55675642df225a7e84751554d7ba289991b1b98dcaa6d6700c75762d10f9e",
+      "skillPath": "seedance-auto-generate/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
     "shader-programming": {
       "commit": "2edd54a2af7234030770e862b155057df79988be",
       "computedHash": "dc7f24232d932a3abf1505617fda1bd433574932a786a9dff5802216218b4b12",
       "skillPath": "skills/disciplines/shader-programming/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "ugc-hot-girl": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "88712fa0ab6bc75578f485be61aa11f89d097d5add6f1aeac53ad73285a48f2c",
+      "skillPath": "ugc-hot-girl/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
+      "sourceType": "github"
+    },
+    "ugc-video-auto": {
+      "commit": "f6698ab7a87223b67a76ce748ca1b936a8b5d399",
+      "computedHash": "c284082ea105acf15492b2e5a275f2d671478c21c83b7616144b2adf894d60a1",
+      "skillPath": "ugc-video-auto/SKILL.md",
+      "source": "AKCodez/higgsfield-claude-skills",
       "sourceType": "github"
     },
     "unity-animation": {
