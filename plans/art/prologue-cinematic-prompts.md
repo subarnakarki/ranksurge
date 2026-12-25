@@ -212,3 +212,16 @@ TALK. Nobody speaks.
 | 6 into the battle | 58.3 | 0.42 s white flash on the breach light |
 
 No music yet.
+
+## HD version (1080p)
+
+Subarna asked for it on 2026-12-25. A new Kling job with only `draft_job_id` and `resolution: "1080p"`. Tested on clip 2 first: same picture, timing and sound as the draft, only sharper.
+
+| Clip | HD job |
+| --- | --- |
+| 1 | `0ec7a4e9-4e4b-469a-b83b-30314ae11ca5` |
+| 2 | `d3cb6c7f-dcdc-4ea5-b359-ade43d01786a` |
+| 3 | `5dd13f8f-3a75-4fd1-9c66-ef81168a39ca` |
+| 4 | `2475a29f-3370-4564-a866-0a8449f476a0` |
+| 5 | `958c27a8-ac1b-4a21-a1a9-178ea598129d` |
+| 6 | `070d57b8-6a35-4989-8f45-ed37faacbee8` |
