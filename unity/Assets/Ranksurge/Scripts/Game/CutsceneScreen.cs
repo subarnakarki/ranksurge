@@ -11,11 +11,16 @@ namespace Ranksurge.Game
     /// Plays one story scene with no title card: straight into each line with its shot (the district in 3D with camera moves, the night
     /// sky splitting open, or key art), portraits that slide in and move while they talk, effects, subtitles and the
     /// line's voice clip when one exists (Resources/Voice/&lt;Story.VoiceKey&gt;). Tap to finish a line or go on; Skip ends it.
+    /// A scene with a video plays that instead, and falls back to the above when it can't (plans/2026-12-25-story-videos.md).
     /// </summary>
     public sealed class CutsceneScreen : GameScreen
     {
         readonly StoryScene _scene;
         readonly Func<GameScreen> _next;
+        readonly string _videoPath;
+        readonly VideoWatch _watch = new VideoWatch();
+        CutsceneVideo _video;
+        GameObject _videoSkip;
 
         Transform _set;            // world objects for the current backdrop
         string _setKind;           // "arena", "sky", "key", "dark"
@@ -42,6 +47,7 @@ namespace Ranksurge.Game
         {
             _scene = Story.Get(sceneId);
             _next = next ?? (() => new HomeScreen());
+            _videoPath = _scene == null ? null : CutsceneVideo.Find(_scene.id);
         }
 
         /// <summary>Plays a scene before <paramref name="next"/> if the player hasn't seen it yet, otherwise goes straight on.</summary>
@@ -63,6 +69,16 @@ namespace Ranksurge.Game
         protected override void Build()
         {
             if (_scene == null) { App.Show(_next()); return; }
+            if (_videoPath == null) { Illustrated(); return; }
+            _video = CutsceneVideo.Play(_videoPath);
+            var skip = Ui.Button(Root, "Skip", Skip, Ui.Style.Secondary, 40);
+            skip.GetComponent<RectTransform>().At(1, 1, -24, -40, 200, 70);
+            _videoSkip = skip.gameObject;
+        }
+
+        /// <summary>The scene from the game's own pictures, voices and subtitles.</summary>
+        void Illustrated()
+        {
             var host = new GameObject("voice");
             host.transform.SetParent(World, false);
             _voice = host.AddComponent<AudioSource>();
@@ -74,14 +90,40 @@ namespace Ranksurge.Game
             App.StartCoroutine(Run());
         }
 
-        public override void Back() => Finish();
+        public override void Back() => Skip();
 
         /// <summary>Back during the tutorial skips the scene, like the Skip button.</summary>
-        public override void TutorialBack() => Finish();
+        public override void TutorialBack() => Skip();
 
-        public override void Close() => Music.Release(this);
+        void Skip()
+        {
+            if (_video == null || _watch.Skip()) Finish();
+        }
 
-        public override Music.Track Song => Music.Track.Story;
+        public override void Close()
+        {
+            Music.Release(this);
+            // Another screen came in between: the video goes too. After Finish it stays for its fade and goes by itself.
+            if (_video != null) _video.Drop();
+        }
+
+        /// <summary>A video has its own sound, so the music stops for it. The next screen starts its own.</summary>
+        public override Music.Track Song => _videoPath != null ? Music.Track.None : Music.Track.Story;
+
+        void WatchVideo(float dt)
+        {
+            switch (_watch.Tick(dt, _video.Time, _video.Length, _video.Ended, _video.Failed))
+            {
+                case VideoStep.Finish: Finish(); break;
+                case VideoStep.Illustrate:
+                    _video.Drop();
+                    _video = null;
+                    UnityEngine.Object.Destroy(_videoSkip);
+                    Music.Play(Music.Track.Story);
+                    Illustrated();
+                    break;
+            }
+        }
 
         // ---------- UI ----------
 
@@ -243,6 +285,7 @@ namespace Ranksurge.Game
             if (_done) return;
             _done = true;
             if (_scene != null) { Story.MarkSeen(Save, _scene.id); App.Persist(); }
+            if (_video != null) _video.FadeOut();
             App.Show(_next());
         }
 
@@ -490,6 +533,7 @@ namespace Ranksurge.Game
         public override void Tick(float dt)
         {
             if (_scene == null) return;
+            if (_video != null) { if (!_done) WatchVideo(Time.unscaledDeltaTime); return; }
             _shotT += dt;
             float k = Ease.InOutCubic(Mathf.Clamp01(_shotT / _shotLen));
             PoseCamera(k);

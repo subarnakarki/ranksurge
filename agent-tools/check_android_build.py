@@ -3,7 +3,7 @@
 usage: python check_android_build.py <file.apk|file.aab> [--version-code N] [--target 36] [--source <GameVersion.cs>]
 
 Checks: package name, version name (the one in GameVersion.cs) and code, Android target, no test build, the permissions
-(internet and vibrate, nothing unexpected), every 64-bit native library ready for 16 KB memory pages, and that Unity's debug key did not
+(internet and vibrate, nothing unexpected), the story videos that ship inside, every 64-bit native library ready for 16 KB memory pages, and that Unity's debug key did not
 sign it (testers could not update over such a build). Runs in CI after each Android build (.github/workflows/unity.yml).
 """
 import argparse
@@ -17,7 +17,8 @@ import zipfile
 PACKAGE = "com.ranksurge.game"
 NEEDED = {"android.permission.INTERNET", "android.permission.VIBRATE"}
 # Android's own support library declares this one, private to the app.
-ALLOWED = NEEDED | {PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"}
+# Whether the phone is on Wi-Fi or mobile data, for the story video downloads (VideoDownloads.cs).
+ALLOWED = NEEDED | {PACKAGE + ".DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION", "android.permission.ACCESS_NETWORK_STATE"}
 PAGE = 16384
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -170,6 +171,23 @@ def library_faults(z, path, bundle):
     return bad if seen else ["no native libraries: is this the game?"]
 
 
+def video_faults(z, bundle, folder):
+    """Every video of StreamingAssets must be in the build whole, and in an APK uncompressed: Android can't play it otherwise."""
+    bad = []
+    for name in sorted(n for n in os.listdir(folder) if n.endswith(".mp4")) if os.path.isdir(folder) else []:
+        inside = ("base/" if bundle else "") + "assets/Cutscenes/" + name
+        i = next((i for i in z.infolist() if i.filename == inside), None)
+        if i is None:
+            bad.append("the story video %s is missing" % name)
+        elif i.file_size != os.path.getsize(os.path.join(folder, name)):
+            bad.append("the story video %s is not the one in the repo" % name)
+        elif not bundle and i.compress_type != zipfile.ZIP_STORED:
+            bad.append("the story video %s is compressed, so Android can't play it" % name)
+        else:
+            print("%-14s %s, %.1f MB" % ("story video", name, i.file_size / 1e6))
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file")
@@ -200,6 +218,7 @@ def main():
         print("%-14s %s" % ("permissions", ", ".join(sorted(p.rsplit(".", 1)[-1] for p in asked))))
         faults += ["missing permission " + p for p in sorted(NEEDED - asked)] + ["unexpected permission " + p for p in sorted(asked - ALLOWED)]
         faults += library_faults(z, a.file, bundle)
+        faults += video_faults(z, bundle, os.path.join(HERE, "../unity/Assets/StreamingAssets/Cutscenes"))
         certs = certificates(z, a.file)
         if not certs:
             faults.append("it is not signed")

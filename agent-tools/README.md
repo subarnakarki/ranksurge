@@ -17,7 +17,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `check_custom_monster.py <stills-dir> <fbx>...` | Checks a rigged monster (takes, joints, stretch, grounding, loops, `ModelQaTests` bands) and draws every take, front and side |
 | `author_deaths.py [--stills dir] [--out dir] <fbx>...` | Writes a monster's own Dead take into its FBX and leaves every other take alone. The choreography is in `monster_deaths.py` |
 | `hunter_stills.py <out.png> <hunter> <prop\|-> <Clip@seconds>...` | Draws a hunter's clips with the weapon in hand, beside the portrait: the previews a model PR needs |
-| `check_android_build.py <apk\|aab> [--version-code N]` | Opens a finished build and fails on a wrong version, target, permission, library alignment or signing key. CI runs it |
+| `check_android_build.py <apk\|aab> [--version-code N]` | Opens a finished build and fails on a wrong version, target, permission, library alignment signing key or story video. CI runs it |
 | `lighten_prop.py <out-dir> <max triangles> <prop.fbx>...` | Cuts a weapon's triangles without changing its size, grip or texture; prints how far the surface strayed |
 | `prop_compare.py <out.jpg> <old-dir> [name ...]` | Draws weapon props before and after a change, side by side |
 | `plant_attacks.py [--check] [--stills dir] <fbx>...` | Shifts a monster's attack takes so they start where its idle stands, and prints contact positions and reach |
