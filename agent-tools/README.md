@@ -17,7 +17,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `check_custom_monster.py <stills-dir> <fbx>...` | Checks a rigged monster (takes, joints, stretch, grounding, loops, `ModelQaTests` bands) and draws every take, front and side |
 | `author_deaths.py [--stills dir] [--out dir] <fbx>...` | Writes a monster's own Dead take into its FBX and leaves every other take alone. The choreography is in `monster_deaths.py` |
 | `hunter_stills.py <out.png> <hunter> <prop\|-> <Clip@seconds>...` | Draws a hunter's clips with the weapon in hand, beside the portrait: the previews a model PR needs |
-| `check_android_build.py <apk\|aab> [--version-code N]` | Opens a finished build and fails on a wrong version, target, permission, library alignment or signing key. CI runs it |
+| `check_android_build.py <apk\|aab> [--version-code N]` | Opens a finished build and fails on a wrong version, target, permission, library alignment, signing key or story video. CI runs it |
 | `lighten_prop.py <out-dir> <max triangles> <prop.fbx>...` | Cuts a weapon's triangles without changing its size, grip or texture; prints how far the surface strayed |
 | `prop_compare.py <out.jpg> <old-dir> [name ...]` | Draws weapon props before and after a change, side by side |
 | `plant_attacks.py [--check] [--stills dir] <fbx>...` | Shifts a monster's attack takes so they start where its idle stands, and prints contact positions and reach |
@@ -26,6 +26,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `patch_jacket_sides.py <bao\|toma> [out.jpg]` | Closes the torn sides of a jacket by position on the body (already applied, 2026-12-23) |
 | `clear_card_grey.py` | Clears background left between the limbs of a monster card and turns painted ground into a soft shadow. Usage at the top |
 | `cut_character_refs.py <out-dir> <image>...` | Cuts painted characters out of their scenes onto plain grey, as references for an image or video generator. Needs `rembg[cpu]`; run one at a time, the models are large |
+| `table_read.py <scripts.md> <out-dir> <scene number>...` | Makes a rough audio read-through of cutscene scripts with the game's free voices: a narrator describes the shots, the cast speak. Usage at the top |
 | `cut_card_art.py <out-dir> <name>=<preview>...` | Cuts `monster-<name>.png` card art out of a preview picture |
 | `balance-sim/` | Plays whole accounts and test battles on the real rules: days to finish, win rates, hunter and upgrade value; `calibrate` prints the story strength table in `Core/Breach.cs`. Usage in `Program.cs` |
 | `sound-check/` | Writes the made-in-code sounds and music as .wav files to listen to, and prints their loudness on headphones and on a phone speaker. Usage in `Program.cs` |
@@ -38,7 +39,11 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `oath-icons.js <icons folder> <sheet.png>` | Draws the three oath pictures used by the game and the mocks |
 | `lift_icons.py [--gamma 0.62] [--sheet out.png] [--save] <icons>` | Lightens the shadows of dark round item icons so they read at small size; the sheet shows before and after |
 | `hunter-shots.js <out-dir> <hunter>[:<prop>]...` | Transparent pictures of hunters, weapon in hand, lit like the game's Hunter shader. `YAW`, `CLIP`, `RIM`; `TURN=24` makes a sheet of angles |
-| `battle-shot.js <moments.json> <out-dir> [moment]...` | Pictures of a fight with the game's models, slots, camera fit and backdrop placement, plus where each head and foot lands on screen. Example: `ui-mocks/battle.json`. Shares `game-items.js` (finds the files) and `game-look.js` (shader, face, grips) with `hunter-shots.js` |
+| `battle-shot.js <moments.json> <out-dir> [moment]...` | Pictures of a fight with the game's models, slots, camera fit and backdrop placement, plus where each head and foot lands on screen. Examples: `ui-mocks/battle.json`, `ui-mocks/backdrops.json` (one or two stages of each district). Shares `game-items.js` (finds the files) and `game-look.js` (shader, face, grips) with `hunter-shots.js` |
+| `backdrops.py install\|sheet\|floor` | Puts new battle backdrops into the game at the right size, draws before and after sheets with the floor line, and compares how bright the floors are |
+| `map-art.py install\|spots\|sheet` | Puts new route maps, the loading banner and the key art into the game, measures how far each painted ring is from its tap spot, and draws before and after sheets with the spots marked |
+| `scene-shot.js <scene> <out.jpg>` | Every line of an illustrated story scene as `CutsceneScreen` stages it: backdrop, monster, portraits, subtitle box |
+| `video_list.py <folder>` | Writes `videos.txt`, the list the game reads before it downloads story videos, from the files that go into the bucket |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
 | `monster_sizes.py <sizes.txt>` | Lists every monster's size in battle from `fbx-to-glb.js` output, and flags minions as big as a boss |
 | `battle-scale.js <out.png> <fbx>\|<texture>\|<height>\|<Clip@seconds>\|<label> ...` | Draws models side by side at their battle heights, posed from their clips |

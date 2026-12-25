@@ -102,6 +102,8 @@ namespace Ranksurge.Game
         /// dressing, just an invisible floor that keeps the character shadows and the battle ring.
         /// </summary>
         public readonly bool Painted;
+        /// <summary>The painting, on a painted stage.</summary>
+        public CameraBackdrop Backdrop { get; private set; }
 
         /// <param name="backdrop">A painted battle backdrop to stand in front of instead of the 3D
         /// district; ignored (3D district as before) when the painting isn't in the build.</param>
@@ -254,7 +256,8 @@ namespace Ranksurge.Game
             var sr = go.AddComponent<SpriteRenderer>();
             sr.sprite = Art.Painted(backdrop);
             sr.sortingOrder = Fx.OrderBack - 20;
-            go.AddComponent<CameraBackdrop>().SetUp(Art.BackdropFloor(backdrop));
+            Backdrop = go.AddComponent<CameraBackdrop>();
+            Backdrop.SetUp(Art.BackdropFloor(backdrop));
 
             const float nearZ = -30f, farZ = 40f, width = 110f;
             var floor = Quad("shadow-floor", new Vector3(0, 0.01f, (nearZ + farZ) * 0.5f), new Vector3(width, farZ - nearZ, 1), new Vector3(90, 0, 0));
@@ -1826,6 +1829,9 @@ namespace Ranksurge.Game
         /// <summary>Most the painting moves with a shake, in screen widths and heights.</summary>
         public const float ShakeMax = 0.015f;
 
+        /// <summary>Extra size, 1 for none, grown about the floor line: a story scene's slow push in.</summary>
+        public float Closer = 1;
+
         SpriteRenderer _sr;
 
         void Awake() => _sr = GetComponent<SpriteRenderer>();
@@ -1900,10 +1906,11 @@ namespace Ranksurge.Game
             t.position = shaken;
             var p = Place(cam.aspect, size.x / size.y, Floor, feet);
             float floorLine = p.y + p.x * (1 - Floor);
-            p = new Vector2(p.x * (1 + ShakeRoom), floorLine - p.x * (1 + ShakeRoom) * (1 - Floor));
+            float room = (1 + ShakeRoom) * Mathf.Max(1, Closer);
+            p = new Vector2(p.x * room, floorLine - p.x * room * (1 - Floor));
             // The fighters slide across the screen by shake / depth. Slide the painting by the same amount,
             // or they skate over a floor that stands still.
-            float k0 = Distance / depth, down = Mathf.Min(ShakeMax, ShakeRoom * p.x * Floor / (1 + ShakeRoom));
+            float k0 = Distance / depth, down = Mathf.Min(ShakeMax, ShakeRoom * p.x * Floor / room);
             var slide = new Vector2(Mathf.Clamp(-shake.x * k0, -ShakeMax * fh * cam.aspect, ShakeMax * fh * cam.aspect),
                 Mathf.Clamp(-shake.y * k0, -down * fh, ShakeMax * fh));
             // A hair over, so no seam shows at the screen's edges.

@@ -21,6 +21,11 @@ namespace Ranksurge.Game
         /// fighters across the painted floor.
         /// </summary>
         public static readonly Vector3 PaintedCamLook = new Vector3(0, 2f, 6f);
+        /// <summary>
+        /// A story scene in front of a painted stage: closer and lower than the shared camera and aimed down, so a monster stands
+        /// above the two portraits instead of behind them. StoryFeet is where it stands; the painting's floor line follows it.
+        /// </summary>
+        public static readonly Vector3 StoryCamPos = new Vector3(0, 4.2f, -1f), StoryCamLook = new Vector3(0, -1.1f, 10f), StoryFeet = new Vector3(0, 0, EnemyZ + 0.6f);
         /// <summary>Horizontal field of view, so the team fits across every phone.</summary>
         public const float HFov = 43f;
         /// <summary>The battle camera's own horizontal field of view (framing v3,

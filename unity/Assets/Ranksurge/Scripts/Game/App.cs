@@ -78,6 +78,7 @@ namespace Ranksurge.Game
             Canvas = MakeUi();
             Sfx.Init(gameObject);
             Music.Init(gameObject);
+            VideoDownloads.Init(gameObject);
             PerfReadout.Init(gameObject);
             var stored = SaveStore.Load(out var save);
             Save = save;

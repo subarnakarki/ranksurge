@@ -8,14 +8,19 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// Plays one story scene with no title card: straight into each line with its shot (the district in 3D with camera moves, the night
+    /// Plays one story scene with no title card: straight into each line with its shot (the district's painted stage with a slow push in, the night
     /// sky splitting open, or key art), portraits that slide in and move while they talk, effects, subtitles and the
     /// line's voice clip when one exists (Resources/Voice/&lt;Story.VoiceKey&gt;). Tap to finish a line or go on; Skip ends it.
+    /// A scene with a video plays that instead, and falls back to the above when it can't (plans/2026-12-25-story-videos.md).
     /// </summary>
     public sealed class CutsceneScreen : GameScreen
     {
         readonly StoryScene _scene;
         readonly Func<GameScreen> _next;
+        readonly string _videoPath;
+        readonly VideoWatch _watch = new VideoWatch();
+        CutsceneVideo _video;
+        GameObject _videoSkip;
 
         Transform _set;            // world objects for the current backdrop
         string _setKind;           // "arena", "sky", "key", "dark"
@@ -42,6 +47,7 @@ namespace Ranksurge.Game
         {
             _scene = Story.Get(sceneId);
             _next = next ?? (() => new HomeScreen());
+            _videoPath = _scene == null ? null : CutsceneVideo.Find(_scene.id);
         }
 
         /// <summary>Plays a scene before <paramref name="next"/> if the player hasn't seen it yet, otherwise goes straight on.</summary>
@@ -52,9 +58,29 @@ namespace Ranksurge.Game
             else app.Show(next());
         }
 
+        /// <summary>Starts a breach, with its district's opening scene first when that is still to be seen (Story.BeforeFight).</summary>
+        public static void ToFight(int district, int breach, IEnumerable<OathId> oaths = null, Difficulty tier = Difficulty.Normal)
+        {
+            GameScreen Fight() => new BattleScreen(district, breach, oaths, tier);
+            string scene = Story.BeforeFight(App.I.Save, district, breach, tier);
+            App.I.Show(scene != null ? new CutsceneScreen(scene, Fight) : Fight());
+        }
+
         protected override void Build()
         {
             if (_scene == null) { App.Show(_next()); return; }
+            if (_videoPath == null) { Illustrated(); return; }
+            try { _video = CutsceneVideo.Play(_videoPath); }
+            catch (Exception e) { Debug.LogWarning("Story video not started: " + e.Message); }
+            if (_video == null) { Music.Play(Music.Track.Story); Illustrated(); return; }
+            var skip = Ui.Button(Root, "Skip", Skip, Ui.Style.Secondary, 40);
+            skip.GetComponent<RectTransform>().At(1, 1, -24, -40, 200, 70);
+            _videoSkip = skip.gameObject;
+        }
+
+        /// <summary>The scene from the game's own pictures, voices and subtitles.</summary>
+        void Illustrated()
+        {
             var host = new GameObject("voice");
             host.transform.SetParent(World, false);
             _voice = host.AddComponent<AudioSource>();
@@ -66,14 +92,41 @@ namespace Ranksurge.Game
             App.StartCoroutine(Run());
         }
 
-        public override void Back() => Finish();
+        public override void Back() => Skip();
 
         /// <summary>Back during the tutorial skips the scene, like the Skip button.</summary>
-        public override void TutorialBack() => Finish();
+        public override void TutorialBack() => Skip();
 
-        public override void Close() => Music.Release(this);
+        void Skip()
+        {
+            if (_video == null || _watch.Skip()) Finish();
+        }
 
-        public override Music.Track Song => Music.Track.Story;
+        public override void Close()
+        {
+            Music.Release(this);
+            CameraBackdrop.Live = null;
+            // Another screen came in between: the video goes too. After Finish it stays for its fade and goes by itself.
+            if (_video != null) _video.Drop();
+        }
+
+        /// <summary>A video has its own sound, so the music stops for it. The next screen starts its own.</summary>
+        public override Music.Track Song => _videoPath != null ? Music.Track.None : Music.Track.Story;
+
+        void WatchVideo(float dt)
+        {
+            switch (_watch.Tick(dt, _video.Time, _video.Length, _video.Ended, _video.Failed))
+            {
+                case VideoStep.Finish: Finish(); break;
+                case VideoStep.Illustrate:
+                    _video.Drop();
+                    _video = null;
+                    UnityEngine.Object.Destroy(_videoSkip);
+                    Music.Play(Music.Track.Story);
+                    Illustrated();
+                    break;
+            }
+        }
 
         // ---------- UI ----------
 
@@ -235,6 +288,7 @@ namespace Ranksurge.Game
             if (_done) return;
             _done = true;
             if (_scene != null) { Story.MarkSeen(Save, _scene.id); App.Persist(); }
+            if (_video != null) _video.FadeOut();
             App.Show(_next());
         }
 
@@ -252,8 +306,17 @@ namespace Ranksurge.Game
 
             if (kind == "arena")
             {
-                App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
-                _arena = new Arena(_set, _scene.district);
+                // The battle's own painting: a district's first stage, or the boss's stage for an ending.
+                int stage = _scene.kind == StoryKind.Ending ? GameData.BreachesPerDistrict - 1 : 0;
+                _arena = new Arena(_set, _scene.district, stage: stage, backdrop: Art.StageBackdrop(GameData.Districts[_scene.district].id, stage));
+                if (_arena.Painted)
+                {
+                    CameraBackdrop.Live = new[] { Arena.StoryFeet };
+                    // A screen wider than 1:2 sees more to the sides instead of less at the top, or the monster loses its head.
+                    float wide = Mathf.Max(1, App.I.Cam.aspect / 0.5f);
+                    App.Camera3D(Arena.StoryCamPos, Arena.StoryCamLook, 2 * Mathf.Atan(Mathf.Tan(Arena.HFov * 0.5f * Mathf.Deg2Rad) * wide) * Mathf.Rad2Deg);
+                }
+                else App.Camera3D(Arena.CamPos, Arena.CamLook, Arena.HFov);
                 return;
             }
             App.Camera2D();
@@ -357,14 +420,14 @@ namespace Ranksurge.Game
             if (key != null)
             {
                 _monsterRig = new MonsterModel3D(_set, key, Palette.HpEnemy, 5.3f);
-                _monsterRig.Root.position = new Vector3(0, 0, Arena.EnemyZ + 0.6f);
+                _monsterRig.Root.position = Arena.StoryFeet;
                 var d = Arena.CamPos - _monsterRig.Root.position; d.y = 0;
                 _monsterRig.Root.rotation = Quaternion.LookRotation(d);
                 return;
             }
             if (!Monster3D.Has(id)) return;
             _monster = new Monster3D(_set, id, true, Palette.HpEnemy, 5.3f);
-            _monster.Root.position = new Vector3(0, 0, Arena.EnemyZ + 0.6f);
+            _monster.Root.position = Arena.StoryFeet;
             var d2 = Arena.CamPos - _monster.Root.position; d2.y = 0;
             _monster.Root.rotation = Quaternion.LookRotation(d2);
         }
@@ -381,6 +444,15 @@ namespace Ranksurge.Game
         void PoseCamera(float k)
         {
             if (_setKind != "arena") return;
+            if (_arena != null && _arena.Painted)
+            {
+                // The painting is flat, so the camera doesn't circle: it moves in, or out for a "rise", and the painting grows with it.
+                float near = _cam == "push" ? 1 + 0.12f * k : _cam == "rise" ? 1.12f - 0.12f * k : 1 + 0.05f * k;
+                _arena.Backdrop.Closer = near;
+                var at = Arena.StoryFeet + (Arena.StoryCamPos - Arena.StoryFeet) / near;
+                App.SetCameraPose(at, Quaternion.LookRotation(Arena.StoryCamLook - Arena.StoryCamPos));
+                return;
+            }
             Vector3 focus = new Vector3(0, 2f, Arena.EnemyZ);
             Vector3 pos, look;
             switch (_cam)
@@ -465,10 +537,12 @@ namespace Ranksurge.Game
             var shown = ShownMonster;
             Vector3 from = shown != null ? shown.position + Vector3.up * 2.5f : new Vector3(0, 3f, Arena.EnemyZ);
             Vector3 size = _monster != null ? _monster.Root.localScale : Vector3.one;
+            // To the bottom of the picture, where Kai's portrait is.
+            var to = _arena != null && _arena.Painted ? Arena.StoryCamPos + new Vector3(-0.6f, -2.6f, 3f) : Arena.CamPos + new Vector3(0, -3f, 6f);
             for (int i = 0; i < 20; i++)
             {
                 float k = i / 19f;
-                var p = Vector3.Lerp(from, Arena.CamPos + new Vector3(0, -3f, 6f), k);
+                var p = Vector3.Lerp(from, to, k);
                 Fx.Burst(Fx.Kind.Glow, p, Palette.SurgeGold, 6, 0.6f, 0.4f, 0.8f);
                 if (_monster != null) _monster.Root.localScale = size * Mathf.Lerp(1f, 0.15f, k);
                 yield return new WaitForSeconds(0.05f);
@@ -482,6 +556,7 @@ namespace Ranksurge.Game
         public override void Tick(float dt)
         {
             if (_scene == null) return;
+            if (_video != null) { if (!_done) WatchVideo(Time.unscaledDeltaTime); return; }
             _shotT += dt;
             float k = Ease.InOutCubic(Mathf.Clamp01(_shotT / _shotLen));
             PoseCamera(k);

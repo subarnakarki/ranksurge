@@ -65,7 +65,7 @@ namespace Ranksurge.Game
             _ui = Ui.Rect(Root, "home-ui").Fill();
             CatchUp(); // before drawing: what it hands over can finish a goal, and Home counts those
             Refresh();
-            if (!NightPost()) Greet();
+            if (!NightPost() && !VideoDownloads.AskOnce()) Greet();
             CloudSync.Visit();
         }
 

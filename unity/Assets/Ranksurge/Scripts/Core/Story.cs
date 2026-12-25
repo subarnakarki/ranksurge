@@ -12,7 +12,7 @@ namespace Ranksurge.Core
 
     /// <summary>
     /// One line of a scene: who speaks, the subtitle, and how the shot looks.
-    /// bg: "sky" (the night the Surge split the sky), "key" (key art), "arena" (the scene's district in 3D), "dark".
+    /// bg: "sky" (the night the Surge split the sky), "key" (key art), "arena" (the district's painted stage), "dark".
     /// cam: "push", "pan", "rise", "orbit", "still". fx: comma list of crack, embers, smoke, shake, flash, bind, rain, rift.
     /// left/right: portraits (a hunter id, "veyra", or "m:&lt;monster id&gt;" for a boss). show: a monster stood in the 3D arena.
     /// </summary>
@@ -69,26 +69,39 @@ namespace Ranksurge.Core
         {
             var list = new List<StoryScene>
             {
-                new StoryScene { id = PrologueId, title = "Prologue: The Night of the Surge", kind = StoryKind.Prologue, district = 0, lines = new[]
+                new StoryScene { id = PrologueId, title = "Prologue: The Night the Market Woke", kind = StoryKind.Prologue, district = 0, lines = new[]
                 {
-                    N("Ten years ago, the sky over Kaelport split open.", "sky", "rise", "crack"),
-                    N("We called it the Surge. Gold light poured through the crack, and the streets began to tear.", "sky", "push", "crack,shake,flash,embers"),
-                    N("Breaches opened in the markets, the harbor and the tunnels. Things came out of them.", "arena", "pan", "smoke,rift", "goblin"),
-                    N("We called them Echoes. You could kill one. Nobody could keep one.", "arena", "push", "smoke,rift", "goblin"),
-                    N("Some of us drank in the Surge and woke up stronger. They called us hunters, ranked from E up, by how much light we could hold.", "key", "push", "embers"),
-                    N("Most E ranks quit in their first year.", "key", "still"),
-                    S("kai", "Most. Not all.", "kai", null, "key", "push"),
-                    S("sera", "You're the E rank who keeps signing up for the Old Market? That breach eats hunters.", "kai", "sera", "arena", "pan", "rift"),
-                    S("kai", "Then it's hungry. So am I.", "kai", "sera", "arena", "still", "rift"),
-                    N("That night the Old Market breach woke up. And Kai's chain blade did something no hunter's weapon had ever done.", "arena", "orbit", "crack,embers,rift", "goblin"),
-                    S("sera", "Stay behind me, rookie. And try not to die.", "kai", "sera", "arena", "push", "rift,embers"),
+                    S("kai", "Ten years ago, the sky broke. I was nine.", null, null, "sky", "rise", "crack"),
+                    S("kai", "That's weird.", "kai", null, "arena", "push", "rift,shake"),
+                    S("sera", "Most E-ranks run the first time a breach opens in front of them.", "kai", "sera", "arena", "still", "flash,shake", "stallskulk"),
+                    S("kai", "Most. Not all.", "kai", "sera", "arena", "still", null, "stallskulk"),
+                    S("sera", "What is that chain doing?", "kai", "sera", "arena", "push", "embers", "stallskulk"),
+                    S("kai", "No idea.", "kai", "sera", "arena", "still", "embers", "stallskulk"),
+                    S("sera", "Then stay behind me, rookie. And try not to die.", "kai", "sera", "arena", "push", "rift,embers", "stallskulk"),
+                }},
+                // Chapter 1 as approved on 2026-12-25 (plans/2026-12-24-cutscene-scripts-v6.md). Chapters 2 to 7 come from the tables
+                // below until their scripts are approved.
+                new StoryScene { id = OpeningId(0), title = "Chapter 1: Old Market", kind = StoryKind.Opening, district = 0, lines = new[]
+                {
+                    S("sera", "Goblins don't share. So why is it all going into one pile?", "kai", "sera", "arena", "pan", "smoke", "strongbox"),
+                    S("kai", "Because somebody bigger told them to.", "kai", "sera", "arena", "still", "smoke", "strongbox"),
+                    S("kai", "Then I'll talk to somebody bigger.", "kai", null, "arena", "push", "rift,dark,embers"),
+                }},
+                new StoryScene { id = EndingId(0), title = "Chapter 1: Old Market (ending)", kind = StoryKind.Ending, district = 0, lines = new[]
+                {
+                    B("goblin", "Goblin Warlord", "Little hunter. Your bones will make a fine crown."),
+                    S("kai", "Find another one.", "kai", "m:goblin", "arena", "push", "shake,flash", "goblin"),
+                    S("sera", "Nobody binds an Echo. Nobody.", "kai", "sera", "arena", "orbit", "bind,embers"),
+                    S("mina", "Hold still. I'm Narae. I fix people.", "kai", "mina"),
+                    S("doha", "Gunho. I stand in front of them.", "kai", "doha"),
+                    S("sera", "The Lantern House has a bed free.", "kai", "sera", "arena", "still", "embers"),
+                    S("kai", "Then I'm staying.", "kai", "sera", "arena", "push", "embers"),
                 }},
             };
 
-            // One opening and one ending per district, in map order.
+            // One opening and one ending per district from the second on, in map order (chapter 1 is written out above).
             string[][] open =
             {
-                new[] { "sera", "The Old Market breach is wide open. Goblins have taken the stalls, and something big is giving the orders." },
                 new[] { "mina", "Smugglers are selling breach cores at Harbor 7. Someone is buying all of them, and paying with gold that doesn't exist." },
                 new[] { "doha", "Subway Line 9. The tunnels hum. Every tunnel points to the city centre." },
                 new[] { "sera", "The Skyline Towers are bending. The steel is moving on its own, and the Association has sealed off the streets." },
@@ -99,14 +112,13 @@ namespace Ranksurge.Core
             // An optional narrator line after the opening speaker, per district (null: none).
             string[] openExtra =
             {
-                null, null, null, null,
+                null, null, null,
                 "The Spire never sleeps. Its clubs stayed open even after the breach climbed out of the basement.",
                 null,
                 "The wraiths fear one thing. Light.",
             };
             string[][] bossLine =
             {
-                new[] { "goblin", "Goblin Warlord", "Little hunter. Your bones will make a fine crown." },
                 new[] { "wolf", "Moonfang Alpha", "*a howl that shakes the cranes*" },
                 new[] { "ant", "Hive Knight", "The hive guards the path. The path belongs to her." },
                 new[] { "golem", "Iron Colossus", "*steel screams as the towers rise to their feet*" },
@@ -116,11 +128,6 @@ namespace Ranksurge.Core
             };
             string[][][] end =
             {
-                new[] { new[] { "narrator", "The Warlord fell, and Kai's chain blade drank in its Echo. No hunter had ever bound one." },
-                        new[] { "narrator", "Goblin iron crept onto his shoulder as a spiked pauldron, and his chain learned the Warlord's sweep." },
-                        new[] { "sera", "You just did the impossible, rookie. Welcome to the Lantern House." },
-                        new[] { "doha", "Gunho Pyo. Tank. Welcome." },
-                        new[] { "mina", "Narae Seol. I patch people up. Try not to need me too often." } },
                 new[] { new[] { "narrator", "The Alpha's Echo settled on Kai's shoulders as a black pelt laced with embers. His blade curved like a fang." },
                         new[] { "narrator", "The shipment was full of breach cores, every one marked with the same black sun." },
                         new[] { "mina", "Someone powerful wanted these. Someone who knew we'd come." },
@@ -149,20 +156,21 @@ namespace Ranksurge.Core
                         new[] { "sera", "Rest tonight. Tomorrow we find out where that crack leads." } },
             };
 
-            for (int d = 0; d < open.Length; d++)
+            for (int i = 0; i < open.Length; i++)
             {
-                string dName = GameData.Districts[d].name, boss = bossLine[d][0];
+                int d = i + 1;
+                string dName = GameData.Districts[d].name, boss = bossLine[i][0];
                 var opening = new List<StoryLine>
                 {
                     N($"{dName}.", "arena", "rise", d >= 5 ? "rift,embers" : "smoke"),
-                    S(open[d][0], open[d][1], "kai", open[d][0] == "kai" ? "sera" : open[d][0], "arena", "pan", "rift"),
+                    S(open[i][0], open[i][1], "kai", open[i][0] == "kai" ? "sera" : open[i][0], "arena", "pan", "rift"),
                 };
-                if (openExtra[d] != null) opening.Add(N(openExtra[d], "arena", "pan", d >= 5 ? "rift,embers" : "smoke"));
+                if (openExtra[i] != null) opening.Add(N(openExtra[i], "arena", "pan", d >= 5 ? "rift,embers" : "smoke"));
                 opening.Add(N("Somewhere at the end of the breach, it waits.", "arena", "push", "rift,dark", boss));
                 list.Add(new StoryScene { id = OpeningId(d), title = $"Chapter {d + 1}: {dName}", kind = StoryKind.Opening, district = d, lines = opening.ToArray() });
 
-                var ending = new List<StoryLine> { B(boss, bossLine[d][1], bossLine[d][2], "kai", d >= 5 ? "shake,flash,rift" : "shake") };
-                foreach (var l in end[d])
+                var ending = new List<StoryLine> { B(boss, bossLine[i][1], bossLine[i][2], "kai", d >= 5 ? "shake,flash,rift" : "shake") };
+                foreach (var l in end[i])
                 {
                     string who = l[0];
                     if (who == "narrator") ending.Add(N(l[1], "arena", "orbit", ending.Count == 1 ? "bind,embers" : "embers"));
@@ -175,6 +183,17 @@ namespace Ranksurge.Core
 
         public static string OpeningId(int district) => "open-" + GameData.Districts[district].id;
         public static string EndingId(int district) => "end-" + GameData.Districts[district].id;
+
+        /// <summary>
+        /// The scene to play before a fight: a district's opening, the first time its first breach is fought on Normal.
+        /// Null when the fight starts straight away. Every way into a breach asks this, so none can skip the story.
+        /// </summary>
+        public static string BeforeFight(PlayerSave s, int district, int breach, Difficulty tier = Difficulty.Normal)
+        {
+            if (breach != 0 || tier != Difficulty.Normal) return null;
+            string id = OpeningId(district);
+            return Seen(s, id) ? null : id;
+        }
 
         public static StoryScene Get(string id) => All.FirstOrDefault(s => s.id == id);
 
