@@ -1,6 +1,6 @@
 # Making the cutscenes: art, format, playback
 
-**Version 1.3** (2026-12-25): the player and the downloads are built, and the videos are hosted on Unity Cloud Content Delivery; details in [story videos in the game](2026-12-25-story-videos.md).
+**Version 1.3** (2026-12-25): the player and the downloads are built. Hosting is chosen (Unity Cloud Content Delivery); creating the bucket and uploading the videos are still to do. Details in [story videos in the game](2026-12-25-story-videos.md).
 **Version 1.2** (2026-12-24): all seven pictures painted in Higgsfield and saved in `art/cutscene-refs/`; video model settled: Kling 4.5 for every scene ([prompts](art/cutscene-video-prompts.md)).
 **Version 1.1** (2026-12-24): prompts moved to their own file and grown to all seven pictures; Kai's E portrait changes his
 posture and light as well as his face, because Subarna wants the sad, dull look gone.

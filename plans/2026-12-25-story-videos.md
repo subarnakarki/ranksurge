@@ -1,5 +1,7 @@
 # Story videos in the game
 
+**Version 1.3** (2026-12-25): after a second review: a video counts as ready only once the list is saved, a file that can't be
+created counts as a failed try, a deleted video never plays, and what to do about a video that has to be taken back.
 **Version 1.2** (2026-12-25): after review: a video that keeps failing is given up instead of downloaded for ever, Download in Settings
 starts at once, and the sound comes back after a call.
 **Version 1.1** (2026-12-25): built. Not yet tried in Unity or on a phone.
@@ -52,7 +54,10 @@ A player never waits: with no video, or one still downloading or broken, the ill
   missing from the bucket or one that doesn't match the list is tried three times, then left until the next start, a corrected
   list or the Download button; the videos after it go on. Download in Settings starts at once.
 - **Where.** In a folder the phone leaves out of its backups, so the videos can't push the player's save out of them.
-- **Settings** shows the size and can delete the videos or download them again.
+- **Settings** shows the size and can delete the videos or download them again. After Delete nothing downloaded plays, even if a
+  file couldn't be removed; the next start removes it.
+- **Taking a video back.** Removing it from the bucket stops new downloads only: phones that have it keep playing it. Publish a
+  corrected video with a higher version instead; it replaces the old one on every phone that downloads it.
 - Plain HTTPS requests; no new package except Unity's own built-in video module. `VideoHost.cs` holds the four addresses.
   With an empty project or bucket ID everything above is off: no requests, no question, no Settings row.
 
@@ -94,4 +99,5 @@ the dark rain, fire and fast shots with the shadows brightened: no visible diffe
 
 - The Chapter 1 opening ends on the Old Market 1 street, but not on the exact backdrop: the buildings are about 6% bigger
   and the kerb sits about a tenth of the screen lower. No single zoom lines both up, so the half-second fade covers it.
+- Follow-up, not built: withdrawing a video without a replacement, so that phones that have it go back to the illustrated scene.
 - `VideoPlayer` can't be tried in the edit-mode tests. Playback, the fade and downloads need a phone.

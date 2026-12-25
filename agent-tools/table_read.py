@@ -38,6 +38,8 @@ def scenes(path):
         for row in re.findall(r"^\| \d+-\d+ \|(.*?)\|(.*?)\|\s*$", part, re.M):
             beats.append(("narrator", row[0]))
             beats += [(CAST.get(who, "boss"), text) for who, text in LINE.findall(row[1])]
+        # *(how to say it)* is for the actor, not to be spoken.
+        beats = [(v, re.sub(r"\*\([^*]*\)\*", "", t)) for v, t in beats]
         out.append((title, [(v, re.sub(r"[*`]", "", t).strip(" .") + ("" if t.strip()[-1] in "?!" else "."))
                             for v, t in beats if t.strip()]))
     return out

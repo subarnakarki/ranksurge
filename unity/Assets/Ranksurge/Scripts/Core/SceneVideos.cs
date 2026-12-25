@@ -123,7 +123,7 @@ namespace Ranksurge.Core
             lock (_lock) { _ready.Clear(); _ready.AddRange(good); }
         }
 
-        /// <summary>Takes in a finished download. False, and the file is gone, when it isn't exactly the listed one. Slow, so not for the main thread.</summary>
+        /// <summary>Takes in a finished download. False, and the file is gone, when it isn't exactly the listed one. Throws, and nothing changed, when the phone can't store it. Slow, so not for the main thread.</summary>
         public bool Accept(SceneVideo v)
         {
             string part = PartOf(v);
@@ -131,13 +131,24 @@ namespace Ranksurge.Core
             lock (_lock)
             {
                 if (!good) { Remove(part); return false; }
-                Remove(At(v.File));
-                File.Move(part, At(v.File));
                 var old = _ready.Where(o => o.scene == v.scene).ToList();
-                _ready.RemoveAll(o => o.scene == v.scene);
-                _ready.Add(v);
-                // The list is written before the old version goes: closing the game in between only leaves a file that Open clears out.
-                Write();
+                var next = _ready.Where(o => o.scene != v.scene).Append(v).ToList();
+                try
+                {
+                    Remove(At(v.File));
+                    File.Move(part, At(v.File));
+                    // The list is written before the old version goes: closing the game in between only leaves a file that Open clears out.
+                    Write(next);
+                }
+                catch
+                {
+                    // A video that isn't on the list would be cleared out at the next start, so it isn't ready: the caller counts a failed try.
+                    Remove(At(v.File));
+                    _ready.RemoveAll(o => o.File == v.File);
+                    throw;
+                }
+                _ready.Clear();
+                _ready.AddRange(next);
                 foreach (var o in old) if (o.File != v.File) Remove(At(o.File));
                 return true;
             }
@@ -162,10 +173,10 @@ namespace Ranksurge.Core
             }
         }
 
-        void Write()
+        void Write(List<SceneVideo> videos)
         {
             string list = At(SceneVideos.ListName), next = list + ".part";
-            File.WriteAllText(next, string.Join("\n", _ready));
+            File.WriteAllText(next, string.Join("\n", videos));
             Remove(list);
             File.Move(next, list);
         }

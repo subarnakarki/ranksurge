@@ -66,8 +66,8 @@ namespace Ranksurge.Game
 #endif
         }
 
-        /// <summary>The checked, downloaded video of a scene, or null.</summary>
-        public static string PathFor(string scene) => _i == null ? null : _i._shelf.PathFor(scene);
+        /// <summary>The checked, downloaded video of a scene, or null. Never one the player deleted, even if its file couldn't be removed.</summary>
+        public static string PathFor(string scene) => _i == null || !Wanted ? null : _i._shelf.PathFor(scene);
 
         List<SceneVideo> Queue => _listed == null ? new List<SceneVideo>() : SceneVideos.Queue(_listed, _shelf.Ready, App.I != null ? App.I.Save : null);
 
@@ -76,6 +76,8 @@ namespace Ranksurge.Game
             var open = Task.Run(_shelf.Open);
             while (!open.IsCompleted) yield return null;
             if (open.IsFaulted) { Debug.LogWarning("Story videos can't be stored: " + open.Exception?.GetBaseException().Message); yield break; }
+            // A Delete that was cut short, or came before the shelf was read, is finished here.
+            if (!Wanted) _shelf.Clear();
 #if UNITY_IOS && !UNITY_EDITOR
             UnityEngine.iOS.Device.SetNoBackupFlag(Path.Combine(Folder(), "videos"));
 #endif
@@ -120,7 +122,7 @@ namespace Ranksurge.Game
             string part = _shelf.PartOf(v);
             DownloadHandlerFile file;
             try { file = new DownloadHandlerFile(part) { removeFileOnAbort = true }; }
-            catch (Exception e) { Debug.LogWarning("Story video not saved: " + e.Message); yield break; }
+            catch (Exception e) { Debug.LogWarning("Story video not saved: " + e.Message); _tries.Failed(v); yield break; }
             using (var ask = new UnityWebRequest(VideoHost.Bucket.Url(v.File), UnityWebRequest.kHttpVerbGET, file, null))
             {
                 var going = ask.SendWebRequest();

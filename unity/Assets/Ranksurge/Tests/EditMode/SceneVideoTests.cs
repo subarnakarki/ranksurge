@@ -188,6 +188,26 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void AVideoWhoseListCannotBeSavedIsNotReady()
+        {
+            var shelf = new VideoShelf(_dir);
+            Assert.IsTrue(shelf.Accept(Part(shelf, 1, "video one")));
+            // A folder in the way of the new list stands in for a full phone.
+            string block = Path.Combine(_dir, SceneVideos.ListName + ".part");
+            Directory.CreateDirectory(block);
+            var two = Part(shelf, 2, "video two");
+            Assert.That(() => shelf.Accept(two), Throws.Exception);
+            Assert.IsFalse(shelf.Ready.Any(two.Same), "so it is tried again");
+            Assert.AreEqual("video one", File.ReadAllText(shelf.PathFor(Open1)), "the old one still plays");
+
+            Directory.Delete(block);
+            Assert.IsTrue(shelf.Accept(Part(shelf, 2, "video two")));
+            var again = new VideoShelf(_dir);
+            again.Open();
+            Assert.AreEqual("video two", File.ReadAllText(again.PathFor(Open1)));
+        }
+
+        [Test]
         public void AVideoThatKeepsArrivingWrongIsGivenUpUntilTheListChanges()
         {
             var tries = new VideoTries();
