@@ -161,7 +161,9 @@ namespace Ranksurge.Tests
                 foreach (var r in rs) b.Encapsulate(r.bounds);
                 Object.DestroyImmediate(go);
                 var s = b.size * (MonsterModels.HeightFor(k) / b.size.y);
-                return (longest: Mathf.Max(s.x, s.y, s.z), bulk: Mathf.Pow(s.x * s.y * s.z, 1f / 3f));
+                // The wolf's tail is 37% of its length (it has no tail bones to measure by). Counting it made the body tiny.
+                float body = k == "wolf" ? s.z * 0.63f : s.z;
+                return (longest: Mathf.Max(s.x, s.y, body), bulk: Mathf.Pow(s.x * s.y * s.z, 1f / 3f));
             });
             float bossLongest = sizes.Where(p => MonsterModels.IsBossKey(p.Key)).Min(p => p.Value.longest);
             float bossBulk = sizes.Where(p => MonsterModels.IsBossKey(p.Key)).Min(p => p.Value.bulk);

@@ -296,13 +296,11 @@ namespace Ranksurge.Game
         // Moonlit Glass shapes (plan 1.8). White alpha only, tinted by the Image colour.
 
         /// <summary>Glass card: rounded rectangle, radius 28 px at 1x, 9-sliced.</summary>
-        public static Sprite Glass => CachedSliced("glass", 96, 36, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 28, 1.5f));
-        /// <summary>The thin edge drawn over a glass card, with a brighter top highlight.</summary>
-        public static Sprite GlassEdge => CachedSliced("glass-edge", 96, 36, (x, y, w, h) =>
+        /// <summary>A thin line round a cut box (see Cut).</summary>
+        public static Sprite CutEdge => CachedSliced("cut-edge", 96, 40, (x, y, w, h) =>
         {
-            float outer = RoundRectAlpha(x, y, w, h, 28, 1.5f), inner = RoundRectAlpha(x - 2, y - 2, w - 4, h - 4, 26, 1.5f, 2);
-            float top = y >= h - 4 ? 0.35f : 0f; // a faint lit top edge
-            return Mathf.Clamp01(outer - inner + top * outer);
+            float cut = (w - 1 - x) + y - 33;
+            return Mathf.Clamp01(cut * 0.7f + 0.5f) * (x < 4 || y < 4 || x >= w - 4 || y >= h - 4 || cut < 5 ? 1 : 0);
         });
         /// <summary>Full pill (round ends), 9-sliced so it stretches to any width.</summary>
         public static Sprite Pill => CachedSliced("pill", 128, 63, (x, y, w, h) => RoundRectAlpha(x, y, w, h, 64, 1.5f));
@@ -324,6 +322,52 @@ namespace Ranksurge.Game
             if ((w - 1 - x) + y < cut) a = 0; // bottom-right corner
             return a;
         });
+        // Rift shapes (plans/2026-12-24-team-and-gear-build.md): the cut corner, the torn button and the torn edge between art and panel.
+
+        /// <summary>A box with its lower right corner cut off, 9-sliced. The cut is 33 px at 1x.</summary>
+        public static Sprite Cut => CachedSliced("cut", 96, 40, (x, y, w, h) => Mathf.Clamp01(((w - 1 - x) + y - 33) * 0.7f + 0.5f));
+        /// <summary>The main button's torn ticket. Stretched, not sliced.</summary>
+        public static Sprite Torn => Cached("torn", () => Alpha(1024, 192, (x, y) =>
+        {
+            float u = (x + 1) * 50, v = (1 - y) * 50; // percent from the left and from the top
+            float left = Along(v, 0, 2f, 14, 1f, 28, 2.6f, 52, 0.3f, 70, 1.6f, 100, 0f), right = Along(v, 0, 100f, 24, 97.5f, 41, 99.2f, 66, 96f, 82, 98.4f, 100, 95f);
+            return Mathf.Clamp01((u - left) * 10.24f) * Mathf.Clamp01((right - u) * 10.24f);
+        }));
+        /// <summary>The jagged top of a lower panel, 1080 x 56.</summary>
+        public static Sprite TornEdge => Cached("torn-edge", () => Alpha(1080, 56, (x, y) =>
+        {
+            float top = Along((x + 1) * 50, 0, 39f, 7, 11f, 15, 42f, 24, 19f, 31, 50f, 42, 8f, 50, 36f, 58, 17f, 69, 53f, 77, 22f, 88, 44f, 95, 14f, 100, 39f);
+            return Mathf.Clamp01((1 - y) * 28 - top + 0.5f);
+        }));
+        // The rip in the sky on Home: its top and bottom edges, as (percent across, percent down) pairs.
+        static float TearTop(float u) => Along(u, 0, 60f, 8, 47f, 14, 54f, 25, 27f, 33, 35f, 46, 7f, 55, 18f, 69, 2f, 78, 20f, 89, 13f, 100, 29f);
+        static float TearEnd(float u) => Along(u, 0, 70f, 10, 80f, 21, 75f, 30, 93f, 43, 85f, 53, 98f, 66, 71f, 75, 80f, 86, 48f, 92, 55f, 100, 47f);
+        static float InTear(float x, float y) { float u = (x + 1) * 50, v = (1 - y) * 50; return Mathf.Min(v - TearTop(u), TearEnd(u) - v); }
+        /// <summary>The shape of the rip, to cut a picture with (a Mask).</summary>
+        public static Sprite Tear => Cached("tear", () => Alpha(512, 320, (x, y) => Mathf.Clamp01(InTear(x, y) * 2f)));
+        /// <summary>Its burning edge, drawn over the cut.</summary>
+        public static Sprite TearRim => Cached("tear-rim", () => Alpha(512, 320, (x, y) => { float d = InTear(x, y); return Mathf.Clamp01(d * 1.6f + 1f) * Mathf.Clamp01((2.6f - d) * 0.9f); }));
+        // A paper lantern without its caps, fullest in the middle: 0 at the edge, more inside.
+        static float InLantern(float x, float y) => 1 - Mathf.Pow(Mathf.Pow(Mathf.Abs(x) / (0.97f - 0.3f * y * y), 6f) + Mathf.Pow(Mathf.Abs(y) / 0.97f, 10f), 0.16f);
+        public static Sprite Lantern => Cached("lantern", () => Alpha(128, 160, (x, y) => Mathf.Clamp01(InLantern(x, y) * 50f)));
+        public static Sprite LanternRim => Cached("lantern-rim", () => Alpha(128, 160, (x, y) => { float d = InLantern(x, y); return Mathf.Clamp01(d * 50f) * Mathf.Clamp01((0.075f - d) * 50f); }));
+        /// <summary>The ribs of the lantern's frame, drawn over the paper.</summary>
+        public static Sprite LanternRibs => Cached("lantern-ribs", () => Alpha(128, 160, (x, y) => { float r = Mathf.Abs(Mathf.Repeat((y + 0.07f * x * x + 1) * 3f, 1) - 0.5f); return Mathf.Clamp01(InLantern(x, y) * 50f) * Mathf.Clamp01((0.06f - r) * 24f); }));
+        /// <summary>Solid at the edge, clear inside: melts a picture's border away. Sliced.</summary>
+        public static Sprite EdgeFade => CachedSliced("edge-fade", 128, 60, (x, y, w, h) => { float d = Mathf.Min(Mathf.Min(x, w - 1 - x), Mathf.Min(y, h - 1 - y)) / 58f, k = Mathf.Clamp01(1 - d); return k * k * (3 - 2 * k); });
+        /// <summary>A slack cord from the top left to the bottom right. Flip it for the other way.</summary>
+        public static Sprite Cord => Cached("cord", () => Alpha(128, 128, (x, y) => Mathf.Clamp01((0.1f - Mathf.Abs(x + y + 0.28f * (1 - x * x))) * 26f)));
+        /// <summary>A small up arrow: a better piece.</summary>
+        public static Sprite Up => Cached("up", () => Alpha(64, 64, (x, y) => Mathf.Clamp01((0.8f - y - Mathf.Abs(x) * 1.7f) * 16f) * Mathf.Clamp01((y + 0.75f) * 32f)));
+
+        /// <summary>The height of a zigzag at <paramref name="at"/>, from (place, height) pairs in order.</summary>
+        static float Along(float at, params float[] p)
+        {
+            for (int i = 2; i < p.Length; i += 2)
+                if (at <= p[i]) return Mathf.Lerp(p[i - 1], p[i + 1], Mathf.InverseLerp(p[i - 2], p[i], at));
+            return p[p.Length - 1];
+        }
+
         public static Sprite Circle => Cached("circle", () => Alpha(128, 128, (x, y) => Mathf.Clamp01((1 - Len(x, y)) * 64f)));
         public static Sprite CircleRing => Cached("circle-ring", () => Alpha(128, 128, (x, y) => { float r = Len(x, y); return Mathf.Clamp01((1 - r) * 64f) * Mathf.Clamp01((r - 0.86f) * 64f); }));
         public static Sprite Glow => Cached("glow-sprite", () => GlowTex);
@@ -636,6 +680,72 @@ namespace Ranksurge.Game
             t.Apply();
             return t;
         }
+
+        /// <summary>
+        /// The part of a hunter's portrait that shows the face and chest, for a card <paramref name="tall"/> times as high as
+        /// it is wide: the portrait's texture and where to read it. False when there is no painted portrait.
+        /// </summary>
+        public static bool FaceCrop(string hunterId, float tall, out Texture tex, out Rect uv)
+        {
+            tex = null; uv = new Rect(0, 0, 1, 1);
+            var name = ArtName(hunterId, null);
+            if (!HasPaintedArt(name)) return false;
+            var body = HeroBody(hunterId);
+            if (body == null) return false;
+            tex = body.texture;
+            float w = tex.width, h = tex.height;
+            float eyeX = w * 0.5f, eyeY = h * 0.24f, chinY = eyeY + h * 0.085f;
+            if (_framing.TryGetValue(name, out var f)) { eyeX = f.EyeX * w; eyeY = f.EyeY * h; chinY = f.ChinY * h; }
+            float cw = Mathf.Min((chinY - eyeY) / 0.15f, w), ch = Mathf.Min(cw * tall, h);
+            cw = ch / tall;
+            float left = Mathf.Clamp(eyeX - cw * 0.5f, 0, w - cw), top = Mathf.Clamp(eyeY - ch * 0.32f, 0, h - ch);
+            uv = new Rect(left / w, 1 - (top + ch) / h, cw / w, ch / h);
+            return true;
+        }
+
+        public const int PrintW = 904, PrintH = 860;
+
+        /// <summary>
+        /// A boss's painting as a newspaper picture: grey, light enough to read, and broken into ink dots. Made from the painting
+        /// the game already has, so a new district needs nothing extra.
+        /// </summary>
+        public static Texture2D Newsprint(string monsterId) => CachedTex("newsprint-" + monsterId, () =>
+        {
+            const int S = 512;
+            var src = BossCutin(monsterId).texture;
+            // As wide as the painting, a little below its top, where the head is.
+            float tall = Mathf.Min(1, (float)PrintH / PrintW * src.width / src.height);
+            var from = CropPixels(src, new Rect(0, Mathf.Max(0, 1 - tall - 0.05f), 1, tall), S);
+            var grey = new float[S * S];
+            var count = new int[256];
+            for (int i = 0; i < grey.Length; i++)
+            {
+                float a = from[i].a / 255f, g = Mathf.Lerp(0.55f, (from[i].r * 0.3f + from[i].g * 0.59f + from[i].b * 0.11f) / 255f, a);
+                grey[i] = g; count[(int)(g * 255)]++;
+            }
+            // Night paintings are nearly black: stretch from the darkest to the brightest that covers any area.
+            int lo = 0, hi = 255;
+            for (int n = 0; lo < 254 && (n += count[lo]) < grey.Length * 0.02f; lo++) { }
+            for (int n = 0; hi > lo + 1 && (n += count[hi]) < grey.Length * 0.02f; hi--) { }
+            Color32 ink = new Color32(27, 24, 32, 255), paper = new Color32(217, 213, 209, 255);
+            var px = new Color32[PrintW * PrintH];
+            const float cell = 7f;
+            for (int y = 0; y < PrintH; y++) for (int x = 0; x < PrintW; x++)
+            {
+                float g = grey[y * S / PrintH * S + x * S / PrintW];
+                g = Mathf.Pow(Mathf.Clamp01((g * 255 - lo) / (hi - lo)), 0.55f);
+                // Dots on a grid turned 45 degrees: 0 in a dot's middle, 1 between dots.
+                float u = (x + y) / cell * 0.7071f, v = (x - y) / cell * 0.7071f;
+                float dot = 0.5f - 0.25f * (Mathf.Cos(u * 2 * Mathf.PI) + Mathf.Cos(v * 2 * Mathf.PI));
+                // Mostly tone and partly dots, so a face still reads at phone size.
+                float light = Mathf.Lerp(g, Mathf.Clamp01((g - dot) * 3.5f + 0.5f), 0.45f);
+                px[y * PrintW + x] = Color32.Lerp(ink, paper, light);
+            }
+            var t = new Texture2D(PrintW, PrintH, TextureFormat.RGBA32, false);
+            t.SetPixels32(px);
+            t.Apply();
+            return t;
+        });
 
         /// <summary>
         /// A square piece of a texture as size x size pixels, bottom row first; <paramref name="uv"/> may reach past

@@ -2191,7 +2191,7 @@ namespace Ranksurge.Tests
             s.autoSalvage.SetRarity(0, true);
             // Kai wears a weak starter blade, so a stronger Common weapon is an upgrade and is kept.
             var strong = Plain("strong", GearSlot.Weapon, 0, 30);
-            Assert.IsTrue(Progression.IsUpgradeForTeam(s, strong));
+            Assert.IsTrue(Selling.IsBestUpgrade(s, strong));
             Assert.AreEqual(0, Progression.AddLoot(s, new[] { strong }).autoSalvaged);
             // Every team slot wears something better: a weak drop goes.
             foreach (var key in s.team.Where(k => k != ""))

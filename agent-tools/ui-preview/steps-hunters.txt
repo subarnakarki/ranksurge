@@ -1,0 +1,63 @@
+# The hunter list, the hunter page and the Night Post (plans/2026-12-24-dark-screens-build.md, step 4).
+save kai,haru,toma,noelle,mina,doha,yuna,lio,jax,aya,sera,anselm,mirelle 31 31 2 60
+sealed 11
+points 5 2
+echo goblin 20 9
+day mina doha
+open roster
+shot list-fight
+tap Level
+shot list-level
+tap Not met
+shot list-notmet
+tap hunter:brix
+shot meet
+back
+open hunter noelle
+shot hunter
+tap +1
+tap +1
+shot hunter-more
+tap Skills
+shot skills
+back
+tap Stars
+shot stars
+scroll 900
+shot stars-end
+back
+tap numbers
+shot stats
+back
+tap Story
+shot story
+back
+tap button:Art
+shot art
+back
+gold 900
+open hunter yuna
+shot hunter-poor
+gold 48200
+open hunter kai
+shot kai
+tap Skills
+scroll 1300
+shot kai-skills
+back
+tap Points
+shot kai-points
+back
+open hunter echo:goblin
+shot echo
+tap Rank
+shot echo-rank
+sealed 12
+away 9 2 noelle 48
+open home
+shot post
+tap Collect
+shot post-done
+away 5
+open home
+shot post-quiet

@@ -6,7 +6,7 @@
 expected thing, and nobody spends crystals or loses gear by accident.
 
 **How this was checked.** By reading the code of every screen and popup, using the `game-ui-ux` guide. Unity cannot run
-here, so nothing was seen on a phone. Two of the older before/after pictures in `plans/art/ui-polish/` (2026-12-17) were
+here, so nothing was seen on a phone. Two of the older before/after pictures of 2026-12-17 (since deleted) were
 looked at; they are older than the current build. Every claim is marked:
 
 - **[Code]** read in the code, or arithmetic on its constants.
@@ -17,7 +17,8 @@ looked at; they are older than the current build. Every claim is marked:
 Paths are under `unity/Assets/Ranksurge/Scripts/Game/` unless they start with `Core/` or `Editor/`.
 
 The [UI polish plan](2026-12-17-ui-polish.md) already proposes new looks for home, battle, loot and team, a 28 px text
-floor, 120 px tap targets and one Back button. It still waits for the owner's pick. This review does not repeat its
+floor, 120 px tap targets and one Back button. It was replaced on 2026-12-24 by the
+[Rift UI redesign](2026-12-24-rift-ui-redesign.md). This review does not repeat its
 designs. It adds real phone sizes and faults that exist whichever look is picked.
 
 ## In short

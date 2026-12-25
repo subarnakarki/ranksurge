@@ -6,41 +6,32 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// The tutorial's team step: the four team slots, then one button at a time. First "Auto-equip best" puts the best
-    /// hunter from the free pull on the team and gears everyone; then "Fight Old Market 1" starts Stage 1.
+    /// The tutorial's team step: the four team slots, then one button at a time. First "Bring in the best" puts the best
+    /// hunter from the free pull on the team and gears everyone; then "Start fight" starts Stage 1.
     /// </summary>
     public sealed class TeamUpScreen : GameScreen
     {
         protected override void Build()
         {
             Chrome.WorldBackdrop(World, Art.MenuBackdrop(Save), 0, 0.55f);
-            var title = Ui.Text(Root, "Your team", 64, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
-            title.rectTransform.Strip(true, -140, 90, 30);
-            var power = Ui.Text(Root, $"Team power  {Progression.TeamPower(Save):N0}", 34, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            power.rectTransform.Strip(true, -230, 50, 30);
-
+            Rift.Title(Root, "Your team", $"Team power {Progression.TeamPower(Save):N0}");
             string best = Tutorial.BestNewHunter(Save);
-            var slots = Ui.Rect(Root, "slots");
-            slots.AtC(0.5f, 0.5f, 0, 160, 1020, 520);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < Progression.TeamSize; i++)
             {
                 string key = i < Save.team.Count ? Save.team[i] : "";
-                Slot(slots, i, key, key == best && !string.IsNullOrEmpty(key));
+                Slot(i, key, key == best && !string.IsNullOrEmpty(key));
             }
 
             bool equip = Tutorial.Step(Save) == TutorialStep.TeamUp;
-            var btn = equip
-                ? Ui.Button(Root, "Auto-equip best", AutoEquip, Ui.Style.Primary, 44)
-                : Ui.Button(Root, "Fight Old Market 1", () => App.Show(new BattleScreen(0, 0)), Ui.Style.Primary, 44);
-            var brt = btn.GetComponent<RectTransform>();
-            brt.AtC(0.5f, 0, 0, 380, 680, 140);
-            TutorialFlow.IconLeft(btn, equip ? Icons.System("auto-equip") : Icons.System("breach"), 80);
+            var btn = Rift.Main(Root, equip ? "Bring in the best" : "Start fight", equip ? AutoEquip : (System.Action)(() => App.Show(new BattleScreen(0, 0))),
+                equip ? "And put their gear on" : Arena.StageName(0, 0));
+            btn.Rt().AtC(0.5f, 0, 0, 230, 800, 170);
 
-            string name = best != null ? GameData.UnitName(best) : "our new hunter";
+            string name = best != null ? GameData.UnitName(best) : "Our new hunter";
             string line = equip
-                ? $"{name} is the strongest from the rift. Tap Auto-equip best to bring them in."
-                : "Geared up. Old Market 1 is still open. Let's clear it.";
-            TutorialPrompt.Show("kai", line, brt, AutoPlayTap(btn), top: true);
+                ? $"{name} is the strongest one you recruited. Tap the button to bring them in."
+                : $"Everyone has gear on. {Arena.StageName(0, 0)} is still open. Let's clear it.";
+            TutorialPrompt.Show("kai", line, btn.Rt(), AutoPlayTap(btn), top: true, hint: equip ? "Tap Bring in the best" : "Tap Start fight");
         }
 
         /// <summary>AutoPlay presses the one button once the prompt closes.</summary>
@@ -55,39 +46,32 @@ namespace Ranksurge.Game
             Sfx.Play(Sfx.Reveal, 0.6f);
             App.Show(new TeamUpScreen());
             // After Show, which clears the old screen and its toasts.
-            if (placed != null && !wasOn) Chrome.Toast($"{GameData.UnitName(placed)} joined the team", Palette.SurgeCore);
+            if (placed != null && !wasOn) Chrome.Toast($"{GameData.UnitName(placed)} joined the team", Rift.Good);
         }
 
-        void Slot(RectTransform parent, int i, string key, bool highlight)
+        /// <summary>One of the four places: picture, name, rank and power. The new hunter's is yellow and says so.</summary>
+        void Slot(int i, string key, bool isNew)
         {
-            const float w = 240, h = 420;
-            var card = Ui.Panel(parent, Palette.NavyDeep.WithA(0.7f), "slot" + i);
-            card.rectTransform.AtC(0.5f, 0.5f, (i - 1.5f) * (w + 20), 0, w, h);
-            if (highlight)
-            {
-                var halo = Ui.Image(card.transform, Art.Glow, Palette.Gold.WithA(0.55f), "halo");
-                halo.rectTransform.Fill(-40, -40, -40, -40);
-                halo.raycastTarget = false;
-                halo.transform.SetAsFirstSibling();
-            }
+            const float gap = 16, w = (1016 - 3 * gap) / 4, h = 520, face = 320;
+            var card = Rift.Panel(Root, Rift.Box, "slot" + i);
+            card.rectTransform.AtC(0.5f, 0.5f, (i - 1.5f) * (w + gap), 40, w, h);
             if (string.IsNullOrEmpty(key))
             {
-                var empty = Ui.Text(card.transform, "Empty", 32, Palette.TextDim, TextAnchor.MiddleCenter, true);
-                empty.rectTransform.Fill();
+                Rift.Words(card.transform, "Empty", 40, Rift.Dim, TextAnchor.MiddleCenter, true).rectTransform.Fill();
                 return;
             }
-            var face = Ui.Image(card.transform, Art.HeroRound(key), Color.white, "face");
-            face.rectTransform.AtC(0.5f, 1, 0, -120, 200, 200);
-            face.preserveAspect = true;
+            Rift.Portrait(card.transform, key, w, face);
             var tb = Icons.TypeBadgeFor(card.transform, key);
-            if (tb) tb.rectTransform.AtC(0.5f, 1, 71, -191, 56, 56);
+            if (tb) tb.rectTransform.At(1, 1, -8, -(face - 72), 64, 64);
             string rank = key == "kai" ? GameData.KaiRank(Save.cleared) : (GameData.Hunters.TryGetValue(key, out var hd) && hd.rank.HasValue ? hd.rank.Value.ToString() : "");
-            var name = Ui.Text(card.transform, GameData.UnitName(key), 28, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            name.rectTransform.AtC(0.5f, 1, 0, -250, w - 10, 44);
-            var r = Ui.Text(card.transform, rank, 44, Palette.Rank(rank), TextAnchor.MiddleCenter, true).Shadowed();
-            r.rectTransform.AtC(0.5f, 1, 0, -305, w, 56);
-            var p = Ui.Text(card.transform, $"Power {Progression.Power(Save, key):N0}", 24, Palette.TextDim, TextAnchor.MiddleCenter, true);
-            p.rectTransform.AtC(0.5f, 1, 0, -360, w, 36);
+            Rift.Head(card.transform, Rift.First(key), 60, Rift.Text, TextAnchor.MiddleCenter).Fits(40).rectTransform.Strip(true, -face - 10, 72, 8);
+            Rift.Words(card.transform, $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Rank(rank))}>{rank} rank</color>", 38, Rift.Text, TextAnchor.MiddleCenter, true).rectTransform.Strip(true, -face - 84, 50, 4);
+            Rift.Words(card.transform, $"Power {Progression.Power(Save, key):N0}", 34, Rift.Dim, TextAnchor.MiddleCenter).Fits().rectTransform.Strip(true, -face - 136, 48, 4);
+            if (!isNew) return;
+            Rift.Outline(card.transform, Rift.Ask, 6);
+            var tag = Rift.Panel(card.transform, Rift.Ask, "new", 0.5f);
+            tag.rectTransform.At(0, 1, 0, 0, 104, 58);
+            Rift.Words(tag.transform, "New", 38, Rift.Ink, TextAnchor.MiddleCenter, true).rectTransform.Fill();
         }
     }
 
@@ -98,7 +82,6 @@ namespace Ranksurge.Game
     /// </summary>
     public sealed class RankUpScreen : GameScreen
     {
-        Image _face;
         Text _level;
 
         protected override void Build()
@@ -107,55 +90,41 @@ namespace Ranksurge.Game
             if (Tutorial.Step(Save) == TutorialStep.RankUp && Tutorial.GrantRankUp(Save, TutorialFlow.Pacing)) App.Persist();
 
             Chrome.WorldBackdrop(World, Art.MenuBackdrop(Save), 0, 0.55f);
-            var title = Ui.Text(Root, "Level up", 64, Palette.GoldLight, TextAnchor.MiddleCenter, true).Shadowed();
-            title.rectTransform.Strip(true, -140, 90, 30);
-            var icon = Ui.Image(Root, Icons.System("rank-up"), Color.white, "icon");
-            icon.rectTransform.AtC(0.5f, 1, -260, -185, 80, 80);
-            icon.preserveAspect = true;
-
-            var glow = Ui.Image(Root, Art.Glow, Palette.Gold.WithA(0.5f), "glow");
-            glow.rectTransform.AtC(0.5f, 0.5f, 0, 300, 700, 700);
-            glow.raycastTarget = false;
-            _face = Ui.Image(Root, Art.HeroRound("kai"), Color.white, "kai");
-            _face.rectTransform.AtC(0.5f, 0.5f, 0, 300, 460, 460);
-            _face.preserveAspect = true;
-            var tb = Icons.TypeBadgeFor(_face.transform, "kai");
-            if (tb) tb.rectTransform.AtC(0.5f, 0.5f, 163, -163, 104, 104);
-
             string rank = GameData.KaiRank(Save.cleared);
+            Rift.Title(Root, "Make Kai stronger", $"{rank} rank, power {Progression.Power(Save, "kai"):N0}");
+            var pic = Rift.Panel(Root, Rift.Box, "kai");
+            pic.rectTransform.AtC(0.5f, 0.5f, 0, 160, 640, 450); // clear of the line Kai says above it, on a short phone too
+            Rift.Portrait(pic.transform, "kai", 640, 450);
+            var tb = Icons.TypeBadgeFor(pic.transform, "kai");
+            if (tb) tb.rectTransform.At(1, 0, -14, 14, 104, 104);
+
             int nextLevel = Progression.KaiNextBoostLevel(Save);
-            _level = Ui.Text(Root, nextLevel > 0 ? $"Lv {Save.kai.level}  ›  Lv {nextLevel}" : $"Lv {Save.kai.level}", 96, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed(6);
-            _level.rectTransform.AtC(0.5f, 0.5f, 0, -20, 900, 130);
-            var lv = Ui.Text(Root, $"Kai  ·  <color=#{Hex(rank)}>{rank} rank</color>", 36, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            lv.rectTransform.AtC(0.5f, 0.5f, 0, -110, 900, 56);
+            _level = Rift.Head(Root, nextLevel > 0 ? $"Level {Save.kai.level} to <color=#7EE0B5>{nextLevel}</color>" : $"Level {Save.kai.level}", 132, Rift.Text, TextAnchor.MiddleCenter).Shadowed(6);
+            _level.rectTransform.AtC(0.5f, 0.5f, 0, -166, 960, 160);
 
             var cost = Progression.KaiBoostCost(Save);
-            var costRow = Ui.Rect(Root, "cost");
-            costRow.AtC(0.5f, 0.5f, 0, -210, 900, 80);
-            Cost(costRow, -200, Icons.Currency("sigil"), $"{Save.sigils}/{cost.sigils} Surge Sigil", Save.sigils >= cost.sigils);
-            Cost(costRow, 220, Icons.Currency("gold"), $"{Save.gold:N0}/{cost.gold:N0} gold", Save.gold >= cost.gold);
+            Cost(-250, "sigil", $"{Save.sigils} of {cost.sigils}", "Surge Sigil", Save.sigils >= cost.sigils);
+            Cost(250, "gold", $"{Chrome.Short(Save.gold)} of {Chrome.Short(cost.gold)}", "Gold", Save.gold >= cost.gold);
 
-            var btn = Ui.Button(Root, "Level up Kai", LevelUp, Ui.Style.Primary, 44);
-            var brt = btn.GetComponent<RectTransform>();
-            brt.AtC(0.5f, 0, 0, 380, 620, 140);
-            TutorialFlow.IconLeft(btn, Icons.System("rank-up"), 80);
+            var btn = Rift.Main(Root, "Level up Kai", LevelUp);
+            var brt = btn.Rt();
+            brt.AtC(0.5f, 0, 0, 230, 800, 170);
             bool guided = Tutorial.Step(Save) == TutorialStep.RankUp;
             btn.SetEnabled(guided || Progression.KaiBoostBlock(Save) == null, Progression.KaiBoostBlock(Save));
 
             if (guided)
-                TutorialPrompt.Show("kai", "Stage 1 paid out a Surge Sigil. That's enough to get a lot stronger. Tap Level up Kai.", brt,
-                    () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); }, top: true);
+                TutorialPrompt.Show("kai", "The first breach paid out a Surge Sigil. That's enough to get a lot stronger. Tap Level up Kai.", brt,
+                    () => { if (TutorialFlow.AutoPlay && btn) btn.onClick.Invoke(); }, top: true, hint: "Tap Level up Kai");
         }
 
-        static string Hex(string rank) => ColorUtility.ToHtmlStringRGB(Palette.Rank(rank));
-
-        static void Cost(RectTransform row, float x, Sprite icon, string text, bool enough)
+        /// <summary>What it takes and what you have. Red words when it is not enough.</summary>
+        void Cost(float x, string kind, string amount, string name, bool enough)
         {
-            var img = Ui.Image(row, icon, Color.white, "icon");
-            img.rectTransform.AtC(0.5f, 0.5f, x - 150, 0, 64, 64);
-            img.preserveAspect = true;
-            var t = Ui.Text(row, text, 32, enough ? Palette.TextMain : Palette.Bad, TextAnchor.MiddleLeft, true).Shadowed();
-            t.rectTransform.AtC(0.5f, 0.5f, x + 40, 0, 320, 64);
+            var box = Rift.Panel(Root, Rift.Box, "cost:" + kind);
+            box.rectTransform.AtC(0.5f, 0.5f, x, -330, 484, 136);
+            Rift.Coin(box.transform, kind).rectTransform.At(0, 0.5f, 20, 0, 92, 92);
+            Rift.Words(box.transform, amount, 44, enough ? Rift.Text : Rift.Bad, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 132, -16, 336, 56);
+            Rift.Words(box.transform, enough ? name : name + ", not enough", 36, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 132, -70, 336, 50);
         }
 
         public override void Back() => App.Show(new HomeScreen());
@@ -167,11 +136,11 @@ namespace Ranksurge.Game
             if (!Chrome.Try(() => gained = guided ? Tutorial.RankUpKai(Save, TutorialFlow.Pacing, TutorialFlow.Now) : Progression.KaiBoost(Save))) return;
             App.Persist();
             Sfx.Play(Sfx.RevealBig, 0.9f);
+            Haptics.Play(Buzz.Medium);
             Fx.Shake(0.4f);
             App.StartCoroutine(PostFx.Pulse(1.2f, 0.6f));
-            if (_face) _face.sprite = Art.HeroRound("kai");
-            if (_level) _level.text = $"Lv {Save.kai.level}";
-            Chrome.Toast($"Kai is now level {Save.kai.level} (+{gained} levels)", Palette.SurgeCore);
+            if (_level) _level.text = $"Level {Save.kai.level}";
+            Chrome.Toast($"Kai is now level {Save.kai.level} (+{gained} levels)", Rift.Good);
             if (guided)
                 TutorialPrompt.Show("kai", "Still E rank on paper. The Old Market has a boss, and I want it.", null, TutorialFlow.Go);
             else App.Show(new RankUpScreen());

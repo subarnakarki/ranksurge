@@ -19,6 +19,7 @@ static class Program
         {
             ["music-city"] = MusicSynth.City, ["music-battle"] = () => MusicSynth.Battle(false),
             ["music-boss"] = () => MusicSynth.Battle(true), ["music-story"] = MusicSynth.Story,
+            ["music-victory"] = MusicSynth.Victory, ["music-defeat"] = MusicSynth.Defeat,
         };
         foreach (var name in Synth.Names.Where(n => n.Contains(only)))
         {

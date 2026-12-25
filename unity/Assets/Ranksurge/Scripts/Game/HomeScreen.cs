@@ -8,107 +8,337 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// The Lantern House: the guild hall Kai's team works from, on a night street in Kaelport.
-    /// Every building is a way in: the Gatehouse to the breach map, the Summoning Gate, the Barracks,
-    /// the notice board and the arena. The street fills with lanterns, banners and reopened stalls as districts are cleared.
+    /// Home: the team, as live 3D models, in a part of Kaelport they have freed, with the next breach torn open in the sky.
+    /// Tap a hunter to step close, then drag to turn them, pinch to come nearer, or tap a face to swap them
+    /// (plans/2026-12-24-dark-screens-build.md).
     /// </summary>
     public sealed class HomeScreen : GameScreen
     {
+        const float HFov = 26f, Height = 1.9f, Pitch = 4f, Across = 3.35f, DockH = 610, FeetUp = 400, Bench = 5;
+        const string PlaceKey = "ranksurge.home-place";
+
         Arena _arena;
-        RectTransform _labels;
-        readonly List<(RectTransform rt, Vector3 world)> _placed = new List<(RectTransform, Vector3)>();
-        readonly List<TeamMember> _team = new List<TeamMember>();
-        float _t;
+        Transform _stage;
+        readonly HunterStage[] _team = new HunterStage[Progression.TeamSize];
+        RectTransform _ui, _next, _arenaDoor;
+        /// <summary>The team slot being looked at, or -1 for the whole team.</summary>
+        int _close = -1;
+        float _t, _in, _near = 1;
+        (Vector3 pos, Quaternion rot) _wide, _tight;
 
-        // Camera: the player orbits (yaw, a full 360°), tilts (pitch) and zooms (distance);
-        // after they let go it glides back to the front team shot.
-        float _yaw, _pitch = HometownLayout.PitchAt(HometownLayout.StartDistance), _dist = HometownLayout.StartDistance, _idle = 99;
-        bool _touching;
-        RectTransform _card;
+        // ---------- places ----------
 
-        // Tap-a-hunter focus: the camera glides to a close-up of one hunter and their card
-        // opens once it arrives. _focusK blends the orbit pivot from the square to the hunter.
-        TeamMember _focus;
-        Vector3 _focusPivot = HometownLayout.Pivot;
-        float _focusDist = HometownLayout.FocusDistance, _focusK;
-        bool _focusCardShown;
+        /// <summary>Old Market is home from the start; every district freed adds one.</summary>
+        static int Places(PlayerSave s) => Mathf.Clamp(s.cleared / GameData.BreachesPerDistrict, 1, GameData.Districts.Length);
+        /// <summary>The place picked, or the newest one.</summary>
+        public static int PlaceOf(PlayerSave s) { int p = PlayerPrefs.GetInt(PlaceKey, -1), n = Places(s); return p >= 0 && p < n ? p : n - 1; }
 
-        sealed class TeamMember
+        public static bool Freed(PlayerSave s, int d) => d < Places(s);
+        public static void MakeHome(int d) { PlayerPrefs.SetInt(PlaceKey, d); PlayerPrefs.Save(); }
+
+        void Move()
         {
-            public string key;
-            public Transform root;
-            public Hunter3D model;
-            public float phase;
-            public Vector3 home;
-            public bool billboard;
+            PlayerPrefs.SetInt(PlaceKey, (PlaceOf(Save) + 1) % Places(Save));
+            App.Show(new HomeScreen());
         }
+
+        // ---------- the scene ----------
 
         protected override void Build()
         {
-            int districts = Mathf.Clamp(Save.cleared / GameData.BreachesPerDistrict, 0, GameData.Districts.Length);
-            var (pos, rot) = HometownLayout.CameraPose(_yaw, _pitch, _dist);
-            App.Camera3D(pos, pos + rot * Vector3.forward * 20, HometownLayout.HFov);
-            _arena = Arena.Hometown(World, districts);
-            Team();
-
-            // Drag anywhere on the street to orbit and tilt the camera, pinch to zoom, tap a hunter to step closer.
-            var pad = Ui.Image(FullRoot, Art.Pixel, new Color(0, 0, 0, 0), "camera-pad");
+            _stage = new GameObject("home").transform;
+            _stage.SetParent(World, false);
+            int place = PlaceOf(Save);
+            Stand();
+            Aim();
+            App.Camera3D(_wide.pos, _wide.pos + _wide.rot * Vector3.forward, HFov);
+            _arena = new Arena(_stage, place, stage: 0, backdrop: Art.StageBackdrop(GameData.Districts[place].id, 0));
+            var pad = Ui.Image(FullRoot, Art.Pixel, Color.clear, "turn-pad");
             pad.rectTransform.Fill();
-            // Ui.Image defaults raycastTarget off; the pad IS the street's input surface, so turn it
-            // back on — without this the EventSystem never sees it and no drag or tap ever lands.
             pad.raycastTarget = true;
             var cam = pad.gameObject.AddComponent<HomeCameraPad>();
-            cam.Swing = dx => { TakeControl(); _yaw += dx * 0.12f; _idle = 0; };
-            cam.Tilt = dy => { TakeControl(); _pitch = Mathf.Clamp(_pitch - dy * 0.05f, HometownLayout.MinPitch, HometownLayout.MaxPitch); _idle = 0; };
-            cam.Zoom = k =>
-            {
-                if (_focus != null) _focusDist = Mathf.Clamp(_focusDist * k, HometownLayout.FocusMin, HometownLayout.FocusMax);
-                else _dist = Mathf.Clamp(_dist * k, HometownLayout.CloseDistance, HometownLayout.WideDistance);
-                _idle = 0;
-            };
-            cam.Hold = on => { _touching = on; if (on) _idle = 0; };
-            cam.Tap = TapStreet;
+            cam.Swing = dx => { if (_close >= 0) _team[_close].Turned -= dx * 0.35f; };
+            cam.Zoom = k => { if (_close >= 0) ZoomTo(_near * k); };
+            cam.Tap = TapScreen;
+            var top = Ui.Image(FullRoot, Art.GradientV, Rift.Ink.WithA(0.75f), "shade-top");
+            top.rectTransform.Strip(true, 0, 520);
+            _ui = Ui.Rect(Root, "home-ui").Fill();
+            CatchUp(); // before drawing: what it hands over can finish a goal, and Home counts those
+            Refresh();
+            if (!NightPost()) Greet();
+            CloudSync.Visit();
+        }
 
-            var top = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.55f), "shade-top");
-            top.rectTransform.Strip(true, 0, 360);
-            top.raycastTarget = false;
-            var bottom = Ui.Image(FullRoot, Art.GradientV, Palette.NavyDeep.WithA(0.8f), "shade-bottom");
-            var brt = bottom.rectTransform.Strip(false, 0, 720);
-            brt.pivot = new Vector2(0.5f, 0.5f);
-            brt.anchoredPosition = new Vector2(0, 360);
-            brt.localScale = new Vector3(1, -1, 1);
-            bottom.raycastTarget = false;
+        public override void Close() => CameraBackdrop.Live = null;
 
-            _labels = Ui.Rect(Root, "spots");
-            _labels.Fill();
-            int claim = Missions.Claimable(Save, LoginCalendar.Today);
-            Spot("gate", "Gatehouse", "Breach map", () => App.Show(new WorldMapScreen()), 0);
-            Spot("summon", "Summoning Gate", "Recruit", () => App.Show(new RecruitScreen()), 0);
-            Spot("barracks", "Barracks", "Hunters", () => App.Show(new RosterScreen()), Nudges.Barracks(Save));
-            Spot("board", "Notice board", "Missions", () => App.Show(new MissionsScreen()), claim);
-            if (Ladder.Unlocked(Save))
+        /// <summary>Two in front, two a step behind, close together like a team. Fewer hunters move to the middle.</summary>
+        static Vector3 Spot(int nth, int of) =>
+            of == 1 ? Vector3.zero : of == 3 ? (nth == 0 ? Vector3.zero : new Vector3(nth == 1 ? -0.98f : 0.98f, 0, 0.8f))
+            : nth < 2 ? new Vector3(nth == 0 ? -0.46f : 0.46f, 0, 0) : new Vector3(nth == 2 ? -1.24f : 1.24f, 0, 0.9f);
+
+        void Stand()
+        {
+            var full = Enumerable.Range(0, Progression.TeamSize).Where(i => !string.IsNullOrEmpty(Save.team[i])).ToList();
+            var feet = new List<Vector3>();
+            for (int i = 0; i < _team.Length; i++)
             {
-                int tickets = Ladder.State(Save, LoginCalendar.Today).tickets;
-                Spot("arena", "Arena hall", tickets > 0 ? $"{tickets} tickets" : "Rival guilds", () => App.Show(new ArenaScreen()), 0);
+                int nth = full.IndexOf(i);
+                var key = nth < 0 ? null : Save.team[i];
+                if (_team[i]?.Key != key) { _team[i]?.Remove(); _team[i] = key == null ? null : new HunterStage(_stage, key, Height, Vector3.zero, i * 1.7f, 1.5f); }
+                if (_team[i] == null) continue;
+                _team[i].Root.position = Spot(nth, full.Count);
+                feet.Add(_team[i].Root.position);
             }
+            if (feet.Count == 0) feet.Add(Vector3.zero);
+            // The painting is hung so its open floor lies under these feet.
+            CameraBackdrop.Live = feet;
+        }
+
+        /// <summary>The whole team above the main button, and one hunter above the panel, on any phone shape.</summary>
+        void Aim()
+        {
+            float tall = FullRoot.rect.height, low = Root.anchorMin.y * tall + Root.offsetMin.y;
+            float tan = Mathf.Tan(HFov * 0.5f * Mathf.Deg2Rad), away = Across / 2 / tan;
+            var rot = Quaternion.Euler(Pitch, 0, 0);
+            _wide = (new Vector3(0, (tall / 2 - low - FeetUp) * Across / 1080, 0) - rot * Vector3.forward * away, rot);
+            _tight = HunterStage.Look(Height, tall, low + DockH + 30, 330, _near, HFov);
+            if (_close >= 0 && _team[_close] != null) _tight.pos += _team[_close].Root.position;
+        }
+
+        void ZoomTo(float near) { _near = Mathf.Clamp(near, 0.45f, 1.1f); Aim(); }
+
+        public override void Tick(float dt)
+        {
+            _t += dt;
+            _arena?.Tick(dt, Array.Empty<UnitView>());
+            _in = Mathf.MoveTowards(_in, _close >= 0 ? 1 : 0, dt * 3.2f);
+            float k = _in * _in * (3 - 2 * _in);
+            App.SetCameraPose(Vector3.Lerp(_wide.pos, _tight.pos, k), _wide.rot);
+            foreach (var h in _team) h?.Tick(_t);
+        }
+
+        // ---------- stepping close ----------
+
+        void TapScreen(Vector2 at)
+        {
+            if (_close >= 0 || !App.Cam) return;
+            int best = -1;
+            float near = Screen.width * 0.13f;
+            for (int i = 0; i < _team.Length; i++)
+            {
+                if (_team[i] == null) continue;
+                var p = App.Cam.WorldToScreenPoint(_team[i].Root.position + Vector3.up * Height * 0.5f);
+                // Hunters are tall, so a tap anywhere up the body counts.
+                float d = Mathf.Max(Mathf.Abs(p.x - at.x), Mathf.Abs(p.y - at.y) * 0.3f);
+                if (d < near) { near = d; best = i; }
+            }
+            if (best >= 0) { Sfx.Play(Sfx.Click, 0.6f); StepClose(best); }
+        }
+
+        public void StepClose(int slot)
+        {
+            if (_team[slot] == null) return;
+            _close = slot; _near = 1;
+            _team[slot].Turned = 0;
+            for (int i = 0; i < _team.Length; i++) _team[i]?.Root.gameObject.SetActive(i == slot);
+            Aim(); Refresh();
+        }
+
+        void StepBack()
+        {
+            if (_close >= 0 && _team[_close] != null) _team[_close].Turned = 0;
+            _close = -1;
+            foreach (var h in _team) h?.Root.gameObject.SetActive(true);
+            Aim(); Refresh();
+        }
+
+        public override void Back() { if (_close >= 0) StepBack(); else Chrome.LeaveGame(); }
+
+        void Swap(string key)
+        {
+            var t = Save.team.ToList(); t[_close] = key;
+            string was = Save.team[_close];
+            if (!Chrome.Try(() => Progression.SetTeam(Save, t))) return;
+            Stand();
+            StepClose(_close);
+            _team[_close].Cheer();
+            Chrome.Toast($"{Rift.First(key)} is in for {Rift.First(was)}");
+        }
+
+        // ---------- what is drawn over it ----------
+
+        void Refresh()
+        {
+            Ui.Clear(_ui);
+            if (_close >= 0) { CloseUp(); return; }
+            Kai();
+            Rift.Purse(_ui, Save);
+            float roof = 1190; // above the back row's heads and raised weapons
+            float room = _ui.rect.height - 160 - roof - 132;
+            Tear(-160, Mathf.Clamp(room, 380, 700));
+            Doors(roof);
+            Next();
+            Chrome.BottomNav(_ui, Chrome.Tab.Home);
+        }
+
+        void Kai()
+        {
+            var chip = Rift.Panel(_ui, Rift.Ink.WithA(0.78f), "kai");
+            chip.rectTransform.At(0, 1, 32, -22, 330, 112);
+            var pic = Ui.Rect(chip.transform, "face").At(0, 1, 0, 0, 112, 112);
+            Rift.Portrait(pic, "kai", 112, 112);
+            Rift.Words(chip.transform, $"Kai, {Save.kai.level}", 44, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(130, 0, 16, 0);
+            chip.Tappable(() => App.Show(new HunterScreen("kai", 0)));
+        }
+
+        /// <summary>The next breach nobody has sealed: Normal first, then the story tier picked on the map. False when all is done.</summary>
+        public static bool NextFight(PlayerSave s, out int d, out int b, out Difficulty tier)
+        {
+            tier = s.cleared < Difficulties.Total ? Difficulty.Normal : Difficulties.Selected(s);
+            return WorldMapScreen.NextFight(s, tier, out d, out b);
+        }
+
+        void Fight()
+        {
+            if (NextFight(Save, out int d, out int b, out var tier)) App.Show(new FightScreen(d, b, tier, null, () => App.Show(new HomeScreen())));
+            else App.Show(new WorldMapScreen());
+        }
+
+        /// <summary>The rip in the sky, with who waits behind it.</summary>
+        void Tear(float y, float h)
+        {
+            bool more = NextFight(Save, out int d, out int b, out var tier);
+            var rip = Ui.Rect(_ui, "tear").At(0.5f, 1, 0, y, 1140, h);
+            var glow = Ui.Image(rip, Art.Glow, Rift.Go.WithA(0.75f), "glow");
+            glow.rectTransform.Fill(-160, -110, -160, -110);
+            var cut = Ui.Image(rip, Art.Tear, Color.white, "cut");
+            cut.rectTransform.Fill();
+            cut.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+            var back = Ui.Image(cut.transform, Art.Painted(Art.StageBackdrop(GameData.Districts[d].id, b)), new Color(0.85f, 0.85f, 0.85f), "beyond");
+            float wide = back.sprite != null ? back.sprite.rect.height / back.sprite.rect.width : 1.78f;
+            back.rectTransform.AtC(0.5f, 0.5f, 0, 0, 1140, 1140 * wide);
+            if (more)
+            {
+                var foe = Breach.Enemies(d, b, tier).OrderByDescending(e => e.boss).First();
+                var pic = Ui.Image(cut.transform, Art.MonsterBody(foe.id, foe.boss), Color.white, "foe");
+                pic.preserveAspect = true;
+                pic.rectTransform.AtC(0.5f, 0.5f, 310, -h * 0.02f, 480, h * 0.96f);
+                // A soft dark patch on the left, so the name reads over any painting.
+                Ui.Image(cut.transform, Art.Glow, Rift.Ink, "dark").rectTransform.AtC(0.5f, 0.5f, -260, 0, 1100, h * 1.3f);
+            }
+            var rim = Ui.Image(rip, Art.TearRim, Color.Lerp(Rift.Go, Color.white, 0.35f), "rim");
+            rim.rectTransform.Fill();
+            var place = GameData.Districts[d];
+            bool boss = b == GameData.BreachesPerDistrict - 1;
+            string title = !more ? "Kaelport is safe" : boss ? place.bossName : Arena.StageName(d, b);
+            string sub = !more ? "Fight any breach again from the map" : $"{place.name}, {(boss ? "last breach" : $"breach {b + 1} of {GameData.BreachesPerDistrict}")}{(tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(tier))}";
+            Rift.Head(rip, title, 104, Rift.Text, TextAnchor.LowerLeft).Shadowed(4, 0.8f).Fits(56).rectTransform.At(0, 0.5f, 100, 71, 560, 220);
+            Rift.Words(rip, sub, 40, Rift.Text, TextAnchor.UpperLeft, true).Shadowed(3, 0.8f).Fits().rectTransform.At(0, 0.5f, 104, -68, 600, 56);
+            var tap = Ui.Image(rip, Art.Pixel, Color.clear, "look-through");
+            tap.rectTransform.Fill(60, h * 0.12f, 60, h * 0.12f);
+            tap.Tappable(Fight);
+        }
+
+        /// <summary>Everything else Home leads to, in one row over the team.</summary>
+        void Doors(float up)
+        {
+            var doors = new List<(string label, Color ink, float share, Action open)>();
+            if (Places(Save) > 1) doors.Add(("Move to…", Rift.Text, 1.1f, Move));
+            int n = Today.Ready(Save, LoginCalendar.Today, Energy.Now());
+            if (n > 0) doors.Add((n == 1 ? "1 reward" : n + " rewards", Rift.Ask, 1.45f, () => App.Show(new TodayScreen())));
+            if (Ladder.Unlocked(Save)) doors.Add(("Arena", Rift.Text, 0.8f, () => App.Show(new ArenaScreen())));
+            doors.Add(("More", CloudSync.Status == CloudSync.State.Waiting ? Rift.Ask : Rift.Text, 0.75f, More));
+            const float gap = 12, side = 32;
+            float x = side, all = doors.Sum(q => q.share), wide = 1080 - 2 * side - gap * (doors.Count - 1);
+            foreach (var q in doors)
+            {
+                float w = Mathf.Min(wide * q.share / all, 420 * q.share);
+                var b = Rift.Button(_ui, q.label, q.open, 38, Rift.Ink.WithA(0.85f), q.ink).Rt().At(0, 0, x, up, w, 116);
+                if (q.label == "Arena") _arenaDoor = b;
+                x += w + gap;
+            }
+        }
+
+        void Next()
+        {
+            bool more = NextFight(Save, out int d, out int b, out _);
+            string sub = !more ? null : b == GameData.BreachesPerDistrict - 1 ? GameData.Districts[d].bossName : Arena.StageName(d, b);
+            var go = Rift.Main(_ui, more ? "Next fight" : "Open the map", Fight, sub);
+            _next = go.Rt().At(0.5f, 0, 0, 196, 760, 164);
+        }
+
+        /// <summary>The places that aren't needed every day.</summary>
+        void More()
+        {
+            Image sheet = null;
+            sheet = Rift.Sheet("more", () => Rift.Close(sheet));
+            Rift.Header(sheet.transform, "More", null, () => Rift.Close(sheet));
+            float y = 210;
+            void Row(string icon, string title, string about, Action open, bool lit = false)
+            {
+                var row = Rift.Panel(sheet.transform, Rift.Box, "row:" + title);
+                row.rectTransform.Strip(true, -y, 190, Rift.Side);
+                row.Tappable(() => { Rift.Close(sheet); open(); });
+                var pic = Ui.Image(row.transform, Icons.Get(icon), Rift.Text, "icon");
+                pic.preserveAspect = true;
+                pic.rectTransform.At(0, 0.5f, 36, 0, 92, 92);
+                Rift.Words(row.transform, title, 48, Rift.Text, TextAnchor.LowerLeft, true).rectTransform.At(0, 1, 168, -26, 760, 64);
+                Rift.Words(row.transform, about, 38, lit ? Rift.Ask : Rift.Dim).Fits().rectTransform.At(0, 1, 168, -96, 760, 56);
+                y += 206;
+            }
+            Row("sys-shard-shop", "Shop", "Spend shards", () => App.Show(new ShardShopScreen()));
             if (Expeditions.Unlocked(Save))
             {
                 int back = Expeditions.ReadyCount(Save, Energy.Now()), away = Expeditions.State(Save).trips.Count;
-                string sub = back > 0 ? $"{back} back from trips" : away > 0 ? $"Expeditions · {away} out" : "Expeditions";
-                Spot("house", "Lantern House", sub, () => App.Show(new ExpeditionsScreen()), back);
+                Row("sys-expeditions", "Trips", back > 0 ? $"{back} back with rewards" : away > 0 ? $"{away} away" : "Send hunters out for gold", () => App.Show(new ExpeditionsScreen()), back > 0);
             }
-            else Spot("house", "Lantern House", DistrictsLine(districts), null, 0);
-            PlaceSpots();
-
-            Chrome.TopBar(Root, Save, "Lantern House", null, energy: true);
-            Rail();
-            NextBreach();
-            WhatNext(claim);
-            Chrome.BottomNav(Root, Chrome.Tab.Home);
-            Greet();
-            CatchUp();
-            CloudSync.Visit();
+            Row("sys-handbook", "Handbook", "Types, statuses and how things work", () => App.Show(new HandbookScreen(() => new HomeScreen())));
+            bool wait = CloudSync.Status == CloudSync.State.Waiting;
+            Row("sys-settings", "Settings", wait ? "Cloud save needs an answer" : "Sound, saving and more", () => App.Show(new SettingsScreen(() => new HomeScreen())), wait);
         }
+
+        void CloseUp()
+        {
+            string key = Save.team[_close];
+            Rift.Header(_ui, Rift.First(key), $"{GameData.TypeOf(key)}, level {Progression.LevelOf(Save, key)}, {TeamHelp.Role(key).ToLowerInvariant()}", StepBack);
+            TurnButtons(_ui, DockH + 40, () => _team[_close], () => ZoomTo(_near < 0.5f ? 1 : _near - 0.25f));
+            var dock = Rift.Dock(_ui, DockH);
+            float w = (Rift.Wide - 40) / 3;
+            Rift.Button(dock, "Hunter page", () => App.Show(new HunterScreen(key, 0))).Rt().At(0, 1, Rift.Side, -76, w, 132);
+            Rift.Button(dock, "Gear", () => App.Show(new GearScreen(key, () => App.Show(new HomeScreen())))).Rt().At(0.5f, 1, 0, -76, w, 132);
+            Rift.Button(dock, "Step back", StepBack).Rt().At(1, 1, -Rift.Side, -76, w, 132);
+            Rift.Words(dock, "Tap who stands here instead", 40, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.Strip(true, -226, 60, Rift.Side);
+            var bench = Progression.RosterKeys(Save).Where(k => !Save.team.Contains(k) && !Expeditions.Away(Save, k)).OrderByDescending(k => Progression.Power(Save, k)).ToList();
+            int slot = _close;
+            const float gap = 14; float face = (Rift.Wide - gap * Bench) / (Bench + 1);
+            for (int i = 0; i < Bench && i < bench.Count; i++)
+            {
+                var who = bench[i];
+                var cell = Rift.Panel(dock, Rift.Box, "swap:" + who);
+                cell.rectTransform.At(0, 1, Rift.Side + i * (face + gap), -300, face, 232);
+                cell.Tappable(() => Swap(who));
+                Rift.Portrait(cell.transform, who, face, 176);
+                Rift.Words(cell.transform, Rift.First(who), Rift.Small, Rift.Text, TextAnchor.MiddleCenter, true).Fits().rectTransform.Strip(false, 4, 48, 4);
+            }
+            Rift.Button(dock, bench.Count > Bench ? $"All {bench.Count}" : "Team", () => App.Show(new TeamScreen(null, () => App.Show(new HomeScreen()), slot))).Rt().At(1, 1, -Rift.Side, -300, face, 232);
+        }
+
+        /// <summary>Turn left, turn right and closer, for whoever would rather tap than drag and pinch.</summary>
+        public static void TurnButtons(Transform parent, float up, Func<HunterStage> who, Action closer)
+        {
+            void One(string sign, string name, float side, float x, float y, Action act)
+            {
+                var b = Rift.Panel(parent, Rift.Ink.WithA(0.7f), name);
+                b.Tappable(act);
+                b.rectTransform.At(side, 0, x, y, 124, 124);
+                Rift.Head(b.transform, sign, 84, Rift.Text, TextAnchor.MiddleCenter).rectTransform.Fill(0, 8, 0, 0);
+            }
+            One("‹", "turn-left", 0, 32, up, () => { var h = who(); if (h != null) h.Turned += 45; });
+            One("›", "turn-right", 1, -32, up, () => { var h = who(); if (h != null) h.Turned -= 45; });
+            One("+", "closer", 1, -32, up + 140, closer);
+        }
+
+        // ---------- coming back ----------
 
         /// <summary>Things the player earned but missed: a first Echo bind when the game was closed on the result screen,
         /// and finished missions paid when the day changed.</summary>
@@ -128,480 +358,16 @@ namespace Ranksurge.Game
             Chrome.Toast(string.Join("\n", lines.Take(3)), Palette.Gold);
         }
 
-        public override void Back() => Chrome.LeaveGame();
+        /// <summary>The front page, when the player has been away for hours. Also called when the game comes back to the front on this screen.</summary>
+        public bool NightPost() => NightPostPage.Show(Save, () => App.Show(new HomeScreen()));
 
-        static string DistrictsLine(int cleared) => cleared <= 0 ? "Sera's guild"
-            : cleared >= GameData.Districts.Length ? "Kaelport is safe"
-            : cleared == 1 ? "1 district safe" : $"{cleared} districts safe";
-
-        /// <summary>
-        /// Hero Square: the team stands in an arc at the front of the square on soft glow rings, as 3D models
-        /// where the hunter has one and as their painted card where not. Spacing comes from each model's own
-        /// width (<see cref="HometownLayout.TeamSpots"/>), so new models drop in without moving anything here.
-        /// </summary>
-        void Team()
-        {
-            var keys = Save.team.Where(k => !string.IsNullOrEmpty(k)).Take(4).ToList();
-            if (keys.Count == 0) keys.Add("kai");
-            float height = HometownLayout.TeamHeight;
-            var widths = new float[keys.Count];
-            for (int i = 0; i < keys.Count; i++)
-            {
-                var m = new TeamMember { key = keys[i], phase = i * 1.7f };
-                var go = new GameObject("hunter-" + keys[i]);
-                go.transform.SetParent(World, false);
-                m.root = go.transform;
-                if (!keys[i].StartsWith("echo:") && Hunter3D.Has(keys[i]))
-                {
-                    m.model = new Hunter3D(m.root, keys[i], Chrome.KeyColor(keys[i]), height);
-                    var skin = Skins.Get(Art.LookOf(keys[i]));
-                    if (skin != null) m.model.Wear(skin);
-                    widths[i] = WidthOf(m.model.Renderers);
-                }
-                else
-                {
-                    var sr = go.AddComponent<SpriteRenderer>();
-                    sr.sprite = Chrome.KeyBody(keys[i]);
-                    sr.color = Color.Lerp(Color.white, _arena.UnitTint, 0.35f);
-                    float h = sr.sprite != null ? sr.sprite.bounds.size.y : 1;
-                    go.transform.localScale = Vector3.one * (h > 0.01f ? height * 0.85f / h : 1);
-                    m.billboard = true;
-                    widths[i] = sr.sprite != null ? sr.sprite.bounds.size.x * go.transform.localScale.x * 0.7f : HometownLayout.FallbackWidth;
-                }
-                _team.Add(m);
-            }
-            var spots = HometownLayout.TeamSpots(widths);
-            for (int i = 0; i < _team.Count; i++)
-            {
-                var m = _team[i];
-                m.home = spots[i];
-                m.root.position = spots[i];
-                Ring(spots[i], Mathf.Max(widths[i], 1.2f) * 1.25f, Chrome.KeyColor(m.key));
-            }
-            FaceCamera();
-        }
-
-        static float WidthOf(List<Renderer> renderers)
-        {
-            bool any = false;
-            var b = new Bounds();
-            foreach (var r in renderers)
-            {
-                if (!r || r is ParticleSystemRenderer) continue;
-                if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
-            }
-            if (!any) return HometownLayout.FallbackWidth;
-            // Models face forward with arms and weapons out, so the narrower side is closer to their footprint.
-            return Mathf.Clamp(Mathf.Min(b.size.x, b.size.z) + 0.4f, 1.0f, 3.2f);
-        }
-
-        /// <summary>A soft light ring on the ground under a hunter, in their colour mixed with moon gold.</summary>
-        void Ring(Vector3 at, float size, Color tint)
-        {
-            var go = new GameObject("glow-ring");
-            go.transform.SetParent(World, false);
-            go.transform.position = at + Vector3.up * 0.03f;
-            go.transform.rotation = Quaternion.Euler(90, 0, 0);
-            var sr = go.AddComponent<SpriteRenderer>();
-            sr.sprite = Art.Glow;
-            sr.color = Color.Lerp(Palette.Gold, tint, 0.4f).WithA(0.55f);
-            float w = sr.sprite != null ? sr.sprite.bounds.size.x : 1;
-            go.transform.localScale = Vector3.one * (w > 0.01f ? size / w : 1);
-        }
-
-        void FaceCamera()
-        {
-            var cam = App.I.Cam;
-            if (!cam) return;
-            foreach (var m in _team)
-            {
-                if (!m.root) continue;
-                var d = cam.transform.position - m.root.position; d.y = 0;
-                if (d.sqrMagnitude < 0.01f) continue;
-                // Cards face the camera straight on; models turn to it.
-                m.root.rotation = m.billboard ? Quaternion.LookRotation(-d) : Quaternion.LookRotation(d);
-            }
-        }
-
-        /// <summary>A drag on the street takes the camera back from a hunter close-up.</summary>
-        void TakeControl()
-        {
-            _focus = null;
-            _focusCardShown = false;
-        }
-
-        /// <summary>Glides the camera in on one hunter; their card opens once the camera arrives.</summary>
-        void FocusOn(TeamMember m)
-        {
-            CloseCard();
-            _focus = m;
-            _focusPivot = m.home + Vector3.up * HometownLayout.FocusHeight;
-            _focusDist = HometownLayout.FocusDistance;
-            _focusCardShown = false;
-            _idle = 0;
-        }
-
-        /// <summary>Leaves the close-up and starts the glide back to the team shot at once.</summary>
-        void LeaveFocus()
-        {
-            TakeControl();
-            _idle = HometownLayout.GlideDelay;
-        }
-
-        /// <summary>Closing the card also steps the camera back to the team shot.</summary>
-        void DismissCard()
-        {
-            CloseCard();
-            if (_focus != null) LeaveFocus();
-        }
-
-        /// <summary>A tap on the street: the nearest team hunter on screen gets the camera's focus.
-        /// Tapping the focused hunter again, or empty street, steps back to the team shot.</summary>
-        void TapStreet(Vector2 screen)
-        {
-            var cam = App.I.Cam;
-            if (!cam) return;
-            TeamMember best = null;
-            float bestD = Screen.height * 0.09f;
-            foreach (var m in _team)
-            {
-                var p = cam.WorldToScreenPoint(m.home + Vector3.up * HometownLayout.TeamHeight * 0.5f);
-                if (p.z <= 0) continue;
-                // Hunters are tall, so a tap anywhere up the body counts.
-                float dx = Mathf.Abs(p.x - screen.x), dy = Mathf.Abs(p.y - screen.y);
-                float d = Mathf.Max(dx, dy * 0.45f);
-                if (d < bestD) { bestD = d; best = m; }
-            }
-            if (best != null)
-            {
-                Sfx.Play(Sfx.Click, 0.6f);
-                if (best == _focus && _card == null) LeaveFocus();
-                else FocusOn(best);
-            }
-            else if (_card != null) DismissCard();
-            else if (_focus != null) LeaveFocus();
-        }
-
-        /// <summary>A glass card for one hunter: level, rank, type and power, with a way to their gear.</summary>
-        void Card(string key)
-        {
-            CloseCard();
-            var shade = Popup.Shade(Root, new Color(0, 0, 0, 0), "card-shade");
-            shade.Tappable(DismissCard);
-            OverlayBack.Set(shade.gameObject, DismissCard);
-            _card = shade.rectTransform;
-            var panel = Ui.Panel(shade.transform, Palette.PanelMid, "hunter-card");
-            panel.rectTransform.AtC(0.5f, 0, 0, 640, 860, 330);
-            panel.Tappable(() => { });
-            var portrait = Ui.Image(panel.transform, Chrome.KeyRound(key), Color.white, "portrait");
-            portrait.preserveAspect = true;
-            portrait.rectTransform.AtC(0, 0.5f, 120, 30, 180, 180);
-            var ring = Ui.Image(portrait.transform, Art.CircleRing, Palette.Gold.WithA(0.85f), "ring");
-            ring.rectTransform.Fill(-6, -6, -6, -6);
-            var tb = Icons.TypeBadgeFor(panel.transform, key);
-            if (tb) tb.rectTransform.AtC(0, 0.5f, 184, -34, 56, 56);
-            int level = Progression.LevelOf(Save, key);
-            string type = GameData.TypeOf(key).ToString();
-            Ui.Title(panel.transform, GameData.UnitName(key), 48, Palette.Gold, TextAnchor.MiddleLeft).rectTransform.AtC(0, 1, 500, -60, 560, 64);
-            Ui.Text(panel.transform, $"Level {level} · Rank {Chrome.KeyRank(key, Save)} · {type}", 28, Palette.TextMain, TextAnchor.MiddleLeft)
-                .rectTransform.AtC(0, 1, 500, -116, 560, 40);
-            Ui.Text(panel.transform, $"Power <color=#F2C86B>{Progression.Power(Save, key):N0}</color>", 28, Palette.TextDim, TextAnchor.MiddleLeft)
-                .rectTransform.AtC(0, 1, 500, -160, 560, 40);
-            var gear = Ui.Button(panel.transform, "Gear", () => App.Show(new HunterScreen(key, 2)), Ui.Style.Primary, 30);
-            gear.GetComponent<RectTransform>().AtC(0, 0, 330, 60, 200, 76);
-            var more = Ui.Button(panel.transform, "Details", () => App.Show(new HunterScreen(key, 0)), Ui.Style.Secondary, 30);
-            more.GetComponent<RectTransform>().AtC(0, 0, 550, 60, 200, 76);
-            var close = Ui.Button(panel.transform, "✕", DismissCard, Ui.Style.Ghost, 30);
-            close.GetComponent<RectTransform>().AtC(1, 1, -50, -50, 72, 72);
-        }
-
-        void CloseCard()
-        {
-            if (_card) UnityEngine.Object.Destroy(_card.gameObject);
-            _card = null;
-        }
-
-        /// <summary>A round glass pin that stays over its building as the camera moves. A count shows rewards or new hunters waiting.</summary>
-        void Spot(string key, string title, string sub, Action open, int badge)
-        {
-            if (!_arena.Spots.TryGetValue(key, out var world)) return;
-            var pin = Ui.Rect(_labels, "pin-" + key);
-            pin.AtC(0.5f, 0.5f, 0, 0, 240, 170);
-            var disc = Ui.Image(pin, Art.Circle, Palette.Glass.WithA(0.85f), "disc");
-            disc.rectTransform.AtC(0.5f, 1, 0, -48, 96, 96);
-            var edge = Ui.Image(disc.transform, Art.CircleRing, (open != null ? Palette.Gold : Palette.GlassEdge).WithA(open != null ? 0.85f : 0.4f), "edge");
-            edge.rectTransform.Fill();
-            var icon = Ui.Image(disc.transform, Icons.Get(HometownLayout.PinIcon(key)), open != null ? Palette.Gold : Palette.TextDim, "icon");
-            icon.preserveAspect = true;
-            icon.rectTransform.Fill(20, 20, 20, 20);
-            var label = Ui.Panel(pin, Palette.NavyDeep.WithA(0.72f), "label");
-            label.rectTransform.AtC(0.5f, 0, 0, 34, 240, 68);
-            var t = Ui.Text(label.transform, title, 26, Palette.TextMain, TextAnchor.MiddleCenter, true);
-            t.rectTransform.AtC(0.5f, 0.5f, 0, 12, 232, 34);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 26;
-            var st = Ui.Text(label.transform, sub, 20, open != null ? Palette.GoldLight : Palette.TextDim, TextAnchor.MiddleCenter);
-            st.rectTransform.AtC(0.5f, 0.5f, 0, -16, 232, 28);
-            st.resizeTextForBestFit = true; st.resizeTextMinSize = 14; st.resizeTextMaxSize = 20;
-            if (badge > 0)
-            {
-                var dot = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "badge");
-                dot.rectTransform.AtC(1, 1, 0, 0, 40, 40);
-                dot.gameObject.AddComponent<Pulse>();
-                var n = Ui.Text(dot.transform, badge.ToString(), 22, Palette.TextMain, TextAnchor.MiddleCenter, true);
-                n.rectTransform.Fill();
-            }
-            if (open != null)
-            {
-                Action go = open;
-                disc.Tappable(go);
-                label.Tappable(go);
-            }
-            _placed.Add((pin, world));
-        }
-
-        /// <summary>The right rail: round glass buttons for Daily, Shard Shop, Handbook and Settings.</summary>
-        void Rail()
-        {
-            bool ready = LoginCalendar.Ready;
-            float y = RailBottom;
-            RailButton("sys-daily", "Daily", () => LoginCalendar.Open(), ready, ref y);
-            RailButton("sys-shard-shop", "Shop", () => App.Show(new ShardShopScreen()), false, ref y);
-            RailButton("sys-handbook", "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), false, ref y);
-            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), CloudSync.Status == CloudSync.State.Waiting, ref y);
-        }
-
-        void RailButton(string icon, string label, Action open, bool dot, ref float y)
-        {
-            var b = Ui.Rect(Root, "rail-" + label.ToLowerInvariant());
-            b.AtC(1, 0, -78, y, 130, 140);
-            var disc = Ui.Image(b, Art.Circle, Palette.Glass.WithA(0.8f), "disc");
-            disc.rectTransform.AtC(0.5f, 1, 0, -50, 100, 100);
-            var edge = Ui.Image(disc.transform, Art.CircleRing, Palette.GlassEdge.WithA(0.45f), "edge");
-            edge.rectTransform.Fill();
-            var ic = Ui.Image(disc.transform, Icons.Get(icon), Palette.TextMain, "icon");
-            ic.preserveAspect = true;
-            ic.rectTransform.Fill(24, 24, 24, 24);
-            var t = Ui.Text(b, label, 22, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
-            t.rectTransform.AtC(0.5f, 0, 0, 16, 130, 30);
-            if (dot)
-            {
-                var d = Ui.Image(disc.transform, Art.Circle, Palette.Bad, "dot");
-                d.rectTransform.AtC(1, 1, -8, -8, 24, 24);
-                d.gameObject.AddComponent<Pulse>();
-            }
-            disc.Tappable(open);
-            _railTop = y + RailButtonH * 0.5f;
-            y += RailStep;
-        }
-
-        /// <summary>The rail's first button centre (from the bottom of the safe area), its spacing and button height.</summary>
-        public const float RailBottom = 760, RailStep = 142, RailButtonH = 140, RailX = 78, RailW = 130;
-        /// <summary>Pins stay below the top bar and above the "Next" line over the big button.</summary>
-        public const float PinTopClear = 140, PinBottomClear = 460, PinW = 240, PinH = 170;
-        // Four rail buttons; Rail() sets the real top, but the first PlaceSpots() runs before it.
-        float _railTop = RailBottom + 3 * RailStep + RailButtonH * 0.5f;
-
-        RectTransform _next;
-
-        /// <summary>The big button: straight into the next breach the guild hasn't cleared.</summary>
-        void NextBreach()
-        {
-            int total = GameData.Districts.Length * GameData.BreachesPerDistrict;
-            // Follows the Normal story until it is done, then the tier picked on the Kaelport map.
-            var tier = Save.cleared < total ? Difficulty.Normal : Difficulties.Selected(Save);
-            int done = Difficulties.Cleared(Save, tier);
-            Button b;
-            if (done >= total)
-                b = Ui.Button(Root, "Breach map", () => App.Show(new WorldMapScreen()), Ui.Style.Primary, 44);
-            else
-            {
-                int d = done / GameData.BreachesPerDistrict, br = done % GameData.BreachesPerDistrict;
-                bool boss = br == GameData.BreachesPerDistrict - 1;
-                // The button names the fight and what it costs: a first clear never takes energy.
-                int cost = Energy.CostFor(Save, d, br, tier);
-                string costLine = cost > 0 ? $"{cost} energy" : "First clear is free";
-                string where = tier == Difficulty.Normal ? "" : $" · {Difficulties.Name(tier)}";
-                var label = $"{(boss ? "Boss" : tier == Difficulty.Normal ? "Next breach" : "Next")} · {GameData.Districts[d].name} {d + 1}-{br + 1}{where}\n<size=26>{costLine}</size>";
-                // The first breach of a district opens with its story scene, as it does from the map (Normal only).
-                b = Ui.Button(Root, label, () =>
-                {
-                    if (br == 0 && tier == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, br));
-                    else App.Show(new BattleScreen(d, br, null, tier));
-                }, boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
-            }
-            _next = b.GetComponent<RectTransform>();
-            _next.AtC(0.5f, 0, 0, 290, 860, 150);
-        }
-
-        /// <summary>One line over the big button naming the most useful thing to do next. Tapping it goes there.</summary>
-        void WhatNext(int claim)
-        {
-            var next = Nudges.WhatNext(Save, claim, LoginCalendar.Ready);
-            var pill = Ui.Image(Root, Art.Pill, Palette.Glass.WithA(0.8f), "what-next");
-            pill.rectTransform.AtC(0.5f, 0, 0, 414, 860, 64);
-            var pe = Ui.Image(pill.transform, Art.PillEdge, Palette.GlassEdge.WithA(0.3f), "edge");
-            pe.rectTransform.Fill();
-            pe.raycastTarget = false;
-            var t = Ui.Text(pill.transform, $"<color=#F2C86B>Next</color>  {next.text}  ›", 28, Palette.TextMain, TextAnchor.MiddleCenter, true);
-            t.rectTransform.Fill(16, 0, 16, 0);
-            t.resizeTextForBestFit = true; t.resizeTextMinSize = 18; t.resizeTextMaxSize = 28;
-            pill.Tappable(() =>
-            {
-                switch (next.where)
-                {
-                    case Nudges.Where.Daily: LoginCalendar.Open(); break;
-                    case Nudges.Where.Missions: App.Show(new MissionsScreen()); break;
-                    case Nudges.Where.Barracks: App.Show(new RosterScreen()); break;
-                    default: App.Show(new MapScreen()); break;
-                }
-            });
-        }
-
-        /// <summary>First visit: the guide. Every day after: the login calendar, until today's reward is claimed.</summary>
+        /// <summary>First visit: the guide, then one tip at a time. The login gift waits on Today.</summary>
         void Greet()
         {
-            if (Guide.Once(Guide.HomeIntro, "Welcome to the Lantern House",
-                "This is your guild's home. Drag to look around, and tap a pin to go somewhere.",
-                _next, done: () => { if (LoginCalendar.Ready) LoginCalendar.Open(); }))
-                return;
-            if (Guide.NextTip(() => { if (LoginCalendar.Ready) LoginCalendar.Open(); })) return;
-            if (LoginCalendar.Ready) LoginCalendar.Open();
+            if (Guide.Once(Guide.HomeIntro, "Welcome home", "Your team stands here. Tap a hunter to step close and turn them. The next breach is open in the sky.", _next, true)) return;
+            if (_arenaDoor != null && Guide.Once(Guide.ArenaIntro, "The arena is open",
+                "Rival guilds are waiting. You get 5 arena tickets a day: win to climb from Bronze to Surge and earn crystals.", _arenaDoor, true)) return;
+            Guide.NextTip(top: true);
         }
-
-        /// <summary>Capture tests only: holds the orbit (yaw, pitch, distance) so each angle of the square
-        /// can be photographed; null in the game, where the camera glides back to the team.</summary>
-        public static (float yaw, float pitch, float dist)? HeldPose;
-
-        public override void Tick(float dt)
-        {
-            _t += dt;
-            if (HeldPose is { } held) { _yaw = held.yaw; _pitch = held.pitch; _dist = held.dist; _idle = 0; }
-            bool focusing = _focus != null;
-            if (!_touching)
-            {
-                _idle += dt;
-                // A focus glide starts at once; the team shot waits out the glide delay after a drag.
-                if (focusing || _idle > HometownLayout.GlideDelay)
-                {
-                    float k = 1 - Mathf.Exp(-dt * (focusing ? 2.6f : 1.6f));
-                    _yaw = Mathf.Lerp(_yaw, _yaw + Mathf.DeltaAngle(_yaw, 0), k);
-                    _pitch = Mathf.Lerp(_pitch, focusing ? HometownLayout.FocusPitch : HometownLayout.PitchAt(HometownLayout.StartDistance), k);
-                    _dist = Mathf.Lerp(_dist, focusing ? _focusDist : HometownLayout.StartDistance, k);
-                }
-            }
-            _focusK = Mathf.MoveTowards(_focusK, focusing ? 1f : 0f, dt * 2.2f);
-            if (focusing && _focusK > 0.9f && !_focusCardShown && _card == null)
-            {
-                _focusCardShown = true;
-                Card(_focus.key);
-            }
-            // A slow breath of movement when nobody is touching and no hunter is in focus, as before.
-            float sway = focusing || _focusK > 0.01f ? 0f : Mathf.Clamp01((_idle - HometownLayout.GlideDelay) / 3f);
-            float yawNow = _yaw + Mathf.Sin(_t * 0.16f) * 2.2f * sway;
-            var rot = Quaternion.Euler(_pitch, yawNow, 0);
-            float blend = _focusK * _focusK * (3f - 2f * _focusK);
-            var pivot = Vector3.Lerp(HometownLayout.Pivot, _focusPivot, blend);
-            // The orbit distance is fitted to the square until the close-up fully takes over.
-            float d = _focusK > 0.99f ? _dist : Mathf.Min(_dist, HometownLayout.MaxDistanceAt(yawNow, _pitch));
-            var pos = pivot - rot * Vector3.forward * d;
-            pos += Vector3.up * (Mathf.Sin(_t * 0.1f) * 0.2f * sway);
-            App.SetCameraPose(pos, rot);
-            _arena?.Tick(dt, Array.Empty<UnitView>());
-            FaceCamera();
-            foreach (var m in _team)
-            {
-                if (!m.root) continue;
-                if (m.model != null) m.model.Tick(_t + m.phase, 0);
-                else m.root.position = m.home + Vector3.up * (0.03f * Mathf.Sin(_t * 1.6f + m.phase));
-            }
-            PlaceSpots();
-        }
-
-        readonly List<ScreenLayout.Box> _pinBoxes = new List<ScreenLayout.Box>();
-        ScreenLayout.Box[] _pinPlaced;
-        readonly List<RectTransform> _pinRects = new List<RectTransform>();
-        readonly ScreenLayout.Box[] _railBox = new ScreenLayout.Box[1];
-
-        /// <summary>
-        /// Puts each pin over its building, then nudges the pins so none sits under the right rail
-        /// and none covers another (Subarna, 2026-12-15: the side buttons covered the notice board).
-        /// </summary>
-        void PlaceSpots()
-        {
-            if (_labels == null) return;
-            _pinBoxes.Clear(); _pinRects.Clear();
-            var r = _labels.rect;
-            float w = r.width, h = r.height;
-            foreach (var (rt, world) in _placed)
-            {
-                if (!rt) continue;
-                bool on = App.WorldToRect(world, _labels, out var p);
-                if (rt.gameObject.activeSelf != on) rt.gameObject.SetActive(on);
-                if (!on) continue;
-                // A pin whose building has swung off screen leaves with it rather than sticking to the edge.
-                if (Mathf.Abs(p.x) > (w + PinW) * 0.5f || Mathf.Abs(p.y) > (h + PinH) * 0.5f) { rt.anchoredPosition = p; continue; }
-                _pinBoxes.Add(new ScreenLayout.Box(p.x, p.y, PinW, PinH));
-                _pinRects.Add(rt);
-            }
-            var bounds = new ScreenLayout.Box(0, (PinBottomClear - PinTopClear) * 0.5f, w + PinW, h - PinTopClear - PinBottomClear);
-            float railLo = RailBottom - RailButtonH * 0.5f, railHi = Mathf.Max(_railTop, railLo + RailButtonH);
-            var rail = new ScreenLayout.Box(w * 0.5f - RailX, -h * 0.5f + (railLo + railHi) * 0.5f, RailW, railHi - railLo);
-            _railBox[0] = rail;
-            var placed = _pinPlaced = ScreenLayout.Declutter(_pinBoxes, _railBox, bounds, into: _pinPlaced);
-            for (int i = 0; i < placed.Length; i++) _pinRects[i].anchoredPosition = new Vector2(placed[i].x, placed[i].y);
-        }
-    }
-
-    /// <summary>
-    /// The invisible layer behind the home screen buttons: one finger drags to orbit and tilt the
-    /// camera, two fingers (or the mouse wheel) zoom, and a tap that did not move is passed on as a tap.
-    /// Unity only starts a drag past its drag threshold, so a small wobble still counts as a tap.
-    /// </summary>
-    public sealed class HomeCameraPad : MonoBehaviour,
-        UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler,
-        UnityEngine.EventSystems.IBeginDragHandler, UnityEngine.EventSystems.IDragHandler, UnityEngine.EventSystems.IEndDragHandler,
-        UnityEngine.EventSystems.IPointerClickHandler
-    {
-        public Action<float> Swing;
-        public Action<float> Tilt;
-        public Action<float> Zoom;
-        public Action<bool> Hold;
-        public Action<Vector2> Tap;
-        float _pinch = -1;
-        int _down;
-
-        /// <summary>Screen pixels to reference pixels, so a swipe swings the same on every phone.</summary>
-        static float Scale => 1920f / Mathf.Max(1, Screen.height);
-
-        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { _down++; Hold?.Invoke(true); }
-        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e) { _down = Mathf.Max(0, _down - 1); if (_down == 0) Hold?.Invoke(false); }
-        public void OnBeginDrag(UnityEngine.EventSystems.PointerEventData e) { }
-        public void OnDrag(UnityEngine.EventSystems.PointerEventData e)
-        {
-            if (Input.touchCount >= 2) return;
-            Swing?.Invoke(e.delta.x * Scale);
-            Tilt?.Invoke(e.delta.y * Scale);
-        }
-        public void OnEndDrag(UnityEngine.EventSystems.PointerEventData e) { }
-        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e)
-        {
-            if (e.dragging || Input.touchCount >= 2) return;
-            Tap?.Invoke(e.position);
-        }
-
-        void Update()
-        {
-            if (Input.touchCount == 2)
-            {
-                float d = Vector2.Distance(Input.GetTouch(0).position, Input.GetTouch(1).position);
-                if (_pinch > 0 && d > 1) Zoom?.Invoke(_pinch / d);
-                _pinch = d;
-            }
-            else _pinch = -1;
-            float wheel = Input.mouseScrollDelta.y;
-            if (Mathf.Abs(wheel) > 0.01f) Zoom?.Invoke(1 - wheel * 0.08f);
-        }
-
-        void OnDisable() { if (_down > 0) { _down = 0; Hold?.Invoke(false); } }
     }
 }

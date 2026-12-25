@@ -19,14 +19,14 @@ namespace Ranksurge.Tests
             var secs = ItemSheet.Build(null, it);
             var titles = secs.Select(x => x.title).ToList();
             CollectionAssert.Contains(titles, "Main stats");
-            CollectionAssert.Contains(titles, "Substats");
+            CollectionAssert.Contains(titles, "Extra stats");
             CollectionAssert.Contains(titles, "Set: Market Brawler");
             CollectionAssert.Contains(titles, "Upgrade");
             CollectionAssert.Contains(titles, "Where it is");
-            var subs = secs.First(x => x.title == "Substats").lines;
-            CollectionAssert.AreEqual(new[] { "ATK +6%", "CRIT +5%" }, subs);
+            var subs = secs.First(x => x.title == "Extra stats").lines;
+            CollectionAssert.AreEqual(new[] { "Attack\u00A0+6%", "Crit\u00A0+5%" }, subs);
             var up = secs.First(x => x.title == "Upgrade").lines;
-            Assert.AreEqual("Enhance +3 of 10", up[0]);
+            Assert.AreEqual("Enhanced 3 of 10", up[0]);
             StringAssert.StartsWith("Next enhance costs", up[1]);
             Assert.AreEqual("In your stash", secs.Last().lines[0]);
         }
@@ -64,8 +64,8 @@ namespace Ranksurge.Tests
             var secs = ItemSheet.Build(null, it);
             Assert.IsFalse(secs.Any(x => x.title == "Special"));
             Assert.IsFalse(secs.Any(x => x.title.StartsWith("Set")));
-            CollectionAssert.AreEqual(new[] { "None" }, secs.First(x => x.title == "Substats").lines);
-            Assert.AreEqual("Armour · Common · iLv 1", ItemSheet.Subtitle(it));
+            CollectionAssert.AreEqual(new[] { "None" }, secs.First(x => x.title == "Extra stats").lines);
+            Assert.AreEqual("Armor, Common, Lv 1", ItemSheet.Subtitle(it));
         }
 
         [Test]

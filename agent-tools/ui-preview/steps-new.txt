@@ -1,0 +1,38 @@
+new FirstSummon
+route
+shot n1-summon
+new TeamUp
+route
+shot n2-teamup
+new RankUp
+route
+shot n3-rankup
+new Hook
+route
+shot n4-hook
+new Done
+open home
+shot n5-home
+open roster
+shot n6-roster
+open team
+shot n7-team
+open hunter kai
+shot n8-hunter
+tap Skills
+shot n8-skills
+back
+open gear kai
+shot n9-gear
+tap Stash
+shot n10-stash
+open fight 0 0
+shot n11-fight
+open today
+shot n12-today
+open goals
+shot n12-goals
+open map
+shot n13-map
+result 0 0 won
+shot n14-won

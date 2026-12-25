@@ -68,7 +68,7 @@ namespace Ranksurge.Core
         public const float KnockOutGap = 0.5f;
 
         /// <summary>Real seconds a damage number and a status pill last at 1x, and how long the pill waits for the number.</summary>
-        public const float NumberSeconds = 0.9f, PillSeconds = 1.5f, PillEndedSeconds = 1.1f, PillDelay = 0.35f;
+        public const float NumberSeconds = 0.9f, PillSeconds = 1.5f, PillDelay = 0.35f;
 
         /// <summary>Combat text at a battle speed: shorter when faster, but by the square root, so it can still be read.</summary>
         public static float TextSeconds(float atOne, float speed) => atOne / (float)Math.Sqrt(Math.Max(1f, speed));

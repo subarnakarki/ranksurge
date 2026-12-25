@@ -70,7 +70,7 @@ namespace Ranksurge.Core
         /// <summary>Every slot a unit can wear, in the order the gear page shows them.</summary>
         public static readonly GearSlot[] Slots = { GearSlot.Weapon, GearSlot.Helm, GearSlot.Armor, GearSlot.Boots, GearSlot.Accessory, GearSlot.Ring, GearSlot.Relic };
 
-        public static string SlotName(GearSlot s) => s == GearSlot.Armor ? "Armour" : s.ToString();
+        public static string SlotName(GearSlot s) => s.ToString();
         static readonly SubStat[] SubPool = { SubStat.AtkPct, SubStat.HpPct, SubStat.DefPct, SubStat.Spd, SubStat.Crit };
 
         static double RollSub(Rng rng, SubStat k)
@@ -178,15 +178,14 @@ namespace Ranksurge.Core
         /// <summary>Score value of a forged perk, an evolution stage, an infusion, and set bonuses, for auto-equip and compare.</summary>
         public const int ForgedScore = 300, StageScore = 150, InfusionScore = 200, DuoScore = 150, TwoPieceScore = 120, FourPieceScore = 600;
 
-        public static int ItemScore(GearItem it)
+        /// <summary>What a piece is worth to nobody in particular, for sorting lists. To choose gear for a hunter, pass who it is for.</summary>
+        public static int ItemScore(GearItem it) => JsMath.RoundInt(ItemScore(it, GearWorth.Anyone));
+
+        /// <summary>What a piece is worth to one hunter: its percent stats count for what they add to that hunter.</summary>
+        public static double ItemScore(GearItem it, GearWorth to)
         {
-            var m = ItemStats(it);
-            double s = m.atk * 3 + m.hp / 8 + m.def * 2 + m.crit * 1500 + m.spd * 10;
-            foreach (var sub in it.subs)
-            {
-                var v = sub.value;
-                s += sub.stat == SubStat.AtkPct ? v * 8 : sub.stat == SubStat.HpPct ? v * 6 : sub.stat == SubStat.DefPct ? v * 4 : sub.stat == SubStat.Spd ? v * 10 : v * 1500;
-            }
+            double s = to.Main(ItemStats(it));
+            foreach (var sub in it.subs) s += to.Roll(sub);
             if (it.slot == GearSlot.Relic) s += 400 * Relics.Power(it);
             // A forged piece carries a perk (once its Echo is bound) and an evolved piece
             // represents stones and item XP already spent: value both so auto-equip and
@@ -198,7 +197,7 @@ namespace Ranksurge.Core
             if (Infusion.IsInfused(it)) s += InfusionScore;
             // A duo half is worth keeping on for the partner it may link with.
             if (Resonance.Get(it.duo) != null) s += DuoScore;
-            return JsMath.RoundInt(s);
+            return s;
         }
 
         public static int EnhanceCost(GearItem it) => EnhanceCost(it.enhance, it.itemLevel, it.rarity);
@@ -217,9 +216,6 @@ namespace Ranksurge.Core
         /// <summary>Most candidates auto-equip compares in one slot, and most combinations it scores in one search.</summary>
         public const int MaxCandidatesPerSlot = 6;
         public const long MaxCombos = 200_000;
-        /// <summary>The most set bonus points any 7-piece combination can earn: one 4-piece set plus another 2-piece.</summary>
-        const double MaxSetBonus = FourPieceScore + 2 * TwoPieceScore;
-
         /// <summary>
         /// The best worn set from the pool, valuing set completion as well as item scores: a 2-piece bonus and
         /// especially a 4-piece effect are worth points, so auto-equip completes sets instead of silently
@@ -229,11 +225,13 @@ namespace Ranksurge.Core
         /// <see cref="MaxCombos"/> combinations, so a stash of thousands stays fast. Each item is scored once.
         /// Ties prefer what is already worn, so auto-equip doesn't churn equal gear.
         /// </summary>
-        public static List<GearItem> BestGear(IEnumerable<GearItem> items)
+        public static List<GearItem> BestGear(IEnumerable<GearItem> items, GearWorth to = null)
         {
+            to = to ?? GearWorth.Anyone;
+            double maxSetBonus = to.MostFromSets;
             var list = items.ToList();
             var score = new Dictionary<GearItem, double>(list.Count);
-            foreach (var it in list) if (!score.ContainsKey(it)) score[it] = ItemScore(it) + (it.Equipped ? 0.5 : 0);
+            foreach (var it in list) if (!score.ContainsKey(it)) score[it] = (to == GearWorth.Anyone ? ItemScore(it) : ItemScore(it, to)) + (it.Equipped ? 0.5 : 0);
 
             var perSlot = new List<List<GearItem>>();
             foreach (var slot in Slots)
@@ -253,20 +251,23 @@ namespace Ranksurge.Core
             var rest = new double[perSlot.Count + 1];
             for (int i = perSlot.Count - 1; i >= 0; i--) rest[i] = rest[i + 1] + score[perSlot[i][0]];
 
-            double Bonus(List<GearItem> worn)
+            // Sets are counted in place as pieces go on and off, and each set's points are looked up once: this runs up to
+            // MaxCombos times, so it must not allocate.
+            var sets = perSlot.SelectMany(x => x).Select(i => i.set).Where(x => GearSets.Get(x) != null).Distinct().ToList();
+            var index = perSlot.Select(x => x.Select(i => sets.IndexOf(i.set)).ToArray()).ToArray();
+            var points = perSlot.Select(x => x.Select(i => score[i]).ToArray()).ToArray();
+            var worth = sets.Select(x => Enumerable.Range(0, Slots.Length + 1).Select(n => to.Set(x, n)).ToArray()).ToArray();
+            var worn = new int[sets.Count];
+            double Bonus()
             {
                 double b = 0;
-                foreach (var kv in GearSets.Count(worn))
-                {
-                    if (kv.Value >= GearSets.TwoPiece) b += TwoPieceScore;
-                    if (kv.Value >= GearSets.FourPiece) b += FourPieceScore;
-                }
+                for (int k = 0; k < worn.Length; k++) b += worth[k][worn[k]];
                 return b;
             }
 
-            var best = new List<GearItem>();
+            int[] best = null;
             double bestScore = double.NegativeInfinity;
-            var current = new List<GearItem>();
+            var current = new int[perSlot.Count];
             long combos = 0;
             void Search(int i, double sum)
             {
@@ -274,23 +275,25 @@ namespace Ranksurge.Core
                 if (i == perSlot.Count)
                 {
                     combos++;
-                    double total = sum + Bonus(current);
-                    if (total > bestScore) { bestScore = total; best = new List<GearItem>(current); }
+                    double total = sum + Bonus();
+                    if (total > bestScore) { bestScore = total; best = best ?? new int[current.Length]; System.Array.Copy(current, best, best.Length); }
                     return;
                 }
-                foreach (var it in perSlot[i])
+                for (int n = 0; n < points[i].Length; n++)
                 {
-                    double next = sum + score[it];
+                    double next = sum + points[i][n];
+                    int set = index[i][n];
                     // Candidates are sorted, so once one can't win, none after it can.
-                    if (next + rest[i + 1] + MaxSetBonus <= bestScore) break;
-                    current.Add(it);
+                    if (next + rest[i + 1] + maxSetBonus <= bestScore) break;
+                    current[i] = n;
+                    if (set >= 0) worn[set]++;
                     Search(i + 1, next);
-                    current.RemoveAt(current.Count - 1);
+                    if (set >= 0) worn[set]--;
                     if (combos >= MaxCombos) return;
                 }
             }
             Search(0, 0);
-            return Slots.Select(slot => best.FirstOrDefault(i => i.slot == slot)).Where(i => i != null).ToList();
+            return best == null ? new List<GearItem>() : best.Select((n, i) => perSlot[i][n]).ToList(); // already in slot order
         }
 
         /// <summary>The item's main stats in one short line.</summary>
@@ -305,14 +308,5 @@ namespace Ranksurge.Core
             if (m.crit != 0) parts.Add($"CRIT +{m.crit * 100:0.#}%");
             return string.Join(" · ", parts);
         }
-
-        public static string SubLabel(SubRoll s) => s.stat switch
-        {
-            SubStat.AtkPct => $"ATK +{s.value}%",
-            SubStat.HpPct => $"HP +{s.value}%",
-            SubStat.DefPct => $"DEF +{s.value}%",
-            SubStat.Spd => $"SPD +{s.value}",
-            _ => $"CRIT +{Math.Round(s.value * 100)}%",
-        };
     }
 }

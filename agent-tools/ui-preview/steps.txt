@@ -1,0 +1,41 @@
+# The team, gear and stash screens (plans/2026-12-24-team-and-gear-build.md).
+save kai,haru,toma,doha,mina,yuna,noelle,lio,sera,jax,aya 78 72 5 560
+open team
+shot team
+tap haru
+shot team-picked
+open gear kai
+shot gear
+tap Wear better gear
+shot gear-better
+tap Wear these
+shot gear-worn
+tap place-Weapon
+shot pick
+open gear haru
+tap place-Ring
+shot pick-ring
+open gear kai
+tap Stash
+shot stash
+open roster
+shot roster
+open hunter haru
+shot hunter
+open gear haru
+tap place-Weapon
+tap Worn by others
+shot pick-others
+back
+tap place-Ring
+tap Improve
+shot improve
+open gear kai
+tap Stash
+tap tile#2
+shot stash-piece
+back
+tap Sell spare gear
+shot sell
+tap See what goes
+shot sell-list

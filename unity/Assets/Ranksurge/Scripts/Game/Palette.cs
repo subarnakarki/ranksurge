@@ -14,15 +14,15 @@ namespace Ranksurge.Game
         public static readonly Color Parchment = Hex("#E8E1D4");
         public static readonly Color Ember = Hex("#A8432F");
 
-        // Moonlit Glass (home screen redesign plan 1.8): navy night, see-through glass, warm gold.
-        public static readonly Color Navy = Hex("#0D0F1C");
-        public static readonly Color NavyDeep = Hex("#07080F");
-        /// <summary>Glass panel fill: navy, mostly see-through.</summary>
-        public static readonly Color Glass = new Color(22 / 255f, 26 / 255f, 44 / 255f, 0.60f);
-        /// <summary>Thin white edge on glass panels and pills.</summary>
+        // The dark look (Rift.cs): violet inks, cream words, one orange. These names are older than it and share its colours.
+        public static readonly Color Navy = Hex("#14111D");
+        public static readonly Color NavyDeep = Hex("#0B0912");
+        /// <summary>See-through ink, behind icons and chips over the scene.</summary>
+        public static readonly Color Glass = new Color(32 / 255f, 30 / 255f, 39 / 255f, 0.72f);
+        /// <summary>A thin light line round something small.</summary>
         public static readonly Color GlassEdge = new Color(1, 1, 1, 0.26f);
-        public static readonly Color Gold = Hex("#F2C86B");
-        public static readonly Color GoldLight = Hex("#FFE7AA");
+        public static readonly Color Gold = Hex("#FFCF6B");
+        public static readonly Color GoldLight = Hex("#FFE3A3");
         public static readonly Color GoldDeep = Hex("#D69634");
         /// <summary>Text on a gold button.</summary>
         public static readonly Color GoldInk = Hex("#2A1A05");
@@ -30,13 +30,13 @@ namespace Ranksurge.Game
         public static readonly Color Bad = Hex("#FF7F8E");
         public static readonly Color Warn = Hex("#FFD96B");
         public static readonly Color Info = Hex("#A9DCFF");
-        public static readonly Color TextMuted = Hex("#7D839C");
+        public static readonly Color TextMuted = Hex("#8E869F");
 
-        public static readonly Color PanelDark = new Color(14 / 255f, 17 / 255f, 30 / 255f, 0.86f);
-        public static readonly Color PanelMid = new Color(22 / 255f, 26 / 255f, 44 / 255f, 0.92f);
+        public static readonly Color PanelDark = new Color(20 / 255f, 17 / 255f, 29 / 255f, 0.94f);
+        public static readonly Color PanelMid = new Color(32 / 255f, 30 / 255f, 39 / 255f, 0.98f);
         public static readonly Color Ink = new Color(0.04f, 0.035f, 0.04f, 1f);
-        public static readonly Color TextMain = Hex("#EEF0F8");
-        public static readonly Color TextDim = Hex("#A7ADC4");
+        public static readonly Color TextMain = Hex("#F5F0E8");
+        public static readonly Color TextDim = Hex("#B9B2C8");
         public static readonly Color Hp = Hex("#4ADE80");
         public static readonly Color HpEnemy = Hex("#EF4444");
         public static readonly Color Shield = Hex("#93C5FD");
@@ -44,16 +44,17 @@ namespace Ranksurge.Game
         public static readonly Color Heal = Hex("#34D399");
         public static readonly Color Crit = Hex("#FFD166");
 
+        /// <summary>The colour of a letter rank, the same for hunters and for gear (Rift.GradeColor).</summary>
         public static Color Rank(string r)
         {
             switch (r)
             {
-                case "SS": return Hex("#FDE68A");
-                case "S": return Hex("#FF4D6D");
-                case "A": return Hex("#FFB43D");
-                case "B": return Hex("#B36BFF");
-                case "C": return Hex("#4FA3FF");
-                case "D": return Hex("#6EE7B7");
+                case "SS": return Hex("#FFF0C2");
+                case "S": return Hex("#FFCF6B");
+                case "A": return Hex("#7DE8DF");
+                case "B": return Hex("#DCD3EA");
+                case "C": return Hex("#B3A3DB");
+                case "D": return Hex("#8F84AE");
                 default: return Hex("#B8C0CC");
             }
         }

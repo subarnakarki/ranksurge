@@ -28,6 +28,8 @@ namespace Ranksurge.Game
         /// <summary>Set for an arena fight against a rival guild instead of a breach.</summary>
         readonly Rival _rival;
         Battle _battle;
+        /// <summary>Who fell and when, for the defeat page.</summary>
+        FightReview _review;
         readonly Dictionary<string, UnitView> _views = new Dictionary<string, UnitView>();
 
         static bool _auto;
@@ -110,6 +112,7 @@ namespace Ranksurge.Game
                     ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
                     : Progression.TeamSetup(Save, _district, _breach, seed, _oaths, _tier));
 
+            _review = new FightReview(_battle.Units);
             App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.BattleHFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
             _arena = new Arena(World, _district, stage: _rival != null ? -1 : _breach,
@@ -208,7 +211,7 @@ namespace Ranksurge.Game
                 var v = _views[u.id];
                 v.FitFootprint(v.FootRadius);
                 v.BuildHud(_hudLayer, u.side == Side.Ally);
-                v.SetName(u.level);
+                v.SetName();
                 v.SetHp(u.hp, u.shield, u.maxHp, true);
                 v.SetUlt(u.ultCharge);
                 v.SetStatuses(u.statuses);
@@ -250,57 +253,48 @@ namespace Ranksurge.Game
         {
             var top = Ui.Rect(Root, "top").Strip(true, 0, 260);
             var shade = Ui.Image(top, Art.GradientV, Palette.NavyDeep.WithA(0.7f), "shade");
-            shade.rectTransform.Fill();
+            shade.rectTransform.Fill(-60, 0, -60, -160); // up under the phone's own bar too
 
             _turnStrip = Ui.Rect(top, "turns").Strip(true, -14, 130, 20);
 
-            var d = GameData.Districts[_district];
-            var label = Ui.Text(top, _rival != null ? $"Arena  vs {_rival.name}" : $"{d.name}  {_district + 1}-{_breach + 1} · {(_tier == Difficulty.Normal ? Arena.StageName(_district, _breach) : Difficulties.Name(_tier))}", 32, Palette.TextDim, TextAnchor.MiddleLeft, true).Shadowed();
-            // One line, always: the title shrinks until it fits before the leftmost top button.
-            float titleW = (_replay ? 552f : 684f) - 28f - 16f;
-            label.rectTransform.At(0, 1, 28, -160, titleW, 60);
-            OneLine(label, titleW, 32, 18);
-            if (_oaths.Count > 0)
-            {
-                var o = Ui.Text(top, string.Join("  ", _oaths.Select(x => Oaths.All[x].name)), 24, Palette.Hex("#FCA5A5"), TextAnchor.MiddleLeft);
-                o.rectTransform.At(0, 1, 28, -205, 700, 40);
-            }
-
-            // The stats hint sits in a dark pill under the buttons (it was bare text over the painted
-            // header), and only for a player's first few battles.
-            int hintSeen = PlayerPrefs.GetInt(StatsHintKey, 0);
-            if (hintSeen < StatsHintBattles)
-            {
-                // The guided prologue fight doesn't use up a showing; the player isn't free to try it there.
-                if (_prologue == null && !TutorialFlow.Active) PlayerPrefs.SetInt(StatsHintKey, hintSeen + 1);
-                var hint = Ui.Text(top, "Hold a unit for its full stats", 26, Palette.TextMain.WithA(0.92f), TextAnchor.MiddleCenter);
-                hint.horizontalOverflow = HorizontalWrapMode.Overflow;
-                float hw = hint.preferredWidth + 36f;
-                var pill = Ui.Image(top, Art.Pill, Palette.NavyDeep.WithA(0.72f), "hint-pill");
-                pill.type = Image.Type.Sliced;
-                pill.raycastTarget = false;
-                pill.rectTransform.At(1, 1, -24, -232, hw, 42);
-                hint.transform.SetParent(pill.transform, false);
-                hint.rectTransform.Fill();
-                hint.raycastTarget = false;
-            }
-
-            _speedBtn = Ui.Button(top, _speed + "x", ToggleSpeed, Ui.Style.Secondary, 34);
-            _speedBtn.GetComponent<RectTransform>().At(1, 1, -150, -150, 110, 76);
-            _autoBtn = Ui.Button(top, "Auto", ToggleAuto, _auto ? Ui.Style.Primary : Ui.Style.Secondary, 32);
-            _autoBtn.GetComponent<RectTransform>().At(1, 1, -276, -150, 120, 76);
+            // Pause, speed, Auto and Skip in one row at the right; where this fight is, in what is left of it.
+            float left = 28;
+            void Place(Button b, float w) { b.Rt().At(1, 1, -left, -150, w, 108); left += w + 12; }
+            var exit = Ui.Button(top, "", Back, Ui.Style.Secondary);
+            for (int i = -1; i <= 1; i += 2) Ui.Image(exit.transform, Art.Pixel, Rift.Text, "bar").rectTransform.AtC(0.5f, 0.5f, i * 13, 0, 12, 44);
+            Place(exit, 108);
+            _speedBtn = Ui.Button(top, _speed + "x", ToggleSpeed, Ui.Style.Secondary, 44);
+            Place(_speedBtn, 108);
+            _autoBtn = Ui.Button(top, "Auto", ToggleAuto, Ui.Style.Secondary, 42);
+            Place(_autoBtn, 132);
+            PaintAuto();
             if (_replay)
             {
                 // Cleared before: the result can be settled straight away on Auto.
-                _skipBtn = Ui.Button(top, "Skip", Skip, Ui.Style.Secondary, 32);
-                _skipBtn.GetComponent<RectTransform>().At(1, 1, -408, -150, 120, 76);
+                _skipBtn = Ui.Button(top, "Skip", Skip, Ui.Style.Secondary, 42);
+                Place(_skipBtn, 132);
             }
-            var exit = Ui.Button(top, "II", Back, Ui.Style.Ghost, 34);
-            exit.GetComponent<RectTransform>().At(1, 1, -24, -150, 110, 76);
-            // Button labels are inset 24px a side, which leaves "Auto" 72px at font 32: it wrapped
-            // to "Aut/o" on device (Subarna, 2026-12-14). The top-bar labels never wrap.
-            foreach (var b in new[] { _speedBtn, _autoBtn, _skipBtn, exit })
-                if (b != null) b.GetComponentInChildren<Text>().horizontalOverflow = HorizontalWrapMode.Overflow;
+
+            var d = GameData.Districts[_district];
+            float titleW = 1080 - left - 28 - 12;
+            Rift.Head(top, _rival != null ? _rival.name : Arena.StageName(_district, _breach), 56, Rift.Text, TextAnchor.MiddleLeft).Shadowed().Fits(36).rectTransform.At(0, 1, 28, -148, titleW, 64);
+            string under = _oaths.Count > 0 ? string.Join(", ", _oaths.Select(x => Oaths.All[x].name))
+                : _rival != null ? "Arena" : $"{d.name}{(_tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(_tier))}";
+            Rift.Words(top, under, Rift.Small, _oaths.Count > 0 ? Rift.Bad : Rift.Text, TextAnchor.MiddleLeft).Shadowed().Fits().rectTransform.At(0, 1, 28, -212, titleW, 48);
+
+            // The stats hint sits under the buttons, only for a player's first few battles, and not where a boss's card is.
+            int hintSeen = PlayerPrefs.GetInt(StatsHintKey, 0);
+            if (hintSeen < StatsHintBattles && !_battle.Units.Any(u => u.boss && u.side == Side.Enemy))
+            {
+                // The guided prologue fight doesn't use up a showing; the player isn't free to try it there.
+                if (_prologue == null && !TutorialFlow.Active) PlayerPrefs.SetInt(StatsHintKey, hintSeen + 1);
+                var pill = Rift.Panel(top, Rift.Ink.WithA(0.85f), "hint-pill", 0.5f);
+                pill.raycastTarget = false;
+                var hint = Rift.Words(pill.transform, "Hold anyone to see their numbers", Rift.Small, Rift.Text, TextAnchor.MiddleCenter);
+                pill.rectTransform.At(1, 1, -28, -270, hint.preferredWidth + 48f, 56);
+                hint.rectTransform.Fill();
+            }
+
             // Guided fights have one way forward: no retreat, and the prologue's casts are the player's own.
             if (TutorialFlow.Active) exit.gameObject.SetActive(false);
             if (_prologue != null) _autoBtn.gameObject.SetActive(false);
@@ -309,19 +303,6 @@ namespace Ranksurge.Game
         /// <summary>The stats hint shows for this many battles (counted on this phone).</summary>
         public const int StatsHintBattles = 3;
         public const string StatsHintKey = "rs.battle.stats-hint";
-
-        /// <summary>Shrinks a label's font, from max down to min, until it fits on one line in maxWidth.</summary>
-        static void OneLine(Text t, float maxWidth, int max, int min)
-        {
-            t.resizeTextForBestFit = false;
-            t.horizontalOverflow = HorizontalWrapMode.Overflow;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
-            for (int size = max; size >= min; size--)
-            {
-                t.fontSize = size;
-                if (t.preferredWidth <= maxWidth) return;
-            }
-        }
 
         // ---------- boss bar: a named health bar across the top, and whether its Echo can be taken ----------
 
@@ -336,52 +317,40 @@ namespace Ranksurge.Game
             if (boss == null) return;
             _bossId = boss.id;
             _bossBar = Ui.Rect(Root, "boss-bar");
-            _bossBar.At(0.5f, 1, 0, -270, 820, 128);
+            _bossBar.At(0.5f, 1, 0, -266, 1024, 146);
             _bossBar.pivot = new Vector2(0.5f, 1);
-            var bg = Ui.Panel(_bossBar, new Color(0.08f, 0.03f, 0.04f, 0.82f), "bg");
+            var bg = Rift.Panel(_bossBar, Rift.Ink.WithA(0.9f), "bg");
             bg.rectTransform.Fill();
             bg.raycastTarget = false;
-
-            var tag = Ui.Panel(_bossBar, Palette.HpEnemy, "boss-tag");
-            tag.rectTransform.At(0, 1, 16, -12, 96, 36);
-            tag.raycastTarget = false;
-            var tagText = Ui.Text(tag.transform, "Boss", 22, Palette.TextMain, TextAnchor.MiddleCenter, true);
-            tagText.rectTransform.Fill();
-            bool bossTyped = GameData.AffinityOf.ContainsKey(boss.defId);
-            if (bossTyped)
-            {
-                var bb = Icons.TypeBadge(_bossBar, boss.affinity, "type");
-                bb.rectTransform.At(0, 1, 124, -6, 40, 40);
-            }
-            var name = Ui.Text(_bossBar, boss.name, 30, Palette.TextMain, TextAnchor.MiddleLeft, true).Shadowed();
-            name.rectTransform.At(0, 1, bossTyped ? 176 : 124, -8, bossTyped ? 388 : 440, 44);
-            var lv = Ui.Text(_bossBar, "Lv " + boss.level + "  ·  " + Affinities.Name(boss.affinity), 22, Palette.TextDim, TextAnchor.MiddleRight);
-            lv.rectTransform.At(1, 1, -18, -12, 260, 36);
+            bool typed = GameData.AffinityOf.ContainsKey(boss.defId);
+            if (typed) Icons.TypeBadge(_bossBar, boss.affinity, "type").rectTransform.At(0, 1, 18, -8, 52, 52);
+            Rift.Head(_bossBar, boss.name, 54, Rift.Text, TextAnchor.MiddleLeft).Fits(40).rectTransform.At(0, 1, typed ? 84 : 22, -4, 580, 60);
+            Rift.Words(_bossBar, $"Boss, level {boss.level}", 36, Rift.Bad, TextAnchor.MiddleRight, true).rectTransform.At(1, 1, -24, -8, 340, 52);
 
             _bossHp = Bar.Make(_bossBar, Palette.HpEnemy, new Color(0, 0, 0, 0.6f), true);
-            _bossHp.GetComponent<RectTransform>().At(0, 1, 16, -56, 788, 30);
-            _bossHpText = Ui.Text(_bossHp.transform, "", 20, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            _bossHp.GetComponent<RectTransform>().Strip(true, -64, 38, 18);
+            _bossHpText = Rift.Head(_bossHp.transform, "", 36, Rift.Text, TextAnchor.MiddleCenter).Shadowed();
             _bossHpText.rectTransform.Fill();
             _bossHpText.raycastTarget = false;
 
             string echo;
             Color echoColor;
-            if (_rival != null) { echo = ""; echoColor = Palette.TextDim; }
+            if (_rival != null) { echo = ""; echoColor = Rift.Dim; }
             else
             {
                 var d = GameData.Districts[_district];
-                if (boss.defId != d.bossMonsterId) { echo = ""; echoColor = Palette.TextDim; }
-                else if (Save.EchoOf(d.bossMonsterId) != null) { echo = "Echo already bound to Kai"; echoColor = Palette.TextDim; }
-                else if (Progression.FirstBindTry(Save, d.bossMonsterId)) { echo = "Win to bind its Echo"; echoColor = Palette.Gold; }
-                else { echo = $"Win to try binding its Echo ({Mathf.RoundToInt((float)Breach.EchoBindChance * 100)}% chance)"; echoColor = Palette.Gold; }
+                if (boss.defId != d.bossMonsterId) { echo = ""; echoColor = Rift.Dim; }
+                else if (Save.EchoOf(d.bossMonsterId) != null) { echo = "Echo already bound to Kai"; echoColor = Rift.Dim; }
+                else if (Progression.FirstBindTry(Save, d.bossMonsterId)) { echo = "Win to bind its Echo"; echoColor = Rift.Ask; }
+                else { echo = $"Win to try binding its Echo ({Mathf.RoundToInt((float)Breach.EchoBindChance * 100)}% chance)"; echoColor = Rift.Ask; }
             }
             if (echo != "")
             {
-                var chip = Ui.Text(_bossBar, "◆ " + echo, 22, echoColor, TextAnchor.MiddleLeft, true);
-                chip.rectTransform.At(0, 1, 18, -90, 780, 32);
+                var chip = Rift.Words(_bossBar, echo, Rift.Small, echoColor, TextAnchor.MiddleLeft, true).Fits();
+                chip.rectTransform.At(0, 1, 22, -102, 980, 44);
                 chip.raycastTarget = false;
             }
-            else _bossBar.sizeDelta = new Vector2(820, 96);
+            else _bossBar.sizeDelta = new Vector2(1024, 116);
             // The card shows the boss's name and health, so its own plate over its head hides them.
             if (_views.TryGetValue(_bossId, out var bossView)) bossView.SetHeaderOwned(true);
             RefreshBossBar(true);
@@ -394,7 +363,7 @@ namespace Ranksurge.Game
             if (u == null) return;
             double h = hp ?? u.hp, sh = shield ?? u.shield;
             _bossHp.Set((float)(h / u.maxHp), instant, (float)(sh / u.maxHp));
-            _bossHpText.text = sh > 0 ? $"{JsMath.Round(h)} / {JsMath.Round(u.maxHp)}  +{JsMath.Round(sh)}" : $"{JsMath.Round(h)} / {JsMath.Round(u.maxHp)}";
+            _bossHpText.text = $"{JsMath.Round(h):N0} of {JsMath.Round(u.maxHp):N0}{(sh > 0 ? $" +{JsMath.Round(sh):N0}" : "")}";
             if (!u.alive || h <= 0) _bossBar.gameObject.SetActive(false);
         }
 
@@ -421,7 +390,13 @@ namespace Ranksurge.Game
             HideTargeting();
             string id;
             int guard = 0;
-            while (_battle.Outcome == null && (id = _battle.NextActor()) != null && guard++ < 5000) _battle.Act(_battle.AutoAction(id));
+            var start = new List<BattleEvent>();
+            while (_battle.Outcome == null && (id = _battle.NextActor(start)) != null && guard++ < 5000)
+            {
+                _review.Note(start, _battle.Turn); start.Clear();
+                _review.Note(_battle.Act(_battle.AutoAction(id)), _battle.Turn);
+            }
+            _review.Note(start, _battle.Turn);
             _active = null;
             RefreshUnits();
             RefreshTurnStrip();
@@ -430,12 +405,17 @@ namespace Ranksurge.Game
             yield return new WaitForSeconds(0.6f);
         }
 
+        /// <summary>Auto is light with dark words while it is on, like every other choice in the game.</summary>
+        void PaintAuto()
+        {
+            _autoBtn.GetComponent<Image>().color = _auto ? Rift.Text : Rift.Lift;
+            _autoBtn.GetComponentInChildren<Text>().color = _auto ? Rift.Ink : Rift.Text;
+        }
+
         void ToggleAuto()
         {
             _auto = !_auto;
-            var img = _autoBtn.GetComponent<Image>();
-            img.color = _auto ? Palette.GoldDeep : Palette.Glass.WithA(0.75f);
-            _autoBtn.GetComponentInChildren<Text>().color = _auto ? Palette.GoldInk : Palette.TextMain;
+            PaintAuto();
             if (_auto && _awaiting && _active != null) _chosen = _battle.AutoAction(_active);
             else if (!_awaiting && _hint) _hint.text = AutoHint();
         }
@@ -446,29 +426,26 @@ namespace Ranksurge.Game
             var shade = Ui.Image(_skillPanel, Art.GradientV, Palette.NavyDeep.WithA(0.0f), "shade");
             shade.rectTransform.Fill();
 
+            // Who acts and what the picked skill does, in the left 460; the skills at the right.
             _activePortrait = Ui.Image(_skillPanel, null, Color.white, "portrait");
-            _activePortrait.rectTransform.At(0, 0, 30, 200, 130, 130);
+            _activePortrait.rectTransform.At(0, 0, 28, 290, 112, 112);
             _activePortrait.preserveAspect = true;
-            var ring = Ui.Image(_activePortrait.transform, Art.CircleRing, Palette.Gold, "ring");
-            ring.rectTransform.Fill(-6, -6, -6, -6);
-            // The acting unit's type badge on the portrait's bottom-right (owner's battle mock);
-            // ShowSkills re-points it at each unit. Surge is the placeholder until the first call.
+            // ShowSkills re-points the type badge at each unit. Surge is the placeholder until the first call.
             _activeTypeBadge = Icons.TypeBadge(_skillPanel, Affinity.Surge, "type");
-            _activeTypeBadge.rectTransform.AtC(0, 0, 141, 219, 52, 52);
-            _activeName = Ui.Text(_skillPanel, "", 34, Palette.GoldLight, TextAnchor.MiddleLeft, true).Shadowed();
-            _activeName.rectTransform.At(0, 0, 175, 270, 360, 50);
-            _skillDesc = Ui.Text(_skillPanel, "", 28, Palette.TextMain, TextAnchor.UpperLeft).Shadowed(2, 0.9f);
-            _skillDesc.resizeTextForBestFit = true; _skillDesc.resizeTextMinSize = 24; _skillDesc.resizeTextMaxSize = 28;
-            _skillDesc.rectTransform.At(0, 0, 175, 108, 340, 156);
-            _hint = Ui.Text(_skillPanel, "", 28, Palette.Gold, TextAnchor.MiddleLeft, true).Shadowed();
-            _hint.rectTransform.At(0, 0, 30, 50, 500, 50);
+            _activeTypeBadge.rectTransform.AtC(0, 0, 124, 306, 48, 48);
+            _activeName = Rift.Head(_skillPanel, "", 60, Rift.Text, TextAnchor.MiddleLeft).Shadowed().Fits(40);
+            _activeName.rectTransform.At(0, 0, 160, 306, 330, 74);
+            _skillDesc = Rift.Words(_skillPanel, "", 36, Rift.Text, TextAnchor.LowerLeft).Shadowed(2, 0.9f).Fits();
+            _skillDesc.rectTransform.At(0, 0, 28, 54, 470, 232);
+            _hint = Rift.Words(_skillPanel, "", Rift.Small, Rift.Ask, TextAnchor.LowerLeft, true).Shadowed();
+            _hint.rectTransform.At(0, 0, 28, 4, 470, 84);
 
             _skillButtons = new SkillButton[8];
             for (int i = 0; i < 3; i++)
             {
                 var slot = (SkillSlot)i;
                 float x = -40 - (2 - i) * 190;
-                _skillButtons[i] = new SkillButton(_skillPanel, new Vector2(x, 120), i == 2 ? 190 : 165, () => OnSkillTapped(slot));
+                _skillButtons[i] = new SkillButton(_skillPanel, new Vector2(x, 126), i == 2 ? 190 : 165, () => OnSkillTapped(slot));
             }
             // The worn Relic's skill sits above the ultimate, smaller, and shows only when a Relic is worn.
             _skillButtons[3] = new SkillButton(_skillPanel, new Vector2(-70, 372), 130, () => OnSkillTapped(SkillSlot.Relic));
@@ -490,14 +467,14 @@ namespace Ranksurge.Game
             {
                 // Stage 1 of the guide: the player's own team, and one line about Auto.
                 _guideOpen = true;
-                TutorialPrompt.Show("kai", "Our team now. Tap AUTO any time to let them fight on their own.", _autoBtn.GetComponent<RectTransform>(), () => _guideOpen = false);
+                TutorialPrompt.Show("kai", "Our team now. Tap Auto any time to let them fight on their own.", _autoBtn.GetComponent<RectTransform>(), () => _guideOpen = false);
                 while (_guideOpen) yield return null;
             }
             // First battle ever: explain the controls before anyone moves.
             bool reading = Guide.Once(Guide.BattleIntro, "Your first fight",
                 "When one of your hunters glows, it's their turn. Tap a skill at the bottom, then tap an enemy. " +
-                "Fill the gold bar to unlock an ultimate. Tap AUTO any time to let the team fight on its own, " +
-                "and tap an enemy while on AUTO to make your hunters focus it.",
+                "Fill the yellow bar for an ultimate. Tap Auto any time to let the team fight on its own, " +
+                "then tap an enemy to make everyone go for it.",
                 top: true, done: () => _guideOpen = false);
             _guideOpen = reading;
             while (_guideOpen) yield return null;
@@ -509,6 +486,7 @@ namespace Ranksurge.Game
                 if (_statusSeen) { _statusSeen = false; yield return BattleTip(Tips.Statuses); }
                 var start = new List<BattleEvent>();
                 var actor = _battle.NextActor(start);
+                _review.Note(start, _battle.Turn);
                 if (start.Count > 0) yield return PlayStartEvents(start);
                 if (actor == null) break;
                 _active = actor;
@@ -525,6 +503,7 @@ namespace Ranksurge.Game
                     if (_required.HasValue) yield return GuidedCast(u, _required.Value);
                     else if (_prologue != null && TutorialFlow.AutoPlay) App.StartCoroutine(AutoPick(actor, null));
                     _awaiting = true;
+                    UpdateSelection(u); // now the hint says what to tap
                     while (_chosen == null) yield return null;
                     _awaiting = false;
                     action = _chosen.Value;
@@ -540,6 +519,7 @@ namespace Ranksurge.Game
                 }
                 HideTargeting();
                 var events = _battle.Act(action);
+                _review.Note(events, _battle.Turn);
                 yield return Animate(events);
                 _active = null;
                 RefreshUnits();
@@ -556,7 +536,7 @@ namespace Ranksurge.Game
             string then = info.kind == SkillKind.Single ? "then tap a goblin" : "then tap it again";
             string line = ult ? $"My ultimate is charged. Tap it, {then}." : $"Watch this. Tap my skill, {then}.";
             _guideOpen = true;
-            TutorialPrompt.Show(speaker, line, _skillButtons[(int)slot].Rt, () => _guideOpen = false, top: true);
+            TutorialPrompt.Show(speaker, line, _skillButtons[(int)slot].Rt, () => _guideOpen = false, top: true, hint: "Tap once, then tap the bright skill");
             while (_guideOpen) yield return null;
             if (TutorialFlow.AutoPlay) App.StartCoroutine(AutoPick(u.id, slot));
         }
@@ -626,8 +606,7 @@ namespace Ranksurge.Game
                         Fx.Burst(Fx.Kind.Ember, v.Center, tc, 24, 3f, 0.25f, 0.8f, 90, 120, 0.6f);
                         Sfx.Play(psn ? Sfx.Poison : Sfx.Fire, 0.5f);
                         v.Hit(tc, BattleFeel.Basic.Knock);
-                        Popup(v, "-" + e.amount, tc, 52);
-                        StatusPopup(v, psn ? StatusId.Poison : StatusId.Burn, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn", $"-{e.amount} health");
+                        Popup(v, "-" + e.amount, tc, 52, psn ? (e.stacks > 1 ? $"Poison x{e.stacks}" : "Poison") : "Burn");
                         SyncHp(v, e.hp, e.shield);
                         yield return new WaitForSeconds(0.45f);
                         break;
@@ -635,14 +614,13 @@ namespace Ranksurge.Game
                     case EventType.Stunned:
                     {
                         bool charm = e.status == StatusId.Charm;
-                        StatusPopup(v, charm ? StatusId.Charm : StatusId.Stun, charm ? "Charmed" : "Stunned", "turn skipped");
+                        Popup(v, "Turn skipped", Palette.Hex(UnitView.StatusHex(charm ? StatusId.Charm : StatusId.Stun)), 44, charm ? "Charmed" : "Stunned");
                         Fx.Flash(Art.RingTex, v.Top, Palette.Hex(UnitView.StatusHex(charm ? StatusId.Charm : StatusId.Stun)), 0.6f, 1.6f, 0.5f, 0, 2.5f);
                         Sfx.Play(Sfx.Stun, 0.6f);
                         yield return new WaitForSeconds(0.55f);
                         break;
                     }
                     case EventType.StatusExpired:
-                        StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", true);
                         RefreshStatuses(v);
                         break;
                     case EventType.Death:
@@ -702,6 +680,7 @@ namespace Ranksurge.Game
         IEnumerator Animate(List<BattleEvent> events)
         {
             _goodHeard = _badHeard = false;
+            _landing = events;
             int si = events.FindIndex(e => e.type == EventType.Skill);
             if (si < 0) yield break;
             var skill = events[si];
@@ -897,14 +876,15 @@ namespace Ranksurge.Game
                     break;
                 case EventType.TurnMeterPush:
                     if (!_views.TryGetValue(e.targetId, out v)) return;
-                    if (e.amountF < 0) Popup(v, "Turn meter ▲", Palette.SurgeGold, 30, null, -70);
-                    else Popup(v, "TURN METER ▼", Palette.Hex("#C4B5FD"), 30, null, -70);
+                    if (e.amountF < 0) Popup(v, "Turn bar up", Rift.Good, 44, null, -70);
+                    else Popup(v, "Turn bar down", Palette.Hex("#C4B5FD"), 44, null, -70);
                     v.SetTurnMeter(e.turnMeter);
                     break;
                 case EventType.StatusAdded:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
                     if (!Tips.Seen(Save, Tips.Statuses)) _statusSeen = true;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), $"{UnitView.StatusEffect(e.status)}{(e.status == StatusId.Poison && e.stacks > 1 ? $" · x{e.stacks}" : "")} · {e.turns} {(e.turns == 1 ? "turn" : "turns")}");
+                    // Said once a fight. After that the small icon under the health bar shows who has it and for how long.
+                    if (_told.Add(e.status)) StatusPopup(v, e.status, UnitView.StatusName(e.status), Who(v, e), e.turns, UnitView.StatusEffect(e.status));
                     // One rising or falling tone for each kind an action adds, however many it hits.
                     bool good = UnitView.IsBuff(e.status);
                     if (good ? !_goodHeard : !_badHeard) Sfx.Play(good ? Sfx.Good : Sfx.Bad, 0.7f);
@@ -920,7 +900,6 @@ namespace Ranksurge.Game
                     break;
                 case EventType.StatusExpired:
                     if (!_views.TryGetValue(e.unitId, out v)) return;
-                    StatusPopup(v, e.status, UnitView.StatusName(e.status), "wore off", true);
                     RefreshStatuses(v);
                     break;
             }
@@ -959,8 +938,7 @@ namespace Ranksurge.Game
             var v = _views[u.id];
             _activePortrait.sprite = Art.UnitRound(new UnitDefView { isHunter = v.IsHunter, defId = v.DefId, boss = v.Boss, look = v.IsEnemy ? "" : null });
             Icons.SetTypeBadge(_activeTypeBadge, v.Type);
-            _activeName.text = u.name;
-            _activeName.color = v.Glow;
+            _activeName.text = u.kind == UnitKind.Hunter ? u.name.Split(' ')[0] : u.name;
             for (int i = 0; i < _skillButtons.Length; i++)
             {
                 var info = u.skills.FirstOrDefault(s => (int)s.id == i);
@@ -994,8 +972,8 @@ namespace Ranksurge.Game
             for (int i = 0; i < _skillButtons.Length; i++) _skillButtons[i].SetSelected(i == (int)_selected);
             _skillDesc.text = $"<b>{info.name}</b>\n{info.description}";
             _hint.text = !_awaiting ? AutoHint()
-                : info.picksEnemy ? (_battle.Focus != null ? "Tap an enemy, or the skill again for your focus" : "Tap an enemy")
-                : "Tap the skill again or any enemy";
+                : info.picksEnemy ? (_battle.Focus != null ? "Tap an enemy, or tap the skill again" : "Now tap an enemy")
+                : "Tap it again to use it";
         }
 
         void OnSkillTapped(SkillSlot slot)
@@ -1112,7 +1090,7 @@ namespace Ranksurge.Game
 
         /// <summary>How far down from the top of the screen the header reaches: the turn bar and buttons,
         /// and the boss card while it shows. Plates and combat text stay below it.</summary>
-        float HeaderReserve => _bossBar != null && _bossBar.gameObject.activeSelf ? 410f : 270f;
+        float HeaderReserve => _bossBar != null && _bossBar.gameObject.activeSelf ? 420f : 270f;
 
         /// <summary>
         /// Keeps the overhead plates apart (ScreenLayout.SeparateVertical): plates that would stack are
@@ -1297,9 +1275,11 @@ namespace Ranksurge.Game
         /// <summary>The highest combat text may start, just under the header.</summary>
         float PopCeiling => _popLayer.rect.height * 0.5f - HeaderReserve - 60f;
 
-        /// <summary>When each unit's last number popped, and the pills still up over it.</summary>
+        /// <summary>When each unit's last number popped, and the pills still up.</summary>
         readonly Dictionary<string, float> _numberAt = new Dictionary<string, float>();
-        readonly Dictionary<string, RectTransform[]> _pills = new Dictionary<string, RectTransform[]>();
+        readonly RectTransform[] _pills = new RectTransform[8];
+        /// <summary>Effects already explained in this fight.</summary>
+        readonly HashSet<StatusId> _told = new HashSet<StatusId>();
 
         /// <summary>
         /// Combat text runs on real time, so a hit-stop does not freeze it and 3x does not cut it to a blink
@@ -1339,58 +1319,72 @@ namespace Ranksurge.Game
             var p = new Pop { rt = Ui.Rect(_popLayer, "pop") };
             p.number = Ui.Text(p.rt, "", 60, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 3);
             p.number.rectTransform.Fill();
-            p.label = Ui.Text(p.rt, "", 26, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
-            p.label.rectTransform.Strip(true, 10, 40);
+            p.label = Ui.Text(p.rt, "", 36, Color.white, TextAnchor.MiddleCenter, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
+            p.label.rectTransform.Strip(true, 14, 50);
             p.group = p.rt.gameObject.AddComponent<CanvasGroup>();
             p.group.blocksRaycasts = false;
             return p;
         }
 
         /// <summary>
-        /// A pill with the status icon, its name and what it does, so the player sees which effect landed, ticked
-        /// or ended. Buffs get a green edge, debuffs red; an ending effect is dimmed.
+        /// A pill with the status icon, its name and what it does, the first time an effect lands in a fight. Buffs get a green edge,
+        /// debuffs red.
         /// </summary>
-        void StatusPopup(UnitView v, StatusId id, string title, string detail, bool ended = false)
+        const float PillW = 760, PillH = 158, PillStep = PillH + 8;
+
+        /// <summary>What the action on screen does, and where the stack of status cards starts.</summary>
+        List<BattleEvent> _landing;
+        float _pillTop;
+
+        /// <summary>Who has the effect: the card shows once a fight, so it counts everyone the same action gives it to.</summary>
+        string Who(UnitView v, BattleEvent e)
         {
-            // Each pill takes the first free place over its unit, 104 px apart. Where the header leaves no room
-            // above, they go under the number instead.
-            if (!_pills.TryGetValue(v.Id, out var up)) _pills[v.Id] = up = new RectTransform[4];
-            int place = Mathf.Max(0, Array.FindIndex(up, x => !x));
-            var pos = PopAt(v, 0);
-            pos.y += pos.y + 45f + place * 104f <= PopCeiling ? 45f + place * 104f : -150f - place * 104f;
+            int many = _landing == null || !_landing.Contains(e) ? 1 : _landing.Where(x => x.type == EventType.StatusAdded && x.status == e.status
+                && _views.TryGetValue(x.unitId, out var o) && o.IsEnemy == v.IsEnemy).Select(x => x.unitId).Distinct().Count();
+            if (many > 1) return v.IsEnemy ? $"{many} enemies" : $"{many} of your team";
+            return !v.IsHunter ? v.Name : (v.IsEnemy ? "their " : "") + Rift.First(v.DefId);
+        }
+
+        void StatusPopup(UnitView v, StatusId id, string title, string who, int turns, string effect)
+        {
+            // In the sky under the header, one below the other: over the units they hid health bars and each other.
+            // The header hangs below a phone's camera cut-out; the pill layer starts at the glass. A stack stays where it began,
+            // also when the boss card goes.
+            if (_pills.All(x => !x)) _pillTop = _pillLayer.InverseTransformPoint(Root.TransformPoint(new Vector3(0, Root.rect.yMax))).y - HeaderReserve - 64f;
+            int place = Mathf.Max(0, Array.FindIndex(_pills, x => !x));
+            float y = _pillTop - PillH / 2 - place * PillStep;
             var color = Palette.Hex(UnitView.StatusHex(id));
-            var rt = up[place] = Ui.Rect(_pillLayer, "status-pop");
-            rt.AtC(0.5f, 0.5f, pos.x, pos.y, 470, 96);
-            var bg = Ui.Panel(rt, new Color(0.05f, 0.045f, 0.07f, ended ? 0.7f : 0.88f), "bg");
+            var rt = _pills[place] = Ui.Rect(_pillLayer, "status-pop");
+            rt.AtC(0.5f, 0.5f, 0, y, PillW, PillH);
+            var bg = Rift.Panel(rt, Rift.Ink.WithA(0.92f), "bg");
             bg.rectTransform.Fill();
-            var edge = Ui.Image(rt, Art.GlassEdge, (UnitView.IsBuff(id) ? Palette.Hex("#4ADE80") : Palette.Hex("#F87171")).WithA(ended ? 0.35f : 0.9f), "edge");
+            var edge = Ui.Image(rt, Art.CutEdge, (UnitView.IsBuff(id) ? Rift.Better : Rift.Bad).WithA(0.9f), "edge");
             edge.rectTransform.Fill(-2, -2, -2, -2);
-            var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white.WithA(ended ? 0.55f : 1f), "icon");
-            icon.rectTransform.At(0, 0.5f, 8, 0, 84, 84);
+            var icon = Ui.Image(rt, Art.StatusIcon(id), Color.white, "icon");
+            icon.rectTransform.At(0, 0.5f, 14, 0, 104, 104);
             icon.preserveAspect = true;
-            var t = Ui.Text(rt, ended ? $"<color=#A7ADC4>{title}</color>" : title, 34, color, TextAnchor.UpperLeft, true).Outlined(new Color(0, 0, 0, 0.9f), 2);
-            t.rectTransform.Fill(104, 40, 12, 6);
-            var d = Ui.Text(rt, detail, 25, ended ? Palette.TextDim : Palette.TextMain, TextAnchor.LowerLeft, true);
-            d.rectTransform.Fill(104, 8, 12, 50);
-            d.resizeTextForBestFit = true; d.resizeTextMinSize = 16; d.resizeTextMaxSize = 25;
+            Rift.Words(rt, title, 38, color, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -8, PillW - 154, 48);
+            // Said once a fight, so it also says who: the card does not stand over them.
+            Rift.Words(rt, $"On {who}, {turns} {(turns == 1 ? "turn" : "turns")}", 36, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.At(0, 1, 134, -56, PillW - 154, 46);
+            Rift.Words(rt, char.ToUpperInvariant(effect[0]) + effect.Substring(1), 36, Rift.Text, TextAnchor.MiddleLeft).Fits().rectTransform.At(0, 1, 134, -102, PillW - 154, 48);
             foreach (var gfx in rt.GetComponentsInChildren<Graphic>()) gfx.raycastTarget = false;
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             g.blocksRaycasts = false;
             // The number reads first.
             float wait = _numberAt.TryGetValue(v.Id, out var at) ? Mathf.Clamp(at + BattleFeel.PillDelay - Time.unscaledTime, 0, BattleFeel.PillDelay) : 0;
-            App.StartCoroutine(StatusPopupRoutine(rt, g, ended, wait));
+            App.StartCoroutine(StatusPopupRoutine(rt, g, wait));
         }
 
-        IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, bool ended, float wait)
+        IEnumerator StatusPopupRoutine(RectTransform rt, CanvasGroup g, float wait)
         {
             var start = rt.anchoredPosition;
             g.alpha = 0;
             if (wait > 0) yield return TextTween(wait, _ => { });
-            yield return TextTween(BattleFeel.TextSeconds(ended ? BattleFeel.PillEndedSeconds : BattleFeel.PillSeconds, App.TimeScale), k =>
+            yield return TextTween(BattleFeel.TextSeconds(BattleFeel.PillSeconds, App.TimeScale), k =>
             {
                 if (!rt) return;
                 // pops in, holds long enough to read, then drifts up and fades
-                rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(ended ? 0.8f : 1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
+                rt.localScale = Vector3.one * (k < 0.12f ? Mathf.Lerp(1.5f, 1f, Ease.OutCubic(k / 0.12f)) : 1f);
                 rt.anchoredPosition = start + Vector2.up * (k > 0.65f ? (k - 0.65f) / 0.35f * 60f : 0);
                 g.alpha = k < 0.08f ? k / 0.08f : k < 0.7f ? 1 : 1 - (k - 0.7f) / 0.3f;
             });
@@ -1420,11 +1414,11 @@ namespace Ranksurge.Game
             var anchor = v.IsEnemy ? v.Top + Vector3.up * 0.9f : v.Top + Vector3.up * 0.35f;
             App.WorldToRect(anchor, _popLayer, out var ap);
             var rt = Ui.Rect(_popLayer, "skill-name");
-            rt.AtC(0.5f, 0.5f, ap.x, ap.y, 520, 70);
-            var bg = Ui.Image(rt, Art.Pill, Palette.NavyDeep.WithA(0.7f), "bg");
-            bg.rectTransform.Fill();
-            var t = Ui.Text(rt, name, 32, v.Glow, TextAnchor.MiddleCenter, true).Shadowed();
+            Rift.Panel(rt, Rift.Ink.WithA(0.85f), "bg", 0.6f).rectTransform.Fill();
+            var t = Rift.Words(rt, name, 38, Rift.Text, TextAnchor.MiddleCenter, true);
             t.rectTransform.Fill();
+            float wide = Mathf.Min(560, t.preferredWidth + 56), room = Mathf.Max(0, _popLayer.rect.width / 2 - wide / 2 - 8);
+            rt.AtC(0.5f, 0.5f, Mathf.Clamp(ap.x, -room, room), ap.y, wide, 76);
             var g = rt.gameObject.AddComponent<CanvasGroup>();
             App.StartCoroutine(Tween.Then(Tween.Delay(0.9f, () => { }), () => { if (rt) App.StartCoroutine(FadeOut(rt, g)); }));
         }
@@ -1528,12 +1522,14 @@ namespace Ranksurge.Game
         {
             _over = true;
             Music.Release(this);
-            Music.Hush();
+            Music.BattleOver();
             HideSkills();
             var winner = _battle.Outcome ?? Side.Enemy;
             var rng = new Rng(DateTime.Now.Ticks & 0x7fffffff);
             var arena = _rival != null ? Ladder.Finish(Save, _rival, winner, LoginCalendar.Today) : null;
             var outcome = _rival != null || _prologue != null ? null : Progression.FinishBreach(Save, _district, _breach, winner, rng, DateTime.Now.ToString("yyyy-MM-dd"), 0, _tier);
+            if (outcome != null && outcome.won && outcome.firstClear && _breach == GameData.BreachesPerDistrict - 1)
+                NightPostPage.Note(_district, _tier, _review.LastBlow, _review.Turns);
             // The guide's steps move on in the same save as the fight's rewards, so a kill now can't split them.
             if (_prologue != null && winner == Side.Ally) Tutorial.WinPrologue(Save, TutorialFlow.Now);
             if (_tutorialStage) Tutorial.FinishStage1(Save, TutorialFlow.Pacing, winner, TutorialFlow.Now);
@@ -1558,7 +1554,6 @@ namespace Ranksurge.Game
             }
             if (winner == Side.Ally)
             {
-                Sfx.Play(Sfx.Victory, 0.9f);
                 _focusTarget = Arena.AllyAnchor + Vector3.up * 2.2f;
                 _pushTarget = 1.2f;
                 foreach (var v in _views.Values.Where(x => !x.IsEnemy && !x.Dead))
@@ -1567,15 +1562,13 @@ namespace Ranksurge.Game
                     if (!v.CanCheer) App.StartCoroutine(Tween.Punch(v.Root, 0.12f, 0.4f));
                 }
             }
-            else Sfx.Play(Sfx.Defeat, 0.9f);
-            // The tune plays alone, then the calm loop comes in under the results.
-            Music.AfterBattle(App, winner == Side.Ally ? 1.6f : 1.4f);
+            Music.BattleEnd(winner == Side.Ally);
             if (cheer) yield return new WaitForSeconds(VictoryHold);
             if (_prologue != null)
-                TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left a free summon behind. Let's see who answers."
+                TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left something open behind it. Let's see who answers."
                     : "Again. Stay on your feet this time.", null, TutorialFlow.Go);
             else if (_rival != null) ArenaResult.Open(Root, _rival, arena);
-            else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths).Open();
+            else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths, _review).Open();
         }
     }
 
@@ -1593,28 +1586,28 @@ namespace Ranksurge.Game
         {
             _rt = Ui.Rect(parent, "skill");
             _rt.At(1, 0, pos.x, pos.y, size, size);
-            _select = Ui.Image(_rt, Art.Glow, Palette.Gold.WithA(0), "select");
-            _select.rectTransform.Fill(-50, -50, -50, -50);
+            _select = Ui.Image(_rt, Art.Circle, Rift.Go.WithA(0), "select");
+            _select.rectTransform.Fill(-12, -12, -12, -12);
             _charge = Ui.Image(_rt, Art.CircleRing, Palette.Ult, "charge");
             _charge.rectTransform.Fill(-10, -10, -10, -10);
             _charge.type = Image.Type.Filled; _charge.fillMethod = Image.FillMethod.Radial360; _charge.fillOrigin = 2;
-            _bg = Ui.Image(_rt, Art.Circle, Palette.Glass, "bg");
+            _bg = Ui.Image(_rt, Art.Circle, Rift.Lift, "bg");
             _bg.rectTransform.Fill();
-            var inner = Ui.Image(_rt, Art.Circle, Palette.Navy.WithA(0.7f), "inner");
+            var inner = Ui.Image(_rt, Art.Circle, Rift.Ink.WithA(0.6f), "inner");
             inner.rectTransform.Fill(8, 8, 8, 8);
-            // Moonlit medallion: a thin gold ring around every skill.
-            var rim = Ui.Image(_rt, Art.CircleRing, Palette.Gold.WithA(0.85f), "rim");
-            rim.rectTransform.Fill();
             _icon = Ui.Image(_rt, null, Color.white, "icon");
             _icon.rectTransform.Fill(size * 0.18f, size * 0.18f, size * 0.18f, size * 0.18f);
             _icon.preserveAspect = true;
-            _sweep = Ui.Image(_rt, Art.Circle, Palette.NavyDeep.WithA(0.75f), "cooldown");
+            _sweep = Ui.Image(_rt, Art.Circle, Rift.Ink.WithA(0.75f), "cooldown");
             _sweep.rectTransform.Fill();
             _sweep.type = Image.Type.Filled; _sweep.fillMethod = Image.FillMethod.Radial360; _sweep.fillOrigin = 2; _sweep.fillClockwise = false;
-            _cd = Ui.Text(_rt, "", 64, Palette.TextMain, TextAnchor.MiddleCenter, true).Shadowed();
+            _cd = Rift.Head(_rt, "", 92, Rift.Text, TextAnchor.MiddleCenter).Shadowed();
             _cd.rectTransform.Fill();
-            _name = Ui.Text(_rt, "", 24, Palette.TextMain, TextAnchor.UpperCenter, true).Shadowed(2, 0.9f);
-            _name.rectTransform.AtC(0.5f, 0, 0, -26, size + 40, 40);
+            // The small ones in the top row have no room for a name: it stands in the words at the left once one is picked.
+            _name = Rift.Head(_rt, "", 38, Rift.Text, TextAnchor.UpperCenter, "name").Shadowed(2, 0.9f);
+            _name.lineSpacing = 0.9f;
+            _name.rectTransform.At(0.5f, 0, 0, -88, 186, 84);
+            _name.gameObject.SetActive(size > 140);
             _button = _bg.Tappable(onTap);
             _bg.raycastTarget = true;
         }
@@ -1627,7 +1620,7 @@ namespace Ranksurge.Game
             _icon.sprite = Icons.Skill(info.name) ?? Art.S(Chrome.SkillIcon(info.fx, info.kind));
             _icon.color = Color.white;
             _name.text = info.name;
-            _bg.color = Color.Lerp(Palette.Glass, glow, 0.35f);
+            _bg.color = Color.Lerp(Rift.Lift, glow, 0.35f);
             bool isUlt = info.id == SkillSlot.Ultimate;
             _charge.gameObject.SetActive(isUlt);
             if (isUlt) _charge.fillAmount = (float)(ultCharge / 100.0);
@@ -1644,7 +1637,7 @@ namespace Ranksurge.Game
 
         public void SetSelected(bool on)
         {
-            _select.color = Palette.Gold.WithA(on ? 0.65f : 0);
+            _select.color = Rift.Go.WithA(on ? 1 : 0);
             _rt.localScale = Vector3.one * (on ? 1.08f : 1f);
         }
     }

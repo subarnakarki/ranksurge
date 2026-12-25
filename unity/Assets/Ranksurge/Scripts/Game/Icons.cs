@@ -31,6 +31,8 @@ namespace Ranksurge.Game
         public static Sprite Slot(GearSlot slot) => Get("slot-" + slot.ToString().ToLowerInvariant());
         public static Sprite Currency(string kind) => Get("cur-" + kind);
         public static Sprite Status(StatusId id) => Get("status-" + id.ToString().ToLowerInvariant());
+        /// <summary>What an oath takes away: a crossed-out heal, a crossed-out ultimate, half a heart.</summary>
+        public static Sprite Oath(OathId id) => Get("oath-" + id.ToString().ToLowerInvariant());
         public static Sprite Set(string setId) => Get("set-" + setId);
         public static Sprite SetEffectIcon(SetEffect e) => Get("seteff-" + e.ToString().ToLowerInvariant());
         public static Sprite Rarity(int r) => Get("rarity-" + Gear.RarityNames[Mathf.Clamp(r, 0, 3)].ToLowerInvariant());

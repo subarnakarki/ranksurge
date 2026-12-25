@@ -17,39 +17,34 @@ namespace Ranksurge.Game
 
         protected override void Build()
         {
-            Chrome.UiBackdrop(FullRoot, Art.MenuBackdrop(Save), 0.85f);
-            Chrome.TopBar(Root, Save, "Handbook", Back);
-
+            Ui.Image(FullRoot, Art.Pixel, Rift.Ink, "ink").rectTransform.Fill();
             var tips = Tips.Handbook(Save);
-            if (tips.Count == 0)
+            if (tips.Count > 0)
             {
-                var none = Ui.Text(Root, "Tips appear here as you unlock new things. Clear a breach to get started.", 36, Palette.TextDim);
-                none.rectTransform.Fill(80, 400, 80, 400);
-                return;
-            }
-
-            var view = Scroll.Make(Root, "tips", 30, 120, 30, 170);
-            float y = 0;
-            foreach (var t in tips)
-            {
-                var row = Ui.Panel(view.content, Palette.NavyDeep.WithA(0.55f), "tip-" + t.id);
-                float h = 330;
-                row.rectTransform.anchorMin = new Vector2(0, 1); row.rectTransform.anchorMax = new Vector2(1, 1);
-                row.rectTransform.pivot = new Vector2(0.5f, 1);
-                row.rectTransform.anchoredPosition = new Vector2(0, -y);
-                row.rectTransform.sizeDelta = new Vector2(0, h);
-                var title = Ui.Text(row.transform, t.title, 40, Palette.GoldLight, TextAnchor.MiddleLeft, true);
-                title.rectTransform.Strip(true, -16, 60, 30);
-                var body = Ui.Text(row.transform, t.body, 30, Palette.TextMain, TextAnchor.UpperLeft);
-                body.rectTransform.Fill(30, 70, 30, 84);
-                if (!string.IsNullOrEmpty(t.where))
+                var view = Scroll.Make(Root, "tips", 0, 0, 0, 190);
+                float y = 0;
+                foreach (var t in tips)
                 {
-                    var where = Ui.Text(row.transform, $"<color=#F2C86B>Find it:</color> {t.where}", 28, Palette.TextDim, TextAnchor.MiddleLeft);
-                    where.rectTransform.Strip(false, 14, 50, 30);
+                    var row = Rift.Row(view.content, y, 100, "tip-" + t.id);
+                    Rift.Head(row, t.title, 64, Rift.Text, TextAnchor.MiddleLeft).Fits(44).rectTransform.Strip(true, -18, 80, 34);
+                    var body = Rift.Words(row, t.body, 38, Rift.Text);
+                    body.rectTransform.Strip(true, -104, 100, 34);
+                    float h = 104 + body.preferredHeight + 28;
+                    if (!string.IsNullOrEmpty(t.where))
+                    {
+                        var where = Rift.Words(row, $"<color=#FFCF6B>Find it:</color> {t.where}", 38, Rift.Dim);
+                        where.rectTransform.Strip(true, -h + 10, 100, 34);
+                        h += where.preferredHeight + 18;
+                    }
+                    row.sizeDelta = new Vector2(row.sizeDelta.x, h);
+                    y += h + 16;
                 }
-                y += h + 20;
+                view.content.sizeDelta = new Vector2(0, y + 80);
             }
-            view.content.sizeDelta = new Vector2(0, y + 40);
+            Chrome.TopBar(Root, null, "Handbook", Back);
+            if (tips.Count > 0) return;
+            Rift.Words(Root, "Tips gather here as you play. Seal a breach to get the first ones.", 44, Rift.Text, TextAnchor.MiddleCenter).rectTransform.AtC(0.5f, 0.5f, 0, 120, 860, 200);
+            Rift.Main(Root, "Next fight", () => App.Show(new WorldMapScreen())).Rt().AtC(0.5f, 0.5f, 0, -100, 700, 150);
         }
     }
 }

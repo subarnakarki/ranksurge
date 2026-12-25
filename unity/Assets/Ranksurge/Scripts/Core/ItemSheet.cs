@@ -14,7 +14,7 @@ namespace Ranksurge.Core
 
     /// <summary>
     /// Everything worth knowing about one gear item, as plain sections the details screen draws:
-    /// main stats, substats, set bonus, special traits (relic, duo, infusion, echo-forged, growth),
+    /// main stats, extra stats, set bonus, special traits (relic, duo, infusion, echo-forged, growth),
     /// upgrades and where the item is. Kept out of Unity so it can be tested.
     /// </summary>
     public static class ItemSheet
@@ -22,10 +22,9 @@ namespace Ranksurge.Core
         /// <summary>Name line under the title: slot, rarity, item level, enhance and evolve stage.</summary>
         public static string Subtitle(GearItem it)
         {
-            var parts = new List<string> { Gear.SlotName(it.slot), Gear.RarityNames[Math.Max(0, Math.Min(3, it.rarity))], $"iLv {it.itemLevel}" };
-            if (it.enhance > 0) parts.Add($"+{it.enhance}");
+            var parts = new List<string> { Gear.SlotName(it.slot), Gear.RarityNames[Math.Max(0, Math.Min(3, it.rarity))], $"Lv {it.itemLevel}{(it.enhance > 0 ? " +" + it.enhance : "")}" };
             if (it.stage > 0 && it.stage < GearGrowth.StageNames.Length) parts.Add(GearGrowth.StageNames[it.stage]);
-            return string.Join(" · ", parts);
+            return string.Join(", ", parts);
         }
 
         public static List<ItemSection> Build(PlayerSave s, GearItem it)
@@ -35,16 +34,16 @@ namespace Ranksurge.Core
 
             var main = new ItemSection("Main stats");
             var m = Gear.ItemStats(it);
-            if (m.atk != 0) main.lines.Add($"ATK +{m.atk:0}");
-            if (m.hp != 0) main.lines.Add($"HP +{m.hp:0}");
-            if (m.def != 0) main.lines.Add($"DEF +{m.def:0}");
-            if (m.spd != 0) main.lines.Add($"SPD +{m.spd:0}");
-            if (m.crit != 0) main.lines.Add($"CRIT +{m.crit * 100:0.#}%");
+            if (m.atk != 0) main.lines.Add($"Attack +{m.atk:0}");
+            if (m.hp != 0) main.lines.Add($"Health +{m.hp:0}");
+            if (m.def != 0) main.lines.Add($"Defense +{m.def:0}");
+            if (m.spd != 0) main.lines.Add($"Speed +{m.spd:0}");
+            if (m.crit != 0) main.lines.Add($"Crit +{m.crit * 100:0.#}%");
             if (main.lines.Count == 0) main.lines.Add("No main stats");
             list.Add(main);
 
-            var subs = new ItemSection("Substats");
-            foreach (var sub in it.subs) subs.lines.Add(Gear.SubLabel(sub));
+            var subs = new ItemSection("Extra stats");
+            foreach (var sub in it.subs) subs.lines.Add(StatWords.Sub(sub));
             if (subs.lines.Count == 0) subs.lines.Add("None");
             list.Add(subs);
 
@@ -57,7 +56,7 @@ namespace Ranksurge.Core
                     int worn = s.inventory.Count(g => g.equippedBy == it.equippedBy && g.set == set.id);
                     sec.lines.Add($"{worn} of {GearSets.FourPiece} worn by {GameData.UnitName(it.equippedBy)}");
                 }
-                sec.lines.Add($"{GearSets.TwoPiece} pieces: {Gear.SubLabel(set.two)}");
+                sec.lines.Add($"{GearSets.TwoPiece} pieces: {StatWords.Sub(set.two)}");
                 sec.lines.Add($"{GearSets.FourPiece} pieces: {GearSets.EffectText(set.four)}");
                 list.Add(sec);
             }
@@ -66,14 +65,14 @@ namespace Ranksurge.Core
             if (special.lines.Count > 0) list.Add(special);
 
             var up = new ItemSection("Upgrade");
-            up.lines.Add($"Enhance +{it.enhance} of {Gear.MaxEnhance}");
+            up.lines.Add($"Enhanced {it.enhance} of {Gear.MaxEnhance}");
             up.lines.Add(it.enhance >= Gear.MaxEnhance ? "Fully enhanced" : $"Next enhance costs {Gear.EnhanceCost(it):N0} gold");
-            up.lines.Add($"Salvages for {Gear.SalvageValue(it):N0} gold");
+            up.lines.Add($"Sells for {Gear.SalvageValue(it):N0} gold");
             list.Add(up);
 
             var where = new ItemSection("Where it is");
             where.lines.Add(it.Equipped ? $"Worn by {GameData.UnitName(it.equippedBy)}" : "In your stash");
-            if (it.locked) where.lines.Add("Locked, so it won't be salvaged");
+            if (it.locked) where.lines.Add("Kept safe, so it can't be sold");
             list.Add(where);
             return list;
         }

@@ -85,12 +85,12 @@ namespace Ranksurge.Core
 
         public static string StartBlock(PlayerSave s, string hunterId, int hours, long now)
         {
-            if (!Unlocked(s)) return $"Expeditions open after breach {UnlockCleared}";
+            if (!Unlocked(s)) return $"Trips open after breach {UnlockCleared}";
             if (Array.IndexOf(Hours, hours) < 0) return "Trips last 2, 4 or 8 hours";
-            if (s.Hunter(hunterId) == null) return "Only your hunters can go on expeditions";
+            if (s.Hunter(hunterId) == null) return "Only your hunters can go on trips";
             if (s.team.Contains(hunterId)) return "Take them off the team first";
-            if (Away(s, hunterId)) return "Already on an expedition";
-            if (State(s).trips.Count >= Slots(s, now)) return "All expedition slots are in use";
+            if (Away(s, hunterId)) return "Already on a trip";
+            if (State(s).trips.Count >= Slots(s, now)) return "Every trip is taken";
             return null;
         }
 
@@ -101,6 +101,15 @@ namespace Ranksurge.Core
             var t = new ExpeditionTrip { hunterId = hunterId, hours = hours, start = now, end = now + hours * 3600L, level = Level(s) };
             State(s).trips.Add(t);
             return t;
+        }
+
+        /// <summary>Sends the same hunters on the same trips again: all that can still go. Returns who went.</summary>
+        public static List<string> SendAgain(PlayerSave s, IEnumerable<(string who, int hours)> trips, long now)
+        {
+            var went = new List<string>();
+            foreach (var (who, hours) in trips.ToList())
+                if (StartBlock(s, who, hours, now) == null) { Start(s, who, hours, now); went.Add(who); }
+            return went;
         }
 
         /// <summary>Seconds until the trip is back. A trip that starts in the future (the clock was ahead and has been set
@@ -122,7 +131,7 @@ namespace Ranksurge.Core
         /// <summary>Brings a finished hunter back and pays the rewards.</summary>
         public static ExpeditionReward Collect(PlayerSave s, string hunterId, long now)
         {
-            var t = TripOf(s, hunterId) ?? throw new RulesException("Not on an expedition");
+            var t = TripOf(s, hunterId) ?? throw new RulesException("Not on a trip");
             if (!Done(t, now)) throw new RulesException("Not back yet");
             return Pay(s, t, 0);
         }
@@ -130,7 +139,7 @@ namespace Ranksurge.Core
         /// <summary>Brings a hunter back early for crystals, then pays the full rewards.</summary>
         public static ExpeditionReward ReturnNow(PlayerSave s, string hunterId, long now)
         {
-            var t = TripOf(s, hunterId) ?? throw new RulesException("Not on an expedition");
+            var t = TripOf(s, hunterId) ?? throw new RulesException("Not on a trip");
             int cost = ReturnNowCost(t, now);
             if (s.crystals < cost) throw new RulesException($"Returning now costs {cost} crystals");
             s.crystals -= cost;

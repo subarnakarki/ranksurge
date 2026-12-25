@@ -38,7 +38,7 @@ namespace Ranksurge.Core
             new Inheritance { district = 0, boss = "Goblin Warlord", skill = Move(SkillSlot.Inherit1, "Warlord's Sweep", SkillKind.All, "crimson-arc", mult: 1.05, cd: 3,
                 desc: "A cleaver arc of goblin iron across every enemy that shreds their defense for 2 turns.", st: new StatusApply(StatusId.DefDown, 2)) },
             new Inheritance { district = 1, boss = "Moonfang Alpha", skill = Move(SkillSlot.Inherit2, "Moonfang Rush", SkillKind.Single, "slash", mult: 0.85, cd: 3, hits: 3, selfMeter: 25,
-                desc: "A lunar dash that rakes one enemy three times and fills Kai's turn meter by 25%.") },
+                desc: "A lunar dash that rakes one enemy three times and fills Kai's turn bar by 25%.") },
             new Inheritance { district = 2, boss = "Hive Knight", skill = Move(SkillSlot.Inherit3, "Hiveguard Swarm", SkillKind.Shield, "titan-wall", mult: 0.6, value: 0.16, cd: 4,
                 desc: "Chitin plates lift off as a shield on every ally, then burst into every enemy and poison them.", st: new StatusApply(StatusId.Poison, 2)) },
             new Inheritance { district = 3, boss = "Iron Colossus", skill = Move(SkillSlot.Inherit4, "Colossus Slam", SkillKind.Single, "meteor-fist", mult: 3.0, cd: 4,

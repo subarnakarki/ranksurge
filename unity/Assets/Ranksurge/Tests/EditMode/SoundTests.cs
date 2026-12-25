@@ -61,6 +61,22 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ABattleEndsInMusicWithoutAGap()
+        {
+            foreach (var (name, d) in new[] { ("victory", MusicSynth.Victory()), ("defeat", MusicSynth.Defeat()) })
+            {
+                Assert.That(d.Length / (float)MusicSynth.Rate, Is.InRange(6f, 10f), name);
+                Assert.LessOrEqual(Synth.Peak(d), 0.9f, name);
+                Assert.Less(Synth.Average(d) - Speaker(d, MusicSynth.Rate), 5, name);
+                Assert.AreEqual(0, d[d.Length - 1], 1e-3, name + " ends on zero");
+                // Heard from the first note until the calm loop comes in, two seconds before the end.
+                int part = MusicSynth.Rate / 4;
+                for (int at = 0; at + part < d.Length - 2 * MusicSynth.Rate; at += part)
+                    Assert.Greater(Synth.Average(d.Skip(at).Take(part).ToArray()), -26, $"{name} at {at / (float)MusicSynth.Rate:0.00} s");
+            }
+        }
+
+        [Test]
         public void TheBattleLoopIsLongEnoughNotToWear()
         {
             Assert.Greater(MusicSynth.Battle(false).Length / (float)MusicSynth.Rate, 50);

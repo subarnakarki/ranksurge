@@ -481,7 +481,7 @@ namespace Ranksurge.Core
                     ev.Add(new BattleEvent { type = EventType.Damage, sourceId = t.id, targetId = a.id, amount = (int)back, hp = a.hp, shield = a.shield, fx = "shield" });
                 }
                 if (t.shield <= 0) t.reflect = 0;
-                // Duo resonance: crits surge both partners' turn meters (once per action); kills heal both.
+                // Duo resonance: crits surge both partners' turn bars (once per action); kills heal both.
                 if (crit && !surged && a.hp > 0 && a.Partner(DuoEffect.CritSurge) is Unit cp)
                 {
                     surged = true;
@@ -508,7 +508,7 @@ namespace Ranksurge.Core
                     ev.Add(new BattleEvent { type = EventType.Heal, sourceId = a.id, targetId = a.id, amount = (int)h, hp = a.hp });
                 }
                 if (crit && Opts.StatusEffects && a.Has(SetEffect.Ignite) && t.hp > 0) Burn(t, GearSets.IgniteTurns);
-                // Infused weapons: Ember may set the target burning, Frost pushes its turn meter back.
+                // Infused weapons: Ember may set the target burning, Frost pushes its turn bar back.
                 if (a.infusion == Affinity.Ember && Opts.StatusEffects && t.hp > 0 && _rng.Next() < Infusion.EmberChance) Burn(t, Infusion.EmberTurns);
                 if (a.infusion == Affinity.Frost && t.hp > 0 && t.tm > 0)
                 {
