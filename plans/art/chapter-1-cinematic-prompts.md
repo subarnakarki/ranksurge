@@ -131,6 +131,18 @@ SHOTS.
 TALK. Nobody speaks. No subtitles.
 ```
 
+## Edit of draft 2 (31.1 s, 480p)
+
+| Piece | Frames used | Join into it |
+|---|---|---|
+| 25 s clip: goblins, Brute, Lurker | 0-138 | |
+| Sera's shot, redone | 8-125 | cut |
+| 25 s clip: Kai's answer | 252-318 | cut |
+| Second half, redone | 0-299 | cut |
+| Hand-over | 12 to the end | 0.125 s fade between two matching crouches: the hand-over starts 1.8x enlarged and eases out over 18 frames, so Kai is the same size in both |
+
+The last frame sits slightly closer than the battle backdrop (the two stone posts have slid out of the picture); the game's half-second fade covers it.
+
 ## Prompts of the reference pictures
 
 **strongbox-brute** (from `0ac70995-063d-40ab-a12c-1a560bcc8664`, `e8d84be8-d0e6-422b-8038-f1161217142a`): Creature turnaround sheet for a big-budget modern dark-fantasy action anime TV series, 2020s digital production. STRONGBOX BRUTE, exactly the design in picture 1: huge hunched green ogre, a big dark iron-banded treasure chest strapped to his back with gold light leaking from its seams, large round iron shield on one arm, spiked bracers, wide belt with round buckle, dark blue trousers and loincloth, heavy boots, one head, two arms, two legs. The shield is plain riveted iron with no emblem. In exactly the rendering style of picture 2 (style only, not the person): very thin sharp linework, hard-edged deep cel shadows with half the face in darkness, burning orange eyes, wet highlights, thin cold blue rim light and hot gold light from the chest. Three full-body views side by side, uncropped: front, three-quarter, back, on a plain dark grey background. No blood. No cartoon look, no brushstrokes, no watercolor, no paint texture, no thick outlines, no text, no labels, no logos.

@@ -81,16 +81,16 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 *Approved by Subarna, 2026-12-24.*
 
-### Opening (29 s, Kai E)
+### Opening (31 s, Kai E)
 **Cast:** Kai, Sera, Goblins, Stallskulks, a Strongbox Brute, a Canal Lurker. **Sound:** breaking crates, goblin chatter, a war horn.
 
 | Sec | Picture | Line |
 |---|---|---|
-| 0-10 | *(Timings are draft 1's, 2026-12-25.)* Through smoke: goblins strip the stalls. A Strongbox Brute carries a chest of loot on its back. A Canal Lurker slides under a bridge. | **Sera:** Goblins don't share. So why is it all going into one pile? |
+| 0-10 | *(Timings are draft 2's, 2026-12-25.)* Through smoke: goblins strip the stalls. A Strongbox Brute carries a chest of loot on its back. A Canal Lurker slides under a bridge. | **Sera:** Goblins don't share. So why is it all going into one pile? |
 | 10-13 | Kai crouches on an awning and follows the line of loot with his eyes. | **Kai:** Because somebody bigger told them to. |
 | 13-18 | A horn sounds. Every goblin freezes and bows toward the smoke. A huge crowned shadow crosses the far wall. | |
 | 18-26 | Kai's chain tugs toward the shadow. He wraps it round his fist, calm, no smile, drops off the awning feet first and lands in a crouch, looking up. | **Kai:** Then I'll talk to somebody bigger. |
-| 26-29 | **To the game.** Kai springs up out of the crouch and runs past us into the smoke. It sweeps across the picture and thins: Old Market's street, raided, wet and empty, seen from the battle view. Hold. → **Breach 1-1** | |
+| 26-31 | **To the game.** Kai springs up out of the crouch and runs past us into the smoke. It sweeps across the picture and thins: Old Market's street, raided, wet and empty, seen from the battle view. Hold. → **Breach 1-1** | |
 
 ### Ending (38 s, Kai E to D)
 **Cast:** Kai (`kai` then `kai-d`), Goblin Warlord, Sera, Narae, Gunho. **Sound:** heavy breathing, chain rattle, a deep bell as the Echo binds.
