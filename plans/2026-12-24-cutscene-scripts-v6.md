@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.16** (2026-12-25): Chapter 2 has first drafts of both scenes, 35 s and 42 s, made before the script is approved because Subarna asked for the whole chapter ([notes and prompts](art/chapter-2-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.15** (2026-12-25): Chapter 1 ending has a first draft of 56 s, not approved yet ([notes and prompts](art/chapter-1-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.14** (2026-12-25): Subarna's hard rules for every video added, with the voice table. Spoken lines unchanged.
 **Version 1.13** (2026-12-25): two standing rules added, per Subarna: skin tone must match the game art in every shot, and every scene ends with a proper transition into the next game screen. Every scene has a new last row, "To the game", so each grows by about 3 s. Spoken lines unchanged.
