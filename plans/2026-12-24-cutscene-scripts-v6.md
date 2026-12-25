@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.7** (2026-12-25): Subarna's note on draft 5b: "new" still sounded dragged out, so the line becomes "That's weird.", with a confused, surprised look.
 **Version 1.6** (2026-12-25): Subarna's note on draft 5: the line goes back to a plain "That's new.", no pause and no lengthening. He still looks surprised.
 **Version 1.5** (2026-12-25): Subarna's note on draft 4: the line is "That's.. new...", with a short pause, "new" lengthened, and Kai surprised, not angry. Everything is made on Kling only.
 **Version 1.4** (2026-12-25): approved by Subarna: the prologue ends with Kai and Sera facing the breach side by side, not running; Kai is startled at "That's... new."; pauses are written in; punctuation corrected and spoken lines in American spelling.
@@ -48,7 +49,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 |---|---|---|
 | 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago, the sky broke. *(one second)* I was nine. |
 | 7-12 | Pull back: Kai, 19, eats alone under the screen. The chain on his wrist twitches by itself. | |
-| 12-18 | The lanterns go out in a row, toward him. The air at the end of the street tears open in gold and violet. | **Kai:** *(gasps, brows up, plainly surprised; said straight through, no pause, nothing drawn out)* That's new. |
+| 12-18 | The lanterns go out in a row, toward him. The air at the end of the street tears open in gold and violet. | **Kai:** *(gasps, startled; then confused: head tilts, one brow up; said quickly and plainly, nothing drawn out)* That's weird. |
 | 18-24 | Goblins pour out over the stalls. A Stallskulk unhooks a lantern and grins. The crowd runs. Kai walks the other way. | |
 | 24-31 | Sera lands in front of him in a crack of lightning, sword drawn, and looks back. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
 | 31-34 | Close on Kai, half a smile. | **Kai:** Most. *(half a second, catching his breath)* Not all. |
