@@ -1,6 +1,7 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
-**Version 1.7** (2026-12-25): the line becomes "That's weird.", confused and surprised. New short clip 2a replaces only that shot; awaiting Subarna's go-ahead, not rendered.
+**Version 1.8** (2026-12-25): draft 6, asked for by Subarna ("regenerate it with credits with all our updates made"): clip 2a and a new 12 s clip 3 that follows the manga page.
+**Version 1.7** (2026-12-25): the line becomes "That's weird.", confused and surprised. New short clip 2a replaces only that shot; rendered for draft 6.
 **Version 1.6** (2026-12-25): "That's new." is said straight through, no pause, nothing lengthened (draft 5b, done in the edit).
 **Version 1.5** (2026-12-25): draft 5 rendered and sent, 52 s. Clips 1 and 3 are draft 4's; clips 2 and 4 are new. In the edit: the pause in "That's.. new..." is shortened, "new" is stretched, a stray crack over the chain is painted out, and Sera's first line uses draft 4's take because the new one cut her face off at the edge.
 **Version 1.4** (2026-12-25): the draft 5 prompts. Clip 2: Kai is plainly surprised and says "That's.. new..." with "new" drawn out. Clip 4: Sera's face stays in view, Kai stays on his feet, no teeth on "Not all". Kling only: Subarna wants one generator for every cutscene.
@@ -88,27 +89,32 @@ SHOT.
 TALK. Only the written line, in English, by Kai, mouth moving. No subtitles.
 ```
 
-## Prologue, clip 3: the fight, Sera lands (9 s)
+## Prologue, clip 3: the fight from the manga page, Sera lands (12 s)
 
-Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 goblin, 5 Stallskulk, 6 market dark (all anime sheets below).
+Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 goblin, 5 Stallskulk, 6 market dark (all anime sheets below), 7 the manga page (`60f2f0af-6220-4046-be71-ac267ed6d3d6`). Replaces the 9 s fight of drafts 4 and 5, whose prompt is in git before this version.
 
 ```text
-SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Hard rain, sliding boots, chain whip cracks, heavy blows, goblin shrieks, then one enormous thunderclap and sizzling rain.
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Hard rain, sliding boots, a chain snapping tight, heavy blows, goblin shrieks, one breath of near silence, then an enormous thunderclap and sizzling rain.
 
-9-second hand-drawn anime film fight: in the blacked-out market of <<<image_6>>> KAI beats a ring of goblins alone until the Stallskulk drops at his back, and SERA strikes down like lightning and saves him.
+12-second hand-drawn anime film fight in full color: in the blacked-out market of <<<image_6>>> KAI beats a ring of goblins alone until the Stallskulk dives at him, and SERA strikes down like lightning and saves him.
 
-CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>>, iron chain on right wrist joined to the dagger. SERA: exactly <<<image_3>>>, one single sword in her hand, teal lightning on its blade, nothing at her hip. GOBLINS: exactly <<<image_4>>>. STALLSKULK: exactly <<<image_5>>>. No blood. Damage stays once done. Nobody else anywhere.
+REFERENCES. <<<image_7>>> is a storyboard: follow its eight panels in order, left to right, top row then bottom row, for poses, angles and framing only. Never show the page, its panels, borders, black-and-white ink or grey tones. The other pictures are model sheets and never appear on screen.
 
-EDITING. 5 shots, continuity editing. Every cut is hidden inside matching movement. No fades, black frames, jump cuts or repeats. Kai and Sera move left to right, goblins the other way. Rainy night throughout; every lantern burst and black, every window dark, lit only by violet breach light from the right, the gold chain and teal lightning.
+CHARACTERS. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>>, iron chain on right wrist joined to the dagger. SERA: exactly <<<image_3>>>, one single sword in her hand, teal lightning on its blade, nothing at her hip. GOBLINS: exactly <<<image_4>>>, each with one head, two arms. STALLSKULK: exactly <<<image_5>>>. No blood. Nobody else anywhere.
 
-LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, drawn seams, buckles and chain links, clean smears on fast moves, sharp drawn water and sparks, clean bright rim light on faces. Deep navy, violet, hot gold, electric teal. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
+EDITING. 8 shots, every cut hidden inside matching movement. No fades, black frames, jump cuts or repeats. Kai moves left to right, goblins the other way. Rainy night; every street lantern burst and black, every window dark, lit only by violet breach light from the right, the gold chain and teal lightning.
+
+LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, clean smears on fast moves, sharp drawn water and sparks, bright rim light on faces. Deep navy, violet, hot gold, electric teal. No text. No brushstrokes, no paint texture, no blur, no 3D look.
 
 SHOTS.
-1 (0-2.2s) FLOOR CAMERA, fast TRACKING: a torn rust-red scarf fills the frame and whips off the lens. Kai lands low from his jump and slides on one knee toward us across the wet stones, one hand skimming the ground, a sheet of water fanning up on both sides. A goblin swings its spiked club flat at his head; he bends back under it, the nails passing a finger's width over his nose, strands of wet hair cut by the wind of it. As he slides past he flicks his right wrist: the chain snaps out, bites round the goblin's ankle and lights gold. He plants a boot and yanks with his whole body; the goblin's feet leave the ground. Cut on the yank.
-2 (2.2-4.1s) TOP-DOWN, fast CRANE UP: the yank becomes a spin. Kai is the still centre, six goblins closing in from all sides with clubs raised. He whips round once on his heel, scarf and jacket flaring, and the dagger at the end of the glowing gold chain sweeps one full circle, a clean burning ring. All six are flung outward at once into crates, awnings and barrels; the rain itself is blown flat in a perfect circle and the puddles leap up round the edge. The ring closes back toward his hand. Cut on the spin.
-3 (4.1-5.8s) CLOSE, QUARTER ORBIT: Kai skids out of the spin into frame, catches the dagger, shoulders heaving, breath steaming, wet hair over his amber eyes, a short tired breath of relief. Behind him, out of focus, two green eyes open in the dark above; the Stallskulk drops off a beam, purple cape spreading, lanterns streaming green, both knives pointed down at his back. A green gleam slides over his cheek. His eyes snap wide; he starts to turn, too late.
-4 (5.8-7.2s) EXTREME LOW ANGLE, violent HANDHELD jolt: 5.8-6.6s a teal bolt slams down between them. Impact frames, separate flat ink drawings filling the frame: white with the black silhouettes of the Stallskulk and a downward sword; black with branching teal cracks; white again with ink splashes bursting from the point of impact -> 6.6-7.2s colour returns: a dome of teal light throws the Stallskulk backwards through three stalls, wood, fruit and lanterns exploding, paving stones lifting.
-5 (7.2-9s) LOW ANGLE, PUSH-IN: smoke and steam roll off a glowing crater. Sera rises out of it from one knee, white coat and silver hair whipping upward, teal lightning crawling over her gauntlets and blade, eyes shining through the smoke. The last goblins charge; without looking at them she cuts once, flat and fast, toward the lens. A teal arc roars down the street, every puddle jumps, the goblins burst into gold embers, and the arc floods the whole frame with teal light.
+1 (0-1.6s) FLOOR CAMERA, fast TRACKING: a torn rust-red scarf whips off the lens. Kai slides at us low on one knee, one hand skimming the wet stones, water fanning up on both sides. A goblin swings its spiked club flat at his head; he ducks under it, wet hair cut by the wind of it, and flicks his right wrist.
+2 (1.6-2.4s) EXTREME CLOSE-UP: the chain whips round the goblin's ankle, snaps tight and lights gold link by link; the clawed foot is torn off the ground, water drops hanging round it. Cut on the pull.
+3 (2.4-4s) LOW ANGLE, fast PULL-BACK: Kai plants a boot, twists his whole body and hauls the chain over his shoulder. The single goblin flies in a high arc over his head straight at the lens, feet huge, club spinning away, and crashes through a fruit stall behind us.
+4 (4-5.8s) TOP-DOWN, CRANE UP: the throw becomes a spin. Five more goblins rush in; the dagger on its glowing chain sweeps one full burning circle and flings all five outward into crates and awnings. The blow pushes the rain back in a perfect ring, puddles leaping round its edge; then the rain falls in again.
+5 (5.8-7.2s) CLOSE, slow QUARTER ORBIT: Kai catches the dagger, shoulders heaving, breath steaming, and lets out a tired breath of relief. Everything goes quiet. In the dark high behind him two green eyes open between two swaying green lanterns. The gleam slides over his cheek; his eyes widen and he looks up.
+6 (7.2-8.4s) OVER KAI'S SHOULDER, LOW ANGLE: the Stallskulk dives out of the rain filling the frame, purple hood and cape spread, green lanterns streaming on their chains, both rusty knives stabbing toward us. Kai throws up his arm. Cut on the knives.
+7 (8.4-9.8s) WIDE, violent HANDHELD jolt: a teal bolt slams down between them, Sera's downward sword at its tip. Impact frames for 0.7s, flat ink drawings: white with the black silhouettes of Kai and the Stallskulk; black with branching teal cracks; white with ink bursting from the impact. Colour returns: a dome of teal light throws the Stallskulk backwards through three stalls, paving stones lifting.
+8 (9.8-12s) LOW ANGLE, PUSH-IN: smoke rolls off the crater. Sera, facing us, one knee and one gauntlet on the ground, lifts her head, eyes shining teal, then rises, white coat and silver hair whipping upward, lightning crawling over her blade. Behind her Kai stares, mouth open, still on his feet. She cuts once, flat and fast, toward the lens, and a teal arc floods the whole frame with light.
 
 TALK. Nobody speaks.
 ```
@@ -171,8 +177,10 @@ Sera's first turnaround had a second sword handle at the hip; removing it also t
 
 Anime Studio trial, for comparison only: `751e70a6-7ff3-4b48-87a9-0079bde058d5` (no monsters, weapons or crowd; the full scene was blocked).
 
-## Manga page first (trial, 2026-12-25; not yet approved)
+## Manga page first (trial, 2026-12-25; animated for draft 6)
 
 From [awesome-kling-4-5-usecases](https://github.com/cheercheung/awesome-kling-4-5-usecases), sent by Subarna: the strongest fights there are drawn as manga pages first, then animated with Kling. The collection has almost no written prompts. Its own guide adds: give every effect a cause, a visible change and an aftermath; let a small acting beat come before the line; leave room after a key pose.
 
 Trial page for clip 3, the fight: `cutscene-refs/prologue-fight-manga.jpg`, Higgsfield job `60f2f0af-6220-4046-be71-ac267ed6d3d6` (GPT Image 2.6, 3:4, 2K). Panels: 1 slide under the club, 2 chain on the ankle, 3 the throw, 4 the ring from above, 5 eyes in the dark, 6 the Stallskulk dives, 7 Sera strikes, 8 Sera rises. Known fault: the goblin in panel 3 has a second head, so the video prompt must say one goblin, one head.
+
+Draft 6 jobs (Kling 4.5, 480p drafts, 2026-12-25): clip 2a `6626335f-f285-4194-9f83-d8d229aa5f7a` (5 s), clip 3 `260b15bb-5e33-46e0-83c9-dba781280bf9` (12 s).
