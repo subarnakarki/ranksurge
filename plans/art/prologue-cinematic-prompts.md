@@ -1,6 +1,6 @@
 # Prologue video prompts, cinematic look (Kling 4.5)
 
-**Approved** by Subarna on 2026-12-25: draft 8 ("Looks good. Lets keep this."), then draft 10 with two shots corrected ("This looks good for now").
+**Approved** by Subarna on 2026-12-25: draft 8 ("Looks good. Lets keep this."), then draft 10 with two shots corrected ("This looks good for now"), then draft 13 with narration, music and one new shot ("This version looks good").
 
 **Version 1.1** (2026-12-25): clips 2 and 3 redone. First clip 2 (`b18624a2-834e-48ba-ac44-5b19a65e8307`) went from stern to wide-eyed, and Subarna wants one expression; it now starts on the chain and rises to a face that is already surprised. First clip 3 (`1122e7f4-cf05-4a6c-b83a-9602eccbf971`) was greyer than the rest and had bubbles on the lens.
 **Version 1.0** (2026-12-25). Subarna picked the look from two test pictures ("The new images look good. I think we should keep this theme for all videos") and asked for the whole prologue to be redone in it, with the reference pictures redrawn first. This replaces the prologue prompts in [the video prompts](cutscene-video-prompts.md), which stay there as history. Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md).
@@ -251,7 +251,7 @@ New shots' sound at 0.8, 0.04 s sound fades. HD needs only the new take (the app
 
 ## Draft 10: the chain pulls toward the breach (2026-12-25, approved)
 
-**Approved** by Subarna: "Actually we don't need HD. This looks good for now." This is the version inside the game, 66.54 s.
+**Approved** by Subarna: "Actually we don't need HD. This looks good for now." It was the version inside the game until draft 13, 66.54 s.
 
 Subarna noticed that in "Then stay behind me, rookie." Kai's chain did not go toward the breach. Only that shot was made
 again: Kling job `69ad0639-32d6-4c77-9abe-e2ecccc2acee`, 5 s, 480p. **Lesson: name the side of the frame the breach is on,
@@ -290,13 +290,13 @@ SHOT.
 TALK. Only the two written lines, in English, in this order, by Sera, mouth moving, natural pace, no drawn-out words. Kai does not speak. No subtitles.
 ```
 
-## Draft 13: narration, music, and Sera beside Kai (2026-12-25, waiting for Subarna's verdict)
+## Draft 13: narration, music, and Sera beside Kai (2026-12-25, approved)
 
-67.29 s. Not in the game yet. Draft 11 added the narration, draft 12 the music and effects, draft 13 the new shot.
+**Approved** by Subarna: "This version looks good create a pr for it." This is the version inside the game, 67.29 s. Draft 11 added the narration, draft 12 the music and effects, draft 13 the new shot.
 
-**What was wrong.** Kai's opening line was in drafts 1 to 4, but no speech can be found there in draft 10, the version in the
-game. The video had no music, and the game stops its own while a video plays. **Lesson: check every scripted line
-in the final file, with its time, before calling a video done.**
+**What was wrong.** Kai's opening line was in drafts 1 to 4, but no speech can be found there in draft 10, the version that
+was in the game. The video had no music, and the game stops its own while a video plays. **Lesson: check every scripted line
+in the final file, with its time, before calling a video done** (`agent-tools/check_video_lines.py`).
 
 **Sera's shot, "Most E-ranks run..."** (0:39 to 0:43). She stood beside Kai in the shot before, then turned away from him with
 a stranger far behind her. Only that shot was made again: Kling job `80adc079-a6ba-4a32-9f05-a6741107279c`, 480p, frames
@@ -320,7 +320,8 @@ the chain and the last hit on the battle view. Low under the talk.
 **Effects.** Mirelo SFX 2.0: sky crack `2272a1c5-60e4-42a5-bcfb-1d5835f4d9c4` (0:00), breach
 `7cee08a0-02cf-4ccb-b1a7-07606013435b` (0:16.5), lightning `c4947ba7-7f8c-421f-9364-52e76ad75ad5` (0:34.4), chain
 `dc55c5d0-6589-4ed7-bbe9-acdf2446af2e` (0:27, 0:30, 0:46.6), rain `adbe8b98-20bb-4f97-abf2-4ca2c33ba833` (0:05 to the end).
-Everything dips under the narration. -15.8 LUFS, peak -2.1 dB (draft 10 was -19.8 LUFS).
+Everything dips under the narration. The mix can be made again with `agent-tools/mix_story_audio.py` and
+`prologue-draft-13-mix.json` next to this file, once the sounds above are downloaded under the names in it. -15.8 LUFS, peak -2.1 dB (draft 10 was -19.8 LUFS).
 
 ```text
 SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only one voice, breathing and sound effects: steady rain, lightning crackling softly on a blade as it dies down, coat cloth in the wind, a deep low roar from far off to the right.

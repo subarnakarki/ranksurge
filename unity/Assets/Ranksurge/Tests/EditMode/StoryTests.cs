@@ -98,12 +98,16 @@ namespace Ranksurge.Tests
                 CollectionAssert.AreEqual(lines, Story.Get(id).lines.Select(l => Story.SpeakerOf(l).name + ": " + l.text).ToArray(), id);
             Says(Story.PrologueId,
                 "Kai: Ten years ago, the sky broke. I was nine.",
+                "Kai: We called it the Surge. Monsters came through the cracks.",
                 "Kai: That's weird.",
+                "Kai: Echoes. You can kill one. Nobody can keep one.",
+                "Kai: Hunters are ranked from S down to E. I'm an E.",
                 "Sera Vance: Most E-ranks run the first time a breach opens in front of them.",
                 "Kai: Most. Not all.",
                 "Sera Vance: What is that chain doing?",
                 "Kai: No idea.",
-                "Sera Vance: Then stay behind me, rookie. And try not to die.");
+                "Sera Vance: Then stay behind me, rookie. And try not to die.",
+                "Kai: That was the night the market woke. And so did my chain.");
             Says(Story.OpeningId(0),
                 "Sera Vance: Goblins don't share. So why is it all going into one pile?",
                 "Kai: Because somebody bigger told them to.",

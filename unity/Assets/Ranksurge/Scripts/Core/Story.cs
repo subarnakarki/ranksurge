@@ -72,12 +72,16 @@ namespace Ranksurge.Core
                 new StoryScene { id = PrologueId, title = "Prologue: The Night the Market Woke", kind = StoryKind.Prologue, district = 0, lines = new[]
                 {
                     S("kai", "Ten years ago, the sky broke. I was nine.", null, null, "sky", "rise", "crack"),
+                    S("kai", "We called it the Surge. Monsters came through the cracks.", null, null, "sky", "push", "rift,shake"),
                     S("kai", "That's weird.", "kai", null, "arena", "push", "rift,shake"),
+                    S("kai", "Echoes. You can kill one. Nobody can keep one.", "kai", null, "arena", "pan", "smoke,embers", "stallskulk"),
+                    S("kai", "Hunters are ranked from S down to E. I'm an E.", "kai", null, "arena", "push", "embers", "stallskulk"),
                     S("sera", "Most E-ranks run the first time a breach opens in front of them.", "kai", "sera", "arena", "still", "flash,shake", "stallskulk"),
                     S("kai", "Most. Not all.", "kai", "sera", "arena", "still", null, "stallskulk"),
                     S("sera", "What is that chain doing?", "kai", "sera", "arena", "push", "embers", "stallskulk"),
                     S("kai", "No idea.", "kai", "sera", "arena", "still", "embers", "stallskulk"),
                     S("sera", "Then stay behind me, rookie. And try not to die.", "kai", "sera", "arena", "push", "rift,embers", "stallskulk"),
+                    S("kai", "That was the night the market woke. And so did my chain.", "kai", "sera", "arena", "orbit", "embers", "stallskulk"),
                 }},
                 // Chapter 1 as approved on 2026-12-25 (plans/2026-12-24-cutscene-scripts-v6.md). Chapters 2 to 7 come from the tables
                 // below until their scripts are approved.
