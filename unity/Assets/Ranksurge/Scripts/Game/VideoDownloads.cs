@@ -22,7 +22,8 @@ namespace Ranksurge.Game
         static VideoDownloads _i;
         VideoShelf _shelf;
         List<SceneVideo> _listed;
-        bool _busy;
+        readonly VideoTries _tries = new VideoTries();
+        bool _busy, _now;
 
         public static bool On => _i != null;
 
@@ -86,7 +87,7 @@ namespace Ranksurge.Game
                 if (_listed == null && Wanted && (OnWifi || OnMobile)) { yield return ReadList(); ok = _listed != null; }
                 while (ok && MayDownload)
                 {
-                    var next = Queue.FirstOrDefault();
+                    var next = Queue.FirstOrDefault(v => !_tries.GivenUp(v));
                     if (next == null) break;
                     _busy = true;
                     yield return Fetch(next);
@@ -95,8 +96,12 @@ namespace Ranksurge.Game
                     // Another list may be up by now, so a file that didn't fit gets a fresh one.
                     if (!ok) _listed = null;
                 }
-                if (ok) { wait = FirstRetry; yield return new WaitForSecondsRealtime(5); }
-                else { yield return new WaitForSecondsRealtime(wait); wait = Mathf.Min(wait * 2, LongestRetry); }
+                float pause = ok ? 5 : wait;
+                wait = ok ? FirstRetry : Mathf.Min(wait * 2, LongestRetry);
+                // Download in Settings ends the wait: the player was told it starts.
+                for (float t = 0; t < pause && !_now; t += Time.unscaledDeltaTime) yield return null;
+                if (_now) wait = FirstRetry;
+                _now = false;
             }
         }
 
@@ -121,20 +126,28 @@ namespace Ranksurge.Game
                 var going = ask.SendWebRequest();
                 ulong had = 0;
                 float quiet = 0;
+                bool tooBig = false;
                 while (!going.isDone)
                 {
                     // Off Wi-Fi, deleted in Settings, a file bigger than listed, or half a minute without a byte.
                     quiet = ask.downloadedBytes > had ? 0 : quiet + Mathf.Min(Time.unscaledDeltaTime, 1);
                     had = ask.downloadedBytes;
-                    if (!MayDownload || had > (ulong)v.bytes || quiet > 30) { ask.Abort(); break; }
+                    tooBig = had > (ulong)v.bytes;
+                    if (!MayDownload || tooBig || quiet > 30) { ask.Abort(); break; }
                     yield return null;
                 }
                 // A full phone ends here as well: the file could not be written, and what there was of it is removed.
-                if (ask.result != UnityWebRequest.Result.Success || !Secure(ask)) { Tidy(part); yield break; }
+                if (ask.result != UnityWebRequest.Result.Success || !Secure(ask))
+                {
+                    // A lost connection may be tried for ever; a full phone, a missing file or a wrong one may not.
+                    if (tooBig || ask.result != UnityWebRequest.Result.ConnectionError) _tries.Failed(v);
+                    Tidy(part);
+                    yield break;
+                }
             }
             var check = Task.Run(() => _shelf.Accept(v));
             while (!check.IsCompleted) yield return null;
-            if (check.IsFaulted || !check.Result) { Debug.LogWarning("Story video thrown away: " + v.File); Tidy(part); }
+            if (check.IsFaulted || !check.Result) { Debug.LogWarning("Story video thrown away: " + v.File); _tries.Failed(v); Tidy(part); }
             // Deleted in Settings during the check.
             else if (!Wanted) _shelf.Clear();
         }
@@ -168,7 +181,7 @@ namespace Ranksurge.Game
             if (have == 0 && more == 0 && Wanted) return null;
             if (have > 0) return Size(have) + " on this phone" + (more == 0 ? "" : _i._busy ? ", more on the way" : ", more to come");
             if (!Wanted) return "Deleted. The drawn scenes play";
-            return _i._busy ? "Downloading " + Size(more) : Size(more) + (OnMobile ? ", waiting for Wi-Fi" : ", not downloaded yet");
+            return _i._busy ? "Downloading " + Size(more) : Size(more) + (OnMobile && Mobile != 1 ? ", waiting for Wi-Fi" : ", not downloaded yet");
         }
 
         public static bool HasFiles => _i != null && _i._shelf.Bytes > 0;
@@ -185,6 +198,9 @@ namespace Ranksurge.Game
         {
             Wanted = true;
             if (OnMobile) Mobile = 1;
+            if (_i == null) return;
+            _i._tries.Clear();
+            _i._now = true;
         }
     }
 }

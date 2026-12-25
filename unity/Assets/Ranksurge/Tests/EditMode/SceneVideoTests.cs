@@ -175,6 +175,32 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ClosingTheGameWhileTheListIsSwappedLosesNothing()
+        {
+            var shelf = new VideoShelf(_dir);
+            Assert.IsTrue(shelf.Accept(Part(shelf, 1, "video one")));
+            string list = Path.Combine(_dir, SceneVideos.ListName);
+            File.Move(list, list + ".part");
+
+            var again = new VideoShelf(_dir);
+            again.Open();
+            Assert.AreEqual("video one", File.ReadAllText(again.PathFor(Open1)));
+        }
+
+        [Test]
+        public void AVideoThatKeepsArrivingWrongIsGivenUpUntilTheListChanges()
+        {
+            var tries = new VideoTries();
+            var bad = SceneVideos.Read($"{Open1} 1 5 {Sha}").Single();
+            for (int i = 0; i < VideoTries.Most; i++) { Assert.IsFalse(tries.GivenUp(bad)); tries.Failed(bad); }
+            Assert.IsTrue(tries.GivenUp(SceneVideos.Read($"{Open1} 1 5 {Sha}").Single()), "the same line read again");
+            Assert.IsFalse(tries.GivenUp(SceneVideos.Read($"{Open1} 1 6 {Sha}").Single()), "a corrected line");
+            Assert.IsFalse(tries.GivenUp(SceneVideos.Read($"{Story.EndingId(0)} 1 5 {Sha}").Single()), "another scene still downloads");
+            tries.Clear();
+            Assert.IsFalse(tries.GivenUp(bad));
+        }
+
+        [Test]
         public void DeletingRemovesEverything()
         {
             var shelf = new VideoShelf(_dir);

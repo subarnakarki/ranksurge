@@ -115,6 +115,8 @@ namespace Ranksurge.Core
             var good = new List<SceneVideo>();
             Directory.CreateDirectory(_dir);
             string list = At(SceneVideos.ListName);
+            // Closed between the two steps of Write: the new list is still under its other name.
+            if (!File.Exists(list) && File.Exists(list + ".part")) File.Move(list + ".part", list);
             if (File.Exists(list)) good.AddRange(SceneVideos.Read(File.ReadAllText(list)).Where(v => Matches(At(v.File), v)));
             foreach (var path in Directory.GetFiles(_dir))
                 if (Path.GetFileName(path) != SceneVideos.ListName && !good.Any(v => v.File == Path.GetFileName(path))) Remove(path);
@@ -182,6 +184,21 @@ namespace Ranksurge.Core
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return false; }
         }
+    }
+
+    /// <summary>
+    /// Counts the downloads that came to nothing for a reason that trying again won't change: a full phone, a file missing from the
+    /// bucket, or one that isn't what the list says. Without a limit such a video would be fetched whole every half hour, mobile data
+    /// included, and hold up the ones after it. The count starts again with the game, a corrected list, or Download in Settings.
+    /// </summary>
+    public sealed class VideoTries
+    {
+        public const int Most = 3;
+        readonly Dictionary<string, int> _failed = new Dictionary<string, int>();
+
+        public void Failed(SceneVideo v) { _failed.TryGetValue(v.ToString(), out int n); _failed[v.ToString()] = n + 1; }
+        public bool GivenUp(SceneVideo v) => _failed.TryGetValue(v.ToString(), out int n) && n >= Most;
+        public void Clear() => _failed.Clear();
     }
 
     public enum VideoStep { Wait, Finish, Illustrate }

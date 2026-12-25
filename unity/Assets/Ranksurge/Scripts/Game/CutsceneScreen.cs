@@ -70,7 +70,9 @@ namespace Ranksurge.Game
         {
             if (_scene == null) { App.Show(_next()); return; }
             if (_videoPath == null) { Illustrated(); return; }
-            _video = CutsceneVideo.Play(_videoPath);
+            try { _video = CutsceneVideo.Play(_videoPath); }
+            catch (Exception e) { Debug.LogWarning("Story video not started: " + e.Message); }
+            if (_video == null) { Music.Play(Music.Track.Story); Illustrated(); return; }
             var skip = Ui.Button(Root, "Skip", Skip, Ui.Style.Secondary, 40);
             skip.GetComponent<RectTransform>().At(1, 1, -24, -40, 200, 70);
             _videoSkip = skip.gameObject;

@@ -1,5 +1,7 @@
 # Story videos in the game
 
+**Version 1.2** (2026-12-25): after review: a video that keeps failing is given up instead of downloaded for ever, Download in Settings
+starts at once, and the sound comes back after a call.
 **Version 1.1** (2026-12-25): built. Not yet tried in Unity or on a phone.
 **Version 1.0** (2026-12-25): design. Builds "Playing the videos" from [making the cutscenes](2026-12-24-cutscene-production.md).
 
@@ -46,7 +48,9 @@ A player never waits: with no video, or one still downloading or broken, the ill
 - **Safe files.** A download goes to a `.part` file. Size and SHA-256 must match before it gets its real name, and are
   checked again at every start. A stopped download starts over; a damaged file is thrown away.
 - **New version.** The old one plays until the new one is checked, then it is deleted.
-- **Full phone or bad connection.** It tries again later, with longer and longer waits, up to half an hour.
+- **Full phone or bad connection.** It tries again later, with longer and longer waits, up to half an hour. A full phone, a file
+  missing from the bucket or one that doesn't match the list is tried three times, then left until the next start, a corrected
+  list or the Download button; the videos after it go on. Download in Settings starts at once.
 - **Where.** In a folder the phone leaves out of its backups, so the videos can't push the player's save out of them.
 - **Settings** shows the size and can delete the videos or download them again.
 - Plain HTTPS requests; no new package except Unity's own built-in video module. `VideoHost.cs` holds the four addresses.

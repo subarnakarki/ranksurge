@@ -42,7 +42,9 @@ namespace Ranksurge.Game
             DontDestroyOnLoad(canvas.gameObject);
             var v = canvas.gameObject.AddComponent<CutsceneVideo>();
             v._canvas = canvas;
-            v.Begin(path);
+            // Nothing half made may stay behind: this canvas is black and would cover every screen after it.
+            try { v.Begin(path); }
+            catch { Destroy(canvas.gameObject); throw; }
             return v;
         }
 
@@ -146,7 +148,10 @@ namespace Ranksurge.Game
         void OnApplicationPause(bool paused)
         {
             if (_player == null || _ended || _failed || !_player.isPrepared) return;
-            if (paused) _player.Pause(); else _player.Play();
+            if (paused) { _player.Pause(); return; }
+            _player.Play();
+            // Headphones pulled out, or a call, while away stops the sound, and the picture waits for it.
+            if (!_sound.isPlaying) _sound.Play();
         }
 
         void OnDestroy()
