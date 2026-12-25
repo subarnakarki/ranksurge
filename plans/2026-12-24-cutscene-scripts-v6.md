@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.11** (2026-12-25): the whole prologue is remade in the dark cinematic look Subarna picked for every video ([prompts](art/prologue-cinematic-prompts.md)). Story and lines unchanged.
 **Version 1.10** (2026-12-25): Kai keeps one expression through "That's weird.", per Subarna.
 **Version 1.9** (2026-12-25): the prologue gets a 7 s ending that lands on the first battle's view, approved by Subarna; the ramen scene is redrawn in clean anime. Now about 63 s.
 **Version 1.8** (2026-12-25): the prologue fight follows the manga page (slide, chain on the ankle, throw, ring from above, the Stallskulk dives, Sera strikes); the scene now runs 56 s. Lines unchanged.
