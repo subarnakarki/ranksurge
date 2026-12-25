@@ -115,8 +115,10 @@ namespace Ranksurge.Core
             var good = new List<SceneVideo>();
             Directory.CreateDirectory(_dir);
             string list = At(SceneVideos.ListName);
-            // Closed between the two steps of Write: the new list is still under its other name.
-            if (!File.Exists(list) && File.Exists(list + ".part")) File.Move(list + ".part", list);
+            // Closed in the middle of Write. The list set aside comes first: its videos are all still here, while the unfinished
+            // one may name a video that was taken away again.
+            foreach (var other in new[] { list + ".old", list + ".part" })
+                if (!File.Exists(list) && File.Exists(other)) File.Move(other, list);
             if (File.Exists(list)) good.AddRange(SceneVideos.Read(File.ReadAllText(list)).Where(v => Matches(At(v.File), v)));
             foreach (var path in Directory.GetFiles(_dir))
                 if (Path.GetFileName(path) != SceneVideos.ListName && !good.Any(v => v.File == Path.GetFileName(path))) Remove(path);
@@ -175,10 +177,22 @@ namespace Ranksurge.Core
 
         void Write(List<SceneVideo> videos)
         {
-            string list = At(SceneVideos.ListName), next = list + ".part";
-            File.WriteAllText(next, string.Join("\n", videos));
-            Remove(list);
-            File.Move(next, list);
+            // At every step a whole list of videos that are really here is on the phone: under its own name, or as ".old".
+            string list = At(SceneVideos.ListName), next = list + ".part", old = list + ".old";
+            try
+            {
+                File.WriteAllText(next, string.Join("\n", videos));
+                // No list here means that putting it back failed last time: then ".old" is the only one, and stays.
+                if (File.Exists(list)) { Remove(old); File.Move(list, old); }
+                File.Move(next, list);
+            }
+            catch
+            {
+                Remove(next);
+                if (!File.Exists(list) && File.Exists(old)) File.Move(old, list);
+                throw;
+            }
+            Remove(old);
         }
 
         static void Remove(string path) { try { File.Delete(path); } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { } }

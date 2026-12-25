@@ -208,6 +208,53 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void AFailedListSwapKeepsTheOldVideoAfterARestart()
+        {
+            var shelf = new VideoShelf(_dir);
+            Assert.IsTrue(shelf.Accept(Part(shelf, 1, "video one")));
+            // A folder with something in it, where the old list is set aside, makes the swap fail after the new list is written.
+            string list = Path.Combine(_dir, SceneVideos.ListName), block = list + ".old";
+            Directory.CreateDirectory(Path.Combine(block, "full"));
+            var two = Part(shelf, 2, "video two");
+            Assert.That(() => shelf.Accept(two), Throws.Exception);
+            Assert.IsFalse(File.Exists(list + ".part"), "no list may name a video that was taken away");
+            Directory.Delete(block, true);
+
+            var again = new VideoShelf(_dir);
+            again.Open();
+            Assert.AreEqual("video one", File.ReadAllText(again.PathFor(Open1)));
+        }
+
+        /// <summary>The files left behind when the game is closed, or nothing works any more, at each step of saving the list.</summary>
+        [TestCase("list=1 part=2", true, "video one")]
+        [TestCase("old=1 part=2", true, "video one")]
+        [TestCase("old=1 part=2", false, "video one")]
+        [TestCase("old=1", false, "video one")]
+        [TestCase("list=2 old=1", true, "video two")]
+        public void AStopAnywhereWhileTheListIsSavedLeavesAVideo(string lists, bool newVideo, string plays)
+        {
+            var shelf = new VideoShelf(_dir);
+            var one = Part(shelf, 1, "video one");
+            Assert.IsTrue(shelf.Accept(one));
+            var two = Part(shelf, 2, "video two");
+            if (newVideo) File.Move(shelf.PartOf(two), Path.Combine(_dir, two.File)); else File.Delete(shelf.PartOf(two));
+            string list = Path.Combine(_dir, SceneVideos.ListName);
+            File.Delete(list);
+            foreach (var l in lists.Split(' '))
+                File.WriteAllText(list + (l.StartsWith("list") ? "" : "." + l.Split('=')[0]), (l.EndsWith("1") ? one : two).ToString());
+
+            for (int start = 0; start < 2; start++)
+            {
+                var again = new VideoShelf(_dir);
+                again.Open();
+                Assert.AreEqual(plays, File.ReadAllText(again.PathFor(Open1)), "start " + start);
+                Assert.AreEqual(2, Directory.GetFiles(_dir).Length, "the list and one video");
+            }
+            // And the shelf still takes the new version.
+            Assert.IsTrue(shelf.Accept(Part(shelf, 2, "video two")));
+        }
+
+        [Test]
         public void AVideoThatKeepsArrivingWrongIsGivenUpUntilTheListChanges()
         {
             var tries = new VideoTries();

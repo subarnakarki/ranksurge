@@ -1,5 +1,6 @@
 # Chapter 1 story in the game, Kai's new portrait and anime backdrops
 
+**Version 1.3** (2026-12-25): after review: "Tap to start" moved up on the title screen, off the KAELPORT sign.
 **Version 1.2** (2026-12-25): the route maps, the loading banner and the key art get the same look, and the illustrated scenes now stand in front of the new backdrops.
 **Version 1.1** (2026-12-25): built; the replaced lines got new clips instead of silence. The videos moved to [their own plan](2026-12-25-story-videos.md).
 **Version 1.0** (2026-12-25): plan, before any change.
@@ -60,7 +61,8 @@ writing or brand marks, and brightness behind the fighters. Prompts are in
   `map-art.py install` measures that and takes it out: around all 35 spots the painting is now within 1 pixel of the old one.
 - The small neon signs on the Old Market map came back with scribbles; they are painted over and are plain panels now.
   KAELPORT on the banner is spelled right. The posters and the inner station sign are blank.
-- `kai-key.jpg` is redrawn, but no scene uses it today.
+- `kai-key.jpg` is redrawn, but no scene uses it now. Three lines of the old illustrated prologue did; the approved lines replaced them.
+- "Tap to start" sat on the banner's KAELPORT sign, on the old banner too. It now sits just above the sign (version 1.3).
 - Before and after: [maps, with the tap spots](art/anime-backdrops/maps.jpg), [loading banner](art/anime-backdrops/loading-banner.jpg),
   [key art](art/anime-backdrops/kai-key.jpg). Illustrated scenes: [prologue](art/anime-backdrops/scene-prologue.jpg),
   [Chapter 1 opening](art/anime-backdrops/scene-open-old-market.jpg), [Chapter 1 ending](art/anime-backdrops/scene-end-old-market.jpg).

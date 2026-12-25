@@ -20,7 +20,8 @@ namespace Ranksurge.Game
             logo.rectTransform.AtC(0.5f, 0, 0, 540, 1080, 270);
             Rift.Words(Root, "Hunters of Kaelport", 48, Rift.Text, TextAnchor.MiddleCenter, true).Shadowed().rectTransform.AtC(0.5f, 0, 0, 400, 900, 66);
             var tap = Rift.Words(Root, "Tap to start", 52, Rift.Go, TextAnchor.MiddleCenter, true).Shadowed();
-            tap.rectTransform.AtC(0.5f, 0, 0, 250, 700, 76);
+            // Just above the banner's KAELPORT sign.
+            tap.rectTransform.AtC(0.5f, 0, 0, 320, 700, 76);
             tap.gameObject.AddComponent<Pulse>();
             Rift.Words(Root, "Version " + Application.version, Rift.Small, Rift.Text, TextAnchor.MiddleRight).Shadowed().rectTransform.At(1, 0, -32, 30, 500, 108);
 

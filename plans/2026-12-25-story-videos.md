@@ -1,5 +1,7 @@
 # Story videos in the game
 
+**Version 1.4** (2026-12-25): the old list of videos is set aside until the new one is in place, so a failed or interrupted save never costs
+the player a video that worked.
 **Version 1.3** (2026-12-25): after a second review: a video counts as ready only once the list is saved, a file that can't be
 created counts as a failed try, a deleted video never plays, and what to do about a video that has to be taken back.
 **Version 1.2** (2026-12-25): after review: a video that keeps failing is given up instead of downloaded for ever, Download in Settings

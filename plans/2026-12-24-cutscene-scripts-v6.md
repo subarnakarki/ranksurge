@@ -68,12 +68,12 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
   - *The prologue is the one exception:* its battle always has Kai and Sera against two goblins, so they stay in the picture.
   - The sound carries over too: rain, fire or hum runs on under the fade, and speech is finished before the move starts.
 
-**Voice table.** The wording of the approved [prologue prompts](art/prologue-cinematic-prompts.md).
+**Voice table.** The wording of the approved prologue's [prompts](art/prologue-cinematic-prompts.md). Subarna approved the prologue as a whole, not each voice separately.
 
-| Character | Voice description, word for word | Approved |
+| Character | Voice description, word for word | Status |
 |---|---|---|
-| Kai | low, dry young voice | With the prologue |
-| Sera | calm, clear, confident woman's voice | With the prologue |
+| Kai | low, dry young voice | Used in the approved prologue |
+| Sera | calm, clear, confident woman's voice | Used in the approved prologue |
 
 ---
 
