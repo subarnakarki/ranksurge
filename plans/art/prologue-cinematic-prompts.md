@@ -225,3 +225,27 @@ Subarna asked for it on 2026-12-25. A new Kling job with only `draft_job_id` and
 | 4 | `2475a29f-3370-4564-a866-0a8449f476a0` |
 | 5 | `958c27a8-ac1b-4a21-a1a9-178ea598129d` |
 | 6 | `070d57b8-6a35-4989-8f45-ed37faacbee8` |
+
+## Draft 9: Sera's skin corrected in clip 5 (2026-12-25, waiting for approval)
+
+Subarna noticed Sera's skin was brown. Clip 5 was made again with the corrected Sera sheets: Kling job
+`aee9808f-4585-461a-88e8-563e1f78e06b`, same prompt and pictures, plus this in CHARACTERS after Sera's voice:
+
+```text
+SERA'S SKIN: fair, light warm peach exactly as in <<<image_4>>>, on face, ears and neck in every shot. The lit side is clearly light and pale, the shadowed side a cool muted rose-beige. Never brown, never tan, never recoloured by teal, violet or gold light.
+```
+
+Sera came out right, but Kai came out darker than his game art, because only Sera's tone was named. **Lesson: name the skin
+tone of every person in the scene, not only the one being fixed.** Clip 5 is now joined from both takes, same length as before:
+
+| Shot | From | Frames |
+| --- | --- | --- |
+| 1 Sera, "Most E-ranks..." | new | 0-91 |
+| 2-3 Kai, "Most. Not all.", chain | approved take | 96-203 |
+| 4 Sera, "What is that chain doing?" | new | 200-244 |
+| 5 Kai, "No idea." | approved take | 252-299 |
+| 6 Sera, "Then stay behind me..." | new | 293-384 |
+| 7 side by side | approved take | 385-470 |
+
+New shots' sound at 0.8, 0.04 s sound fades. HD needs only the new take (the approved take's HD exists).
+

@@ -72,7 +72,7 @@ TALK. Only the one written line, in English, by Kai, mouth moving. No subtitles.
 
 ## Rules every prompt now carries (Subarna, 2026-12-25)
 
-Copy both into every video prompt, filled in for the scene. The full rules are in the [scripts](../2026-12-24-cutscene-scripts-v6.md).
+Copy both into every video prompt, filled in for the scene, with one SKIN line for every person in it (naming only Sera made Kai come out darker). The full rules are in the [scripts](../2026-12-24-cutscene-scripts-v6.md).
 
 ```text
 SKIN: <name> has <tone> skin exactly as in <<<face sheet>>>, on face, ears, neck and hands, from the first frame to the last. The lit side clearly shows that tone; the shadowed side is still clearly the same skin in shadow. Never lighter, never darker, never recoloured by fire, lightning or magic light.
@@ -142,6 +142,17 @@ TALK. Nobody speaks. No subtitles.
 | Hand-over | 12 to the end | 0.125 s fade between two matching crouches: the hand-over starts 1.8x enlarged and eases out over 18 frames, so Kai is the same size in both |
 
 The last frame sits slightly closer than the battle backdrop (the two stone posts have slid out of the picture); the game's half-second fade covers it.
+
+## HD version (1080p)
+
+Draft 2 approved by Subarna, 2026-12-25 ("Yes, go ahead with the HD version").
+
+| Clip | HD job |
+|---|---|
+| 25 s clip | `0a5ee689-e667-484f-86b0-549fb9f8c321` |
+| Sera's shot | `a6ea28df-71ec-4dd9-9c4c-755449b0415b` |
+| Second half | `8138ad85-5436-43ea-a223-c6830b44006c` |
+| Hand-over | `a5fa322c-357a-452f-a7a9-ddc4d320ebff` |
 
 ## Prompts of the reference pictures
 
