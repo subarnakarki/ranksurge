@@ -1,5 +1,6 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
+**Version 1.3** (2026-12-25): draft 4, 50 s. Four shorter clips instead of two halves, so every shot is described in full. Kai is startled at "That's... new.", pauses between lines, Sera's face stays in view, and the two end facing the breach side by side. The lanterns stay dead (new dark market sheet).
 **Version 1.2** (2026-12-25): draft 3. Clean anime sheets replace the paintings as references, 20 shots instead of 26, every cut hidden in matching movement or shape, Kai's scarf joins the two halves.
 **Version 1.1** (2026-12-25): prologue draft 2, asked for by Subarna after draft 1. Impact frames when the breach opens, lanterns stay dead once they burst, Kai eats from a bowl, a drier "No idea", Sera's first line on her face.
 **Version 1.0** (2026-12-24). Every cutscene is made on Kling 4.5 (`kling_4_5_preview`, `prompt_mode: director`, 9:16), per
@@ -8,70 +9,113 @@ Scripts: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md).
 
 - A cut about every 2 to 2.5 seconds; a spoken line may hold longer, and something always moves in it.
 - Impact frames only on the hit that changes the scene. No music from the model: it is added in the edit.
+- The young-to-grown eye change is made in the edit: Kai's eye is scaled until the pupils match in size and place, then one fades into the other over about half a second while the camera eases back.
 - Kai's voice-over is left out of the prompt and laid over in the edit in Callan's voice.
 - Kling invents its own voices. Callan and Quinn replace them after a draft is approved.
 
-## Prologue, part 1 (22 s)
+## Prologue, clip 1: the sky breaks, the lanterns die (10 s)
 
-Images: 1 Kai turnaround, 2 Kai faces, 3 Kai at nine, 4 goblin, 5 Stallskulk, 6 market (all anime sheets below).
+Images: 1 Kai turnaround, 2 Kai faces, 3 Kai at nine, 4 market lit (all anime sheets below).
 
 ```text
-SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Hard rain, rolling thunder, chain rattle, lanterns popping, one second of silence, then the sky tearing.
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Distant crowd panic, glass shattering, then hard rain, sizzling broth, chain scraping wood, lanterns popping faster and faster.
 
-22-second hand-drawn anime film thriller: in the rainy lantern market of <<<image_6>>>, KAI feels his chain wake, every lantern dies, a breach tears the street open, and he runs at the monsters while everyone else flees.
+10-second hand-drawn anime film thriller: a boy watches the sky break; ten years later the same eyes belong to KAI, eating alone in the market of <<<image_4>>> when his chain wakes and every lantern dies.
 
-CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI, nineteen: body and dagger from <<<image_1>>>, face from <<<image_2>>>, iron chain on right wrist; a low, dry voice. BOY: Kai at nine, from <<<image_3>>>. GOBLINS: from <<<image_4>>>. STALLSKULK: from <<<image_5>>>. Market crowd in modern raincoats. No blood. Damage stays once done.
+CHARACTERS. The attached pictures are model sheets and never appear on screen. BOY, nine: exactly <<<image_3>>>, white T-shirt, dark shorts, one thin copper streak. KAI, nineteen: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>>, dark iron chain wound round his right wrist. Crowds in modern clothes and raincoats. No blood. Nobody speaks.
 
-EDITING. 10 shots, continuity editing. Every cut is hidden inside matching movement or shape: the last shape of one shot is the first of the next. No fades, black frames, jump cuts or repeats. Kai moves left to right, the crowd and goblins the other way. Shots 1 and 2 daylight; then rainy night. After shot 5 every street lantern stays broken and dark: only breach light and lightning.
+EDITING. 5 shots, continuity editing. Every cut is hidden inside matching movement or shape. No fades, black frames, jump cuts or repeats. Shots 1 and 2 bright daylight in a modern city; shots 3 to 5 rainy night in the market, lanterns lit until they burst in shot 5.
 
-LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, finely detailed eyes, hair and cloth in close-ups, clean smears on fast moves, sharp drawn water and sparks. Chain and breach glow with a clean bright rim light. Navy night, amber lanterns, violet and gold breach. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
+LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, drawn seams, buckles and chain links, clean smears on fast moves, sharp drawn water and sparks, clean bright rim light on faces. Day: clear blue, white, gold. Night: deep navy, warm amber, rust red. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
 
 SHOTS.
-1 (0-2s) EXTREME LOW ANGLE, fast CRANE DOWN: daylight; a jagged gold crack rips across a blue sky between glass towers, windows burst in a wave down the street, and the camera drops with the falling glass into running legs. Cut on the legs.
-2 (2-4.2s) FOREGROUND FRAME through the running legs, fast PUSH-IN: the BOY stands still in the stampede in his white T-shirt, looking up, gold light flooding his wide amber eyes; the camera flies on into one eye until the iris fills the frame. Cut on the iris.
-3 (4.2-6.6s) EXTREME CLOSE-UP, fast PULL-BACK: the same iris in the same place, now KAI's; night rain runs past it; the camera flies back to his face, then to him on a stool at a noodle stall, lifting noodles from one small white bowl.
-4 (6.6-8.4s) TOP-DOWN, PUSH-IN: rings shiver across the broth in the small white bowl, chopsticks rattle off the rim, and the iron chain on his wrist jerks toward the street by itself. Cut on the pull.
-5 (8.4-10.4s) TRACKING low over the wet stones, racing the way the chain pulled: lanterns burst one after another toward the camera, darkness chasing behind, people ducking; the last one bursts against the lens and its amber sparks fill the frame. Cut on the sparks.
-6 (10.4-12.8s) CLOSE, QUARTER ORBIT: the sparks become gold light crawling link by link up Kai's chain, lighting his face from below in the dark; rain hangs silver; he turns his head, one brow lifting. KAI: "...That's new." Gold light flares white at the end.
-7 (12.8-15.2s) LOW WIDE, HANDHELD jolt: 12.8-13.4s impact frames, separate flat ink drawings: white with a black jagged crack, black with a blazing gold crack, white with Kai's small black silhouette standing before the crack -> 13.4-15.2s colour slams back, the breach splits the dark street from ground to sky, and the shockwave hurls stalls, fruit and one open umbrella into the lens, covering it. Cut on the umbrella.
-8 (15.2-17.2s) EXTREME LOW ANGLE, WHIP PAN: the umbrella tears away; goblins burst from the violet light and leap over the camera, clubs raised, rain exploding off them; the camera whips after the highest one, up to a dark beam. Cut on the whip.
-9 (17.2-19s) CLOSE, fast PUSH-IN: the whip lands on the Stallskulk hanging upside down from the beam; its brass lanterns flare green one by one, its eyes ignite, the grin splits wide; it drops at the lens.
-10 (19-22s) STEEP LOW ANGLE, fast PULL-BACK: the crowd streams away past the camera while Kai sprints against it straight at us, water bursting under his boots, dagger snapping into his hand, chain flaring gold; he launches off a crate over the lens and his rust-red scarf sweeps across and fills the whole frame. End on the red cloth, still moving.
+1 (0-2s) EXTREME LOW ANGLE, fast CRANE DOWN: looking straight up between two glass towers into a clear blue sky. A jagged gold crack rips across it from one tower to the other, branching like broken glass, gold light pouring through. 0.8s: windows burst floor by floor in a wave toward us, thousands of drawn shards catching the gold. The camera drops with the falling glass to pavement height, where shoes and trouser legs pound past the lens, a dropped phone and a paper cup spinning away. Cut on a leg crossing the frame.
+2 (2-4.6s) FOREGROUND FRAME, one smooth accelerating PUSH-IN: between the blurred running legs the BOY stands perfectly still in the middle of the stampede, facing us, small shoulders raised, hands open at his sides, hair and shirt pushed by the wind of people passing. Everyone else runs away; only he looks up. Gold light slides down his face, his lips part, his breath stops. The camera glides between two runners to his face, then straight into his right eye: wet lashes, amber iris with fine radial lines, the gold crack reflected across it. Iris and pupil come to rest dead centre, filling the frame. Cut on the pupil.
+3 (4.6-7s) EXTREME CLOSE-UP, one smooth PULL-BACK: KAI's right eye, wide open, iris and pupil dead centre at exactly the same size and height, washed in the same warm gold light with the same gold line reflected in it. The reflection softens into a swaying lantern; the lids lower into a tired, guarded look as the camera eases back: wet lashes, copper streak across his brow, a raindrop running down his cheek, his closed mouth, the torn rust-red scarf, steam curling past. It ends on him hunched alone on a wooden stool at a noodle stall counter, sleeves rolled, lifting noodles with chopsticks from one small white ceramic bowl, warm lantern above him, rain curtaining off the awning, blurred shoppers passing behind.
+4 (7-8.4s) TOP-DOWN, PUSH-IN: the small white bowl alone on the worn wet counter, noodles, red broth, sliced green onion. One ring shivers across the broth, then another, faster. The chopsticks rattle on the rim and roll off. Beside the bowl the dark iron chain on his wrist trembles link by link, lifts by itself, and snaps straight toward the street, dragging his hand across the wood with a scrape. Cut on the pull.
+5 (8.4-10s) TRACKING, racing low over wet paving stones in the direction the chain pulled: strings of round lanterns overhead burst one after another toward the camera, 0.2s apart, each a flash of amber paper, glass and sparks; behind each one the street drops into black, window by window; shoppers duck and cover their heads, an umbrella rolls through a puddle. The last lantern swings right in front of the lens, flickers twice and bursts, and its amber sparks fill the whole frame against pure darkness, still flying.
 
-TALK. Only the written line, in English, by Kai, mouth moving. No subtitles.
+TALK. Nobody speaks.
 ```
 
-## Prologue, part 2 (24 s)
+## Prologue, clip 2: the breach opens (12 s)
 
-Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 Sera faces, 5 goblin, 6 Stallskulk, 7 market.
+Images: 1 Kai turnaround, 2 Kai faces, 3 goblin, 4 Stallskulk, 5 market dark (all anime sheets below).
 
 ```text
-SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Hard rain, chain whips, club blows, one enormous thunderclap, then rain and humming metal under talk.
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. One second of near silence with only rain, a sharp gasp, then the sky tearing like metal, wind, screams, goblin shrieks, boots in water, chain rattle.
 
-24-second hand-drawn anime film fight: in the blacked-out rainy market of <<<image_7>>>, KAI fights goblins alone, SERA lands like lightning to save him, sees his chain pull toward the breach, and they charge it together.
+12-second hand-drawn anime film thriller: in the blacked-out market of <<<image_5>>> KAI is startled as his chain lights up, a breach tears the street open, monsters pour out, and he runs at them while everyone else flees.
 
-CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body and short broad dagger from <<<image_1>>>, face from <<<image_2>>>, iron chain on right wrist; a low, dry voice. SERA: body and one sword from <<<image_3>>>, face from <<<image_4>>>; a cool, commanding voice. GOBLINS: from <<<image_5>>>. STALLSKULK: from <<<image_6>>>. No blood. Damage stays once done. Nobody else anywhere.
+CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>>, iron chain on right wrist; a low, dry young voice. GOBLINS: exactly <<<image_3>>>, fast, wild. STALLSKULK: exactly <<<image_4>>>. Fleeing crowd in modern raincoats. No blood. Damage stays once done.
 
-EDITING. 10 shots, continuity editing. Every cut is hidden inside matching movement or shape: the last shape of one shot is the first of the next. No fades, black frames, jump cuts or repeats. Kai and Sera move left to right, goblins the other way. Rainy night throughout; every street lantern is broken and dark, lit only by violet and gold breach light, teal lightning and the gold chain.
+EDITING. 5 shots, continuity editing. Every cut is hidden inside matching movement or shape. No fades, black frames, jump cuts or repeats. Kai moves left to right, crowd and goblins the other way. Rainy night throughout; in every shot all street lanterns are burst and black and all windows dark; the only light is the gold chain, violet breach and lightning.
 
-LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, finely detailed eyes, hair and cloth in close-ups, clean smears on fast moves, sharp drawn water and sparks. Chain, blade and breach glow with a clean bright rim light. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
+LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, drawn seams, buckles and chain links, clean smears on fast moves, sharp drawn water and sparks, clean bright rim light on faces. Deep navy, violet, hot gold, rust red. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
 
 SHOTS.
-1 (0-2.4s) FLOOR CAMERA, TRACKING: a rust-red scarf fills the frame and whips off the lens: Kai lands and slides on one knee under a swinging spiked club, a sheet of water fanning up, hooks the goblin's ankle with his chain and yanks it flying. Cut on the yank.
-2 (2.4-4.6s) TOP-DOWN, fast CRANE UP: the yank becomes a spin; the dagger on its gold chain sweeps one full circle and the ring of goblins is flung outward, rain blown flat in a perfect circle. Cut on the spin.
-3 (4.6-6.6s) CLOSE, QUARTER ORBIT: Kai skids out of the spin breathing hard, wet hair over his amber eyes; behind him the Stallskulk drops from the dark, two knives falling toward his back; his eyes snap wide.
-4 (6.6-9.6s) EXTREME LOW ANGLE, HANDHELD jolt: 6.6-7.4s a teal bolt strikes between them; impact frames, separate flat ink drawings: white with black silhouettes of the Stallskulk and a sword, black with teal cracks -> 7.4-9.6s colour returns, the Stallskulk is hurled through the stalls, Sera rises from the smoke and cuts once at the lens; the last goblins burst into gold embers as the teal arc floods the frame. Cut on the arc.
-5 (9.6-13.2s) CLOSE, LOW ANGLE on Sera's face from the front, HALF ORBIT: the teal light slides off her detailed face; embers and rain stream past, silver hair and collar whipping, lightning flickering in her eyes as she lowers the sword and looks at Kai, small behind her shoulder. SERA: "Most E ranks run the first time a breach opens in front of them." Cut on her look.
-6 (13.2-14.8s) CLOSE, PUSH-IN: Kai, catching the look, wipes rain off his jaw with the back of his chained wrist and straightens, lips closed, one corner lifting. KAI: "Most. Not all." The chain twitches.
-7 (14.8-16.6s) EXTREME CLOSE-UP, fast TRACKING: the chain tears loose from his wrist, links igniting gold one by one; the camera races along it link by link down the dark street to where it points, straight into the roaring violet breach. Cut on the breach light.
-8 (16.6-18.4s) DUTCH ANGLE MEDIUM, fast PULL-BACK out of the violet light: Sera spins toward it, sword up, gold and violet sliding over her face, eyes narrowing. SERA: "What is that chain doing?"
-9 (18.4-22.4s) LOW ANGLE MEDIUM, QUARTER ORBIT: 18.4-19.6s Kai large in the near foreground, leaning back against the pull, scarf streaming, deadpan, one brow up, lips closing at once after the words, no grin. KAI: "No idea." -> 19.6-22.4s Sera strides past him into the near foreground, wind tearing at her coat, glancing back over her shoulder. SERA: "Then stay behind me, rookie. And try not to die."
-10 (22.4-24s) STEEP LOW ANGLE, fast PULL-BACK: both sprint straight at the lens, Kai drawing level with her, the gold chain and teal blade carving two streaks through the rain, the breach roaring wide behind them.
+1 (0-3.4s) CLOSE, HANDHELD, small jolt back: amber sparks scatter off the lens in total darkness and become gold light racing link by link up the chain round Kai's right wrist, lighting his face from below. He jerks back on his stool with a sharp gasp, eyes flying wide, pupils shrinking to points, brows up, mouth open, wet hair swinging; he holds the wrist away from himself as if it burned. One stunned second: nothing but silver rain and his quick breath. His eyes go from the chain to the street and back. Quiet, breathless, no smile. KAI: "That's... new."
+2 (3.4-5.8s) LOW WIDE, HANDHELD jolt: 3.4-3.9s impact frames, separate flat ink drawings filling the frame: white with one black jagged crack from top to bottom; black with the crack blazing white; white with the crack black and burning gold at its edges -> 3.9-5.8s colour slams back: at the end of the black street the air splits from ground to sky, violet fire with a gold rim and a starless dark inside, paving stones cracking toward us. A ring of white wind bursts out; stalls lift and break, awnings tear, fruit, crates and rainwater fly at the camera, and one open black umbrella slams over the lens. Cut on the umbrella.
+3 (5.8-7.6s) EXTREME LOW ANGLE, then WHIP PAN: the umbrella rips away. Three goblins burst out of the violet light in quick succession and land in puddles, water exploding, yellow eyes and jagged teeth, spiked clubs raised, rope belts and keys swinging; the first screams into the lens, the second springs off its back and leaps right over the camera, claws spread. The camera whips after it, up into the dark, to a broken beam. Cut on the whip.
+4 (7.6-9.2s) CLOSE, fast PUSH-IN: the whip stops on the Stallskulk hanging upside down from the beam like a bat, purple hood dripping, face in shadow. One brass lantern on its chains flares sick green, then the next, then all; green eyes ignite, green drool runs, the grin splits wide over needle teeth, two rusty knives slide open beside its face. It lets go and drops straight at the lens. Cut on the drop.
+5 (9.2-12s) STEEP LOW ANGLE, fast PULL-BACK: the crowd streams past both sides of the camera and away, coats flapping, faces terrified; through the middle Kai comes the other way, one walking step, then a full sprint straight at us, jaw set, eyes locked ahead, water bursting under his boots, scarf cracking behind him. He snaps the dagger into his right hand, the chain on its pommel flares gold, he plants one boot on a crate and launches over the camera; his torn rust-red scarf sweeps across the lens and fills the whole frame, cloth folds rushing past, still moving at the last frame.
+
+TALK. Only the written line, in English, by Kai, mouth moving, with the pause written. No subtitles.
+```
+
+## Prologue, clip 3: the fight, Sera lands (9 s)
+
+Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 goblin, 5 Stallskulk, 6 market dark (all anime sheets below).
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Hard rain, sliding boots, chain whip cracks, heavy blows, goblin shrieks, then one enormous thunderclap and sizzling rain.
+
+9-second hand-drawn anime film fight: in the blacked-out market of <<<image_6>>> KAI beats a ring of goblins alone until the Stallskulk drops at his back, and SERA strikes down like lightning and saves him.
+
+CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>>, iron chain on right wrist joined to the dagger. SERA: exactly <<<image_3>>>, one single sword in her hand, teal lightning on its blade, nothing at her hip. GOBLINS: exactly <<<image_4>>>. STALLSKULK: exactly <<<image_5>>>. No blood. Damage stays once done. Nobody else anywhere.
+
+EDITING. 5 shots, continuity editing. Every cut is hidden inside matching movement. No fades, black frames, jump cuts or repeats. Kai and Sera move left to right, goblins the other way. Rainy night throughout; every lantern burst and black, every window dark, lit only by violet breach light from the right, the gold chain and teal lightning.
+
+LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, drawn seams, buckles and chain links, clean smears on fast moves, sharp drawn water and sparks, clean bright rim light on faces. Deep navy, violet, hot gold, electric teal. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
+
+SHOTS.
+1 (0-2.2s) FLOOR CAMERA, fast TRACKING: a torn rust-red scarf fills the frame and whips off the lens. Kai lands low from his jump and slides on one knee toward us across the wet stones, one hand skimming the ground, a sheet of water fanning up on both sides. A goblin swings its spiked club flat at his head; he bends back under it, the nails passing a finger's width over his nose, strands of wet hair cut by the wind of it. As he slides past he flicks his right wrist: the chain snaps out, bites round the goblin's ankle and lights gold. He plants a boot and yanks with his whole body; the goblin's feet leave the ground. Cut on the yank.
+2 (2.2-4.1s) TOP-DOWN, fast CRANE UP: the yank becomes a spin. Kai is the still centre, six goblins closing in from all sides with clubs raised. He whips round once on his heel, scarf and jacket flaring, and the dagger at the end of the glowing gold chain sweeps one full circle, a clean burning ring. All six are flung outward at once into crates, awnings and barrels; the rain itself is blown flat in a perfect circle and the puddles leap up round the edge. The ring closes back toward his hand. Cut on the spin.
+3 (4.1-5.8s) CLOSE, QUARTER ORBIT: Kai skids out of the spin into frame, catches the dagger, shoulders heaving, breath steaming, wet hair over his amber eyes, a short tired breath of relief. Behind him, out of focus, two green eyes open in the dark above; the Stallskulk drops off a beam, purple cape spreading, lanterns streaming green, both knives pointed down at his back. A green gleam slides over his cheek. His eyes snap wide; he starts to turn, too late.
+4 (5.8-7.2s) EXTREME LOW ANGLE, violent HANDHELD jolt: 5.8-6.6s a teal bolt slams down between them. Impact frames, separate flat ink drawings filling the frame: white with the black silhouettes of the Stallskulk and a downward sword; black with branching teal cracks; white again with ink splashes bursting from the point of impact -> 6.6-7.2s colour returns: a dome of teal light throws the Stallskulk backwards through three stalls, wood, fruit and lanterns exploding, paving stones lifting.
+5 (7.2-9s) LOW ANGLE, PUSH-IN: smoke and steam roll off a glowing crater. Sera rises out of it from one knee, white coat and silver hair whipping upward, teal lightning crawling over her gauntlets and blade, eyes shining through the smoke. The last goblins charge; without looking at them she cuts once, flat and fast, toward the lens. A teal arc roars down the street, every puddle jumps, the goblins burst into gold embers, and the arc floods the whole frame with teal light.
+
+TALK. Nobody speaks.
+```
+
+## Prologue, clip 4: the talk, side by side (19 s)
+
+Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 Sera faces, 5 market dark (all anime sheets below).
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only voices, breathing and sound effects. Rain and low humming metal, soft thunder far off, coat cloth snapping in wind, chain links ringing. Real silence between lines.
+
+19-second hand-drawn anime film drama: in the blacked-out market of <<<image_5>>>, after the fight, SERA sizes up KAI, his chain comes alive and points at the breach, and the two stand and face it side by side.
+
+CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body, clothes and dagger exactly <<<image_1>>>, face exactly <<<image_2>>>, chain on right wrist; low, dry young voice. SERA, adult: exactly <<<image_3>>>, face exactly <<<image_4>>>, one single sword in her hand, teal lightning on its blade in every shot, nothing at her hip; cool, commanding voice. Nobody else anywhere.
+
+EDITING. 7 shots, continuity editing. No fades, black frames, jump cuts or repeats. Every line is followed by a real pause before anyone answers. Rainy night throughout; every lantern and window dark, lit only by violet breach light, teal lightning and the gold chain.
+
+LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, drawn seams, buckles and chain links, clean smears on fast moves, sharp drawn water and sparks, clean bright rim light on faces. Deep navy, violet, gold, teal. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
+
+SHOTS.
+1 (0-4.2s) CLOSE, LOW ANGLE, slow PUSH-IN: teal light slides off Sera's face, three-quarter front, never her back. Gold embers and rain stream past, hair and collar whip, lightning flickers in her teal eyes. She lowers the blade, breath steaming, and turns only her eyes to Kai. Calm, weighing him. SERA: "Most E-ranks run the first time a breach opens in front of them." Her mouth closes; she holds his look, one brow moving slightly.
+2 (4.2-7s) CLOSE, PUSH-IN: Kai, drenched, chest heaving, meets her look. A beat. He wipes rain off his jaw with the back of his chained wrist. KAI: "Most." He breathes out, half a second of rain, straightens to full height, lips closed, one corner of his mouth lifting. KAI: "Not all." A second of quiet. Then the chain twitches against his cheek and his eyes drop to it.
+3 (7-8.6s) EXTREME CLOSE-UP, fast TRACKING: the chain uncoils from his wrist by itself, each dark link igniting gold with a small ring of light and a clear chime, water flying off it, until it snaps straight. The camera races along it, link after link, down the broken street and into the heart of the roaring violet breach. Cut on the light.
+4 (8.6-10.6s) DUTCH ANGLE MEDIUM, PULL-BACK: out of the violet light Sera swings round, front to us, sword coming up in both hands, lightning racing along it, gold from the chain sliding across her cheek. She looks from the chain to Kai; her calm cracks for the first time, eyes narrowing. Low and sharp. SERA: "What is that chain doing?"
+5 (10.6-12.6s) CLOSE, HANDHELD: Kai leans back against the pull, right arm dragged forward out of frame, boots slipping, scarf streaming toward the breach. He stares at the chain for a silent beat, swallows, brows drawn, honest and a little worried, no smile, then glances at her. KAI: "No idea."
+6 (12.6-16.4s) LOW ANGLE MEDIUM, QUARTER ORBIT: a beat of rain. Sera breathes out, steps past Kai toward the breach, putting herself in front of him, wind tearing at her coat. SERA: "Then stay behind me, rookie." She stops. She looks back at him over her shoulder, her face softening a little. Quieter. SERA: "And try not to die."
+7 (16.4-19s) LOW WIDE from in front, slow PULL-BACK: nobody speaks, nobody runs. Kai looks at her back, then steps up level with her instead of behind. She glances sideways, says nothing, and faces front. They stand shoulder to shoulder, eyes up, coat and scarf streaming, chain taut and gold, blade crackling teal, rain blowing past them, as violet and gold light swells over their faces until it fills the frame.
 
 TALK. Only the written lines, in English, each by the one named, mouth moving. No subtitles.
 ```
 
-## Anime sheets (2026-12-25; Kai and Sera approved by Subarna, the other four not yet shown)
+## Anime sheets (2026-12-25; Kai and Sera approved by Subarna, the others shown)
 
 Drawn from the paintings in Higgsfield (GPT Image 2.6, high, 2K, 16:9), for use as Kling references in draft 3. Files in `cutscene-refs/`.
 
@@ -85,5 +129,6 @@ Drawn from the paintings in Higgsfield (GPT Image 2.6, high, 2K, 16:9), for use 
 | Stallskulk | `stallskulk-anime.jpg` | `703b4f3e-7871-4803-ab50-d95d3f8a0526` |
 | Kai at nine | `kai-nine-anime.jpg` | `cdbd0309-99b0-41d5-91c8-e8d8cddce6fa` |
 | Old Market | `old-market-anime.jpg` | `b84cac46-629a-4c8d-96ac-e1df1caca718` |
+| Old Market, blacked out | `old-market-dark-anime.jpg` | `01ed9a3a-1bfa-47dd-9378-5e0071f3210d` |
 
 Sera's first turnaround had a second sword handle at the hip; removing it also took off her lower belt and one thigh pouch.

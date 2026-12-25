@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.4** (2026-12-25): approved by Subarna: the prologue ends with Kai and Sera facing the breach side by side, not running; Kai is startled at "That's... new."; pauses are written in; punctuation corrected and spoken lines in American spelling.
 **Version 1.3** (2026-12-24): the prologue is re-staged as fast anime in 25 shots, with Kai at nine in the old footage; the spoken lines are unchanged. Its shots now live in [the video prompts](art/cutscene-video-prompts.md); the other scenes get the same treatment one by one.
 **Version 1.2** (2026-12-24): prologue and chapter 1 approved by Subarna, chapter 2 to be reviewed again; voices picked for Kai and Sera.
 **Version 1.1** (2026-12-24): Veyra is a woman.
@@ -34,7 +35,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 ---
 
-## Prologue: The Night the Market Woke (45 s, Kai E)
+## Prologue: The Night the Market Woke (50 s, Kai E)
 
 *Approved by Subarna, 2026-12-24.*
 
@@ -43,14 +44,14 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 | Sec | Picture | Line |
 |---|---|---|
-| 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago the sky broke. I was nine. |
+| 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago, the sky broke. *(one second)* I was nine. |
 | 7-12 | Pull back: Kai, 19, eats alone under the screen. The chain on his wrist twitches by itself. | |
-| 12-18 | The lanterns go out in a row, toward him. The air at the end of the street tears open in gold and violet. | **Kai:** ...That's new. |
+| 12-18 | The lanterns go out in a row, toward him. The air at the end of the street tears open in gold and violet. | **Kai:** *(gasps, stunned)* That's... new. |
 | 18-24 | Goblins pour out over the stalls. A Stallskulk unhooks a lantern and grins. The crowd runs. Kai walks the other way. | |
-| 24-31 | Sera lands in front of him in a crack of lightning, sword drawn, and looks back. | **Sera:** Most E ranks run the first time a breach opens in front of them. |
-| 31-34 | Close on Kai, half a smile. | **Kai:** Most. Not all. |
+| 24-31 | Sera lands in front of him in a crack of lightning, sword drawn, and looks back. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
+| 31-34 | Close on Kai, half a smile. | **Kai:** Most. *(half a second, catching his breath)* Not all. |
 | 34-40 | His chain lifts off his wrist, links lighting gold one by one, and pulls toward the breach like a compass needle. Sera sees it. | **Sera:** What is that chain doing? |
-| 40-45 | Both turn to the breach, side by side. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. And try not to die. |
+| 40-50 | Kai looks at the chain first, a little worried. Sera steps past him, then looks back. He steps up level with her, the chain pulls tight, and they face the breach side by side as its light fills the street. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. *(short pause)* And try not to die. |
 
 ## Chapter 1: Old Market
 
@@ -100,7 +101,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 6-10 | Kai lowers the dagger. | **Kai:** You're not hunting. You're guarding. |
 | 10-18 | **The rank-up.** It leaps, the chain catches it, and it bursts into embers that settle on Kai's shoulders as a black pelt. The dagger curves like a fang. | |
 | 18-24 | Narae wipes soot off a core: a black sun. She turns the next one, and the next. The same mark on all of them. | **Narae:** Every one. The same black sun. |
-| 24-30 | Kai closes his fist on a core and it goes dark. | **Kai:** Then we don't chase smugglers any more. We chase that. |
+| 24-30 | Kai closes his fist on a core and it goes dark. | **Kai:** Then we don't chase smugglers anymore. We chase that. |
 
 ## Chapter 3: Subway Line 9
 
@@ -111,7 +112,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 |---|---|---|
 | 0-7 | Gunho's shield lights a dead platform, a honeycomb of gold on cracked tile. Green resin breathes on the walls. | **Gunho:** I took this train to work. |
 | 7-13 | Broodlings line the ceiling, blue eyes opening one after another. | **Kai:** Do they always stare? **Gunho:** They are not looking at us. |
-| 13-19 | Every head turns the same way, down the tunnel. Hive Soldiers march past, ignoring the hunters. | **Kai:** They're all walking to the city centre. |
+| 13-19 | Every head turns the same way, down the tunnel. Hive Soldiers march past, ignoring the hunters. | **Kai:** They're all walking to the city center. |
 | 19-25 | The hum drops. Something scrapes its blades together in the dark. Gunho steps in front; Kai steps up beside him. | **Gunho:** Behind me. **Kai:** Beside you. |
 
 ### Ending (30 s, Kai C to B)
@@ -132,7 +133,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | Sec | Picture | Line |
 |---|---|---|
 | 0-7 | A tower bends like a reed over a street sealed with barriers. Rivetlings pull bolts out of its side and carry them up. | **Bureau officer:** Riftwarden Bureau. This street is closed. |
-| 7-14 | The officer holds a scanner to Kai. It shows E, then breaks. | **Bureau officer:** You're registered as an E rank. **Kai:** Your paperwork's slow. |
+| 7-14 | The officer holds a scanner to Kai. It shows E, then breaks. | **Bureau officer:** You're registered as an E-rank. **Kai:** Your paperwork's slow. |
 | 14-19 | Behind them a Tower Golem gets up out of the pavement. | **Sera:** Arrest him later. |
 | 19-25 | High above, two buildings lean together like closing hands, a blue glow between them. Kai throws his chain and goes up. | **Kai (VO):** The city was building something. And it wasn't for us. |
 
@@ -163,7 +164,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 | Sec | Picture | Line |
 |---|---|---|
-| 0-6 | The Crimson Warlord, axe broken, laughs. | **Crimson Warlord:** Guilds. Bureau. Hunters. You all bleed the same colour. |
+| 0-6 | The Crimson Warlord, axe broken, laughs. | **Crimson Warlord:** Guilds. Bureau. Hunters. You all bleed the same color. |
 | 6-12 | The chain takes him. His banner tears free and knots itself at Kai's waist. | **Kai:** So stop spilling it. |
 | 12-19 | At the top of the Spire, slow clapping. Veyra stands with a small black sun turning over one palm. | **Veyra:** Sera. You kept the lantern lit. |
 | 19-26 | Sera's sword comes up. Her hand shakes. | **Sera:** You died in the first breach. I looked for you for a year. **Veyra:** I found something better. |
@@ -179,7 +180,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 0-7 | Broken streets float over violet light. The rock swells and sinks like a chest. | **Narae:** It's breathing. **Kai:** It's sleeping. Don't wake it. |
 | 7-13 | Imps hang from upside-down lamp posts. Shardlings fold out of the rock. None of them attack. | **Narae:** Why aren't they attacking? |
 | 13-19 | They kneel as Kai passes. His chain points straight ahead, pulling hard. | **Kai:** Because they think I'm supposed to be here. |
-| 19-25 | A Breach Maw rises and opens like a gate. Narae takes his sleeve. | **Narae:** We can still turn round. **Kai:** If I turn round, it's still here. |
+| 19-25 | A Breach Maw rises and opens like a gate. Narae takes his sleeve. | **Narae:** We can still turn around. **Kai:** If I turn around, it's still here. |
 
 ### Ending (40 s, Kai A, gains the violet light)
 **Cast:** Kai (`kai-a`), Rift Sovereign, younger Veyra and Sera in memory (Lantern House coats, no violet light), Narae, Sera. **Sound:** the breathing stops; ten-year-old sirens; one crack like a gunshot.
