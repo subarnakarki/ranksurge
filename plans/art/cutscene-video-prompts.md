@@ -1,5 +1,6 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
+**Version 1.11** (2026-12-25): "That's weird." keeps one expression from start to end (not rendered yet). Subarna finds the new market picture not cinematic enough; a darker, sharper look is being tested.
 **Version 1.10** (2026-12-25): Subarna: the ramen scene still looks painted. Clip 1b redoes it in clean cel anime, from a new market sheet. From now on nothing made for the videos is painted, backgrounds and food included. Clip 5 approved by Subarna and rendering.
 **Version 1.9** (2026-12-25): proposed clip 5, a longer ending that lands on the battle view. Not approved, not rendered.
 **Version 1.8** (2026-12-25): draft 6, asked for by Subarna ("regenerate it with credits with all our updates made"): clip 2a and a new 12 s clip 3 that follows the manga page.
@@ -103,12 +104,12 @@ TALK. Only the written line, in English, by Kai, mouth moving. No subtitles.
 
 ## Prologue, clip 2a: "That's weird." (5 s, replaces only shot 1 of clip 2)
 
-Images: 1 Kai turnaround, 2 Kai faces, 3 market dark (all anime sheets below). The rest of clip 2 stays as it is in draft 5; the edit cuts from Kai's last look at the chain to the breach.
+Images: 1 Kai turnaround, 2 Kai faces, 3 market dark (all anime sheets below). Subarna, on draft 7: his face changes too quickly; it must be one expression. This version is not rendered yet: it waits for the new look to be picked. The rest of clip 2 stays as it is in draft 5; the edit cuts from Kai's last look at the chain to the breach.
 
 ```text
-SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only his voice, breathing and sound effects. Fizzing sparks, chain links ringing one after another, a short sharp gasp, steady soft rain, a low electric hum from the chain.
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only his voice, breathing and sound effects. Fizzing sparks, chain links ringing one after another, one short breath, steady soft rain, a low electric hum from the chain.
 
-5-second hand-drawn anime film scene, one shot: in the blacked-out market of <<<image_3>>> KAI is startled, then confused, as the chain on his wrist lights up by itself.
+5-second hand-drawn anime film scene, one shot: in the blacked-out market of <<<image_3>>> KAI is quietly surprised as the chain on his wrist lights up by itself.
 
 CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>>, iron chain round his right wrist, torn rust-red scarf; a low, dry young voice. He is alone.
 
@@ -117,7 +118,7 @@ EDITING. One continuous shot, no cuts, fades or black frames. Rainy night; all s
 LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, drawn seams, buckles and chain links, clean smears on fast moves, sharp drawn water and sparks, clean bright rim light on his face. Deep navy, hot gold, rust red. No text, subtitles or captions. No brushstrokes, no paint texture, no blur, no 3D look.
 
 SHOT.
-1 (0-5s) CLOSE on his face and raised wrist, HANDHELD, small jolt back, then a slow PUSH-IN: amber sparks scatter off the lens in total darkness and become gold light racing link by link up the chain round Kai's right wrist, lighting his face from below. 0.7s: he jerks back on his stool with one short gasp, both eyebrows shooting up, eyes huge and round, jaw dropped, wet hair swinging; he holds the wrist away from himself. 1.7s: the shock turns to confusion, never anger: he leans in a little, head tilting to one side, one eyebrow high and the other pulled down, eyes flicking from the chain to his own open hand and back. 2.2s: still facing us, he says it in one quick, plain breath, under a second, both words short and clipped, no pause, no drawn-out vowel, puzzled and slightly uneasy. KAI: "That's weird." His mouth closes, he blinks once, and gives the chain a small doubtful shake; it keeps glowing. Hold on his puzzled face, rain falling, scarf moving in the wind, to the last frame.
+1 (0-5s) CLOSE on his face and raised wrist, HANDHELD, very slow PUSH-IN: amber sparks scatter off the lens in total darkness and become gold light racing link by link up the chain round Kai's right wrist, lighting his face from below. 0.6s: he sees it and freezes, and from here to the last frame his face holds ONE single expression: quietly surprised and confused, eyes a little wide, both eyebrows slightly raised, lips just parted. No shock face first, no frown, no raised single eyebrow, no head shake, no change of expression, no blink during the line. Only his eyes stay on the chain, his chest rises with one short breath, his hair and scarf move in the wind, and the gold light pulses on his skin. 1.8s: with that same face, only his lips moving, he says it in one quick, plain breath, both words short, no pause, no drawn-out vowel. KAI: "That's weird." He keeps the same look and the same pose, eyes on the glowing chain, to the last frame.
 
 TALK. Only the written line, in English, by Kai, mouth moving. No subtitles.
 ```

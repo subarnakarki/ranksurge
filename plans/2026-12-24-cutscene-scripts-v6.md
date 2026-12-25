@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.10** (2026-12-25): Kai keeps one expression through "That's weird.", per Subarna.
 **Version 1.9** (2026-12-25): the prologue gets a 7 s ending that lands on the first battle's view, approved by Subarna; the ramen scene is redrawn in clean anime. Now about 63 s.
 **Version 1.8** (2026-12-25): the prologue fight follows the manga page (slide, chain on the ankle, throw, ring from above, the Stallskulk dives, Sera strikes); the scene now runs 56 s. Lines unchanged.
 **Version 1.7** (2026-12-25): Subarna's note on draft 5b: "new" still sounded dragged out, so the line becomes "That's weird.", with a confused, surprised look.
@@ -51,7 +52,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 |---|---|---|
 | 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago, the sky broke. *(one second)* I was nine. |
 | 7-10 | Pull back: Kai, 19, eats alone under the screen. The chain on his wrist twitches by itself. | |
-| 10-17 | The lanterns go out in a row, toward him. His chain lights up gold by itself. Right after his line, the air at the end of the street tears open in gold and violet. | **Kai:** *(gasps, startled; then confused: head tilts, one brow up; said quickly and plainly, nothing drawn out)* That's weird. |
+| 10-17 | The lanterns go out in a row, toward him. His chain lights up gold by itself. Right after his line, the air at the end of the street tears open in gold and violet. | **Kai:** *(one expression throughout: quietly surprised and confused; said quickly and plainly, nothing drawn out)* That's weird. |
 | 17-25 | Goblins pour out over the stalls. A Stallskulk hangs from a beam, grins and drops. The crowd runs. Kai runs the other way and leaps. | |
 | 25-33 | He slides under a club, chains the goblin's ankle, throws it over his head and sweeps the rest away in a ring. He catches his breath; the Stallskulk dives at him out of the dark. | |
 | 33-40 | Sera strikes down between them in a crack of lightning, rises, cuts once, and looks at Kai. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
