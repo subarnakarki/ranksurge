@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.17** (2026-12-25): prologue draft 13, waiting for Subarna's verdict. Subarna missed the narration, found it too quiet, and wanted Sera beside Kai for her first line. Kai's first line is back in the sound, four narration lines are new, and it has music ([notes and prompt](art/prologue-cinematic-prompts.md)).
 **Version 1.16** (2026-12-25): Chapter 2 has first drafts of both scenes, 35 s and 42 s, made before the script is approved because Subarna asked for the whole chapter ([notes and prompts](art/chapter-2-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.15** (2026-12-25): Chapter 1 ending has a first draft of 56 s, not approved yet ([notes and prompts](art/chapter-1-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.14** (2026-12-25): Subarna's hard rules for every video added, with the voice table. Spoken lines unchanged.
@@ -88,16 +89,16 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 | Sec | Picture | Line |
 |---|---|---|
-| 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago, the sky broke. *(one second)* I was nine. |
+| 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago, the sky broke. *(one second)* I was nine. *(over the ramen stall)* We called it the Surge. Monsters came through the cracks. *(new, not approved yet)* |
 | 7-10 | Pull back: Kai, 19, eats alone under the screen. The chain on his wrist twitches by itself. | |
 | 10-17 | The lanterns go out in a row, toward him. His chain lights up gold by itself. Right after his line, the air at the end of the street tears open in gold and violet. | **Kai:** *(one expression throughout: quietly surprised and confused; said quickly and plainly, nothing drawn out)* That's weird. |
-| 17-25 | Goblins pour out over the stalls. A Stallskulk hangs from a beam, grins and drops. The crowd runs. Kai runs the other way and leaps. | |
-| 25-33 | He slides under a club, chains the goblin's ankle, throws it over his head and sweeps the rest away in a ring. He catches his breath; the Stallskulk dives at him out of the dark. | |
-| 33-40 | Sera strikes down between them in a crack of lightning, rises, cuts once, and looks at Kai. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
+| 17-25 | Goblins pour out over the stalls. A Stallskulk hangs from a beam, grins and drops. The crowd runs. Kai runs the other way and leaps. | **Kai (VO):** *(new, not approved yet)* Echoes. You can kill one. Nobody can keep one. |
+| 25-33 | He slides under a club, chains the goblin's ankle, throws it over his head and sweeps the rest away in a ring. He catches his breath; the Stallskulk dives at him out of the dark. | **Kai (VO):** *(new, not approved yet)* Hunters are ranked from S down to E. I'm an E. |
+| 33-40 | Sera strikes down between them in a crack of lightning, rises, cuts once, lowers her sword and turns to Kai, who stands right beside her. Neither of them walks. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
 | 40-43 | Close on Kai, half a smile. | **Kai:** Most. *(half a second, catching his breath)* Not all. |
 | 43-47 | His chain lifts off his wrist, links lighting gold one by one, and pulls toward the breach like a compass needle. Sera sees it. | **Sera:** What is that chain doing? |
 | 47-56 | Kai looks at the chain first, a little worried. Sera steps past him, then looks back. He steps up level with her, the chain pulls tight, and they face the breach side by side as its light fills the street. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. *(short pause)* And try not to die. |
-| 56-63 | The light clears. Two goblins step out of it, eyes glowing. Kai snaps his chain tight and catches the dagger; Sera raises her sword and nods to him. The camera rises to the battle view, Kai and Sera on the left, goblins on the right, and holds. The game's first battle starts from this picture. | |
+| 56-63 | The light clears. Two goblins step out of it, eyes glowing. Kai snaps his chain tight and catches the dagger; Sera raises her sword and nods to him. The camera rises to the battle view, Kai and Sera on the left, goblins on the right, and holds. The game's first battle starts from this picture. | **Kai (VO):** *(new, not approved yet)* That was the night the market woke. And so did my chain. |
 
 ## Chapter 1: Old Market
 

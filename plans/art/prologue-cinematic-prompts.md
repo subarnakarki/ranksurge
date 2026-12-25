@@ -289,3 +289,54 @@ SHOT.
 
 TALK. Only the two written lines, in English, in this order, by Sera, mouth moving, natural pace, no drawn-out words. Kai does not speak. No subtitles.
 ```
+
+## Draft 13: narration, music, and Sera beside Kai (2026-12-25, waiting for Subarna's verdict)
+
+67.29 s. Not in the game yet. Draft 11 added the narration, draft 12 the music and effects, draft 13 the new shot.
+
+**What was wrong.** Kai's opening line was in drafts 1 to 4, but no speech can be found there in draft 10, the version in the
+game. The video had no music, and the game stops its own while a video plays. **Lesson: check every scripted line
+in the final file, with its time, before calling a video done.**
+
+**Sera's shot, "Most E-ranks run..."** (0:39 to 0:43). She stood beside Kai in the shot before, then turned away from him with
+a stranger far behind her. Only that shot was made again: Kling job `80adc079-a6ba-4a32-9f05-a6741107279c`, 480p, frames
+6-115 used, 0.75 s longer than the old one. Pictures, in order: 1 kai-turnaround, 2 kai-faces, 3 sera-turnaround,
+4 sera-faces, 5 `fight-last-frame.jpg` (media `cc2fa02e-6d5c-44cc-a3f4-bc19d3a79eca`), 6 market-dark. **Lesson: when a new
+clip carries on a conversation, pass in the last frame before it and say where each person stands and faces.**
+
+**Narration.** Eleven v4, voice Callan (`d8061b90-ff25-5882-8384-7a6a28806f30`):
+
+| Starts | Line | Job |
+| --- | --- | --- |
+| 0:00.7 | Ten years ago, the sky broke. I was nine. | `16480c1e-6a93-4170-8cf1-02d8541356d2` |
+| 0:06.2 | We called it the Surge. Monsters came through the cracks. | `dfc65ec0-fef9-405e-b579-bf9f6057687a` |
+| 0:18.3 | Echoes. You can kill one. Nobody can keep one. | `8693afb6-e1d6-4b13-b252-f8c8ba674346` |
+| 0:27.5 | Hunters are ranked from S down to E. I'm an E. | `86fdcfab-3f6e-4034-aa53-ae8b668b2b19` |
+| 1:00.0 | That was the night the market woke. And so did my chain. | `a1c24c77-35ff-4fb1-b9b7-e6ca39c498d1` |
+
+**Music.** ElevenLabs Music v2.5, job `d78a67e6-1f25-49f7-a233-6e5a88856a18`, joined at 0:47 and 0:57 so the surge lands on
+the chain and the last hit on the battle view. Low under the talk.
+
+**Effects.** Mirelo SFX 2.0: sky crack `2272a1c5-60e4-42a5-bcfb-1d5835f4d9c4` (0:00), breach
+`7cee08a0-02cf-4ccb-b1a7-07606013435b` (0:16.5), lightning `c4947ba7-7f8c-421f-9364-52e76ad75ad5` (0:34.4), chain
+`dc55c5d0-6589-4ed7-bbe9-acdf2446af2e` (0:27, 0:30, 0:46.6), rain `adbe8b98-20bb-4f97-abf2-4ca2c33ba833` (0:05 to the end).
+Everything dips under the narration. -15.8 LUFS, peak -2.1 dB (draft 10 was -19.8 LUFS).
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only one voice, breathing and sound effects: steady rain, lightning crackling softly on a blade as it dies down, coat cloth in the wind, a deep low roar from far off to the right.
+
+5-second dark cinematic anime shot: in the blacked-out market of <<<image_6>>>, right after the fight, SERA stands beside KAI, lowers her sword, turns to face him and speaks to him.
+
+CHARACTERS. The model sheets never appear on screen. SERA, adult woman: body, long white coat and single sword exactly <<<image_3>>>, face exactly <<<image_4>>>, nothing at her hip; calm, clear, confident woman's voice. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin; short broad dagger in his hand, dark iron chain wrapped on his right wrist, not glowing; silent. SKIN: Sera has fair, light warm peach skin exactly as in <<<image_4>>>; Kai has light, warm skin exactly as in <<<image_5>>>. The lit side is clearly light, the shadowed side still clearly the same skin in shadow. Never brown, never tan, never recoloured by teal, violet or blue light. Only these two people exist: no other figure, silhouette or passer-by anywhere in the background. No blood.
+
+POSITIONS, most important. The shot carries straight on from <<<image_5>>>: Kai on the LEFT, Sera on the RIGHT, the same dark street behind them. They stand close, one step apart, both in the picture from the first frame to the last. Sera's boots never move: she does not walk, step, lean away or leave, and she never turns to the right. The space between them stays the same. Kai stands still.
+
+EDITING. One continuous shot, no cuts, no fades, no black frames.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_5>>> and <<<image_6>>>: very thin sharp linework, sharp angular faces, fine hair strands, layered irises, hard-edged deep cel shadows over part of the face, crushed blacks, thin rim light, fine rain, mist, mirror-wet stone. Every lantern dead, every window dark. Cold blue-black night, faint violet breach light from the RIGHT, teal lightning on the blade. High contrast. No flat lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
+
+SHOT.
+1 (0-5s) MEDIUM CLOSE TWO-SHOT, eye level, very slow PUSH-IN toward Sera's face, camera in front of them. Sera is large on the right, from the waist up, three-quarter front to us; Kai is just behind her shoulder on the left, from the waist up, whole face in view, looking at her, drenched and breathing hard. In the first half second she lowers the blade out of the bottom of the frame and its teal light slides off her face. At once she turns her head to the LEFT, to Kai, and looks him in the eyes, her face still three-quarter to us, eyes and mouth fully in view. Calm, weighing him, one steady expression. SERA: "Most E-ranks run the first time a breach opens in front of them." Her mouth closes and she holds his look. Kai holds hers and does not back away, mouth closed.
+
+TALK. Only the one written line, in English, by Sera, mouth moving, starting within the first second, natural brisk pace, no drawn-out words, finished by 4 seconds. Kai does not speak. No subtitles.
+```
