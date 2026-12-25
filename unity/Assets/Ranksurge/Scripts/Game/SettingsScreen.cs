@@ -24,7 +24,7 @@ namespace Ranksurge.Game
             y = Section(body, y, "Sound");
             y = VolumeRow(body, y, "Music", () => Music.PlayersOwn ? "Off while your own music plays. Tap + to turn it on" : "Calm in the city, faster in battle", () => Volumes.Music, v => { if (v > Volumes.Music || v >= 1) Music.PlayOurs(); Volumes.Music = v; });
             y = VolumeRow(body, y, "Sound effects", () => "Hits, skills and rewards", () => Volumes.Effects, v => Volumes.Effects = v);
-            y = VolumeRow(body, y, "Voices", () => "Spoken lines in the story", () => Volumes.Voices, v => Volumes.Voices = v);
+            y = VolumeRow(body, y, "Voices", () => "Spoken lines and story videos", () => Volumes.Voices, v => Volumes.Voices = v);
             y = Section(body, y, "Battle feel");
             y = ChoiceRow(body, y, "Screen shake", "How far hits move the picture", FeelSettings.ShakeName, FeelSettings.Shake > 0,
                 () => FeelSettings.Shake = (FeelSettings.Shake + 2) % 3);
@@ -45,6 +45,7 @@ namespace Ranksurge.Game
             y = ResetRow(body, y);
             y = Section(body, y, "Story and tips");
             y = StoryRow(body, y);
+            y = VideosRow(body, y);
             y = HandbookRow(body, y);
             y = TipsAgainRow(body, y);
             y = Section(body, y, "About");
@@ -144,6 +145,19 @@ namespace Ranksurge.Game
 
         float StoryRow(RectTransform body, float y) =>
             Act(body, y, "Story", "Watch the scenes you've unlocked again", "Watch", () => App.Show(new StoryScreen(() => new SettingsScreen(_back))));
+
+        float VideosRow(RectTransform body, float y)
+        {
+            var about = VideoDownloads.Describe();
+            if (about == null) return y;
+            bool has = VideoDownloads.HasFiles;
+            return Act(body, y, "Story videos", about, has ? "Delete" : "Download", () =>
+            {
+                if (has) VideoDownloads.Delete(); else VideoDownloads.Download();
+                Chrome.Toast(has ? "Story videos deleted" : "Story videos will download in the background");
+                App.Show(this);
+            });
+        }
 
         float HandbookRow(RectTransform body, float y) =>
             Act(body, y, "Handbook", "Every tip you've unlocked, in one place", "Open", () => App.Show(new HandbookScreen(() => new SettingsScreen(_back))));
