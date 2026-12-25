@@ -1,5 +1,6 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
+**Version 1.10** (2026-12-25): Subarna: the ramen scene still looks painted. Proposed clip 1b redoes it in flat cel anime. Clip 5 approved by Subarna and rendering.
 **Version 1.9** (2026-12-25): proposed clip 5, a longer ending that lands on the battle view. Not approved, not rendered.
 **Version 1.8** (2026-12-25): draft 6, asked for by Subarna ("regenerate it with credits with all our updates made"): clip 2a and a new 12 s clip 3 that follows the manga page.
 **Version 1.7** (2026-12-25): the line becomes "That's weird.", confused and surprised. New short clip 2a replaces only that shot; rendered for draft 6.
@@ -40,6 +41,33 @@ SHOTS.
 3 (4.6-7s) EXTREME CLOSE-UP, one smooth PULL-BACK: KAI's right eye, wide open, iris and pupil dead centre at exactly the same size and height, washed in the same warm gold light with the same gold line reflected in it. The reflection softens into a swaying lantern; the lids lower into a tired, guarded look as the camera eases back: wet lashes, copper streak across his brow, a raindrop running down his cheek, his closed mouth, the torn rust-red scarf, steam curling past. It ends on him hunched alone on a wooden stool at a noodle stall counter, sleeves rolled, lifting noodles with chopsticks from one small white ceramic bowl, warm lantern above him, rain curtaining off the awning, blurred shoppers passing behind.
 4 (7-8.4s) TOP-DOWN, PUSH-IN: the small white bowl alone on the worn wet counter, noodles, red broth, sliced green onion. One ring shivers across the broth, then another, faster. The chopsticks rattle on the rim and roll off. Beside the bowl the dark iron chain on his wrist trembles link by link, lifts by itself, and snaps straight toward the street, dragging his hand across the wood with a scrape. Cut on the pull.
 5 (8.4-10s) TRACKING, racing low over wet paving stones in the direction the chain pulled: strings of round lanterns overhead burst one after another toward the camera, 0.2s apart, each a flash of amber paper, glass and sparks; behind each one the street drops into black, window by window; shoppers duck and cover their heads, an umbrella rolls through a puddle. The last lantern swings right in front of the lens, flickers twice and bursts, and its amber sparks fill the whole frame against pure darkness, still flying.
+
+TALK. Nobody speaks.
+```
+
+## Prologue, clip 1b: the ramen stall in flat anime (6 s, PROPOSED, waiting for Subarna)
+
+Replaces clip 1 from the end of the eye shot to the last lantern. The approved eye transition stays. Cause of the painted look: wood grain, soup, awning, clouds and wet stones are painted in the market sheet, and Kling copied it. So first a new flat sheet of the lit market with a ramen stall (GPT Image 2.6, about 2 credits), then this clip.
+
+Flat sheet prompt: "Redraw this exact market street, same buildings, camera and lanterns, as a flat TV-anime background: thin even black ink outlines on every object, two flat tones per surface with one hard shadow edge, plain flat color fills. Add one small ramen stall with a wooden counter and stool in the left foreground. Sky: flat navy with two or three simple hard-edged cloud shapes. Wet stones: flat dark grey with a few clean hard-edged amber reflection shapes. Wood: one flat brown, a few thin ink lines, no grain. No brushstrokes, no texture, no gradients, no painterly shading, no people, no text."
+
+Images: 1 Kai turnaround, 2 Kai faces, 3 the new flat market sheet.
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only sound effects. Steady rain on canvas, sizzling broth, a quiet slurp, chopsticks rattling, chain scraping wood, lanterns popping faster and faster.
+
+6-second flat cel-shaded TV anime scene: KAI eats ramen alone in the market of <<<image_3>>> when his chain wakes and every lantern dies.
+
+CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>>, dark iron chain wound round his right wrist. A few shoppers with umbrellas far behind, flat simple shapes. Nobody speaks.
+
+EDITING. 3 shots. Every cut is hidden inside matching movement. No fades, black frames, jump cuts or repeats. Rainy night, lanterns lit until they burst in shot 3.
+
+LOOK. Modern TV anime, characters and backgrounds drawn the same way: thin even black ink outlines on everything, including the counter, bowl, noodles, awning, lanterns, buildings and paving stones. Flat color fills, exactly two tones with one hard shadow edge. Wood is one flat brown with a few thin ink lines. Broth is one flat red-orange with two hard white highlights; noodles are clean outlined strands; steam is simple white drawn wisps. Sky is flat navy; rain is thin white lines; reflections are clean hard-edged shapes. Deep navy, warm amber, rust red. No text. No brushstrokes, no paint texture, no wood grain texture, no gradients, no realistic food, no blur, no 3D look.
+
+SHOTS.
+1 (0-2.6s) CLOSE, smooth PULL-BACK to MEDIUM WIDE: white steam drifts off the lens from Kai's tired, half-closed amber eyes. He sits hunched on a wooden stool at the ramen stall counter, sleeves rolled, torn rust-red scarf. He lifts noodles with chopsticks from one white bowl, blows on them once, and eats, cheeks full, eyes down. Awning dripping, one round lantern swaying above him, shoppers passing behind.
+2 (2.6-4.2s) TOP-DOWN, PUSH-IN: the white bowl on the counter, his right hand beside it. One clean ring runs across the broth, then another, faster. The chopsticks rattle on the rim and roll off. The dark iron chain on his wrist trembles link by link, lifts by itself and snaps straight toward the street, dragging his hand across the wood. Cut on the pull.
+3 (4.2-6s) TRACKING, racing low down the wet street in the direction the chain pulled: strings of round lanterns burst one after another toward the camera, 0.2s apart, each a flat amber flash with drawn paper scraps and sparks; behind each one the street drops into black. Shoppers duck. The last lantern swings in front of the lens, flickers twice and bursts, and its amber sparks fill the frame against pure darkness, still flying.
 
 TALK. Nobody speaks.
 ```
@@ -147,9 +175,11 @@ SHOTS.
 TALK. Only the written lines, in English, each by the one named, mouth moving. No subtitles.
 ```
 
-## Prologue, clip 5: into the battle (7 s, PROPOSED, waiting for Subarna)
+## Prologue, clip 5: into the battle (7 s)
 
 Subarna asked for a longer ending and a better way into the game. In the game the prologue is followed at once by a guided battle: Kai and Sera against goblins in Old Market (`BattleScreen.Prologue`). The heroes stand on the left, the goblins on the right, seen wide down the street. This clip starts in the light that ends clip 4 and stops on that same view. Nobody runs.
+
+Kling job `5e0da3ad-567b-4ccb-98cc-4a480a6edf80`, 480p draft.
 
 Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 goblin, 5 market dark.
 
