@@ -147,3 +147,9 @@ Sera's first turnaround had a second sword handle at the hip; removing it also t
 | 4, talk (draft 5) | from 4.0 s | `bb51ddfe-4183-4951-a396-7cf741b7abf3` |
 
 Anime Studio trial, for comparison only: `751e70a6-7ff3-4b48-87a9-0079bde058d5` (no monsters, weapons or crowd; the full scene was blocked).
+
+## Manga page first (trial, 2026-12-25; not yet approved)
+
+From [awesome-kling-4-5-usecases](https://github.com/cheercheung/awesome-kling-4-5-usecases), sent by Subarna: the strongest fights there are drawn as manga pages first, then animated with Kling. The collection has almost no written prompts. Its own guide adds: give every effect a cause, a visible change and an aftermath; let a small acting beat come before the line; leave room after a key pose.
+
+Trial page for clip 3, the fight: `cutscene-refs/prologue-fight-manga.jpg`, Higgsfield job `60f2f0af-6220-4046-be71-ac267ed6d3d6` (GPT Image 2.6, 3:4, 2K). Panels: 1 slide under the club, 2 chain on the ankle, 3 the throw, 4 the ring from above, 5 eyes in the dark, 6 the Stallskulk dives, 7 Sera strikes, 8 Sera rises. Known fault: the goblin in panel 3 has a second head, so the video prompt must say one goblin, one head.
