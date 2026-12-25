@@ -1,5 +1,6 @@
 # Chapter 1 video prompts, cinematic look (Kling 4.5)
 
+**Version 1.1** (2026-12-25): second half redone (see below). Draft 1 sent to Subarna for review.
 **Version 1.0** (2026-12-25). First draft of the opening, in the look Subarna picked for every video ([prologue prompts](prologue-cinematic-prompts.md)). Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md), Chapter 1, Opening. Lines unchanged.
 
 ## New reference pictures
@@ -40,6 +41,33 @@ SHOTS.
 
 TALK. Only the written lines, in English, in order, each by its named speaker, mouth moving, natural pace, no drawn-out words. No subtitles.
 ```
+
+## Opening, second half redone (12 s)
+
+The 25 s clip put a hooded stranger on the roof, had Kai grin with teeth on his last line and dive headfirst. Kling job `3542f01c-6c04-48d1-8b2a-77f912ff2c6e`, 480p draft. Images: 1 kai-turnaround, 2 kai-faces, 3 sera-turnaround, 4 goblin, 5 strongbox-brute, 6 goblin-warlord, 7 market-square, 8 look-kai-ramen.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: rain, fire crackle, goblin chatter that stops dead, one long deep war horn, a brass pot rolling, two enormous slow footsteps, chain links humming, cloth snapping in wind, boots landing in water.
+
+12-second dark cinematic anime scene: in the ransacked market square of <<<image_7>>> a war horn makes every goblin bow, a crowned shadow climbs the wall, and KAI drops off the rooftop to go after it.
+
+CHARACTERS. The model sheets never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin, dark iron chain on his right wrist, bare head, no hood; low, dry young voice. SERA, adult woman: exactly <<<image_3>>>, short silver hair, white coat, one sword; silent. GOBLINS: exactly <<<image_4>>>. STRONGBOX BRUTE: exactly <<<image_5>>>. WARLORD: the shape of <<<image_6>>>, seen ONLY as a flat black shadow on the wall, never in person. No other people anywhere, nobody in a hood or cloak. No blood.
+
+EDITING. 5 shots, continuity editing, every cut hidden in matching movement or a look. No fades, black frames, jump cuts or repeats.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_7>>> and <<<image_8>>> in every shot: very thin sharp linework, sharp angular faces, fine hair strands, layered irises, hard-edged deep cel shadows over part of the face, crushed blacks, thin rim light, fire that burns and blooms, smoke, fine rain, mirror-wet stone. Cold blue-black against hot ember orange. High contrast. No flat even lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
+
+SHOTS.
+1 (0-2.6s) HIGH WIDE over the square, no people in the foreground, only wet roof tiles at the bottom edge: goblins carry sacks and pots to the big heap, the Brute among them. A long deep war horn rolls over the district; rain shivers on the stones, every fire bends flat the same way. All of them freeze mid-step. One brass pot slips from a claw, rolls away and rings.
+2 (2.6-5.6s) LOW ANGLE, slow PUSH-IN over their backs: goblins and Brute drop to their knees and press their heads to the wet stone, facing the tall blank wall. Firelight swells. A gigantic black shadow climbs the wall: jagged crown with separate spikes, long pointed ears, one spiked shoulder, broad chest, a huge cleaver lifted onto the other shoulder. Two slow footsteps; dust and rain jump with each. Everything holds still.
+3 (5.6-7.2s) EXTREME CLOSE-UP on Kai's right wrist resting on his knee: the dark chain lifts by itself, links igniting burning gold one after another with a clear chime, straining toward the shadow. His left hand is not in the shot. He turns his wrist, winds the chain once round his fist and grips; the pull stops.
+4 (7.2-10s) CRANE UP from the fist to a CLOSE-UP of Kai's face, three-quarter front, crouched on the awning, gold light from below, ember light behind. One steady expression the whole shot: calm, certain, eyes fixed on the shadow, brows level, not angry, not grinning. He says it dry and quiet, lips barely opening, teeth never showing, no smile, natural pace. KAI: "Then I'll talk to somebody bigger." His mouth closes and he starts to rise.
+5 (10-12s) LOW ANGLE from the ground, looking up at the edge of the awning: Kai steps off the edge feet first, knees bent, body upright, scarf and glowing gold chain streaming straight up above him, dagger in his right hand; above him Sera stands up at the edge and looks down after him. He drops through orange smoke and lands in a deep crouch right in front of the lens, both boots down, one hand on the wet stone, water bursting outward in a ring. He lifts his head and looks past us, amber eyes glowing in the shadow of his hair. Hold.
+
+TALK. Only the one written line, in English, by Kai, mouth moving. No subtitles.
+```
+
+**Edit of draft 1 (26.0 s):** the 25 s clip up to frame 319 (13.29 s), a straight cut, then all of this clip; 0.04 s sound fade.
 
 ## Prompts of the reference pictures
 

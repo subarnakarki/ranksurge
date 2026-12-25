@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.12** (2026-12-25): Chapter 1 opening has its draft 1 timings and Kai's landing. Prologue finished in HD.
 **Version 1.11** (2026-12-25): the whole prologue is remade in the dark cinematic look Subarna picked for every video ([prompts](art/prologue-cinematic-prompts.md)). Story and lines unchanged. Draft 8 runs 66 s; its clip times are in the prompts document.
 **Version 1.10** (2026-12-25): Kai keeps one expression through "That's weird.", per Subarna.
 **Version 1.9** (2026-12-25): the prologue gets a 7 s ending that lands on the first battle's view, approved by Subarna; the ramen scene is redrawn in clean anime. Now about 63 s.
@@ -66,15 +67,15 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 *Approved by Subarna, 2026-12-24.*
 
-### Opening (25 s, Kai E)
+### Opening (26 s, Kai E)
 **Cast:** Kai, Sera, Goblins, Stallskulks, a Strongbox Brute, a Canal Lurker. **Sound:** breaking crates, goblin chatter, a war horn.
 
 | Sec | Picture | Line |
 |---|---|---|
-| 0-7 | Through smoke: goblins strip the stalls. A Strongbox Brute carries a chest of loot on its back. A Canal Lurker slides under a bridge. | **Sera:** Goblins don't share. So why is it all going into one pile? |
-| 7-13 | Kai crouches on an awning and follows the line of loot with his eyes. | **Kai:** Because somebody bigger told them to. |
-| 13-19 | A horn sounds. Every goblin freezes and bows toward the smoke. A huge crowned shadow crosses the far wall. | |
-| 19-25 | Kai's chain tugs toward the shadow. He wraps it round his fist and drops off the awning. | **Kai:** Then I'll talk to somebody bigger. |
+| 0-10 | *(Timings are draft 1's, 2026-12-25.)* Through smoke: goblins strip the stalls. A Strongbox Brute carries a chest of loot on its back. A Canal Lurker slides under a bridge. | **Sera:** Goblins don't share. So why is it all going into one pile? |
+| 10-13 | Kai crouches on an awning and follows the line of loot with his eyes. | **Kai:** Because somebody bigger told them to. |
+| 13-18 | A horn sounds. Every goblin freezes and bows toward the smoke. A huge crowned shadow crosses the far wall. | |
+| 18-26 | Kai's chain tugs toward the shadow. He wraps it round his fist, calm, no smile, drops off the awning feet first and lands in a crouch, looking up. | **Kai:** Then I'll talk to somebody bigger. |
 
 ### Ending (35 s, Kai E to D)
 **Cast:** Kai (`kai` then `kai-d`), Goblin Warlord, Sera, Narae, Gunho. **Sound:** heavy breathing, chain rattle, a deep bell as the Echo binds.
