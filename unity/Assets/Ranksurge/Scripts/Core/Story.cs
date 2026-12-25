@@ -12,7 +12,7 @@ namespace Ranksurge.Core
 
     /// <summary>
     /// One line of a scene: who speaks, the subtitle, and how the shot looks.
-    /// bg: "sky" (the night the Surge split the sky), "key" (key art), "arena" (the scene's district in 3D), "dark".
+    /// bg: "sky" (the night the Surge split the sky), "key" (key art), "arena" (the district's painted stage), "dark".
     /// cam: "push", "pan", "rise", "orbit", "still". fx: comma list of crack, embers, smoke, shake, flash, bind, rain, rift.
     /// left/right: portraits (a hunter id, "veyra", or "m:&lt;monster id&gt;" for a boss). show: a monster stood in the 3D arena.
     /// </summary>

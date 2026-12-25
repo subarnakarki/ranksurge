@@ -41,6 +41,8 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `hunter-shots.js <out-dir> <hunter>[:<prop>]...` | Transparent pictures of hunters, weapon in hand, lit like the game's Hunter shader. `YAW`, `CLIP`, `RIM`; `TURN=24` makes a sheet of angles |
 | `battle-shot.js <moments.json> <out-dir> [moment]...` | Pictures of a fight with the game's models, slots, camera fit and backdrop placement, plus where each head and foot lands on screen. Examples: `ui-mocks/battle.json`, `ui-mocks/backdrops.json` (one or two stages of each district). Shares `game-items.js` (finds the files) and `game-look.js` (shader, face, grips) with `hunter-shots.js` |
 | `backdrops.py install\|sheet\|floor` | Puts new battle backdrops into the game at the right size, draws before and after sheets with the floor line, and compares how bright the floors are |
+| `map-art.py install\|spots\|sheet` | Puts new route maps, the loading banner and the key art into the game, measures how far each painted ring is from its tap spot, and draws before and after sheets with the spots marked |
+| `scene-shot.js <scene> <out.jpg>` | Every line of an illustrated story scene as `CutsceneScreen` stages it: backdrop, monster, portraits, subtitle box |
 | `video_list.py <folder>` | Writes `videos.txt`, the list the game reads before it downloads story videos, from the files that go into the bucket |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
 | `monster_sizes.py <sizes.txt>` | Lists every monster's size in battle from `fbx-to-glb.js` output, and flags minions as big as a boss |

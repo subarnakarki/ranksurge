@@ -4,8 +4,8 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Story videos in the game](2026-12-25-story-videos.md) | The prologue video inside the app, later scenes downloaded after install from Unity Cloud Content Delivery, and what to do in the Unity dashboard | 1.1: built, waits for the bucket and a phone check |
-| [Chapter 1 story, Kai's portrait and anime backdrops](2026-12-25-story-and-anime-backdrops.md) | New players see the Chapter 1 opening, the approved lines, Kai's new E picture, all 28 battle backdrops in the look of the videos | 1.1: built, waits for Subarna's look on a phone |
+| [Story videos in the game](2026-12-25-story-videos.md) | The prologue video inside the app, later scenes downloaded after install from Unity Cloud Content Delivery, and what to do in the Unity dashboard | 1.3: built, waits for the bucket and a phone check |
+| [Chapter 1 story, Kai's portrait and anime backdrops](2026-12-25-story-and-anime-backdrops.md) | New players see the Chapter 1 opening, the approved lines, Kai's new E picture, all 28 battle backdrops, the route maps and the loading banner in the look of the videos | 1.2: built, waits for Subarna's look on a phone |
 | [Launch fixes](2026-12-24-launch-fixes.md) | The last review fixes after #218, status effects explained once a fight, victory and defeat music, and music after switching apps | 1.1: built, in review |
 | [Launch polish](2026-12-24-launch-polish.md) | Every finding of the code review and the design review of the dark look, and the remaining old screens in the new look, battle included | 1.1: merged in #218 |
 | [The dark look: the build](2026-12-24-dark-screens-build.md) | Home with your 3D team and the next breach in the sky, turning a hunter, the page before a fight, defeat and victory, the map, Today, the hunter pages and Night Post; then battle | 1.3: steps 1 to 4 built, waiting for Subarna's look on a phone |
