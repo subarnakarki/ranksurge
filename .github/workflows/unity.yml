@@ -247,6 +247,9 @@ jobs:
         with:
           name: ranksurge-unity-apk
           path: build/Android/*.apk
+          # The publish job puts the APK on the release in this same run, so keep this ~500 MB copy one day only
+          # (the 90-day default filled the account's 0.5 GB Actions storage in Dec 2026).
+          retention-days: 1
       # Needed to read a crash inside the engine or the compiled game.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
