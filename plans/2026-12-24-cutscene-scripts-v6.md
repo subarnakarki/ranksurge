@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.8** (2026-12-25): the prologue fight follows the manga page (slide, chain on the ankle, throw, ring from above, the Stallskulk dives, Sera strikes); the scene now runs 56 s. Lines unchanged.
 **Version 1.7** (2026-12-25): Subarna's note on draft 5b: "new" still sounded dragged out, so the line becomes "That's weird.", with a confused, surprised look.
 **Version 1.6** (2026-12-25): Subarna's note on draft 5: the line goes back to a plain "That's new.", no pause and no lengthening. He still looks surprised.
 **Version 1.5** (2026-12-25): Subarna's note on draft 4: the line is "That's.. new...", with a short pause, "new" lengthened, and Kai surprised, not angry. Everything is made on Kling only.
@@ -38,9 +39,9 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 ---
 
-## Prologue: The Night the Market Woke (50 s, Kai E)
+## Prologue: The Night the Market Woke (56 s, Kai E)
 
-*Approved by Subarna, 2026-12-24.*
+*Approved by Subarna, 2026-12-24; timings are draft 6's, 2026-12-25.*
 
 **Cast:** Kai (`kai`), Sera (`sera`), Goblins, a Stallskulk. **Place:** `backdrop-old-market`, rain, lanterns.
 **Sound:** rain on awnings, market chatter, a low hum that grows, then the air tearing.
@@ -48,13 +49,14 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | Sec | Picture | Line |
 |---|---|---|
 | 0-7 | A flickering market screen over a noodle stall: grainy old footage of a gold crack splitting the sky, people running. | **Kai (VO):** Ten years ago, the sky broke. *(one second)* I was nine. |
-| 7-12 | Pull back: Kai, 19, eats alone under the screen. The chain on his wrist twitches by itself. | |
-| 12-18 | The lanterns go out in a row, toward him. The air at the end of the street tears open in gold and violet. | **Kai:** *(gasps, startled; then confused: head tilts, one brow up; said quickly and plainly, nothing drawn out)* That's weird. |
-| 18-24 | Goblins pour out over the stalls. A Stallskulk unhooks a lantern and grins. The crowd runs. Kai walks the other way. | |
-| 24-31 | Sera lands in front of him in a crack of lightning, sword drawn, and looks back. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
-| 31-34 | Close on Kai, half a smile. | **Kai:** Most. *(half a second, catching his breath)* Not all. |
-| 34-40 | His chain lifts off his wrist, links lighting gold one by one, and pulls toward the breach like a compass needle. Sera sees it. | **Sera:** What is that chain doing? |
-| 40-50 | Kai looks at the chain first, a little worried. Sera steps past him, then looks back. He steps up level with her, the chain pulls tight, and they face the breach side by side as its light fills the street. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. *(short pause)* And try not to die. |
+| 7-10 | Pull back: Kai, 19, eats alone under the screen. The chain on his wrist twitches by itself. | |
+| 10-17 | The lanterns go out in a row, toward him. His chain lights up gold by itself. Right after his line, the air at the end of the street tears open in gold and violet. | **Kai:** *(gasps, startled; then confused: head tilts, one brow up; said quickly and plainly, nothing drawn out)* That's weird. |
+| 17-25 | Goblins pour out over the stalls. A Stallskulk hangs from a beam, grins and drops. The crowd runs. Kai runs the other way and leaps. | |
+| 25-33 | He slides under a club, chains the goblin's ankle, throws it over his head and sweeps the rest away in a ring. He catches his breath; the Stallskulk dives at him out of the dark. | |
+| 33-40 | Sera strikes down between them in a crack of lightning, rises, cuts once, and looks at Kai. | **Sera:** Most E-ranks run the first time a breach opens in front of them. *(holds his look)* |
+| 40-43 | Close on Kai, half a smile. | **Kai:** Most. *(half a second, catching his breath)* Not all. |
+| 43-47 | His chain lifts off his wrist, links lighting gold one by one, and pulls toward the breach like a compass needle. Sera sees it. | **Sera:** What is that chain doing? |
+| 47-56 | Kai looks at the chain first, a little worried. Sera steps past him, then looks back. He steps up level with her, the chain pulls tight, and they face the breach side by side as its light fills the street. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. *(short pause)* And try not to die. |
 
 ## Chapter 1: Old Market
 

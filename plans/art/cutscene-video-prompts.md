@@ -184,3 +184,4 @@ From [awesome-kling-4-5-usecases](https://github.com/cheercheung/awesome-kling-4
 Trial page for clip 3, the fight: `cutscene-refs/prologue-fight-manga.jpg`, Higgsfield job `60f2f0af-6220-4046-be71-ac267ed6d3d6` (GPT Image 2.6, 3:4, 2K). Panels: 1 slide under the club, 2 chain on the ankle, 3 the throw, 4 the ring from above, 5 eyes in the dark, 6 the Stallskulk dives, 7 Sera strikes, 8 Sera rises. Known fault: the goblin in panel 3 has a second head, so the video prompt must say one goblin, one head.
 
 Draft 6 jobs (Kling 4.5, 480p drafts, 2026-12-25): clip 2a `6626335f-f285-4194-9f83-d8d229aa5f7a` (5 s), clip 3 `260b15bb-5e33-46e0-83c9-dba781280bf9` (12 s).
+Both rendered. Edit, 56 s: clip 2a from 0.42 to 4.88 s, faded in over the lantern sparks; then draft 5's breach from 3.46 s; the scarf wipes into the new fight; Sera's cut ends in a white flash into the talk. "That's weird." takes about half a second.
