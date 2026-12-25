@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.14** (2026-12-25): Subarna's hard rules for every video added, with the voice table. Spoken lines unchanged.
 **Version 1.13** (2026-12-25): two standing rules added, per Subarna: skin tone must match the game art in every shot, and every scene ends with a proper transition into the next game screen. Every scene has a new last row, "To the game", so each grows by about 3 s. Spoken lines unchanged.
 **Version 1.12** (2026-12-25): Chapter 1 opening has its draft 1 timings and Kai's landing. Prologue finished in HD.
 **Version 1.11** (2026-12-25): the whole prologue is remade in the dark cinematic look Subarna picked for every video ([prompts](art/prologue-cinematic-prompts.md)). Story and lines unchanged. Draft 8 runs 66 s; its clip times are in the prompts document.
@@ -38,6 +39,18 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 - **No text in the picture.** Subtitles come from the game. Signs and screens show shapes, not words.
 - **References:** people from their cut-in art with the background removed; places from the district backdrops. Kai's D to S
   cut-ins stand in a stone dungeon, so an uncut reference would drag the dungeon into the city.
+- **Crisp look** (Subarna, 2026-12-25). Every character is drawn like the Kai and Sera sheets in
+  [the cinematic references](art/cutscene-refs/cinematic/): thin sharp ink lines, hard-edged cel shadows, deep blacks, never painterly.
+- **Always pass in the pictures** (Subarna, 2026-12-25). Every video generation, including short fixes, passes in the approved sheet
+  of every character who appears in that clip, at the right rank, plus the place picture. A text description alone is never enough.
+- **One voice per character.** Every prompt copies the description from the table below, word for word. Subarna approves each new
+  character's voice once.
+- **Approved shots stay locked.** A fix changes only the shot Subarna named; everything else keeps the approved take.
+- **No filming before Subarna approves the script.** Chapter 2 is the one exception: Subarna asked for the whole chapter to be started.
+- **Monsters match the game:** the crisp look, a reference picture made from their game design, only that district's monsters.
+- **Drafts first:** low resolution, with a credit limit set beforehand. HD and uploads only after Subarna says yes.
+- **Across cuts** the chain, the light and the people keep their screen direction. One steady expression per line, at a natural pace,
+  with no drawn-out words. Scripts and prompts are updated with every change.
 - **Kai's weapon** is a short broad chain-dagger on a chain, never a sword.
 - **Sound:** a full bed under every scene, no songs with words.
 - **VO** marks Kai's voice-over (mouth closed or off screen). Every other line needs lip-sync.
@@ -54,6 +67,13 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
     player's team is already standing there when the game fades in.
   - *The prologue is the one exception:* its battle always has Kai and Sera against two goblins, so they stay in the picture.
   - The sound carries over too: rain, fire or hum runs on under the fade, and speech is finished before the move starts.
+
+**Voice table.** The wording of the approved [prologue prompts](art/prologue-cinematic-prompts.md).
+
+| Character | Voice description, word for word | Approved |
+|---|---|---|
+| Kai | low, dry young voice | With the prologue |
+| Sera | calm, clear, confident woman's voice | With the prologue |
 
 ---
 

@@ -102,3 +102,31 @@ Every rule below exists because it shipped broken once (2026-12-15):
   credit pools are separate — say which pool a number comes from.
 - Kai's weapon is a short broad chain-dagger, not a sword. The city is
   Kaelport.
+
+## Cutscene videos (hard rules, 2026-12-25)
+
+1. **Crisp look.** Every character in a video and in its reference pictures is
+   drawn in the crisp cinematic anime look of the Kai and Sera sheets in
+   `plans/art/cutscene-refs/cinematic/`: thin sharp ink lines, hard-edged cel
+   shadows, deep blacks, thin rim light, never painterly. Outfit, identity and
+   skin tone match the game portrait.
+2. **Reference pictures in every generation.** Every video generation, including
+   short fixes, passes in the approved sheet of every character who appears in
+   that clip, at the right rank, plus the place picture. A text description alone
+   is never enough.
+3. **One voice per character.** Every prompt uses the same voice description word
+   for word, from the voice table in `plans/2026-12-24-cutscene-scripts-v6.md`.
+   The owner approves each new character's voice once.
+4. **Approved shots stay locked.** A fix changes only the shot the owner named;
+   everything else keeps the approved take.
+5. **No filming before the owner approves the script.** (Chapter 2 is the one
+   exception: the owner asked for the whole chapter to be started.)
+6. **Monsters match the game:** the same crisp look, a reference picture made from
+   their game design, and only that district's monsters in a scene.
+7. **Drafts first:** low resolution, with a credit limit set beforehand. HD and
+   uploads only after the owner says yes.
+8. **Already agreed:** skin tone is named for each person and checked against the
+   game portrait; the chain, light and people keep their screen direction across
+   cuts; one steady expression per line; natural pace, no drawn-out words; every
+   scene ends on the view the next game screen opens on; scripts and prompts are
+   updated with every change.
