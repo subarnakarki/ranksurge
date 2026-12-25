@@ -1,11 +1,15 @@
 clip	speaker	line
 prologue-00	kai	Ten years ago, the sky broke. I was nine.
-prologue-01	kai	That's weird.
-prologue-02	sera	Most E-ranks run the first time a breach opens in front of them.
-prologue-03	kai	Most. Not all.
-prologue-04	sera	What is that chain doing?
-prologue-05	kai	No idea.
-prologue-06	sera	Then stay behind me, rookie. And try not to die.
+prologue-01	kai	We called it the Surge. Monsters came through the cracks.
+prologue-02	kai	That's weird.
+prologue-03	kai	Echoes. You can kill one. Nobody can keep one.
+prologue-04	kai	Hunters are ranked from S down to E. I'm an E.
+prologue-05	sera	Most E-ranks run the first time a breach opens in front of them.
+prologue-06	kai	Most. Not all.
+prologue-07	sera	What is that chain doing?
+prologue-08	kai	No idea.
+prologue-09	sera	Then stay behind me, rookie. And try not to die.
+prologue-10	kai	That was the night the market woke. And so did my chain.
 open-old-market-00	sera	Goblins don't share. So why is it all going into one pile?
 open-old-market-01	kai	Because somebody bigger told them to.
 open-old-market-02	kai	Then I'll talk to somebody bigger.

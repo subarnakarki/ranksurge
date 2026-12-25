@@ -1,5 +1,6 @@
 # Story videos in the game
 
+**Version 1.5** (2026-12-25): the prologue is now draft 13, with narration and music ([plan](2026-12-25-prologue-narration-and-music.md)).
 **Version 1.4** (2026-12-25): the old list of videos is set aside until the new one is in place, so a failed or interrupted save never costs
 the player a video that worked.
 **Version 1.3** (2026-12-25): after a second review: a video counts as ready only once the list is saved, a file that can't be
@@ -92,7 +93,7 @@ the dark rain, fire and fast shots with the shadows brightened: no visible diffe
 
 | Video | Source | Shipped | Likeness (SSIM), average and worst frame |
 |---|---|---|---|
-| Prologue | 28.5 MB | 21.8 MB (crf 19) | 0.992, 0.982 |
+| Prologue, draft 13 | 28.4 MB | 21.8 MB (crf 19) | 0.992, 0.982 |
 | Chapter 1 opening | 38.1 MB | 31.5 MB (crf 20) | 0.994, 0.989 |
 
 `ffmpeg -i in.mp4 -c:v libx264 -preset slower -profile:v high -pix_fmt yuv420p -crf 19 -aq-mode 3 -g 48 -c:a copy -movflags +faststart out.mp4`

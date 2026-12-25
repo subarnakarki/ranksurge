@@ -1,6 +1,6 @@
 # Prologue video prompts, cinematic look (Kling 4.5)
 
-**Approved** by Subarna on 2026-12-25 (draft 8): "Looks good. Lets keep this."
+**Approved** by Subarna on 2026-12-25: draft 8 ("Looks good. Lets keep this."), then draft 10 with two shots corrected ("This looks good for now"), then draft 13 with narration, music and one new shot ("This version looks good").
 
 **Version 1.1** (2026-12-25): clips 2 and 3 redone. First clip 2 (`b18624a2-834e-48ba-ac44-5b19a65e8307`) went from stern to wide-eyed, and Subarna wants one expression; it now starts on the chain and rises to a face that is already surprised. First clip 3 (`1122e7f4-cf05-4a6c-b83a-9602eccbf971`) was greyer than the rest and had bubbles on the lens.
 **Version 1.0** (2026-12-25). Subarna picked the look from two test pictures ("The new images look good. I think we should keep this theme for all videos") and asked for the whole prologue to be redone in it, with the reference pictures redrawn first. This replaces the prologue prompts in [the video prompts](cutscene-video-prompts.md), which stay there as history. Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md).
@@ -226,7 +226,7 @@ Subarna asked for it on 2026-12-25. A new Kling job with only `draft_job_id` and
 | 5 | `958c27a8-ac1b-4a21-a1a9-178ea598129d` |
 | 6 | `070d57b8-6a35-4989-8f45-ed37faacbee8` |
 
-## Draft 9: Sera's skin corrected in clip 5 (2026-12-25, waiting for approval)
+## Draft 9: Sera's skin corrected in clip 5 (2026-12-25, replaced by draft 10)
 
 Subarna noticed Sera's skin was brown. Clip 5 was made again with the corrected Sera sheets: Kling job
 `aee9808f-4585-461a-88e8-563e1f78e06b`, same prompt and pictures, plus this in CHARACTERS after Sera's voice:
@@ -249,3 +249,95 @@ tone of every person in the scene, not only the one being fixed.** Clip 5 is now
 
 New shots' sound at 0.8, 0.04 s sound fades. HD needs only the new take (the approved take's HD exists).
 
+## Draft 10: the chain pulls toward the breach (2026-12-25, approved)
+
+**Approved** by Subarna: "Actually we don't need HD. This looks good for now." It was the version inside the game until draft 13, 66.54 s.
+
+Subarna noticed that in "Then stay behind me, rookie." Kai's chain did not go toward the breach. Only that shot was made
+again: Kling job `69ad0639-32d6-4c77-9abe-e2ecccc2acee`, 5 s, 480p. **Lesson: name the side of the frame the breach is on,
+and pass in a picture that shows the chain going there.**
+
+Pictures, in order: 1 kai-turnaround, 2 kai-faces, 3 sera-turnaround, 4 sera-faces, 5 crop of the approved wide shot with the
+chain (media `348dc0cd-791a-4d28-801b-d4272a4d2cda`), 6 market-dark.
+
+Clip 5 is now joined like this:
+
+| Shot | From | Frames |
+| --- | --- | --- |
+| 1 Sera, "Most E-ranks..." | draft 9 take | 0-91 |
+| 2-3 Kai, "Most. Not all.", chain | first approved take | 96-203 |
+| 4 Sera, "What is that chain doing?" | draft 9 take | 200-244 |
+| 5 Kai, "No idea." | first approved take | 252-299 |
+| 6 Sera, "Then stay behind me..." | new chain take | 24-130 |
+| 7 side by side | first approved take | 385-470 |
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only one voice, breathing and sound effects: rain, lightning crackling softly on a blade, taut chain links ringing, coat cloth in the wind, a deep low roar from the breach off to the right.
+
+5-second dark cinematic anime shot: in the blacked-out market of <<<image_6>>>, SERA steps past KAI and tells him to stay behind her, while his glowing chain pulls him toward the breach, which is off screen to the RIGHT.
+
+CHARACTERS. The model sheets never appear on screen. SERA, adult woman: body, long white coat and single sword exactly <<<image_3>>>, face exactly <<<image_4>>>, nothing at her hip; calm, clear, confident woman's voice. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin; silent. SKIN: Sera has fair, light warm peach skin exactly as in <<<image_4>>>; Kai has light, warm skin exactly as in <<<image_5>>>. The lit side is clearly light, the shadowed side still clearly the same skin in shadow. Never brown, never tan, never recoloured by gold, teal or violet light. Nobody else anywhere. No blood.
+
+THE CHAIN, most important. The breach is off screen to the RIGHT, slightly in front of them. One single glowing gold chain runs from Kai's right wrist straight out to the RIGHT edge of the frame, exactly like <<<image_5>>>: tight as a rope, rising and trembling, pulling his arm to the right. It leaves the picture at the right edge in every frame. There is no chain at all on the left side of the frame, none behind Sera, none in front of Sera, none touching her. It never changes direction and never goes slack.
+
+EDITING. One continuous shot, no cuts, no fades, no black frames.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_6>>> and <<<image_5>>>: very thin sharp linework, sharp angular faces, fine hair strands, layered irises, hard-edged deep cel shadows over part of the face, crushed blacks, thin rim light, fine rain, mist, mirror-wet stone. Every lantern dead, every window dark. Cold blue-black night, violet breach light and gold chain light both coming from the RIGHT, teal lightning on the blade. High contrast. No flat lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
+
+SHOT.
+1 (0-5s) LOW ANGLE MEDIUM, slow PULL-BACK in front of them. Sera fills the LEFT half, front to us, from the thighs up, whole face in view the entire time. Kai stands a few steps behind her in the RIGHT half, full body, feet planted on the wet stone, leaning back to the left against the pull, right arm dragged out to the right by the chain, scarf blowing to the right. A short beat of rain. Sera breathes out and takes two slow steps toward us. SERA: "Then stay behind me, rookie." She stops, turns her head to the right and looks back at him over her shoulder, three-quarter face still to us, her expression softening a little. Quieter. SERA: "And try not to die." Her mouth closes and she holds the look. Kai glances from the chain to her, worried, holding his ground.
+
+TALK. Only the two written lines, in English, in this order, by Sera, mouth moving, natural pace, no drawn-out words. Kai does not speak. No subtitles.
+```
+
+## Draft 13: narration, music, and Sera beside Kai (2026-12-25, approved)
+
+**Approved** by Subarna: "This version looks good create a pr for it." This is the version inside the game, 67.29 s. Draft 11 added the narration, draft 12 the music and effects, draft 13 the new shot.
+
+**What was wrong.** Kai's opening line was in drafts 1 to 4, but no speech can be found there in draft 10, the version that
+was in the game. The video had no music, and the game stops its own while a video plays. **Lesson: check every scripted line
+in the final file, with its time, before calling a video done** (`agent-tools/check_video_lines.py`).
+
+**Sera's shot, "Most E-ranks run..."** (0:39 to 0:43). She stood beside Kai in the shot before, then turned away from him with
+a stranger far behind her. Only that shot was made again: Kling job `80adc079-a6ba-4a32-9f05-a6741107279c`, 480p, frames
+6-115 used, 0.75 s longer than the old one. Pictures, in order: 1 kai-turnaround, 2 kai-faces, 3 sera-turnaround,
+4 sera-faces, 5 `fight-last-frame.jpg` (media `cc2fa02e-6d5c-44cc-a3f4-bc19d3a79eca`), 6 market-dark. **Lesson: when a new
+clip carries on a conversation, pass in the last frame before it and say where each person stands and faces.**
+
+**Narration.** Eleven v4, voice Callan (`d8061b90-ff25-5882-8384-7a6a28806f30`):
+
+| Starts | Line | Job |
+| --- | --- | --- |
+| 0:00.7 | Ten years ago, the sky broke. I was nine. | `16480c1e-6a93-4170-8cf1-02d8541356d2` |
+| 0:06.2 | We called it the Surge. Monsters came through the cracks. | `dfc65ec0-fef9-405e-b579-bf9f6057687a` |
+| 0:18.3 | Echoes. You can kill one. Nobody can keep one. | `8693afb6-e1d6-4b13-b252-f8c8ba674346` |
+| 0:27.5 | Hunters are ranked from S down to E. I'm an E. | `86fdcfab-3f6e-4034-aa53-ae8b668b2b19` |
+| 1:00.0 | That was the night the market woke. And so did my chain. | `a1c24c77-35ff-4fb1-b9b7-e6ca39c498d1` |
+
+**Music.** ElevenLabs Music v2.5, job `d78a67e6-1f25-49f7-a233-6e5a88856a18`, joined at 0:47 and 0:57 so the surge lands on
+the chain and the last hit on the battle view. Low under the talk.
+
+**Effects.** Mirelo SFX 2.0: sky crack `2272a1c5-60e4-42a5-bcfb-1d5835f4d9c4` (0:00), breach
+`7cee08a0-02cf-4ccb-b1a7-07606013435b` (0:16.5), lightning `c4947ba7-7f8c-421f-9364-52e76ad75ad5` (0:34.4), chain
+`dc55c5d0-6589-4ed7-bbe9-acdf2446af2e` (0:27, 0:30, 0:46.6), rain `adbe8b98-20bb-4f97-abf2-4ca2c33ba833` (0:05 to the end).
+Everything dips under the narration. The mix can be made again with `agent-tools/mix_story_audio.py` and
+`prologue-draft-13-mix.json` next to this file, once the sounds above are downloaded under the names in it. -15.8 LUFS, peak -2.1 dB (draft 10 was -19.8 LUFS).
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only one voice, breathing and sound effects: steady rain, lightning crackling softly on a blade as it dies down, coat cloth in the wind, a deep low roar from far off to the right.
+
+5-second dark cinematic anime shot: in the blacked-out market of <<<image_6>>>, right after the fight, SERA stands beside KAI, lowers her sword, turns to face him and speaks to him.
+
+CHARACTERS. The model sheets never appear on screen. SERA, adult woman: body, long white coat and single sword exactly <<<image_3>>>, face exactly <<<image_4>>>, nothing at her hip; calm, clear, confident woman's voice. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>> but with clean skin; short broad dagger in his hand, dark iron chain wrapped on his right wrist, not glowing; silent. SKIN: Sera has fair, light warm peach skin exactly as in <<<image_4>>>; Kai has light, warm skin exactly as in <<<image_5>>>. The lit side is clearly light, the shadowed side still clearly the same skin in shadow. Never brown, never tan, never recoloured by teal, violet or blue light. Only these two people exist: no other figure, silhouette or passer-by anywhere in the background. No blood.
+
+POSITIONS, most important. The shot carries straight on from <<<image_5>>>: Kai on the LEFT, Sera on the RIGHT, the same dark street behind them. They stand close, one step apart, both in the picture from the first frame to the last. Sera's boots never move: she does not walk, step, lean away or leave, and she never turns to the right. The space between them stays the same. Kai stands still.
+
+EDITING. One continuous shot, no cuts, no fades, no black frames.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_5>>> and <<<image_6>>>: very thin sharp linework, sharp angular faces, fine hair strands, layered irises, hard-edged deep cel shadows over part of the face, crushed blacks, thin rim light, fine rain, mist, mirror-wet stone. Every lantern dead, every window dark. Cold blue-black night, faint violet breach light from the RIGHT, teal lightning on the blade. High contrast. No flat lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
+
+SHOT.
+1 (0-5s) MEDIUM CLOSE TWO-SHOT, eye level, very slow PUSH-IN toward Sera's face, camera in front of them. Sera is large on the right, from the waist up, three-quarter front to us; Kai is just behind her shoulder on the left, from the waist up, whole face in view, looking at her, drenched and breathing hard. In the first half second she lowers the blade out of the bottom of the frame and its teal light slides off her face. At once she turns her head to the LEFT, to Kai, and looks him in the eyes, her face still three-quarter to us, eyes and mouth fully in view. Calm, weighing him, one steady expression. SERA: "Most E-ranks run the first time a breach opens in front of them." Her mouth closes and she holds his look. Kai holds hers and does not back away, mouth closed.
+
+TALK. Only the one written line, in English, by Sera, mouth moving, starting within the first second, natural brisk pace, no drawn-out words, finished by 4 seconds. Kai does not speak. No subtitles.
+```
