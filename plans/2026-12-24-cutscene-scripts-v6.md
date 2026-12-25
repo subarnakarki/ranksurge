@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.15** (2026-12-25): Chapter 1 ending has a first draft of 56 s, not approved yet ([notes and prompts](art/chapter-1-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.14** (2026-12-25): Subarna's hard rules for every video added, with the voice table. Spoken lines unchanged.
 **Version 1.13** (2026-12-25): two standing rules added, per Subarna: skin tone must match the game art in every shot, and every scene ends with a proper transition into the next game screen. Every scene has a new last row, "To the game", so each grows by about 3 s. Spoken lines unchanged.
 **Version 1.12** (2026-12-25): Chapter 1 opening has its draft 1 timings and Kai's landing. Prologue finished in HD.
@@ -113,6 +114,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 26-31 | **To the game.** Kai springs up out of the crouch and runs past us into the smoke. It sweeps across the picture and thins: Old Market's street, raided, wet and empty, seen from the battle view. Hold. → **Breach 1-1** | |
 
 ### Ending (38 s, Kai E to D)
+*Draft 1 runs 56 s. Open: end on the Old Market street, which the home screen now shows after Chapter 1, or on the Lantern House street as written below.*
 **Cast:** Kai (`kai` then `kai-d`), Goblin Warlord, Sera, Narae, Gunho. **Sound:** heavy breathing, chain rattle, a deep bell as the Echo binds.
 
 | Sec | Picture | Line |
