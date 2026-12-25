@@ -346,7 +346,7 @@ namespace Ranksurge.Game
             _layer = layer;
             Hud = Ui.Rect(layer, "hud-" + Id);
             float w = Boss ? 300 : 200;
-            Hud.AtC(0.5f, 0.5f, 0, 0, w, 104);
+            Hud.AtC(0.5f, 0.5f, 0, 0, w, 112);
 
             _nameText = Rift.Head(Hud, "", 40, Rift.Text, TextAnchor.MiddleCenter).Shadowed(2, 0.9f);
             _nameText.rectTransform.Strip(true, 2, 46);
@@ -361,13 +361,14 @@ namespace Ranksurge.Game
             _nameText.verticalOverflow = VerticalWrapMode.Truncate;
             _nameText.resizeTextForBestFit = true; _nameText.resizeTextMinSize = 30; _nameText.resizeTextMaxSize = 40;
             _hp = Bar.Make(Hud, IsEnemy ? Palette.HpEnemy : Palette.Hp, Palette.NavyDeep.WithA(0.8f), true);
-            _hp.GetComponent<RectTransform>().Strip(true, -44, 34);
+            _hp.GetComponent<RectTransform>().Strip(true, -44, 42);
             // The health left, on the bar. The bar shows how much of the whole that is, and holding shows both.
-            _hpText = Rift.Head(_hp.transform, "", 36, Color.white, TextAnchor.MiddleCenter).Outlined(new Color(0, 0, 0, 0.85f), 2);
+            _hpText = Rift.Head(_hp.transform, "", 40, Color.white, TextAnchor.MiddleCenter).Outlined(new Color(0, 0, 0, 0.95f), 3);
             _hpText.rectTransform.Fill();
-            _hpText.resizeTextForBestFit = true; _hpText.resizeTextMinSize = 28; _hpText.resizeTextMaxSize = 36;
+            // One size: plates at rest are drawn at 85%, and 40 is still 34 there.
+            _hpText.horizontalOverflow = HorizontalWrapMode.Overflow; _hpText.verticalOverflow = VerticalWrapMode.Overflow;
             _hpText.raycastTarget = false;
-            float y = -80;
+            float y = -88;
             if (showUlt)
             {
                 _ult = Bar.Make(Hud, Rift.Ask, Palette.NavyDeep.WithA(0.75f));
@@ -456,7 +457,7 @@ namespace Ranksurge.Game
                 if (!Hud) return (0, 0);
                 float h = Hud.rect.height;
                 bool statuses = _statusRow && _statusRow.childCount > 0;
-                float bottom = statuses ? (_ult ? 136f : 124f) : h;
+                float bottom = statuses ? _statusRow.rect.height - _statusRow.anchoredPosition.y : h;
                 bottom = Mathf.Max(bottom, h);
                 return (bottom * _plateScale, (bottom - h) * 0.5f * _plateScale);
             }

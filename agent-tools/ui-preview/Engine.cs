@@ -92,13 +92,13 @@ namespace UnityEngine
         public Transform Find(string n) => Kids.FirstOrDefault(k => k.name == n || k.gameObject.name == n); public Vector3 lossyScale => localScale; public Vector3 forward => rotation * Vector3.forward; public Vector3 right => rotation * Vector3.right; public void SetPositionAndRotation(Vector3 p, Quaternion r) { position = p; rotation = r; } public new string name { get => gameObject.name; set => gameObject.name = value; }
     }
     public sealed class RectTransform : Transform
-    { public Vector3 InverseTransformPoint(Vector3 v) => v;
+    { public Vector3 TransformPoint(Vector3 v) => v + Pivot; public Vector3 InverseTransformPoint(Vector3 v) => v - Pivot; Vector3 Pivot { get { if (!(parent is RectTransform p)) return default; var r = p.rect; return p.Pivot + new Vector3(r.xMin + r.width * (anchorMin.x + (anchorMax.x - anchorMin.x) * pivot.x) + anchoredPosition.x, r.yMin + r.height * (anchorMin.y + (anchorMax.y - anchorMin.y) * pivot.y) + anchoredPosition.y); } }
         public enum Axis { Horizontal, Vertical } public Vector2 anchorMin = new Vector2(.5f, .5f), anchorMax = new Vector2(.5f, .5f), pivot = new Vector2(.5f, .5f), anchoredPosition, sizeDelta = new Vector2(100, 100);
         public Vector2 offsetMin { get => new Vector2(anchoredPosition.x - sizeDelta.x * pivot.x, anchoredPosition.y - sizeDelta.y * pivot.y); set { var m = offsetMax; Set(value, m); } } public Vector2 offsetMax { get => new Vector2(anchoredPosition.x + sizeDelta.x * (1 - pivot.x), anchoredPosition.y + sizeDelta.y * (1 - pivot.y)); set { var m = offsetMin; Set(m, value); } }
         void Set(Vector2 a, Vector2 b) { sizeDelta = b - a; anchoredPosition = new Vector2(a.x + sizeDelta.x * pivot.x, a.y + sizeDelta.y * pivot.y); }
         /// <summary>The size, from the parent's. The top canvas is the screen.</summary>
         public Vector2 Size { get { var p = parent as RectTransform; if (p is null) return sizeDelta; var s = p.Size; return new Vector2(s.x * (anchorMax.x - anchorMin.x) + sizeDelta.x, s.y * (anchorMax.y - anchorMin.y) + sizeDelta.y); } }
-        public Rect rect { get { var s = Size; return new Rect(-s.x * pivot.x, -s.y * pivot.y, s.x, s.y); } } public void GetWorldCorners(Vector3[] c) { }
+        public Rect rect { get { var s = Size; return new Rect(-s.x * pivot.x, -s.y * pivot.y, s.x, s.y); } } public void GetWorldCorners(Vector3[] c) { var o = Pivot; var r = rect; c[0] = o + new Vector3(r.xMin, r.yMin); c[1] = o + new Vector3(r.xMin, r.yMax); c[2] = o + new Vector3(r.xMax, r.yMax); c[3] = o + new Vector3(r.xMax, r.yMin); }
         public void SetSizeWithCurrentAnchors(Axis a, float v) { if (a == Axis.Horizontal) sizeDelta.x = v; else sizeDelta.y = v; }
     }
     public class Texture : Object { public virtual int width => 0; public virtual int height => 0; public TextureWrapMode wrapMode; public FilterMode filterMode; }

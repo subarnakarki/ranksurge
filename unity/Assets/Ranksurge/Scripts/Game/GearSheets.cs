@@ -78,7 +78,7 @@ namespace Ranksurge.Game
             var list = new List<(string, Color)>();
             double gain = _fit.Gain(it);
             string why = _fit.Why(it);
-            if (why != null) list.Add(($"{GearFit.Words(gain)} for {Rift.First(_key)}: {why}", gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near ? Rift.Bad : Rift.Text));
+            if (_fit.Worn(_slot) != it) list.Add(($"{GearFit.Words(gain)} for {Rift.First(_key)}{(why != null ? ": " + why : "")}", gain > GearFit.Near ? Rift.Better : gain < -GearFit.Near ? Rift.Bad : Rift.Text));
             foreach (var (good, text) in _fit.SetChanges(it, _slot)) list.Add((text, good ? Rift.Better : Rift.Bad));
             foreach (var x in StatWords.Special(_s, it)) list.Add((x, Rift.Good));
             if (it.Equipped)

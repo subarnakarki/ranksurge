@@ -69,7 +69,7 @@ namespace Ranksurge.Game
         const int OathsFrom = 3;
         /// <summary>Which type helps here gets a line of its own only when the power beside "Your team" needs the room.</summary>
         bool Tight => Progression.TeamPower(Save) < Breach.PowerFor(_d, _t);
-        float DockH => (Cleared ? 1290 : 1190) - (Sworn ? 0 : 402) + (Tight && Tip != null ? 52 : 0);
+        float DockH => (Cleared ? 1302 : 1190) - (Sworn ? 0 : 402) + (Tight && Tip != null ? 52 : 0);
         string Tip
         {
             get
@@ -99,20 +99,23 @@ namespace Ranksurge.Game
             // One tag for each kind, so the names never cover each other.
             var kinds = foes.GroupBy(f => (f.id, f.boss)).OrderByDescending(g => g.Key.boss).ToList();
             if (boss && kinds.Count == 3) kinds = new[] { kinds[1], kinds[0], kinds[2] }.ToList(); // each under its own picture, the boss in the middle
-            float tag = (1080 - 64 - 12 * (kinds.Count - 1)) / kinds.Count;
+            bool many3 = kinds.Count > 2, words = !many3 && kinds.All(k => k.Count() == 1); // the badge shows the type; the word only when every tag has room for it
+            float tall = many3 && kinds.Any(k => Name(k.First()).Length > 13) ? 108 : 68, tag = (1080 - 64 - 12 * (kinds.Count - 1)) / kinds.Count;
             for (int i = 0; i < kinds.Count; i++)
             {
                 var f = kinds[i].First();
                 var type = GameData.TypeOf(f.id);
                 var box = Rift.Panel(_ui, Rift.Ink.WithA(0.82f), "tag");
                 float w = Mathf.Min(tag, 520), x = (i - (kinds.Count - 1) / 2f) * (w + 12);
-                box.rectTransform.AtC(0.5f, 0, x, DockH + 78, w, 68);
+                box.rectTransform.AtC(0.5f, 0, x, DockH + 78 + tall / 2 - 34, w, tall);
                 var badge = Icons.TypeBadgeFor(box.transform, f.id);
                 if (badge) badge.rectTransform.AtC(0, 0.5f, 42, 0, 50, 50);
                 int many = kinds[i].Count();
-                Rift.Words(box.transform, $"{(many > 1 ? many + " × " : "")}{(f.boss ? GameData.Districts[_d].bossName : GameData.Monsters[f.id].name)}{(Affinities.IsNeutral(type) || kinds.Count > 2 || many > 1 ? "" : ", " + type)}", 38, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(badge ? 78 : 24, 0, 14, 0);
+                Rift.Words(box.transform, $"{(many > 1 ? many + " × " : "")}{Name(f)}{(words && !Affinities.IsNeutral(type) ? ", " + type : "")}", 38, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(badge ? 78 : 24, 0, 14, 0);
             }
         }
+
+        string Name(UnitDef f) => f.boss ? GameData.Districts[_d].bossName : GameData.Monsters[f.id].name;
 
         void Dock(bool boss)
         {
@@ -184,12 +187,12 @@ namespace Ranksurge.Game
             {
                 // Won before: fight it again several times on Auto, with one page of loot at the end.
                 var choices = Progression.RepeatChoices(Save);
-                Rift.Words(dock, "On Auto", 38, Rift.Dim, TextAnchor.MiddleLeft, true).rectTransform.At(0, 0, Rift.Side, 214, 180, 108);
-                float step = (Rift.Wide - 190) / choices.Length;
+                Rift.Words(dock, "On Auto", 38, Rift.Dim, TextAnchor.MiddleLeft, true).rectTransform.At(0, 0, Rift.Side, 228, 180, 108);
+                float step = (Rift.Wide - 190 + 12) / choices.Length;
                 for (int i = 0; i < choices.Length; i++)
                 {
                     int n = choices[i];
-                    Rift.Button(dock, "×" + n, () => { Settle(); BreachSheet.Repeat(Root, Save, _d, _b, n, _oaths.ToList(), _t); }, 44).Rt().At(0, 0, Rift.Side + 190 + i * step, 214, step - 12, 108);
+                    Rift.Button(dock, "×" + n, () => { Settle(); BreachSheet.Repeat(Root, Save, _d, _b, n, _oaths.ToList(), _t); }, 44).Rt().At(0, 0, Rift.Side + 190 + i * step, 228, step - 12, 108);
                 }
             }
         }

@@ -97,6 +97,92 @@ namespace Ranksurge.Core
             return Finish(buf, 0.15f);
         }
 
+        // ---------- the end of a battle ----------
+
+        // The kick has a click on top: a small speaker plays that and not the thump.
+        static float Kick(float t, float f) => S(45 * t + 105 * (1 - MathF.Exp(-t * 30)) / 30) * MathF.Exp(-t * 12) * 0.7f + S(1100 * t) * MathF.Exp(-t * 140) * 0.7f;
+        static Func<float, float, float> Snare(Random r) => (t, f) => ((float)(r.NextDouble() * 2 - 1) * 0.8f + 0.5f * S(230 * t)) * MathF.Exp(-t * 16);
+        /// <summary>Brass-like: bright at the front of the note, then rounder.</summary>
+        static float Horn(float t, float f)
+        {
+            float v = 0, open = 0.35f + 0.65f * MathF.Exp(-t * 3);
+            for (int h = 1; h <= 7; h++) v += S(f * h * t) / h * (h < 3 ? 1 : open);
+            return v * 0.6f;
+        }
+
+        /// <summary>Played once, about 8 seconds: the battle's D turns major. Three quick notes, a climb through B flat and C, and a long bright D.</summary>
+        public static float[] Victory()
+        {
+            const float beat = 60f / 126;
+            var buf = new float[(int)(8.4f * Rate)];
+            var snare = Snare(new Random(3));
+            // Pickup: three quick notes into the first chord.
+            for (int k = 0; k < 3; k++)
+            {
+                Note(buf, k * beat / 3, beat * 0.25f, Hz(69), Horn, 0.008f, 0.05f, 0.2f);
+                Note(buf, k * beat / 3, 0.1f, 0, snare, 0.001f, 0.04f, 0.16f + 0.05f * k);
+            }
+            (float at, float beats, int bass, int[] chord, int[] top)[] parts =
+            {
+                (1, 2, 38, new[] { 57, 62, 66 }, new[] { 74, 69 }), (3, 2, 34, new[] { 58, 62, 65 }, new[] { 74, 77 }),
+                (5, 2, 36, new[] { 60, 64, 67 }, new[] { 76, 79 }), (7, 6, 38, new[] { 57, 62, 66, 69 }, new[] { 81 }),
+            };
+            foreach (var p in parts)
+            {
+                float t0 = p.at * beat, len = p.beats * beat;
+                bool last = p.top.Length == 1;
+                Note(buf, t0, 0.3f, 0, Kick, 0.001f, 0.05f, 0.4f);
+                Note(buf, t0, 0.25f, 0, snare, 0.001f, 0.08f, last ? 0.3f : 0.2f);
+                Note(buf, t0, len * 0.9f, Hz(p.bass), Bass, 0.01f, last ? 1.6f : 0.12f, 0.16f);
+                foreach (var m in p.chord) { Note(buf, t0, len * 0.9f, Hz(m), Horn, 0.015f, last ? 1.6f : 0.12f, 0.075f); Note(buf, t0, len, Hz(m + 12), Pad, 0.1f, last ? 1.8f : 0.3f, 0.05f); }
+                for (int k = 0; k < p.top.Length; k++) Note(buf, t0 + k * len / p.top.Length, len / p.top.Length * 0.92f, Hz(p.top[k]), Horn, 0.012f, last ? 1.6f : 0.1f, 0.19f);
+                if (last) continue;
+                Note(buf, t0 + beat, 0.2f, 0, Kick, 0.001f, 0.05f, 0.25f);
+                for (int k = 0; k < 2; k++) Note(buf, t0 + (1.5f + k * 0.25f) * beat, 0.1f, 0, snare, 0.001f, 0.04f, 0.12f);
+            }
+            // Bells run up over the long chord and thin out, towards the calm music that follows.
+            int[] run = { 74, 78, 81, 86, 81, 78, 81, 74, 78, 81 };
+            for (int k = 0; k < run.Length; k++) Note(buf, (7.5f + k * 0.75f) * beat, 0.3f, Hz(run[k] + 12), Pluck, 0.004f, 0.4f, 0.13f * MathF.Pow(0.88f, k));
+            return Once(buf, beat * 0.75f, 0.22f, 0.21f);
+        }
+
+        /// <summary>Played once, about 8 seconds: D minor, slow. A falling line over a soft pad, one low drum, no shouting: the player will try again.</summary>
+        public static float[] Defeat()
+        {
+            const float beat = 60f / 76;
+            var buf = new float[(int)(8.8f * Rate)];
+            (float at, float beats, int bass, int[] chord, int[] top)[] parts =
+            {
+                (0, 2, 38, new[] { 50, 57, 65 }, new[] { 77, 76 }), (2, 2, 34, new[] { 53, 58, 62 }, new[] { 74, 70 }),
+                (4, 2, 33, new[] { 52, 57, 61 }, new[] { 69, 73 }), (6, 3, 38, new[] { 50, 57, 62 }, new[] { 74 }),
+            };
+            foreach (var p in parts)
+            {
+                float t0 = p.at * beat, len = p.beats * beat;
+                bool last = p.top.Length == 1;
+                Note(buf, t0, len * 0.9f, Hz(p.bass), Bass, 0.02f, last ? 1.4f : 0.4f, 0.14f);
+                if (p.at == 0 || last) Note(buf, t0, 0.4f, 0, Kick, 0.001f, 0.1f, 0.35f);
+                foreach (var m in p.chord) Note(buf, t0, len, Hz(m + 12), Pad, p.at == 0 ? 0.05f : 0.25f, last ? 1.6f : 0.6f, 0.085f);
+                for (int k = 0; k < p.top.Length; k++)
+                {
+                    float at = t0 + k * len / p.top.Length;
+                    Note(buf, at, len / p.top.Length * 0.9f, Hz(p.top[k]), Soft, 0.03f, last ? 1.4f : 0.3f, 0.11f);
+                    Note(buf, at, 0.6f, Hz(p.top[k]), Pluck, 0.004f, 0.5f, 0.16f);
+                }
+            }
+            return Once(buf, beat * 0.75f, 0.28f, 0.17f);
+        }
+
+        /// <summary>For a piece that is played once: the notes above end inside it, and the last second fades to nothing.</summary>
+        static float[] Once(float[] buf, float delay, float feedback, float level)
+        {
+            int d = (int)(delay * Rate), tail = Rate;
+            for (int i = d; i < buf.Length; i++) buf[i] += buf[i - d] * feedback;
+            Finish(buf, level);
+            for (int i = 0; i < tail; i++) buf[buf.Length - 1 - i] *= i / (float)tail;
+            return buf;
+        }
+
         // Eight bars each. D minor: the chords of the first half, then a lift for the second.
         static readonly int[][] A = { new[] { 50, 53, 57 }, new[] { 46, 50, 53 }, new[] { 48, 52, 55 }, new[] { 45, 49, 52 }, new[] { 50, 53, 57 }, new[] { 46, 50, 53 }, new[] { 48, 52, 55 }, new[] { 45, 49, 52 } };
         static readonly int[][] B = { new[] { 43, 50, 58 }, new[] { 50, 53, 57 }, new[] { 46, 50, 53 }, new[] { 45, 49, 52 }, new[] { 43, 50, 58 }, new[] { 41, 48, 57 }, new[] { 46, 50, 53 }, new[] { 45, 49, 52 } };
@@ -115,9 +201,7 @@ namespace Ranksurge.Core
             var buf = new float[(int)(bars * 4 * beat * Rate)];
             var rnd = new Random(boss ? 11 : 5);
             float N() => (float)(rnd.NextDouble() * 2 - 1);
-            // The kick has a click on top: a small speaker plays that and not the thump.
-            Func<float, float, float> kick = (t, f) => S(45 * t + 105 * (1 - MathF.Exp(-t * 30)) / 30) * MathF.Exp(-t * 12) * 0.7f + S(1100 * t) * MathF.Exp(-t * 140) * 0.7f;
-            Func<float, float, float> snare = (t, f) => (N() * 0.8f + 0.5f * S(230 * t)) * MathF.Exp(-t * 16);
+            var snare = Snare(rnd);
             Func<float, float, float> hat = (t, f) => N() * S(7000 * t) * MathF.Exp(-t * 60);
             for (int bar = 0; bar < bars; bar++)
             {
@@ -127,7 +211,7 @@ namespace Ranksurge.Core
                 var c = (part == 2 ? B : A)[bar % 8];
                 for (int b = 0; b < 4; b++)
                 {
-                    if (!rest || b == 0) Note(buf, t0 + b * beat, 0.3f, 0, kick, 0.001f, 0.05f, 0.34f);
+                    if (!rest || b == 0) Note(buf, t0 + b * beat, 0.3f, 0, Kick, 0.001f, 0.05f, 0.34f);
                     if (b % 2 == 1 && !rest) Note(buf, t0 + b * beat, 0.2f, 0, snare, 0.001f, 0.05f, 0.24f);
                     for (int h = 0; h < 2; h++) Note(buf, t0 + (b + h * 0.5f) * beat, 0.05f, 0, hat, 0.001f, 0.02f, h == 1 ? 0.13f : 0.08f);
                 }

@@ -22,9 +22,9 @@ namespace Ranksurge.Game
 
             float y = 0;
             y = Section(body, y, "Sound");
-            y = VolumeRow(body, y, "Music", Music.PlayersOwn ? "Off while your own music plays" : "Calm in the city, faster in battle", () => Volumes.Music, v => Volumes.Music = v);
-            y = VolumeRow(body, y, "Sound effects", "Hits, skills and rewards", () => Volumes.Effects, v => Volumes.Effects = v);
-            y = VolumeRow(body, y, "Voices", "Spoken lines in the story", () => Volumes.Voices, v => Volumes.Voices = v);
+            y = VolumeRow(body, y, "Music", () => Music.PlayersOwn ? "Off while your own music plays. Tap + to turn it on" : "Calm in the city, faster in battle", () => Volumes.Music, v => { if (v > Volumes.Music || v >= 1) Music.PlayOurs(); Volumes.Music = v; });
+            y = VolumeRow(body, y, "Sound effects", () => "Hits, skills and rewards", () => Volumes.Effects, v => Volumes.Effects = v);
+            y = VolumeRow(body, y, "Voices", () => "Spoken lines in the story", () => Volumes.Voices, v => Volumes.Voices = v);
             y = Section(body, y, "Battle feel");
             y = ChoiceRow(body, y, "Screen shake", "How far hits move the picture", FeelSettings.ShakeName, FeelSettings.Shake > 0,
                 () => FeelSettings.Shake = (FeelSettings.Shake + 2) % 3);
@@ -85,15 +85,16 @@ namespace Ranksurge.Game
             return y + Next;
         }
 
-        float VolumeRow(RectTransform body, float y, string label, string hint, Func<float> get, Action<float> set)
+        float VolumeRow(RectTransform body, float y, string label, Func<string> hint, Func<float> get, Action<float> set)
         {
-            var row = Row(body, y, label, hint, 420);
+            var row = Row(body, y, label, hint(), 420);
             var pct = Rift.Head(row, Pct(get()), 54, Rift.Text, TextAnchor.MiddleCenter);
             pct.rectTransform.At(1, 0.5f, -144, 0, 134, 120);
             void Step(float d)
             {
                 set(Mathf.Round((get() + d) * 10) / 10f);
                 pct.text = Pct(get());
+                row.Find("about").GetComponent<Text>().text = hint();
             }
             Rift.Button(row, "−", () => Step(-0.1f), 60, Rift.Lift).Rt().At(1, 0.5f, -282, 0, 120, 136);
             Rift.Button(row, "+", () => Step(0.1f), 60, Rift.Lift).Rt().At(1, 0.5f, -20, 0, 120, 136);
@@ -136,8 +137,8 @@ namespace Ranksurge.Game
 
         float AutoSalvageRow(RectTransform body, float y)
         {
-            bool on = Save.autoSalvage != null && Save.autoSalvage.Any;
-            return Act(body, y, "Sell new drops", on ? Selling.Describe(Selling.DropRule(Save)) : "Off. Drops you don't want can sell themselves", "Set up",
+            var rule = Selling.DropRule(Save); // null when it is off, and for an old save that kept a rarity on with every kind of gear off
+            return Act(body, y, "Sell new drops", rule != null ? Selling.Describe(rule) : "Off. Drops you don't want can sell themselves", "Set up",
                 () => new SellSheet(Save, null, null, () => App.Show(new SettingsScreen(_back))).Open());
         }
 
