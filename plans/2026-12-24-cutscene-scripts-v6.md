@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.9** (2026-12-25): the prologue gets a 7 s ending that lands on the first battle's view, approved by Subarna; the ramen scene is redrawn in clean anime. Now about 63 s.
 **Version 1.8** (2026-12-25): the prologue fight follows the manga page (slide, chain on the ankle, throw, ring from above, the Stallskulk dives, Sera strikes); the scene now runs 56 s. Lines unchanged.
 **Version 1.7** (2026-12-25): Subarna's note on draft 5b: "new" still sounded dragged out, so the line becomes "That's weird.", with a confused, surprised look.
 **Version 1.6** (2026-12-25): Subarna's note on draft 5: the line goes back to a plain "That's new.", no pause and no lengthening. He still looks surprised.
@@ -39,7 +40,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 ---
 
-## Prologue: The Night the Market Woke (56 s, Kai E)
+## Prologue: The Night the Market Woke (63 s, Kai E)
 
 *Approved by Subarna, 2026-12-24; timings are draft 6's, 2026-12-25.*
 
@@ -57,6 +58,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 40-43 | Close on Kai, half a smile. | **Kai:** Most. *(half a second, catching his breath)* Not all. |
 | 43-47 | His chain lifts off his wrist, links lighting gold one by one, and pulls toward the breach like a compass needle. Sera sees it. | **Sera:** What is that chain doing? |
 | 47-56 | Kai looks at the chain first, a little worried. Sera steps past him, then looks back. He steps up level with her, the chain pulls tight, and they face the breach side by side as its light fills the street. | **Kai:** No idea. **Sera:** Then stay behind me, rookie. *(short pause)* And try not to die. |
+| 56-63 | The light clears. Two goblins step out of it, eyes glowing. Kai snaps his chain tight and catches the dagger; Sera raises her sword and nods to him. The camera rises to the battle view, Kai and Sera on the left, goblins on the right, and holds. The game's first battle starts from this picture. | |
 
 ## Chapter 1: Old Market
 

@@ -1,6 +1,6 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
-**Version 1.10** (2026-12-25): Subarna: the ramen scene still looks painted. Proposed clip 1b redoes it in flat cel anime. Clip 5 approved by Subarna and rendering.
+**Version 1.10** (2026-12-25): Subarna: the ramen scene still looks painted. Clip 1b redoes it in clean cel anime, from a new market sheet. From now on nothing made for the videos is painted, backgrounds and food included. Clip 5 approved by Subarna and rendering.
 **Version 1.9** (2026-12-25): proposed clip 5, a longer ending that lands on the battle view. Not approved, not rendered.
 **Version 1.8** (2026-12-25): draft 6, asked for by Subarna ("regenerate it with credits with all our updates made"): clip 2a and a new 12 s clip 3 that follows the manga page.
 **Version 1.7** (2026-12-25): the line becomes "That's weird.", confused and surprised. New short clip 2a replaces only that shot; rendered for draft 6.
@@ -45,28 +45,32 @@ SHOTS.
 TALK. Nobody speaks.
 ```
 
-## Prologue, clip 1b: the ramen stall in flat anime (6 s, PROPOSED, waiting for Subarna)
+## Prologue, clip 1b: the ramen stall in clean anime (6 s)
 
 Replaces clip 1 from the end of the eye shot to the last lantern. The approved eye transition stays. Cause of the painted look: wood grain, soup, awning, clouds and wet stones are painted in the market sheet, and Kling copied it. So first a new flat sheet of the lit market with a ramen stall (GPT Image 2.6, about 2 credits), then this clip.
 
-Flat sheet prompt: "Redraw this exact market street, same buildings, camera and lanterns, as a flat TV-anime background: thin even black ink outlines on every object, two flat tones per surface with one hard shadow edge, plain flat color fills. Add one small ramen stall with a wooden counter and stool in the left foreground. Sky: flat navy with two or three simple hard-edged cloud shapes. Wet stones: flat dark grey with a few clean hard-edged amber reflection shapes. Wood: one flat brown, a few thin ink lines, no grain. No brushstrokes, no texture, no gradients, no painterly shading, no people, no text."
+The first flat sheet (`1af6be93-5a73-43a3-81ce-1a8e858d913e`) looked like a children's cartoon. The sheet used is `66cca37e-7b88-41f1-885e-e7bb65344bab` ([picture](cutscene-refs/old-market-cel-anime.jpg)), made from the old sheet, the flat one and Kai's turnaround:
+
+"Background plate for a top modern action anime series, cel-shaded, clean and highly detailed, dark and moody. The exact market street, camera and night mood of picture 1, with the small ramen stall, counter, bowl and stool from the left foreground of picture 2. Rendered with the same line and shading as the character in picture 3: thin crisp dark ink lines of varying weight, two to three hard-edged cel shadow tones per surface, deep shadows, small sharp highlights. Sky: deep navy storm clouds drawn as layered hard-edged cel shapes. Wood: flat dark brown planks with fine ink seams. Wet paving stones: dark, with crisp hard-edged amber and red reflections. Lanterns: clean shapes with a soft light glow. Rain: fine white lines. Low light, rich amber against deep navy, serious and cinematic, not a children's cartoon. No visible brushstrokes, no paint texture, no smudged or soft painted clouds, no watercolor, no people, no text, no lettering, no logos."
+
+Kling job `46a0f1ab-2c47-4c68-a6a7-5e9b521f1718`, 480p draft.
 
 Images: 1 Kai turnaround, 2 Kai faces, 3 the new flat market sheet.
 
 ```text
 SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only sound effects. Steady rain on canvas, sizzling broth, a quiet slurp, chopsticks rattling, chain scraping wood, lanterns popping faster and faster.
 
-6-second flat cel-shaded TV anime scene: KAI eats ramen alone in the market of <<<image_3>>> when his chain wakes and every lantern dies.
+6-second cel-shaded action anime scene: KAI eats ramen alone at the stall in the market of <<<image_3>>> when his chain wakes and every lantern dies.
 
-CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>>, dark iron chain wound round his right wrist. A few shoppers with umbrellas far behind, flat simple shapes. Nobody speaks.
+CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body and clothes exactly <<<image_1>>>, face exactly <<<image_2>>>, dark iron chain wound round his right wrist. A few shoppers with umbrellas far behind, simple shapes. Nobody speaks.
 
 EDITING. 3 shots. Every cut is hidden inside matching movement. No fades, black frames, jump cuts or repeats. Rainy night, lanterns lit until they burst in shot 3.
 
-LOOK. Modern TV anime, characters and backgrounds drawn the same way: thin even black ink outlines on everything, including the counter, bowl, noodles, awning, lanterns, buildings and paving stones. Flat color fills, exactly two tones with one hard shadow edge. Wood is one flat brown with a few thin ink lines. Broth is one flat red-orange with two hard white highlights; noodles are clean outlined strands; steam is simple white drawn wisps. Sky is flat navy; rain is thin white lines; reflections are clean hard-edged shapes. Deep navy, warm amber, rust red. No text. No brushstrokes, no paint texture, no wood grain texture, no gradients, no realistic food, no blur, no 3D look.
+LOOK. Modern top action anime, clean and detailed, characters and backgrounds drawn the same way, exactly the line and shading of <<<image_3>>>: thin crisp dark ink outlines on everything, including the counter, bowl, noodles, awning, lanterns, buildings and paving stones. Two or three hard-edged cel shadow tones per surface. Wood is flat dark brown planks with fine ink seams. Broth is one flat red-orange with two hard white highlights; noodles are clean outlined strands; steam is simple white drawn wisps. Clouds are layered hard-edged shapes on deep navy; rain is fine white lines; reflections are crisp hard-edged amber shapes. Deep navy, warm amber, rust red, serious and moody. No text. No brushstrokes, no paint texture, no wood grain texture, no soft painted shading, no realistic food, no blur, no 3D look.
 
 SHOTS.
-1 (0-2.6s) CLOSE, smooth PULL-BACK to MEDIUM WIDE: white steam drifts off the lens from Kai's tired, half-closed amber eyes. He sits hunched on a wooden stool at the ramen stall counter, sleeves rolled, torn rust-red scarf. He lifts noodles with chopsticks from one white bowl, blows on them once, and eats, cheeks full, eyes down. Awning dripping, one round lantern swaying above him, shoppers passing behind.
-2 (2.6-4.2s) TOP-DOWN, PUSH-IN: the white bowl on the counter, his right hand beside it. One clean ring runs across the broth, then another, faster. The chopsticks rattle on the rim and roll off. The dark iron chain on his wrist trembles link by link, lifts by itself and snaps straight toward the street, dragging his hand across the wood. Cut on the pull.
+1 (0-2.6s) CLOSE, smooth PULL-BACK to MEDIUM WIDE: white steam drifts off the lens from Kai's tired, half-closed amber eyes. He sits hunched on a wooden stool at the ramen stall counter, sleeves rolled, torn rust-red scarf. He lifts noodles with chopsticks from one small bowl, white with red stripes, blows on them once, and eats, cheeks full, eyes down. Awning dripping, one round lantern swaying above him, shoppers passing behind.
+2 (2.6-4.2s) TOP-DOWN, PUSH-IN: the same striped bowl on the counter, his right hand beside it. One clean ring runs across the broth, then another, faster. The chopsticks rattle on the rim and roll off. The dark iron chain on his wrist trembles link by link, lifts by itself and snaps straight toward the street, dragging his hand across the wood. Cut on the pull.
 3 (4.2-6s) TRACKING, racing low down the wet street in the direction the chain pulled: strings of round lanterns burst one after another toward the camera, 0.2s apart, each a flat amber flash with drawn paper scraps and sparks; behind each one the street drops into black. Shoppers duck. The last lantern swings in front of the lens, flickers twice and bursts, and its amber sparks fill the frame against pure darkness, still flying.
 
 TALK. Nobody speaks.
