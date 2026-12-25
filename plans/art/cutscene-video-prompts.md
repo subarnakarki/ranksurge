@@ -1,6 +1,7 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
-**Version 1.4** (2026-12-25): ready for draft 5, not yet rendered. Clip 2: Kai is plainly surprised and says "That's.. new..." with "new" drawn out. Clip 4: Sera's face stays in view, Kai stays on his feet, no teeth on "Not all". Kling only: Subarna wants one generator for every cutscene.
+**Version 1.5** (2026-12-25): draft 5 rendered and sent, 52 s. Clips 1 and 3 are draft 4's; clips 2 and 4 are new. In the edit: the pause in "That's.. new..." is shortened, "new" is stretched, a stray crack over the chain is painted out, and Sera's first line uses draft 4's take because the new one cut her face off at the edge.
+**Version 1.4** (2026-12-25): the draft 5 prompts. Clip 2: Kai is plainly surprised and says "That's.. new..." with "new" drawn out. Clip 4: Sera's face stays in view, Kai stays on his feet, no teeth on "Not all". Kling only: Subarna wants one generator for every cutscene.
 **Version 1.3** (2026-12-25): draft 4, 50 s. Four shorter clips instead of two halves, so every shot is described in full. Kai is startled at "That's... new.", pauses between lines, Sera's face stays in view, and the two end facing the breach side by side. The lanterns stay dead (new dark market sheet).
 **Version 1.2** (2026-12-25): draft 3. Clean anime sheets replace the paintings as references, 20 shots instead of 26, every cut hidden in matching movement or shape, Kai's scarf joins the two halves.
 **Version 1.1** (2026-12-25): prologue draft 2, asked for by Subarna after draft 1. Impact frames when the breach opens, lanterns stay dead once they burst, Kai eats from a bowl, a drier "No idea", Sera's first line on her face.
@@ -133,3 +134,16 @@ Drawn from the paintings in Higgsfield (GPT Image 2.6, high, 2K, 16:9), for use 
 | Old Market, blacked out | `old-market-dark-anime.jpg` | `01ed9a3a-1bfa-47dd-9378-5e0071f3210d` |
 
 Sera's first turnaround had a second sword handle at the hip; removing it also took off her lower belt and one thigh pouch.
+
+## Draft clips on Higgsfield (Kling, 480p)
+
+| Clip | Used in draft 5 | Job |
+| --- | --- | --- |
+| 1, sky and lanterns | yes | `0f0364ff-137f-495b-82b7-b2b6ae522148` |
+| 2, breach (draft 4) | no | `35f28a48-d82c-4c28-830d-c873e003aedf` |
+| 2, breach (draft 5) | yes | `a712648e-65e2-483f-9be3-d21edae3e3ad` |
+| 3, fight | yes | `fd1f1660-e433-46f2-aea9-b304e8cd06e3` |
+| 4, talk (draft 4) | first 3.3 s only | `4515e16f-dc28-42af-bb91-fec5083441bc` |
+| 4, talk (draft 5) | from 4.0 s | `bb51ddfe-4183-4951-a396-7cf741b7abf3` |
+
+Anime Studio trial, for comparison only: `751e70a6-7ff3-4b48-87a9-0079bde058d5` (no monsters, weapons or crowd; the full scene was blocked).
