@@ -79,3 +79,16 @@ SHOTS.
 
 TALK. Only the written lines, in English, each by the one named, mouth moving. No subtitles.
 ```
+
+## Anime sheets (2026-12-25, waiting for Subarna's yes)
+
+Drawn from the paintings in Higgsfield (GPT Image 2.6, high, 2K, 16:9), for use as Kling references in draft 3. Files in `cutscene-refs/`.
+
+| Sheet | File | Higgsfield job |
+| --- | --- | --- |
+| Kai E, four views and dagger | `kai-e-anime-turnaround.jpg` | `df9812e6-950d-40fa-97b9-16daad643687` |
+| Kai E, faces | `kai-e-anime-faces.jpg` | `25056820-9d62-4a15-bf5c-99ff1cccc3ba` |
+| Sera, four views and sword | `sera-anime-turnaround.jpg` | `6095718c-7e3b-464f-9fdb-114f4e08559c` |
+| Sera, faces | `sera-anime-faces.jpg` | `9c52c882-b515-41e7-81ed-2fc64174fdcb` |
+
+Sera's first turnaround had a second sword handle at the hip; removing it also took off her lower belt and one thigh pouch.
