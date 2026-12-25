@@ -1,5 +1,7 @@
 # Prologue video prompts, cinematic look (Kling 4.5)
 
+**Approved** by Subarna on 2026-12-25 (draft 8): "Looks good. Lets keep this."
+
 **Version 1.1** (2026-12-25): clips 2 and 3 redone. First clip 2 (`b18624a2-834e-48ba-ac44-5b19a65e8307`) went from stern to wide-eyed, and Subarna wants one expression; it now starts on the chain and rises to a face that is already surprised. First clip 3 (`1122e7f4-cf05-4a6c-b83a-9602eccbf971`) was greyer than the rest and had bubbles on the lens.
 **Version 1.0** (2026-12-25). Subarna picked the look from two test pictures ("The new images look good. I think we should keep this theme for all videos") and asked for the whole prologue to be redone in it, with the reference pictures redrawn first. This replaces the prologue prompts in [the video prompts](cutscene-video-prompts.md), which stay there as history. Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md).
 
