@@ -1,5 +1,6 @@
 # Video prompts for the cutscenes (Kling 4.5)
 
+**Version 1.9** (2026-12-25): proposed clip 5, a longer ending that lands on the battle view. Not approved, not rendered.
 **Version 1.8** (2026-12-25): draft 6, asked for by Subarna ("regenerate it with credits with all our updates made"): clip 2a and a new 12 s clip 3 that follows the manga page.
 **Version 1.7** (2026-12-25): the line becomes "That's weird.", confused and surprised. New short clip 2a replaces only that shot; rendered for draft 6.
 **Version 1.6** (2026-12-25): "That's new." is said straight through, no pause, nothing lengthened (draft 5b, done in the edit).
@@ -145,6 +146,34 @@ SHOTS.
 
 TALK. Only the written lines, in English, each by the one named, mouth moving. No subtitles.
 ```
+
+## Prologue, clip 5: into the battle (7 s, PROPOSED, waiting for Subarna)
+
+Subarna asked for a longer ending and a better way into the game. In the game the prologue is followed at once by a guided battle: Kai and Sera against goblins in Old Market (`BattleScreen.Prologue`). The heroes stand on the left, the goblins on the right, seen wide down the street. This clip starts in the light that ends clip 4 and stops on that same view. Nobody runs.
+
+Images: 1 Kai turnaround, 2 Kai faces, 3 Sera turnaround, 4 goblin, 5 market dark.
+
+```text
+SOUND. No music of any kind: no score, instruments, drums, singing or drones, first frame to last. Only breathing and sound effects. A deep boom of light, wind, then steady rain; goblin growls, clawed feet slapping wet stone; one clear chain snap; lightning crackling along a blade; a last second of rain and low growling.
+
+7-second hand-drawn anime film scene: in the blacked-out market of <<<image_5>>> two goblins step out of the breach light, KAI and SERA take their fighting stances, and the two sides face each other across the street.
+
+CHARACTERS. The attached pictures are model sheets and never appear on screen. KAI: body, clothes and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>>, glowing gold chain on right wrist joined to the dagger. SERA: exactly <<<image_3>>>, one single sword in her hand, teal lightning on its blade, nothing at her hip. GOBLINS: exactly <<<image_4>>>, exactly two, each with one head, two arms, one spiked club. No blood. Nobody else anywhere.
+
+EDITING. 4 shots, every cut hidden in matching movement or light. No fades to black, black frames, jump cuts or repeats. Kai and Sera are always on the left facing right, the goblins always on the right facing left. Nobody runs. Rainy night; every street lantern burst and black, every window dark, lit only by violet breach light, the gold chain and teal lightning.
+
+LOOK. Hand-drawn 2D anime film with the exact clean designs of the model sheets: thin sharp ink line, crisp two-tone cel shading, layered irises, separate locks of hair, clean smears on fast moves, sharp drawn water and sparks, bright rim light on faces. Deep navy, violet, hot gold, electric teal. No text. No brushstrokes, no paint texture, no blur, no 3D look.
+
+SHOTS.
+1 (0-1.8s) LOW WIDE, slow PUSH-IN: violet and gold light fills the whole frame, then thins like mist blown aside by wind. Two hunched black shapes stand in it, yellow eyes lighting up one pair after the other. The goblins step out onto the wet stones, clubs dragging sparks, jagged grins, rain steaming off their shoulders.
+2 (1.8-3.2s) CLOSE, QUARTER ORBIT: Kai, from the left, wet hair over one amber eye, breath steaming. He lowers his chin, plants his boots, and flicks his wrist: the slack gold chain snaps tight and the dagger slaps into his palm. Determined and focused, a little nervous, not angry. The gleam of the blade crosses the lens.
+3 (3.2-4.6s) CLOSE, LOW ANGLE: the gleam becomes the edge of Sera's sword rising past her face. Teal lightning runs up it and lights her eyes. She glances sideways at Kai, the smallest nod, and looks forward again.
+4 (4.6-7s) WIDE, HIGH THREE-QUARTER ANGLE, smooth CRANE UP and back, slowing to a complete stop by 6s: the whole street, tall buildings and stormy sky above, wet paving stones filling the lower half. Kai and Sera stand in fighting stance on the left, full bodies visible, feet on the ground; the two goblins crouch on the right with clubs raised. Empty wet street between them. The camera holds perfectly still for the last second; only rain, scarf, coat, chain glow and lightning move.
+
+TALK. Nobody speaks.
+```
+
+Proposed on the game side, in its own PR: the last frame fades straight into the battle, already standing in the same places, instead of a new screen where the fighters drop in again; and this one battle uses a dark market, because the lanterns have burst in the video while the game backdrop has them lit. The game has no video player yet and still plays the old prologue scene.
 
 ## Anime sheets (2026-12-25; Kai and Sera approved by Subarna, the others shown)
 
