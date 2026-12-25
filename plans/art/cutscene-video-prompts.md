@@ -249,3 +249,12 @@ Trial page for clip 3, the fight: `cutscene-refs/prologue-fight-manga.jpg`, Higg
 
 Draft 6 jobs (Kling 4.5, 480p drafts, 2026-12-25): clip 2a `6626335f-f285-4194-9f83-d8d229aa5f7a` (5 s), clip 3 `260b15bb-5e33-46e0-83c9-dba781280bf9` (12 s).
 Both rendered. Edit, 56 s: clip 2a from 0.42 to 4.88 s, faded in over the lantern sparks; then draft 5's breach from 3.46 s; the scarf wipes into the new fight; Sera's cut ends in a white flash into the talk. "That's weird." takes about half a second.
+
+## Cinematic look test (2026-12-25; waiting for Subarna)
+
+Subarna on the cel market sheet: it doesn't feel like a Solo Leveling kind of anime. Two test pictures (GPT Image 2.6, 9:16, 2K) with the qualities of that kind of show, none of its characters or art: very thin lines lost in shadow, crushed blacks, cold blue night against hot amber light, bloom, mist, wet reflections, half the face in hard shadow, thin rim light.
+
+- [Market](cutscene-refs/look-test-market.jpg): job `0b920454-6968-4d1b-8fde-78280dc7cf23`
+- [Kai at the ramen stall](cutscene-refs/look-test-kai-ramen.jpg): job `e8d84be8-d0e6-422b-8038-f1161217142a`
+
+Clip 1b (`46a0f1ab-2c47-4c68-a6a7-5e9b521f1718`) rendered from the cel sheet before this note; not used in a cut.
