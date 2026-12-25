@@ -23,7 +23,7 @@ namespace Ranksurge.Game
             }
 
             bool equip = Tutorial.Step(Save) == TutorialStep.TeamUp;
-            var btn = Rift.Main(Root, equip ? "Bring in the best" : "Start fight", equip ? AutoEquip : (System.Action)(() => App.Show(new BattleScreen(0, 0))),
+            var btn = Rift.Main(Root, equip ? "Bring in the best" : "Start fight", equip ? AutoEquip : (System.Action)(() => CutsceneScreen.ToFight(0, 0)),
                 equip ? "And put their gear on" : Arena.StageName(0, 0));
             btn.Rt().AtC(0.5f, 0, 0, 230, 800, 170);
 

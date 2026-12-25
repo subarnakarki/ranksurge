@@ -1,0 +1,10 @@
+{
+  "old-market-1": {"backdrop": "old-market-1", "team": ["kai-e", "sera", "mina", "doha"], "foes": ["goblin", "stallskulk", "strongbox"]},
+  "old-market-4": {"backdrop": "old-market-4", "team": ["doha", "kai-e", "mina", "sera"], "foes": ["boss-goblin", "goblin", "lurker"]},
+  "harbor-7-2": {"backdrop": "harbor-7-2", "team": ["doha", "kai-d", "mina", "sera"], "foes": ["wolf", "dockfang", "lurker"]},
+  "subway-9-2": {"backdrop": "subway-9-2", "team": ["doha", "kai-c", "mina", "sera"], "foes": ["hive-soldier", "broodling", "wolf"]},
+  "skyline-1": {"backdrop": "skyline-1", "team": ["doha", "kai-b", "mina", "sera"], "foes": ["golem", "rivetling", "orrery"]},
+  "red-spire-3": {"backdrop": "red-spire-3", "team": ["doha", "kai-a", "mina", "sera"], "foes": ["orc", "shardling", "emberwing"]},
+  "rift-core-2": {"backdrop": "rift-core-2", "team": ["doha", "kai-a", "mina", "sera"], "foes": ["demon", "breachmaw", "wraith"]},
+  "hollow-sun-2": {"backdrop": "hollow-sun-2", "team": ["doha", "kai-s", "mina", "sera"], "foes": ["wraith", "whelp", "serpent"]}
+}

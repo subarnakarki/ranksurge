@@ -1,5 +1,6 @@
 # Making the cutscenes: art, format, playback
 
+**Version 1.3** (2026-12-25): the player and the downloads are built, and the videos are hosted on Unity Cloud Content Delivery; details in [story videos in the game](2026-12-25-story-videos.md).
 **Version 1.2** (2026-12-24): all seven pictures painted in Higgsfield and saved in `art/cutscene-refs/`; video model settled: Kling 4.5 for every scene ([prompts](art/cutscene-video-prompts.md)).
 **Version 1.1** (2026-12-24): prompts moved to their own file and grown to all seven pictures; Kai's E portrait changes his
 posture and light as well as his face, because Subarna wants the sad, dull look gone.
@@ -9,11 +10,11 @@ Scripts: [cutscene scripts v6](2026-12-24-cutscene-scripts-v6.md).
 | # | Pick | Status |
 |---|---|---|
 | 1 | Veyra's coat goes mostly black with violet edges, so she can't be mistaken for Sera | Painted, waits for Subarna's yes |
-| 2 | Kai's E portrait turns confident, with a half smile; same face and clothes | Painted, picked by Subarna; not in the game yet |
+| 2 | Kai's E portrait turns confident, with a half smile; same face and clothes | Done: `kai-cutin.png` |
 | 3 | Video references of Kai lose the stone dungeon; the cards in the game stay as they are | Done: `plans/art/cutscene-refs/` |
 | 4 | 9:16 portrait, no text in the picture | In the script rules |
-| 5 | The cutscene screen plays a scene's video if it has one, and today's scene if not | Planned below |
-| 6 | Videos download after install | Planned below |
+| 5 | The cutscene screen plays a scene's video if it has one, and today's scene if not | Built, not yet tried on a phone |
+| 6 | Videos download after install | Built, off until the bucket exists |
 
 ## Prompts
 
@@ -30,13 +31,15 @@ paintings are the `.jpg` files beside them, with their backgrounds. Kai's A refe
 
 - `CutsceneScreen` looks for `<scene id>.mp4`. Found: it plays full screen with the subtitle box, Skip button and sound
   settings as now. Missing, still downloading or failing to open: today's scene plays. A player never waits for a download.
-- Subtitles need a start time for each line, so `StoryLine` gains one. The scripts' tables hold the times.
+- Subtitles over a video: not built. They need a start time for each line and a setting; the scripts' tables hold the times.
 - **The prologue ships inside the app**, because it plays seconds after the first launch, before a download could finish.
 - **The other 14 download in the background on Wi-Fi**, next chapter first, and are kept on the phone. On mobile data the
   game asks once. Settings shows their size and can delete them.
-- Encode: H.264, 720×1280, about 2.5 Mbit/s. All 475 seconds come to about 150 MB, the prologue to about 14 MB.
+- Encode: H.264 with no visible loss, at the size each video was finished in: the prologue 480×848, 21.8 MB; the Chapter 1
+  opening 1080×1920, 31.5 MB. Subarna: "Don't compress to much".
 - Tests: a scene with no video, a half-finished download, a broken file, Skip, and sound off.
-- **Open:** where the 14 files are hosted. Decide once there are files to host.
+- **Hosting:** Unity Cloud Content Delivery, per Subarna. What to do in the dashboard is in
+  [the plan](2026-12-25-story-videos.md#to-do-in-the-unity-dashboard).
 
 ## Why download at all
 

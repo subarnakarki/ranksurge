@@ -60,6 +60,64 @@ namespace Ranksurge.Tests
             CollectionAssert.Contains(Story.Unlocked(s).Select(x => x.id).ToList(), Story.EndingId(0));
         }
 
+        /// <summary>
+        /// A new player once went from the tutorial's team page straight into Old Market 1 and never saw chapter 1 open.
+        /// Every button that starts a breach asks Story.BeforeFight (CutsceneScreen.ToFight), so this is the rule for all of them.
+        /// </summary>
+        [Test]
+        public void ANewPlayerSeesEachOpeningOnceBeforeADistrictsFirstFight()
+        {
+            var s = Progression.NewSave(storyStart: true);
+            while (Tutorial.Step(s) != TutorialStep.Stage1) Tutorial.Advance(s, Tutorial.Step(s));
+            Assert.AreEqual(Story.OpeningId(0), Story.BeforeFight(s, 0, 0), "the tutorial's first breach");
+            // Closed in the middle of the scene: it is not marked seen, so it plays again.
+            Assert.AreEqual(Story.OpeningId(0), Story.BeforeFight(s, 0, 0));
+            // Watched to the end or skipped.
+            Story.MarkSeen(s, Story.OpeningId(0));
+            Assert.IsNull(Story.BeforeFight(s, 0, 0), "once only, a lost fight goes straight back in");
+            Assert.AreEqual(TutorialStep.Stage1, Tutorial.Step(s), "the scene does not move the guide on");
+
+            for (int d = 1; d < GameData.Districts.Length; d++)
+                Assert.AreEqual(Story.OpeningId(d), Story.BeforeFight(s, d, 0), GameData.Districts[d].id);
+        }
+
+        [Test]
+        public void OnlyTheFirstBreachOnNormalHasAnOpening()
+        {
+            var s = Progression.NewSave(storyStart: true);
+            for (int b = 1; b < GameData.BreachesPerDistrict; b++) Assert.IsNull(Story.BeforeFight(s, 0, b));
+            Assert.IsNull(Story.BeforeFight(s, 0, 0, Difficulty.Medium));
+            Assert.IsNull(Story.BeforeFight(s, 0, 0, Difficulty.Hard));
+        }
+
+        /// <summary>The lines Subarna approved (plans/2026-12-24-cutscene-scripts-v6.md), word for word and in order.</summary>
+        [Test]
+        public void ThePrologueAndChapterOneSayTheApprovedLines()
+        {
+            void Says(string id, params string[] lines) =>
+                CollectionAssert.AreEqual(lines, Story.Get(id).lines.Select(l => Story.SpeakerOf(l).name + ": " + l.text).ToArray(), id);
+            Says(Story.PrologueId,
+                "Kai: Ten years ago, the sky broke. I was nine.",
+                "Kai: That's weird.",
+                "Sera Vance: Most E-ranks run the first time a breach opens in front of them.",
+                "Kai: Most. Not all.",
+                "Sera Vance: What is that chain doing?",
+                "Kai: No idea.",
+                "Sera Vance: Then stay behind me, rookie. And try not to die.");
+            Says(Story.OpeningId(0),
+                "Sera Vance: Goblins don't share. So why is it all going into one pile?",
+                "Kai: Because somebody bigger told them to.",
+                "Kai: Then I'll talk to somebody bigger.");
+            Says(Story.EndingId(0),
+                "Goblin Warlord: Little hunter. Your bones will make a fine crown.",
+                "Kai: Find another one.",
+                "Sera Vance: Nobody binds an Echo. Nobody.",
+                "Narae Seol: Hold still. I'm Narae. I fix people.",
+                "Gunho Pyo: Gunho. I stand in front of them.",
+                "Sera Vance: The Lantern House has a bed free.",
+                "Kai: Then I'm staying.");
+        }
+
         [Test]
         public void MigrateTidiesTheSeenList()
         {

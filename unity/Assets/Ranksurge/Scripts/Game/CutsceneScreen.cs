@@ -52,6 +52,14 @@ namespace Ranksurge.Game
             else app.Show(next());
         }
 
+        /// <summary>Starts a breach, with its district's opening scene first when that is still to be seen (Story.BeforeFight).</summary>
+        public static void ToFight(int district, int breach, IEnumerable<OathId> oaths = null, Difficulty tier = Difficulty.Normal)
+        {
+            GameScreen Fight() => new BattleScreen(district, breach, oaths, tier);
+            string scene = Story.BeforeFight(App.I.Save, district, breach, tier);
+            App.I.Show(scene != null ? new CutsceneScreen(scene, Fight) : Fight());
+        }
+
         protected override void Build()
         {
             if (_scene == null) { App.Show(_next()); return; }

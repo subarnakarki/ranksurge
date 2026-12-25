@@ -236,8 +236,7 @@ namespace Ranksurge.Game
         {
             int d = _d, b = _b; var oaths = _oaths; var t = _t;
             if (!BreachSheet.EnoughForReplay(Save, d, b, t)) return;
-            if (b == 0 && t == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, b, oaths));
-            else App.Show(new BattleScreen(d, b, oaths, t));
+            CutsceneScreen.ToFight(d, b, oaths, t);
         }
     }
 

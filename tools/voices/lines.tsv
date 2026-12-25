@@ -1,24 +1,21 @@
 clip	speaker	line
-prologue-00	narrator	Ten years ago, the sky over Kaelport split open.
-prologue-01	narrator	We called it the Surge. Gold light poured through the crack, and the streets began to tear.
-prologue-02	narrator	Breaches opened in the markets, the harbor and the tunnels. Things came out of them.
-prologue-03	narrator	We called them Echoes. You could kill one. Nobody could keep one.
-prologue-04	narrator	Some of us drank in the Surge and woke up stronger. They called us hunters, ranked from E up, by how much light we could hold.
-prologue-05	narrator	Most E ranks quit in their first year.
-prologue-06	kai	Most. Not all.
-prologue-07	sera	You're the E rank who keeps signing up for the Old Market? That breach eats hunters.
-prologue-08	kai	Then it's hungry. So am I.
-prologue-09	narrator	That night the Old Market breach woke up. And Kai's chain blade did something no hunter's weapon had ever done.
-prologue-10	sera	Stay behind me, rookie. And try not to die.
-open-old-market-00	narrator	Old Market.
-open-old-market-01	sera	The Old Market breach is wide open. Goblins have taken the stalls, and something big is giving the orders.
-open-old-market-02	narrator	Somewhere at the end of the breach, it waits.
+prologue-00	kai	Ten years ago, the sky broke. I was nine.
+prologue-01	kai	That's weird.
+prologue-02	sera	Most E-ranks run the first time a breach opens in front of them.
+prologue-03	kai	Most. Not all.
+prologue-04	sera	What is that chain doing?
+prologue-05	kai	No idea.
+prologue-06	sera	Then stay behind me, rookie. And try not to die.
+open-old-market-00	sera	Goblins don't share. So why is it all going into one pile?
+open-old-market-01	kai	Because somebody bigger told them to.
+open-old-market-02	kai	Then I'll talk to somebody bigger.
 end-old-market-00	boss	Little hunter. Your bones will make a fine crown.
-end-old-market-01	narrator	The Warlord fell, and Kai's chain blade drank in its Echo. No hunter had ever bound one.
-end-old-market-02	narrator	Goblin iron crept onto his shoulder as a spiked pauldron, and his chain learned the Warlord's sweep.
-end-old-market-03	sera	You just did the impossible, rookie. Welcome to the Lantern House.
-end-old-market-04	doha	Gunho Pyo. Tank. Welcome.
-end-old-market-05	mina	Narae Seol. I patch people up. Try not to need me too often.
+end-old-market-01	kai	Find another one.
+end-old-market-02	sera	Nobody binds an Echo. Nobody.
+end-old-market-03	mina	Hold still. I'm Narae. I fix people.
+end-old-market-04	doha	Gunho. I stand in front of them.
+end-old-market-05	sera	The Lantern House has a bed free.
+end-old-market-06	kai	Then I'm staying.
 open-harbor-7-00	narrator	Harbor 7.
 open-harbor-7-01	mina	Smugglers are selling breach cores at Harbor 7. Someone is buying all of them, and paying with gold that doesn't exist.
 open-harbor-7-02	narrator	Somewhere at the end of the breach, it waits.

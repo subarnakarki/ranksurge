@@ -55,12 +55,17 @@ def script():
     src = open(STORY, encoding="utf-8").read()
     dists = re.findall(r'id = "([^"]+)", name = "([^"]+)"', open(GAMEDATA, encoding="utf-8").read()[
         open(GAMEDATA, encoding="utf-8").read().index("Districts ="):])
-    pro = src[src.index("PrologueId, title"):src.index("// One opening")]
-    lines = []
-    for call in re.finditer(r"\b(N|S)\((.*?)\),\s*$", pro, re.M):
-        args = strings(call.group(2))
-        lines.append(("narrator", args[0]) if call.group(1) == "N" else (args[0], args[1]))
-    scenes = [("prologue", lines)]
+    # Scenes written out line by line (the prologue and chapter 1), then the tables for the districts after them.
+    written = src[src.index("PrologueId, title"):src.index("// One opening")]
+    scenes, names = [], {"PrologueId": "prologue", "OpeningId": "open-", "EndingId": "end-"}
+    for part in re.split(r"new StoryScene \{ id = ", "new StoryScene { id = " + written)[1:]:
+        who, d = re.match(r"(\w+)(?:\((\d+)\))?", part).groups()
+        lines = []
+        for call in re.finditer(r"\b([NSB])\((.*?)\),\s*$", part, re.M):
+            args = strings(call.group(2))
+            lines.append(("narrator", args[0]) if call.group(1) == "N" else ("boss", args[2]) if call.group(1) == "B" else (args[0], args[1]))
+        scenes.append((names[who] + (dists[int(d)][0] if d else ""), lines))
+    first = sum(1 for sid, _ in scenes if sid.startswith("open-"))
     opens = [strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", array_block(src, "open"))]
     boss = [strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", array_block(src, "bossLine"))]
     ends = []
@@ -69,7 +74,7 @@ def script():
     extra_src = re.search(r"string\[\]\s+openExtra\s*=\s*\{(.*?)\};", src, re.S).group(1)
     extra = [m.group(1) for m in re.finditer(r'null|"((?:[^"\\]|\\.)*)"', extra_src)]
     assert len(opens) == len(boss) == len(ends) == len(extra), (len(opens), len(boss), len(ends), len(extra))
-    for d, (did, dname) in enumerate(dists[:len(opens)]):
+    for d, (did, dname) in enumerate(dists[first:first + len(opens)]):
         opening = [("narrator", dname + "."), (opens[d][0], opens[d][1])]
         if extra[d] is not None:
             opening.append(("narrator", extra[d]))

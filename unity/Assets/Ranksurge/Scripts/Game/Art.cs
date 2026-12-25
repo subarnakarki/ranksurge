@@ -584,7 +584,7 @@ namespace Ranksurge.Game
             { "ines", new Framing(0.5059f, 0.2385f, 0.3013f) },
             { "jax", new Framing(0.5035f, 0.1370f, 0.2082f) },
             { "juno", new Framing(0.5203f, 0.2113f, 0.2688f) },
-            { "kai", new Framing(0.4853f, 0.1566f, 0.2152f) },
+            { "kai", new Framing(0.4847f, 0.1600f, 0.2125f) },
             { "kai-a", new Framing(0.4355f, 0.1423f, 0.1946f) },
             { "kai-b", new Framing(0.4161f, 0.1506f, 0.2061f) },
             { "kai-c", new Framing(0.4313f, 0.1527f, 0.2050f) },

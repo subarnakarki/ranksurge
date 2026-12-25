@@ -39,7 +39,9 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `oath-icons.js <icons folder> <sheet.png>` | Draws the three oath pictures used by the game and the mocks |
 | `lift_icons.py [--gamma 0.62] [--sheet out.png] [--save] <icons>` | Lightens the shadows of dark round item icons so they read at small size; the sheet shows before and after |
 | `hunter-shots.js <out-dir> <hunter>[:<prop>]...` | Transparent pictures of hunters, weapon in hand, lit like the game's Hunter shader. `YAW`, `CLIP`, `RIM`; `TURN=24` makes a sheet of angles |
-| `battle-shot.js <moments.json> <out-dir> [moment]...` | Pictures of a fight with the game's models, slots, camera fit and backdrop placement, plus where each head and foot lands on screen. Example: `ui-mocks/battle.json`. Shares `game-items.js` (finds the files) and `game-look.js` (shader, face, grips) with `hunter-shots.js` |
+| `battle-shot.js <moments.json> <out-dir> [moment]...` | Pictures of a fight with the game's models, slots, camera fit and backdrop placement, plus where each head and foot lands on screen. Examples: `ui-mocks/battle.json`, `ui-mocks/backdrops.json` (one or two stages of each district). Shares `game-items.js` (finds the files) and `game-look.js` (shader, face, grips) with `hunter-shots.js` |
+| `backdrops.py install\|sheet\|floor` | Puts new battle backdrops into the game at the right size, draws before and after sheets with the floor line, and compares how bright the floors are |
+| `video_list.py <folder>` | Writes `videos.txt`, the list the game reads before it downloads story videos, from the files that go into the bucket |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
 | `monster_sizes.py <sizes.txt>` | Lists every monster's size in battle from `fbx-to-glb.js` output, and flags minions as big as a boss |
 | `battle-scale.js <out.png> <fbx>\|<texture>\|<height>\|<Clip@seconds>\|<label> ...` | Draws models side by side at their battle heights, posed from their clips |

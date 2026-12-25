@@ -424,11 +424,7 @@ namespace Ranksurge.Game
                 string where = tier == Difficulty.Normal ? "" : $" · {Difficulties.Name(tier)}";
                 var label = $"{(boss ? "Boss" : tier == Difficulty.Normal ? "Next breach" : "Next")} · {GameData.Districts[d].name} {d + 1}-{br + 1}{where}\n<size=26>{costLine}</size>";
                 // The first breach of a district opens with its story scene, as it does from the map (Normal only).
-                b = Ui.Button(Root, label, () =>
-                {
-                    if (br == 0 && tier == Difficulty.Normal) CutsceneScreen.PlayOnce(Story.OpeningId(d), () => new BattleScreen(d, br));
-                    else App.Show(new BattleScreen(d, br, null, tier));
-                }, boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
+                b = Ui.Button(Root, label, () => CutsceneScreen.ToFight(d, br, null, tier), boss ? Ui.Style.Danger : Ui.Style.Primary, 40);
             }
             _next = b.GetComponent<RectTransform>();
             _next.AtC(0.5f, 0, 0, 290, 860, 150);
