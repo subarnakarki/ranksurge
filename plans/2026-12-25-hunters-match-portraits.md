@@ -1,6 +1,6 @@
 # Hunters repainted to match their portraits
 
-**Version 1.0** (2026-12-25): the first ten are painted, waiting for a second agent's review and Subarna's look on a phone.
+**Version 1.1** (2026-12-25): twenty are painted, waiting for a second agent's review and Subarna's look on a phone.
 
 Subarna: "i want everyone to look similar to the portrait and high quality". Repainting textures costs no Meshy credits. Shapes,
 skeletons, animations and weapons do not change.
@@ -15,8 +15,11 @@ almost black, which hid folds that are in the texture, and some skin was much pa
 | Step | Hunters | Status |
 |---|---|---|
 | 1 | Lucien, Nadia, Corvin, Tavita, Kofi, Dex, Haru, Teo, Bao, Pip | painted |
-| 2 | the others whose model already matches the portrait, and Kai D to S, about ten at a time | next |
+| 2 | Anselm, Aya, Brigid, Doha, Ezra, Hollis, Odette, Sera, Silas, Suki | painted |
 | 3 | new models: Ines first (her lower legs are stumps), then Isolde, Jax, Lio and Mina | Ines's sheet is made, waiting for approval |
+
+These twenty, with Ines, Jax, Lio and Mina, were all the hunters with a single flat shine. The rest, Kai D to S included, already
+have a shine for each material and are left as they are.
 
 ## How
 
@@ -32,11 +35,15 @@ shine. Each hunter has a recipe in that file. Always start from the unpainted te
 | Core tests, GameCheck, UgsCheck | pass, 0 errors |
 
 In the engine, with the game's own lighting: [first five](art/hunters-match-portraits-1/engine-before-after-1.jpg),
-[last five](art/hunters-match-portraits-1/engine-before-after-2.jpg). The before and after idle poses are different moments of
-the same clips. Preview, not in-engine: [all ten at the same scale](art/hunters-match-portraits-1/same-scale.jpg).
+[last five](art/hunters-match-portraits-1/engine-before-after-2.jpg);
+second ten: [first five](art/hunters-match-portraits-2/engine-before-after-1.jpg),
+[last five](art/hunters-match-portraits-2/engine-before-after-2.jpg). The before and after idle poses are different moments of
+the same clips. Preview, not in-engine: [first ten](art/hunters-match-portraits-1/same-scale.jpg) and
+[second ten](art/hunters-match-portraits-2/same-scale.jpg) at the same scale.
 
 ## Paint cannot fix
 
 - Bao's jacket has torn, floating pieces at the hem and cuffs. They are in the 3D shape.
 - Pip smiles; the portrait is serious. Nadia's scarf is brown knit; the portrait's is blue. Corvin wears an apron the portrait lacks.
+- Anselm stands much shorter than the others in the engine pictures. He did before the repaint too.
 - Kofi's shoes had light stripes like a real brand's. They are painted out.
