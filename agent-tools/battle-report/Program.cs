@@ -8,6 +8,8 @@
 //   dealt / taken   what left a health bar or a shield; the part of a last hit beyond the target's health is not counted
 //   burn, poison    credited to whoever last put it on; "taken" for the one who has it
 //   healed          health that came back; "over" is healing past full health
+//   reflected       damage a Reflect shield sends back: in dealt and knockouts, but no move's own
+//   cleansed        bad statuses a healer took off; pushed, gained: turn bar taken from the other side and given to their own, 1 = a whole turn
 //   shield          shield that was added; "over" is shield past the cap. blocked: damage your own shield soaked up
 //   turns lost, misses   counted for the one who lost them and credited to whoever last put on the stun, charm or blind
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using Ranksurge.Core;
@@ -19,8 +21,8 @@ sealed class Row
     public double dealt { get; set; } public double taken { get; set; } public double blocked { get; set; } public double healed { get; set; } public double healOver { get; set; } public double healGot { get; set; }
     public double shield { get; set; } public double shieldOver { get; set; } public double shieldGot { get; set; } public double overTime { get; set; } public double reflected { get; set; }
     public int hits { get; set; } public int crits { get; set; } public int kills { get; set; } public int turns { get; set; } public int lost { get; set; } public int cost { get; set; } public int missed { get; set; } public int madeMiss { get; set; }
-    public double best { get; set; } public string bestMove { get; set; } public string bestOn { get; set; } public double pushed { get; set; }
-    public Dictionary<string, Move> moves { get; set; } = new(); public Dictionary<string, double> from { get; set; } = new();
+    public double gained { get; set; } public int cleansed { get; set; } public double best { get; set; } public string bestMove { get; set; } public string bestOn { get; set; } public double pushed { get; set; }
+    public Dictionary<string, Move> moves { get; set; } = new(); public Dictionary<string, double> from { get; set; } = new(); public Dictionary<string, double> ticks { get; set; } = new();
     public Dictionary<string, int> gave { get; set; } = new(); public Dictionary<string, int> got { get; set; } = new();
 }
 sealed class Move { public int used { get; set; } public double damage { get; set; } public double healed { get; set; } public double shield { get; set; } }
@@ -44,7 +46,7 @@ static class Program
         var rows = b.Units.ToDictionary(u => u.id, u => new Row { id = u.id, key = u.defId, name = u.name, side = u.side.ToString(), type = u.affinity.ToString(), boss = u.boss, hunter = u.kind == UnitKind.Hunter, level = u.level, hp = u.hp, maxHp = u.maxHp });
         var shield = rows.Keys.ToDictionary(k => k, _ => 0.0);
         var by = new Dictionary<(string, StatusId), string>(); // who last put this status on this unit
-        Row actor = null; Move move = null; string moveName = null;
+        Row actor = null; Move move = null; string moveName = null; int turn = 0; BattleEvent last = null;
         void Note(BattleEvent e)
         {
             Row src = e.sourceId != null ? rows[e.sourceId] : null, t = e.targetId != null ? rows[e.targetId] : e.unitId != null ? rows[e.unitId] : null;
@@ -58,13 +60,13 @@ static class Program
                     if (e.miss) { src.missed++; if (by.TryGetValue((src.id, StatusId.Blind), out var bl)) rows[bl].madeMiss++; break; }
                     double real = e.absorbed + (t.hp - e.hp); t.hp = e.hp; shield[t.id] = e.shield;
                     src.dealt += real; t.taken += real; t.blocked += e.absorbed; Add(t.from, src.id, real);
-                    if (src != actor) { src.reflected += real; break; } // a shield that hits back
+                    if (src != actor) { src.reflected += real; if (e.hp <= 0) src.kills++; break; } // a shield that hits back
                     src.hits++; if (e.crit) src.crits++; move.damage += real;
                     if (real > src.best) { src.best = real; src.bestMove = moveName; src.bestOn = t.id; }
                     if (e.hp <= 0) src.kills++; break;
                 case EventType.StatusTick:
                     double lost = t.hp - e.hp; t.hp = e.hp; t.taken += lost;
-                    if (by.TryGetValue((t.id, e.status), out var who)) { rows[who].dealt += lost; rows[who].overTime += lost; Add(t.from, e.status.ToString(), lost); if (e.hp <= 0) rows[who].kills++; }
+                    if (by.TryGetValue((t.id, e.status), out var who)) { rows[who].dealt += lost; rows[who].overTime += lost; Add(rows[who].ticks, e.status.ToString(), lost); Add(t.from, e.status.ToString(), lost); if (e.hp <= 0) rows[who].kills++; }
                     break;
                 case EventType.Heal:
                     double up = e.hp - t.hp; t.hp = e.hp; src.healed += up; src.healOver += Math.Max(0, e.amount - up); t.healGot += up; if (src == actor) move.healed += up; break;
@@ -72,14 +74,21 @@ static class Program
                     double more = Math.Max(0, e.shield - shield[t.id]); shield[t.id] = e.shield; src.shield += more; src.shieldOver += Math.Max(0, e.amount - more); t.shieldGot += more; if (src == actor) move.shield += more; break;
                 case EventType.StatusAdded: by[(t.id, e.status)] = e.sourceId; Add(src.gave, e.status.ToString()); Add(t.got, e.status.ToString()); break;
                 case EventType.Stunned: t.lost++; if (by.TryGetValue((t.id, e.status), out var st)) rows[st].cost++; break;
-                case EventType.TurnMeterPush: if (e.amountF > 0) src.pushed += e.amountF; break;
-                case EventType.Death: t.fell = b.Turn; break;
+                case EventType.TurnMeterPush: if (e.amountF > 0) src.pushed += e.amountF; else src.gained -= e.amountF; break;
+                // A Radiant healer takes one bad status off each ally right after healing them. (The Cleanse gear set does too; this tool plays without gear.)
+                case EventType.StatusExpired: if (last?.type == EventType.Heal && last.targetId == e.unitId && actor.type == "Radiant" && Battle.IsDebuff(e.status)) actor.cleansed++; break;
+                case EventType.Death: t.fell = turn; break;
             }
+            last = e;
         }
         while (true)
         {
-            var start = new List<BattleEvent>(); var id = b.NextActor(start); start.ForEach(Note);
+            // One call can pass several turns: a unit that dies to Burn or Poison, or loses its turn, ends its own turn inside it.
+            turn = b.Turn + 1;
+            var start = new List<BattleEvent>(); var id = b.NextActor(start);
+            foreach (var e in start) { Note(e); if (e.type == EventType.Death || e.type == EventType.Stunned) turn++; }
             if (id == null) break;
+            turn = b.Turn;
             b.Act(b.AutoAction(id)).ForEach(Note);
         }
         return (b.Outcome.Value, b.Turn, rows.Values.ToList());
@@ -127,9 +136,10 @@ static class Program
                     runs.Add(new { won = o.won, one.turns, units = one.rows }); rows.Add(one.rows);
                     total.runs++; total.energySpent += o.energySpent; if (!o.won) break;
                     total.wins++; total.gold += o.gold; total.xp += o.xp; total.crystals += o.crystals; total.kaiLevelsGained += o.kaiLevelsGained; total.loot.AddRange(o.loot);
+                    total.stones += o.stones; total.dailyQuestCrystals += o.dailyQuestCrystals; for (int k = 0; k < o.cores.Length; k++) total.cores[k] += o.cores[k];
                 }
                 if (!fixedSeed && (total.wins == repeat) != want) continue;
-                data = new { seed, where, asked = repeat, total.wins, total.gold, total.xp, total.crystals, total.energySpent, total.kaiLevelsGained, loot = total.loot.Select(x => new { x.name, rarity = x.rarity.ToString(), slot = x.slot.ToString() }), runs };
+                data = new { seed, where, asked = repeat, total.wins, total.gold, total.xp, total.crystals, total.energySpent, total.kaiLevelsGained, total.stones, total.dailyQuestCrystals, cores = Infusion.Kinds.Where(k => total.cores[(int)k] > 0).ToDictionary(k => k.ToString(), k => total.cores[(int)k]), loot = total.loot.Select(x => new { x.name, rarity = x.rarity.ToString(), slot = x.slot.ToString() }), runs };
                 Console.Error.WriteLine($"seed {seed}: won {total.wins} of {total.runs}"); foreach (var x in rows) Print(x);
             }
             else

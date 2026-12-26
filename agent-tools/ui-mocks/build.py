@@ -1,4 +1,4 @@
-"""Builds the UI mocks from screens.py and gear_screens.py.
+"""Builds the UI mocks from screens.py, gear_screens.py, theme_screens.py and report_screens.py.
 usage: python build.py <asset-dir> <out-dir> [urls.json|-] [only]
 Without urls.json the pages point at the asset files and carry a small stand-in for the canvas runtime, for shoot.js.
 `only` builds just the screens whose names start with it, e.g. Report.
