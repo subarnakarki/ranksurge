@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Hunters repainted to match their portraits](2026-12-25-hunters-match-portraits.md) | Repaints hunters' textures closer to their portraits, with a shine for each material, and lists who needs a new model | 1.0: first ten painted, waits for review and a phone check |
 | [Kai's E-rank model from his new portrait](2026-12-25-kai-e-model-new-portrait.md) | A new 3D model for Kai at rank E, made in Meshy from the portrait picked on 2026-12-25, with the same clips and blade | 1.3: built, reviewed and repainted, waits for a phone check |
 | [Track Unity's .meta files](2026-12-25-track-unity-meta-files.md) | Asset IDs, project settings and package versions are committed; the prefabs, materials and controllers that scripts build are ignored | 1.0: built |
 | [Story videos in the game](2026-12-25-story-videos.md) | The prologue video inside the app, later scenes downloaded after install from Unity Cloud Content Delivery, and what to do in the Unity dashboard | 1.4: built, waits for the bucket and a phone check |

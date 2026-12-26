@@ -51,6 +51,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `paint_hair_slivers.py <in.glb> <base.jpg> <out.jpg> <thickness> <mark\|paint>` | Paints skin-coloured hair tips dark; `mark` shows them first |
 | `bake_folds.py <model> <out folder> <ao\|edge\|pos>` | Maps of fold shadows, worn edges and position, for repainting a texture |
 | `paint_kai_e.py <base> <shine> <maps> <out folder> [strength]` | Paints folds, wear and per-material shine onto Kai E from those maps |
+| `repaint_hunter.py <hunter> <textures> <maps> <out folder> [strength]` | Repaints a hunter closer to the portrait, with a shine for each material; add a recipe per hunter |
 | `../tools/models/reduce_glb.py <in.glb> <out.glb> [triangles] [--hair-tips]` | Welds and reduces a generated GLB before Meshy rigs it |
 | `../tools/models/smooth_armpits.py <in.fbx> <out.fbx> [passes] [radius]` | Spreads the skin weights where a sleeve meets a jacket, so a raised arm doesn't stretch it |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
