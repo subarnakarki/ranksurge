@@ -321,10 +321,10 @@ namespace Ranksurge.Core
                 {
                     double d = JsMath.Round(a.maxHp * Rules.BurnShare * MarkMult(a));
                     a.hp = Math.Max(Floor(a), a.hp - d);
-                    ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Burn, amount = (int)d, hp = a.hp, shield = a.shield });
+                    ev.Add(new BattleEvent { type = EventType.StatusTick, turn = _turn, unitId = a.id, status = StatusId.Burn, amount = (int)d, hp = a.hp, shield = a.shield });
                     if (a.hp <= 0)
                     {
-                        ev.Add(new BattleEvent { type = EventType.Death, unitId = a.id });
+                        ev.Add(new BattleEvent { type = EventType.Death, turn = _turn, unitId = a.id });
                         _active = null;
                         CheckEnd(ev);
                         continue;
@@ -336,10 +336,10 @@ namespace Ranksurge.Core
                 {
                     double d = JsMath.Round(a.maxHp * Rules.PoisonShare * Math.Max(1, poison.stacks) * MarkMult(a));
                     a.hp = Math.Max(Floor(a), a.hp - d);
-                    ev.Add(new BattleEvent { type = EventType.StatusTick, unitId = a.id, status = StatusId.Poison, stacks = poison.stacks, amount = (int)d, hp = a.hp, shield = a.shield });
+                    ev.Add(new BattleEvent { type = EventType.StatusTick, turn = _turn, unitId = a.id, status = StatusId.Poison, stacks = poison.stacks, amount = (int)d, hp = a.hp, shield = a.shield });
                     if (a.hp <= 0)
                     {
-                        ev.Add(new BattleEvent { type = EventType.Death, unitId = a.id });
+                        ev.Add(new BattleEvent { type = EventType.Death, turn = _turn, unitId = a.id });
                         _active = null;
                         CheckEnd(ev);
                         continue;
@@ -440,8 +440,9 @@ namespace Ranksurge.Core
             bool surged = false;
             void GainMeter(Unit u, double amount)
             {
+                double before = u.tm;
                 u.tm = Math.Min(100, u.tm + amount);
-                ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = u.id, amountF = -amount / 100, turnMeter = u.tm / 100 });
+                ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = u.id, amountF = -amount / 100, gained = Math.Max(0, u.tm - before) / 100, turnMeter = u.tm / 100 });
             }
             void Burn(Unit t, int turns)
             {
@@ -578,7 +579,7 @@ namespace Ranksurge.Core
                         if (bad != null)
                         {
                             t.statuses.Remove(bad);
-                            ev.Add(new BattleEvent { type = EventType.StatusExpired, unitId = t.id, status = bad.id });
+                            ev.Add(new BattleEvent { type = EventType.StatusExpired, unitId = t.id, sourceId = a.id, status = bad.id }); // a source only when someone took it off
                         }
                     }
                 }
@@ -631,11 +632,12 @@ namespace Ranksurge.Core
 
             foreach (var t in foes.Append(a))
                 if (t.hp <= 0 && !ev.Any(e => e.type == EventType.Death && e.unitId == t.id))
-                    ev.Add(new BattleEvent { type = EventType.Death, unitId = t.id });
+                    ev.Add(new BattleEvent { type = EventType.Death, turn = _turn, unitId = t.id });
             if (isUlt && a.Has(SetEffect.Momentum) && a.hp > 0)
             {
+                double before = a.tm;
                 a.tm = Math.Min(100, a.tm + GearSets.MomentumMeter);
-                ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = a.id, amountF = -GearSets.MomentumMeter / 100, turnMeter = a.tm / 100 });
+                ev.Add(new BattleEvent { type = EventType.TurnMeterPush, sourceId = a.id, targetId = a.id, amountF = -GearSets.MomentumMeter / 100, gained = Math.Max(0, a.tm - before) / 100, turnMeter = a.tm / 100 });
             }
 
             if (isUlt && a.hp > 0 && a.Partner(DuoEffect.RallyCall) is Unit rp) GainMeter(rp, Resonance.RallyCallMeter);
@@ -671,7 +673,7 @@ namespace Ranksurge.Core
             bool enemyAlive = _units.Any(u => u.side == Side.Enemy && u.hp > 0);
             if (!enemyAlive) _result = Side.Ally;
             else if (!allyAlive || _turn >= Rules.MaxTurns) _result = Side.Enemy;
-            if (_result != null) ev.Add(new BattleEvent { type = EventType.End, winner = _result.Value });
+            if (_result != null) ev.Add(new BattleEvent { type = EventType.End, turn = _turn, winner = _result.Value });
         }
 
         // ---------- internals ----------
@@ -780,13 +782,15 @@ namespace Ranksurge.Core
             public Side winner;
             public int turns, allyActions, ultimates;
             public List<BattleEvent> events = new List<BattleEvent>();
+            /// <summary>Everyone as the fight began, for <see cref="FightTotals"/>.</summary>
+            public List<UnitState> units;
         }
 
         /// <summary>Runs a battle to the end on Auto (balance tests, skip, simulations).</summary>
         public static Result Run(BattleSetup setup, Options opts = null, Func<Battle, string, BattleAction?> choose = null)
         {
             var b = new Battle(setup, opts);
-            var r = new Result();
+            var r = new Result { units = b.Units };
             string id;
             while ((id = b.NextActor(r.events)) != null)
             {

@@ -9,7 +9,7 @@ The fights in fights.json, all with ../battle-report (F is its folder for output
 """
 import json, os, sys
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fights.json')
-ADD = 'dealt taken blocked healed healOver healGot shield shieldOver shieldGot overTime hits crits kills turns lost cost missed madeMiss reflected cleansed pushed gained'.split()
+ADD = 'dealt taken blocked healed healOver healGot shield shieldGot overTime hits crits kills turns lost cost missed madeMiss reflected cleansed pushed gained'.split()
 
 def tidy(units):
     for u in units:
@@ -41,7 +41,7 @@ def merge(runs):
             k = (u['side'], u['key'], u['boss']); seen[k] = seen.get(k, 0) + 1; r = rows[k + (seen[k],)]
             for x in ADD: r[x] += u[x]
             r['falls'] += u['fell'] > 0; r['fights'] += 1; r['level'] = max(r['level'], u['level']); r['low'] = min(r['low'], u['level'])
-            if u['best'] > r['best']: r.update(best=u['best'], bestMove=u['bestMove'], bestOn=ids[u['bestOn']])
+            if u['best'] > r['best']: r.update(best=u['best'], bestMove=u['bestMove'], bestOn=u['bestOn'])
             for a, b in u['from'].items(): a = ids.get(a, a); r['from'][a] = r['from'].get(a, 0) + b
             for x in ('gave', 'got', 'ticks'):
                 for a, b in u[x].items(): r[x][a] = r[x].get(a, 0) + b

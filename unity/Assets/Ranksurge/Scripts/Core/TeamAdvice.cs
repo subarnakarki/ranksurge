@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -16,7 +17,9 @@ namespace Ranksurge.Core
         public string LastBlow { get; private set; }
 
         readonly Dictionary<string, string> _keys = new Dictionary<string, string>();
-        readonly Dictionary<string, int> _taken = new Dictionary<string, int>();
+        /// <summary>What everyone on both sides did, for the battle report.</summary>
+        public FightTotals Totals { get; }
+
         readonly HashSet<string> _bosses;
         string _hitBoss;
 
@@ -24,11 +27,14 @@ namespace Ranksurge.Core
         public FightReview(IEnumerable<UnitState> units)
         {
             _bosses = new HashSet<string>(units.Where(u => u.side == Side.Enemy && u.boss).Select(u => u.id));
+            Totals = new FightTotals(units);
             foreach (var u in units.Where(u => u.side == Side.Ally)) _keys[u.id] = u.kind == UnitKind.Hunter ? u.defId : "echo:" + u.defId;
         }
 
+        /// <param name="turn">The turn now, for events that carry none.</param>
         public void Note(IEnumerable<BattleEvent> events, int turn)
         {
+            Totals.Note(events);
             if (turn > Turns) Turns = turn;
             foreach (var e in events)
             {
@@ -36,17 +42,17 @@ namespace Ranksurge.Core
                     _hitBoss = e.sourceId != null && _keys.TryGetValue(e.sourceId, out var by) ? by : null;
                 if (e.type == EventType.StatusTick && _bosses.Contains(e.unitId)) _hitBoss = null; // a burn has no one's name on it
                 if (e.type == EventType.Death && _bosses.Contains(e.unitId)) LastBlow = _hitBoss;
-                if (e.type == EventType.Death) { if (_keys.TryGetValue(e.unitId, out var who)) Fell.Add(new Fall { key = who, turn = turn }); continue; }
-                if (e.targetId == null || !_keys.TryGetValue(e.targetId, out var key)) continue;
-                if (e.type == EventType.Damage) { _taken.TryGetValue(key, out int sum); _taken[key] = sum + e.amount; }
-                else if (e.type == EventType.Heal) Healed = true;
+                if (e.type == EventType.Death) { if (_keys.TryGetValue(e.unitId, out var who)) Fell.Add(new Fall { key = who, turn = e.turn > 0 ? e.turn : turn }); continue; }
+                if (e.targetId == null || !_keys.ContainsKey(e.targetId)) continue;
+                if (e.type == EventType.Heal) Healed = true;
                 else if (e.type == EventType.Shield) Shielded = true;
             }
         }
 
-        public int Taken(string key) => _taken.TryGetValue(key, out int v) ? v : 0;
+        /// <summary>Damage taken, the same number the battle report shows.</summary>
+        public int Taken(string key) => (int)Math.Round(Totals.fighters.Where(f => f.side == Side.Ally && f.key == key).Sum(f => f.taken));
         /// <summary>The team member who took the most damage, or null when nobody was hit.</summary>
-        public string MostHurt => _taken.Count == 0 ? null : _taken.OrderByDescending(x => x.Value).First().Key;
+        public string MostHurt => Totals.fighters.Where(f => f.side == Side.Ally && f.taken > 0).OrderByDescending(f => f.taken).FirstOrDefault()?.key;
     }
 
     /// <summary>One thing to change before a fight: a swap, training or gear.</summary>

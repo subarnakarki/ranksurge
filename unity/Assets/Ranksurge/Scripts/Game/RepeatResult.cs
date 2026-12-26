@@ -22,7 +22,7 @@ namespace Ranksurge.Game
             var panel = Rift.Panel(shade.transform, Rift.Box, "panel");
             // Its width first: words measured in a panel that has none yet wrap at every letter, and made it many screens tall.
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, Width, 1000);
-            Rift.Head(panel.transform, r.stoppedByLoss ? $"Won {r.wins}, then lost" : $"Won {r.wins} of {r.runs}", 112, any ? Rift.Ask : Rift.Text, TextAnchor.MiddleLeft).Fits(70).rectTransform.Strip(true, -26, 128, 44);
+            Rift.Head(panel.transform, BattleReport.RepeatLine(r), 112, any ? Rift.Ask : Rift.Text, TextAnchor.MiddleLeft).Fits(70).rectTransform.Strip(true, -26, 128, 44);
             string place = $"{Arena.StageName(d, b)}{(tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(tier))}";
             Rift.Words(panel.transform, r.stoppedByLoss ? $"{place}. The loss ended the {times} repeats early" : place, 40, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -152, 56, 46);
             float mx = 46;
@@ -50,7 +50,7 @@ namespace Ranksurge.Game
             var all = ItemArt.ByRarity(r.loot).ToList();
             var shown = all.Take(MaxTiles).ToList();
             float top = 316, gear = 74 + (shown.Count + 4) / 5 * (h + gap) + (all.Count > MaxTiles ? 124 : 0);
-            const float buttons = 210;
+            const float buttons = 386;
             if (lines.Count > 0)
             {
                 var summary = Rift.Words(panel.transform, string.Join("\n", lines), 38, Rift.Text);
@@ -78,8 +78,10 @@ namespace Ranksurge.Game
             }
             panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, Width, bottom + buttons);
 
-            Ui.Button(panel.transform, $"{times} more", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths, tier); }, Ui.Style.Secondary, 46).Rt().AtC(0.5f, 0, -228, 108, 430, 140);
-            Ui.Button(panel.transform, "Done", () => App.I.Show(new MapScreen(d)), Ui.Style.Primary, 46).Rt().AtC(0.5f, 0, 228, 108, 430, 140);
+            var report = new BattleReport(r.fights.ToArray()) { place = place, result = BattleReport.RepeatLine(r) };
+            Rift.Button(panel.transform, $"{times} more", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths, tier); }, 44, Rift.Lift).Rt().At(0, 0, 46, 214, 436, 130);
+            BattleReportPage.Button(panel.transform, root, report, Rift.Lift).Rt().At(1, 0, -46, 214, 436, 130);
+            Rift.Main(panel.transform, "Done", () => App.I.Show(new MapScreen(d))).Rt().Strip(false, 36, 158, 46);
         }
     }
 }

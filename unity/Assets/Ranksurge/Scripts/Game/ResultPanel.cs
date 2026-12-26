@@ -136,13 +136,11 @@ namespace Ranksurge.Game
                     y += h + 14;
                 }
             }
-            float half = Rift.Wide / 2 - 10;
-            Rift.Button(_ui, "Leave", Map).Rt().At(0, 0, Rift.Side, 226, half, 124);
-            Rift.Button(_ui, "Change the team", () =>
+            Row(Rift.Button(_ui, "Leave", Map), Rift.Button(_ui, _review != null ? "Change team" : "Change the team", () =>
             {
                 int d = _district, b = _breach; var t = _o.tier; var oaths = _oaths;
                 App.I.Show(new TeamScreen(TeamScreen.Fight.At(d, b, t), () => App.I.Show(new FightScreen(d, b, t, oaths))));
-            }).Rt().At(1, 0, -Rift.Side, 226, half, 124);
+            }));
             var fix = _pick >= 0 && _pick < _fixes.Count ? _fixes[_pick] : null;
             Rift.Main(_ui, FixWords.Retry(fix), () =>
             {
@@ -151,6 +149,17 @@ namespace Ranksurge.Game
                 App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier));
             }).Rt().Strip(false, 40, 164, Rift.Side);
             OverlayBack.Set(_page.gameObject, Map);
+        }
+
+        /// <summary>The grey buttons over the main one, with the battle report between them.</summary>
+        void Row(Button left, Button right)
+        {
+            int n = _review != null ? 3 : 2; const float gap = 20; float w = (Rift.Wide - gap * (n - 1)) / n;
+            left.Rt().At(0, 0, Rift.Side, 226, w, 124);
+            right.Rt().At(1, 0, -Rift.Side, 226, w, 124);
+            if (_review == null) return;
+            var place = Arena.StageName(_district, _breach) + (_o.tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(_o.tier));
+            BattleReportPage.Button(_ui, _root, new BattleReport(_review.Totals) { place = place }).Rt().At(0.5f, 0, 0, 226, w, 124);
         }
 
         void Map() => Leave(() => App.I.Show(new MapScreen(_district)));
@@ -300,11 +309,9 @@ namespace Ranksurge.Game
 
         void WayOn()
         {
-            float half = Rift.Wide / 2 - 10;
-            Rift.Button(_ui, "Map", Map).Rt().At(0, 0, Rift.Side, 226, half, 124);
             OverlayBack.Set(_page.gameObject, Map);
             // The same breach again from here (Subarna, 2026-12-15), through the energy gate.
-            Rift.Button(_ui, "Fight again", () => { if (Affordable) Leave(() => App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier))); }).Rt().At(1, 0, -Rift.Side, 226, half, 124);
+            Row(Rift.Button(_ui, "Map", Map), Rift.Button(_ui, "Fight again", () => { if (Affordable) Leave(() => App.I.Show(new BattleScreen(_district, _breach, _oaths, _o.tier))); }));
             string ending = _o.districtCleared >= 0 ? Story.EndingId(_o.districtCleared) : null;
             Button go;
             if (ending != null && !Story.Seen(_save, ending))

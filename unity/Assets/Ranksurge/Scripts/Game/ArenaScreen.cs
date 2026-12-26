@@ -153,7 +153,7 @@ namespace Ranksurge.Game
     /// <summary>The arena's result: win or loss, points moved, tier change and the payout.</summary>
     public sealed class ArenaResult
     {
-        public static void Open(RectTransform root, Rival rival, LadderOutcome o)
+        public static void Open(RectTransform root, Rival rival, LadderOutcome o, FightReview review)
         {
             var shade = Ui.Image(root, Art.Pixel, new Color(0, 0, 0, 0), "arena-result");
             shade.rectTransform.Fill();
@@ -161,7 +161,7 @@ namespace Ranksurge.Game
             App.I.StartCoroutine(Tween.Value(0.4f, k => { if (shade) shade.color = Palette.NavyDeep.WithA(0.72f * k); }, Ease.OutQuad));
 
             var p = Rift.Panel(shade.transform, Rift.Box, "panel");
-            p.rectTransform.AtC(0.5f, 0.5f, 0, 40, 960, 800);
+            p.rectTransform.AtC(0.5f, 0.5f, 0, 40, 960, 960);
             var tc = ArenaScreen.TierColor(o.tierAfter);
             Rift.Head(p.transform, o.won ? "You won" : "You lost", 132, o.won ? Rift.Ask : Rift.Text, TextAnchor.MiddleLeft).rectTransform.Strip(true, -28, 150, 48);
             Rift.Words(p.transform, "Against " + rival.name, 42, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -178, 60, 48);
@@ -176,8 +176,9 @@ namespace Ranksurge.Game
             }
             else Rift.Words(p.transform, "Train your hunters or give them better gear. The weaker guild is a safer fight.", 40, Rift.Text).rectTransform.Strip(true, -456, 120, 48);
 
-            Ui.Button(p.transform, "Home", () => App.I.Show(new HomeScreen()), Ui.Style.Secondary, 46).Rt().AtC(0.5f, 0, -220, 112, 420, 144);
-            Ui.Button(p.transform, "Next rival", () => App.I.Show(new ArenaScreen()), Ui.Style.Primary, 46).Rt().AtC(0.5f, 0, 220, 112, 420, 144);
+            Rift.Button(p.transform, "Home", () => App.I.Show(new HomeScreen()), 44, Rift.Lift).Rt().At(0, 0, 40, 214, 430, 130);
+            BattleReportPage.Button(p.transform, root, new BattleReport(review.Totals) { place = "Against " + rival.name, foes = "Rivals" }, Rift.Lift).Rt().At(1, 0, -40, 214, 430, 130);
+            Rift.Main(p.transform, "Next rival", () => App.I.Show(new ArenaScreen())).Rt().Strip(false, 36, 158, 40);
             OverlayBack.Set(shade.gameObject, () => App.I.Show(new ArenaScreen()));
 
             p.transform.localScale = Vector3.one * 0.85f;
