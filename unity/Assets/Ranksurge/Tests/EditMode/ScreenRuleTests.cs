@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 #if UNITY_5_3_OR_NEWER
 using System.Collections.Generic;
+using Ranksurge.Core;
 using Ranksurge.Game;
 using UnityEngine;
 using UnityEngine.UI;
@@ -106,6 +107,37 @@ namespace Ranksurge.Tests
                 UnityEngine.Object.DestroyImmediate(b.gameObject);
                 Assert.IsTrue(OverlayBack.CloseTop(root));
                 Assert.AreEqual("ba", closed);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root.gameObject); }
+        }
+
+        /// <summary>The panel once measured its words before it had a width, came out many screens tall and showed nothing (2026-12-26).</summary>
+        [TestCase(0, 1)]
+        [TestCase(3, 1)]
+        [TestCase(40, 1)]
+        [TestCase(40, 50)]
+        public void TheRepeatResultStaysOnTheScreen(int pieces, int levelUps)
+        {
+            var root = new GameObject("root", typeof(RectTransform)).GetComponent<RectTransform>();
+            root.sizeDelta = new Vector2(1080, 1920); // the shortest phone
+            try
+            {
+                var r = new RepeatOutcome { runs = 10, wins = 10, gold = 2600, xp = 990, energySpent = 80, kaiLevelsGained = 1, statPointsGained = 5, stones = 10, echoShards = 5, echoShardsFor = "wolf", dailyQuestCrystals = 300, autoSalvaged = 4, autoGold = 90, overflow = 3, overflowGold = 60, cores = new[] { 2, 4, 4, 1 } };
+                r.leveledUp.AddRange(GameData.Hunters.Keys.Take(levelUps));
+                for (int i = 0; i < pieces; i++) r.loot.Add(new GearItem { id = "g" + i, name = "Worn Chain Blade", slot = GearSlot.Weapon, itemLevel = 1 });
+                RepeatResult.Open(root, new PlayerSave(), 1, 3, 10, new List<OathId>(), r);
+
+                var panel = (RectTransform)root.Find("repeat-result/panel");
+                Assert.LessOrEqual(panel.rect.height, root.rect.height, "taller than the screen");
+                Rect Box(RectTransform x) { var c = new Vector3[4]; x.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
+                var screen = Box(root);
+                var buttons = panel.GetComponentsInChildren<Button>().Where(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Done" || t.text == "10 more")).ToList();
+                Assert.AreEqual(2, buttons.Count);
+                foreach (var b in buttons)
+                {
+                    var box = Box((RectTransform)b.transform);
+                    Assert.IsTrue(box.yMin >= screen.yMin && box.yMax <= screen.yMax, "a button is off the screen");
+                }
             }
             finally { UnityEngine.Object.DestroyImmediate(root.gameObject); }
         }

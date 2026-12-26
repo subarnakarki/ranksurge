@@ -10,6 +10,7 @@ namespace Ranksurge.Game
     public static class RepeatResult
     {
         const int MaxTiles = 10;
+        const float Width = 984;
 
         public static void Open(RectTransform root, PlayerSave s, int d, int b, int times, List<OathId> oaths, RepeatOutcome r,
             Difficulty tier = Difficulty.Normal)
@@ -19,6 +20,8 @@ namespace Ranksurge.Game
 
             bool any = r.wins > 0;
             var panel = Rift.Panel(shade.transform, Rift.Box, "panel");
+            // Its width first: words measured in a panel that has none yet wrap at every letter, and made it many screens tall.
+            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, Width, 1000);
             Rift.Head(panel.transform, r.stoppedByLoss ? $"Won {r.wins}, then lost" : $"Won {r.wins} of {r.runs}", 112, any ? Rift.Ask : Rift.Text, TextAnchor.MiddleLeft).Fits(70).rectTransform.Strip(true, -26, 128, 44);
             string place = $"{Arena.StageName(d, b)}{(tier == Difficulty.Normal ? "" : ", " + Difficulties.Name(tier))}";
             Rift.Words(panel.transform, r.stoppedByLoss ? $"{place}. The loss ended the {times} repeats early" : place, 40, Rift.Dim, TextAnchor.MiddleLeft).Fits().rectTransform.Strip(true, -152, 56, 46);
@@ -43,17 +46,22 @@ namespace Ranksurge.Game
             if (r.dailyQuestCrystals > 0) lines.Add($"Daily quest done: +{r.dailyQuestCrystals} crystals");
             if (r.autoSalvaged > 0) lines.Add($"Sold {r.autoSalvaged} drop{(r.autoSalvaged > 1 ? "s" : "")} by your rule for {r.autoGold:N0} gold");
             if (r.overflow > 0) lines.Add($"<color=#FFCF6B>Stash full: {r.overflow} item{(r.overflow > 1 ? "s" : "")} turned into {r.overflowGold:N0} gold</color>");
-            float top = 316;
+            const float w = 166, h = 224, gap = 16;
+            var all = ItemArt.ByRarity(r.loot).ToList();
+            var shown = all.Take(MaxTiles).ToList();
+            float top = 316, gear = 74 + (shown.Count + 4) / 5 * (h + gap) + (all.Count > MaxTiles ? 124 : 0);
+            const float buttons = 210;
             if (lines.Count > 0)
             {
                 var summary = Rift.Words(panel.transform, string.Join("\n", lines), 38, Rift.Text);
                 summary.rectTransform.Strip(true, -top, 100, 46);
-                top += summary.preferredHeight + 24;
+                // The gear and the buttons always stay on the screen: a summary too long for the rest shrinks to it.
+                float room = shade.rectTransform.rect.height - 40 - top - 24 - gear - buttons, tall = Mathf.Min(summary.preferredHeight, Mathf.Max(100, room));
+                if (tall < summary.preferredHeight) summary.Fits(20);
+                summary.rectTransform.Strip(true, -top, tall, 46);
+                top += tall + 24;
             }
             Rift.Words(panel.transform, r.loot.Count == 0 ? "No gear dropped" : $"{r.loot.Count} gear. Tap one to look at it", 40, Rift.Text, TextAnchor.MiddleLeft, true).rectTransform.Strip(true, -top, 56, 46);
-            const float w = 166, h = 224, gap = 16;
-            var all = ItemArt.ByRarity(r.loot).ToList();
-            var shown = all.Take(MaxTiles).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
                 int nth = i;
@@ -68,7 +76,7 @@ namespace Ranksurge.Game
                 Rift.Button(panel.transform, $"See all {all.Count}", () => ItemList.Open(all, "Gear"), 40, Rift.Lift).Rt().Strip(true, -bottom, 104, 46);
                 bottom += 124;
             }
-            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, 984, bottom + 210);
+            panel.rectTransform.AtC(0.5f, 0.5f, 0, 0, Width, bottom + buttons);
 
             Ui.Button(panel.transform, $"{times} more", () => { Close(); BreachSheet.Repeat(root, s, d, b, times, oaths, tier); }, Ui.Style.Secondary, 46).Rt().AtC(0.5f, 0, -228, 108, 430, 140);
             Ui.Button(panel.transform, "Done", () => App.I.Show(new MapScreen(d)), Ui.Style.Primary, 46).Rt().AtC(0.5f, 0, 228, 108, 430, 140);
