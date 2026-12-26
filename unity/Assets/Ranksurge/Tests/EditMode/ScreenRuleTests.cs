@@ -42,6 +42,33 @@ namespace Ranksurge.Tests
             Assert.IsEmpty(bad, "use Popup.Shade: " + string.Join(", ", bad));
         }
 
+        /// <summary>
+        /// Every battle ends on a page with the battle report (owner, 2026-12-26: all battle types, also ones not built yet). A new mode
+        /// that ends on a page of its own, or runs fights without showing them, fails here until that page has the button.
+        /// </summary>
+        [Test]
+        public void EveryBattleEndsWithAReport()
+        {
+            var files = Directory.GetFiles(GameDir(), "*.cs", SearchOption.AllDirectories).ToDictionary(f => Path.GetFileName(f), File.ReadAllText);
+            // What a fight on screen ends on: whatever Finish opens last. The prologue has one guided way on and no result page.
+            var finish = files["BattleScreen.cs"].Substring(files["BattleScreen.cs"].IndexOf("IEnumerator Finish()"));
+            var ends = Regex.Matches(finish.Substring(finish.IndexOf("if (_prologue != null)\n                TutorialPrompt")), @"(?:new (\w+)\([^;]*\)\.Open\(|(\w+)\.Open\()").Cast<Match>().Select(m => m.Groups[1].Value + m.Groups[2].Value).Distinct().ToList();
+            CollectionAssert.IsSupersetOf(ends, new[] { "ResultPanel", "ArenaResult" }, "the ends of a fight were not found; did Finish change?");
+            // Fights that are only worked out: the page opened after them.
+            foreach (var f in files.Where(f => Regex.IsMatch(f.Value, @"Battle\.Run\(|\.RepeatBreach\(")))
+            {
+                var after = Regex.Match(f.Value.Substring(Regex.Match(f.Value, @"Battle\.Run\(|\.RepeatBreach\(").Index), @"(\w+Result)\.Open\(");
+                Assert.IsTrue(after.Success, f.Key + " runs fights without a result page");
+                ends.Add(after.Groups[1].Value);
+            }
+            foreach (var page in ends)
+            {
+                var file = files.Values.FirstOrDefault(t => Regex.IsMatch(t, @"class " + page + @"\b"));
+                Assert.IsNotNull(file, page + " not found");
+                StringAssert.Contains("BattleReportPage.Button(", file.Substring(Regex.Match(file, @"class " + page + @"\b").Index), page + " has no Report button");
+            }
+        }
+
 #if UNITY_5_3_OR_NEWER
         [Test]
         public void SmallButtonsGrowToTheirNeighboursHalfway()

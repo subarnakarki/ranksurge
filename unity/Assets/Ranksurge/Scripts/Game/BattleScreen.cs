@@ -1567,7 +1567,7 @@ namespace Ranksurge.Game
             if (_prologue != null)
                 TutorialPrompt.Show("sera", winner == Side.Ally ? "Not bad for an E rank. The rift left something open behind it. Let's see who answers."
                     : "Again. Stay on your feet this time.", null, TutorialFlow.Go);
-            else if (_rival != null) ArenaResult.Open(Root, _rival, arena);
+            else if (_rival != null) ArenaResult.Open(Root, _rival, arena, _review);
             else new ResultPanel(Root, Save, _district, _breach, outcome, _oaths, _review).Open();
         }
     }

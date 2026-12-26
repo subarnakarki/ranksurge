@@ -1,7 +1,8 @@
 # Battle report: what everyone did in a fight
 
-**Version 1.2** · history:
+**Version 1.3** · history:
 
+- 1.3 (2026-12-26): built, after Subarna's "looks good, start implementation". See [what was built](#what-was-built).
 - 1.2 (2026-12-26): twenty fixes from an independent review. Turns of falls and Poison were wrong on some screens, turn-bar changes, cleanses
   and reflected damage are counted, numbers past a million are drawn, and the build section names two places the game counts differently today.
 - 1.1 (2026-12-26): Subarna's answers: a button opens the report, and every battle type gets it, "even ones for the areas and features
@@ -9,7 +10,8 @@
 - 1.0 (2026-12-26): first version. Subarna asked for mocks of a new screen at the end of a battle with the stats of the team
   and the enemy: attack damage, healing, shields and any statuses or effects.
 
-**Status:** mocks only. No game code changes until Subarna says to build it.
+**Status:** built, waiting for Subarna's check on a phone. [Pictures of the built screens](art/battle-report/5-built.jpg), drawn from the game's
+own code by `agent-tools/ui-preview`, not in-engine screenshots.
 
 **Mocks:** [tappable canvas](https://claude.ai/artifact/Dccj1NAthh21xhu2mYNsYL) (private to Subarna until shared) and pictures:
 [after a win](art/battle-report/1-after-a-win.jpg), [one fighter](art/battle-report/2-one-fighter.jpg),
@@ -25,7 +27,7 @@ The two suggestions on the loss page are examples.
 
 1. **A Report button on the result pages,** between the two grey buttons there now. The orange button stays the only main one.
    On the loss page "Change the team" becomes "Change team" to make room.
-2. **All:** seven fighters on one phone screen, no scrolling. Dealt, taken, healed and shield for each, with the totals of each side,
+2. **All:** seven fighters on one screen on a tall phone; a short one (16:9) scrolls. Dealt, taken, healed and shield for each, with the totals of each side,
    who fell and when, and which status effects they used. The best on each side is coloured in every column.
 3. **Damage, Healing, Shields, Effects:** one subject at a time. Bars share one scale across both sides, so your team and the enemies compare.
    Damage over time is its own colour in the bar. Effects say what they led to: damage done, turns lost or gained, hits that missed, bad effects cleansed.
@@ -72,7 +74,18 @@ Rules for any new mode, so none is left out:
 
 Extra damage from Mark, Defense down and Attack up is not shown: the battle events do not say how much of a hit came from them.
 
-## Building it, if approved
+## What was built
+
+- `FightTotals` (`Core/BattleReport.cs`) adds up a fight from its events. The report, the loss page, repeat runs and `agent-tools/battle-report`
+  all use it, so there is one set of counting rules. It gave the same numbers as the separate counter behind the mocks, fight for fight.
+- `BattleReportPage` draws everything and knows no battle modes. A page that ends a battle adds `BattleReportPage.Button` with a `BattleReport`:
+  the place, the result line, the other side's name and the fights. It is on the breach win and loss pages, the arena and repeat runs.
+- `EveryBattleEndsWithAReport` fails when a page that ends a battle has no Report button.
+- Battle events now carry the turn of a fall, how much of a turn-bar boost really filled the bar, and who cleansed an effect. The rules of a
+  fight do not change.
+- Different from the mocks: the portrait on a fighter's page is a card at the top right, not a painting that fades into the page.
+
+## Building it: what the plan said
 
 - `FightReview` (`Core/TeamAdvice.cs`) already receives every battle event, skipped fights included (`BattleScreen`, five calls to
   `_review.Note`). The totals go in a new class beside it, with these rules and tests that both sides add up.

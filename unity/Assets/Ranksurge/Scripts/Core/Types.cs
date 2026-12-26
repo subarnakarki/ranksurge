@@ -277,6 +277,7 @@ namespace Ranksurge.Core
     public sealed class BattleEvent
     {
         public EventType type;
+        /// <summary>Turn, death, status tick, stunned and end: the turn it happened on. One NextActor call can pass several.</summary>
         public int turn;
         public string unitId;    // turn, skill, ultimate, death, status*
         public string sourceId;  // damage, heal, shield, push
@@ -299,6 +300,8 @@ namespace Ranksurge.Core
         public double hp;
         public double shield;
         public double turnMeter;
+        /// <summary>Turn meter boosts only: how much of the bar really filled, 0 to 1. amountF is what was given, also past a full bar.</summary>
+        public double gained;
         public Side winner;
         public StatusId status;
         public int turns;

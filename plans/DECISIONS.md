@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-26: The battle report is built as mocked, per Subarna ("Looks good start implementation"), who was told that the tutorial's guided first fights get no button. See plans/2026-12-26-battle-report.md.
 - 2026-12-26: The battle report opens from a button, not by itself, and every battle type gets it, "even ones for the areas and features not built yet", per Subarna. Our reading, to confirm: the guided first fights of the tutorial are left out. See plans/2026-12-26-battle-report.md.
 - 2026-12-24: A battle ends in its own victory or defeat music, which flows into the calm music, per Subarna ("either fades into normal music or we have a separate audio"). Our choice, open to change: music the player starts after opening the game no longer turns ours off, because that check muted the game after switching apps. See plans/2026-12-24-launch-fixes.md.
 - 2026-12-24: A status effect is explained once a fight, the first time it lands, per Subarna ("Once status effect is added once, I don't think we need to show it again"). Read as also covering the cards for each tick and for an effect wearing off. The icons under the health bar stay. See plans/2026-12-24-launch-fixes.md.

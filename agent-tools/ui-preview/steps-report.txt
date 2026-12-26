@@ -1,0 +1,53 @@
+# The battle report from every page that ends a battle (plans/2026-12-26-battle-report.md).
+save kai,haru,doha,mina,noelle,toma 38 34 2 0
+result 2 3 won
+shot a-won
+tap Report
+shot b-all
+tap Damage
+shot c-damage
+tap Healing
+shot d-healing
+tap Shields
+shot e-shields
+tap Effects
+shot f-effects
+tap fighter:Haru
+shot g-haru
+scroll 900
+shot g-haru-2
+tap Next
+tap Next
+shot h-narae
+tap Next
+tap Next
+shot i-boss
+save calla,isolde,liv,ezra,kai 50 46 3 0
+result 3 3 won
+tap Report
+shot j-busy
+tap Effects
+shot j-busy-effects
+save kai,haru,noelle,toma,mina 30 26 2 0
+result 2 3 lost
+shot k-lost
+tap Report
+shot l-lost-report
+save kai,haru,doha,mina 38 34 2 0
+rival easy
+shot m-arena
+tap Report
+shot n-arena-report
+save kai,haru,doha,mina 42 38 2 0
+sealed 12
+energy 400
+repeat 2 3 10
+shot o-repeat
+tap Report
+shot p-repeat-report
+tap Damage
+shot q-repeat-damage
+tap next
+shot r-repeat-one
+tap fighter:Kai
+shot s-repeat-kai

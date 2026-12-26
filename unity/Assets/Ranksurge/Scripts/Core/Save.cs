@@ -189,6 +189,8 @@ namespace Ranksurge.Core
         public List<GearItem> loot = new List<GearItem>();
         public List<string> leveledUp = new List<string>();
         public string echoShardsFor;
+        /// <summary>What everyone did in each run, for the battle report.</summary>
+        public List<FightTotals> fights = new List<FightTotals>();
         /// <summary>True when a loss ended the chain before every run was played.</summary>
         public bool stoppedByLoss;
         /// <summary>Drops auto-salvaged, and drops turned into gold because the stash was full (gold already paid).</summary>
@@ -513,6 +515,7 @@ namespace Ranksurge.Core
                 var result = Battle.Run(TeamSetup(s, district, breach, seed + 7919L * (i + 1), oathList, tier));
                 var o = FinishBreach(s, district, breach, result.winner, rng, today, now, tier);
                 r.runs++;
+                r.fights.Add(FightTotals.Of(result));
                 r.energySpent += o.energySpent;
                 if (!o.won) { r.stoppedByLoss = i < times - 1; break; }
                 r.wins++;
