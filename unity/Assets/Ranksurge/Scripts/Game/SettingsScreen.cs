@@ -151,12 +151,13 @@ namespace Ranksurge.Game
             var about = VideoDownloads.Describe();
             if (about == null) return y;
             bool has = VideoDownloads.HasFiles;
-            return Act(body, y, "Story videos", about, has ? "Delete" : "Download", () =>
-            {
-                if (has) VideoDownloads.Delete(); else VideoDownloads.Download();
-                Chrome.Toast(has ? "Story videos deleted" : "Story videos will download in the background");
-                App.Show(this);
-            });
+            void Delete() { VideoDownloads.Delete(); Chrome.Toast("Story videos deleted"); App.Show(this); }
+            void Download() { VideoDownloads.Download(); Chrome.Toast("Story videos will download in the background"); App.Show(this); }
+            // Some are here and the rest is stuck: both choices, or the rest could only be fetched by deleting the first ones.
+            if (has && VideoDownloads.Stuck)
+                return Act(body, y, "Story videos", about, "Manage", () =>
+                    Chrome.Dialog("Story videos", about + ".", "Download the rest", Download, "Delete all", Delete));
+            return Act(body, y, "Story videos", about, has ? "Delete" : "Download", has ? Delete : (Action)Download);
         }
 
         float HandbookRow(RectTransform body, float y) =>

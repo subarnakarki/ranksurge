@@ -1,5 +1,6 @@
 # Story videos in the game
 
+**Version 1.6** (2026-12-26): the bucket exists and downloads are on, with both Chapter 1 videos ([plan](2026-12-26-chapter-1-video-downloads.md)).
 **Version 1.5** (2026-12-25): the prologue is now draft 13, with narration and music ([plan](2026-12-25-prologue-narration-and-music.md)).
 **Version 1.4** (2026-12-25): the old list of videos is set aside until the new one is in place, so a failed or interrupted save never costs
 the player a video that worked.
@@ -23,7 +24,8 @@ Subarna, 2026-12-25:
 | Scene | Where the video is | What plays today |
 |---|---|---|
 | Prologue | Inside the app, 21.8 MB, 480x848 | The video |
-| Chapter 1 opening | Downloaded after install, 31.5 MB, 1080x1920 | The illustrated scene, until the bucket below exists |
+| Chapter 1 opening | Downloaded after install, 35.1 MB, 1080x1920 | The video, once it is downloaded |
+| Chapter 1 ending | Downloaded after install, 28.5 MB, 480x848 | The video, once it is downloaded |
 | All other scenes | No finished video yet | The illustrated scene |
 
 A player never waits: with no video, or one still downloading or broken, the illustrated scene plays.
@@ -53,6 +55,7 @@ A player never waits: with no video, or one still downloading or broken, the ill
 - **Safe files.** A download goes to a `.part` file. Size and SHA-256 must match before it gets its real name, and are
   checked again at every start. A stopped download starts over; a damaged file is thrown away.
 - **New version.** The old one plays until the new one is checked, then it is deleted.
+- **Lost connection on mobile data.** Three tries per start, because every try starts over and costs the player data.
 - **Full phone or bad connection.** It tries again later, with longer and longer waits, up to half an hour. A full phone, a file
   missing from the bucket or one that doesn't match the list is tried three times, then left until the next start, a corrected
   list or the Download button; the videos after it go on. Download in Settings starts at once.
@@ -66,17 +69,17 @@ A player never waits: with no video, or one still downloading or broken, the ill
 
 ## To do in the Unity dashboard
 
-This needs Subarna's Unity account. Nothing has been created or uploaded.
+Done by Subarna on 2026-12-26 for the two Chapter 1 videos. For a new or changed video only steps 4 and 5 are needed.
 
 1. Go to <https://cloud.unity.com> and open the Ranksurge project, or create it.
 2. Open **Products**, then **Cloud Content Delivery**, then **Buckets**. Keep the environment on **production**.
 3. **Create Bucket**: name it `story-videos`. Leave **Enable Bucket Privacy off**. It can't be changed later, and a private
    bucket would need a password inside the app. Anyone with the address can then watch the videos.
-4. In the bucket, choose **Upload** and add both files: `videos.txt` and `open-old-market.v1.mp4`.
+4. In the bucket, choose **Upload** and add `videos.txt` and every video it lists.
 5. Choose **Create Release** and submit. Unity puts the badge `latest` on it by itself.
 6. Send back two values: the **Project ID** (on the project's settings page) and the **Bucket ID** (in the bucket list).
    Neither is a secret. Never send or commit a service account key.
-7. Check the price of storage and downloads in the dashboard first: every new player downloads 31.5 MB now, and about 200 MB if all
+7. Check the price of storage and downloads in the dashboard first: every new player downloads 64 MB now, and about 200 MB if all
    fourteen scenes come out like this one.
 
 Later scenes: `python agent-tools/video_list.py <folder>` rewrites `videos.txt`, then steps 4 and 5 again.
@@ -94,7 +97,8 @@ the dark rain, fire and fast shots with the shadows brightened: no visible diffe
 | Video | Source | Shipped | Likeness (SSIM), average and worst frame |
 |---|---|---|---|
 | Prologue, draft 13 | 28.4 MB | 21.8 MB (crf 19) | 0.992, 0.982 |
-| Chapter 1 opening | 38.1 MB | 31.5 MB (crf 20) | 0.994, 0.989 |
+| Chapter 1 opening, no flying pot | 38.1 MB | 35.1 MB (crf 19) | 0.997 outside the repaired shot |
+| Chapter 1 ending, draft 3 | 40.4 MB | 28.5 MB (crf 19) | 0.992 |
 
 `ffmpeg -i in.mp4 -c:v libx264 -preset slower -profile:v high -pix_fmt yuv420p -crf 19 -aq-mode 3 -g 48 -c:a copy -movflags +faststart out.mp4`
 

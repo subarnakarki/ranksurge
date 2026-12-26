@@ -1,5 +1,6 @@
 # Chapter 1 video prompts, cinematic look (Kling 4.5)
 
+**Version 1.3** (2026-12-26): ending draft 2, and the flying pot taken out of the finished opening.
 **Version 1.2** (2026-12-25): Subarna's notes on draft 1: Sera's skin was brown (the cause was her two reference sheets, now corrected), and every scene must hand over properly to the next game screen. Sera's shot is redone and a hand-over shot is added.
 **Version 1.1** (2026-12-25): second half redone (see below). Draft 1 sent to Subarna for review.
 **Version 1.0** (2026-12-25). First draft of the opening, in the look Subarna picked for every video ([prologue prompts](prologue-cinematic-prompts.md)). Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md), Chapter 1, Opening. Lines unchanged.
@@ -154,6 +155,10 @@ Draft 2 approved by Subarna, 2026-12-25 ("Yes, go ahead with the HD version").
 | Second half | `8138ad85-5436-43ea-a223-c6830b44006c` |
 | Hand-over | `a5fa322c-357a-452f-a7a9-ddc4d320ebff` |
 
+### Version 2: no flying pot (2026-12-26)
+
+Subarna: "13 to 15 seconds from chapter 1 opening is strange because the pot flies from the pile to the water and makes no splash or anything ... Either remove it or update it". The pot is painted out of frames 324-374 with the same street from frames just before and after it, followed through the camera move, and its clinks are taken out of the horn. Nothing was filmed again; every other frame is the approved one. In the prompt of the second half, leave out "One brass pot slips from a claw, rolls away and rings". The hosted file has to be made from this version.
+
 ## Prompts of the reference pictures
 
 **strongbox-brute** (from `0ac70995-063d-40ab-a12c-1a560bcc8664`, `e8d84be8-d0e6-422b-8038-f1161217142a`): Creature turnaround sheet for a big-budget modern dark-fantasy action anime TV series, 2020s digital production. STRONGBOX BRUTE, exactly the design in picture 1: huge hunched green ogre, a big dark iron-banded treasure chest strapped to his back with gold light leaking from its seams, large round iron shield on one arm, spiked bracers, wide belt with round buckle, dark blue trousers and loincloth, heavy boots, one head, two arms, two legs. The shield is plain riveted iron with no emblem. In exactly the rendering style of picture 2 (style only, not the person): very thin sharp linework, hard-edged deep cel shadows with half the face in darkness, burning orange eyes, wet highlights, thin cold blue rim light and hot gold light from the chest. Three full-body views side by side, uncropped: front, three-quarter, back, on a plain dark grey background. No blood. No cartoon look, no brushstrokes, no watercolor, no paint texture, no thick outlines, no text, no labels, no logos.
@@ -174,13 +179,15 @@ Draft 2 approved by Subarna, 2026-12-25 ("Yes, go ahead with the HD version").
 
 Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md), Chapter 1, Ending. No line changed. Kling 4.5, director mode, 9:16, 480p drafts. Not approved yet, no HD made.
 
-### Review of draft 1 (2026-12-25, sent to Subarna, waiting for an answer)
+### Review of draft 1 (2026-12-25)
+
+Subarna: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The changes proposed for draft 2 are in the script.
 
 - Gunho's armor is nearly black; the game has steel with gold trim. His scars are much bolder than in `doha.png`. The sheet needs both fixed before it is used again.
 - The Warlord stands at 0:09 just before he falls, though he was on one knee.
 - A wet strand on Narae's cheek (0:30-0:37) can look like a scar, and her skin is a little less warm than in `mina.png`.
 - Kai's "Then I'm staying." (0:47) was heard as "And I'm staying" by speech recognition: listen to it.
-- Open: the three new voices, and which last picture to keep.
+- Open: which last picture to keep.
 
 ### Hard rules for every video (Subarna, 2026-12-25)
 
@@ -198,9 +205,9 @@ Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md), Chapter 1, 
 |---|---|---|
 | Kai | low, dry young voice | used in the approved prologue |
 | Sera | calm, clear, confident woman's voice | used in the approved prologue |
-| Narae | warm, quick, kind woman's voice (say "nah-RAY") | **to approve**: 0:30-0:35 |
-| Gunho | very deep, slow, gentle voice (say "GOON-ho") | **to approve**: 0:38-0:42 |
-| Goblin Warlord | very deep, slow, rough voice | **to approve**: 0:01-0:05 |
+| Narae | warm, quick, kind woman's voice (say "nah-RAY") | approved 2026-12-25 |
+| Gunho | very deep, slow, gentle voice (say "GOON-ho") | approved 2026-12-25 |
+| Goblin Warlord | very deep, slow, rough voice | approved 2026-12-25 |
 
 The clips in the edit all use these words.
 
@@ -757,4 +764,439 @@ SHOT (0-4 s). Gunho, a huge armored man, holds his glowing golden honeycomb shie
 LOOK. Big-budget modern dark-fantasy action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face planes, fine separate pointed hair strands, crisp irises, flat hard-edged near-black cel shadows across part of the face and armor, thin cold blue rim light, crushed blacks, fine rain. No soft gradients, no airbrush, no thick outlines, no brushstrokes, no 3D look. No text.
 
 TALK. Only the written line, in English, by Gunho, mouth moving, natural pace, no drawn-out words. Gunho is said "GOON-ho". No subtitles.
+```
+
+## Ending, drafts 2 and 3 (480p, 2026-12-26, draft 3 approved)
+
+Asked for by Subarna: Sera surprised by the binding but serious and strong, more shonen, a battle with Kai's own abilities, the Warlord's threat before he is beaten, why Kai's hand is burned, the goblin and his Echo always recognisable, and a last shot that explains itself. Voices approved. Cost: 129 credits of the 130 agreed.
+
+### Edit
+
+| Starts | Piece | Clip and frames |
+|---|---|---|
+| 0:00.0 | threat | `c1.mp4` 0-195 |
+| 0:08.2 | fight | `c2.mp4` 17-237 |
+| 0:17.4 | knee | `c10.mp4` 4-66 |
+| 0:20.0 | beaten | `c3.mp4` 0-76 |
+| 0:23.2 | cleaver | `c3.mp4` 81-145 |
+| 0:25.9 | kai | `c3.mp4` 146-165 |
+| 0:26.8 | fall | `c3.mp4` 171-182 |
+| 0:27.2 | fallen | `c10.mp4` 106-183 |
+| 0:30.5 | echo | `c4.mp4` 2-47 |
+| 0:32.4 | burn | `c9.mp4` 1-129 |
+| 0:37.8 | pull | `c4.mp4` 69-207 |
+| 0:43.6 | rankup | `o_b2.mp4` 70-196 |
+| 0:48.9 | serarun | `c5.mp4` 0-42 |
+| 0:50.7 | sera | `c13.mp4` 20-147 |
+| 0:56.0 | kai | `o_b2.mp4` 197-272 |
+| 0:59.2 | narae | `c6.mp4` 14-225 |
+| 1:08.0 | gunho | `c7.mp4` 42-127 |
+| 1:11.6 | offer | `o_s1.mp4` 0-103 |
+| 1:15.9 | staying | `o_c.mp4` 318-420 |
+| 1:20.2 | walk | `walk2.mp4` 0-208 |
+
+`c1` to `c13` are the clips below in the order they were ordered; `o_b2`, `o_s1` and `o_c` are clips B, F and G of draft 1, unchanged. `walk2` is the walk home dissolving over one second into draft 1's clip I, the exact home screen picture, which starts 1.2x enlarged and settles. Built with `join_clips.py` from `chapter-1-ending-draft-3-pieces.json`, then `mix_story_audio.py` with `chapter-1-ending-draft-3-mix.json`.
+
+**Music.** ElevenLabs Music v2.5, job `ad2d18d5-c865-457e-94f0-07e22c2bcc36`, 90 s, cut to the picture. It stops for Sera's lines (0:51-0:56). Effects are the prologue's rain, breach and chain. -15.9 LUFS, peak -1.9 dBFS. All 8 lines heard by `check_video_lines.py`.
+
+### Draft 3 (87.5 s, 2026-12-26, approved: "okay its good now")
+
+Subarna on draft 2: "at 33 seconds a hard appears out of thin air and grabs the chain... was that expected?" It was not: Kai's left hand came up behind the chain with no arm. Clip 10 now starts at frame 35, on the closed fist, so everything after 0:32 comes 1.4 s earlier than in the table above. The two json files are draft 3's. -16 LUFS, all 8 lines heard. For the next prompt with a hand in it: show the arm and the body it belongs to.
+
+### Known flaws of draft 2
+
+- 88.9 s; the plan said about 70.
+- Kai has thin scratches on his cheek in the fight and none right after.
+- On the walk home the four fade into the mist while still fairly near, in the order Kai, Sera, Narae, Gunho.
+- The Warlord leans on his cleaver when he drops to one knee, and in the next shots it lies in the water.
+
+### Prompts of the clips
+
+**1. The threat** (job `57c7d89b-cf68-4b90-a395-8f7d7e6c3bb3`, 8 s). Pictures: 1 kai-turnaround, 2 kai-faces, 3 goblin-warlord, 4 market-square, 5 look key frame. Frames used: 0-195.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only voices, breathing and sound effects: heavy rain, fire crackle, huge slow footsteps shaking the ground, iron armor creaking, a cleaver dragged over stone, a chain rattling and snapping tight.
+
+8-second dark cinematic shonen action anime scene: the face-off before the boss fight in the ransacked market square of <<<image_4>>>. The towering GOBLIN WARLORD, sure he will win, threatens KAI, who does not step back.
+
+CHARACTERS. The model sheets never appear on screen. KAI: body, olive jacket, red scarf and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>> with clean skin, dark iron chain on his right wrist joined to the dagger; low, dry young voice. GOBLIN WARLORD: exactly <<<image_3>>>, green, more than twice Kai's height, spiked iron crown whole and unbroken, armor undamaged; very deep, slow, rough voice. Nobody else anywhere: no goblins, no other people. No blood.
+SKIN: Kai has light, warm skin exactly as in <<<image_2>>>, on face, ears, neck and hands, first frame to last; the shadowed side is still clearly light skin. Never darker, never recoloured by fire.
+
+PLACES, the same in every shot. Kai is always on the LEFT of the picture facing right. The Warlord is always on the RIGHT facing left. The fires burn on the right; cold blue rain light comes from the left.
+
+EDITING. 3 shots, hard cuts on movement. No fades, black frames, jump cuts or repeats. Whoever speaks has their whole face in frame. One steady expression per line.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the rendering of <<<image_4>>> and <<<image_5>>>: very thin sharp linework, sharp angular faces, fine hair strands, layered irises, hard-edged deep cel shadows over part of the face, crushed blacks, thin rim light, fire that burns and blooms, smoke, fine rain, mirror-wet stone. Cold blue-black against hot ember orange. High contrast. No flat lighting, no cartoon colors, no thick outlines, no brushstrokes, no paint texture, no 3D look. No text or captions.
+
+SHOTS.
+1 (0-1.8s) LOW WIDE from behind Kai's legs at the left: the Warlord walks out of burning smoke at the right, upright, enormous, each step shaking the puddles, dragging his giant cleaver so sparks scrape off the stone. He stops and towers over Kai. Kai stands still, scarf blowing, chain hanging from his fist.
+2 (1.8-5.6s) LOW CLOSE-UP on the Warlord's whole face and crown, three-quarter front, standing upright, looking down to the left at Kai, eyes burning orange. Slow push-in. One expression all through: amused, cruel, completely sure of himself. WARLORD: "Little hunter. Your bones will make a fine crown." His mouth closes.
+3 (5.6-8s) FAST PUSH-IN to a CLOSE-UP of Kai, three-quarter front facing right, looking up, whole face in frame, rain running off his hair, fire in his amber eyes. One steady expression: fearless, dry, brows low, no smile, teeth never showing. KAI: "Find another one." On the last word his fist snaps the chain tight in front of his chest with a sharp ring and a burst of sparks, and he drops into a fighting stance ready to spring to the right.
+
+TALK. Only the written lines, in English, in order, each by its named speaker, mouth moving, natural pace, no drawn-out words. No subtitles.
+```
+
+**2. The fight** (job `58b63e3a-be97-48d6-b3b4-4316fc0a3d61`, 12 s). Pictures: 1 kai-turnaround, 2 kai-faces, 3 goblin-warlord, 4 market-square, 5 look key frame. Frames used: 17-237.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No words. Only grunts, one roar and big sound effects: heavy rain, a chain cracking like a whip, iron ringing on iron, a giant cleaver smashing stone, boots skidding through water, a glowing chain humming, armor tearing, a whirling storm of chain, one huge impact, rubble falling.
+
+12-second dark cinematic shonen anime FIGHT at full speed, very fluid sakuga animation, in the ransacked market square of <<<image_4>>>: KAI alone beats the towering GOBLIN WARLORD with three chain attacks.
+
+CHARACTERS. The model sheets never appear on screen. KAI: body, olive jacket, red scarf and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>> with clean skin. His weapon is one long dark iron chain wrapped on his right wrist with the SHORT broad dagger on its end, used like a whip; never a sword, never a spear. GOBLIN WARLORD: exactly <<<image_3>>>, green, more than twice Kai's height, one giant chipped cleaver. Nobody else anywhere. No blood, no cuts in skin, only sparks, water and broken iron.
+SKIN: Kai has light, warm skin exactly as in <<<image_2>>>, first frame to last, never darker, never recoloured by fire or gold light.
+
+PLACES, the same in every shot. Kai is always on the LEFT facing right. The Warlord is always on the RIGHT facing left. The chain always runs from Kai at the left to the Warlord at the right. Fires at the right, cold blue rain light from the left.
+
+EDITING. 6 fast shots, every cut on a hit or movement. No fades, black frames, jump cuts or repeats. The camera always moves with the action. Speed lines on fast moves. Exactly three IMPACT FRAMES, each two frames long, stark high-contrast black and white-gold drawing, at the three hits.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the rendering of <<<image_4>>> and <<<image_5>>>: very thin sharp linework, sharp angular faces, fine hair strands, hard-edged deep cel shadows, crushed blacks, thin rim light, blooming light, smoke, fine rain, mirror-wet stone. Blue-black night, ember orange, molten gold. High contrast. No cartoon colors, no thick outlines, no brushstrokes, no 3D look. No text, no sound-effect lettering.
+
+SHOTS.
+1 (0-2s) CHAIN LASH. TRACKING beside Kai as he sprints from the left through the rain, scarf streaming, and whips his right arm: the chain dagger cracks across the picture to the right and slashes over the Warlord's breastplate in a long line of sparks. IMPACT FRAME. The Warlord staggers half a step.
+2 (2-4.2s) LOW ANGLE: the Warlord roars and brings the giant cleaver straight down; it smashes the stones, slabs and water explode upward. Kai drops and SLIDES on his knees and back right under the falling blade, water fanning out behind him, the blade passing a hand above his face.
+3 (4.2-5s) CLOSE-UP of Kai's face as he slides, fierce amber eyes locked on the target to the right, mouth shut, the chain in his fist lighting up gold link by link.
+4 (5-7.2s) SURGE HOOK. Kai rises out of the slide and throws the glowing gold chain: it shoots to the right and its hook bites into the middle of the Warlord's breastplate. IMPACT FRAME. Kai wrenches back to the left with his whole body and the iron breastplate tears open and flies apart in glowing pieces. The Warlord lurches forward, chest bare green skin, unhurt.
+5 (7.2-10.2s) TETHER STORM. Kai leaps high, spins once in the air at the left, and the gold chain whips out around him in a huge full 360-degree ring of molten gold, faster and faster, blowing the rain into a spiral and the fires flat; HALF ORBIT round him; then the whole ring slams down onto the Warlord. IMPACT FRAME, then blinding gold.
+6 (10.2-12s) WIDE LOW: the gold clears, dust and rain fall. Kai lands in a crouch at the left, one hand on the stones, breath steaming. At the right the Warlord's legs give way and he crashes down onto ONE KNEE, crown cracked, armor in ruins, head low. The ground jumps. Both hold still.
+
+TALK. Nobody speaks any words. No subtitles.
+```
+
+**3 and 8. One knee, and fallen** (job `2f21efee-a6c1-4737-a671-732cf104472d`, 7 s). Pictures: 1 goblin-warlord, 2 market-square, 3 look key frame. Frames used: 4-66, 106-183.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No voices, no words. Only sound effects: a dying roar of light, one gigantic knee crashing on stone, iron armor clattering, ragged breaths, then a huge body falling, water bursting, a rising hum of light.
+
+7-second dark cinematic shonen anime scene, two shots, night, rain, ransacked market square of <<<image_2>>>: the beaten GOBLIN WARLORD drops to one knee, and later falls.
+
+CHARACTER. GOBLIN WARLORD: exactly <<<image_1>>> in every frame, the same face, tusks, long pointed ears, spiked iron crown, spiked iron shoulder armor on both shoulders, breastplate, red sash, belt, green skin; his armor is dented and cracked but still on his body. His HEAD, FACE and CROWN are complete, solid and clearly visible in every single frame, joined to his neck, never hidden, never burning, never turning into fire, light or smoke. His body keeps the same solid shape and size: two arms, two legs, one head, never a lump, never melting. The model sheet never appears on screen. He is the only one in the picture, nobody else. No blood.
+
+PLACES. He is on the RIGHT of the picture and faces LEFT in both shots. Fires at the right, cold blue rain light from the left.
+
+EDITING. 2 shots, one hard cut at 3 seconds. No fades, no black frames.
+
+SHOTS.
+1 (0-3s) LOW ANGLE, full body in frame, three-quarter front. The first frame is filled with white-gold light that clears in a third of a second. The Warlord stands swaying, stunned, mouth open, sparks raining off his cracked breastplate. His legs give way and he crashes down onto ONE KNEE, one fist on the ground, crown and face still up and visible, glaring to the left, chest heaving. The ground jumps, water sprays. He holds still.
+2 (3-7s) LOW SIDE VIEW at ground level, full body in frame: still on one knee, facing left, he sways, eyes going dull, and topples forward to the left like a falling tower. He lands on his front, water bursting up, then lies still on the wet stones: head at the left with face in profile, eyes closed, crown still on, spiked shoulder armor and long legs stretched to the right, clearly the same goblin. After one still beat, thin cracks of burning gold light open across his armor, grow brighter and brighter, and gold light swells until it fills the whole frame on the last frame.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the rendering of <<<image_2>>> and <<<image_3>>>: very thin sharp linework, hard-edged deep cel shadows, crushed blacks, thin rim light, fine rain, mirror-wet stone. Cold blue-black against ember orange and gold. No cartoon colors, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Nobody speaks. No subtitles.
+```
+
+**4 to 7. Beaten, the cleaver, Kai, the fall** (job `92e8b9c8-506a-4703-b2c2-0ded4d493a37`, 9 s). Pictures: 1 kai-turnaround, 2 kai-faces, 3 goblin-warlord, 4 market-square, 5 look key frame. Frames used: 0-76, 81-165, 171-182.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: rain, dying fire, huge ragged breaths, broken iron creaking, a chain whipping through air, iron ringing on iron, a cleaver crashing point first into stone, a huge body falling, water bursting, a rising hum of light.
+
+9-second dark cinematic shonen action anime scene: the last moment of the boss fight in the ransacked market square of <<<image_4>>>. The beaten GOBLIN WARLORD, on one knee, cannot believe he lost, reaches for his cleaver one last time, and KAI's chain rips it away.
+
+CHARACTERS. The model sheets never appear on screen. KAI: body, olive jacket, red scarf and short broad dagger exactly <<<image_1>>>, face exactly <<<image_2>>> with clean skin, dark iron chain on his right wrist joined to the dagger. He is silent, mouth shut. GOBLIN WARLORD: exactly <<<image_3>>>, green, huge, but beaten: iron crown cracked and missing two points, breastplate gone, shoulder armor broken; very deep, slow, rough voice. HE STAYS DOWN ON ONE KNEE in every shot until he falls; he never stands up. Nobody else anywhere. No blood.
+SKIN: Kai has light, warm skin exactly as in <<<image_2>>>, first frame to last, never darker, never recoloured by fire.
+
+PLACES, the same in every shot. Kai is always on the LEFT facing right. The Warlord is always on the RIGHT facing left. The chain always runs from Kai at the left to the Warlord at the right. Fires at the right, cold blue rain light from the left.
+
+EDITING. 5 shots, hard cuts on movement. No fades, black frames, jump cuts or repeats. One steady expression per line.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the rendering of <<<image_4>>> and <<<image_5>>>: very thin sharp linework, sharp angular faces, fine hair strands, layered irises, hard-edged deep cel shadows, crushed blacks, thin rim light, smoke, fine rain, mirror-wet stone. Cold blue-black against ember orange. High contrast. No cartoon colors, no thick outlines, no brushstrokes, no 3D look. No text or captions.
+
+SHOTS.
+1 (0-3.6s) CLOSE-UP, slightly from above, on the Warlord's whole face, three-quarter front, rain streaming from the cracked crown, looking left and up at Kai. Slow push-in. One expression all through: stunned disbelief, eyes wide, brows raised, breathing hard. WARLORD: "Beaten..." one short ragged breath "by an E-rank?" His mouth closes, the eyes harden.
+2 (3.6-4.6s) CLOSE on his green fist slamming round the grip of the cleaver lying in a puddle at the right; still on one knee he heaves it up.
+3 (4.6-6.2s) FAST WIDE from the side with speed lines: from one knee he swings the cleaver up; Kai at the left already whips his arm: the chain cracks out straight to the right and bites round the cleaver's handle. Two-frame IMPACT FRAME in stark black and white-gold. Kai throws his weight back to the left, the cleaver is ripped out of the Warlord's hand, spins across the picture to the left and slams point first into the stones behind Kai.
+4 (6.2-7.2s) CLOSE-UP of Kai, whole face, three-quarter front facing right, wet hair in his eyes, fire burning in the amber irises, brows low, mouth firmly shut, no smile, the taut chain across the picture in his fists. He says nothing.
+5 (7.2-9s) LOW ANGLE from the side: the Warlord, still on one knee, sways and topples forward to the left like a falling tower. He hits the stones; water and dust burst toward the lens. Thin cracks of burning gold light open across his back and grow brighter and brighter until gold light fills the whole frame on the last frame.
+
+TALK. Only the written line, in English, by the Warlord, mouth moving, natural pace, no drawn-out words. Kai never speaks. No subtitles.
+```
+
+**9 and 11. The Echo** (job `0cf765e6-acda-46c0-a994-e730a1e8f030`, 8 s). Pictures: 1 key-echo, 2 kai-turnaround, 3 kai-faces, 4 goblin-warlord, 5 market-square. Frames used: 2-47, 69-207.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No words. Only sound effects: a roar of light and wind, one gigantic ghostly beast roar, boots skidding and water spraying, chain links straining and ringing, one long wordless battle shout from a young man, a thunderous crack, then a rushing whoosh of light being sucked in.
+
+8-second dark cinematic shonen anime scene at full power, very fluid sakuga animation, in the ransacked market square of <<<image_5>>>: the ghost of the fallen Goblin Warlord, his ECHO, rises as a giant of golden light and fights KAI's chain, and Kai hauls it in by force.
+
+PICTURES. <<<image_1>>> is the exact look, light, scale and staging of SHOTS 2 to 4. KAI: body, olive jacket, red scarf exactly <<<image_2>>>, face exactly <<<image_3>>> with clean skin, no shoulder armor. THE ECHO: the shape of <<<image_4>>> but five times Kai's height and made ONLY of see-through burning molten gold light and gold flame, never green, never flesh. The model sheets never appear on screen. There is one Kai and one Echo. Nobody else anywhere. No blood.
+SKIN: Kai has light, warm skin exactly as in <<<image_3>>>, first frame to last; shadowed side still clearly light skin; never darker, never recoloured by the gold light.
+
+PLACES, the same in every shot. Kai is always on the LEFT, leaning back to the left. The Echo is always on the RIGHT. One plain chain glowing gold runs from Kai's fists at the left to the Echo's chest at the right.
+
+EDITING. 5 shots, every cut on a surge of light or movement. No fades to black, black frames, jump cuts or repeats. Speed lines. The camera always moves.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the rendering of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular face, fine hair strands, hard-edged near-black cel shadows, crushed blacks, thin rim light, light that blooms and burns, fine rain, mirror-wet stone. Blue-black night against molten gold. No cartoon colors, no thick outlines, no brushstrokes, no 3D look. No text, no lettering.
+
+SHOTS.
+1 (0-1.4s) Opens on blazing gold filling the frame, which rushes upward: thousands of gold shards spiral up out of the wet stones at the right and lock together into the giant golden Echo, crown first, then burning eyes. TILT UP its whole height.
+2 (1.4-3.2s) LOW ANGLE as in <<<image_1>>>: the Echo throws its head back and ROARS, a ring of wind flattens the rain and the fires. The gold chain in its chest snaps tight and it drags Kai across the flooded stones to the right, his boots cutting two long lines of spray, scarf streaming.
+3 (3.2-4.4s) CLOSE on Kai's boots digging in, stone cracking under his heels, the slide stops dead; WHIP TILT UP to his fist winding the glowing chain once, twice round his knuckles, smoke curling off them.
+4 (4.4-6.4s) CLOSE-UP of Kai's whole face and shoulders, three-quarter front facing right, wet hair blown back, amber eyes blazing: he opens his mouth in one long wordless battle SHOUT and wrenches the chain back to the left with his whole body. IMPACT FRAME, two frames, stark black and white-gold drawing.
+5 (6.4-8s) WIDE: the giant Echo is torn off its feet, breaks apart into a river of golden light and is sucked down the chain from right to left into Kai, faster and faster; the light wraps round him, and gold fills the whole frame on the last frame.
+
+TALK. No words at all. Only Kai's shout and the Echo's roar. No subtitles.
+```
+
+**10. The burn** (job `bd6e33e6-e84a-4c0b-90ad-ef43b57d256a`, 5 s). Pictures: 1 kai-turnaround, 2 kai-faces, 3 market-square, 4 key-echo. Frames used: 1-129.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No words. Only sound effects: a roaring wind of light, chain links rattling fast, a loud sharp hiss of red-hot metal on a wet hand, steam, a hard pained breath through closed teeth, chain straining.
+
+5-second dark cinematic shonen anime action scene, night, rain, ransacked market square of <<<image_3>>>: KAI's chain has turned molten gold and is being dragged out of his grip, so he grabs it with his bare LEFT hand and it BURNS him. He does not let go. This moment must clearly explain why his left hand is burned later.
+
+PICTURES. KAI: body, olive jacket, red scarf exactly <<<image_1>>>, face exactly <<<image_2>>> with clean skin, no shoulder armor, no gloves: both hands bare. <<<image_4>>> is only the look, the light, the glowing gold chain and the staging. The model sheets never appear on screen. Kai is the only person; the golden giant pulling the other end stays out of frame to the RIGHT and only its golden light is seen. Nobody else. No blood, no wounds, no open flesh.
+SKIN: Kai has light, warm skin exactly as in <<<image_2>>>, hands and face, first frame to last; never darker, never recoloured by the gold light.
+
+PLACES. Kai is on the LEFT. The glowing chain always runs from him at the left out of the picture to the RIGHT and always pulls to the right.
+
+EDITING. 3 shots, hard cuts on movement. No fades, no black frames, no jump cuts.
+
+SHOTS.
+1 (0-1.3s) CLOSE on the molten gold chain racing out through Kai's right fist toward the right, link after link, sparks flying; from below his bare LEFT hand shoots up and slams shut round the burning chain.
+2 (1.3-3.2s) EXTREME CLOSE-UP on that bare left hand gripping the white-hot links: the skin hisses, thick white steam bursts between the fingers, thin glowing red burn lines spread across the back of the hand and the fingers like hot wire. The hand shakes hard, the fingers tighten, and the chain stops dead.
+3 (3.2-5s) CLOSE-UP of Kai's whole face behind his raised burning left fist, three-quarter front facing right: teeth clenched in pain for one breath, then brows drop, amber eyes blaze up at something huge at the upper right. He holds on. Steam and gold sparks stream past to the left.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the rendering of <<<image_4>>>: very thin razor-sharp tapered ink lines, sharp angular face, fine hair strands, hard-edged near-black cel shadows, crushed blacks, thin rim light, blooming molten gold light, fine rain. Correct hands with five fingers. No cartoon colors, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. No words. No subtitles.
+```
+
+**13. Sera runs in** (job `972febab-1ad1-4ddc-8afd-1b0d5ebc9821`, 9 s). Pictures: 1 key-sera-shock, 2 sera-turnaround, 3 sera-faces, 4 market-square. Frames used: 0-42.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: fast running boots in water, a long skid, a rolling blast of light and wind, coat cloth snapping, sparks hissing in rain, one sharp gasp, then near-silence with only soft rain.
+
+9-second dark cinematic shonen anime scene, night, rain, ransacked market square of <<<image_4>>>: SERA runs in to save a rookie and stops dead, because she sees him do something nobody has ever done. OPEN SHOCK.
+
+PICTURES
+<<<image_1>>> is the exact face, SHOCKED EXPRESSION, look, light and drawing of SHOTS 2 and 3.
+<<<image_2>>> is SERA, adult woman: her body, white coat, dark shoulder armor, thin sword, skin. Only her. Calm, clear, confident woman's voice, now shaken.
+<<<image_3>>> is SERA's face and short silver hair cut above the jaw.
+<<<image_4>>> is the place.
+The model sheets never appear on screen. She is the only person. Nobody else, not even in the distance: what she sees is out of frame to the RIGHT and only its golden light reaches her.
+
+SKIN, first frame to last: fair, light warm peach, exactly as in <<<image_3>>>, clearly lit from the front by a cool white light with a gold rim from the right; never brown, never tan, never recoloured by the golden light.
+
+EDITING. 3 shots, hard cuts. No fades, no black frames, no jump cuts.
+
+SHOTS.
+1 (0-2s) LOW TRACKING SHOT: Sera sprints from left to right through the rain straight along the flooded street, thin sword drawn in her right hand, white coat flying, face determined. A blast of golden light and wind hits her from the right; she SKIDS to a dead stop, boots throwing up a fan of water, one arm half raised against the light.
+2 (2-5.6s) MEDIUM CLOSE-UP, chest up, three-quarter front, facing right, whole face and both eyes in frame, exactly the expression of <<<image_1>>>: eyes wide open with white all round the teal irises, pupils tiny, brows shot up, lips parted. She lowers her arm slowly, the sword sinks and hangs forgotten at the bottom of the picture. One sharp gasp. She blurts it out, loud, fast, voice cracking with disbelief. SERA: "Nobody binds an Echo." Her mouth stays open. She stays shocked all through: never frowning, never narrow eyes, never calm.
+3 (5.6-9s) EXTREME CLOSE-UP, slow PUSH-IN on her whole face from chin to forehead, both wide eyes, a small sharp reflection of a burning golden figure trembling in each iris, golden sparks drifting past, a raindrop running down her cheek. Same wide-eyed shock. After one second of silence, barely a whisper. SERA: "Nobody." Her lips close a little, her eyes stay wide and fixed on the right.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face, crisp teal irises, fine separate pointed hair strands, flat hard-edged near-black cel shadows, crushed blacks, fine rain, thin speed lines in shot 1. No soft gradients, no airbrush, no cute round face, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Only the written lines, in English, by Sera, mouth moving, every word clear, no drawn-out words. Echo is said "EK-oh". No subtitles.
+```
+
+**14. Sera's reaction** (job `54509448-464c-4de0-b64f-1f49e98d1e33`, 6 s). Pictures: 1 key-sera (skin lifted), 2 sera-turnaround, 3 sera-faces, 4 market-square. Frames used: 20-147.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: a rush of light and wind dying away, one short caught breath, sparks hissing in rain, then near-silence with only soft rain.
+
+6-second dark cinematic shonen anime shot, night, rain, one continuous take, no cuts, no fades: SERA, a hardened top hunter, sees something that should be impossible. She stays strong and serious, but it shakes her.
+
+PICTURES
+<<<image_1>>> is the exact face, look, light and drawing of this shot.
+<<<image_2>>> is SERA, adult woman: her body, white coat, dark shoulder armor, skin. Only her. Calm, clear, confident woman's voice.
+<<<image_3>>> is SERA's face and short silver hair cut above the jaw.
+<<<image_4>>> is the place, dark and far behind her.
+The model sheets never appear on screen. She is the only person. Nobody else. No sword in the picture.
+
+EXPRESSION, the most important thing, one steady expression from the first frame to the last: SERIOUS, STRONG AND SURPRISED. Her face stays sharp, composed and dignified, chin level, posture upright. The surprise shows only in small things: her eyes are clearly wider than usual, the whole teal iris visible, pupils small, fixed and unblinking; her brows are lifted a little, straight and firm; her lips stay slightly parted after she speaks; she forgets to breathe for a moment. Never a wide-open gaping mouth, never bulging round eyes, never frightened, never comical. Also never angry: no scowl, no clenched or bared teeth, no shouting.
+
+SKIN, first frame to last: fair, light warm peach, exactly as in <<<image_1>>>, clearly lit from the front by a cool white light with a gold rim from the right; never brown, never tan, never recoloured by the golden light.
+
+SHOT (0-6 s). Chest up, three-quarter front, looking to the RIGHT at something bright out of frame. The last golden light and wind blow her short silver hair and high collar back to the left, a few sparks fly past, then everything settles. 0-0.8s: her eyes widen, one short caught breath. 0.8-2.8s: low, clear, controlled, as if stating a law that was just broken in front of her. SERA: "Nobody binds an Echo." All the while the camera pushes in slowly and steadily to a close-up of her whole face, both eyes always in frame; in each iris a small sharp reflection of a burning golden light. 2.8-4.4s: silence, a raindrop runs down her cheek, she does not blink. 4.4-5.2s: very quiet, to herself, the first crack in her certainty. SERA: "Nobody." Her eyes stay fixed on the right.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face, crisp teal irises, fine separate pointed hair strands, flat hard-edged near-black cel shadows, crushed blacks, fine rain. No soft gradients, no airbrush, no cute round face, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Only the written lines, in English, by Sera, mouth moving, every word clear, natural pace, no drawn-out words. Echo is said "EK-oh". No subtitles.
+```
+
+**16. Narae** (job `a23c8879-2c94-4d6f-a693-10f096ce1ec0`, 9 s). Pictures: 1 key-narae-3, 2 narae-turnaround-2, 3 kai-d-turnaround, 4 kai-faces, 5 gunho-turnaround-3, 6 market-square. Frames used: 14-225.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: heavy rain on water, a knee hitting flooded stone, running boots splashing, chain links clinking, a soft low hum of green light, then one huge armored boot slamming down with a deep heavy thud.
+
+9-second dark cinematic anime scene right after a won fight, night, heavy rain, flooded ruined market square. Hard cuts only between shots, no fades. The camera always moves.
+
+PICTURES
+<<<image_1>>> is the exact look, light, framing, faces and drawing of SHOT 2: same rendering in every shot.
+<<<image_2>>> is NARAE, adult woman: her body, hair, outfit, staff. Only her. Her face and skin are those of <<<image_1>>>. Warm, quick, kind woman's voice.
+<<<image_3>>> is KAI: his body, black jacket, spiked dark green iron shoulder piece on HIS RIGHT shoulder only, short jagged dagger, skin. <<<image_4>>> is only Kai's face and hair (ignore the red scarf and jacket there).
+<<<image_5>>> is GUNHO: only his armored leg, boot and the lower edge of his golden honeycomb shield appear, in SHOT 3, in clearly visible mid-grey steel with gold trim. His face never appears.
+<<<image_6>>> is the place.
+The model sheets never appear on screen. Each person appears once. Nobody else.
+
+SKIN, first frame to last: NARAE light, sun-kissed warm peach exactly as in <<<image_1>>>, clearly lit from the front by a cool white light, shadow side a light muted rose-beige; never brown, never tan, never green. Her face is completely clean: no scar, no scratch, no line, no wet strand of hair across her cheeks or nose. KAI light, warm; never brown.
+
+SHOT 1 (0-2.2 s). Low camera at water level, pushing in fast. Kai, seen from the front, drops onto one knee: his knee hits the flooded stone at the left, water bursts toward the camera, steam rises from his gloved left hand. In the same move Narae runs in from the right and slides down onto her knees facing him, braid swinging, staff in her left hand trailing a thin ribbon of green light.
+
+SHOT 2 (2.2-7 s). Framed exactly like <<<image_1>>>: Narae at the right, her whole face and both eyes in frame, Kai from behind at the left edge. Slow steady push-in toward her. She already holds his burned left hand from below. She spreads her right hand over it, green light spills between her fingers and the glowing red burns fade away. Rain runs off her hair and hood, her braid sways. She looks at his hand on the first words, then up at him. One steady expression all through: focused, warm, kind; no smile, no teeth. NARAE: "Hold still. I'm Narae. I fix people."
+
+SHOT 3 (7-9 s). Very low camera close to the water. Kai and Narae small, kneeling in the background, Kai at the left, Narae at the right, green light between their hands. Gunho's huge grey steel armored boot slams down in the foreground at the right, water explodes across the frame, the lower edge of his glowing golden honeycomb shield swings in above. The camera jolts with the impact, then rises along the shield.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, everyone drawn by the same artist in the crisp style of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult faces, fine separate pointed hair strands, crisp irises, flat hard-edged near-black cel shadows on part of the clothes, thin cold blue rim light, crushed blacks, fine rain. No soft gradients, no airbrush, no blush, no rounded cute faces, no thick outlines, no brushstrokes, no 3D look. No blood. No text.
+
+TALK. Only Narae speaks, only the written line, in English, mouth moving, natural pace, a short beat after each sentence. Narae is said "nah-RAY". Kai is silent. No subtitles.
+```
+
+**17. Gunho** (job `20e218a1-807a-438a-8cfb-f122a42e6b7e`, 5 s). Pictures: 1 key-gunho-3, 2 gunho-turnaround-3, 3 market-square. Frames used: 42-127.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice and sound effects: heavy rain drumming on a big metal shield, water running off its edge, plate armor creaking, one low breath.
+
+5-second dark cinematic anime shot, night, heavy rain, one continuous take, no cuts, no fades.
+
+PICTURES
+<<<image_1>>> is the exact look, light, framing, pose, face, armor colour and drawing of this shot: it opens on exactly this picture and keeps it.
+<<<image_2>>> is GUNHO: his armor, shield, hair and stubble. Only him. Very deep, slow, gentle voice.
+<<<image_3>>> is the place, dark and far behind him.
+The model sheet never appears on screen. He is the only person in the picture. No head, hair, shoulder or back of anyone in the foreground.
+
+ARMOR: clearly visible mid-grey brushed steel with bright gold trim exactly as in <<<image_1>>>, first frame to last, never black, never charcoal. SCARS: only faint, thin, pale old lines exactly as in <<<image_1>>>, never dark, never red, never bold.
+
+SKIN, first frame to last: Gunho is a LIGHT-SKINNED man with fair beige skin, the same tone as the lit side of his face in <<<image_1>>>. A broad soft white light from the front, like moonlight, falls fully on his face, so forehead, nose, both cheeks and chin are bright. Shadow only under the jaw, under the brows and along the far edge of the face, a muted grey-rose, still light. Never brown, never tanned, never dark, and no golden or orange light on his face.
+
+SHOT (0-5 s). A moment of silence: rain bursts off the shield. Gunho, a huge armored man, holds his glowing golden honeycomb shield high up at the top right like a roof over someone below the bottom left of the picture. The shield never covers his face or hair. Slow gentle push-in toward his face, stopping at head and shoulders. Water runs off the shield in strings, the golden cells pulse softly, his armor shifts as he settles his weight. His whole face stays in frame, both eyes visible, looking down to the lower left. One steady expression all through: calm, kind, steady; no smile, no teeth. GUNHO: "Gunho." A short beat. "I stand in front of them." His mouth closes and he gives one small nod.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face planes, fine separate pointed hair strands, crisp irises, small flat hard-edged cel shadows, thin cold blue rim light, fine rain; background dark, face light. No soft gradients, no airbrush, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Only the written line, in English, by Gunho, mouth moving, natural pace, no drawn-out words. Gunho is said "GOON-ho". No subtitles.
+```
+
+**20. The walk home** (job `791f8fbb-ce39-4702-a749-893f0a6c9175`, 8 s). Pictures: 1 key-walk-home, 2 battle-old-market-1, 3 kai-d-turnaround, 4 sera-turnaround, 5 narae-turnaround-2, 6 gunho-turnaround-3. Frames used: 24-197.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No voices, no words. Only sound effects: four pairs of footsteps on wet stone walking away, armor creaking softly, a chain clinking, paper lanterns lighting with a soft warm pop, steady gentle rain.
+
+One continuous 8-second dark cinematic anime shot, no cuts: after the battle KAI, SERA, NARAE and GUNHO walk home together through the freed market street, away from us.
+
+THE SHOT OPENS ON EXACTLY <<<image_1>>> AND ENDS ON EXACTLY <<<image_2>>>, the same street without people. The camera is LOCKED OFF on that framing from the first frame to the last: no pan, no zoom, no push. Pagoda on the hill at the left, house with the balcony lantern and torn striped awnings at the right, low kerb line across the middle, two stone posts at the bottom corners. The whole lower half is a flat street of solid wet COBBLESTONES, every stone visible, never a canal, never a pool, never open water; only thin reflections on the stones, no ripple rings.
+
+PEOPLE, seen only from BEHIND, never turning round, drawn exactly as in <<<image_1>>>, left to right: SERA from <<<image_4>>>, KAI from <<<image_3>>>, NARAE from <<<image_5>>>, GUNHO from <<<image_6>>>. The model sheets never appear on screen. Exactly four people, nobody else, no monsters, no animals. Their feet stay planted on the stones with real steps, no sliding, no floating.
+SKIN where visible: light, never brown.
+
+ACTION.
+0-5s: they walk away from us side by side at a calm steady pace, step over the low kerb and go on down the street, getting smaller. As they go, a few more paper lanterns glow to life ahead of them one after another and the small fire in the street dies into thin smoke. Once, Sera gives Kai's left arm a light push with her elbow.
+5-6.5s: small now, they walk into the soft rain mist at the far end of the street and are gone.
+6.5-8s: the street is completely EMPTY and still, exactly <<<image_2>>>: same dark blue light, same brightness. Only rain, thin smoke and lantern light move. Hold to the last frame.
+
+No fade, no black frame, no flash.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_1>>>: very thin sharp linework, hard-edged deep shadows, crushed blacks, fine rain, cold blue-black night with small warm lanterns. No brushstrokes, no paint texture, no 3D look. No text. Nobody speaks. No subtitles.
+```
+
+### Clips not used
+
+**Sera, too shocked: Subarna, "sara is too surprised i feel like. she should be a serious strong but still surprised look"** (job `866aee0a-24d2-4688-ac24-4cbc7a475a7c`, 6 s). Pictures: 1 key-sera-shock-2, 2 sera-turnaround, 3 sera-faces, 4 market-square.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: one sharp gasp, a rush of light and wind dying away, sparks hissing in rain, then near-silence with only soft rain.
+
+6-second dark cinematic shonen anime shot, night, rain, one continuous take, no cuts, no fades: SERA sees the impossible. PURE ASTONISHMENT.
+
+PICTURES
+<<<image_1>>> is the exact face, ASTONISHED EXPRESSION, look, light, framing and drawing of this shot: it opens on exactly this picture.
+<<<image_2>>> is SERA, adult woman: her body, white coat, dark shoulder armor, skin. Only her. Calm, clear, confident woman's voice, now shaken.
+<<<image_3>>> is only SERA's hair, features and skin; ignore the calm and stern expressions there.
+<<<image_4>>> is the place, dark and far behind her.
+The model sheets never appear on screen. She is the only person. Nobody else. No sword in the picture.
+
+EXPRESSION, the most important thing, the same from the first frame to the last, also while she speaks: stunned, exactly as in <<<image_1>>>. Eyebrows stay lifted high in round arches, inner ends raised, smooth skin between them. Eyes stay huge and round with white above and below the small teal irises, tiny pupils. Mouth soft, jaw loose. She is NOT angry: never frowning, brows never lowered, never slanting toward the nose, eyes never narrowed, teeth never clenched.
+
+SKIN, first frame to last: fair, light warm peach, exactly as in <<<image_3>>>, clearly lit from the front by a cool white light with a gold rim from the right; never brown, never tan, never recoloured by the golden light.
+
+SHOT (0-6 s). Chest up, three-quarter front, looking to the right at something bright out of frame. Golden light and wind blow her short silver hair and high collar back to the left, sparks fly past. 0-0.8s: one sharp gasp, she leans back a little. 0.8-2.8s: she blurts it out in disbelief, fast and shaken. SERA: "Nobody binds an Echo." Her mouth stays slightly open. All the while the camera pushes in slowly and steadily to an extreme close-up of her whole face; the wind dies, her hair settles; in each iris a small sharp reflection of a burning golden figure trembles. 2.8-4.4s: silence, a raindrop runs down her cheek, she does not blink. 4.4-5.2s: barely a whisper. SERA: "Nobody." Her eyes stay huge and fixed on the right.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face, crisp teal irises, fine separate pointed hair strands, flat hard-edged near-black cel shadows, crushed blacks, fine rain. No soft gradients, no airbrush, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Only the written lines, in English, by Sera, mouth moving, every word clear, no drawn-out words. Echo is said "EK-oh". No subtitles.
+```
+
+**Walk home, first take: the street turned into water** (job `e9096953-c88d-416a-9592-8b360f871ebe`, 10 s). Pictures: 1 battle-old-market-1, 2 kai-d-turnaround, 3 sera-turnaround, 4 narae-turnaround-2, 5 gunho-turnaround-3.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No voices, no words. Only sound effects: four pairs of footsteps on wet stone walking away, armor creaking softly, a chain clinking, small lanterns lighting one after another with a soft warm pop, steady gentle rain, wind.
+
+One continuous 10-second dark cinematic anime shot, no cuts, the quiet hopeful end of the chapter: after the battle KAI, SERA, NARAE and GUNHO walk home together through the freed market street of <<<image_1>>>, away from the camera.
+
+PLACE AND CAMERA. <<<image_1>>> is the exact place, camera position, framing, buildings and light of the whole shot. The camera is LOCKED OFF on exactly this framing from the first frame to the last: no pan, no zoom, no push, no cut. The house with the balcony and torn striped awnings stays at the right, the pagoda hill in the middle distance, the two stone posts at the bottom corners, stormy sky above.
+
+PEOPLE, all four seen only from BEHIND, never turning round, walking side by side away from us down the middle of the wet street, close together. From left to right: SERA, body and white coat from the back view of <<<image_3>>>, short silver hair. KAI, body from the back view of <<<image_2>>>: black jacket, spiked dark green iron on his right shoulder only, chain on his left forearm, black hair, no scarf. NARAE, from the back view of <<<image_4>>>: cream hooded tunic, brown braid, tall forked staff with a faint green glow. GUNHO, much taller and broader, from the back view of <<<image_5>>>: mid-grey steel armor with gold trim, glowing honeycomb shield on his left arm. The model sheets never appear on screen. Exactly four people, nobody else, no monsters, no animals.
+SKIN where visible, neck and hands: Kai light and warm, Sera fair light peach, Narae light sun-kissed peach, Gunho light beige; never brown.
+
+ACTION.
+0-1s: they are already walking, large in the lower middle of the picture, knee-high reflections in the wet stones. The street is dark, small fires still smoke at the edges.
+1-6s: they walk on steadily, getting smaller and smaller. As they pass, the red and amber paper lanterns light up one after another ahead of them from near to far, windows warm up, and the last small fires go out into thin smoke. Kai's head turns a little toward Sera, she gives him one light push on the shoulder, they keep walking.
+6-8s: tiny now, they walk into the soft mist and lantern glow at the far end of the street and disappear in it.
+8-10s: the street is completely EMPTY and perfectly still, exactly the picture <<<image_1>>>: only rain, ripples, thin smoke and lantern light move. Hold to the last frame.
+
+No fade, no black frame, no flash.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the rendering of <<<image_1>>>: very thin sharp linework, hard-edged deep shadows, crushed blacks, fine rain, mist, mirror-wet stone, cold blue-black night against warm amber lanterns. No brushstrokes, no paint texture, no 3D look. No text, no signs with writing. Nobody speaks. No subtitles.
+```
+
+### Prompts of the reference pictures
+
+**gunho-turnaround-3, armor and scars fixed** (job `74f62953-450b-4c8f-b393-9ed1b0beb402`). Pictures: 1 gunho-turnaround-2, 2 doha game art.
+
+```text
+Edit picture 1, the anime character sheet of the big armored man GUNHO. Change ONLY two things. 1) ARMOR COLOUR: the plates become clearly visible mid-grey brushed steel, exactly the steel-grey of the armor in picture 2, with the same bright gold trim; hard dark cel shadows stay only in the recesses, so the armor reads at once as grey steel with gold, never black, never charcoal. The back of the shield is the same grey steel. 2) SCARS: they become faint, thin, pale old healed lines, hardly darker than the skin, as subtle as in picture 2: one short on the forehead over his right eye, one tiny across the nose bridge, one short on his right cheek. No dark, red or bold scar lines. Skin: light-to-medium beige as in picture 2, never brown. Keep everything else exactly as it is: the same four views, poses, face, hair, stubble, proportions, golden honeycomb shield, very thin sharp tapered ink lines, hard-edged cel shadows, plain dark grey background. Use picture 2 only for these colours and the scars, not for its painted style. No brushstrokes, no soft gradients, no text, no logos.
+```
+
+**key-gunho-3** (job `7dbb976c-b59d-44fc-ab99-3ee6f2458fc6`). Pictures: 1 key-gunho-2, 2 doha game art.
+
+```text
+Edit picture 1, an anime film frame of the big armored man GUNHO holding his shield up like a roof in the rain. Change ONLY two things. 1) ARMOR COLOUR: the plates become clearly visible mid-grey brushed steel, exactly the steel-grey of the armor in picture 2, with the same bright gold trim, wet with rain and lit from the front by soft cool white light; dark cel shadows only in the recesses, so the armor reads at once as grey steel with gold, never black, never charcoal. 2) SCARS: faint, thin, pale old healed lines, hardly darker than the skin, as subtle as in picture 2: one short on the forehead, one tiny across the nose bridge, one short on the cheek. No dark, red or bold scar lines. His face is brightly lit, light beige skin, never brown. Keep everything else exactly as it is: same framing, pose, face, look to the lower left, hair, shield, rain, dark background, very thin sharp tapered ink lines, hard-edged cel shadows. Use picture 2 only for these colours and the scars, not for its painted style. No brushstrokes, no soft gradients, no text.
+```
+
+**key-narae-3, clean face** (job `7ca295be-b6a3-4cbd-8aad-9835fd29a6cf`). Pictures: 1 key-narae-2, 2 mina game art.
+
+```text
+Edit picture 1, an anime film frame of the woman NARAE healing a kneeling man's hand in the rain. Change ONLY her face: her cheeks, nose and forehead are completely clean and clear: no strand of hair crosses her face, no line, no scratch, no scar anywhere; her loose hair stays beside her face, tucked back behind the ears. Her skin is the light, sun-kissed warm peach of the woman in picture 2, clearly lit from the front by soft cool white light; shadow side a light muted rose-beige; never brown, never tan. Expression calm, focused, kind and a little warmer, brows relaxed, mouth closed. Keep everything else exactly as it is: framing, pose, hands, staff, braid, clothes, the man at the left edge, rain, background, very thin sharp tapered ink lines, hard-edged cel shadows. Use picture 2 only for the skin colour and the clean face, not for its painted style. No brushstrokes, no soft gradients, no text.
+```
+
+**key-echo** (job `9ae815ab-c079-4948-8a0c-57af0c00a112`). Pictures: 1 kai-turnaround, 2 kai-faces, 3 goblin-warlord, 4 market-square, 5 look key frame.
+
+```text
+Key frame from a big-budget modern dark-fantasy shonen action anime, vertical 9:16, the most spectacular picture of the episode, rainy night in the ruined market square of picture 4, in exactly the rendering of pictures 4 and 5.
+
+LOW ANGLE. In the lower LEFT, KAI, exactly the young man of picture 1 with the face of picture 2: olive field jacket, red scarf flying, black hair with one orange streak. He leans his whole weight back to the left, boots dug into the flooded stones cutting two lines of spray, both fists hauling on one taut iron chain that glows molten gold. His mouth is open in a battle shout, eyes blazing amber, brows low. The chain runs from his fists at the left up to the RIGHT into the chest of the ECHO: a gigantic see-through ghost of the GOBLIN WARLORD of picture 3, made only of burning molten gold light and gold flame, five times Kai's height, filling the upper right half of the picture: same spiked crown, tusks, spiked shoulder armor, head thrown back, roaring, one huge hand clawing at the chain in its chest. It is light, not flesh: no green, dark night visible through it. Gold shards, sparks and rain blown outward in a ring, puddles flaring gold.
+
+SKIN: Kai light, warm, exactly as in picture 2, clearly light on the lit side, never brown.
+
+DRAWING: very thin razor-sharp tapered ink lines, sharp angular face, hard-edged near-black cel shadows, crushed blacks, cold blue-black night against molten gold, thin speed lines toward the edges. Nobody else. No blood, no soft gradients, no thick outlines, no brushstrokes, no 3D look, no text.
+```
+
+**key-sera-shock** (job `0414fe2d-2b7a-46d6-8cce-a3c0cc2959e2`). Pictures: 1 key-sera (skin lifted), 2 sera-turnaround, 3 sera-faces, 4 market-square.
+
+```text
+Key frame from a big-budget modern dark-fantasy shonen action anime, vertical 9:16, rainy night in the ruined market square of picture 4, drawn by exactly the same artist as picture 1.
+
+CLOSE-UP, head and shoulders: SERA, exactly the adult woman of pictures 1, 2 and 3: short silver hair cut above the jaw, sharp features, white coat with high collar, dark layered shoulder armor. She has just seen something impossible. OPEN, UNMISTAKABLE SHOCK: her eyes are wide open with white showing all round the teal irises, pupils shrunk to tiny points, brows shot up high, lips parted, jaw dropped a little, head pulled back a touch, a bead of rain running down her temple. Not angry, not frowning, not calm, not smiling. In both wide irises a small sharp reflection of a burning golden light. A blast of golden light and wind from the right edge whips her hair and collar back to the left; golden sparks and rain fly past. She looks to the right at someone out of frame. Whole face visible, both eyes visible.
+
+SKIN: fair, light warm peach exactly as in picture 3, clearly lit from the front by cool white light with a thin gold rim on the right edge; never brown, never tan, not coloured gold.
+
+DRAWING: very thin razor-sharp tapered ink lines, sharp angular adult face, fine separate pointed hair strands, flat hard-edged near-black cel shadows, crushed blacks, a few thin horizontal speed lines at the edges. No sword in the picture. Nobody else. No soft gradients, no round cute face, no thick outlines, no brushstrokes, no 3D look, no text.
+```
+
+**key-sera-shock-2, too much** (job `241bdc07-7ae1-4d08-8403-d67a46b8fab8`). Pictures: 1 key-sera-shock, 2 sera-faces.
+
+```text
+Edit picture 1, an anime close-up of the woman SERA. Change ONLY her expression so it reads at one glance as pure astonishment, with no anger at all: both eyebrows lifted very high up the forehead in smooth rounded arches, their INNER ends raised, never slanting down toward the nose; the space between the brows completely smooth, no frown lines; two thin worry lines on the forehead; eyelids pulled wide open with white visible above and below the small teal irises, tiny pupils, small golden reflections; lips softly parted in a small round O, jaw loose. She looks stunned, almost frightened by what she sees, like someone watching the impossible. Keep everything else exactly as it is: her identity as in picture 2, short silver hair, fair light warm peach skin, coat, shoulder armor, framing, golden light from the right, flying hair, rain, sparks, speed lines, very thin razor-sharp tapered ink lines, hard-edged cel shadows. No brushstrokes, no soft gradients, no text.
+```
+
+**key-walk-home** (job `d39b3f6d-6f3c-4119-8193-e1b9e8d92124`). Pictures: 1 battle-old-market-1, 2 kai-d-turnaround, 3 sera-turnaround, 4 narae-turnaround-2, 5 gunho-turnaround-3.
+
+```text
+Edit picture 1: keep the exact camera, framing, zoom, buildings, sky, kerb line, two stone posts at the bottom corners and the flat wet COBBLESTONE paving that fills the lower half; nothing about the place changes. Add only four people walking away from us, seen from BEHIND, side by side in the middle of the street, standing on the solid wet cobblestones, feet flat on the stone with short soft reflections. They are about one third of the picture high, their feet at about three quarters of the way down.
+From left to right: SERA, the woman of picture 3, back view: short silver hair, long white coat, dark shoulder armor, sheathed sword at her hip. KAI, the young man of picture 2, back view: black hair, black jacket, crossed leather straps, spiked dark green iron on his right shoulder only, chain on his left forearm, dagger lowered. NARAE, the woman of picture 4, back view: brown braid, cream hooded tunic, olive skirt, tall forked wooden staff with a faint green glow. GUNHO, the man of picture 5, back view: a head taller and much broader, mid-grey steel armor with gold trim, glowing golden honeycomb shield on his left arm. Correct relative heights. Exactly four people. Draw them in exactly the rendering of picture 1: very thin sharp ink lines, hard-edged near-black cel shadows, warm rim light from the lanterns ahead, cold blue light from above, fine rain. Bare skin light, never brown. No water canal, no pool, no other people, no text, no brushstrokes, no 3D look.
+```
+
+### Prompt of the music
+
+```text
+Instrumental score for a dark shonen anime boss-fight finale, 90 seconds, following this timing exactly. 0-8s: menacing low brass and slow heavy war drums, a giant villain approaches, held back under dialogue. 8-17s: explodes into fast, aggressive hybrid orchestral battle music, pounding taiko drums, distorted bass, driving staccato strings, heroic brass, one huge hit at 17s. 17-26s: drops to a low tense pulse with uneasy strings, minimal, under dialogue. 26-31s: one deep falling hit, then an eerie shimmering riser. 31-43s: enormous choir and full orchestra, relentless drums, a desperate struggle that keeps climbing. 43-49s: triumphant peak, soaring heroic main theme with brass and choir, one giant final hit at 48s. 49-57s: complete silence except one faint high string note. 57-60s: a soft low heartbeat drum. 60-80s: gentle, warm, hopeful theme on solo piano with soft strings, quiet, under dialogue. 80-90s: the heroic main theme returns slow, warm and full with strings, horns and light drums, and resolves on one long peaceful chord at 88 seconds. Minor key turning to major at the end, modern, epic, no vocals with words.
 ```

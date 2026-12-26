@@ -35,11 +35,12 @@ def add(mix, sound, at, volume=1.0):
 
 
 def music(m, folder, length):
-    src, out, fade = read(os.path.join(folder, m["file"])), np.zeros((length, 2)), int(0.5 * RATE)
-    up = np.sin(np.linspace(0, np.pi / 2, fade))[:, None]
+    src, out = read(os.path.join(folder, m["file"])), np.zeros((length, 2))
     for k, (start, end, source) in enumerate(m["parts"]):
         a = int(source * RATE)
         part = src[a:a + int((end - start) * RATE)].copy()
+        fade = min(len(part), int(0.5 * RATE))
+        up = np.sin(np.linspace(0, np.pi / 2, fade))[:, None]
         if k > 0:
             part[:fade] *= up
         if k < len(m["parts"]) - 1:
@@ -53,6 +54,10 @@ def music(m, folder, length):
 def main(video, config, target):
     c, folder = json.load(open(config, encoding="utf-8")), os.path.dirname(os.path.abspath(config))
     bed = read(video)
+    seconds = float(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=duration", "-of", "csv=p=0", video], capture_output=True, text=True, check=True).stdout)
+    short = int(seconds * RATE) - len(bed)
+    if short > 0:                                # the clip's own sound may end before its picture
+        bed = np.vstack([bed, np.zeros((short, 2))])
     for a, b, v in c.get("video_louder", []):
         bed[int(a * RATE):int(b * RATE)] *= v
     if "music" in c:

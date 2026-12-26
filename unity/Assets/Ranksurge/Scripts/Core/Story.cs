@@ -95,6 +95,7 @@ namespace Ranksurge.Core
                 {
                     B("goblin", "Goblin Warlord", "Little hunter. Your bones will make a fine crown."),
                     S("kai", "Find another one.", "kai", "m:goblin", "arena", "push", "shake,flash", "goblin"),
+                    B("goblin", "Goblin Warlord", "Beaten... by an E-rank?"),
                     S("sera", "Nobody binds an Echo. Nobody.", "kai", "sera", "arena", "orbit", "bind,embers"),
                     S("mina", "Hold still. I'm Narae. I fix people.", "kai", "mina"),
                     S("doha", "Gunho. I stand in front of them.", "kai", "doha"),

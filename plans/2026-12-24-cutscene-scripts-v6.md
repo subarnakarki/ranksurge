@@ -1,5 +1,8 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.20** (2026-12-26): Chapter 1 ending draft 3, approved by Subarna ("okay its good now"): the shot of a hand coming up from nowhere is cut, so the scene is 87.5 s and everything after 0:32 comes 1.4 s earlier than its table says. Lines unchanged.
+**Version 1.19** (2026-12-26): Chapter 1 ending rewritten to draft 2, 89 s, with one new line for the Warlord. The flying pot is gone from the Chapter 1 opening.
+**Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet.
 **Version 1.17** (2026-12-25): prologue draft 13 approved by Subarna ("This version looks good") and put in the game. Subarna missed the narration, found it too quiet, and wanted Sera beside Kai for her first line. Kai's first line is back in the sound, four narration lines are new, and it has music ([notes and prompt](art/prologue-cinematic-prompts.md)).
 **Version 1.16** (2026-12-25): Chapter 2 has first drafts of both scenes, 35 s and 42 s, made before the script is approved because Subarna asked for the whole chapter ([notes and prompts](art/chapter-2-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.15** (2026-12-25): Chapter 1 ending has a first draft of 56 s, not approved yet ([notes and prompts](art/chapter-1-cinematic-prompts.md)). Spoken lines unchanged.
@@ -77,6 +80,9 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 |---|---|---|
 | Kai | low, dry young voice | Used in the approved prologue |
 | Sera | calm, clear, confident woman's voice | Used in the approved prologue |
+| Narae | warm, quick, kind woman's voice (say "nah-RAY") | Approved 2026-12-25 |
+| Gunho | very deep, slow, gentle voice (say "GOON-ho") | Approved 2026-12-25 |
+| Goblin Warlord | very deep, slow, rough voice | Approved 2026-12-25 |
 
 ---
 
@@ -115,18 +121,26 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 18-26 | Kai's chain tugs toward the shadow. He wraps it round his fist, calm, no smile, drops off the awning feet first and lands in a crouch, looking up. | **Kai:** Then I'll talk to somebody bigger. |
 | 26-31 | **To the game.** Kai springs up out of the crouch and runs past us into the smoke. It sweeps across the picture and thins: Old Market's street, raided, wet and empty, seen from the battle view. Hold. → **Breach 1-1** | |
 
-### Ending (38 s, Kai E to D)
-*Draft 1 runs 56 s. Open: end on the Old Market street, which the home screen now shows after Chapter 1, or on the Lantern House street as written below.*
-**Cast:** Kai (`kai` then `kai-d`), Goblin Warlord, Sera, Narae, Gunho. **Sound:** heavy breathing, chain rattle, a deep bell as the Echo binds.
+### Ending (89 s, Kai E to D)
+*Script approved by Subarna, 2026-12-26 ("Yes, go ahead and film draft 2"). The burned hand, the recognisable Echo and Sera's stronger look were asked for during filming. Timings are draft 2's; draft 3 is approved and downloaded by the game.*
+**Plays after the last Old Market battle**, from the win screen, so the first half is a short movie of the fight the player has just won. The same for every player; only Kai fights, because the team is the player's choice.
+**Cast:** Kai (`kai` then `kai-d`), Goblin Warlord and his Echo (the same face, crown and armor, made of gold light), Sera, Narae, Gunho.
+**Sound:** menace, battle music, a hit when the Warlord kneels; it climbs through the binding, stops dead for Sera, comes back warm.
 
-| Sec | Picture | Line |
+| Time | Picture | Line |
 |---|---|---|
-| 0-6 | The Warlord, on one knee, cracked crown, lifts his cleaver for a last swing. | **Goblin Warlord:** Little hunter. Your bones will make a fine crown. |
-| 6-10 | Kai's chain takes the cleaver out of his hand. The Warlord falls. | **Kai:** Find another one. |
-| 10-19 | **The rank-up.** The Warlord breaks into gold light. The chain drinks it in. Dark goblin iron grows over Kai's shoulder as a spiked pauldron; the dagger darkens and turns jagged. | **Sera:** Nobody binds an Echo. Nobody. |
-| 19-28 | Narae takes his burned hand, green light on her fingers. Gunho's shadow falls over them both. | **Narae:** Hold still. I'm Narae. I fix people. **Gunho:** Gunho. I stand in front of them. |
-| 28-35 | Sera holds out a hand. Kai looks at the iron on his shoulder, then takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Then I'm staying. |
-| 35-38 | **To the game.** Their hands close; the gold light between them fills the picture and shrinks back into a lantern swinging over a door. Pull back: the Lantern House street at night. Hold. → **Home** | |
+| 0:00-0:08 | The Warlord walks out of the fire and towers over Kai, sure of himself. Kai snaps his chain tight. | **Goblin Warlord:** Little hunter. Your bones will make a fine crown. **Kai:** Find another one. |
+| 0:08-0:17 | **The fight, with Kai's own moves.** Chain Lash across the breastplate. Kai slides under the falling cleaver. Surge Hook tears the armor open. Tether Storm: a ring of gold chain. | |
+| 0:17-0:23 | The Warlord crashes to one knee and stares. | **Goblin Warlord:** Beaten... by an E-rank? |
+| 0:23-0:30 | He grabs for his cleaver; the chain rips it away. Kai says nothing. The Warlord falls and gold light opens in him. | |
+| 0:30-0:44 | **The binding.** The Echo rises, clearly the Warlord, and roars. The chain burns; Kai grabs it with his bare left hand and does not let go. He plants his feet and hauls the Echo in with a shout. | |
+| 0:44-0:49 | **The rank-up.** Goblin iron grows over his shoulder, the dagger turns jagged, a ring of light bursts out. | |
+| 0:49-0:56 | Sera runs in, the light hits her, she skids to a stop. Serious and strong, but shaken: eyes wider, lips parted, never gaping, never angry. | **Sera:** Nobody binds an Echo. *(silence)* Nobody. |
+| 0:56-0:59 | Kai, new armor, opens burning gold eyes. | |
+| 0:59-1:08 | Narae heals the burned hand. Gunho's boot comes down beside them. | **Narae:** Hold still. I'm Narae. I fix people. |
+| 1:08-1:12 | Gunho holds his shield over them like a roof. | **Gunho:** Gunho. I stand in front of them. |
+| 1:12-1:20 | Sera holds out a hand; Kai takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Then I'm staying. |
+| 1:20-1:29 | **To the game.** The four walk off together down the freed street. Lanterns light up ahead of them. They are gone in the rain; the street holds still, exactly as the home screen shows it. → **Home** | |
 
 ## Chapter 2: Harbor 7
 
