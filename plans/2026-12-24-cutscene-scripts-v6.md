@@ -122,7 +122,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 26-31 | **To the game.** Kai springs up out of the crouch and runs past us into the smoke. It sweeps across the picture and thins: Old Market's street, raided, wet and empty, seen from the battle view. Hold. → **Breach 1-1** | |
 
 ### Ending (89 s, Kai E to D)
-*Script approved by Subarna, 2026-12-26 ("Yes, go ahead and film draft 2"). The burned hand, the recognisable Echo and Sera's stronger look were asked for during filming. Timings are draft 2's; draft 3 is approved. `Story.cs` and the game's voice clips still have to follow.*
+*Script approved by Subarna, 2026-12-26 ("Yes, go ahead and film draft 2"). The burned hand, the recognisable Echo and Sera's stronger look were asked for during filming. Timings are draft 2's; draft 3 is approved and downloaded by the game.*
 **Plays after the last Old Market battle**, from the win screen, so the first half is a short movie of the fight the player has just won. The same for every player; only Kai fights, because the team is the player's choice.
 **Cast:** Kai (`kai` then `kai-d`), Goblin Warlord and his Echo (the same face, crown and armor, made of gold light), Sera, Narae, Gunho.
 **Sound:** menace, battle music, a hit when the Warlord kneels; it climbs through the binding, stops dead for Sera, comes back warm.

@@ -115,6 +115,7 @@ namespace Ranksurge.Tests
             Says(Story.EndingId(0),
                 "Goblin Warlord: Little hunter. Your bones will make a fine crown.",
                 "Kai: Find another one.",
+                "Goblin Warlord: Beaten... by an E-rank?",
                 "Sera Vance: Nobody binds an Echo. Nobody.",
                 "Narae Seol: Hold still. I'm Narae. I fix people.",
                 "Gunho Pyo: Gunho. I stand in front of them.",
