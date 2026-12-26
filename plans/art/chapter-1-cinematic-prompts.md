@@ -174,13 +174,15 @@ Draft 2 approved by Subarna, 2026-12-25 ("Yes, go ahead with the HD version").
 
 Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md), Chapter 1, Ending. No line changed. Kling 4.5, director mode, 9:16, 480p drafts. Not approved yet, no HD made.
 
-### Review of draft 1 (2026-12-25, sent to Subarna, waiting for an answer)
+### Review of draft 1 (2026-12-25)
+
+Subarna: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The changes proposed for draft 2 are in the script.
 
 - Gunho's armor is nearly black; the game has steel with gold trim. His scars are much bolder than in `doha.png`. The sheet needs both fixed before it is used again.
 - The Warlord stands at 0:09 just before he falls, though he was on one knee.
 - A wet strand on Narae's cheek (0:30-0:37) can look like a scar, and her skin is a little less warm than in `mina.png`.
 - Kai's "Then I'm staying." (0:47) was heard as "And I'm staying" by speech recognition: listen to it.
-- Open: the three new voices, and which last picture to keep.
+- Open: which last picture to keep.
 
 ### Hard rules for every video (Subarna, 2026-12-25)
 
@@ -198,9 +200,9 @@ Script: [cutscene scripts v6](../2026-12-24-cutscene-scripts-v6.md), Chapter 1, 
 |---|---|---|
 | Kai | low, dry young voice | used in the approved prologue |
 | Sera | calm, clear, confident woman's voice | used in the approved prologue |
-| Narae | warm, quick, kind woman's voice (say "nah-RAY") | **to approve**: 0:30-0:35 |
-| Gunho | very deep, slow, gentle voice (say "GOON-ho") | **to approve**: 0:38-0:42 |
-| Goblin Warlord | very deep, slow, rough voice | **to approve**: 0:01-0:05 |
+| Narae | warm, quick, kind woman's voice (say "nah-RAY") | approved 2026-12-25 |
+| Gunho | very deep, slow, gentle voice (say "GOON-ho") | approved 2026-12-25 |
+| Goblin Warlord | very deep, slow, rough voice | approved 2026-12-25 |
 
 The clips in the edit all use these words.
 

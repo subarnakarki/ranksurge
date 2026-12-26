@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet. Spoken lines unchanged.
 **Version 1.17** (2026-12-25): prologue draft 13 approved by Subarna ("This version looks good") and put in the game. Subarna missed the narration, found it too quiet, and wanted Sera beside Kai for her first line. Kai's first line is back in the sound, four narration lines are new, and it has music ([notes and prompt](art/prologue-cinematic-prompts.md)).
 **Version 1.16** (2026-12-25): Chapter 2 has first drafts of both scenes, 35 s and 42 s, made before the script is approved because Subarna asked for the whole chapter ([notes and prompts](art/chapter-2-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.15** (2026-12-25): Chapter 1 ending has a first draft of 56 s, not approved yet ([notes and prompts](art/chapter-1-cinematic-prompts.md)). Spoken lines unchanged.
@@ -77,6 +78,9 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 |---|---|---|
 | Kai | low, dry young voice | Used in the approved prologue |
 | Sera | calm, clear, confident woman's voice | Used in the approved prologue |
+| Narae | warm, quick, kind woman's voice (say "nah-RAY") | Approved 2026-12-25 |
+| Gunho | very deep, slow, gentle voice (say "GOON-ho") | Approved 2026-12-25 |
+| Goblin Warlord | very deep, slow, rough voice | Approved 2026-12-25 |
 
 ---
 
@@ -127,6 +131,20 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 19-28 | Narae takes his burned hand, green light on her fingers. Gunho's shadow falls over them both. | **Narae:** Hold still. I'm Narae. I fix people. **Gunho:** Gunho. I stand in front of them. |
 | 28-35 | Sera holds out a hand. Kai looks at the iron on his shoulder, then takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Then I'm staying. |
 | 35-38 | **To the game.** Their hands close; the gold light between them fills the picture and shrinks back into a lantern swinging over a door. Pull back: the Lantern House street at night. Hold. → **Home** | |
+
+**Proposed for draft 2 (2026-12-25, waiting for Subarna's yes; nothing filmed).** All spoken words stay the same.
+
+| Moment | Draft 1 | Draft 2 |
+|---|---|---|
+| Kai takes the cleaver | One quick wide shot | Speed lines and an impact frame when the chain bites; he answers with fire in his eyes |
+| The Warlord falls | He is suddenly standing | He falls from his knee |
+| The binding | Kai stands and glows | The Echo rises behind Kai as a huge gold ghost of the Warlord and roars. It drags him across the stones. He plants his feet, wraps the chain round his fist and hauls it in with a shout, no words. Impact frame, silence, then the bell |
+| **Sera sees it** | Calm, narrowed eyes | New first beat: she is running in to help, sword drawn, and skids to a stop. The gold light hits her: eyes wide, pupils small, mouth open, sword sinking. |
+| Sera's line | Quiet and controlled | "Nobody binds an Echo." is blurted out in shock. Slow push into her wide eyes, Kai's burning gold outline reflected in them. "Nobody." is a whisper |
+| Narae, Gunho | Hair strand like a scar; armor too dark, scars too bold | Same acting and voices, those faults fixed |
+| Sound | Effects only | Music that builds through the binding, stops dead for Sera's "Nobody.", then returns warm for the team |
+
+"Bed free", "Then I'm staying", the handshake and the way home stay as they are.
 
 ## Chapter 2: Harbor 7
 
