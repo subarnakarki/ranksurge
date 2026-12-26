@@ -766,7 +766,7 @@ LOOK. Big-budget modern dark-fantasy action anime, exactly the crisp drawing of 
 TALK. Only the written line, in English, by Gunho, mouth moving, natural pace, no drawn-out words. Gunho is said "GOON-ho". No subtitles.
 ```
 
-## Ending, draft 2 (88.9 s, 480p, 2026-12-26, waiting for Subarna's verdict)
+## Ending, drafts 2 and 3 (480p, 2026-12-26, draft 3 approved)
 
 Asked for by Subarna: Sera surprised by the binding but serious and strong, more shonen, a battle with Kai's own abilities, the Warlord's threat before he is beaten, why Kai's hand is burned, the goblin and his Echo always recognisable, and a last shot that explains itself. Voices approved. Cost: 129 credits of the 130 agreed.
 
@@ -799,7 +799,7 @@ Asked for by Subarna: Sera surprised by the binding but serious and strong, more
 
 **Music.** ElevenLabs Music v2.5, job `ad2d18d5-c865-457e-94f0-07e22c2bcc36`, 90 s, cut to the picture. It stops for Sera's lines (0:51-0:56). Effects are the prologue's rain, breach and chain. -15.9 LUFS, peak -1.9 dBFS. All 8 lines heard by `check_video_lines.py`.
 
-### Draft 3 (87.5 s, 2026-12-26)
+### Draft 3 (87.5 s, 2026-12-26, approved: "okay its good now")
 
 Subarna on draft 2: "at 33 seconds a hard appears out of thin air and grabs the chain... was that expected?" It was not: Kai's left hand came up behind the chain with no arm. Clip 10 now starts at frame 35, on the closed fist, so everything after 0:32 comes 1.4 s earlier than in the table above. The two json files are draft 3's. -16 LUFS, all 8 lines heard. For the next prompt with a hand in it: show the arm and the body it belongs to.
 
