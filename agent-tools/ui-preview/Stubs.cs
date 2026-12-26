@@ -37,7 +37,7 @@ namespace Ranksurge.Game
     public class Blank : GameScreen { protected override void Build() { Ui.Text(Root, "(" + GetType().Name + ")", 60, Color.white).rectTransform.Fill(); } }
 
     public class BattleScreenX : Blank {   } public class CutsceneScreen : Blank { public CutsceneScreen(string id, Func<GameScreen> next) { } public static void PlayOnce(string id, Func<GameScreen> next) { } public static void ToFight(params object[] a) { } }
-    public static class VideoDownloads { public static bool Shown, HasFiles; public static bool AskOnce() => false; public static string Describe() => !Shown ? null : HasFiles ? "31 MB on this phone" : "31 MB, waiting for Wi-Fi"; public static void Delete() { HasFiles = false; } public static void Download() { HasFiles = true; } }
+    public static class VideoDownloads { public static bool Shown, HasFiles, Stuck; public static bool AskOnce() => false; public static string Describe() => !Shown ? null : HasFiles ? "31 MB on this phone" : "31 MB, waiting for Wi-Fi"; public static void Delete() { HasFiles = false; } public static void Download() { HasFiles = true; } }
     
 
     // ---------- the fight: models that only stand there, and effects that only land their hits ----------

@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Repeat runs: the result popup](2026-12-26-repeat-result-fix.md) | Why ×3, ×5 and ×10 could end on an empty dark screen, the fix, and a test | 1.0: fixed, waiting for a phone check |
 | [Battle report](2026-12-26-battle-report.md) | A page opened from the result screen with every fighter's damage, healing, shields and status effects, for your team and the enemies, and a page for each fighter; the same page for every battle type, built or not | 1.1: mocks, waiting for the go-ahead to build |
 | [Kai's E-rank model from his new portrait](2026-12-25-kai-e-model-new-portrait.md) | A new 3D model for Kai at rank E, made in Meshy from the portrait picked on 2026-12-25, with the same clips and blade | 1.3: built, reviewed and repainted, waits for a phone check |
 | [Track Unity's .meta files](2026-12-25-track-unity-meta-files.md) | Asset IDs, project settings and package versions are committed; the prefabs, materials and controllers that scripts build are ignored | 1.0: built |

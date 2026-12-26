@@ -2,7 +2,7 @@
 //   dotnet run -- <out-dir> <WxH> <steps.txt>    then    node draw.js <out-dir> [pictures of hunters]
 // Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3>|map [district 0-6]|today|goals | day [hunter back from a trip] [hunter away] | sealed <normal> [medium] | close <team slot> (Home, step close) |
 // away <hours> [boss district] [who struck last] [turns] (then open home: the Night Post) | points <Kai's stat points> [sigils] | echo <boss> <level> <shards> | gold <amount> |
-// result <district> <breach> won|lost | back |
+// result <district> <breach> won|lost | repeat <district> <breach> <times> (needs the breach sealed and the energy) | back |
 // tap <button's words or name>[#n] | scroll <down> | shot <name>. See steps.txt. Not animated and not lit like the game: a check of the
 // layout and the words, not of how it looks on a phone.
 using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Text.Json;
@@ -42,6 +42,7 @@ static class Program
         else if (what == "points") { _app.Save.kai.unspentPoints = int.Parse(w[0]); _app.Save.sigils = w.Length > 1 ? int.Parse(w[1]) : 0; }
         else if (what == "echo") { _app.Save.echoes.Add(new EchoProgress { id = w[0], rank = "E", level = int.Parse(w[1]), shards = int.Parse(w[2]) }); }
         else if (what == "gold") _app.Save.gold = int.Parse(w[0]);
+        else if (what == "repeat") { _app.Show(new Blank()); Ui.Clear(_app.UiRoot); BreachSheet.Repeat(_app.UiRoot, _app.Save, int.Parse(w[0]), int.Parse(w[1]), int.Parse(w[2]), new List<OathId>()); }
         else if (what == "result") Result(int.Parse(w[0]), int.Parse(w[1]), w[2] == "won");
         else if (what == "tap") Tap(rest);
         else if (what == "new") { _app.Save = Progression.NewSave(); _app.Save.tutorialStep = w[0] == "" ? (int)TutorialStep.Done : (int)Enum.Parse<TutorialStep>(w[0]); }
