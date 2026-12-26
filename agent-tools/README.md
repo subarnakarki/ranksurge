@@ -43,6 +43,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `backdrops.py install\|sheet\|floor` | Puts new battle backdrops into the game at the right size, draws before and after sheets with the floor line, and compares how bright the floors are |
 | `map-art.py install\|spots\|sheet` | Puts new route maps, the loading banner and the key art into the game, measures how far each painted ring is from its tap spot, and draws before and after sheets with the spots marked |
 | `scene-shot.js <scene> <out.jpg>` | Every line of an illustrated story scene as `CutsceneScreen` stages it: backdrop, monster, portraits, subtitle box |
+| `join_clips.py <pieces.json> <out.mp4>` | Cuts pieces out of video clips by frame number and joins them into one story video. Example: `plans/art/chapter-1-ending-draft-2-pieces.json` |
 | `mix_story_audio.py <video> <config.json> <out.mp4>` | Lays music, effects and narration under a story video without touching its picture; everything dips under the narration. Example config: `plans/art/prologue-draft-13-mix.json` |
 | `check_video_lines.py <video> <scene>` | Fails when a scripted line can't be heard in a story video, and says when each line was heard. Run it on the final file. Needs `faster-whisper` |
 | `video_list.py <folder>` | Writes `videos.txt`, the list the game reads before it downloads story videos, from the files that go into the bucket |
