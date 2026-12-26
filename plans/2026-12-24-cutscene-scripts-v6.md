@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.20** (2026-12-26): Chapter 1 ending draft 3: the shot of a hand coming up from nowhere is cut, so the scene is 87.5 s and everything after 0:32 comes 1.4 s earlier than its table says. Lines unchanged.
 **Version 1.19** (2026-12-26): Chapter 1 ending rewritten to draft 2, 89 s, with one new line for the Warlord. The flying pot is gone from the Chapter 1 opening.
 **Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet.
 **Version 1.17** (2026-12-25): prologue draft 13 approved by Subarna ("This version looks good") and put in the game. Subarna missed the narration, found it too quiet, and wanted Sera beside Kai for her first line. Kai's first line is back in the sound, four narration lines are new, and it has music ([notes and prompt](art/prologue-cinematic-prompts.md)).

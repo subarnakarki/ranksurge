@@ -4,7 +4,7 @@
 Usage: python3 join_clips.py <pieces.json> <out.mp4>          Needs ffmpeg. Run it in the folder with the clips.
 
 pieces.json: [[name, clip, first frame, frame after the last, gain in dB, frames of dissolve from the piece before], ...]
-Example: plans/art/chapter-1-ending-draft-2-pieces.json. Everything becomes 480x848 at 24 fps. Prints when each piece starts.
+Example: plans/art/chapter-1-ending-draft-3-pieces.json. Everything becomes 480x848 at 24 fps. Prints when each piece starts.
 Next: mix_story_audio.py for music and effects, then check_video_lines.py.
 """
 import subprocess,sys,json,os,tempfile

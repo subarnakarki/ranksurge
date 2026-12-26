@@ -795,9 +795,13 @@ Asked for by Subarna: Sera surprised by the binding but serious and strong, more
 | 1:15.9 | staying | `o_c.mp4` 318-420 |
 | 1:20.2 | walk | `walk2.mp4` 0-208 |
 
-`c1` to `c13` are the clips below in the order they were ordered; `o_b2`, `o_s1` and `o_c` are clips B, F and G of draft 1, unchanged. `walk2` is the walk home dissolving over one second into draft 1's clip I, the exact home screen picture, which starts 1.2x enlarged and settles. Built with `join_clips.py` from `chapter-1-ending-draft-2-pieces.json`, then `mix_story_audio.py` with `chapter-1-ending-draft-2-mix.json`.
+`c1` to `c13` are the clips below in the order they were ordered; `o_b2`, `o_s1` and `o_c` are clips B, F and G of draft 1, unchanged. `walk2` is the walk home dissolving over one second into draft 1's clip I, the exact home screen picture, which starts 1.2x enlarged and settles. Built with `join_clips.py` from `chapter-1-ending-draft-3-pieces.json`, then `mix_story_audio.py` with `chapter-1-ending-draft-3-mix.json`.
 
 **Music.** ElevenLabs Music v2.5, job `ad2d18d5-c865-457e-94f0-07e22c2bcc36`, 90 s, cut to the picture. It stops for Sera's lines (0:51-0:56). Effects are the prologue's rain, breach and chain. -15.9 LUFS, peak -1.9 dBFS. All 8 lines heard by `check_video_lines.py`.
+
+### Draft 3 (87.5 s, 2026-12-26)
+
+Subarna on draft 2: "at 33 seconds a hard appears out of thin air and grabs the chain... was that expected?" It was not: Kai's left hand came up behind the chain with no arm. Clip 10 now starts at frame 35, on the closed fist, so everything after 0:32 comes 1.4 s earlier than in the table above. The two json files are draft 3's. -16 LUFS, all 8 lines heard. For the next prompt with a hand in it: show the arm and the body it belongs to.
 
 ### Known flaws of draft 2
 
