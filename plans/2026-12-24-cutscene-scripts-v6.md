@@ -1,6 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
-**Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet. Spoken lines unchanged.
+**Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet.
 **Version 1.17** (2026-12-25): prologue draft 13 approved by Subarna ("This version looks good") and put in the game. Subarna missed the narration, found it too quiet, and wanted Sera beside Kai for her first line. Kai's first line is back in the sound, four narration lines are new, and it has music ([notes and prompt](art/prologue-cinematic-prompts.md)).
 **Version 1.16** (2026-12-25): Chapter 2 has first drafts of both scenes, 35 s and 42 s, made before the script is approved because Subarna asked for the whole chapter ([notes and prompts](art/chapter-2-cinematic-prompts.md)). Spoken lines unchanged.
 **Version 1.15** (2026-12-25): Chapter 1 ending has a first draft of 56 s, not approved yet ([notes and prompts](art/chapter-1-cinematic-prompts.md)). Spoken lines unchanged.
@@ -132,12 +132,14 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 28-35 | Sera holds out a hand. Kai looks at the iron on his shoulder, then takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Then I'm staying. |
 | 35-38 | **To the game.** Their hands close; the gold light between them fills the picture and shrinks back into a lantern swinging over a door. Pull back: the Lantern House street at night. Hold. → **Home** | |
 
-**Proposed for draft 2 (2026-12-25, waiting for Subarna's yes; nothing filmed).** All spoken words stay the same.
+**Proposed for draft 2 (2026-12-25, waiting for Subarna's yes; nothing filmed).** One new line, for the Warlord; every other line keeps its words. `Story.cs` and the voice clips follow once this is approved.
 
 | Moment | Draft 1 | Draft 2 |
 |---|---|---|
-| **New opening: the end of the battle, about 12 s** | None: it starts with the Warlord already beaten. Subarna: "we didn't see a battle at all ... shouldn't there be a battle ... based off of what abilities Kai has?" | Kai alone against the Warlord, with the moves the player has just used. Chain Lash: the chain blade cracks across the armor. The cleaver smashes the ground, Kai slides under it. Surge Hook: the glowing chain bites into the breastplate and tears it open. Tether Storm: a full ring of molten gold chain, impact frame, the Warlord drops to one knee. Then his line. The same video for every player: it plays only after a win, and no other hunter is shown because the team is the player's choice |
-| Kai takes the cleaver | One quick wide shot | Speed lines and an impact frame when the chain bites; he answers with fire in his eyes |
+| **New opening: the end of the battle, about 12 s** | None: it starts with the Warlord already beaten. Subarna: "we didn't see a battle at all ... shouldn't there be a battle ... based off of what abilities Kai has?" | Kai alone against the Warlord, with the moves the player has just used. Chain Lash: the chain blade cracks across the armor. The cleaver smashes the ground, Kai slides under it. Surge Hook: the glowing chain bites into the breastplate and tears it open. Tether Storm: a full ring of molten gold chain, impact frame, the Warlord drops to one knee. The same video for every player: it plays only after a win, and no other hunter is shown because the team is the player's choice |
+| The Warlord's threat | Said on one knee, already beaten. Subarna: "That doesn't really make any sense ... because at that point he's almost defeated" | Said before the fight shots, standing over Kai, sure he will win. **Goblin Warlord:** Little hunter. Your bones will make a fine crown. **Kai:** Find another one. Then the fight |
+| **New line, on his knee** | None | He stares at Kai, not believing it. **Goblin Warlord:** Beaten... by an E-rank? He grabs for his cleaver one last time. Kai says nothing; the chain answers |
+| Kai takes the cleaver | One quick wide shot | Speed lines and an impact frame when the chain bites; fire in his eyes, no words |
 | The Warlord falls | He is suddenly standing | He falls from his knee |
 | The binding | Kai stands and glows | The Echo rises behind Kai as a huge gold ghost of the Warlord and roars. It drags him across the stones. He plants his feet, wraps the chain round his fist and hauls it in with a shout, no words. Impact frame, silence, then the bell |
 | **Sera sees it** | Calm, narrowed eyes | New first beat: she is running in to help, sword drawn, and skids to a stop. The gold light hits her: eyes wide, pupils small, mouth open, sword sinking. |
