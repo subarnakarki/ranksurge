@@ -36,4 +36,6 @@ No committed file refers to an ignored prefab, material or controller by ID.
 
 ## Check
 
-A clean clone is opened in Unity 6000.3.30f1 and runs the edit-mode tests, and the three local C# checks build.
+A clean clone of the first commit, opened in Unity 6000.3.30f1 on a Mac: all 407 edit-mode tests passed and no tracked file changed.
+Unity added `ShaderGraphSettings.asset`, which is now committed too. The three C# checks did not run locally, because that Mac
+has no .NET SDK; CI runs them on the push. No Android build was made locally.
