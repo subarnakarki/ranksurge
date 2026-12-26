@@ -1,5 +1,6 @@
 # Chapter 1 videos: downloads on
 
+**Version 1.1** (2026-12-26): after an independent review, see "From the review".
 **Version 1.0** (2026-12-26). Subarna approved the Chapter 1 ending ("okay its good now"), asked "how do we add these to the game now so
 that it gets downloaded from cloud?", and made the Unity bucket and its release.
 
@@ -16,6 +17,15 @@ that it gets downloaded from cloud?", and made the Unity bucket and its release.
 | `videos.txt` | 238 bytes | |
 | `open-old-market.v1.mp4`, without the flying pot | 35.1 MB | `e291fa37` |
 | `end-old-market.v1.mp4`, draft 3, 480x848 | 28.5 MB | `83e81567` |
+
+## From the review
+
+- **Mobile data is not wasted.** A stopped download starts over, so on mobile data a video is given up after three tries until the
+  next start. On Wi-Fi a lost connection is still tried again for ever.
+- **Settings:** with one video on the phone and the rest stuck, the button is "Manage" and offers both "Download the rest" and
+  "Delete all". Before, the rest could only be fetched by deleting the first one.
+- **The question on mobile data** no longer says "next": the videos of scenes already seen are downloaded too, for the replay.
+- The new voice clip has its `.meta` file and was made again to be easier to understand.
 
 ## Checks
 

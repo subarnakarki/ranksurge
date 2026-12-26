@@ -128,21 +128,24 @@ namespace Ranksurge.Game
                 var going = ask.SendWebRequest();
                 ulong had = 0;
                 float quiet = 0;
-                bool tooBig = false;
+                bool tooBig = false, stopped = false, mobile = false;
                 while (!going.isDone)
                 {
                     // Off Wi-Fi, deleted in Settings, a file bigger than listed, or half a minute without a byte.
                     quiet = ask.downloadedBytes > had ? 0 : quiet + Mathf.Min(Time.unscaledDeltaTime, 1);
                     had = ask.downloadedBytes;
                     tooBig = had > (ulong)v.bytes;
-                    if (!MayDownload || tooBig || quiet > 30) { ask.Abort(); break; }
+                    mobile |= OnMobile;
+                    stopped = !MayDownload;
+                    if (stopped || tooBig || quiet > 30) { ask.Abort(); break; }
                     yield return null;
                 }
                 // A full phone ends here as well: the file could not be written, and what there was of it is removed.
                 if (ask.result != UnityWebRequest.Result.Success || !Secure(ask))
                 {
-                    // A lost connection may be tried for ever; a full phone, a missing file or a wrong one may not.
-                    if (tooBig || ask.result != UnityWebRequest.Result.ConnectionError) _tries.Failed(v);
+                    // A lost connection may be tried for ever on Wi-Fi. On mobile data it may not: every try starts over and costs the
+                    // player data. Nor may a full phone, a missing file or a wrong one. Stopping it ourselves is no failure.
+                    if (tooBig || !stopped && (mobile || ask.result != UnityWebRequest.Result.ConnectionError)) _tries.Failed(v);
                     Tidy(part);
                     yield break;
                 }
@@ -170,7 +173,7 @@ namespace Ranksurge.Game
             if ((App.I.Save.guideSeen & Guide.HomeIntro) == 0) return false; // the first visit is for the welcome
             long bytes = _i.Queue.Sum(v => v.bytes);
             if (bytes == 0) return false;
-            Chrome.Dialog("Download the story videos?", $"The next story scenes have videos: {Size(bytes)}. You are on mobile data.\n\nWithout them you see the drawn scenes.",
+            Chrome.Dialog("Download the story videos?", $"The story scenes have videos: {Size(bytes)}. You are on mobile data.\n\nWithout them you see the drawn scenes.",
                 "Download", () => Mobile = 1, "Wait for Wi-Fi", () => Mobile = 2, closed: () => Mobile = 2);
             return true;
         }
@@ -187,6 +190,9 @@ namespace Ranksurge.Game
         }
 
         public static bool HasFiles => _i != null && _i._shelf.Bytes > 0;
+
+        /// <summary>Videos are missing and nothing is going to fetch them by itself: waiting for Wi-Fi, or tried too often.</summary>
+        public static bool Stuck => _i != null && !_i._busy && _i.Queue.Count > 0 && (!MayDownload || _i.Queue.All(_i._tries.GivenUp));
 
         public static void Delete()
         {

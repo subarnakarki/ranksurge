@@ -46,10 +46,11 @@ def main():
         for piece in pieces:
             said = [w for _, w in piece]
             for i in range(len(said)):
-                match = sum(b.size for b in difflib.SequenceMatcher(None, want, said[i:i + len(want)], False).get_matching_blocks()) / len(want)
+                same = [b for b in difflib.SequenceMatcher(None, want, said[i:i + len(want)], False).get_matching_blocks() if b.size]
+                match = sum(b.size for b in same) / len(want)
                 # Words before the end of the last line heard belong to that line, not to this one.
                 if piece[i][0] >= last - 0.3 and match > best + 1e-9:
-                    best, when, end = match, piece[i][0], piece[min(i + len(want), len(piece)) - 1][0]
+                    best, when, end = match, piece[i][0], piece[i + same[-1].b + same[-1].size - 1][0]
         ok = best >= 0.75
         bad += not ok
         last = end if ok else last

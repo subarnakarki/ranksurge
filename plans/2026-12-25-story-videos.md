@@ -55,6 +55,7 @@ A player never waits: with no video, or one still downloading or broken, the ill
 - **Safe files.** A download goes to a `.part` file. Size and SHA-256 must match before it gets its real name, and are
   checked again at every start. A stopped download starts over; a damaged file is thrown away.
 - **New version.** The old one plays until the new one is checked, then it is deleted.
+- **Lost connection on mobile data.** Three tries per start, because every try starts over and costs the player data.
 - **Full phone or bad connection.** It tries again later, with longer and longer waits, up to half an hour. A full phone, a file
   missing from the bucket or one that doesn't match the list is tried three times, then left until the next start, a corrected
   list or the Download button; the videos after it go on. Download in Settings starts at once.
