@@ -21,7 +21,7 @@ that it gets downloaded from cloud?", and made the Unity bucket and its release.
 ## From the review
 
 - **Mobile data is not wasted.** A stopped download starts over, so on mobile data a video is given up after three tries until the
-  next start. On Wi-Fi a lost connection is still tried again for ever.
+  next start, also when the signal is lost altogether. These tries don't count once the phone is on Wi-Fi. There a lost connection is still tried again for ever.
 - **Settings:** with one video on the phone and the rest stuck, the button is "Manage" and offers both "Download the rest" and
   "Delete all". Before, the rest could only be fetched by deleting the first one.
 - **The question on mobile data** no longer says "next": the videos of scenes already seen are downloaded too, for the replay.
