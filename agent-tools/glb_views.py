@@ -2,7 +2,7 @@
 
 usage: python glb_views.py <in.glb> <out.jpg> [yaw,yaw,...]     yaw 0 = front, 90 = the model's left side
 
-Also prints triangles, separate pieces and size. Plain light: a check of shape and texture, not the game's look.
+Also prints triangles and size. Plain light: a check of shape and texture, not the game's look.
 """
 import math
 import os

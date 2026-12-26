@@ -5,7 +5,7 @@
 
 Generations have 1 to 3 million triangles with every UV seam split; Meshy's rigger takes 300k and reducing
 unwelded seams opens gaps (plans/2026-12-19-meshy-models-new-art.md). --hair-tips finds small skin-coloured
-patches on the head that are cut off from the face by hair, and paints them with the hair beside them. It
+patches on the head that are cut off from the face by hair, and paints them with the hair beside them (pale skin and dark hair only). It
 works on the full mesh, so the reduced one keeps its UVs. Needs bpy 4.2, scipy, pillow.
 """
 import sys

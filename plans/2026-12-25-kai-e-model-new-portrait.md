@@ -1,6 +1,6 @@
 # Kai's E-rank model from his new portrait
 
-**Version 1.1** (2026-12-25): built, waits for review and Subarna's look on a phone.
+**Version 1.2** (2026-12-25): built and reviewed by a second agent, waits for Subarna's look on a phone.
 
 Subarna, 2026-12-25: "lets regenerate kais E ranks model in meshy. it's currently using a model from an outdated portrait"
 
@@ -45,7 +45,7 @@ Nothing is bought. If the balance is too low, the work stops and says so.
 - Subarna approved the first sheet, and the first 3D model was kept. **83 credits** from the API pool: sheet 9, model 30, rig 5,
   13 clips 39. Balance after: 434.
 - `tools/models/reduce_glb.py` took the model from 1.5 million to 35,000 triangles and painted most of the skin-coloured hair
-  tips dark. Then `merge_hunter.py --weld 0.0001`, `author_clips.py kai-e` and `curl_hand.py kai-e`, as for the other Kai ranks.
+  tips dark (the rest after the review, below). Then `merge_hunter.py --weld 0.0001`, `author_clips.py kai-e` and `curl_hand.py kai-e`, as for the other Kai ranks.
 - The new rig stretched the jacket at the armpits: 162 stretched edges against 45 on the old model.
   `tools/models/smooth_armpits.py` spreads the weights there and brings it to **31**. More smoothing made it worse.
 - `HunterGrips.cs`: only the `kai-e` row changed. `grips_cs.py` also shifted six other hunters by about a
@@ -59,9 +59,27 @@ Nothing is bought. If the balance is too low, the work stops and says so.
 | Unity edit-mode tests, on a Mac | 407 of 407 |
 | Core tests, GameCheck, UgsCheck | 350 of 350, 0 errors, 0 errors |
 
-Previews of the shipped files, not in-engine screenshots: [poses beside the portrait](art/kai-e-model/poses-beside-portrait.jpg)
-(plain light, skin looks too white), [poses in the game's shading](art/kai-e-model/poses-game-shading.jpg),
-[battle scale](art/kai-e-model/battle-scale.jpg), [face](art/kai-e-model/face-close.jpg).
+**After the review** by a second agent, which found nothing that blocks: `agent-tools/glb_textures.py` rebuilds the three
+textures and lifts the shine of cloth and hair from 13 to 72 (his other ranks: 85 to 103), and
+`agent-tools/paint_hair_slivers.py` paints the skin-coloured hair tips dark. The Unity tests passed again on the
+new textures, 407 of 407; the other checks do not read them.
 
-**Known flaws:** a few skin-coloured hair tips are left by the ears and at the nape, seen only close up. The mouth is straighter
-than the portrait's half-smile.
+| Also run on a Mac | Result |
+|---|---|
+| Battle, license card and client tests, design targets, client build and smoke test | all pass |
+| Hunter roster stretch check | all 55 hunters pass |
+| Deformation scan in the engine, 15 clips | none flagged |
+
+**In the engine**, on a Mac with the game's own lighting: [beside the portrait](art/kai-e-model/engine-beside-portrait.jpg),
+[close, next to rank D](art/kai-e-model/engine-close-e-and-d.jpg), [in a fight](art/kai-e-model/engine-battle.jpg),
+[every animation](art/kai-e-model/engine-every-animation.jpg).
+Taken with `CaptureTests` in a scratch copy with four local changes: its own save, the real lighting instead of CI's cheaper
+one, Kai alone in the fight, and `forceMatrixRecalculationPerRender` for the animation sheet. Without that last one the sheet
+drew the body in one pose while the blade moved.
+
+**Previews** without Unity: [poses beside the portrait](art/kai-e-model/poses-beside-portrait.jpg) (plain light, skin looks too
+white), [game shading](art/kai-e-model/poses-game-shading.jpg), [battle scale](art/kai-e-model/battle-scale.jpg),
+[face](art/kai-e-model/face-close.jpg).
+
+**Known:** the mouth is straighter than the portrait's half-smile. `ScreensUi` in `CaptureTests` fails on a Mac on `main` too:
+its own empty test picture is darker than its limit. The menu pictures themselves are fine.

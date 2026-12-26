@@ -47,6 +47,10 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `check_video_lines.py <video> <scene>` | Fails when a scripted line can't be heard in a story video, and says when each line was heard. Run it on the final file. Needs `faster-whisper` |
 | `video_list.py <folder>` | Writes `videos.txt`, the list the game reads before it downloads story videos, from the files that go into the bucket |
 | `glb_views.py <in.glb> <out.jpg> [yaws]` | Pictures of a generated GLB from several sides, to check it before paying for a rig |
+| `glb_textures.py <in.glb> <out folder>/<id> [shine]` | The game's three textures from a generated GLB; `shine` lifts a model that came out duller than the cast |
+| `paint_hair_slivers.py <in.glb> <base.jpg> <out.jpg> <thickness> <mark\|paint>` | Paints skin-coloured hair tips dark; `mark` shows them first |
+| `../tools/models/reduce_glb.py <in.glb> <out.glb> [triangles] [--hair-tips]` | Welds and reduces a generated GLB before Meshy rigs it |
+| `../tools/models/smooth_armpits.py <in.fbx> <out.fbx> [passes] [radius]` | Spreads the skin weights where a sleeve meets a jacket, so a raised arm doesn't stretch it |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
 | `monster_sizes.py <sizes.txt>` | Lists every monster's size in battle from `fbx-to-glb.js` output, and flags minions as big as a boss |
 | `battle-scale.js <out.png> <fbx>\|<texture>\|<height>\|<Clip@seconds>\|<label> ...` | Draws models side by side at their battle heights, posed from their clips |

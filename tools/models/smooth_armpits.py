@@ -6,7 +6,8 @@
 Meshy's rigger goes from arm to spine within about a centimetre there, so a raised arm pulls single edges to
 three times their length (tools/models/stretch_check.py). This averages each vertex's weights with its
 neighbours', fully at the crease and fading to nothing at <radius> (a share of the height) from it. Weights
-only, in place: shape, bones and clips stay as they are. Needs numpy and scipy, not Blender.
+only: shape, bones and clips stay as they are. Run it once, from
+the file before smoothing: each run smooths further, and too much makes the stretch worse. Needs numpy and scipy, not Blender.
 """
 import os
 import sys
@@ -43,6 +44,9 @@ def main(src, dst, passes=15, radius=0.035):
         trunk = sum(V[:, names.index(b)] for b in ("Hips", "Spine", "Spine1", "Spine2"))
         crease = (arm > 0.2) & (trunk > 0.1) & (X[:, 1] < rig.p0[s + "Arm"][1] - 0.015 * rig.H)
         c = X[crease]
+        if not len(c):
+            print(s, "no crease found, side left alone")
+            continue
         d = np.min(np.linalg.norm(X[:, None] - c[None, ::3], axis=2), 1) / rig.H
         k = np.maximum(k, np.clip(1 - d / radius, 0, 1))
         print(s, "crease vertices", crease.sum())
