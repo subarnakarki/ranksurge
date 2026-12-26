@@ -1,7 +1,9 @@
 // Plays one Normal breach on Auto, on the real rules, and writes what every fighter did as JSON: the numbers behind the
 // battle report mocks (plans/2026-12-26-battle-report.md). No gear and level 1 skills.
-//   dotnet run -c Release --project agent-tools/battle-report -- <team> <kai level> <hunter level> <district 0-6> <breach 0-3> <seed|win|loss> [out.json]
+//   dotnet run -c Release --project agent-tools/battle-report -- <team> <kai level> <hunter level> <district 0-6> <breach 0-3> <seed|win|loss> [out.json] [arena=easy|even|hard] [repeat=N]
 //   e.g. -- kai,haru,doha,mina 38 34 2 3 win hive.json      win / loss: the first seed from 1 that ends that way
+//   arena=even  fights a rival guild from the arena ladder instead of the breach; the breach only says how far the player is
+//   repeat=5    repeats a cleared breach the way the game's repeat button does, levels gained on the way included: one list of fighters per run
 // How things are counted:
 //   dealt / taken   what left a health bar or a shield; the part of a last hit beyond the target's health is not counted
 //   burn, poison    credited to whoever last put it on; "taken" for the one who has it
@@ -13,7 +15,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 sealed class Row
 {
     public string id { get; set; } public string key { get; set; } public string name { get; set; } public string side { get; set; } public string type { get; set; }
-    public bool boss { get; set; } public int level { get; set; } public double hp { get; set; } public int maxHp { get; set; } public int fell { get; set; }
+    public bool boss { get; set; } public bool hunter { get; set; } public int level { get; set; } public double hp { get; set; } public int maxHp { get; set; } public int fell { get; set; }
     public double dealt { get; set; } public double taken { get; set; } public double blocked { get; set; } public double healed { get; set; } public double healOver { get; set; } public double healGot { get; set; }
     public double shield { get; set; } public double shieldOver { get; set; } public double shieldGot { get; set; } public double overTime { get; set; } public double reflected { get; set; }
     public int hits { get; set; } public int crits { get; set; } public int kills { get; set; } public int turns { get; set; } public int lost { get; set; } public int cost { get; set; } public int missed { get; set; } public int madeMiss { get; set; }
@@ -39,7 +41,7 @@ static class Program
     static (Side won, int turns, List<Row> rows) Play(BattleSetup setup)
     {
         var b = new Battle(setup);
-        var rows = b.Units.ToDictionary(u => u.id, u => new Row { id = u.id, key = u.defId, name = u.name, side = u.side.ToString(), type = u.affinity.ToString(), boss = u.boss, level = u.level, hp = u.hp, maxHp = u.maxHp });
+        var rows = b.Units.ToDictionary(u => u.id, u => new Row { id = u.id, key = u.defId, name = u.name, side = u.side.ToString(), type = u.affinity.ToString(), boss = u.boss, hunter = u.kind == UnitKind.Hunter, level = u.level, hp = u.hp, maxHp = u.maxHp });
         var shield = rows.Keys.ToDictionary(k => k, _ => 0.0);
         var by = new Dictionary<(string, StatusId), string>(); // who last put this status on this unit
         Row actor = null; Move move = null; string moveName = null;
@@ -83,25 +85,67 @@ static class Program
         return (b.Outcome.Value, b.Turn, rows.Values.ToList());
     }
 
-    static int Main(string[] a)
+    // Nothing may go missing: what one side dealt is what the other took.
+    static bool Balanced(List<Row> rows)
     {
-        if (a.Length < 6) { Console.Error.WriteLine("usage: <team> <kai level> <hunter level> <district 0-6> <breach 0-3> <seed|win|loss> [out.json]"); return 1; }
-        int d = int.Parse(a[3]), br = int.Parse(a[4]);
-        var save = Save(a[0].Split(','), int.Parse(a[1]), int.Parse(a[2]), d, br);
-        long seed = long.TryParse(a[5], out var n) ? n : 0; var want = a[5] == "win" ? Side.Ally : Side.Enemy;
-        (Side won, int turns, List<Row> rows) r = default;
-        if (seed > 0) r = Play(Progression.TeamSetup(save, d, br, seed));
-        else do { if (++seed > 5000) { Console.Error.WriteLine($"no {a[5]} in 5,000 fights"); return 1; } r = Play(Progression.TeamSetup(save, d, br, seed)); } while (r.won != want);
-        // Nothing may go missing: what one side dealt is what the other took.
         foreach (var s in new[] { "Ally", "Enemy" })
         {
-            double dealt = r.rows.Where(x => x.side == s).Sum(x => x.dealt), taken = r.rows.Where(x => x.side != s).Sum(x => x.taken);
-            if (Math.Abs(dealt - taken) > 1) { Console.Error.WriteLine($"{s} dealt {dealt:0} but the others took {taken:0}"); return 1; }
+            double dealt = rows.Where(x => x.side == s).Sum(x => x.dealt), taken = rows.Where(x => x.side != s).Sum(x => x.taken);
+            if (Math.Abs(dealt - taken) > 1) { Console.Error.WriteLine($"{s} dealt {dealt:0} but the others took {taken:0}"); return false; }
         }
-        var json = JsonSerializer.Serialize(new { seed, won = r.won == Side.Ally, r.turns, district = GameData.Districts[d].name, breach = br, units = r.rows }, new JsonSerializerOptions { WriteIndented = true });
+        return true;
+    }
+
+    static void Print(List<Row> rows)
+    {
+        foreach (var x in rows) Console.Error.WriteLine($"  {x.name,-18} dealt {x.dealt,7:0} taken {x.taken,7:0} blocked {x.blocked,6:0} healed {x.healed,6:0}+{x.healOver:0} shield {x.shield,6:0} crit {x.crits}/{x.hits} kills {x.kills} fell {x.fell} lost {x.lost} cost {x.cost} miss {x.missed} gave [{string.Join(" ", x.gave.Select(g => g.Key + g.Value))}] got [{string.Join(" ", x.got.Select(g => g.Key + g.Value))}]");
+    }
+
+    static int Main(string[] all)
+    {
+        string Option(string k) => all.FirstOrDefault(x => x.StartsWith(k + "="))?.Substring(k.Length + 1);
+        string arena = Option("arena"); int repeat = int.Parse(Option("repeat") ?? "0");
+        var a = all.Where(x => !x.Contains('=')).ToArray();
+        if (a.Length < 6) { Console.Error.WriteLine("usage: <team> <kai level> <hunter level> <district 0-6> <breach 0-3> <seed|win|loss> [out.json] [arena=easy|even|hard] [repeat=N]"); return 1; }
+        int d = int.Parse(a[3]), br = int.Parse(a[4]); const string Today = "2026-12-26";
+        PlayerSave Fresh() => Save(a[0].Split(','), int.Parse(a[1]), int.Parse(a[2]), d, br);
+        bool fixedSeed = long.TryParse(a[5], out long seed); if (!fixedSeed) seed = 0;
+        bool want = a[5] != "loss"; object data;
+        for (int tries = 0; ; tries++)
+        {
+            if (tries == 5000) { Console.Error.WriteLine($"no {a[5]} in 5,000 fights"); return 1; }
+            if (!fixedSeed) seed++;
+            var save = Fresh(); var where = new { district = GameData.Districts[d].name, breach = br };
+            if (repeat > 0)
+            {
+                save.cleared++; var rng = new Rng(seed); var total = new RepeatOutcome(); var runs = new List<object>(); var rows = new List<List<Row>>();
+                for (int i = 0; i < repeat; i++)
+                {
+                    var one = Play(Progression.TeamSetup(save, d, br, seed + 7919L * (i + 1)));
+                    if (!Balanced(one.rows)) return 1;
+                    var o = Progression.FinishBreach(save, d, br, one.won, rng, Today);
+                    runs.Add(new { won = o.won, one.turns, units = one.rows }); rows.Add(one.rows);
+                    total.runs++; total.energySpent += o.energySpent; if (!o.won) break;
+                    total.wins++; total.gold += o.gold; total.xp += o.xp; total.crystals += o.crystals; total.kaiLevelsGained += o.kaiLevelsGained; total.loot.AddRange(o.loot);
+                }
+                if (!fixedSeed && (total.wins == repeat) != want) continue;
+                data = new { seed, where, asked = repeat, total.wins, total.gold, total.xp, total.crystals, total.energySpent, total.kaiLevelsGained, loot = total.loot.Select(x => new { x.name, rarity = x.rarity.ToString(), slot = x.slot.ToString() }), runs };
+                Console.Error.WriteLine($"seed {seed}: won {total.wins} of {total.runs}"); foreach (var x in rows) Print(x);
+            }
+            else
+            {
+                var rival = arena == null ? null : Ladder.Rivals(save, Today)[(int)Enum.Parse<RivalLevel>(arena, true)];
+                var one = Play(rival == null ? Progression.TeamSetup(save, d, br, seed) : Ladder.Setup(save, rival, seed, Today));
+                if (!fixedSeed && one.won == Side.Ally != want) continue;
+                if (!Balanced(one.rows)) return 1;
+                var o = rival == null ? null : Ladder.Finish(save, rival, one.won, Today);
+                data = new { seed, won = one.won == Side.Ally, one.turns, where.district, where.breach, units = one.rows, rival = o == null ? null : new { rival.name, points = o.pointsAfter - o.pointsBefore, total = o.pointsAfter, tier = o.tierAfter, o.crystals, o.gold } };
+                Console.Error.WriteLine($"seed {seed}: {one.won} in {one.turns} turns{(rival == null ? "" : " against " + rival.name)}"); Print(one.rows);
+            }
+            break;
+        }
+        var json = JsonSerializer.Serialize(data, new JsonSerializerOptions { WriteIndented = true });
         if (a.Length > 6) File.WriteAllText(a[6], json); else Console.WriteLine(json);
-        Console.Error.WriteLine($"seed {seed}: {r.won} in {r.turns} turns");
-        foreach (var x in r.rows) Console.Error.WriteLine($"  {x.name,-18} dealt {x.dealt,7:0} taken {x.taken,7:0} blocked {x.blocked,6:0} healed {x.healed,6:0}+{x.healOver:0} shield {x.shield,6:0} crit {x.crits}/{x.hits} kills {x.kills} fell {x.fell} lost {x.lost} cost {x.cost} miss {x.missed} gave [{string.Join(" ", x.gave.Select(g => g.Key + g.Value))}] got [{string.Join(" ", x.got.Select(g => g.Key + g.Value))}]");
         return 0;
     }
 }

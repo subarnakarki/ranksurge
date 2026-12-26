@@ -1,19 +1,23 @@
 # Battle report: what everyone did in a fight
 
-**Version 1.0** · history:
+**Version 1.1** · history:
 
+- 1.1 (2026-12-26): Subarna's answers: a button opens the report, and every battle type gets it, "even ones for the areas and features
+  not built yet". Adds the arena, repeat runs and a fight-by-fight picker, and the rules a new battle mode follows.
 - 1.0 (2026-12-26): first version. Subarna asked for mocks of a new screen at the end of a battle with the stats of the team
   and the enemy: attack damage, healing, shields and any statuses or effects.
 
-**Status:** mocks only. No game code changes until Subarna picks.
+**Status:** mocks only. No game code changes until Subarna says to build it.
 
 **Mocks:** [tappable canvas](https://claude.ai/artifact/Dccj1NAthh21xhu2mYNsYL) (private to Subarna until shared) and pictures:
 [after a win](art/battle-report/1-after-a-win.jpg), [one fighter](art/battle-report/2-one-fighter.jpg),
-[a loss and the busiest fight](art/battle-report/3-loss-and-busiest.jpg). They are mocks, not in-engine screenshots.
+[a loss and the busiest fight](art/battle-report/3-loss-and-busiest.jpg),
+[the arena, repeat runs and a tower climb](art/battle-report/4-every-battle-type.jpg). They are mocks, not in-engine screenshots.
 
-**The numbers are real.** Three fights were played on the game's own rules by `agent-tools/battle-report` (no gear, level 1 skills, Auto):
-a win and a loss against the Hive Knight, and a win against the Iron Colossus with a team that uses five kinds of status effect.
-What was paid on the win page and the two suggestions on the loss page are examples.
+**The numbers are real.** The fights were played on the game's own rules by `agent-tools/battle-report` (no gear, level 1 skills, Auto):
+a win and a loss against the Hive Knight, a win against the Iron Colossus with a team that uses five kinds of status effect, an arena win,
+five repeats of the Hive Knight, and three breaches in a row standing in for three tower floors. The arena and repeat rewards are the game's own too.
+What was paid on the breach win page and the two suggestions on the loss page are examples.
 
 ## The screens
 
@@ -27,6 +31,28 @@ What was paid on the win page and the two suggestions on the loss page are examp
    Next walk through all seven.
 
 It uses the current dark look, portraits, monster art and icons. A new hunter or monster needs nothing extra.
+
+## Every battle type
+
+The report is made from the events every battle already gives, not from the page it opens on. So each mode uses the same page:
+
+| Battle | What changes |
+|---|---|
+| Breaches, bosses, all difficulties | Nothing |
+| Arena | The other side is called Rivals and shows hunters. Report joins Home, above the orange Next rival |
+| Repeat runs, up to 20 | Opens on all runs together: "Fell twice" in place of a turn. Arrows step through each run. Report joins "5 more", above Done |
+| Gate Tower (not built) | The same picker, with floors in place of fights |
+| Weekly boss (not built) | One enemy. The line under the title says the damage tier reached, not won or lost |
+| Real-player arena (not built) | The same as the arena |
+
+Rules for any new mode, so none is left out:
+
+1. A mode gives the report four things: the place, the result line, what the other side is called, and its list of fights. Nothing else is per mode.
+2. Any number of fighters works: the list scrolls. Numbers of a million and over are shortened in the All tab ("1.28M") and written out on the
+   fighter's page. This is not drawn: no fight in the game gets there yet.
+3. Every page that ends a battle shows the Report button through one shared piece of code. A test lists those pages and fails when one has no report.
+
+**The one exception to confirm:** the guided first fights of the tutorial have a single way on by design, so they get no button.
 
 ## How things are counted
 
@@ -44,15 +70,14 @@ Extra damage from Mark, Defense down and Attack up is not shown: the battle even
 
 - `FightReview` (`Core/TeamAdvice.cs`) already receives every battle event, skipped fights included (`BattleScreen`, four calls to
   `_review.Note`). The totals go in a new class beside it, with these rules and tests that both sides add up.
-- A new page opens over `ResultPanel` and Back returns to it. The tutorial's guided first fight keeps its single button.
+- `Battle.Run` already returns the events of a repeat run, but `Progression.RepeatBreach` drops them. It keeps the totals of each run instead.
+- One new page opens over whichever page ended the fight, and Back returns to it: `ResultPanel`, `ArenaResult`, `RepeatResult`, and later ones.
 - Saves do not change: the report is about the fight just played.
-
-## Open questions for Subarna
-
-1. Is a button enough, or should the report open by itself after every fight? Recommended: the button, so repeat fights stay quick.
-2. Should the Arena and repeat runs get it too? Not drawn yet.
 
 ## Seen on the way
 
 In the Iron Colossus fight, Calla's Poison did 108,212 of the team's 167,928 damage, 90,298 of it to the boss. Poison takes a share of max health
 and bosses do not resist it. It is one fight, not a balance test, but this screen will make it visible to players.
+
+At the test levels, a team without gear lost all 5,000 arena fights against the even rival and all 5,000 against the hard one. Each was one fixed
+set of three hunters, so this is a lead for a balance check, not a result.

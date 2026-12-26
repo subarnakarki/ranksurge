@@ -11,7 +11,7 @@ ART = REPO + '/unity/Assets/Resources/Art/'
 FACES = dict(kai=('kai-d', 88, 38), haru=('haru', 96, 55), noelle=('noelle', 92, 45), toma=('toma', 92, 32), mina=('mina', 98, 38),
              doha=('doha', 98, 38), yuna=('yuna', 92, 45), aya=('aya', 95, 50), lio=('lio', 110, 45), jax=('jax', 102, 35), sera=('sera', 98, 35),
              ezra=('ezra', 102, 52), teo=('teo', 92, 65), pip=('pip', 105, 50), dex=('dex', 90, 50), rowan=('rowan', 100, 37), juno=('juno', 85, 48),
-             calla=('calla', 95, 45), isolde=('isolde', 95, 55), liv=('liv', 100, 50))
+             calla=('calla', 95, 45), isolde=('isolde', 95, 55), liv=('liv', 100, 50), kiri=('kiri', 102, 47), diego=('diego', 102, 62))
 BACK = dict(roof=ART + 'Backdrops/backdrop-skyline-1.jpg', harbor=ART + 'Backdrops/backdrop-harbor-7-1.jpg', hive=ART + 'Backdrops/backdrop-subway-9-4.jpg', street=ART + 'Backdrops/backdrop-old-market-1.jpg',
             map=ART + 'Maps/map-kaelport.jpg', **{'map-' + k: f'{ART}Maps/map-{k}.jpg' for k in ('old-market', 'harbor-7', 'subway-9')})
 ITEMS = 'dagger longsword katana war-lance rune-staff gauntlets storm-bow chain-blade hunter-coat breach-plate shade-cloak raid-vest mana-ring rift-amulet echo-earring guild-sigil'.split()
@@ -31,7 +31,7 @@ def main(out, front=None, back=None, turns=None, fights=None):
         im = Image.open(f).convert('RGB'); im.resize((1000, 1000 * im.height // im.width), Image.LANCZOS).save(f'{out}/{k}.jpg', quality=84)
     Image.open(ART + 'haru-cutin.png').convert('RGB').save(out + '/haru-full.jpg', quality=88)
     Image.open(ART + 'ant-boss-cutin.png').convert('RGB').save(out + '/hive-photo.jpg', quality=88)
-    for k, f in dict(boss='ant-boss', soldier='monster-ant', wolf='wolf-boss', **{'monster-lurker': 'monster-lurker', 'monster-stallskulk': 'monster-stallskulk', 'golem': 'golem-boss', 'monster-rivetling': 'monster-rivetling'}).items(): shutil.copy(ART + f + '.png', f'{out}/{k}.png')
+    for k, f in dict(boss='ant-boss', soldier='monster-ant', wolf='wolf-boss', **{'monster-lurker': 'monster-lurker', 'monster-stallskulk': 'monster-stallskulk', 'golem': 'golem-boss', 'monster-rivetling': 'monster-rivetling', 'monster-broodling': 'monster-broodling'}).items(): shutil.copy(ART + f + '.png', f'{out}/{k}.png')
     for k in ICONS: Image.open(f'{ART}Icons/{k}.png').convert('RGBA').resize((128, 128), Image.LANCZOS).save(f'{out}/{k}.png')
     for k in ITEMS: Image.open(f'{ART}Items/{k}.png').convert('RGBA').resize((128, 128), Image.LANCZOS).save(f'{out}/it-{k}.png')
     for folder, pre in ((front, 'front'), (back, 'back')):
