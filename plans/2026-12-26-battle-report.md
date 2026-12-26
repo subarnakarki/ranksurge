@@ -16,7 +16,7 @@
 [a loss and the busiest fight](art/battle-report/3-loss-and-busiest.jpg),
 [the arena, repeat runs and a tower climb](art/battle-report/4-every-battle-type.jpg). They are mocks, not in-engine screenshots.
 
-**The numbers are real.** The fights were played on the game's own rules by `agent-tools/battle-report` (no gear, level 1 skills, Auto):
+**The numbers are real.** The fights were played on the game's own rules by `agent-tools/battle-report` (no gear but Kai's starter blade, level 1 skills, Auto):
 a win and a loss against the Hive Knight, a win against the Iron Colossus with a team that uses six kinds of status effect, an arena win
 against the easy rival, five repeats of the Hive Knight and twenty with stronger hunters, and three breaches in a row standing in for three tower floors. The rewards are the game's own too.
 The two suggestions on the loss page are examples.
@@ -66,7 +66,7 @@ Rules for any new mode, so none is left out:
 | Shield | Shield that was added, up to the cap. Blocked is what a fighter's own shield soaked up |
 | Reflected | Damage a Reflect shield sends back counts as dealt, and as a knockout if it fells someone, in a row of its own. No fight here wears that gear, so it is not drawn |
 | Turn a fighter fell | The turn they fell on, also when Burn or Poison did it |
-| Turns taken and gained | Turn-bar pushes and boosts, added up: 1 is one whole turn |
+| Turns taken and gained | Turn-bar pushes and boosts, added up: 1 is one whole turn. A boost past a full bar is not a gain |
 | Cleansed | Bad effects a healer took off |
 | Turns lost, misses | Credited to whoever put on the Stun, Charm or Blind last |
 
@@ -90,6 +90,6 @@ Extra damage from Mark, Defense down and Attack up is not shown: the battle even
 In the Iron Colossus fight, Calla's Poison did 108,212 of the team's 167,928 damage, 90,298 of it to the boss. Poison takes a share of max health
 and bosses do not resist it. It is one fight, not a balance test, but this screen will make it visible to players.
 
-At the test levels, a team without gear lost all 5,000 arena fights against the even rival and all 5,000 against the hard one. Most of the even
+At the test levels, a team with nothing but Kai's starter blade lost all 5,000 arena fights against the even rival and all 5,000 against the hard one. Most of the even
 losses, 3,988, were the 500-turn limit and not a beaten team; none of the hard ones were. Each was one fixed set of three hunters, so this is a
 lead for a balance check, not a result.

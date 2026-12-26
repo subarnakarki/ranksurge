@@ -94,7 +94,7 @@ def foot(label, href='', click=''): return f'<div style="position:absolute;left:
 def report(file, title, fight, tab='all', who='', run=0, one='Fight', foes='Enemies', whole='', res=None):
     d = FIGHTS[fight]; runs = d.get('runs'); every = [u for r in runs for u in r['units']] if runs else d['units']; 
     pics = {**{u['key'] + ('!' if not u['hunter'] and u['boss'] else ''): '[[' + (ART if u['hunter'] else FOE)[u['key'] + ('!' if not u['hunter'] and u['boss'] else '')] + ']]' for u in every}}
-    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     js = JS.replace('__DATA__', dump(d)).replace('__PIC__', dump(pics)).replace('__ST__', dump({k: dict(n=n, d=t, i=f'[[status-{k.lower()}.png]]') for k, (n, t) in STATUS.items()}))
     js = js.replace('__AFF__', dump({t: f'[[aff-{t.lower()}.png]]' for t in sorted({u['type'] for u in every})})).replace('__WHERE__', STAGE[fight][0].replace("'", "\\'")).replace('__ONE__', one).replace('__FOES__', foes).replace('__WHOLE__', whole)
     for k, v in dict(DEALT=LAMP, TEXT=TEXT, DIM=DIM, INK=INK, HURT=HURT, HEAL=HEAL, SHIELD=SHIELD, POISON=TINT['Poison'], BURN=TINT['Burn']).items(): js = js.replace(f'__{k}__', v)
@@ -142,6 +142,7 @@ result('ReportLoss', 'Lost, with the new Report button', f'The line broke at tur
 
 # ---------- The arena, repeat runs, and any fight still to come ----------
 A, R = FIGHTS['arena']['rival'], FIGHTS['repeat']
+def chain(d): return f'Won {d["wins"]} of {d["asked"]}' if d['runs'][-1]['won'] else f'Won {d["wins"]}, then lost'  # as RepeatResult.cs
 def money(ic, t): return f'<span style="display:flex;align-items:center;gap:6px;{X};font-size:16px">{icon(ic, 26)}{t}</span>'
 def popup(file, title, h, inner, pair, rep, main):
     screen(file, title, img('hive.jpg', 'position:absolute;left:0;top:0;width:390px;height:844px;object-fit:cover;filter:brightness(.32)') + f'<div style="position:absolute;left:17px;top:{(844 - h) // 2}px;width:356px;height:{h}px;box-sizing:border-box;padding:18px 17px 16px;background:#201E27;clip-path:{CUT};display:flex;flex-direction:column">{inner}'
@@ -152,10 +153,10 @@ def tile_(x):
     n = x['name']; pic = 'forged-hive-knight-s-crest' if n == "Hive Knight's Crest" else next((v for k, v in {'Mana Ring': 'it-mana-ring', 'Echo Earring': 'it-echo-earring', 'Hunter Coat': 'it-hunter-coat'}.items() if k in n), 'slot-' + x['slot'].lower())
     return f'<div role="img" aria-label="{n}" style="background:#3B3550;clip-path:{CUT.replace("12px", "8px")};height:66px;display:flex;align-items:center;justify-content:center">' + icon(pic, 46, f'border-radius:50%;box-shadow:0 0 0 2px {({"3": "#F5B83D", "2": "#B469F0"}).get(x["rarity"], "#8E86A0")}') + '</div>'
 EXTRA = [f'Evolve stones +{R["stones"]}', 'Cores: ' + '&nbsp; '.join(f'<span style="color:{c}">{k} +{R["cores"][k]}</span>' for k, c in (('Ember', '#FF8A5C'), ('Frost', '#8FD8F5'), ('Storm', '#B9A2FF')) if k in R['cores']), f'Daily quest done: +{R["dailyQuestCrystals"]} crystals']
-popup('ReportRepeatWin', 'Repeat runs: the new Report button', 610, f'<h1 style="margin:0;{D};font-size:40px;color:{LAMP}">Won {R["wins"]} of {R["asked"]}</h1><div style="color:{DIM};margin-top:4px">The Hive Throne</div><div style="display:flex;gap:16px;margin-top:14px">{money("cur-gold", format(R["gold"], ","))}{money("cur-xp", R["xp"])}{money("cur-energy", "-" + str(R["energySpent"]))}</div><div style="font-size:14px;margin-top:12px">{"<br>".join(EXTRA)}</div><div style="{X};margin:14px 0 10px">{len(R["loot"])} gear. Tap one to look at it</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">{"".join(map(tile_, best))}</div>{quiet(f"See all {len(R['loot'])}", click="{{none}}", st="margin-top:8px;background:#3B3550;")}', '5 more', 'ReportRepeat', 'Done')
+popup('ReportRepeatWin', 'Repeat runs: the new Report button', 610, f'<h1 style="margin:0;{D};font-size:40px;color:{LAMP}">{chain(R)}</h1><div style="color:{DIM};margin-top:4px">The Hive Throne</div><div style="display:flex;gap:16px;margin-top:14px">{money("cur-gold", format(R["gold"], ","))}{money("cur-xp", R["xp"])}{money("cur-energy", "-" + str(R["energySpent"]))}</div><div style="font-size:14px;margin-top:12px">{"<br>".join(EXTRA)}</div><div style="{X};margin:14px 0 10px">{len(R["loot"])} gear. Tap one to look at it</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px">{"".join(map(tile_, best))}</div>{quiet(f"See all {len(R['loot'])}", click="{{none}}", st="margin-top:8px;background:#3B3550;")}', '5 more', 'ReportRepeat', 'Done')
 report('ReportArena', 'Report after an arena fight', 'arena', foes='Rivals', res='ReportArenaWin')
 report('ReportArenaFx', 'Arena, effects', 'arena', 'fx', foes='Rivals', res='ReportArenaWin')
-report('ReportRepeat', 'Report after five repeats', 'repeat', whole=f'Won {R["wins"]} of {R["asked"]}', res='ReportRepeatWin')
-report('ReportRepeatOne', 'One of the five', 'repeat', run=3, whole=f'Won {R["wins"]} of {R["asked"]}', res='ReportRepeatWin')
-report('ReportRepeat20', 'Twenty repeats: numbers past a million', 'repeat20', whole=f'Won {FIGHTS["repeat20"]["wins"]} of 20', res='')
+report('ReportRepeat', 'Report after five repeats', 'repeat', whole=chain(R), res='ReportRepeatWin')
+report('ReportRepeatOne', 'One of the five', 'repeat', run=3, whole=chain(R), res='ReportRepeatWin')
+report('ReportRepeat20', 'Twenty repeats: numbers past a million', 'repeat20', whole=chain(FIGHTS['repeat20']), res='')
 report('ReportTower', 'Example: a climb in the Gate Tower', 'tower', one='Floor', whole='Cleared 3 floors', res='')

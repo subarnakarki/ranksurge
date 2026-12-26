@@ -18,6 +18,11 @@ def tidy(units):
         for x in ('from', 'ticks'): u[x] = {a: round(b) for a, b in u[x].items()}
         for m in u['moves'].values():
             for x in m: m[x] = round(m[x])
+    # Rounding each row on its own can leave the two sides a point apart; the biggest dealer takes up the difference.
+    for side in ('Ally', 'Enemy'):
+        gap = sum(u['taken'] for u in units if u['side'] != side) - sum(u['dealt'] for u in units if u['side'] == side)
+        if abs(gap) > len(units): raise SystemExit(f'{side} dealt and taken differ by {gap}')
+        max((u for u in units if u['side'] == side), key=lambda u: u['dealt'])['dealt'] += gap
     return units
 
 def merge(runs):
@@ -54,7 +59,8 @@ def main(args):
         for r in runs or d: tidy(r['units'])
         one = {k: v for k, v in d[0].items() if k != 'units'} if len(d) == 1 else {}
         out[name] = {**one, 'runs': [merge(runs)] + [dict(won=r['won'], turns=r['turns'], units=r['units']) for r in runs]} if runs else d[0]
-    json.dump(out, open(OUT, 'w'), separators=(',', ':'), ensure_ascii=False)
+    with open(OUT + '.new', 'w') as f: json.dump(out, f, separators=(',', ':'), ensure_ascii=False)
+    os.replace(OUT + '.new', OUT)  # never half a file: every mock build reads it
 
 if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit(__doc__)

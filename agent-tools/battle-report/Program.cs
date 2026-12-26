@@ -1,5 +1,5 @@
 // Plays one Normal breach on Auto, on the real rules, and writes what every fighter did as JSON: the numbers behind the
-// battle report mocks (plans/2026-12-26-battle-report.md). No gear and level 1 skills.
+// battle report mocks (plans/2026-12-26-battle-report.md). No gear but Kai's starter blade, and level 1 skills.
 //   dotnet run -c Release --project agent-tools/battle-report -- <team> <kai level> <hunter level> <district 0-6> <breach 0-3> <seed|win|loss> [out.json] [arena=easy|even|hard] [repeat=N]
 //   e.g. -- kai,haru,doha,mina 38 34 2 3 win hive.json      win / loss: the first seed from 1 that ends that way
 //   arena=even  fights a rival guild from the arena ladder instead of the breach; the breach only says how far the player is
@@ -9,7 +9,8 @@
 //   burn, poison    credited to whoever last put it on; "taken" for the one who has it
 //   healed          health that came back; "over" is healing past full health
 //   reflected       damage a Reflect shield sends back: in dealt and knockouts, but no move's own
-//   cleansed        bad statuses a healer took off; pushed, gained: turn bar taken from the other side and given to their own, 1 = a whole turn
+//   cleansed        bad statuses a healer took off; pushed, gained: turn bar taken from the other side and given to their own, 1 = a whole turn.
+//                   Only what moved the bar counts: a boost past a full bar is not a gain
 //   shield          shield that was added; "over" is shield past the cap. blocked: damage your own shield soaked up
 //   turns lost, misses   counted for the one who lost them and credited to whoever last put on the stun, charm or blind
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using Ranksurge.Core;
@@ -45,6 +46,7 @@ static class Program
         var b = new Battle(setup);
         var rows = b.Units.ToDictionary(u => u.id, u => new Row { id = u.id, key = u.defId, name = u.name, side = u.side.ToString(), type = u.affinity.ToString(), boss = u.boss, hunter = u.kind == UnitKind.Hunter, level = u.level, hp = u.hp, maxHp = u.maxHp });
         var shield = rows.Keys.ToDictionary(k => k, _ => 0.0);
+        var bar = new Dictionary<string, double>(); // each unit's turn bar, 0 to 1
         var by = new Dictionary<(string, StatusId), string>(); // who last put this status on this unit
         Row actor = null; Move move = null; string moveName = null; int turn = 0; BattleEvent last = null;
         void Note(BattleEvent e)
@@ -74,7 +76,7 @@ static class Program
                     double more = Math.Max(0, e.shield - shield[t.id]); shield[t.id] = e.shield; src.shield += more; src.shieldOver += Math.Max(0, e.amount - more); t.shieldGot += more; if (src == actor) move.shield += more; break;
                 case EventType.StatusAdded: by[(t.id, e.status)] = e.sourceId; Add(src.gave, e.status.ToString()); Add(t.got, e.status.ToString()); break;
                 case EventType.Stunned: t.lost++; if (by.TryGetValue((t.id, e.status), out var st)) rows[st].cost++; break;
-                case EventType.TurnMeterPush: if (e.amountF > 0) src.pushed += e.amountF; else src.gained -= e.amountF; break;
+                case EventType.TurnMeterPush: if (e.amountF > 0) src.pushed += e.amountF; else src.gained += Math.Max(0, e.turnMeter - bar[t.id]); bar[t.id] = e.turnMeter; break;
                 // A Radiant healer takes one bad status off each ally right after healing them. (The Cleanse gear set does too; this tool plays without gear.)
                 case EventType.StatusExpired: if (last?.type == EventType.Heal && last.targetId == e.unitId && actor.type == "Radiant" && Battle.IsDebuff(e.status)) actor.cleansed++; break;
                 case EventType.Death: t.fell = turn; break;
@@ -88,7 +90,7 @@ static class Program
             var start = new List<BattleEvent>(); var id = b.NextActor(start);
             foreach (var e in start) { Note(e); if (e.type == EventType.Death || e.type == EventType.Stunned) turn++; }
             if (id == null) break;
-            turn = b.Turn;
+            turn = b.Turn; foreach (var u in b.Units) bar[u.id] = u.turnMeter;
             b.Act(b.AutoAction(id)).ForEach(Note);
         }
         return (b.Outcome.Value, b.Turn, rows.Values.ToList());
@@ -127,7 +129,7 @@ static class Program
             var save = Fresh(); var where = new { district = GameData.Districts[d].name, breach = br };
             if (repeat > 0)
             {
-                save.cleared++; var rng = new Rng(seed); var total = new RepeatOutcome(); var runs = new List<object>(); var rows = new List<List<Row>>();
+                save.cleared++; Energy.Tick(save, Energy.Now()); save.energy.amount = Math.Max(save.energy.amount, Energy.Cost(d, br) * repeat); var rng = new Rng(seed); var total = new RepeatOutcome(); var runs = new List<object>(); var rows = new List<List<Row>>();
                 for (int i = 0; i < repeat; i++)
                 {
                     var one = Play(Progression.TeamSetup(save, d, br, seed + 7919L * (i + 1)));
