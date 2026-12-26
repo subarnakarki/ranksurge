@@ -1,6 +1,6 @@
 # Kai's E-rank model from his new portrait
 
-**Version 1.0** (2026-12-25): plan, before any credits or asset changes.
+**Version 1.1** (2026-12-25): built, waits for review and Subarna's look on a phone.
 
 Subarna, 2026-12-25: "lets regenerate kais E ranks model in meshy. it's currently using a model from an outdated portrait"
 
@@ -39,3 +39,29 @@ for the E model only.
 | **Limit, with one retry of the sheet and of the model** | **130** |
 
 Nothing is bought. If the balance is too low, the work stops and says so.
+
+## As built (1.1)
+
+- Subarna approved the first sheet, and the first 3D model was kept. **83 credits** from the API pool: sheet 9, model 30, rig 5,
+  13 clips 39. Balance after: 434.
+- `tools/models/reduce_glb.py` took the model from 1.5 million to 35,000 triangles and painted most of the skin-coloured hair
+  tips dark. Then `merge_hunter.py --weld 0.0001`, `author_clips.py kai-e` and `curl_hand.py kai-e`, as for the other Kai ranks.
+- The new rig stretched the jacket at the armpits: 162 stretched edges against 45 on the old model.
+  `tools/models/smooth_armpits.py` spreads the weights there and brings it to **31**. More smoothing made it worse.
+- `HunterGrips.cs`: only the `kai-e` row changed. `grips_cs.py` also shifted six other hunters by about a
+  millimetre, unrelated to this change; those rows were left as they were.
+
+| Check | Result |
+|---|---|
+| Clips | all 15 |
+| Feet off the ground in idle | 0.0006 (old model 0.0003) |
+| Attack height against idle | 0.973 (old model 0.972) |
+| Unity edit-mode tests, on a Mac | 407 of 407 |
+| Core tests, GameCheck, UgsCheck | 350 of 350, 0 errors, 0 errors |
+
+Previews of the shipped files, not in-engine screenshots: [poses beside the portrait](art/kai-e-model/poses-beside-portrait.jpg)
+(plain light, skin looks too white), [poses in the game's shading](art/kai-e-model/poses-game-shading.jpg),
+[battle scale](art/kai-e-model/battle-scale.jpg), [face](art/kai-e-model/face-close.jpg).
+
+**Known flaws:** a few skin-coloured hair tips are left by the ears and at the nape, seen only close up. The mouth is straighter
+than the portrait's half-smile.

@@ -46,6 +46,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `mix_story_audio.py <video> <config.json> <out.mp4>` | Lays music, effects and narration under a story video without touching its picture; everything dips under the narration. Example config: `plans/art/prologue-draft-13-mix.json` |
 | `check_video_lines.py <video> <scene>` | Fails when a scripted line can't be heard in a story video, and says when each line was heard. Run it on the final file. Needs `faster-whisper` |
 | `video_list.py <folder>` | Writes `videos.txt`, the list the game reads before it downloads story videos, from the files that go into the bucket |
+| `glb_views.py <in.glb> <out.jpg> [yaws]` | Pictures of a generated GLB from several sides, to check it before paying for a rig |
 | `measure_models.py` | Measures hunters or monsters the way ModelQaTests does, without Unity: ground, soles, attack height and movement, and how far the idle leans. |
 | `monster_sizes.py <sizes.txt>` | Lists every monster's size in battle from `fbx-to-glb.js` output, and flags minions as big as a boss |
 | `battle-scale.js <out.png> <fbx>\|<texture>\|<height>\|<Clip@seconds>\|<label> ...` | Draws models side by side at their battle heights, posed from their clips |

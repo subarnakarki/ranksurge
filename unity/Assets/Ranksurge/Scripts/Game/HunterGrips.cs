@@ -56,7 +56,7 @@ namespace Ranksurge.Game
             ["kai-b"] = new[] { new Grip(false, new Vector3(0.0760f, 0.0996f, -0.0510f), new Quaternion(0.2620f, -0.4360f, -0.4434f, 0.7380f), new Vector3(0.4261f, 0.4695f, 0.7733f)) },
             ["kai-c"] = new[] { new Grip(false, new Vector3(0.0585f, 0.1360f, -0.0707f), new Quaternion(0.2454f, -0.4084f, -0.4528f, 0.7536f), new Vector3(0.4821f, 0.4695f, 0.7397f)) },
             ["kai-d"] = new[] { new Grip(false, new Vector3(0.0588f, 0.1285f, -0.0735f), new Quaternion(0.2299f, -0.3826f, -0.4609f, 0.7670f), new Vector3(0.5311f, 0.4695f, 0.7054f)) },
-            ["kai-e"] = new[] { new Grip(false, new Vector3(0.0639f, 0.1378f, -0.0709f), new Quaternion(0.2546f, -0.4237f, -0.4477f, 0.7451f), new Vector3(0.4515f, 0.4695f, 0.7588f)) },
+            ["kai-e"] = new[] { new Grip(false, new Vector3(0.0684f, 0.1395f, -0.0670f), new Quaternion(0.2704f, -0.4500f, -0.4384f, 0.7295f), new Vector3(0.3962f, 0.4695f, 0.7891f)) },
             ["kai-s"] = new[] { new Grip(false, new Vector3(0.0917f, 0.0949f, -0.0250f), new Quaternion(0.3243f, -0.5397f, -0.4001f, 0.6659f), new Vector3(0.1829f, 0.4695f, 0.8638f)) },
             ["kiri"] = new[] { new Grip(false, new Vector3(0.0576f, 0.1342f, -0.0571f), new Quaternion(-0.1023f, -0.8650f, -0.4503f, 0.1966f), new Vector3(0.3540f, 0.5736f, 0.7387f)) },
             ["kofi"] = new[] { new Grip(false, new Vector3(-0.2112f, -0.2730f, -0.3781f), new Quaternion(0.1654f, -0.3993f, -0.3451f, 0.8331f), new Vector3(0.4429f, 0.7071f, 0.5512f)) },
