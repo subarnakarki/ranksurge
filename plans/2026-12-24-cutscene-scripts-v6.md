@@ -136,6 +136,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 
 | Moment | Draft 1 | Draft 2 |
 |---|---|---|
+| **New opening: the end of the battle, about 12 s** | None: it starts with the Warlord already beaten. Subarna: "we didn't see a battle at all ... shouldn't there be a battle ... based off of what abilities Kai has?" | Kai alone against the Warlord, with the moves the player has just used. Chain Lash: the chain blade cracks across the armor. The cleaver smashes the ground, Kai slides under it. Surge Hook: the glowing chain bites into the breastplate and tears it open. Tether Storm: a full ring of molten gold chain, impact frame, the Warlord drops to one knee. Then his line. The same video for every player: it plays only after a win, and no other hunter is shown because the team is the player's choice |
 | Kai takes the cleaver | One quick wide shot | Speed lines and an impact frame when the chain bites; he answers with fire in his eyes |
 | The Warlord falls | He is suddenly standing | He falls from his knee |
 | The binding | Kai stands and glows | The Echo rises behind Kai as a huge gold ghost of the Warlord and roars. It drags him across the stones. He plants his feet, wraps the chain round his fist and hauls it in with a shout, no words. Impact frame, silence, then the bell |
