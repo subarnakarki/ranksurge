@@ -1,6 +1,6 @@
 # Kai's E-rank model from his new portrait
 
-**Version 1.2** (2026-12-25): built and reviewed by a second agent, waits for Subarna's look on a phone.
+**Version 1.3** (2026-12-25): built, reviewed by a second agent, then repainted; waits for Subarna's look on a phone.
 
 Subarna, 2026-12-25: "lets regenerate kais E ranks model in meshy. it's currently using a model from an outdated portrait"
 
@@ -70,6 +70,13 @@ new textures, 407 of 407; the other checks do not read them.
 | Hunter roster stretch check | all 55 hunters pass |
 | Deformation scan in the engine, 15 clips | none flagged |
 
+**Repainted (1.3)** because Subarna found the model cheap-looking: one flat shine made cloth look like vinyl, the trousers were
+nearly black and the face washed out. `agent-tools/bake_folds.py` maps the folds and edges of the full Meshy model, and
+`agent-tools/paint_kai_e.py` paints them in, with colours closer to the portrait and a shine for each material (skin 62,
+scarf 20, jacket 32, T-shirt 34, trousers 46, leather 84, hair 100, knee guards 125). This replaces the even shine above.
+No Meshy credits. [Before and after](art/kai-e-model/repaint-before-after.jpg). On the new textures: Unity edit-mode tests
+407 of 407, 15 clips in the engine, none flagged. The repaint has not had a second agent's review.
+
 **In the engine**, on a Mac with the game's own lighting: [beside the portrait](art/kai-e-model/engine-beside-portrait.jpg),
 [close, next to rank D](art/kai-e-model/engine-close-e-and-d.jpg), [in a fight](art/kai-e-model/engine-battle.jpg),
 [every animation](art/kai-e-model/engine-every-animation.jpg).
@@ -78,7 +85,7 @@ one, Kai alone in the fight, and `forceMatrixRecalculationPerRender` for the ani
 drew the body in one pose while the blade moved.
 
 **Previews** without Unity: [poses beside the portrait](art/kai-e-model/poses-beside-portrait.jpg) (plain light, skin looks too
-white), [game shading](art/kai-e-model/poses-game-shading.jpg), [battle scale](art/kai-e-model/battle-scale.jpg),
+white), [game shading](art/kai-e-model/poses-game-shading.jpg), 
 [face](art/kai-e-model/face-close.jpg).
 
 **Known:** the mouth is straighter than the portrait's half-smile. `ScreensUi` in `CaptureTests` fails on a Mac on `main` too:
