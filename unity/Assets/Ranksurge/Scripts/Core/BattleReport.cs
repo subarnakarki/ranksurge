@@ -18,7 +18,7 @@ namespace Ranksurge.Core
         public Affinity affinity;
         /// <summary>The level, or the lowest and highest when several fights are added up.</summary>
         public int lowLevel, level;
-        /// <summary>The turn they fell on, 0 while standing. In several fights together: 0, see <see cref="falls"/>.</summary>
+        /// <summary>The turn they fell on, 0 while standing. Added up over several fights they were in: 0, see <see cref="falls"/>.</summary>
         public int fell;
         public int falls, fights = 1;
 
@@ -81,9 +81,13 @@ namespace Ranksurge.Core
         /// <param name="units">Everyone in the fight, at its start.</param>
         public FightTotals(IEnumerable<UnitState> units)
         {
-            foreach (var u in units)
+            var all = units.ToList(); var nth = new Dictionary<string, int>();
+            foreach (var u in all)
             {
-                var f = new FighterTotals { id = u.id, name = u.name ?? u.defId, defId = u.defId, side = u.side, kind = u.kind, boss = u.boss, affinity = u.affinity, level = u.level, lowLevel = u.level };
+                // Three wraiths are Wraith 1, 2 and 3, or nobody could tell whose hit was whose.
+                string name = u.name ?? u.defId, twin = u.side + name;
+                if (u.kind != UnitKind.Hunter && all.Count(x => x.side == u.side && x.name == u.name) > 1) { Add(nth, twin); name += " " + nth[twin]; }
+                var f = new FighterTotals { id = u.id, name = name, defId = u.defId, side = u.side, kind = u.kind, boss = u.boss, affinity = u.affinity, level = u.level, lowLevel = u.level };
                 fighters.Add(f); _by[u.id] = f; _hp[u.id] = u.hp; _shield[u.id] = u.shield;
             }
         }
@@ -199,7 +203,7 @@ namespace Ranksurge.Core
                 foreach (var u in fight.fighters)
                 {
                     var r = ids[u.id];
-                    r.fights += u.fights; r.falls += u.falls; r.level = Math.Max(r.level, u.level); r.lowLevel = Math.Min(r.lowLevel, u.lowLevel);
+                    r.fights += u.fights; r.falls += u.falls; r.fell = r.fights == 1 ? u.fell : 0; r.level = Math.Max(r.level, u.level); r.lowLevel = Math.Min(r.lowLevel, u.lowLevel);
                     r.dealt += u.dealt; r.taken += u.taken; r.blocked += u.blocked; r.reflected += u.reflected;
                     r.healed += u.healed; r.healOver += u.healOver; r.healGot += u.healGot; r.shield += u.shield; r.shieldGot += u.shieldGot;
                     r.hits += u.hits; r.crits += u.crits; r.kills += u.kills; r.acted += u.acted; r.lost += u.lost; r.cost += u.cost;
@@ -248,7 +252,8 @@ namespace Ranksurge.Core
         {
             if (result != null && (n == 0 || !Chain)) return result;
             var f = Show(n);
-            return f.won ? $"Won in {f.turns} turns" : f.turns >= Battle.Rules.MaxTurns ? $"Out of time after {f.turns} turns" : $"Lost in {f.turns} turns";
+            string turns = ReportWords.Count(f.turns, "turn");
+            return f.won ? $"Won in {turns}" : f.turns >= Battle.Rules.MaxTurns ? $"Out of time after {turns}" : $"Lost in {turns}";
         }
 
         public static string RepeatLine(RepeatOutcome r) => r.stoppedByLoss ? $"Won {r.wins}, then lost" : $"Won {r.wins} of {r.runs}";
@@ -284,7 +289,7 @@ namespace Ranksurge.Core
             var s = new List<string>();
             foreach (var k in Lasting) if (f.ticks.TryGetValue(k, out var v) && v >= 0.5) s.Add($"{k} did {N(v)} damage");
             bool stun = f.gave.ContainsKey(StatusId.Stun), charm = f.gave.ContainsKey(StatusId.Charm);
-            if (f.cost > 0) s.Add($"{(stun && charm ? "Stun and Charm" : charm ? "Charm" : "Stun")} cost them {Count(f.cost, "turn")}");
+            if (f.cost > 0) s.Add($"{(stun && charm ? "Stun and Charm" : charm ? "Charm" : "Stun")} cost the other side {Count(f.cost, "turn")}");
             if (f.madeMiss > 0) s.Add($"Blind made {Count(f.madeMiss, "hit")} miss");
             if (f.cleansed > 0) s.Add($"Cleansed {Count(f.cleansed, "bad effect")}");
             if (f.pushed >= 0.05) s.Add($"Took {Turns(f.pushed)} {(Turns(f.pushed) == "1" ? "turn" : "turns")} from the other side");

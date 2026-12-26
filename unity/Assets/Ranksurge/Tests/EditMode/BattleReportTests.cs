@@ -193,10 +193,27 @@ namespace Ranksurge.Tests
         [Test]
         public void TwoOfAKindInOneFightStayTwo()
         {
-            FightTotals Fight() => new FightTotals(new[] { new UnitState { id = "a0", name = "A", defId = "a", side = Side.Ally }, new UnitState { id = "e0", name = "Wolf", defId = "wolf", side = Side.Enemy }, new UnitState { id = "e1", name = "Wolf", defId = "wolf", side = Side.Enemy } });
+            FightTotals Fight() => new FightTotals(new[] { new UnitState { id = "a0", name = "A", defId = "a", side = Side.Ally }, new UnitState { id = "e0", name = "Wolf", defId = "wolf", side = Side.Enemy, kind = UnitKind.Monster }, new UnitState { id = "e1", name = "Wolf", defId = "wolf", side = Side.Enemy, kind = UnitKind.Monster } });
             var all = FightTotals.Together(new[] { Fight(), Fight(), Fight() });
             Assert.AreEqual(3, all.fighters.Count);
             Assert.IsTrue(all.fighters.All(x => x.fights == 3));
+            CollectionAssert.AreEqual(new[] { "A", "Wolf 1", "Wolf 2" }, all.fighters.Select(x => x.name));
+        }
+
+        [Test]
+        public void AFoeMetInOneFightOfAChainStillFell()
+        {
+            FightTotals Floor(string foe, int turn)
+            {
+                var f = new FightTotals(new[] { new UnitState { id = "a0", name = "A", defId = "a", side = Side.Ally, kind = UnitKind.Hunter }, new UnitState { id = "e0", name = foe, defId = foe, side = Side.Enemy, kind = UnitKind.Monster } });
+                f.Note(new[] { new BattleEvent { type = EventType.Death, turn = turn, unitId = "e0" } });
+                return f;
+            }
+            var all = FightTotals.Together(new[] { Floor("wolf", 4), Floor("ant", 9) });
+            Assert.AreEqual("Fell turn 4", ReportWords.Fell(all.fighters.First(x => x.defId == "wolf")));
+            Assert.AreEqual("Fell at turn 9, never acted", ReportWords.Fate(all.fighters.First(x => x.defId == "ant"), "Floor"));
+            var twice = FightTotals.Together(new[] { Floor("wolf", 4), Floor("wolf", 9) });
+            Assert.AreEqual("Fell twice", ReportWords.Fell(twice.fighters.First(x => x.defId == "wolf")));
         }
 
         [Test]
@@ -209,6 +226,8 @@ namespace Ranksurge.Tests
             Assert.AreEqual("Fell twice", ReportWords.Fell(many)); Assert.AreEqual("Fell in 2 of 5 floors, acted 9 times", ReportWords.Fate(many, "Floor"));
             Assert.AreEqual("Won 3, then lost", BattleReport.RepeatLine(new RepeatOutcome { wins = 3, runs = 4, stoppedByLoss = true }));
             var time = new FightTotals(new UnitState[0]); time.Note(new[] { new BattleEvent { type = EventType.End, turn = 500, winner = Side.Enemy } });
+            var quick = new FightTotals(new UnitState[0]); quick.Note(new[] { new BattleEvent { type = EventType.End, turn = 1, winner = Side.Ally } });
+            Assert.AreEqual("Won in 1 turn", new BattleReport(quick).ResultLine(0));
             Assert.AreEqual("Out of time after 500 turns", new BattleReport(time).ResultLine(0));
         }
     }

@@ -27,6 +27,8 @@ namespace Ranksurge.Game
         int _run;
         /// <summary>The fighter whose page is open, or -1.</summary>
         int _who = -1;
+        /// <summary>How far each list was scrolled, so coming back from a fighter or stepping to the next fight keeps the place.</summary>
+        readonly Dictionary<string, float> _at = new Dictionary<string, float>();
 
         FightTotals Fight => _report.Show(_run);
 
@@ -52,9 +54,11 @@ namespace Ranksurge.Game
         void Draw()
         {
             if (!_sheet) return;
+            foreach (var l in Scroll.Read(_sheet.transform)) if (l.Key != "fighter") _at[l.Key] = l.Value;
             Rift.Reset(_sheet);
-            if (_who >= 0) Fighter(Fight.fighters[_who]);
-            else Everyone();
+            if (_who >= 0) { Fighter(Fight.fighters[_who]); return; }
+            Everyone();
+            Scroll.Write(_sheet.transform, _at);
         }
 
         // ---------- everyone ----------
@@ -63,7 +67,10 @@ namespace Ranksurge.Game
         {
             var root = _sheet.rectTransform;
             string how = _report.ResultLine(_run);
-            Rift.Header(root, "Battle report", $"{_report.place}. <color={Hex(Fight.won ? Rift.Good : Rift.Bad)}>{how}</color>", Back);
+            // A chain that was won and then lost is neither.
+            bool mixed = _report.Chain && _run == 0 && Fight.won && _report.fights.Any(f => !f.won);
+            var tone = mixed ? Rift.Text : Fight.won ? Rift.Good : Rift.Bad;
+            Rift.Header(root, "Battle report", $"{_report.place}. <color={Hex(tone)}>{how}</color>", Back);
             Tabs(root);
             if (_tab == Tab.All) for (int i = 0; i < 4; i++) Cell(root, ColumnName[i], i, -336, 50, 38, ColumnColor[i], false);
             float top = _tab == Tab.All ? Top : Top - 50;
@@ -72,8 +79,20 @@ namespace Ranksurge.Game
             if (_tab == Tab.Damage) Key(list, ref y);
             foreach (var side in new[] { Core.Side.Ally, Core.Side.Enemy }) Side(list, side, ref y);
             list.sizeDelta = new Vector2(0, y);
+            More(root, y, top);
             if (_report.Chain) Picker(root);
             else Rift.Button(root, "Back to the result", Back, 44, Rift.Raised).Rt().Strip(false, 40, 150, Rift.Side);
+        }
+
+        /// <summary>A fade over the end of a list that goes on, or a row that ends right at the edge looks like the last one.</summary>
+        static void More(RectTransform root, float tall, float top)
+        {
+            if (tall <= root.rect.height - Foot - top + 30) return;
+            var fade = Ui.Image(root, Art.GradientV, Rift.Ink, "more").rectTransform;
+            fade.Strip(false, Foot, 64);
+            fade.pivot = new Vector2(0.5f, 0.5f);
+            fade.anchoredPosition = new Vector2(0, Foot + 32);
+            fade.localScale = new Vector3(1, -1, 1); // GradientV is clear at the bottom
         }
 
         void Tabs(RectTransform root)
@@ -163,7 +182,7 @@ namespace Ranksurge.Game
                 Divider(row.transform, 0);
                 y += h;
             }
-            y += 40;
+            y += 28;
         }
 
         static void Divider(Transform parent, float y) => Ui.Image(parent, Art.Pixel, Line, "line").rectTransform.Strip(true, -y, 3, Rift.Side);
@@ -175,8 +194,26 @@ namespace Ranksurge.Game
             Picture(at, f, Face, 140);
             if (f.fell > 0) Ui.Image(at, Art.Pixel, Rift.Ink.WithA(f.Hunter ? 0.45f : 0.25f), "down").rectTransform.Fill();
             string fell = ReportWords.Fell(f);
-            Rift.Words(row, f.First + (fell == "" ? "" : $"  <size=36><color={Hex(Rift.Bad)}>{fell}</color></size>"), 42, Rift.Text, TextAnchor.MiddleLeft, true).Fits(28)
-                .rectTransform.At(0, 1, Rift.Side + TextX, -16, Inner - right, 58);
+            Pair(row, f.First, 42, true, fell, Rift.Bad, true, Rift.Side + TextX, -16, Inner - right);
+        }
+
+        /// <summary>
+        /// Words with smaller ones after them. Two texts, because one with two sizes in it can't shrink and would drop its end: here
+        /// the first gives way and the second always shows.
+        /// </summary>
+        static void Pair(Transform parent, string first, int size, bool bold, string then, Color c, bool thenBold, float x, float y, float room)
+        {
+            var a = Rift.Words(parent, first, size, Rift.Text, TextAnchor.MiddleLeft, bold);
+            float w = Mathf.Ceil(a.preferredWidth) + 6;
+            if (then != "")
+            {
+                var b = Rift.Words(parent, then, 36, c, TextAnchor.MiddleLeft, thenBold);
+                float tag = Mathf.Ceil(b.preferredWidth) + 6;
+                w = Mathf.Min(w, room - tag - 16);
+                b.horizontalOverflow = HorizontalWrapMode.Overflow;
+                b.rectTransform.At(0, 1, x + w + 16, y, tag, 58);
+            }
+            a.Fits(24).rectTransform.At(0, 1, x, y, Mathf.Min(w, room), 58);
         }
 
         static void Picture(Transform parent, FighterTotals f, float w, float h)
@@ -196,7 +233,9 @@ namespace Ranksurge.Game
         {
             // Their effects, from the right edge inwards, then what they are.
             float x = Rift.Side;
-            foreach (var g in f.gave.OrderBy(g => g.Value).ThenByDescending(g => (int)g.Key).Skip(Math.Max(0, f.gave.Count - 4)))
+            int icons = f.falls > 0 ? 3 : 4, more = f.gave.Count - icons;
+            if (more > 0) { Rift.Words(row, "+" + more, 36, Rift.Dim, TextAnchor.MiddleRight, true).rectTransform.At(1, 1, -x, -16, 48, 58); x += 60; }
+            foreach (var g in f.gave.OrderBy(g => g.Value).ThenByDescending(g => (int)g.Key).Skip(Math.Max(0, more)))
             {
                 var n = Rift.Words(row, g.Value.ToString(), 36, Rift.Dim, TextAnchor.MiddleLeft, true);
                 float w = Mathf.Ceil(n.preferredWidth) + 8;
@@ -212,7 +251,7 @@ namespace Ranksurge.Game
                 double v = Column[i](f); bool best = v >= 0.5 && v >= side.Max(Column[i]);
                 Cell(row, ReportWords.Short(v), i, -82, 80, 58, best ? ColumnColor[i] : v >= 0.5 ? Rift.Text : Rift.Dim.WithA(0.75f), true);
             }
-            return 184;
+            return 176;
         }
 
         // ---------- bars ----------
@@ -391,7 +430,7 @@ namespace Ranksurge.Game
             var rows = parts.Where(p => p.v >= 0.5).OrderByDescending(p => p.v).ToList();
             foreach (var p in rows)
             {
-                Rift.Words(c, p.name + (p.note == "" ? "" : $"  <size=36><color={Hex(Rift.Dim)}>{p.note}</color></size>"), 42, Rift.Text, TextAnchor.MiddleLeft).Fits(28).rectTransform.At(0, 1, Rift.Side, -y, Rift.Wide - 220, 58);
+                Pair(c, p.name, 42, false, p.note, Rift.Dim, false, Rift.Side, -y, Rift.Wide - 220);
                 Rift.Head(c, ReportWords.N(p.v), 52, Rift.Text, TextAnchor.MiddleRight).Fits(32).rectTransform.At(1, 1, -Rift.Side, -y, 210, 58);
                 Ui.Image(c, Art.Pixel, p.c, "bar").rectTransform.At(0, 1, Rift.Side, -y - 62, Mathf.Max(6, (float)(p.v / rows[0].v) * Rift.Wide), 16);
                 y += 104;

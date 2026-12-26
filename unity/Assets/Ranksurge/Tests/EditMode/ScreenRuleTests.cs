@@ -43,28 +43,35 @@ namespace Ranksurge.Tests
         }
 
         /// <summary>
-        /// Every battle ends on a page with the battle report (owner, 2026-12-26: all battle types, also ones not built yet). A new mode
-        /// that ends on a page of its own, or runs fights without showing them, fails here until that page has the button.
+        /// Every battle ends on a page with the battle report (owner, 2026-12-26: all battle types, also ones not built yet). The places
+        /// where a fight can end are written down here, so a new one fails this test. Give its page a BattleReportPage.Button, then add it.
         /// </summary>
         [Test]
         public void EveryBattleEndsWithAReport()
         {
-            var files = Directory.GetFiles(GameDir(), "*.cs", SearchOption.AllDirectories).ToDictionary(f => Path.GetFileName(f), File.ReadAllText);
-            // What a fight on screen ends on: whatever Finish opens last. The prologue has one guided way on and no result page.
-            var finish = files["BattleScreen.cs"].Substring(files["BattleScreen.cs"].IndexOf("IEnumerator Finish()"));
-            var ends = Regex.Matches(finish.Substring(finish.IndexOf("if (_prologue != null)\n                TutorialPrompt")), @"(?:new (\w+)\([^;]*\)\.Open\(|(\w+)\.Open\()").Cast<Match>().Select(m => m.Groups[1].Value + m.Groups[2].Value).Distinct().ToList();
-            CollectionAssert.IsSupersetOf(ends, new[] { "ResultPanel", "ArenaResult" }, "the ends of a fight were not found; did Finish change?");
-            // Fights that are only worked out: the page opened after them.
-            foreach (var f in files.Where(f => Regex.IsMatch(f.Value, @"Battle\.Run\(|\.RepeatBreach\(")))
+            var game = Directory.GetFiles(GameDir(), "*.cs", SearchOption.AllDirectories).ToDictionary(f => Path.GetFileName(f), File.ReadAllText);
+            var core = Directory.GetFiles(Path.Combine(GameDir(), "../Core"), "*.cs", SearchOption.AllDirectories).ToDictionary(f => Path.GetFileName(f), File.ReadAllText);
+            string[] With(System.Collections.Generic.Dictionary<string, string> files, string code) =>
+                files.SelectMany(f => Regex.Matches(f.Value, code).Cast<Match>().Select(_ => f.Key)).OrderBy(x => x).ToArray();
+
+            // Fights on screen: one place builds them (the hunter card only reads a skill list from one), and it ends in three ways.
+            CollectionAssert.AreEqual(new[] { "BattleScreen.cs", "BattleScreen.cs", "HunterPeek.cs" }, With(game, @"\bnew Battle\("), "a new battle screen needs a Report button on its last page");
+            var finish = game["BattleScreen.cs"].Substring(game["BattleScreen.cs"].IndexOf("IEnumerator Finish()"));
+            finish = finish.Substring(0, finish.IndexOf("\n        }\n"));
+            StringAssert.DoesNotContain("yield break", finish, "a fight can end early, without its report");
+            var ends = Regex.Replace(finish.Substring(finish.LastIndexOf("if (_prologue != null)")), @"\s+", " ");
+            StringAssert.IsMatch(@"^if \(_prologue != null\) TutorialPrompt\.Show\([^;]*\); else if \(_rival != null\) ArenaResult\.Open\([^;]*, _review\); else new ResultPanel\([^;]*, _review\)\.Open\(\);\s*$", ends, "a new way for a fight to end");
+
+            // Fights that are only worked out: repeats are the one kind, run from one place.
+            CollectionAssert.AreEqual(new[] { "Battle.cs" }, With(core, @"\bnew Battle\("), "only Battle.Run");
+            CollectionAssert.AreEqual(new[] { "Save.cs" }, With(core, @"\bBattle\.Run\("), "a new mode runs fights in Core");
+            CollectionAssert.IsEmpty(With(game, @"\bBattle\.Run\("));
+            CollectionAssert.AreEqual(new[] { "MapScreen.cs" }, With(game, @"\.RepeatBreach\("));
+            StringAssert.Contains("RepeatResult.Open(", game["MapScreen.cs"]);
+
+            foreach (var page in new[] { "ResultPanel", "ArenaResult", "RepeatResult" })
             {
-                var after = Regex.Match(f.Value.Substring(Regex.Match(f.Value, @"Battle\.Run\(|\.RepeatBreach\(").Index), @"(\w+Result)\.Open\(");
-                Assert.IsTrue(after.Success, f.Key + " runs fights without a result page");
-                ends.Add(after.Groups[1].Value);
-            }
-            foreach (var page in ends)
-            {
-                var file = files.Values.FirstOrDefault(t => Regex.IsMatch(t, @"class " + page + @"\b"));
-                Assert.IsNotNull(file, page + " not found");
+                var file = game.Values.First(x => Regex.IsMatch(x, @"class " + page + @"\b"));
                 StringAssert.Contains("BattleReportPage.Button(", file.Substring(Regex.Match(file, @"class " + page + @"\b").Index), page + " has no Report button");
             }
         }
@@ -158,8 +165,8 @@ namespace Ranksurge.Tests
                 Assert.LessOrEqual(panel.rect.height, root.rect.height, "taller than the screen");
                 Rect Box(RectTransform x) { var c = new Vector3[4]; x.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
                 var screen = Box(root);
-                var buttons = panel.GetComponentsInChildren<Button>().Where(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Done" || t.text == "10 more")).ToList();
-                Assert.AreEqual(2, buttons.Count);
+                var buttons = panel.GetComponentsInChildren<Button>().Where(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Done" || t.text == "10 more" || t.text == "Report")).ToList();
+                Assert.AreEqual(3, buttons.Count);
                 foreach (var b in buttons)
                 {
                     var box = Box((RectTransform)b.transform);

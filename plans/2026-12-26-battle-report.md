@@ -80,7 +80,9 @@ Extra damage from Mark, Defense down and Attack up is not shown: the battle even
   all use it, so there is one set of counting rules. It gave the same numbers as the separate counter behind the mocks, fight for fight.
 - `BattleReportPage` draws everything and knows no battle modes. A page that ends a battle adds `BattleReportPage.Button` with a `BattleReport`:
   the place, the result line, the other side's name and the fights. It is on the breach win and loss pages, the arena and repeat runs.
-- `EveryBattleEndsWithAReport` fails when a page that ends a battle has no Report button.
+- `EveryBattleEndsWithAReport` writes down every place where a fight can start or end today and checks that each last page has the button. A new
+  mode changes one of those places, so it fails until its page is added with a Report button.
+- Identical enemies are numbered ("Wraith 1", "Wraith 2"), because 16 of the 28 Normal breaches have two or more of a kind.
 - Battle events now carry the turn of a fall, how much of a turn-bar boost really filled the bar, and who cleansed an effect. The rules of a
   fight do not change.
 - Different from the mocks: the portrait on a fighter's page is a card at the top right, not a painting that fades into the page.
@@ -99,6 +101,9 @@ Extra damage from Mark, Defense down and Attack up is not shown: the battle even
 - Saves do not change: the report is about the fight just played.
 
 ## Seen on the way
+
+A team shield can make someone's shield smaller. `ShieldAll` in `Core/Battle.cs` caps the result at 40% of health (60% for healers), so a shield
+skill on someone who already has more, from a healer or a duo, cuts them down to 40%. Not changed here: it is a rule of the fight.
 
 In the Iron Colossus fight, Calla's Poison did 108,212 of the team's 167,928 damage, 90,298 of it to the boss. Poison takes a share of max health
 and bosses do not resist it. It is one fight, not a balance test, but this screen will make it visible to players.

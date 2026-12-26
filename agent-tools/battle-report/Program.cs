@@ -41,7 +41,7 @@ static class Program
 
     static void Print(List<FighterTotals> rows)
     {
-        foreach (var x in rows) Console.Error.WriteLine($"  {x.name,-18} dealt {x.dealt,7:0} taken {x.taken,7:0} blocked {x.blocked,6:0} healed {x.healed,6:0}+{x.healOver:0} shield {x.shield,6:0} crit {x.crits}/{x.hits} kills {x.kills} fell {x.fell} lost {x.lost} cost {x.cost} miss {x.missed} gave [{string.Join(" ", x.gave.Select(g => g.Key + g.Value))}] got [{string.Join(" ", x.got.Select(g => g.Key + g.Value))}]");
+        foreach (var x in rows) Console.Error.WriteLine($"  {x.name,-18} dealt {x.dealt,7:0} taken {x.taken,7:0} blocked {x.blocked,6:0} healed {x.healed,6:0}+{x.healOver:0} shield {x.shield,6:0} crit {x.crits}/{x.hits} kills {x.kills} fell {x.fell} lost {x.lost} cost {x.cost} miss {x.missed} gave [{string.Join(" ", x.gave.Select(g => $"{g.Key}{g.Value}"))}] got [{string.Join(" ", x.got.Select(g => $"{g.Key}{g.Value}"))}]");
     }
 
     static int Main(string[] all)
