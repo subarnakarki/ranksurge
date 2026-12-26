@@ -14,7 +14,7 @@ namespace Ranksurge.EditorTools
     /// <summary>
     /// Everything the project needs that isn't plain code: the URP asset, the bloom profile, player settings,
     /// the boot scene and build settings. Runs once automatically when the project opens, from the
-    /// Ranksurge menu, and before every CI build, so the repo only has to carry scripts and art.
+    /// Ranksurge menu, and before every CI build, so the repo does not carry the generated models.
     /// </summary>
     [InitializeOnLoad]
     public static class ProjectSetup

@@ -24,3 +24,21 @@ ci/**/obj/
 # Written by BuildScript at build time for the Settings build label
 /Assets/Ranksurge/Resources/BuildInfo.txt
 /Assets/Ranksurge/Resources/BuildInfo.txt.meta
+
+# Built by the editor setup scripts (HunterModelSetup, MonsterModelSetup, WeaponPropSetup, ProjectSetup)
+# when the project opens and before CI builds. See plans/2026-12-25-track-unity-meta-files.md.
+/Assets/Ranksurge/Models/**/*-controller.controller
+/Assets/Ranksurge/Models/**/*-controller.controller.meta
+/Assets/Resources/Models/.controllers-version
+/Assets/Resources/Models/Hunters/
+/Assets/Resources/Models/Hunters.meta
+/Assets/Resources/Models/Monsters/
+/Assets/Resources/Models/Monsters.meta
+/Assets/Resources/Models/Weapons/
+/Assets/Resources/Models/Weapons.meta
+/Assets/Resources/PostFx.asset
+/Assets/Resources/PostFx.asset.meta
+/Assets/Ranksurge/Settings/Ranksurge-Capture-*
+
+# Written by the local Package Manager; opaque, and nothing in the repo uses it
+/ProjectSettings/PackageManager.policy

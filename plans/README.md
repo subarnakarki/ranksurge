@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Track Unity's .meta files](2026-12-25-track-unity-meta-files.md) | Asset IDs, project settings and package versions are committed; the prefabs, materials and controllers that scripts build are ignored | 1.0: built |
 | [Story videos in the game](2026-12-25-story-videos.md) | The prologue video inside the app, later scenes downloaded after install from Unity Cloud Content Delivery, and what to do in the Unity dashboard | 1.4: built, waits for the bucket and a phone check |
 | [Chapter 1 story, Kai's portrait and anime backdrops](2026-12-25-story-and-anime-backdrops.md) | New players see the Chapter 1 opening, the approved lines, Kai's new E picture, all 28 battle backdrops, the route maps and the loading banner in the look of the videos | 1.3: built, waits for Subarna's look on a phone |
 | [Launch fixes](2026-12-24-launch-fixes.md) | The last review fixes after #218, status effects explained once a fight, victory and defeat music, and music after switching apps | 1.1: built, in review |

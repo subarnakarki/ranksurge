@@ -11,7 +11,7 @@ namespace Ranksurge.EditorTools
 {
     /// <summary>
     /// Import settings and generated assets for every Meshy hunter model (see <see cref="HunterModels"/>).
-    /// The repo carries scripts and art, not generated Unity assets or .meta files, so this
+    /// The repo carries scripts, art and .meta files, not the assets generated here, so this
     /// configures the FBX/texture importers and builds each hunter's AnimatorController + URP
     /// material on first editor open and from ProjectSetup.Apply before CI builds.
     /// See plans/2026-12-11-hunter-3d-models.md for the Meshy settings that produced the FBX files.
