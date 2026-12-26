@@ -144,7 +144,9 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | Narae, Gunho | Hair strand like a scar; armor too dark, scars too bold | Same acting and voices, those faults fixed |
 | Sound | Effects only | Music that builds through the binding, stops dead for Sera's "Nobody.", then returns warm for the team |
 
-"Bed free", "Then I'm staying", the handshake and the way home stay as they are.
+| The last shot | A lantern on a balcony, then an empty street. Subarna: "what is that ending scene from the video? Why is it showing the lantern house again? Or like where the battle scene was?" | No lantern close-up. From the handshake the camera rises behind the four of them as they walk off down the freed street together. The lanterns light up one after another ahead of them and the fires go out. They leave the picture; the street holds for one second, exactly as the home screen shows it |
+
+"Bed free", "Then I'm staying" and the handshake stay as they are.
 
 ## Chapter 2: Harbor 7
 
