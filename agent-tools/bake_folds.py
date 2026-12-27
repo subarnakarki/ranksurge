@@ -19,7 +19,8 @@ sc = bpy.context.scene
 for o in bpy.data.objects:
     if o.type == "ARMATURE":
         o.data.pose_position = "REST"
-o = next(x for x in bpy.data.objects if x.type == "MESH")
+o = max((x for x in bpy.data.objects if x.type == "MESH"), key=lambda x: len(x.data.polygons))
+bpy.ops.object.select_all(action="DESELECT")
 bpy.context.view_layer.objects.active = o
 o.select_set(True)
 sc.render.engine = "CYCLES"
@@ -37,7 +38,11 @@ sc.world = bpy.data.worlds.new("w")
 sc.world.light_settings.distance = .12
 im = bpy.data.images.new("bake", size, size, float_buffer=True)
 im.colorspace_settings.name = "Non-Color"
-nt = o.material_slots[0].material.node_tree
+if not o.data.materials or not o.data.materials[0]:     # most shipped FBX files carry no material
+    o.data.materials.clear()
+    o.data.materials.append(bpy.data.materials.new("bake"))
+o.data.materials[0].use_nodes = True
+nt = o.data.materials[0].node_tree
 n = nt.nodes.new("ShaderNodeTexImage")
 n.image = im
 nt.nodes.active = n
