@@ -23,6 +23,8 @@ namespace Ranksurge.Core
         /// <summary>Seconds that only go forward.</summary>
         float Clock { get; }
         long NowMs { get; }
+        /// <summary>True when the player deleted their cloud data on this phone: nothing goes online until they turn it on again.</summary>
+        bool TurnedOff { get; set; }
         /// <summary>A random id for this install.</summary>
         string DeviceId { get; }
         string ToJson(PlayerSave s);
@@ -78,7 +80,7 @@ namespace Ranksurge.Core
         /// <summary>Signs in, reads the cloud copy and settles which one to keep. Safe to call at any time.</summary>
         public async Task Check()
         {
-            if (!_cloud.Available || _host.Save == null || _host.Asking) return;
+            if (!_cloud.Available || _host.TurnedOff || _host.Save == null || _host.Asking) return;
             if (_busy) { _checkAgain = true; return; }
             _busy = true;
             _checkedAt = _host.NowMs;
@@ -224,7 +226,7 @@ namespace Ranksurge.Core
         /// <summary>Called after each local write: uploads a few seconds later, so quick changes go up together.</summary>
         public void MarkDirty()
         {
-            if (!_cloud.Available) return;
+            if (!_cloud.Available || _host.TurnedOff) return;
             _dirty = true;
             if (_pushAt < 0) _pushAt = _host.Clock + PushDelay;
         }
@@ -295,6 +297,45 @@ namespace Ranksurge.Core
             _busy = false;
             if (conflict) { _checkAgain = false; await Check(); }
             else await Again();
+        }
+
+        /// <summary>
+        /// Deletes the account and its save in the cloud. The game on this phone stays, forgets the account, and cloud save is
+        /// off here until TurnOn: the next launch would otherwise upload it all again. False when it could not be done.
+        /// </summary>
+        public async Task<bool> DeleteCloud()
+        {
+            if (!_cloud.Available || _busy || _host.Save == null) return false;
+            _busy = true;
+            _question = null;
+            bool done = false;
+            Set(CloudState.Connecting);
+            try
+            {
+                await _cloud.SignIn();
+                await _cloud.Delete();
+                done = true;
+                _host.TurnedOff = true;
+                PlayerId = "";
+                _lock = _unreadable = null;
+                _dirty = _checkAgain = false;
+                _pushAt = _retryAt = -1;
+                LastSynced = 0;
+                var old = _host.Save.meta;
+                _host.Save.meta = new SaveMeta { revision = old.revision, savedAt = old.savedAt, deviceId = old.deviceId };
+                Set(CloudState.Off);
+                _host.Store(_host.Save);
+            }
+            // After the delete, only writing the phone's save can fail; its next save does that again.
+            catch (Exception e) { if (done) _host.Log("Save not written: " + e.Message); else WentOffline(e); }
+            _busy = false;
+            return done;
+        }
+
+        public Task TurnOn()
+        {
+            _host.TurnedOff = false;
+            return Check();
         }
 
         /// <summary>The Sync now button.</summary>

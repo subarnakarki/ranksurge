@@ -28,7 +28,7 @@ namespace Ranksurge.Game
         {
             switch (Status)
             {
-                case CloudState.Off: return Backend.Available ? "Not signed in" : "Saved on this phone only";
+                case CloudState.Off: return IsOff ? "Off. Your game is saved on this phone only." : Backend.Available ? "Not signed in" : "Saved on this phone only";
                 case CloudState.Connecting: return "Connecting…";
                 case CloudState.Saving: return "Saving to the cloud…";
                 case CloudState.Offline: return "Offline, saved on this phone. It uploads when you're back online.";
@@ -37,6 +37,21 @@ namespace Ranksurge.Game
                 case CloudState.Unreadable: return "Your cloud save can't be read. This phone's game is saved here.";
                 default: return Engine.LastSynced > 0 ? $"Saved to the cloud at {CloudDialogs.Local(Engine.LastSynced):h:mm tt}" : "Saved to the cloud";
             }
+        }
+
+        const string OffKey = "cloud-off";
+        /// <summary>The player deleted their cloud data here and hasn't turned cloud save on again.</summary>
+        public static bool IsOff => Backend.Available && PlayerPrefs.GetInt(OffKey, 0) == 1;
+        public static bool Guest => Backend.Guest;
+        public static void TurnOn() => Run(Engine.TurnOn());
+
+        /// <summary>Deletes the account and its cloud save. Says whether it worked.</summary>
+        public static async void Delete(Action after)
+        {
+            bool done = false;
+            try { done = await Engine.DeleteCloud(); } catch (Exception e) { Debug.LogException(e); }
+            Chrome.Toast(done ? "Cloud data deleted. Your game is still on this phone." : "Couldn't delete it. Check your connection and try again.");
+            if (done) after?.Invoke();
         }
 
         /// <summary>Signs in and settles which copy to keep. Safe to call again (for example from Settings).</summary>
@@ -69,6 +84,11 @@ namespace Ranksurge.Game
             public PlayerSave Save => App.I == null ? null : App.I.Save;
             public float Clock => Time.unscaledTime;
             public long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            public bool TurnedOff
+            {
+                get => IsOff;
+                set { if (value) PlayerPrefs.SetInt(OffKey, 1); else PlayerPrefs.DeleteKey(OffKey); PlayerPrefs.Save(); }
+            }
             public string DeviceId => SaveStore.DeviceId;
             public string ToJson(PlayerSave s) => JsonUtility.ToJson(s);
             public PlayerSave Read(string json) => SaveStore.Read(json);

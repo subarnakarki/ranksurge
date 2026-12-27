@@ -5,6 +5,7 @@
         "Ranksurge.Core",
         "Ranksurge.Game",
         "Unity.Services.Core",
+        "Unity.Services.Core.Environments",
         "Unity.Services.Authentication",
         "Unity.Services.CloudSave"
     ],

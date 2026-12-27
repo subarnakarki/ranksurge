@@ -83,6 +83,9 @@ namespace Ranksurge.Tests
             public PlayerSave Save { get; set; }
             public float Clock { get; private set; } = 100;
             public long NowMs { get; private set; } = 1_800_000_000_000;
+            public bool TurnedOff { get; set; }
+            public bool Guest => true;
+            public async Task Delete() { Net(); await Task.CompletedTask; _cloud.Copies.Remove(Account); Account += "-new"; }
             public string DeviceId { get; } = Guid.NewGuid().ToString("N");
             string ICloudHost.ToJson(PlayerSave s) => ToJson(s);
             public PlayerSave Read(string json) => _vault.Read(json);
@@ -443,6 +446,26 @@ namespace Ranksurge.Tests
             a.Restart();
             b.Play(7, 1); b.Wait(9); a.Restart(); b.Play(8, 1); b.Wait(9); a.Restart();
             Assert.IsTrue(a.Kept.Any(s => s.cleared == 5));
+        }
+
+        [Test]
+        public void DeletingCloudDataStaysDeletedUntilTurnedOnAgain()
+        {
+            var a = new Phone(_cloud, Played(9)); a.Engine.Check();
+            a.Online = false; a.Engine.DeleteCloud();
+            Assert.IsFalse(a.TurnedOff, "offline: nothing was deleted, and it says so");
+            Assert.IsTrue(_cloud.Copies.ContainsKey("p1"));
+
+            a.Online = true; a.Engine.DeleteCloud();
+            Assert.AreEqual(0, _cloud.Copies.Count);
+            Assert.AreEqual(CloudState.Off, a.Engine.Status);
+            a.Play(10, 1); a.Wait(200); a.Engine.Resume(); a.Restart(); a.Play(11, 1); a.Wait(200);
+            Assert.AreEqual(0, _cloud.Copies.Count, "nothing goes up by itself");
+            Assert.AreEqual(11, a.Save.cleared, "the game on the phone stays");
+
+            a.Engine.TurnOn();
+            Assert.AreEqual(11, InCloud("p1-new").cleared);
+            Assert.AreEqual(0, a.Questions, "its old account is forgotten");
         }
 
         [Test]

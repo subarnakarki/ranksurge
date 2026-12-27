@@ -6,6 +6,7 @@ using Unity.Services.Authentication;
 using Unity.Services.CloudSave;
 using Unity.Services.CloudSave.Models;
 using Unity.Services.Core;
+using Unity.Services.Core.Environments;
 using UnityEngine;
 
 namespace Ranksurge.CloudUgs
@@ -20,7 +21,11 @@ namespace Ranksurge.CloudUgs
         const string SaveKey = "save";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        static void Register() => CloudSync.Backend = new UgsCloudSave();
+        static void Register()
+        {
+            // Play mode and tests must not make accounts in the real service.
+            if (!Application.isEditor) CloudSync.Backend = new UgsCloudSave();
+        }
 
         public string Name => "Unity Cloud Save";
         public bool Available => true;
@@ -28,11 +33,22 @@ namespace Ranksurge.CloudUgs
         public async Task<string> SignIn()
         {
             if (UnityServices.State != ServicesInitializationState.Initialized)
-                await UnityServices.InitializeAsync();
+                // The profile keeps each environment's sign-in apart on the phone, so changing it never sends one's account to the other.
+                await UnityServices.InitializeAsync(new InitializationOptions().SetEnvironmentName(CloudHost.Environment).SetProfile(CloudHost.Environment));
             var auth = AuthenticationService.Instance;
             // Not IsSignedIn: that stays true after a session ran out, and every call would then fail until a restart.
             if (!auth.IsAuthorized) await auth.SignInAnonymouslyAsync();
             return auth.PlayerId;
+        }
+
+        /// <summary>Until Google Play Games sign-in exists, every account is a guest.</summary>
+        public bool Guest => true;
+
+        public async Task Delete()
+        {
+            // The save first: once the account is gone nobody may delete it any more.
+            await CloudSaveService.Instance.Data.Player.DeleteAllAsync();
+            await AuthenticationService.Instance.DeleteAccountAsync();
         }
 
         public async Task<CloudCopy> Load()

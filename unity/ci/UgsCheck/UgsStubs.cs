@@ -10,17 +10,26 @@ namespace Unity.Services.Core
     public static class UnityServices
     {
         public static ServicesInitializationState State => default;
-        public static Task InitializeAsync() => Task.CompletedTask;
+        public static Task InitializeAsync(InitializationOptions options = null) => Task.CompletedTask;
     }
+    public class InitializationOptions { }
+}
+
+namespace Unity.Services.Core.Environments
+{
+    public static class EnvironmentsOptionsExtensions { public static InitializationOptions SetEnvironmentName(this InitializationOptions self, string name) => self; }
 }
 
 namespace Unity.Services.Authentication
 {
+    using Unity.Services.Core;
+    public static class AuthenticationExtensions { public static InitializationOptions SetProfile(this InitializationOptions self, string profile) => self; }
     public interface IAuthenticationService
     {
         bool IsSignedIn { get; }
         bool IsAuthorized { get; }
         string PlayerId { get; }
+        Task DeleteAccountAsync();
         Task SignInAnonymouslyAsync(SignInOptions options = null);
     }
     public class SignInOptions { }
@@ -40,6 +49,7 @@ namespace Unity.Services.CloudSave
     public class CloudSaveConflictException : System.Exception { }
     public interface IPlayerDataService
     {
+        Task DeleteAllAsync();
         Task<Dictionary<string, Item>> LoadAsync(ISet<string> keys);
         Task<Dictionary<string, string>> SaveAsync(IDictionary<string, SaveItem> data);
     }
