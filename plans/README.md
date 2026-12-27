@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Ines's new model and Doha's new shield](2026-12-26-ines-model-doha-shield.md) | Ines gets a standing model with legs and the staff from her portrait, rigged in Blender; Doha gets a steel shield behind a see-through gold honeycomb dome | 1.0: built, waits for review and a phone check |
+| [Ines's new model and Doha's new shield](2026-12-26-ines-model-doha-shield.md) | Ines gets a standing model with legs and the staff from her portrait, rigged in Blender; Doha gets a steel shield behind a see-through gold honeycomb dome | 1.1: built, Doha's shield made 1.8 times bigger, waits for review and a phone check |
 | [Repeat runs: the result popup](2026-12-26-repeat-result-fix.md) | Why ×3, ×5 and ×10 could end on an empty dark screen, the fix, and a test | 1.0: fixed, waiting for a phone check |
 | [Battle report](2026-12-26-battle-report.md) | A page opened from the result screen with every fighter's damage, healing, shields and status effects, for your team and the enemies, and a page for each fighter; the same page for every battle type, built or not | 1.3: built, waiting for a phone check |
 | [Hunters repainted to match their portraits](2026-12-25-hunters-match-portraits.md) | Repaints hunters' textures closer to their portraits, with a shine for each material, and lists who needs a new model | 1.1: twenty painted, waits for review and a phone check |

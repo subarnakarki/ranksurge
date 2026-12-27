@@ -1,6 +1,6 @@
 # Ines's new model and Doha's new shield
 
-**Version 1.0** (2026-12-26): built, waits for a second agent's review and Subarna's look on a phone.
+**Version 1.1** (2026-12-26): built, Doha's shield 1.8 times bigger, waits for a second agent's review and Subarna's look on a phone.
 
 Subarna asked: "also ines needs legs", and "redo the shield for the big defense guy" (Doha). Part of
 [Hunters match their portraits](2026-12-25-hunters-match-portraits.md).
@@ -26,7 +26,11 @@ lists were emptied, and Unity wrote them again from the new file. Do the same fo
 ## Doha
 
 `agent-tools/build_doha_shield.py` builds the shield in the portrait: steel with gold edges, behind a dome of gold hexagons you can
-see through. It keeps the dome (the 2026-12-16 decision), the size, the tip (0.906) and the grip. 3,362 triangles, 6,000 before.
+see through. It keeps the dome (the 2026-12-16 decision) and the grip. 3,938 triangles, 6,000 before.
+
+The first build kept the old size. Subarna: "the weapon is too small, it should be way bigger", so shield and dome are now **1.8 times
+the old size**, about 70% of his height across. They stand a little further from the arm, so the rim clears his legs. The registered tip
+moves from 0.906 to 1.430.
 The gold is bright paint; it does not give off light.
 
 ## Checks, on a Mac

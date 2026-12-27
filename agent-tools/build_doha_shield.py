@@ -1,9 +1,9 @@
 """Build Doha's shield: a steel shield with gold edges on his forearm, behind a see-through dome of glowing gold hexagons.
 
-usage: python build_doha_shield.py <out folder>        writes doha-shield.fbx and doha-shield-base.jpg
+usage: python build_doha_shield.py <out folder> [size=1.8] [gap=0.26]        writes doha-shield.fbx and doha-shield-base.jpg
 
 Prop space: the forearm runs up Z through (-0.06, 0.15), wrist at z 0.02; the shield faces -Y. The dome's top is the
-registered tip, 0.906 (ModelQaTests.PropTips). Needs bpy 4.2 (pip), numpy, scipy and pillow.
+registered tip, 1.430 (ModelQaTests.PropTips). Needs bpy 4.2 (pip), numpy, scipy and pillow.
 """
 import math
 import os
@@ -15,6 +15,8 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter
 
 OUT = sys.argv[1]
+SIZE = float(sys.argv[2]) if len(sys.argv) > 2 else 1.8       # shield and dome; the arm straps stay arm-sized
+GAP = float(sys.argv[3]) if len(sys.argv) > 3 else .26       # how far it stands off the arm, so the rim clears his legs
 os.makedirs(OUT, exist_ok=True)
 C = np.array([-.055, .251])                      # middle of the dome in x and z
 RIM, DEPTH = .655, .36
@@ -108,9 +110,9 @@ def on_dome(x, z, lift=0.):
 
 
 rng = np.random.default_rng(5)
-size, edges = .098, set()
-for q in range(-9, 10):
-    for r in range(-9, 10):
+size, edges = .080, set()
+for q in range(-12, 13):
+    for r in range(-12, 13):
         cx, cz = size * math.sqrt(3) * (q + r / 2), size * 1.5 * r
         k = [(round(cx + size * math.cos(math.pi / 6 + i * math.pi / 3), 4), round(cz + size * math.sin(math.pi / 6 + i * math.pi / 3), 4)) for i in range(6)]
         for a, b in zip(k, k[1:] + k[:1]):
@@ -165,6 +167,8 @@ for x, z in ((.33, .60), (.31, .08)):
         t = np.array([0, .009, 0])
         add(np.array([upright(p) for p in (a + u, a + t, a - u, a - t, b + u, b + t, b - u, b - t)]), [(0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], gold)
 
+V[:] = [(C[0] + (x - C[0]) * SIZE, y * SIZE ** .7 - GAP, C[1] + (z - C[1]) * SIZE) for x, y, z in V]
+
 # --- two leather straps round the forearm, each on a block at the shield's back
 for z in (.12, .37):
     n = 18
@@ -175,7 +179,7 @@ for z in (.12, .37):
             vs.append((-.06 + rr * math.cos(a), .135 + rr * math.sin(a), z + dz))
     add(np.array(vs), [(i * 4 + j, i * 4 + (j + 1) % 4, (i + 1) % n * 4 + (j + 1) % 4, (i + 1) % n * 4 + j) for i in range(n) for j in range(4)],
         lambda p, i: area("leather", (i // 4) / n, (p[2] - z + .03) / .06))
-    x0, x1, y0, y1 = -.12, 0, -.012, .03
+    x0, x1, y0, y1 = -.12, 0, -.012 - GAP, .03
     box = np.array([(x, y, w) for x in (x0, x1) for y in (y0, y1) for w in (z - .035, z + .035)])
     add(box, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], lambda p, i: area("dark", p[0] * 3 + .5, p[2] - z + .5))
 

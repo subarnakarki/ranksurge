@@ -519,7 +519,7 @@ namespace Ranksurge.Tests
             ["kofi-spear"] = 1.920f,          // split -0.60 / +1.92
             ["toma-gauntlets"] = 0.40f,      // fist cap, split -0.02 / +0.40
             ["lio-bow"] = 0.058f,            // size, not a tip: span 2.41 along the limb axis (stored Y); bounds.max.y reads the out-of-plane thickness, stored Z max +0.058 after the 2026-12-22 resize to a longbow (tools/models/reshape_prop.py)
-            ["doha-shield"] = 0.906f,        // dome height 1.31 as split -0.406 / +0.906 on stored Z: the + side, not the total
+            ["doha-shield"] = 1.430f,        // dome height 2.36 as split -0.928 / +1.430 on stored Z: the + side, not the total
             ["aya-lance"] = 2.30f,           // split -0.85 / +2.30
             ["yuna-katana"] = 1.37f,         // split -0.14 / +1.37
             ["rin-daggers"] = 0.71f,         // split -0.14 / +0.71
