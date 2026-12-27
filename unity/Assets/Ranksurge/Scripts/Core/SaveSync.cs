@@ -25,10 +25,15 @@ namespace Ranksurge.Core
         public string syncedPrint = "";
         /// <summary>Uploads sent without an answer yet. Written before sending, so one that did arrive is known as ours.</summary>
         public List<SentUpload> sent = new List<SentUpload>();
+        /// <summary>The last upload of each phone that this copy grew from, so a phone can tell that its own is in here.</summary>
+        public List<PastUpload> past = new List<PastUpload>();
     }
 
     [Serializable]
     public sealed class SentUpload { public string id = "", print = ""; }
+
+    [Serializable]
+    public sealed class PastUpload { public string device = "", id = ""; }
 
     public enum SyncChoice
     {
@@ -84,13 +89,36 @@ namespace Ranksurge.Core
             while (m.sent.Count > 8) m.sent.RemoveAt(0);
         }
 
-        /// <summary>True when the cloud holds an upload this phone sent but never heard back about; it then counts as synced.</summary>
-        public static bool Recognise(PlayerSave s, string playerId, string cloudUploadId)
+        /// <summary>True when the cloud copy is, or grew from, an upload this phone sent but never heard back about. That
+        /// upload then counts as synced.</summary>
+        public static bool Recognise(PlayerSave s, string playerId, PlayerSave cloud)
         {
-            var mine = s.meta?.sent?.FirstOrDefault(u => u != null && u.id != "" && u.id == cloudUploadId);
+            var mine = s.meta?.sent?.LastOrDefault(u => u != null && u.id != "" && (u.id == cloud.meta.uploadId || cloud.meta.past.Any(p => p.id == u.id)));
             if (mine == null) return false;
             MarkSynced(s, playerId, mine.id, mine.print);
             return true;
+        }
+
+        /// <summary>The list for a new upload: this phone's entry is now <paramref name="uploadId"/>.</summary>
+        public static List<PastUpload> Past(SaveMeta m, string device, string uploadId)
+        {
+            var list = (m.past ?? new List<PastUpload>()).Where(p => p.device != device).ToList();
+            list.Add(new PastUpload { device = device, id = uploadId });
+            while (list.Count > 10) list.RemoveAt(0);
+            return list;
+        }
+
+        /// <summary>
+        /// True when the cloud's copy has clearly overtaken this phone's one, so this one is only worth a short-lived copy.
+        /// False when the cloud's is behind (another phone started over), or didn't grow from what this phone uploaded.
+        /// </summary>
+        public static bool Overtaken(PlayerSave local, PlayerSave cloud, string device)
+        {
+            var l = Summarize(local); var c = Summarize(cloud);
+            if (c.cleared < l.cleared || c.clearedMedium < l.clearedMedium || c.clearedHard < l.clearedHard || c.kaiLevel < l.kaiLevel
+                || c.hunters < l.hunters || c.stars < l.stars) return false;
+            var own = local.meta.past.FirstOrDefault(p => p.device == device);
+            return own == null || own.id != local.meta.uploadId || cloud.meta.past.Any(p => p.id == own.id);
         }
 
         /// <summary>Gives a save that replaces this phone's one (a new game, a backup) its account and place in the sync, so it goes up as the next step.</summary>
@@ -101,6 +129,7 @@ namespace Ranksurge.Core
             {
                 revision = old.revision, savedAt = old.savedAt, deviceId = old.deviceId, playerId = old.playerId, uploadId = old.uploadId,
                 syncedPrint = old.syncedPrint, sent = new List<SentUpload>(old.sent ?? new List<SentUpload>()),
+                past = new List<PastUpload>(old.past ?? new List<PastUpload>()),
             };
         }
 
@@ -144,8 +173,15 @@ namespace Ranksurge.Core
         };
 
         /// <summary>False for a game that has only just begun: never worth keeping over another copy.</summary>
-        public static bool HasProgress(PlayerSave s) =>
-            s.cleared > 0 || s.clearedMedium > 0 || s.clearedHard > 0 || (s.stats?.recruits ?? 0) > 0 || (s.kai?.level ?? 1) > 1;
+        public static bool HasProgress(PlayerSave s)
+        {
+            if (s.cleared > 0 || s.clearedMedium > 0 || s.clearedHard > 0 || (s.stats?.recruits ?? 0) > 0 || (s.kai?.level ?? 1) > 1) return true;
+            // Riches count too: a gift or a code can come before the first fight.
+            var n = Progression.NewSave();
+            return s.crystals > n.crystals || s.gold > n.gold || s.shards > n.shards || s.sTickets > n.sTickets || s.sigils > n.sigils
+                || s.skillBooks > n.skillBooks || s.evolveStones > n.evolveStones || s.inventory.Count > n.inventory.Count
+                || s.hunters.Count > n.hunters.Count || s.echoes.Count > n.echoes.Count || s.skins.Count > n.skins.Count || (s.login?.claimed ?? 0) > 0;
+        }
 
         /// <summary>
         /// Which copy to keep when the game starts, comes back, or an upload is refused. When only one side moved on since

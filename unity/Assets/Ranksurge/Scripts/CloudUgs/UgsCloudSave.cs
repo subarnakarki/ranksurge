@@ -30,7 +30,8 @@ namespace Ranksurge.CloudUgs
             if (UnityServices.State != ServicesInitializationState.Initialized)
                 await UnityServices.InitializeAsync();
             var auth = AuthenticationService.Instance;
-            if (!auth.IsSignedIn) await auth.SignInAnonymouslyAsync();
+            // Not IsSignedIn: that stays true after a session ran out, and every call would then fail until a restart.
+            if (!auth.IsAuthorized) await auth.SignInAnonymouslyAsync();
             return auth.PlayerId;
         }
 

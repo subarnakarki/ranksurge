@@ -58,5 +58,5 @@ Replaces [cloud save, at a later date](2026-12-23-cloud-save-for-launch.md).
 ## Notes from building PR 1
 - The rules are in `Core/CloudEngine.cs`, without Unity, so `CloudSyncTests` plays two pretend phones against a pretend cloud.
 - `SaveMeta` gains the upload ids, so `PlayerSave.Version` is 4. An older build refuses a save this one has written.
-- **Known limit 1:** the service has no "only if empty" upload. Two phones making an account's first save in the same moment can cross. The replaced one then compares again on its next upload or check, and its copy is kept on the phone.
+- **Known limit 1:** the service has no "only if empty" upload. Two phones making an account's first save in the same moment can cross. The replaced one then follows the other on its next check, and its own copy stays in Settings for 30 days.
 - **Known limit 2:** after an update that adds save fields, a phone can't tell whether it had played on. If the other phone played meanwhile, it asks once instead of deciding.

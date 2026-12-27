@@ -69,6 +69,7 @@ namespace Ranksurge.Game
             public PlayerSave Save => App.I == null ? null : App.I.Save;
             public float Clock => Time.unscaledTime;
             public long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            public string DeviceId => SaveStore.DeviceId;
             public string ToJson(PlayerSave s) => JsonUtility.ToJson(s);
             public PlayerSave Read(string json) => SaveStore.Read(json);
             public void Store(PlayerSave s) => SaveStore.WriteQuiet(s);
@@ -76,9 +77,10 @@ namespace Ranksurge.Game
             public void Log(string message) => Debug.LogWarning(message);
             public void StatusChanged() => Changed?.Invoke();
 
-            /// <summary>Home, the title, and the guided start (a player who reinstalled gets their game back there).
+            /// <summary>Home, the title, and the guided start outside its fights (a player who reinstalled gets their game back there).
             /// Anywhere else, such as a fight, the answer waits for the next visit home.</summary>
-            public bool CanInterrupt => App.I.ScreenName == nameof(HomeScreen) || App.I.ScreenName == nameof(TitleScreen) || TutorialFlow.Active;
+            public bool CanInterrupt => App.I.ScreenName == nameof(HomeScreen) || App.I.ScreenName == nameof(TitleScreen) ||
+                (TutorialFlow.Active && App.I.ScreenName != nameof(BattleScreen));
 
             // Gone with its screen, or closed with Back: the choice is then asked again on the next visit home.
             public bool Asking => _dialog != null;

@@ -21,7 +21,8 @@ namespace Ranksurge.Core
     /// </summary>
     public sealed class SaveKeeper
     {
-        public const int Slots = 5;
+        /// <summary>The last slot is only for copies replaced without a question, the others only for the rest.</summary>
+        public const int Slots = 6, AutoSlot = Slots - 1;
         public const long KeepMs = 30L * 24 * 3600 * 1000;
 
         readonly string _key;
@@ -30,20 +31,11 @@ namespace Ranksurge.Core
 
         public SaveKeeper(string key, Func<string, string> get, Action<string, string> set) { _key = key + ".kept."; _get = get; _set = set; }
 
-        /// <summary>Every kept save younger than 30 days, newest first. Older ones are emptied.</summary>
-        public List<KeptSave> All(long nowMs)
-        {
-            var list = new List<KeptSave>();
-            for (int i = 0; i < Slots; i++)
-            {
-                var k = Read(i);
-                if (k == null) continue;
-                // A clock that was ahead must not keep a copy for ever, nor one that is behind throw it away.
-                if (nowMs - k.at > KeepMs) { Clear(i); continue; }
-                list.Add(k);
-            }
-            return list.OrderByDescending(k => k.at).ToList();
-        }
+        List<KeptSave> Stored() => Enumerable.Range(0, Slots).Select(Read).Where(k => k != null).ToList();
+
+        /// <summary>Every kept save younger than 30 days, newest first. Older ones are only hidden until their slot is
+        /// needed, so a wrong date on the phone never erases one.</summary>
+        public List<KeptSave> All(long nowMs) => Stored().Where(k => nowMs - k.at <= KeepMs).OrderByDescending(k => k.at).ToList();
 
         /// <summary>
         /// Keeps a save. Throws when the phone can't write, and the caller must then not replace anything. Only one copy
@@ -52,13 +44,12 @@ namespace Ranksurge.Core
         /// </summary>
         public void Keep(string json, long nowMs, bool chosen, int into = -1)
         {
-            if (into >= 0) { Put(into, json, nowMs, chosen); return; }
-            var all = All(nowMs);
-            var used = all.Select(k => k.slot).ToList();
-            var auto = all.Where(k => !k.chosen).ToList();
-            int free = Enumerable.Range(0, Slots).Where(i => !used.Contains(i)).DefaultIfEmpty(-1).First();
-            int slot = !chosen && auto.Count > 0 ? auto[0].slot : free >= 0 ? free : (auto.LastOrDefault() ?? all.Last()).slot;
-            Put(slot, json, nowMs, chosen);
+            if (!chosen) { Put(AutoSlot, json, nowMs, false); return; }
+            if (into >= 0 && into != AutoSlot) { Put(into, json, nowMs, true); return; }
+            var held = Stored().Where(k => k.slot != AutoSlot).ToList();
+            var same = held.FirstOrDefault(k => k.json == json);
+            int free = Enumerable.Range(0, AutoSlot).FirstOrDefault(i => held.All(k => k.slot != i));
+            Put(same != null ? same.slot : held.Count < AutoSlot ? free : held.OrderBy(k => k.at).First().slot, json, nowMs, true);
         }
 
         void Put(int slot, string json, long nowMs, bool chosen) => _set(_key + slot, nowMs + "|" + (chosen ? "1" : "0") + "|" + json);

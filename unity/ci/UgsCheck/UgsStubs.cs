@@ -19,6 +19,7 @@ namespace Unity.Services.Authentication
     public interface IAuthenticationService
     {
         bool IsSignedIn { get; }
+        bool IsAuthorized { get; }
         string PlayerId { get; }
         Task SignInAnonymouslyAsync(SignInOptions options = null);
     }

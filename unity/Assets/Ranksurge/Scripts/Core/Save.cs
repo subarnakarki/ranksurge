@@ -967,6 +967,7 @@ namespace Ranksurge.Core
             if (s.meta.uploadId == null) s.meta.uploadId = "";
             if (s.meta.syncedPrint == null) s.meta.syncedPrint = "";
             s.meta.sent = (s.meta.sent ?? new List<SentUpload>()).Where(u => u != null && !string.IsNullOrEmpty(u.id)).ToList();
+            s.meta.past = (s.meta.past ?? new List<PastUpload>()).Where(u => u != null && !string.IsNullOrEmpty(u.id)).ToList();
             if (s.login.lastDay == null) s.login.lastDay = "";
             if (s.login.claimed < 0) s.login.claimed = 0;
             if (s.kai.level < 1) s.kai.level = 1;

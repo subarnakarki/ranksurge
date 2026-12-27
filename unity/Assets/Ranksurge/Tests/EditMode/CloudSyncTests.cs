@@ -83,6 +83,7 @@ namespace Ranksurge.Tests
             public PlayerSave Save { get; set; }
             public float Clock { get; private set; } = 100;
             public long NowMs { get; private set; } = 1_800_000_000_000;
+            public string DeviceId { get; } = Guid.NewGuid().ToString("N");
             string ICloudHost.ToJson(PlayerSave s) => ToJson(s);
             public PlayerSave Read(string json) => _vault.Read(json);
             public void Store(PlayerSave s) { if (DiskFull) throw new Exception("disk full"); Stored = ToJson(s); }
@@ -362,10 +363,78 @@ namespace Ranksurge.Tests
             k.Keep("a|1", t, true); k.Keep("b", t + 1, false); k.Keep("c", t + 2, false);
             CollectionAssert.AreEqual(new[] { "c", "a|1" }, k.All(t + 3).Select(x => x.json).ToList(), "one unasked copy at a time");
             for (int i = 0; i < 4; i++) k.Keep("d" + i, t + 10 + i, true);
-            CollectionAssert.AreEqual(new[] { "d3", "d2", "d1", "d0", "a|1" }, k.All(t + 20).Select(x => x.json).ToList());
+            CollectionAssert.AreEqual(new[] { "d3", "d2", "d1", "d0", "c", "a|1" }, k.All(t + 20).Select(x => x.json).ToList());
             k.Keep("now", t + 30, true, k.All(t + 20)[1].slot);
+            k.Clear(SaveKeeper.AutoSlot);
             CollectionAssert.AreEqual(new[] { "now", "d3", "d1", "d0", "a|1" }, k.All(t + 40).Select(x => x.json).ToList());
             Assert.AreEqual(0, k.All(t + 31 * day).Count);
+            Assert.AreEqual(5, k.All(t + 40).Count, "a wrong date only hides them");
+            k.Keep("auto", t + 50, false); k.Keep("now", t + 60, true);
+            Assert.AreEqual(6, k.All(t + 60).Count, "unasked copies and repeats push nothing out");
+        }
+
+        [Test]
+        public void SyncedAlwaysMeansTheCloudHasIt()
+        {
+            var a = new Phone(_cloud, Played(20)); a.Engine.Check();
+            _cloud.Copies.Clear(); a.Restart();
+            Assert.AreEqual(20, InCloud().cleared, "the cloud copy was gone: it goes up again");
+
+            _cloud.Copies["p1"] = new CloudCopy { json = "garbage", writeLock = "x" };
+            a.Restart(); a.Engine.ReplaceUnreadable();
+            Assert.AreEqual(20, InCloud().cleared);
+
+            var c = new Phone(_cloud) { Account = "p7" }; c.Engine.Check();
+            c.Account = "p8"; c.Restart();
+            Assert.AreEqual(0, InCloud("p8").cleared);
+            c.Online = false; c.Play(3, 1); c.Online = true; c.Restart();
+            Assert.AreEqual(0, c.Questions, "already this account's game");
+        }
+
+        [Test]
+        public void ALostReplyIsKnownEvenAfterTheOtherPhonePlayedOn()
+        {
+            var (a, b) = Pair();
+            a.LoseReplies = true; a.Play(6, 1500); a.Engine.Flush(); a.LoseReplies = false;
+            b.Restart();
+            for (int i = 7; i < 60; i++) { b.Play(i, 1500 + i); b.Wait(9); }
+            a.Restart();
+            Assert.AreEqual(0, a.Questions);
+            Assert.AreEqual(59, a.Save.cleared);
+        }
+
+        [Test]
+        public void RichesWithoutAFightAreProgress()
+        {
+            var tester = new Phone(_cloud, Played(0, 100000)); tester.Engine.Check();
+            var other = new Phone(_cloud, Played(1, 50)); other.Engine.Check();
+            Assert.AreEqual(1, other.Questions);
+            Assert.AreEqual(100000, InCloud().crystals);
+            Assert.IsFalse(SaveSync.HasProgress(Progression.NewSave()));
+            Assert.IsFalse(SaveSync.HasProgress(Progression.NewSave(storyStart: true)));
+        }
+
+        [Test]
+        public void StartingOverOnOnePhoneLeavesTheOldGameOnTheOther()
+        {
+            var a = new Phone(_cloud, Played(20)); a.Engine.Check();
+            var b = new Phone(_cloud); b.Engine.Check();
+            b.StartNew(); b.Engine.MarkDirty(); b.Wait(9);
+            a.Restart();
+            for (int i = 1; i < 4; i++) { b.Play(i, 2000 + i); b.Wait(9); a.Restart(); }
+            Assert.AreEqual(3, a.Save.cleared);
+            Assert.IsTrue(a.Kept.Any(s => s.cleared == 20), "not pushed out by the copies that followed");
+        }
+
+        [Test]
+        public void TwoFirstUploadsThatCrossLoseNothing()
+        {
+            var a = new Phone(_cloud, Played(5)); a.Engine.Check();
+            _cloud.Copies.Clear(); // what the service does when both saw an empty account
+            var b = new Phone(_cloud, Played(6)); b.Engine.Check();
+            a.Restart();
+            b.Play(7, 1); b.Wait(9); a.Restart(); b.Play(8, 1); b.Wait(9); a.Restart();
+            Assert.IsTrue(a.Kept.Any(s => s.cleared == 5));
         }
 
         [Test]

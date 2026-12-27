@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace Ranksurge.Core
@@ -22,6 +23,8 @@ namespace Ranksurge.Core
         /// <summary>Seconds that only go forward.</summary>
         float Clock { get; }
         long NowMs { get; }
+        /// <summary>A random id for this install.</summary>
+        string DeviceId { get; }
         string ToJson(PlayerSave s);
         /// <summary>Text to a save this game can play. Throws NewerSaveException or another RulesException.</summary>
         PlayerSave Read(string json);
@@ -55,7 +58,8 @@ namespace Ranksurge.Core
         readonly ICloudHost _host;
         readonly ICloudSaveBackend _cloud;
         bool _dirty, _busy, _checkAgain;
-        float _pushAt = -1, _retryAt = -1, _checkedAt = float.MinValue;
+        float _pushAt = -1, _retryAt = -1;
+        long _checkedAt;
         int _conflicts;
         string _lock, _unreadable;
         object _question;
@@ -77,7 +81,7 @@ namespace Ranksurge.Core
             if (!_cloud.Available || _host.Save == null || _host.Asking) return;
             if (_busy) { _checkAgain = true; return; }
             _busy = true;
-            _checkedAt = _host.Clock;
+            _checkedAt = _host.NowMs;
             _retryAt = -1;
             _question = null;
             bool push = false;
@@ -91,7 +95,7 @@ namespace Ranksurge.Core
             catch (NewerSaveException) { Set(CloudState.UpdateNeeded); }
             catch (Exception e) { WentOffline(e); }
             _busy = false;
-            if (push) await Push();
+            if (push) await Push(force: true);
             else await Again();
         }
 
@@ -110,11 +114,12 @@ namespace Ranksurge.Core
                 if (string.IsNullOrEmpty(cloud.meta.uploadId)) cloud.meta.uploadId = "lock:" + copy.writeLock;
             }
             var local = _host.Save;
-            if (cloud != null && SaveSync.Recognise(local, PlayerId, cloud.meta.uploadId)) _host.Store(local);
+            if (cloud != null && SaveSync.Recognise(local, PlayerId, cloud)) _host.Store(local);
             switch (SaveSync.Choose(local, cloud, PlayerId, Print))
             {
                 case SyncChoice.Same:
                     SaveSync.MarkSynced(local, PlayerId, cloud.meta.uploadId, Print(local));
+                    local.meta.past = cloud.meta.past;
                     _host.Store(local);
                     _dirty = false;
                     Matched();
@@ -122,7 +127,7 @@ namespace Ranksurge.Core
                 case SyncChoice.KeepLocal:
                     return true;
                 case SyncChoice.KeepCloud:
-                    if (_host.CanInterrupt) UseCloud(cloud, chosen: false); else Set(CloudState.Waiting);
+                    if (_host.CanInterrupt) UseCloud(cloud, chosen: !SaveSync.Overtaken(local, cloud, _host.DeviceId)); else Set(CloudState.Waiting);
                     return false;
                 case SyncChoice.AskAccount:
                     Set(CloudState.Waiting);
@@ -179,8 +184,9 @@ namespace Ranksurge.Core
             var local = _host.Save;
             // An empty fingerprint: this copy is different from the cloud's, whatever it holds.
             SaveSync.MarkSynced(local, PlayerId, cloud?.meta.uploadId, "");
+            local.meta.past = cloud?.meta.past ?? new List<PastUpload>();
             _host.Store(local);
-            _ = Push();
+            _ = Push(force: true);
         }
 
         /// <summary>Replaces a cloud copy that can't be read with this phone's game. The unreadable text is kept as well.</summary>
@@ -190,7 +196,7 @@ namespace Ranksurge.Core
             try { _host.Keep(_unreadable, true); }
             catch (Exception e) { WentOffline(e); return; }
             _unreadable = null;
-            await Push();
+            await Push(force: true);
         }
 
         void Matched()
@@ -226,9 +232,10 @@ namespace Ranksurge.Core
         /// <summary>Uploads now if anything changed (used when the game is paused or closed).</summary>
         public Task Flush() => _dirty && Status == CloudState.Synced ? Push() : Task.CompletedTask;
 
-        /// <summary>The game came back to the front: another phone may have played meanwhile.</summary>
+        /// <summary>The game came back to the front: another phone may have played meanwhile. Goes by the date, because the
+        /// game's own clock stands still in the background.</summary>
         public Task Resume() =>
-            Status != CloudState.Off && _host.Clock - _checkedAt >= ResumeGap ? Check() : Task.CompletedTask;
+            Status != CloudState.Off && Math.Abs(_host.NowMs - _checkedAt) >= ResumeGap * 1000 ? Check() : Task.CompletedTask;
 
         /// <summary>Home calls this as it opens: a choice still waiting is worked out again and asked again.</summary>
         public Task Visit() => Status == CloudState.Waiting ? Check() : Task.CompletedTask;
@@ -243,7 +250,8 @@ namespace Ranksurge.Core
         }
 
         /// <summary>Uploads this phone's save over the copy it was last compared with.</summary>
-        async Task Push()
+        /// <param name="force">The comparison said it has to go up, even if nothing changed here since the last sync.</param>
+        async Task Push(bool force = false)
         {
             if (_busy || !_cloud.Available || _host.Save == null) return;
             _busy = true;
@@ -255,7 +263,7 @@ namespace Ranksurge.Core
                 var print = Print(save);
                 _dirty = false;
                 // Only timers moved. Uploading them would look like progress to the other phone.
-                if (save.meta.uploadId != "" && print == save.meta.syncedPrint) { Matched(); }
+                if (!force && save.meta.uploadId != "" && print == save.meta.syncedPrint) { Matched(); }
                 else
                 {
                     Set(CloudState.Saving);
@@ -264,11 +272,13 @@ namespace Ranksurge.Core
                     _host.Store(save);
                     var up = _host.Read(_host.ToJson(save));
                     SaveSync.MarkSynced(up, PlayerId, id, print);
+                    var past = up.meta.past = SaveSync.Past(save.meta, _host.DeviceId, id);
                     _lock = await _cloud.Save(_host.ToJson(up), _lock);
                     // The player may have started over or loaded a backup meanwhile. That game took this one's place in the
                     // sync (SaveSync.Inherit), so it is compared with this upload and goes up next.
                     var now = _host.Save;
                     SaveSync.MarkSynced(now, PlayerId, id, print);
+                    now.meta.past = past;
                     _host.Store(now);
                     bool more = Print(now) != print;
                     Matched();
