@@ -556,6 +556,7 @@ namespace Ranksurge.Tests
             ["corvin-rifle"] = 1.495f,        // split -0.07 / +1.50
             ["dex-rifle"] = 1.70f,           // split -0.73 / +1.70
             ["haru-greatsword"] = 2.50f,     // split -0.44 / +2.50
+            ["ines-staff"] = 2.00f,          // split -1.56 / +2.00
             ["jax-staff"] = 2.20f,           // split -1.35 / +2.20
             ["mina-staff"] = 2.060f,          // split -1.62 / +2.06
             ["nadia-lantern"] = 0.950f,       // split -0.01 / +0.95

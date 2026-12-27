@@ -49,6 +49,7 @@ namespace Ranksurge.Game
             ["eira"] = new[] { new Grip(false, new Vector3(0.1430f, 0.2298f, 0.0718f), new Quaternion(0.1966f, -0.4747f, -0.3283f, 0.7926f), new Vector3(0.3337f, 0.7071f, 0.6234f)) },
             ["estelle"] = new[] { new Grip(false, new Vector3(-0.1725f, -0.2757f, -0.3956f), new Quaternion(0.1794f, -0.4332f, -0.3380f, 0.8160f), new Vector3(0.3962f, 0.7071f, 0.5857f)) },
             ["haru"] = new[] { new Grip(false, new Vector3(0.0655f, 0.1340f, -0.0681f), new Quaternion(0.2576f, -0.4287f, -0.4460f, 0.7423f), new Vector3(0.4413f, 0.4695f, 0.7648f)) },
+            ["ines"] = new[] { new Grip(false, new Vector3(-0.1204f, -0.0225f, -0.4653f), new Quaternion(0.3011f, -0.4301f, -0.4882f, 0.6972f), new Vector3(0.4217f, 0.3420f, 0.8398f)) },
             ["isolde"] = new[] { new Grip(false, new Vector3(-0.3218f, -0.5383f, -0.4898f), new Quaternion(-0.1125f, -0.8830f, -0.3658f, 0.2717f), new Vector3(0.3975f, 0.7071f, 0.5848f)) },
             ["jax"] = new[] { new Grip(false, new Vector3(-0.2982f, -0.1219f, -0.6979f), new Quaternion(0.2852f, -0.4073f, -0.4977f, 0.7107f), new Vector3(0.4751f, 0.3420f, 0.8107f)) },
             ["jola"] = new[] { new Grip(false, new Vector3(-0.0000f, 0.1900f, -0.0000f), new Quaternion(0.4124f, -0.0000f, -0.9110f, 0.0001f), new Vector3(-0.0000f, 1.0000f, -0.0000f)), new Grip(true, new Vector3(-0.0000f, 0.1900f, 0.0000f), new Quaternion(0.4397f, -0.0000f, 0.8981f, 0.0000f), new Vector3(-0.0000f, 1.0000f, 0.0000f), true) },

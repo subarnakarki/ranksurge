@@ -653,7 +653,7 @@ GRIP = {
     "kofi-spear": dict(tilt=45, slide=0.6), "aya-lance": dict(tilt=45, slide=0.3), "eira-glaive": dict(tilt=45, slide=-0.15),
     "estelle-starspear": dict(tilt=45, slide=0.6), "isolde-spindle": dict(FACE, tilt=45, slide=0.9),
     "liv-candelabra": dict(FACE, tilt=20, slide=0.75), "nikolai-crook": dict(FACE, tilt=20, slide=0.77), "jax-staff": dict(tilt=20, slide=0.8),
-    "mina-staff": dict(FACE, tilt=20, at=(0, 0, 0.52)), "nadia-lantern": dict(axes=(X_, "thumb", Z, "hang"), at=(0, 0, 0), point=Z),
+    "mina-staff": dict(FACE, tilt=20, at=(0, 0, 0.52)), "ines-staff": dict(tilt=20, at=(0, 0, 0.5)), "nadia-lantern": dict(axes=(X_, "thumb", Z, "hang"), at=(0, 0, 0), point=Z),
     "rowan-spade": dict(FACE, slide=0.2), "hollis-sledgehammer": dict(slide=0.2), "tavita-club": dict(slide=0.15), "anton-flail": dict(slide=0.15),
     "yuna-katana": dict(FLIP, slide=0.10), "malik-kusarigama": dict(FLIP, slide=0.72), "noelle-sickles": dict(FLIP, slide=0.40),
     "wren-picks": dict(slide=0.14), "mirelle-whip": dict(slide=0.08), "calla-needles": dict(slide=0.07, tilt=55), "kiri-kite": dict(FACE, slide=0.03, tilt=35),
@@ -675,14 +675,14 @@ HELD = dict(toma="toma-gauntlets", kofi="kofi-spear", lio="lio-bow", doha="doha-
             liv="liv-candelabra", estelle="estelle-starspear", nikolai="nikolai-crook", oren="oren-shield", tamsin="tamsin-camera",
             isolde="isolde-spindle", anton="anton-flail", jola="jola-claws", malik="malik-kusarigama", rowan="rowan-spade",
             brix="brix-blades", kiri="kiri-kite", noelle="noelle-sickles", tavita="tavita-club", brigid="brigid-foamcannon",
-            corvin="corvin-rifle", dex="dex-rifle", haru="haru-greatsword", jax="jax-staff", mina="mina-staff",
+            corvin="corvin-rifle", dex="dex-rifle", haru="haru-greatsword", ines="ines-staff", jax="jax-staff", mina="mina-staff",
             nadia="nadia-lantern", odette="odette-fan", pip="pip-dagger", kai="kai-blade")
 FISTS = {"rin-daggers", "diego-hookswords", "yuna-katana"}  # hands modelled closed: the handle sits in the hollow
 BOTH = {"rin", "diego", "wren", "jola", "brix", "noelle", "odette", "toma"}
 LEFT = {"lio", "coralie", "amara", "doha"}
 # weapons that are part of the body mesh: the shaft, as the hand bone sees it, runs
 # from the hand to the registered tip (HunterModels.ModeledWeapons)
-MESH_TIP = dict(anselm=("Right", 0.3036, 0.6444, 0.2108), bao=("Right", 0.1982, 0.5078, 0.0853), ines=("Right", 0.3828, 0.9888, 0.0476),
+MESH_TIP = dict(anselm=("Right", 0.3036, 0.6444, 0.2108), bao=("Right", 0.1982, 0.5078, 0.0853),
                 sera=("Right", -0.2440, 0.9731, 0.1781), silas=("Left", -0.0892, 0.9971, 0.0393),
                 suki=("Right", 0.2479, 1.0, 0.2064))
 # in-mesh weapons that run on from the fingers, both hands or one
@@ -697,7 +697,7 @@ def prop_file(h):
 # handle half-thickness in prop units where the prop's own slice does not say it
 RADIUS = {"odette-fan": 0.035, "kiri-kite": 0.035, "lio-bow": 0.05, "nadia-lantern": 0.03, "coralie-harp": 0.06,
           "amara-atomizer": 0.07, "tamsin-camera": 0.10, "calla-needles": 0.04, "rowan-spade": 0.05, "dex-rifle": 0.07,
-          "corvin-rifle": 0.06, "brigid-foamcannon": 0.06, "mina-staff": 0.05, "isolde-spindle": 0.035, "mirelle-whip": 0.05,
+          "corvin-rifle": 0.06, "brigid-foamcannon": 0.06, "mina-staff": 0.05, "ines-staff": 0.055, "isolde-spindle": 0.035, "mirelle-whip": 0.05,
           **{"kai-blade-" + k: 0.045 for k in "abcdes"}}
 
 

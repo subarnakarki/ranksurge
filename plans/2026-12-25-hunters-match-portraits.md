@@ -16,7 +16,7 @@ almost black, which hid folds that are in the texture, and some skin was much pa
 |---|---|---|
 | 1 | Lucien, Nadia, Corvin, Tavita, Kofi, Dex, Haru, Teo, Bao, Pip | painted |
 | 2 | Anselm, Aya, Brigid, Doha, Ezra, Hollis, Odette, Sera, Silas, Suki | painted |
-| 3 | new models: Ines first (her lower legs are stumps), then Isolde, Jax, Lio and Mina | Ines's sheet is made, waiting for approval |
+| 3 | new models: Ines first (her lower legs are stumps), then Isolde, Jax, Lio and Mina | Ines is [built](2026-12-26-ines-model-doha-shield.md) |
 
 These twenty, with Ines, Jax, Lio and Mina, were all the hunters with a single flat shine. The rest, Kai D to S included, already
 have a shine for each material and are left as they are.
