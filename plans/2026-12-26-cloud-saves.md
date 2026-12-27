@@ -1,6 +1,7 @@
 # Cloud saves: from dormant code to live
 
-**Version 1.0** (2026-12-26): approved by Subarna ("start implementation of the plan"). PR 1 is built; cloud save is still off.
+**Version 1.1** (2026-12-26): PR 1 is merged (#229). PR 2 is split: guest saves now ("start on guest cloud saves while i sign up"), Google sign-in once the Play account exists.
+1.0: approved by Subarna ("start implementation of the plan").
 Replaces [cloud save, at a later date](2026-12-23-cloud-save-for-launch.md).
 
 **Goal:** progress survives a reinstall or a new phone, and no phone ever silently overwrites another.
@@ -25,6 +26,13 @@ Replaces [cloud save, at a later date](2026-12-23-cloud-save-for-launch.md).
 - Start as a guest, then link to Play Games. If that Play account already has a save, compare the two and ask.
 - Settings shows "Guest: not safe on a new phone" until linked, plus Sign in and **Delete account and cloud data**, which Google requires.
 - Beta builds use a separate Unity `beta` environment, so testers never touch real players' saves.
+
+**Split 2a, guest saves (now):**
+- The two Unity packages, the project ID, and a guest account made at launch. Every build saves to `beta` until PR 4 adds `production`.
+- Settings says a guest save is lost with the app, and has Delete for the cloud data. Deleting also switches cloud save off on that phone, or the next launch would upload the game again. The game on the phone stays.
+- Never connects from the Unity editor, so tests and play mode don't make accounts.
+
+**Split 2b (after the Play account):** the Google Play Games plugin, linking, and moving to a new phone.
 
 ## PR 3: promo codes for beta testers
 - **Redeem code** row in Settings, shown in beta builds only. One code to start, giving **100,000 crystals** (the game's gems, about 1,100 summons) and **1,000,000 gold**.
