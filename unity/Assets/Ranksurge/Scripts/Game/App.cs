@@ -377,6 +377,7 @@ namespace Ranksurge.Game
             SaveSync.Inherit(next, Save?.meta);
             Save = next;
             Persist();
+            PlayerPrefs.Save(); // also when the save itself had not changed: the kept copies did
             Show(Tutorial.Active(next) ? TutorialFlow.Route() : new HomeScreen());
             return true;
         }
@@ -450,8 +451,12 @@ namespace Ranksurge.Game
 
         static readonly SaveVault Vault = new SaveVault(Key, Get, Put, JsonUtility.FromJson<PlayerSave>);
 
-        /// <summary>Saves another copy replaced, kept for 30 days so Settings can bring them back.</summary>
-        public static readonly SaveKeeper Kept30 = new SaveKeeper(Key, Get, Put);
+        /// <summary>
+        /// Saves another copy replaced, kept for 30 days so Settings can bring them back. Not written to the phone's storage
+        /// on its own: the save that takes over is stored right after, and both reach it in one write. A phone that dies in
+        /// between has the old state or the new one, never half of each.
+        /// </summary>
+        public static readonly SaveKeeper Kept30 = new SaveKeeper(Key, Get, (k, v) => { if (v == "") PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, v); });
 
         /// <summary>Text to a save this game can play. Throws NewerSaveException or another RulesException.</summary>
         public static PlayerSave Read(string json) => Vault.Read(json);

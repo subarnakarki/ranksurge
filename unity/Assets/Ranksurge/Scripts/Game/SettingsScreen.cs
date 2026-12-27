@@ -208,20 +208,19 @@ namespace Ranksurge.Game
             {
                 PlayerSave old;
                 try { old = SaveStore.Read(kept.json); } catch (RulesException) { continue; } // an update may read it again
-                int slot = kept.slot;
                 y = Act(body, y, "Replaced " + CloudDialogs.When(kept.at), SaveSync.Describe(old), "Restore", () =>
-                    ConfirmLoad("Restore this save?", old, keptSlot: slot));
+                    ConfirmLoad("Restore this save?", old, kept: kept));
             }
             return y;
         }
 
-        void ConfirmLoad(string title, PlayerSave next, Action after = null, int keptSlot = -1)
+        void ConfirmLoad(string title, PlayerSave next, Action after = null, KeptSave kept = null)
         {
             Chrome.Dialog(title,
                 $"It has {SaveSync.Describe(next)}.\nYou have {SaveSync.Describe(Save)}.\n\nIt replaces the game on this phone and in your cloud save. The game you have now is kept in Settings for 30 days.",
                 "Load", style: Ui.Style.Danger, ok: () =>
                 {
-                    if (!App.ImportSave(next, keptSlot)) return;
+                    if (!App.ImportSave(next, kept != null && SaveStore.Kept30.Holds(kept) ? kept.slot : -1)) return;
                     after?.Invoke();
                     Chrome.Toast("Save loaded");
                 });

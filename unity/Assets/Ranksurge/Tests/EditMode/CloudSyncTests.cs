@@ -371,6 +371,11 @@ namespace Ranksurge.Tests
             Assert.AreEqual(5, k.All(t + 40).Count, "a wrong date only hides them");
             k.Keep("auto", t + 50, false); k.Keep("now", t + 60, true);
             Assert.AreEqual(6, k.All(t + 60).Count, "unasked copies and repeats push nothing out");
+            var first = k.All(t + 60).First(x => x.json == "a|1");
+            Assert.IsTrue(k.Holds(first));
+            for (int i = 0; i < 6; i++) k.Keep("e" + i, t + 70 + i, true);
+            Assert.AreEqual(SaveKeeper.Slots, k.All(t + 80).Count);
+            Assert.IsFalse(k.Holds(first), "the oldest gave way, and a list on screen can tell");
         }
 
         [Test]
@@ -424,6 +429,9 @@ namespace Ranksurge.Tests
             for (int i = 1; i < 4; i++) { b.Play(i, 2000 + i); b.Wait(9); a.Restart(); }
             Assert.AreEqual(3, a.Save.cleared);
             Assert.IsTrue(a.Kept.Any(s => s.cleared == 20), "not pushed out by the copies that followed");
+            var old = Played(0); old.installedAt = 5; var anew = Played(0, 10); anew.installedAt = 9;
+            Assert.IsFalse(SaveSync.Overtaken(old, anew, "x"), "a new game, even with the same counters");
+            anew.installedAt = 5; Assert.IsTrue(SaveSync.Overtaken(old, anew, "x"));
         }
 
         [Test]

@@ -22,7 +22,7 @@ namespace Ranksurge.Core
     public sealed class SaveKeeper
     {
         /// <summary>The last slot is only for copies replaced without a question, the others only for the rest.</summary>
-        public const int Slots = 6, AutoSlot = Slots - 1;
+        public const int Slots = 11, AutoSlot = Slots - 1;
         public const long KeepMs = 30L * 24 * 3600 * 1000;
 
         readonly string _key;
@@ -40,6 +40,7 @@ namespace Ranksurge.Core
         /// <summary>
         /// Keeps a save. Throws when the phone can't write, and the caller must then not replace anything. Only one copy
         /// replaced without a question is held at a time, so switching between phones never pushes out the ones that matter.
+        /// Past ten asked-about copies the oldest gives way: refusing would leave the player's choice undone.
         /// <paramref name="into"/> overwrites one slot: the save restored from it takes the place of the one kept.
         /// </summary>
         public void Keep(string json, long nowMs, bool chosen, int into = -1)
@@ -51,6 +52,9 @@ namespace Ranksurge.Core
             int free = Enumerable.Range(0, AutoSlot).FirstOrDefault(i => held.All(k => k.slot != i));
             Put(same != null ? same.slot : held.Count < AutoSlot ? free : held.OrderBy(k => k.at).First().slot, json, nowMs, true);
         }
+
+        /// <summary>True while its slot still holds this very copy. A list on screen can be older than the slots.</summary>
+        public bool Holds(KeptSave kept) { var k = Read(kept.slot); return k != null && k.at == kept.at && k.json == kept.json; }
 
         void Put(int slot, string json, long nowMs, bool chosen) => _set(_key + slot, nowMs + "|" + (chosen ? "1" : "0") + "|" + json);
 

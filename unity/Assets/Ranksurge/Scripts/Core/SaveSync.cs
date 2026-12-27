@@ -117,6 +117,9 @@ namespace Ranksurge.Core
             var l = Summarize(local); var c = Summarize(cloud);
             if (c.cleared < l.cleared || c.clearedMedium < l.clearedMedium || c.clearedHard < l.clearedHard || c.kaiLevel < l.kaiLevel
                 || c.hunters < l.hunters || c.stars < l.stars) return false;
+            // Counters that only ever go up, and the day the game began: lower or different means another game took its place.
+            if (cloud.installedAt != local.installedAt || cloud.gearCounter < local.gearCounter || (cloud.stats?.battles ?? 0) < (local.stats?.battles ?? 0)
+                || (cloud.stats?.recruits ?? 0) < (local.stats?.recruits ?? 0)) return false;
             var own = local.meta.past.FirstOrDefault(p => p.device == device);
             return own == null || own.id != local.meta.uploadId || cloud.meta.past.Any(p => p.id == own.id);
         }
