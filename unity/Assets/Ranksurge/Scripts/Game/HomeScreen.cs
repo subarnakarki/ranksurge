@@ -247,7 +247,7 @@ namespace Ranksurge.Game
             int n = Today.Ready(Save, LoginCalendar.Today, Energy.Now());
             if (n > 0) doors.Add((n == 1 ? "1 reward" : n + " rewards", Rift.Ask, 1.45f, () => App.Show(new TodayScreen())));
             if (Ladder.Unlocked(Save)) doors.Add(("Arena", Rift.Text, 0.8f, () => App.Show(new ArenaScreen())));
-            doors.Add(("More", CloudSync.Status == CloudSync.State.Waiting ? Rift.Ask : Rift.Text, 0.75f, More));
+            doors.Add(("More", CloudSync.Status == CloudState.Waiting ? Rift.Ask : Rift.Text, 0.75f, More));
             const float gap = 12, side = 32;
             float x = side, all = doors.Sum(q => q.share), wide = 1080 - 2 * side - gap * (doors.Count - 1);
             foreach (var q in doors)
@@ -293,7 +293,7 @@ namespace Ranksurge.Game
                 Row("sys-expeditions", "Trips", back > 0 ? $"{back} back with rewards" : away > 0 ? $"{away} away" : "Send hunters out for gold", () => App.Show(new ExpeditionsScreen()), back > 0);
             }
             Row("sys-handbook", "Handbook", "Types, statuses and how things work", () => App.Show(new HandbookScreen(() => new HomeScreen())));
-            bool wait = CloudSync.Status == CloudSync.State.Waiting;
+            bool wait = CloudSync.Status == CloudState.Waiting;
             Row("sys-settings", "Settings", wait ? "Cloud save needs an answer" : "Sound, saving and more", () => App.Show(new SettingsScreen(() => new HomeScreen())), wait);
         }
 

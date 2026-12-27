@@ -368,7 +368,7 @@ namespace Ranksurge.Game
             RailButton("sys-daily", "Daily", () => LoginCalendar.Open(), ready, ref y);
             RailButton("sys-shard-shop", "Shop", () => App.Show(new ShardShopScreen()), false, ref y);
             RailButton("sys-handbook", "Handbook", () => App.Show(new HandbookScreen(() => new HomeScreen())), false, ref y);
-            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), CloudSync.Status == CloudSync.State.Waiting, ref y);
+            RailButton("sys-settings", "Settings", () => App.Show(new SettingsScreen(() => new HomeScreen())), CloudSync.Status == CloudState.Waiting, ref y);
         }
 
         void RailButton(string icon, string label, Action open, bool dot, ref float y)
