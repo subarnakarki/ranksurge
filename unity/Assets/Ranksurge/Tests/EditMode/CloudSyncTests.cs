@@ -115,7 +115,8 @@ namespace Ranksurge.Tests
             public void Swap(PlayerSave next) { Swaps++; Save = next; Store(next); }
             public void StartNew() { var old = Save.meta; Save = Progression.NewSave(); SaveSync.Inherit(Save, old); Store(Save); }
             public void Log(string message) { }
-            public void StatusChanged() { }
+            public int Changes;
+            public void StatusChanged() => Changes++;
 
             public string Name => "test";
             public bool Available => true;
@@ -500,14 +501,30 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void ADeleteIsNotFinishedUntilThePhoneForgotTheAccount()
+        {
+            var a = new Phone(_cloud, Played(9)); a.Engine.Check();
+            a.DiskFull = true;
+            Assert.IsFalse(a.Engine.DeleteCloud().Result);
+            Assert.AreEqual(CloudSwitch.Deleting, a.Switch);
+            a.DiskFull = false; a.Restart();
+            Assert.AreEqual(CloudSwitch.Off, a.Switch);
+            a.Restart(); a.Engine.TurnOn();
+            Assert.AreEqual(0, a.Questions);
+            Assert.AreEqual(CloudState.Synced, a.Engine.Status);
+        }
+
+        [Test]
         public void DeleteDuringAnUploadWaitsForItAndThenDeletes()
         {
             var a = new Phone(_cloud, Played(9)); a.Engine.Check();
             a.Hold = new TaskCompletionSource<bool>();
             a.Play(10, 1); a.Wait(9);
             Assert.AreEqual(CloudState.Saving, a.Engine.Status);
+            int before = a.Changes;
             a.Engine.DeleteCloud();
             Assert.AreEqual(CloudSwitch.Deleting, a.Switch);
+            Assert.Greater(a.Changes, before, "Settings hears of it at once");
             a.Hold.SetResult(true); a.Hold = null;
             Assert.AreEqual(CloudSwitch.Off, a.Switch);
             Assert.AreEqual(0, _cloud.Copies.Count);

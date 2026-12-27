@@ -322,6 +322,7 @@ namespace Ranksurge.Core
             if (!_cloud.Available || _host.Save == null) return false;
             _host.Switch = CloudSwitch.Deleting;
             _question = null;
+            _host.StatusChanged(); // Check only makes a note of it while an upload runs
             await Check();
             return _host.Switch == CloudSwitch.Off;
         }
@@ -334,7 +335,6 @@ namespace Ranksurge.Core
             try
             {
                 await _cloud.Delete();
-                _host.Switch = CloudSwitch.Off;
                 PlayerId = "";
                 _lock = _unreadable = null;
                 _dirty = _checkAgain = false;
@@ -342,14 +342,12 @@ namespace Ranksurge.Core
                 LastSynced = 0;
                 var old = _host.Save.meta;
                 _host.Save.meta = new SaveMeta { revision = old.revision, savedAt = old.savedAt, deviceId = old.deviceId };
-                Set(CloudState.Off);
+                // Written before the switch: a game closed in between repeats the delete, and never keeps the old account's name.
                 _host.Store(_host.Save);
+                _host.Switch = CloudSwitch.Off;
+                Set(CloudState.Off);
             }
-            catch (Exception e)
-            {
-                // After the delete, only writing the phone's save can fail; its next save does that again.
-                if (_host.Switch == CloudSwitch.Off) _host.Log("Save not written: " + e.Message); else WentOffline(e);
-            }
+            catch (Exception e) { WentOffline(e); }
             _busy = false;
         }
 
