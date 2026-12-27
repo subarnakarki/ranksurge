@@ -83,6 +83,18 @@ namespace Ranksurge.Tests
             public PlayerSave Save { get; set; }
             public float Clock { get; private set; } = 100;
             public long NowMs { get; private set; } = 1_800_000_000_000;
+            public CloudSwitch Switch { get; set; }
+            public bool Guest => true;
+            /// <summary>How far a delete gets before the connection breaks: 0 all the way, 1 the save only, 2 all of it but no reply.</summary>
+            public int DeleteBreaks;
+            public async Task Delete()
+            {
+                Net(); await Task.CompletedTask;
+                _cloud.Copies.Remove(Account);
+                if (DeleteBreaks == 1) throw new Exception("Lost after the save");
+                if (!Account.EndsWith("-new")) Account += "-new";
+                if (DeleteBreaks == 2) throw new Exception("Reply lost");
+            }
             public string DeviceId { get; } = Guid.NewGuid().ToString("N");
             string ICloudHost.ToJson(PlayerSave s) => ToJson(s);
             public PlayerSave Read(string json) => _vault.Read(json);
@@ -103,7 +115,8 @@ namespace Ranksurge.Tests
             public void Swap(PlayerSave next) { Swaps++; Save = next; Store(next); }
             public void StartNew() { var old = Save.meta; Save = Progression.NewSave(); SaveSync.Inherit(Save, old); Store(Save); }
             public void Log(string message) { }
-            public void StatusChanged() { }
+            public int Changes;
+            public void StatusChanged() => Changes++;
 
             public string Name => "test";
             public bool Available => true;
@@ -443,6 +456,79 @@ namespace Ranksurge.Tests
             a.Restart();
             b.Play(7, 1); b.Wait(9); a.Restart(); b.Play(8, 1); b.Wait(9); a.Restart();
             Assert.IsTrue(a.Kept.Any(s => s.cleared == 5));
+        }
+
+        [Test]
+        public void DeletingCloudDataStaysDeletedUntilTurnedOnAgain()
+        {
+            var a = new Phone(_cloud, Played(9)); a.Engine.Check();
+            a.Online = false;
+            Assert.IsFalse(a.Engine.DeleteCloud().Result, "offline: not done, and it says so");
+            Assert.IsTrue(_cloud.Copies.ContainsKey("p1"));
+
+            a.Online = true; a.Wait(61);
+            Assert.AreEqual(0, _cloud.Copies.Count);
+            Assert.AreEqual(CloudState.Off, a.Engine.Status);
+            a.Play(10, 1); a.Wait(200); a.Engine.Resume(); a.Restart(); a.Play(11, 1); a.Wait(200);
+            Assert.AreEqual(0, _cloud.Copies.Count, "nothing goes up by itself");
+            Assert.AreEqual(11, a.Save.cleared, "the game on the phone stays");
+
+            a.Engine.TurnOn();
+            Assert.AreEqual(11, InCloud("p1-new").cleared);
+            Assert.AreEqual(0, a.Questions, "its old account is forgotten");
+        }
+
+        [TestCase(1)] [TestCase(2)]
+        public void AnInterruptedDeleteIsFinishedAndNeverUndone(int breaks)
+        {
+            foreach (bool closed in new[] { false, true })
+            {
+                _cloud = new Cloud();
+                var a = new Phone(_cloud, Played(9)); a.Engine.Check();
+                a.DeleteBreaks = breaks;
+                Assert.IsFalse(a.Engine.DeleteCloud().Result);
+                a.Play(10, 1); a.Engine.Flush(); a.Wait(61);
+                if (closed) a.Restart();
+                Assert.AreEqual(CloudSwitch.Deleting, a.Switch);
+                Assert.AreEqual(0, _cloud.Copies.Count, "still wanted gone");
+                a.DeleteBreaks = 0; a.Wait(61);
+                Assert.AreEqual(CloudSwitch.Off, a.Switch);
+                a.Wait(200); a.Restart();
+                Assert.AreEqual(0, _cloud.Copies.Count);
+                Assert.AreEqual(0, a.Questions);
+                Assert.AreEqual(10, a.Save.cleared);
+            }
+        }
+
+        [Test]
+        public void ADeleteIsNotFinishedUntilThePhoneForgotTheAccount()
+        {
+            var a = new Phone(_cloud, Played(9)); a.Engine.Check();
+            a.DiskFull = true;
+            Assert.IsFalse(a.Engine.DeleteCloud().Result);
+            Assert.AreEqual(CloudSwitch.Deleting, a.Switch);
+            a.DiskFull = false; a.Restart();
+            Assert.AreEqual(CloudSwitch.Off, a.Switch);
+            a.Restart(); a.Engine.TurnOn();
+            Assert.AreEqual(0, a.Questions);
+            Assert.AreEqual(CloudState.Synced, a.Engine.Status);
+        }
+
+        [Test]
+        public void DeleteDuringAnUploadWaitsForItAndThenDeletes()
+        {
+            var a = new Phone(_cloud, Played(9)); a.Engine.Check();
+            a.Hold = new TaskCompletionSource<bool>();
+            a.Play(10, 1); a.Wait(9);
+            Assert.AreEqual(CloudState.Saving, a.Engine.Status);
+            int before = a.Changes;
+            a.Engine.DeleteCloud();
+            Assert.AreEqual(CloudSwitch.Deleting, a.Switch);
+            Assert.Greater(a.Changes, before, "Settings hears of it at once");
+            a.Hold.SetResult(true); a.Hold = null;
+            Assert.AreEqual(CloudSwitch.Off, a.Switch);
+            Assert.AreEqual(0, _cloud.Copies.Count);
+            Assert.AreEqual(CloudState.Off, a.Engine.Status);
         }
 
         [Test]

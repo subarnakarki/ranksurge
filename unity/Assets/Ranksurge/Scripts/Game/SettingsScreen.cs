@@ -39,6 +39,7 @@ namespace Ranksurge.Game
             y = AutoSalvageRow(body, y);
             y = Section(body, y, "Progress");
             y = CloudRow(body, y);
+            y = DeleteCloudRow(body, y);
             y = BackupRow(body, y);
             y = LoadBackupRow(body, y);
             y = KeptRows(body, y);
@@ -109,26 +110,45 @@ namespace Ranksurge.Game
             Act(body, y, label, hint, value, () => { change(); App.Show(this); }, null, lit ? Rift.Good : Rift.Dim);
 
         Text _cloudText;
+        bool _cloudOff, _cloudDeleting;
 
         float CloudRow(RectTransform body, float y)
         {
             bool can = CloudSync.Backend.Available;
             var row = Row(body, y, "Cloud save", "", can ? 290 : 20);
             _cloudText = row.Find("about").GetComponent<Text>();
+            _cloudOff = CloudSync.IsOff; _cloudDeleting = CloudSync.IsDeleting;
             RefreshCloud();
             CloudSync.Changed += RefreshCloud;
             if (can)
-                Rift.Button(row, "Sync now", () => { App.Persist(); CloudSync.SyncNow(); }, 42, Rift.Lift).Rt().At(1, 0.5f, -20, 0, 250, 136);
+                Rift.Button(row, _cloudOff ? "Turn on" : _cloudDeleting ? "Try now" : "Sync now", () =>
+                {
+                    App.Persist();
+                    if (!CloudSync.IsOff) { CloudSync.SyncNow(); return; }
+                    CloudSync.TurnOn();
+                }, 42, Rift.Lift).Rt().At(1, 0.5f, -20, 0, 250, 136);
             return y + Next;
         }
 
         void RefreshCloud()
         {
             if (_cloudText == null) return;
+            // Turned off, on or being deleted: other buttons and rows.
+            if (_cloudOff != CloudSync.IsOff || _cloudDeleting != CloudSync.IsDeleting) { App.Show(this); return; }
             var text = CloudSync.Describe();
             if (!CloudSync.Backend.Available) text += ". Cloud save turns on once the game is linked online.";
-            else if (CloudSync.PlayerId != "") text += $"\nPlayer {CloudSync.PlayerId.Substring(0, Math.Min(8, CloudSync.PlayerId.Length))}";
+            else if (CloudSync.Guest && CloudSync.Status == CloudState.Synced) text += "\nGuest: removing the game may lose it";
             _cloudText.text = text;
+        }
+
+        /// <summary>Google Play asks for this in any app that makes accounts.</summary>
+        float DeleteCloudRow(RectTransform body, float y)
+        {
+            if (!CloudSync.Backend.Available || CloudSync.IsOff || CloudSync.IsDeleting) return y;
+            string id = CloudSync.PlayerId;
+            return Act(body, y, "Delete cloud data", id == "" ? "Your account and its save online" : $"Player {id.Substring(0, Math.Min(8, id.Length))} and its save online", "Delete", () =>
+                Chrome.Dialog("Delete cloud data?", "This deletes your account and the save in the cloud for good. The game on this phone stays, and cloud save turns off here.",
+                    "Delete", CloudSync.Delete, style: Ui.Style.Danger));
         }
 
         public override void Close() => CloudSync.Changed -= RefreshCloud;
