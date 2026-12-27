@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Ines's new model and Doha's new shield](2026-12-26-ines-model-doha-shield.md) | Ines gets a standing model with legs and the staff from her portrait, rigged in Blender; Doha gets a steel shield behind a see-through gold honeycomb dome | 1.1: built, Doha's shield made 1.8 times bigger, waits for review and a phone check |
 | [Cloud saves](2026-12-26-cloud-saves.md) | Sync made safe for two phones, Google Play Games sign-in, promo codes for beta testers, then switched on for the store | 1.0: PR 1 of 4 built, still off |
 | [Repeat runs: the result popup](2026-12-26-repeat-result-fix.md) | Why ×3, ×5 and ×10 could end on an empty dark screen, the fix, and a test | 1.0: fixed, waiting for a phone check |
 | [Battle report](2026-12-26-battle-report.md) | A page opened from the result screen with every fighter's damage, healing, shields and status effects, for your team and the enemies, and a page for each fighter; the same page for every battle type, built or not | 1.3: built, waiting for a phone check |

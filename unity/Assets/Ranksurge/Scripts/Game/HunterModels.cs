@@ -98,7 +98,7 @@ namespace Ranksurge.Game
             "juno-drone", "mags-skateboard", "wren-picks",
             "liv-candelabra", "estelle-starspear", "nikolai-crook", "oren-shield", "tamsin-camera", "isolde-spindle", "anton-flail", "jola-claws", "malik-kusarigama", "rowan-spade", "brix-blades", "kiri-kite", "noelle-sickles",
             "tavita-club", "brigid-foamcannon", "corvin-rifle",
-            "dex-rifle", "haru-greatsword", "jax-staff", "mina-staff", "nadia-lantern", "odette-fan", "pip-dagger" };
+            "dex-rifle", "haru-greatsword", "ines-staff", "jax-staff", "mina-staff", "nadia-lantern", "odette-fan", "pip-dagger" };
         // teo-gauntlets, lucien-revolvers and ezra-boomerang
         // came out 2026-12-17 (model regen, plans/2026-12-17-model-regen-14.md): their hunters'
         // regenerated models carry the weapon in the mesh and are registered in ModeledWeapons
@@ -155,6 +155,8 @@ namespace Ranksurge.Game
             // fan per hand, so both hands take a copy.
             ["dex"] = new HeldProp("dex-rifle", 1.7f),
             ["haru"] = new HeldProp("haru-greatsword", 2.5f),
+            // 2026-12-26: Ines's remade model is weaponless too (plans/2026-12-26-ines-model-doha-shield.md).
+            ["ines"] = new HeldProp("ines-staff", 2.0f),
             ["jax"] = new HeldProp("jax-staff", 2.2f),
             ["mina"] = new HeldProp("mina-staff", 2.06f),
             ["nadia"] = new HeldProp("nadia-lantern", 0.95f),
@@ -371,7 +373,6 @@ namespace Ranksurge.Game
             // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless,
             // so their generated weapons are fitted props in HeldProps (dex-rifle,
             // haru-greatsword) instead of in-mesh weapons.
-            ["ines"] = new ModeledWeapon("mixamorig:RightHand", 0.3828f, 0.9888f, 0.0476f),   // twisted staff crystal (re-measured on the 2026-12-15 regen FBX)
             // jax and doha left this table 2026-12-21 (A-pose remakes,
             // plans/2026-12-21-apose-model-remakes.md): their remade models are weaponless.
             // Jax's furnace-orb staff is a fitted prop in HeldProps (jax-staff); doha's dome
