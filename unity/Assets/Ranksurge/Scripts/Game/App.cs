@@ -273,7 +273,7 @@ namespace Ranksurge.Game
         void OnApplicationPause(bool paused)
         {
             NightPostPage.Stamp();
-            if (!paused) { (_screen as HomeScreen)?.NightPost(); return; }
+            if (!paused) { (_screen as HomeScreen)?.NightPost(); CloudSync.Resume(); return; }
             PlayerPrefs.Save(); // Android may end a paused game without a quit
             Persist(); CloudSync.Flush(); ErrorReport.Flush();
         }
@@ -351,27 +351,35 @@ namespace Ranksurge.Game
             // Keep the account and its place in the revision count, so the new game replaces the cloud copy too.
             var old = Save?.meta ?? new SaveMeta();
             Save = Progression.NewSave(storyStart: true);
-            Save.meta.playerId = old.playerId;
-            Save.meta.revision = old.revision;
-            Save.meta.syncedRevision = old.syncedRevision;
+            SaveSync.Inherit(Save, old);
             // A new game is a new install for the guide: stamp the time and log first_boot before it starts (Boot persists).
             TutorialFlow.Boot(this);
         }
 
         /// <summary>
         /// Puts in a save from a backup code or the kept-aside copy. Keeps this phone's account and place in the revision
-        /// count, so the loaded save replaces the cloud copy too, then reopens the town.
+        /// count, so the loaded save replaces the cloud copy too, then reopens the town. The game it replaces is kept for
+        /// 30 days, in the place of the kept save it came from (<paramref name="keptSlot"/>) if any; when the phone can't keep it, nothing changes and this is false.
         /// </summary>
-        public void ImportSave(PlayerSave next)
+        public bool ImportSave(PlayerSave next, int keptSlot = -1)
         {
-            var old = Save?.meta ?? new SaveMeta();
-            if (next.meta == null) next.meta = new SaveMeta();
-            next.meta.playerId = old.playerId;
-            next.meta.revision = old.revision;
-            next.meta.syncedRevision = old.syncedRevision;
+            try
+            {
+                if (Save != null && SaveSync.HasProgress(Save)) SaveStore.Kept30.Keep(JsonUtility.ToJson(Save), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), true, keptSlot);
+                else if (keptSlot >= 0) SaveStore.Kept30.Clear(keptSlot);
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("Save could not be kept aside: " + e.Message);
+                Chrome.Toast("This phone has no room to keep your current game, so nothing was changed");
+                return false;
+            }
+            SaveSync.Inherit(next, Save?.meta);
             Save = next;
             Persist();
+            PlayerPrefs.Save(); // also when the save itself had not changed: the kept copies did
             Show(Tutorial.Active(next) ? TutorialFlow.Route() : new HomeScreen());
+            return true;
         }
 
         /// <summary>World point to a position inside the safe-area UI root.</summary>
@@ -438,9 +446,20 @@ namespace Ranksurge.Game
             }
         }
 
-        static readonly SaveVault Vault = new SaveVault(Key, k => PlayerPrefs.GetString(k, ""),
-            (k, v) => { if (v == "") PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, v); PlayerPrefs.Save(); },
-            JsonUtility.FromJson<PlayerSave>);
+        static string Get(string key) => PlayerPrefs.GetString(key, "");
+        static void Put(string key, string value) { if (value == "") PlayerPrefs.DeleteKey(key); else PlayerPrefs.SetString(key, value); PlayerPrefs.Save(); }
+
+        static readonly SaveVault Vault = new SaveVault(Key, Get, Put, JsonUtility.FromJson<PlayerSave>);
+
+        /// <summary>
+        /// Saves another copy replaced, kept for 30 days so Settings can bring them back. Not written to the phone's storage
+        /// on its own: the save that takes over is stored right after, and both reach it in one write. A phone that dies in
+        /// between has the old state or the new one, never half of each.
+        /// </summary>
+        public static readonly SaveKeeper Kept30 = new SaveKeeper(Key, Get, (k, v) => { if (v == "") PlayerPrefs.DeleteKey(k); else PlayerPrefs.SetString(k, v); });
+
+        /// <summary>Text to a save this game can play. Throws NewerSaveException or another RulesException.</summary>
+        public static PlayerSave Read(string json) => Vault.Read(json);
 
         /// <summary>
         /// Loads the stored save, or makes a new one on a first start. When there is a save that can't be used, the result

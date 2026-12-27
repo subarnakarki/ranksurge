@@ -33,3 +33,15 @@ shot o-guide
 open home
 pause
 shot o-pause
+
+# cloud save: the questions, and replaced saves in Settings
+open home
+choose
+shot o-choose
+open home
+account
+shot o-account
+kept
+open settings
+scroll 1900
+shot o-settings-kept

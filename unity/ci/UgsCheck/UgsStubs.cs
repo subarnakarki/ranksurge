@@ -19,6 +19,7 @@ namespace Unity.Services.Authentication
     public interface IAuthenticationService
     {
         bool IsSignedIn { get; }
+        bool IsAuthorized { get; }
         string PlayerId { get; }
         Task SignInAnonymouslyAsync(SignInOptions options = null);
     }
@@ -29,16 +30,18 @@ namespace Unity.Services.Authentication
 namespace Unity.Services.CloudSave.Models
 {
     public interface IDeserializable { T GetAs<T>(); }
-    public class Item { public string Key { get; } public IDeserializable Value { get; } }
+    public class Item { public string Key { get; } public IDeserializable Value { get; } public string WriteLock { get; } }
+    public class SaveItem { public SaveItem(object value, string writeLock) { } }
 }
 
 namespace Unity.Services.CloudSave
 {
     using Unity.Services.CloudSave.Models;
+    public class CloudSaveConflictException : System.Exception { }
     public interface IPlayerDataService
     {
         Task<Dictionary<string, Item>> LoadAsync(ISet<string> keys);
-        Task<Dictionary<string, string>> SaveAsync(IDictionary<string, object> data);
+        Task<Dictionary<string, string>> SaveAsync(IDictionary<string, SaveItem> data);
     }
     public interface IDataService { IPlayerDataService Player { get; } }
     public interface ICloudSaveService { IDataService Data { get; } }

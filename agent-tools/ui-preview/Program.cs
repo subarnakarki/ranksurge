@@ -3,6 +3,7 @@
 // Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3>|map [district 0-6]|today|goals | day [hunter back from a trip] [hunter away] | sealed <normal> [medium] | close <team slot> (Home, step close) |
 // away <hours> [boss district] [who struck last] [turns] (then open home: the Night Post) | points <Kai's stat points> [sigils] | echo <boss> <level> <shards> | gold <amount> |
 // result <district> <breach> won|lost | repeat <district> <breach> <times> (needs the breach sealed and the energy) | rival easy|even|hard (an arena fight's end) | back |
+// kept (keeps the current save as a replaced one) | choose | account (the cloud save questions) |
 // tap <button's words or name>[#n] | scroll <down> | shot <name>. See steps.txt. Not animated and not lit like the game: a check of the
 // layout and the words, not of how it looks on a phone.
 using System; using System.Collections.Generic; using System.IO; using System.IO.Compression; using System.Linq; using System.Text.Json;
@@ -58,6 +59,9 @@ static class Program
         else if (what == "login") LoginCalendar.Open();
         else if (what == "esheet") EnergySheet.Open(_app.Save);
         else if (what == "dialog") Chrome.Dialog("Start over?", "This erases your hunters, gear and progress on this phone and in your cloud save.", "Erase", () => { }, style: Ui.Style.Danger);
+        else if (what == "kept") { long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); SaveStore.Kept30.Keep(SaveStore.Json(_app.Save), now, true); }
+        else if (what == "choose") { var other = SaveStore.Read(SaveStore.Json(_app.Save)); other.cleared = 28; other.clearedMedium = 14; other.crystals = 1284500; other.gold = 9876543; other.meta.savedAt = _app.Save.meta.savedAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); CloudDialogs.Which(_app.Save, other, () => { }, () => { }); }
+        else if (what == "account") CloudDialogs.Account(_app.Save, () => { }, () => { });
         else if (what == "guide") Guide.Show("Home", "Your team stands here.", null, false, null);
         else if (what == "pause") PauseSheet.Open("Leave battle", "This fight will not count.", () => { });
         else if (what == "back") { if (!OverlayBack.CloseTop(_app.UiRoot)) _app.Current.Back(); }

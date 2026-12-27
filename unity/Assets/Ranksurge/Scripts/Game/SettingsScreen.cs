@@ -41,6 +41,7 @@ namespace Ranksurge.Game
             y = CloudRow(body, y);
             y = BackupRow(body, y);
             y = LoadBackupRow(body, y);
+            y = KeptRows(body, y);
             if (SaveStore.HasBroken) y = BrokenRow(body, y);
             y = ResetRow(body, y);
             y = Section(body, y, "Story and tips");
@@ -117,11 +118,7 @@ namespace Ranksurge.Game
             RefreshCloud();
             CloudSync.Changed += RefreshCloud;
             if (can)
-                Rift.Button(row, "Sync now", () =>
-                {
-                    if (CloudSync.Status == CloudSync.State.Synced) { App.Persist(); _ = CloudSync.Push(); }
-                    else CloudSync.Start();
-                }, 42, Rift.Lift).Rt().At(1, 0.5f, -20, 0, 250, 136);
+                Rift.Button(row, "Sync now", () => { App.Persist(); CloudSync.SyncNow(); }, 42, Rift.Lift).Rt().At(1, 0.5f, -20, 0, 250, 136);
             return y + Next;
         }
 
@@ -204,15 +201,28 @@ namespace Ranksurge.Game
             ConfirmLoad("Restore the older save?", old, () => SaveStore.ClearBroken(slot));
         });
 
-        void ConfirmLoad(string title, PlayerSave next, Action after = null)
+        /// <summary>Undo for a save another copy replaced: one row each, for 30 days.</summary>
+        float KeptRows(RectTransform body, float y)
+        {
+            foreach (var kept in SaveStore.Kept30.All(DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()))
+            {
+                PlayerSave old;
+                try { old = SaveStore.Read(kept.json); } catch (RulesException) { continue; } // an update may read it again
+                y = Act(body, y, "Replaced " + CloudDialogs.When(kept.at), SaveSync.Describe(old), "Restore", () =>
+                    ConfirmLoad("Restore this save?", old, kept: kept));
+            }
+            return y;
+        }
+
+        void ConfirmLoad(string title, PlayerSave next, Action after = null, KeptSave kept = null)
         {
             Chrome.Dialog(title,
-                $"It has {SaveSync.Describe(next)}.\nYou have {SaveSync.Describe(Save)}.\n\nIt replaces the game on this phone and in your cloud save. Copy a backup code of this game first if you might want it back.",
+                $"It has {SaveSync.Describe(next)}.\nYou have {SaveSync.Describe(Save)}.\n\nIt replaces the game on this phone and in your cloud save. The game you have now is kept in Settings for 30 days.",
                 "Load", style: Ui.Style.Danger, ok: () =>
                 {
-                    App.ImportSave(next);
+                    if (!App.ImportSave(next, kept != null && SaveStore.Kept30.Holds(kept) ? kept.slot : -1)) return;
                     after?.Invoke();
-                    Chrome.Toast("Backup loaded");
+                    Chrome.Toast("Save loaded");
                 });
         }
 
