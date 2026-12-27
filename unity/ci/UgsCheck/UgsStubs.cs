@@ -13,6 +13,7 @@ namespace Unity.Services.Core
         public static Task InitializeAsync(InitializationOptions options = null) => Task.CompletedTask;
     }
     public class InitializationOptions { }
+    public class RequestFailedException : System.Exception { public int ErrorCode { get; } }
 }
 
 namespace Unity.Services.Core.Environments
@@ -28,11 +29,14 @@ namespace Unity.Services.Authentication
     {
         bool IsSignedIn { get; }
         bool IsAuthorized { get; }
+        bool SessionTokenExists { get; }
         string PlayerId { get; }
         Task DeleteAccountAsync();
         Task SignInAnonymouslyAsync(SignInOptions options = null);
     }
     public class SignInOptions { }
+    public class AuthenticationException : RequestFailedException { }
+    public static class AuthenticationErrorCodes { public static readonly int InvalidSessionToken = 10007; }
     public static class AuthenticationService { public static IAuthenticationService Instance => null; }
 }
 

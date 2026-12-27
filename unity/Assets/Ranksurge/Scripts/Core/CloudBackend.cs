@@ -36,7 +36,7 @@ namespace Ranksurge.Core
         Task<string> Save(string json, string writeLock);
         /// <summary>True while the account lives only on this phone, so it is gone with the app.</summary>
         bool Guest { get; }
-        /// <summary>Deletes the cloud copy and the account for good, and signs out.</summary>
+        /// <summary>Deletes the cloud copy and the account for good, and signs out. Safe to repeat: what is gone already counts as done.</summary>
         Task Delete();
     }
 

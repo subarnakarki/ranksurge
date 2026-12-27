@@ -15,6 +15,15 @@ namespace Ranksurge.Core
         Unreadable,
     }
 
+    public enum CloudSwitch
+    {
+        On,
+        /// <summary>The player deleted their cloud data: nothing goes online until they turn it on again.</summary>
+        Off,
+        /// <summary>The player asked for the delete and it isn't finished. It is tried until it is.</summary>
+        Deleting,
+    }
+
     /// <summary>What the sync needs from the game around it. Tests stand in for this with a pretend phone.</summary>
     public interface ICloudHost
     {
@@ -23,8 +32,8 @@ namespace Ranksurge.Core
         /// <summary>Seconds that only go forward.</summary>
         float Clock { get; }
         long NowMs { get; }
-        /// <summary>True when the player deleted their cloud data on this phone: nothing goes online until they turn it on again.</summary>
-        bool TurnedOff { get; set; }
+        /// <summary>Kept on the phone, and written before the setter returns.</summary>
+        CloudSwitch Switch { get; set; }
         /// <summary>A random id for this install.</summary>
         string DeviceId { get; }
         string ToJson(PlayerSave s);
@@ -80,8 +89,11 @@ namespace Ranksurge.Core
         /// <summary>Signs in, reads the cloud copy and settles which one to keep. Safe to call at any time.</summary>
         public async Task Check()
         {
-            if (!_cloud.Available || _host.TurnedOff || _host.Save == null || _host.Asking) return;
+            if (!_cloud.Available || _host.Switch == CloudSwitch.Off || _host.Save == null) return;
+            bool deleting = _host.Switch == CloudSwitch.Deleting;
+            if (_host.Asking && !deleting) return;
             if (_busy) { _checkAgain = true; return; }
+            if (deleting) { await Erase(); return; }
             _busy = true;
             _checkedAt = _host.NowMs;
             _retryAt = -1;
@@ -92,7 +104,8 @@ namespace Ranksurge.Core
             {
                 PlayerId = await _cloud.SignIn() ?? "";
                 var copy = await _cloud.Load();
-                push = Settle(copy);
+                // The player may have asked for the delete meanwhile: Again starts it.
+                if (_host.Switch == CloudSwitch.On) push = Settle(copy);
             }
             catch (NewerSaveException) { Set(CloudState.UpdateNeeded); }
             catch (Exception e) { WentOffline(e); }
@@ -226,7 +239,7 @@ namespace Ranksurge.Core
         /// <summary>Called after each local write: uploads a few seconds later, so quick changes go up together.</summary>
         public void MarkDirty()
         {
-            if (!_cloud.Available || _host.TurnedOff) return;
+            if (!_cloud.Available || _host.Switch != CloudSwitch.On) return;
             _dirty = true;
             if (_pushAt < 0) _pushAt = _host.Clock + PushDelay;
         }
@@ -255,7 +268,7 @@ namespace Ranksurge.Core
         /// <param name="force">The comparison said it has to go up, even if nothing changed here since the last sync.</param>
         async Task Push(bool force = false)
         {
-            if (_busy || !_cloud.Available || _host.Save == null) return;
+            if (_busy || !_cloud.Available || _host.Save == null || _host.Switch != CloudSwitch.On) return;
             _busy = true;
             _pushAt = -1;
             bool conflict = false;
@@ -300,41 +313,51 @@ namespace Ranksurge.Core
         }
 
         /// <summary>
-        /// Deletes the account and its save in the cloud. The game on this phone stays, forgets the account, and cloud save is
-        /// off here until TurnOn: the next launch would otherwise upload it all again. False when it could not be done.
+        /// The player asked to delete their cloud data. That is written down first, and from then on nothing is uploaded: a
+        /// delete cut short by a lost connection or a closed game is finished later, never undone by the next sync. The game
+        /// on this phone stays. True when it is done already.
         /// </summary>
         public async Task<bool> DeleteCloud()
         {
-            if (!_cloud.Available || _busy || _host.Save == null) return false;
-            _busy = true;
+            if (!_cloud.Available || _host.Save == null) return false;
+            _host.Switch = CloudSwitch.Deleting;
             _question = null;
-            bool done = false;
+            await Check();
+            return _host.Switch == CloudSwitch.Off;
+        }
+
+        async Task Erase()
+        {
+            _busy = true;
+            _retryAt = -1;
             Set(CloudState.Connecting);
             try
             {
-                await _cloud.SignIn();
                 await _cloud.Delete();
-                done = true;
-                _host.TurnedOff = true;
+                _host.Switch = CloudSwitch.Off;
                 PlayerId = "";
                 _lock = _unreadable = null;
                 _dirty = _checkAgain = false;
-                _pushAt = _retryAt = -1;
+                _pushAt = -1;
                 LastSynced = 0;
                 var old = _host.Save.meta;
                 _host.Save.meta = new SaveMeta { revision = old.revision, savedAt = old.savedAt, deviceId = old.deviceId };
                 Set(CloudState.Off);
                 _host.Store(_host.Save);
             }
-            // After the delete, only writing the phone's save can fail; its next save does that again.
-            catch (Exception e) { if (done) _host.Log("Save not written: " + e.Message); else WentOffline(e); }
+            catch (Exception e)
+            {
+                // After the delete, only writing the phone's save can fail; its next save does that again.
+                if (_host.Switch == CloudSwitch.Off) _host.Log("Save not written: " + e.Message); else WentOffline(e);
+            }
             _busy = false;
-            return done;
         }
 
+        /// <summary>Cloud save on again after a finished delete, with a new account.</summary>
         public Task TurnOn()
         {
-            _host.TurnedOff = false;
+            if (_host.Switch != CloudSwitch.Off) return Task.CompletedTask;
+            _host.Switch = CloudSwitch.On;
             return Check();
         }
 

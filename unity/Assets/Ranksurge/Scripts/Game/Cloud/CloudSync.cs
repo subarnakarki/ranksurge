@@ -26,6 +26,7 @@ namespace Ranksurge.Game
 
         public static string Describe()
         {
+            if (IsDeleting) return Status == CloudState.Offline ? "Your cloud data isn't deleted yet. It tries again when you're online." : "Deleting your cloud data…";
             switch (Status)
             {
                 case CloudState.Off: return IsOff ? "Off. Your game is saved on this phone only." : Backend.Available ? "Not signed in" : "Saved on this phone only";
@@ -40,18 +41,20 @@ namespace Ranksurge.Game
         }
 
         const string OffKey = "cloud-off";
+        static CloudSwitch Switch => Backend.Available ? (CloudSwitch)PlayerPrefs.GetInt(OffKey, 0) : CloudSwitch.On;
         /// <summary>The player deleted their cloud data here and hasn't turned cloud save on again.</summary>
-        public static bool IsOff => Backend.Available && PlayerPrefs.GetInt(OffKey, 0) == 1;
+        public static bool IsOff => Switch == CloudSwitch.Off;
+        /// <summary>They asked for it and it isn't finished yet.</summary>
+        public static bool IsDeleting => Switch == CloudSwitch.Deleting;
         public static bool Guest => Backend.Guest;
         public static void TurnOn() => Run(Engine.TurnOn());
 
-        /// <summary>Deletes the account and its cloud save. Says whether it worked.</summary>
-        public static async void Delete(Action after)
+        /// <summary>Deletes the account and its cloud save, now or as soon as that works.</summary>
+        public static async void Delete()
         {
             bool done = false;
             try { done = await Engine.DeleteCloud(); } catch (Exception e) { Debug.LogException(e); }
-            Chrome.Toast(done ? "Cloud data deleted. Your game is still on this phone." : "Couldn't delete it. Check your connection and try again.");
-            if (done) after?.Invoke();
+            Chrome.Toast(done ? "Cloud data deleted. Your game is still on this phone." : "Deleting your cloud data. If you're offline, it finishes later.");
         }
 
         /// <summary>Signs in and settles which copy to keep. Safe to call again (for example from Settings).</summary>
@@ -65,7 +68,7 @@ namespace Ranksurge.Game
         /// <summary>The button in Settings: checks now, or offers the way out of a cloud copy that can't be read.</summary>
         public static void SyncNow()
         {
-            if (Status != CloudState.Unreadable) { Start(); return; }
+            if (Status != CloudState.Unreadable || IsDeleting) { Start(); return; }
             Chrome.Dialog("Replace the cloud save?", "The save in the cloud can't be read. You can put this phone's game there instead. The unreadable one is kept on this phone for 30 days, in case an update can read it.",
                 "Replace", () => Run(Engine.ReplaceUnreadable()), "Not now");
         }
@@ -84,10 +87,10 @@ namespace Ranksurge.Game
             public PlayerSave Save => App.I == null ? null : App.I.Save;
             public float Clock => Time.unscaledTime;
             public long NowMs => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            public bool TurnedOff
+            public CloudSwitch Switch
             {
-                get => IsOff;
-                set { if (value) PlayerPrefs.SetInt(OffKey, 1); else PlayerPrefs.DeleteKey(OffKey); PlayerPrefs.Save(); }
+                get => CloudSync.Switch;
+                set { PlayerPrefs.SetInt(OffKey, (int)value); PlayerPrefs.Save(); }
             }
             public string DeviceId => SaveStore.DeviceId;
             public string ToJson(PlayerSave s) => JsonUtility.ToJson(s);

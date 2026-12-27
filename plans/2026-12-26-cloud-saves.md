@@ -29,7 +29,8 @@ Replaces [cloud save, at a later date](2026-12-23-cloud-save-for-launch.md).
 
 **Split 2a, guest saves (now):**
 - The two Unity packages, the project ID, and a guest account made at launch. Every build saves to `beta` until PR 4 adds `production`.
-- Settings says a guest save is lost with the app, and has Delete for the cloud data. Deleting also switches cloud save off on that phone, or the next launch would upload the game again. The game on the phone stays.
+- Settings says a guest save is lost with the app, and has Delete for the cloud data. Deleting also switches cloud save off on that phone, or the next launch would upload the game again. The game on the phone stays. The wish to delete is written down first and tried until it is done, so a lost connection or a closed game never brings the data back.
+- For the privacy policy (PR 4): the SDK sends a random installation ID with the player ID, the save holds a random device ID, and Android's own backup can carry a guest to a new phone.
 - Never connects from the Unity editor, so tests and play mode don't make accounts.
 
 **Split 2b (after the Play account):** the Google Play Games plugin, linking, and moving to a new phone.
