@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-26: Cloud save is built now, in four PRs, with a promo code that gives beta testers a lot of gold and crystals, per Subarna ("lets work on getting cloud saves up now", "start implementation of the plan"). Our choices, open to change: Play Games connects by itself at launch, and testers who used a code start fresh in the store game. See plans/2026-12-26-cloud-saves.md.
 - 2026-12-26: The battle report is built as mocked, per Subarna ("Looks good start implementation"), who was told that the tutorial's guided first fights get no button. See plans/2026-12-26-battle-report.md.
 - 2026-12-26: The battle report opens from a button, not by itself, and every battle type gets it, "even ones for the areas and features not built yet", per Subarna. Our reading, to confirm: the guided first fights of the tutorial are left out. See plans/2026-12-26-battle-report.md.
 - 2026-12-24: A battle ends in its own victory or defeat music, which flows into the calm music, per Subarna ("either fades into normal music or we have a separate audio"). Our choice, open to change: music the player starts after opening the game no longer turns ours off, because that check muted the game after switching apps. See plans/2026-12-24-launch-fixes.md.

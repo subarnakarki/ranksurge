@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [Cloud saves](2026-12-26-cloud-saves.md) | Sync made safe for two phones, Google Play Games sign-in, promo codes for beta testers, then switched on for the store | 1.0: PR 1 of 4 built, still off |
 | [Repeat runs: the result popup](2026-12-26-repeat-result-fix.md) | Why ×3, ×5 and ×10 could end on an empty dark screen, the fix, and a test | 1.0: fixed, waiting for a phone check |
 | [Battle report](2026-12-26-battle-report.md) | A page opened from the result screen with every fighter's damage, healing, shields and status effects, for your team and the enemies, and a page for each fighter; the same page for every battle type, built or not | 1.3: built, waiting for a phone check |
 | [Kai's E-rank model from his new portrait](2026-12-25-kai-e-model-new-portrait.md) | A new 3D model for Kai at rank E, made in Meshy from the portrait picked on 2026-12-25, with the same clips and blade | 1.3: built, reviewed and repainted, waits for a phone check |
@@ -22,7 +23,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 | [Kai's rank follows the story](2026-12-24-kai-rank-follows-story.md) | Kai's rank rises only when a chapter boss first falls, on every screen; the tutorial's boost after stage 1 is a level up, not a rank up | 1.0: built, waiting on review |
 | [Every review finding: the build](2026-12-23-review-fixes-build.md) | All findings from all ten reviews in one pull request, what needs the owner first, and what waits | 1.2: merged in #214, follow-up in review |
 | [The hit shows the target](2026-12-23-subtle-target-marker.md) | No floor ring under attacked enemies: the hit flashes red, throws red sparks and shakes the unit; a thin gold floor arc marks only the enemy the player tapped | 1.0: built in #213; Subarna liked the build from before the merge with main |
-| [Cloud save, at a later date](2026-12-23-cloud-save-for-launch.md) | What must be fixed before cloud save is on; backup codes stay until then; what protects paid content | 1.1: later |
+| [Cloud save, at a later date](2026-12-23-cloud-save-for-launch.md) | What must be fixed before cloud save is on; backup codes stay until then; what protects paid content | 1.1: replaced by [cloud saves](2026-12-26-cloud-saves.md) |
 | [Story pacing and mode rewards](2026-12-23-story-pacing-and-mode-rewards.md) | Normal, Medium and Hard finished near days 7, 16 and 30, weekly Ladder rewards, Expeditions that grow past Normal, Surge Sigils that boost any hunter, an endless tower after launch | 2.0: built, tower waits |
 | [Balance review](2026-12-23-balance-review.md) | Simulated players finish all 84 stages in about six days; Surge Sigils cannot be spent after the tutorial; Vitality is far ahead; three smaller bugs | 1.0: review, awaiting the owner's picks |
 | [Code and build review](2026-12-23-code-build-review.md) | Why the capture jobs hung, merges not gated on tests, the app version stuck at 1.0, no crash reports, a tap ignored after a hold | 1.0: review, awaiting the owner's picks |
