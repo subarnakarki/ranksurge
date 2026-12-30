@@ -1,5 +1,6 @@
 # Cutscene scripts v8, draft: Chapters 3 to 7, rewritten
 
+**Version 0.2** (2026-12-30): a storyboard for every scene, eight pictures each: [boards](art/story-ch3-7/boards/), notes in [boards.txt](art/story-ch3-7/boards.txt). `sbx` holds eight extra moments. Still nothing filmed.
 **Version 0.1** (2026-12-30): first draft, for Subarna to read. **Nothing here is filmed or in the game.**
 
 Subarna, on the videos made from [v7](2026-12-29-cutscene-scripts-v7-draft.md): "pretty much all chapters have different cuts that dont flow together at all [...] better lines that acutally feel like a anime or movie. I feel like some of the details and depth that was there in the prolouge are missing".
