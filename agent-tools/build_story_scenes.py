@@ -5,7 +5,8 @@ Usage: python3 build_story_scenes.py <folder> <takes> <out> [scene ...]
 <folder> scenes.json {"open-skyline": {"clips": ["o4a", "o4b"], "bed": "rain.wav", "volume": 0.8}}   the bed is read from <out>
                       A scene may add  "whole": true                        keep each take whole unless cuts.json says otherwise
                                        "narration": [["n3a.wav", "f3a", 0.5]]   file in <out>, the clip it starts in, seconds into that piece
-                                       "music": {"file": "m3a.mp3", "levels": [[0, 0.5]]}   file in <out>, volume over time
+                                       "music": [["calm", "f3a", 0, 0.5]]    theme, the clip it starts in, seconds into it, volume; lasts until the
+                                                 next one. Themes are named in score.json {"calm": [start, length]}, seconds in <out>/score.wav
                                        "say": "all words"                    check the finished film against this text
          words.json  {"o4a": [first word, last word]} in seconds, from clip_strips.py --words; takes without speech are left out
          cuts.json   {"o4a": [start, end, gain in dB]}   own cuts in seconds; null or a missing part means automatic
@@ -24,6 +25,16 @@ def frames(f): return int(re.findall(r"frame=\s*(\d+)",run("ffmpeg","-i",f,"-an"
 def loud(f,s=0,e=999):
     r=run("ffmpeg","-ss",str(s),"-to",str(e),"-i",f,"-af","ebur128=peak=true","-f","null","-").stderr[-900:]
     return float(re.search(r"I:\s+(-?[\d.]+|-inf)",r).group(1)),float(re.search(r"Peak:\s+(-?[\d.]+|-inf)",r).group(1))
+def score(cues,at,T):
+    theme=load("score");C=[[c[0],round(at[c[1]]+c[2],2),c[3]] for c in cues];parts,lv,used=[],[],{}
+    for k,(n,a,v) in enumerate(C):
+        b=C[k+1][1]+.5 if k+1<len(C) else T
+        if n=="none": lv+=[[a,0]];parts.append([a,b,0]);lv+=[[b-.5,0]];continue
+        src,L=theme[n];o=used.get(n,0)
+        if o+b-a>L: o=0
+        parts.append([a,min(b,a+L),src+o]);used[n]=o+b-a;lv+=[[a+.4,v],[max(a+.5,b-.6),v]]
+    lv[-1]=[T-2.5,lv[-1][1]];lv.append([T,0])
+    return {"file":"score.wav","parts":parts,"levels":lv}
 def build(sc):
     cl,bed,vol=SC[sc]['clips'],SC[sc]['bed'],SC[sc]['volume'];P=[]
     for c in cl:
@@ -40,7 +51,7 @@ def build(sc):
     at={};t=0
     for p in P: at[p[0]]=t/24;t+=p[3]-p[2]
     more={"narration":[{"file":f,"at":round(at[c]+d,2)} for f,c,d in SC[sc].get("narration",[])],"narration_volume":SC[sc].get("narration_volume",1.0)}
-    if "music" in SC[sc]: more["music"]={"parts":[[0,round(T,2),0]],**SC[sc]["music"]}
+    if "music" in SC[sc]: more["music"]=score(SC[sc]["music"],at,T)
     for _ in range(4):
         mj=f"{A}/{sc}-mix.json";json.dump({**more,"effects":[{"file":bed,"at":0,"loop_until":round(T,2),"volume":vol}],"out_db":round(db,1)},open(mj,"w"),indent=1)
         shutil.copy(mj,f"{O}/{sc}-mix.json")

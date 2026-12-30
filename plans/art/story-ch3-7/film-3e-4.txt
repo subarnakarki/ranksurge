@@ -108,13 +108,13 @@ $END
 ===
 @ f4d | video 16 director
 $SND rain, a shard plinking into water, then at the very end one huge deep thud like a heartbeat under the street.
-16-second dark cinematic anime scene, an argument in the rain between a bitter officer and a stubborn young hunter: the officer says what everyone believes, and KAI answers.
-CHARACTERS. $OF; $VO, here losing his temper, bitter. $KB; $VK, here fierce, certain.
+16-second dark cinematic anime scene, a talk in the rain on a rooftop between two adults, a proud officer and an adult hunter: the officer says what everyone believes, and KAI answers.
+CHARACTERS. $OF; $VO, here loud and sure of himself. $KB; $VK, here fierce, certain.
 REFERENCES. {sb4o} $PG {sbx} is a second storyboard page, same rule. $PLTOW $STY
 SHOTS.
 1 (0-1.2s) A glass shard hits a puddle, rings run outward.
-2 (1.2-10s) Like panel 1 of the second page. CLOSE-UP on the OFFICER, handheld PUSH-IN; he shakes the broken scanner in the air, rain flying off his glasses. OFFICER: "You think this is a joke? You're born with your rank, boy, and you die with it! Ten years, nine thousand hunters, and not one has ever climbed!"
-3 (10-14s) CLOSE-UP on KAI, rain running down his face; he does not step back, he leans in. KAI: "Then write my name down. Because I'm not done yet!"
+2 (1.2-10s) Like panel 1 of the second page. CLOSE-UP on the OFFICER, handheld PUSH-IN; he shakes the broken scanner in the air, rain flying off his glasses. OFFICER: "You think this is a joke? Your rank is set the day you're tested, hunter, and it never changes! Ten years, nine thousand hunters, and not one has ever climbed!"
+3 (10-14s) CLOSE-UP on KAI, rain running down his face; he smiles a little, very sure of himself. KAI: "Then write my name down. Because I'm not done yet!"
 4 (14-16s) Like panel 6. Straight down on the puddle at their feet: it jumps, perfect rings running outward, and every window mirrored in it lights up blue.
 $END
 ===
