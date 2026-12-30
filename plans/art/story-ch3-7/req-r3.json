@@ -1,0 +1,45 @@
+{
+ "names": [
+  "g4c"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: at 1.0s ONE heartbeat like a drum, and all the rain comes back at once; a huge gasp, coughing, wet armor.\n17-second dark cinematic anime scene, terror turning into anger turning into love: KAI comes back.\nCHARACTERS. KAI at early rank A, exactly <<<image_1>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here hoarse, joking weakly. SERA, exactly <<<image_3>>>, face exactly <<<image_4>>>: adult woman with a sharp, slim, grown-up face, SHORT choppy silver hair that ends above her jaw, never long, no straight fringe, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice, here shaking, shouting, close to tears.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. The Colossus is gone. PLACE, first frame to last: the rooftop of <<<image_6>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-2.5s) Like panel 4. EXTREME CLOSE-UP: SERA's gloved palm on the dark core in KAI's chest plate, raindrops hanging still in the air. The core flares blue under her fingers and all the drops fall.\n2 (2.5-6s) Like panel 5. CLOSE-UP: KAI arches up with a huge gasp, coughs, blinks at her. KAI: \"...Ow. Did we win?\"\n3 (6-10.5s) CLOSE-UP on SERA, shaking him by the collar, rain and tears. SERA: \"You idiot! Your heart stopped! I was counting the seconds, and you were gone!\"\n4 (10.5-13.5s) KAI, head against her arm, tries to smile. KAI: \"Sorry. I'll try to die quieter next time.\"\n5 (13.5-17s) Faces almost touching, she shouts, her palm still on his chest. SERA: \"There is no next time! Do you hear me?!\"\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 17,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}
