@@ -1,6 +1,6 @@
 # Chapters 3 to 7: shots, prompts, method and checks
 
-**Status (2026-12-30): built, waits for Subarna's look.** Plan: [chapters 3 to 7](../2026-12-30-chapters-3-to-7.md).
+**Status (2026-12-30): live in the video bucket (release 4), waits for Subarna's check on a phone.** Plan: [chapters 3 to 7](../2026-12-30-chapters-3-to-7.md).
 
 | Scene | Id | Length | Sound | Size |
 |---|---|---|---|---|
