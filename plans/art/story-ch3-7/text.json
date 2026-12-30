@@ -14,5 +14,21 @@
  "NA": "NARAE, exactly {narae}, face exactly {narae-face}: young woman, warm kind face, her own hair, outfit and staff exactly as on her sheet",
  "GU": "GUNHO, exactly {gunho}, face exactly {gunho-face}: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm",
  "VE": "VEYRA, exactly {veyra}: tall woman, very long silver-white hair, pale violet eyes, very fair skin, black coat with thin violet edges, black gloves",
- "OF": "the BUREAU OFFICER, exactly {officer}: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye"
+ "OF": "the BUREAU OFFICER, exactly {officer}: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye",
+ "SND": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects:",
+ "ONE": "One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.",
+ "SKIN": "SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.",
+ "TALK": "TALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.",
+ "MUTE": "Nobody speaks, all lips closed. No subtitles, no text, no logos.",
+ "LOOK": "LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+ "VK": "low, dry young voice",
+ "VS": "calm, clear, confident woman's voice",
+ "VN": "warm, quick, kind woman's voice",
+ "VG": "very deep, slow, gentle voice",
+ "VV": "soft, low, calm woman's voice with a faint echo",
+ "VO": "flat, dry, formal older man's voice",
+ "VH": "hollow, clicking, very slow deep voice",
+ "VW": "huge, hoarse, laughing deep voice",
+ "VR": "very deep slow whisper, like many voices at once",
+ "HOLD": "The camera arrives by two thirds of the clip and then holds completely still on the last picture: empty, no people, no animals, only the light, the reflections and the weather move. No voices. No text, no logos. Crisp dark cinematic anime, very thin sharp ink lines, hard-edged cel shadows, crushed blacks. No fade, no black frame."
 }
