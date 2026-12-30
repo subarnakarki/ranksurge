@@ -1,5 +1,7 @@
 # Chapter 2 cinematic prompts: Harbor 7 Opening and Ending (draft 1)
 
+**The opening has a newer draft: [draft 2](chapter-2-opening-draft-2.md).** The ending is still draft 1.
+
 **Status (2026-12-25): draft 1 of both scenes sent to Subarna. Neither the script nor the drafts are approved.** Voices listed below as approved mean "used in the approved prologue".
 
 Seen in the review of the drafts, to fix or decide:
