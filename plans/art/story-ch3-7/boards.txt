@@ -1,0 +1,59 @@
+@ sb3o | image 1:1
+$BOARD
+KAI: $KC. GUNHO: $GU. Place: the dead subway station of {subway-1}, green glowing resin, darkness, lit mainly by the gold light of Gunho's shield. Monsters exactly {mon3}.
+1: black; two big steel gauntlets heave up a jammed metal shutter, a blade of gold light under it. 2: extreme low angle on the floor: an umbrella, a lunch box and one small child's shoe grown over with green resin, Gunho's armored boot stopping beside them. 3: an old iron station gate, its bars bent outward in the clear shape of two big hands; Kai's thumb runs along the bent iron. 4: close on Gunho's face half in shadow, looking down, old grief, his gauntlet resting in the dent. 5: Kai seen over Gunho's shoulder, listening, his guard down. 6: straight up at the ceiling: hundreds of insect broodlings, blue eyes opening in a wave. 7: a marching column of hive soldiers brushes past Kai's shoulder like commuters, Kai frozen among them, eyes wide. 8: low angle, dust flying: Gunho's great glowing shield planted, Kai stepping up shoulder to shoulder with him, both looking into the dark.
+$BLOOK
+===
+@ sb3e | image 1:1
+$BOARD
+KAI: $KB. SERA: $SE. GUNHO: $GU. HIVE KNIGHT: exactly {knight}. Place: panel 1 and 2 in the hive chamber of {subway-4}; the others at the dark carved wall of {map-wall}.
+1: the huge Hive Knight on one knee, blade broken, one arm still stretched out to bar the tunnel, exhausted. 2: Kai seen from below, panting, dagger lowered, pity in his face. 3: wide: Gunho tiny, lifting his gold light in the dark, an enormous carved map of a city appears on the wall. 4: extreme close-up: Sera's black-gloved fingertips on a tiny crooked lantern carved in stone. 5: close on Sera, a small unwilling smile, eyes far away. 6: the same moment broken: Sera turned away, eyes wet, Kai behind her shoulder watching her. 7: close: Kai's insect-armored left arm risen by itself, one claw touching a glowing green point on the map. 8: Kai staring at his own arm in horror, Gunho and Sera behind him staring too.
+$BLOOK
+===
+@ sb4o | image 1:1
+$BOARD
+KAI: $KB. SERA: $SE. OFFICER: $OF. Place: the storm-lit street under the bent towers of {skyline-1}, heavy rain, police barriers. Monsters exactly {mon4}.
+1: extreme low angle: one steel bolt rolling UPHILL on a wet street, leaving a line in the water. 2: a small machine creature on a glass tower screws the bolt in with its claw, the whole tower above bending over like a giant looking down. 3: the officer in the rain, one gloved palm up, annoyed. 4: a line of blue scanner light sliding over Kai's dry, unimpressed face. 5: close: the scanner bursting in the officer's gloved hand, blue sparks, glasses reflecting. 6: a puddle with ripple rings, the tower's windows mirrored in it all glowing blue. 7: a gigantic stone hand closing on the barrier and crushing it, Sera landing in front with her sword, the officer stumbling back. 8: Kai swinging high on his chain between two towers that close like hands, one palm pressed to his own chest.
+$BLOOK
+===
+@ sb4e | image 1:1
+$BOARD
+KAI: $KE. SERA: $SE. OFFICER: $OF. IRON COLOSSUS: exactly {colossus}. Place: the rainy rooftop of {skyline-4}.
+1: the kneeling Colossus, chest open, in its blue core a plain black disc with a thin gold ring; Kai tiny before it. 2: Kai collapsed on his knees in the rain, head down, the blue core in his chest plate DARK. 3: Sera sliding in on her knees, shouting, one gloved palm slamming on the dark core. 4: extreme close-up: the core flares blue under her fingers, raindrops hanging still in the air. 5: two faces very close: Kai gasping awake, Sera not taking her hand away. 6: close on Sera, listening, eyes widening. 7: a dead cracked core with a black disc on it lying against the officer's wet shoe, his long coat above. 8: the officer, frightened behind his glasses, one hand covering the round badge on his coat, an open door behind him.
+$BLOOK
+===
+@ sb5o | image 1:1
+$BOARD
+KAI: $KE. SERA: $SE. Place: the plaza of {spire-1} under a huge red crystal spire, brawling hunters in many guild coats, banners, rain, purple and red light.
+1: inside a brawl: a fist, a torn banner, a boot splashing; between the bodies Kai and Sera walk calmly through. 2: Sera catches a flying helmet with one hand without looking. 3: walking, Kai grinning sideways at Sera, Sera not smiling. 4: Kai has stopped, looking at her back; she stands a few steps ahead, head lowered. 5: close on Sera turned to him, honest, afraid. 6: everyone in the plaza frozen, all faces turned up to the red crystal. 7: far up at the very top of the dark spire one small steady violet light, like a lamp in a window. 8: close on Sera looking up, violet light in her wet eyes, Kai's hand almost touching her sleeve.
+$BLOOK
+===
+@ sb5e | image 1:1
+$BOARD
+KAI: $KH. SERA: $SE. VEYRA: $VE, a small plain black sphere with a thin ring may float by her hand. CRIMSON WARLORD: exactly {warlord}. Place: the steps and burning terrace of {spire-top}.
+1: the Warlord bound in golden chain, his laugh dying, staring past us in fear. 2: only Veyra's boots and coat hem coming down stone steps, violet light, unhurried. 3: Veyra, warm smile, head tilted, as if greeting family. 4: over Veyra's shoulder: Sera, sword raised and blazing teal, frozen like a child. 5: close on Sera, a tear held back. 6: extreme close-up: Sera's sword sinking, its lightning going out. 7: Veyra's open hand in front, the golden chain stretched tight toward it, Kai dragged across the stones behind it. 8: low angle: Kai kneeling with his dagger driven into the stone, chain taut, glaring up at Veyra who stands over him, delighted.
+$BLOOK
+===
+@ sb6o | image 1:1
+$BOARD
+KAI: $KH. NARAE: $NA. Place: the broken floating streets of {rift-1}, violet light from below. Monsters exactly {mon6}.
+1: top-down: Kai's boot stepping off a curb into nothing, one paving stone floating up under it, violet depth below. 2: a street lamp hanging upside down, still lit, over floating pieces of street. 3: extreme close-up: the green light of Narae's wooden staff trembling. 4: Kai and Narae climbing over floating stones, he ahead, she watching his back with worry. 5: close: Narae, dry, caring look; Kai glancing back, almost smiling. 6: rows of rift imps on upside-down lamps, all looking at us, still. 7: Kai walking down a lane of kneeling creatures, uneasy, Narae close behind him holding his sleeve. 8: Narae's hand gripping Kai's sleeve, beyond them a gigantic round mouth opening like a gate of violet light.
+$BLOOK
+===
+@ sb6e | image 1:1
+$BOARD
+KAI: $KA. NARAE: $NA. SERA: $SE. RIFT SOVEREIGN: exactly {sovereign}. Place: panels 1 to 3 at the throne of {rift-4}; panels 4 to 8 on the wet night street of {broken-sky}.
+1: the Sovereign bound in golden chain, calm, bending its horned faceless head down to the chain. 2: Kai holding the chain up, violet light racing up it into his eyes. 3: extreme close-up: Kai's hands holding the golden chain, exactly as a small boy would hold it. 4: Narae throwing her arms round Kai, laughing with relief, rain, warm lamps. 5: over Kai's shoulder: Narae's face, the laugh fading, looking at her staff which still glows green. 6: Narae and Kai small in the street, both looking up. 7: close on Sera in the rain, lifted face, thin white-gold light sliding over it. 8: Kai looking down at the chain across his open hands, six small colored lights in its links, black sun with a thin gold ring behind him.
+$BLOOK
+===
+@ sb7o | image 1:1
+$BOARD
+KAI: $KA. SERA: $SE. GUNHO: $GU. NARAE: $NA. Place: the snowy observatory steps of {sun-1} at night, a plain black sun with a thin gold ring in the sky, snow falling. The old lantern is the one of {key-lantern}.
+1: one single line of footprints in fresh snow, Kai's boots walking away at the top. 2: Sera sitting on the steps beside a small warm lantern, snow on her shoulders and hair, looking up at him. 3: Kai, caught, turned half away, the golden chain on his wrist straining up at the sky. 4: Kai's open palm holding the chain out, shaking. 5: close on Sera's face lit warm by the lantern, looking at the lantern. 6: her two gloved hands closing his fist round the chain. 7: Gunho and Narae standing in the snow at the foot of the steps, ready for war, Narae with one raised eyebrow. 8: from behind, the four of them side by side, small, looking up at vast dark wings covering the black sun.
+$BLOOK
+===
+@ sb7e | image 1:1
+$BOARD
+KAI: $KS. VEYRA: $VE. SERA: $SE. GUNHO: $GU. NARAE: $NA. Place: the ruined snowy terrace of {terrace-snow}; panels 7 and 8 at the warm ramen stall of {ramen} in falling snow.
+1: Veyra under the plain black sun, proud, one hand turning in the air as if turning a key. 2: Kai hauled off his feet by his golden chain, Gunho, Narae and Sera behind him holding on to him and to each other. 3: extreme close-up: Kai's hand OPENING, the golden chain sliding off his palm. 4: seven animal and giant shapes of pure gold light rising free around Kai, a golden wolf turning its head back to him. 5: Veyra, for the first time afraid. 6: Sera reaching out her hand to a narrow crack of light with Veyra inside it, Veyra looking at the hand, almost taking it. 7: the ramen stall counter: FOUR steaming white bowls in a row, a quiet dark chain lying beside them, one lantern above. 8: Kai and Sera on stools at the counter, tired, at peace, he slurping noodles, Narae asleep against big Gunho.
+$BLOOK
