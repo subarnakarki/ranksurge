@@ -1202,7 +1202,7 @@ From left to right: SERA, the woman of picture 3, back view: short silver hair, 
 Instrumental score for a dark shonen anime boss-fight finale, 90 seconds, following this timing exactly. 0-8s: menacing low brass and slow heavy war drums, a giant villain approaches, held back under dialogue. 8-17s: explodes into fast, aggressive hybrid orchestral battle music, pounding taiko drums, distorted bass, driving staccato strings, heroic brass, one huge hit at 17s. 17-26s: drops to a low tense pulse with uneasy strings, minimal, under dialogue. 26-31s: one deep falling hit, then an eerie shimmering riser. 31-43s: enormous choir and full orchestra, relentless drums, a desperate struggle that keeps climbing. 43-49s: triumphant peak, soaring heroic main theme with brass and choir, one giant final hit at 48s. 49-57s: complete silence except one faint high string note. 57-60s: a soft low heartbeat drum. 60-80s: gentle, warm, hopeful theme on solo piano with soft strings, quiet, under dialogue. 80-90s: the heroic main theme returns slow, warm and full with strings, horns and light drums, and resolves on one long peaceful chord at 88 seconds. Minor key turning to major at the end, modern, epic, no vocals with words.
 ```
 
-## Ending, draft 4 (84.6 s, 480p, 2026-12-29, not approved yet)
+## Ending, draft 4 (84.6 s, 480p, 2026-12-29, approved: "this is good")
 
 Subarna on the ending in the game: Sera's line sounds weird, she should be confused or surprised and ask Kai how he did it, with Narae interrupting; the music does not go over nicely into the next scene; "Then I'm staying." does not make sense. Script and reasons: [plan](../2026-12-29-chapter-1-ending-lines.md). Cost: 37 credits of the 40 agreed.
 

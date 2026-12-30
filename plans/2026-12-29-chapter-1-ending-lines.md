@@ -1,5 +1,6 @@
 # Chapter 1 ending: Sera's question, the music after it, Kai's last line
 
+**Version 1.1** (2026-12-29): draft approved ("this is good. upload it to unity") and live as release 2 of the bucket.
 **Version 1.0** (2026-12-29). Subarna, on the ending in the game: "Nobody binds an Echo. Nobody." sounds weird, she should sound
 confused or surprised and ask Kai how he did it; Narae could interrupt before she finishes; the music does not go over nicely into
 the next scene; "Then I'm staying." does not make sense. Script below approved the same day ("approve all recommendations").
@@ -27,4 +28,6 @@ the next scene; "Then I'm staying." does not make sense. Script below approved t
 
 ## After Subarna's approval of the draft
 
-Upload as `end-old-market.v2.mp4` with a new `videos.txt`. Nothing is uploaded before that.
+Done 2026-12-29: `end-old-market.v2.mp4` (37.9 MB, SHA-256 starts with `d90ac09d`) and a new `videos.txt`, release 2, badge `latest`. Both
+videos downloaded through the game's address match the list. `end-old-market.v1.mp4` stays in the bucket. The two lines of the
+illustrated ending reach players with the next build.

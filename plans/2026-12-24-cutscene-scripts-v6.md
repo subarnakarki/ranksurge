@@ -1,6 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
-**Version 1.21** (2026-12-29): Chapter 1 ending: Sera asks Kai how he did it and Narae cuts her off, and Kai's last line is "Lead the way." Script approved by Subarna; the new video is a draft ([plan](2026-12-29-chapter-1-ending-lines.md)).
+**Version 1.21** (2026-12-29): Chapter 1 ending: Sera asks Kai how he did it and Narae cuts her off, and Kai's last line is "Lead the way." Script and video approved by Subarna, and downloaded by the game ([plan](2026-12-29-chapter-1-ending-lines.md)).
 **Version 1.20** (2026-12-26): Chapter 1 ending draft 3, approved by Subarna ("okay its good now"): the shot of a hand coming up from nowhere is cut, so the scene is 87.5 s and everything after 0:32 comes 1.4 s earlier than its table says. Lines unchanged.
 **Version 1.19** (2026-12-26): Chapter 1 ending rewritten to draft 2, 89 s, with one new line for the Warlord. The flying pot is gone from the Chapter 1 opening.
 **Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet.
