@@ -1,6 +1,6 @@
 @ sb3o | image 1:1
 $BOARD
-KAI: $KC. GUNHO: $GU. Place: the dead subway station of {subway-1}, green glowing resin, darkness, lit mainly by the gold light of Gunho's shield. Monsters exactly {mon3}.
+KAI: $KC. GUNHO: $GU. Place: the dead subway station of {subway-1}, green glowing resin, darkness, lit mainly by the warm gold light of Gunho's shield, which falls clearly on the faces: clean light skin. Deep UNDERGROUND: no rain at all, no water falling, dry faces and hair, only dust in the air. Monsters exactly {mon3}.
 1: black; two big steel gauntlets heave up a jammed metal shutter, a blade of gold light under it. 2: extreme low angle on the floor: an umbrella, a lunch box and one small child's shoe grown over with green resin, Gunho's armored boot stopping beside them. 3: an old iron station gate, its bars bent outward in the clear shape of two big hands; Kai's thumb runs along the bent iron. 4: close on Gunho's face half in shadow, looking down, old grief, his gauntlet resting in the dent. 5: Kai seen over Gunho's shoulder, listening, his guard down. 6: straight up at the ceiling: hundreds of insect broodlings, blue eyes opening in a wave. 7: a marching column of hive soldiers brushes past Kai's shoulder like commuters, Kai frozen among them, eyes wide. 8: low angle, dust flying: Gunho's great glowing shield planted, Kai stepping up shoulder to shoulder with him, both looking into the dark.
 $BLOOK
 ===

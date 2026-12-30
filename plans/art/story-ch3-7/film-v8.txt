@@ -1,0 +1,78 @@
+@ f3a | video 11 director
+$SND a jammed metal shutter groaning open, grit falling, slow armored footsteps on wet tiles, a low electric hum of light, water dripping far away.
+11-second dark cinematic anime scene: GUNHO forces open a station nobody has entered for ten years, and finds what people dropped when they ran.
+CHARACTERS. $GU; $VG. KAI is behind him: $KC.
+$PLAN $SUB
+$CUTS $LOOK $SKIN
+SHOTS.
+1 (0-3.5s) Like panel 1. EXTREME LOW ANGLE from the dark inside: black, then a blade of gold light cuts along the floor under a jammed shutter. Two big steel gauntlets grip its edge and heave; it shrieks upward, dust pours through the light, the shutter rises past the lens. Cut on the shutter wiping the frame.
+2 (3.5-7.5s) Like panel 2. LOW TRACKING shot just above the floor, following the gold light as it slides over things left behind: a folded umbrella, a child's lunch box, one very small shoe, all furred with green resin. A huge armored boot comes down beside the shoe, and stops dead.
+3 (7.5-11s) MEDIUM CLOSE-UP from the floor up: GUNHO looks down at the shoe, his face soft and heavy, and puts one arm out behind him to hold KAI back. 8.0s GUNHO, quietly, gently: "Careful. Step around that one. Please." He steps over it, and his shield light throws the tall shadow of iron gate bars across his face.
+$ACT $TALK2
+===
+@ f3b | video 17 director
+$SND a glove rasping on rusted iron, armor creaking, low hum of the shield, far dripping, his breath.
+17-second dark cinematic anime scene, two friends at an iron gate: KAI finds huge handprints in the metal, and learns whose they are.
+CHARACTERS. $KC; $VK, here curious and lively. $GU; $VG.
+$PLAN $SUB
+$CUTS $LOOK $SKIN
+SHOTS.
+1 (0-4s) Like panel 3. CLOSE TRACKING along the iron bars of an old station gate, bent outward in the clear shape of two big hands; KAI's fingers run along the dent, and the camera rides his arm up to his face, amazed, half laughing. 1.3s KAI: "Whoa. What kind of monster bends solid iron like that?"
+2 (4-8.5s) Like panel 4. CLOSE-UP of the dent: GUNHO's steel gauntlet slides slowly into it. It fits exactly. TILT UP to his face, eyes on the iron. 5.0s GUNHO: "A frightened one." He breathes out. "Those are my hands, Kai."
+3 (8.5-10s) CLOSE-UP: KAI's grin falls off his face. He takes his hand off the iron as if it were hot.
+4 (10-17s) Slow PUSH-IN on GUNHO, his hand still in the dent, looking through the bars at dark stairs behind them, gold light trembling on his face. GUNHO: "I was a riot officer. They ordered me to shut this gate, and there were still people on the stairs. So I held it open." His fingers close on the bar.
+$ACT $TALK2
+===
+@ f3c | video 14 director
+$SND armor creaking, low hum of the shield, far dripping, one wet drop landing, then a faint dry clicking from above.
+14-second dark cinematic anime scene at the bent iron gate: KAI will not let GUNHO blame himself, and then something drips on him.
+CHARACTERS. $KC; $VK, here upset and warm. $GU; $VG.
+$PLAN $SUB
+$CUTS $LOOK $SKIN
+SHOTS.
+1 (0-3s) Like panel 5. OVER GUNHO'S SHOULDER on KAI, who steps in closer, stunned. 0.8s KAI: "All by yourself?! For how long?"
+2 (3-9s) CLOSE-UP on GUNHO, slow PUSH-IN: he lets go of the bar and looks at his open steel hand. GUNHO: "Until my arms gave out. Eleven people made it through." A beat, his jaw tightens. "It wasn't long enough."
+3 (9-11.8s) TWO-SHOT from the side: KAI knocks his fist lightly against GUNHO's chest plate and looks up at him, serious and kind. KAI: "Tell that to the eleven, big guy." GUNHO looks at him, surprised, almost smiling.
+4 (11.8-14s) CLOSE-UP on KAI: one thick green glowing drop lands on his cheek. He wipes it with a thumb, frowns at it, and slowly lifts his face to look straight UP; the camera tilts up with his eyes into the dark.
+$ACT $TALK2
+===
+@ f3d | video 16 director
+$SND near silence, tiny dry clicking of hundreds of claws, held breaths, a low insect hum that grows, then hundreds of claws scraping at once.
+16-second dark cinematic anime scene, funny and frightening: KAI and GUNHO stand under a ceiling full of monsters and dare not move.
+CHARACTERS. $KC; $VK, here a scared, joking whisper. $GU; $VG, here a whisper. MONSTERS: small pale violet insects with one glowing blue eye, exactly the small ones of {mon3}.
+$PLAN $SUB
+$CUTS $LOOK $SKIN
+SHOTS.
+1 (0-3s) Like panel 6. STRAIGHT UP, slow push into the dark ceiling: one blue eye opens. Then five. Then a wave of hundreds opens away down the whole ceiling.
+2 (3-9s) LOW TWO-SHOT from the floor, the blue lights far above them: KAI and GUNHO frozen shoulder to shoulder, heads tipped back, only their eyes move. KAI, whispering out of the corner of his mouth: "Gunho... please tell me that ceiling always had eyes." GUNHO, whispering, not moving: "Hundreds of them. Don't run. Don't even breathe."
+3 (9-14s) CLOSE-UP on KAI, blue light sliding over his face; fear turns into curiosity, he squints. KAI, whispering: "Hold on. We're standing right under them, and they don't even care. What are they looking at?"
+4 (14-16s) STRAIGHT UP: all the blue eyes turn at once, the same way, down the tunnel. The camera WHIP-PANS after their look into motion blur.
+$ACT $TALK2
+===
+@ f3e | video 17 director
+$SND a heavy marching rhythm of hundreds of hard feet, armor plates clacking; then a chain link ringing, and every sound stops dead at 11.5s; then only a thin electric chain hum.
+17-second dark cinematic anime scene: monsters march past KAI and GUNHO like commuters, until KAI's own chain gives them away.
+CHARACTERS. $KC; $VK, here amazed, then panicking. $GU; $VG. MONSTERS: tall violet-grey armored insect soldiers with glowing blue eyes, exactly the big ones of {mon3}.
+$PLAN $SUB
+$CUTS $LOOK $SKIN
+SHOTS.
+1 (0-3s) Starts in motion blur that settles into a LOW TRACKING shot down the platform: rows of insect soldiers marching in step toward the tunnel, legs crossing the lens.
+2 (3-8.5s) Like panel 7. MEDIUM shot inside the column: soldiers stream past KAI on both sides and one bumps his shoulder without looking. He turns on the spot, arms pulled in, staring after them. KAI: "They walked right past us! It's like rush hour down here. Every one of them is late for the same job."
+3 (8.5-11s) CLOSE-UP on GUNHO between passing silhouettes, watching the tunnel, uneasy. GUNHO: "Then who do they work for?"
+4 (11-13s) EXTREME CLOSE-UP: the dark iron chain on KAI's LEFT forearm lights up gold link by link, by itself. All the marching feet behind it stop at the same instant. Silence.
+5 (13-17s) CLOSE-UP on KAI, gold light from below on his face, clapping his right hand over the glowing chain and hissing at it like at a badly behaved dog; behind him, out of focus, hundreds of blue eyes turn toward us. KAI: "No, no, no. Not now! Why do you always pick the worst possible time?!"
+$ACT $TALK2
+===
+@ f3f | video 16 director
+$SND silence, one claw scraping, then a shriek of hundreds, a huge shield slamming into tiles, stone cracking, honeycomb light roaring up, a chain whipping, running feet.
+16-second dark cinematic anime scene, the emotional peak: GUNHO wants to stand alone in front again, and KAI will not let him.
+CHARACTERS. $KC, chain on his LEFT forearm glowing gold, short broad dagger in his right hand; $VK, here shouting, fierce, full of heart. $GU; $VG, here a deep desperate shout. MONSTERS exactly {mon3}.
+$PLAN $SUB
+$CUTS $LOOK $SKIN
+SHOTS.
+1 (0-1.8s) WIDE, still: every blue eye in the dark station is turned on us. One claw scrapes forward. They all leap.
+2 (1.8-6.5s) Like panel 8. LOW ANGLE, impact shake: GUNHO slams his great shield into the floor in front of KAI, tiles crack, gold honeycomb light bursts up and the first monsters smash against it. He looks back over his shoulder, straining. GUNHO, shouting: "Get behind me, Kai! This time I'll hold! I'll hold as long as it takes!"
+3 (6.5-11s) FAST PUSH-IN on KAI behind him, claws hammering on the light; his fear is gone, his eyes burn. KAI, shouting: "You already held that gate alone, Gunho! You've been holding it for ten years!"
+4 (11-14.3s) SIDE TWO-SHOT: KAI strides up level with GUNHO and plants his shoulder and forearm against the shield beside him. KAI: "So move over. Tonight we hold it together!" GUNHO looks at him, eyes wide, and then for the first time he grins.
+5 (14.3-16s) FROM BEHIND, racing after them: together they drive the shield forward and charge into the swarm, chain whipping gold; the gold light swells until it fills the whole frame.
+$ACT $TALK2
