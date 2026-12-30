@@ -33,7 +33,7 @@ VOICES = {
     "doha":     dict(model="en_US-joe-medium", length=1.2, pitch=-2),
     "veyra":    dict(model="en_GB-alba-medium", length=1.12, pitch=-1,
                      fx="aecho=0.8:0.75:70|140:0.35|0.18"),
-    "officer":  dict(model="en_US-norman-medium", length=1.0),
+    "officer":  dict(model="en_US-john-medium", length=1.0, pitch=-1),
     "boss":     dict(model="en_US-john-medium", length=1.12, pitch=-6,
                      fx="lowpass=f=3800,volume=6dB,asoftclip=type=tanh,aecho=0.8:0.6:45|95:0.3|0.18"),
 }

@@ -4,9 +4,9 @@
   {
    "file": "wind.wav",
    "at": 0,
-   "loop_until": 71.29,
+   "loop_until": 71.38,
    "volume": 2.5
   }
  ],
- "out_db": 1.9
+ "out_db": 2.0
 }

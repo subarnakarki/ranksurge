@@ -41,6 +41,11 @@ def build(sc):
         i,p=loud(f"{O}/{sc}.mp4");d=min(-16.5-i,-1.0-p)
         if abs(d)<.3: break
         db+=d
+    if i<-17:   # loud single sounds hold the level down: lift the rest and limit those
+        up=round(-16.5-i,1);q=f"{O}/{sc}-l.mp4"
+        r=run("ffmpeg","-v","error","-y","-i",f"{O}/{sc}.mp4","-map","0","-c:v","copy","-af",f"volume={up}dB,alimiter=limit=0.84:level=false:attack=3:release=80,aresample=48000","-c:a","aac","-b:a","192k","-movflags","+faststart",q)
+        if r.returncode: return sc+" LIMIT "+r.stderr[-400:]
+        os.replace(q,f"{O}/{sc}.mp4");i,p=loud(f"{O}/{sc}.mp4")
     x=f"\n== {sc} {T:.1f}s loud {i} peak {p}\n"+" ".join(f"{p[0]}[{p[2]/24:.1f}-{p[3]/24:.1f} {p[4]:+}dB]" for p in P)
     b=run("ffmpeg","-i",f"{O}/{sc}.mp4","-vf","blackdetect=d=0.05","-an","-f","null","-").stderr
     x+="\nblack: "+"; ".join(re.findall(r"black_start:\S+ black_end:\S+",b))
