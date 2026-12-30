@@ -1,0 +1,232 @@
+{
+ "names": [
+  "g5g",
+  "g5h",
+  "f6b",
+  "f6e",
+  "g6b",
+  "g6d"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: the chain screaming taut, boots and armor scraping over stone, a dagger driven into rock, one deep hum.\n12-second violent dark cinematic anime action scene: the chain obeys VEYRA, and KAI refuses.\nCHARACTERS. KAI at rank A with the sash, exactly <<<image_1>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here screaming with effort. VEYRA, exactly <<<image_3>>>: tall woman, very long silver-white hair, pale violet eyes, very fair skin, black coat with thin violet edges, black gloves, standing still, one hand open.\nREFERENCES. <<<image_4>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the steps and burning terrace of <<<image_5>>>, night, red crystals, embers in the air, no rain. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-3s) Like panel 7. The golden chain snaps straight toward VEYRA's open hand and rips KAI off his feet; he is dragged across the stones on his side, sparks flying, straight past the lens.\n2 (3-8.5s) CLOSE TRACKING with him, his fingers clawing the ground. KAI: \"I don't care who made you! I'm the one who picked you up! So hold... ON!\"\n3 (8.5-10s) On the last word he slams his short broad dagger into the stone; it splits, and he stops dead.\n4 (10-12s) Like panel 8. LOW ANGLE: he kneels at her feet, an arm's length away, the chain quivering between them, glaring up at her.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     },
+     {
+      "role": "image_references",
+      "value": "7f190afe-d92f-44de-9c33-2c4019ffef26"
+     },
+     {
+      "role": "image_references",
+      "value": "f86eb96c-39de-4efa-9195-ace747cf1632"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 12,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: the taut chain humming, soft wind, one delighted breath of a laugh, violet light tearing like silk.\n22-second dark cinematic anime scene: VEYRA is delighted, and KAI makes her a promise.\nCHARACTERS. VEYRA, exactly <<<image_1>>>: tall woman, very long silver-white hair, pale violet eyes, very fair skin, black coat with thin violet edges, black gloves; soft, low, calm woman's voice with a faint echo, here delighted, proud of him. KAI at rank A with the sash, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here hoarse, burning with anger.\nREFERENCES. <<<image_4>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. <<<image_5>>> is a second storyboard page, same rule. PLACE, first frame to last: the steps and burning terrace of <<<image_6>>>, night, red crystals, embers in the air, no rain. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-9.5s) CLOSE-UP on VEYRA bending down to him, her white hair falling round her face, eyes shining. VEYRA: \"Wonderful! Five Echoes, and still so stubborn! Bring me two more, little hunter. I'll be waiting where it all began.\"\n2 (9.5-19s) CLOSE-UP on KAI, he pushes himself up on the dagger until his face is level with hers. KAI: \"I'm not bringing you anything! I'm coming to drag you home, and you're going to look her in the eye and say you're sorry!\"\n3 (19-22s) Like panel 5 of the second page. EXTREME CLOSE-UP of her smile; she closes her hand, folds away into violet light, and one spark floats up and turns warm gold.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     },
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "7f190afe-d92f-44de-9c33-2c4019ffef26"
+     },
+     {
+      "role": "image_references",
+      "value": "e46b2c6c-07a3-4d3f-af92-4b7661bac36d"
+     },
+     {
+      "role": "image_references",
+      "value": "f86eb96c-39de-4efa-9195-ace747cf1632"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 22,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: wind from below, a wooden staff humming one shaky note that grows, boots on floating stone.\n19-second dark cinematic anime scene: NARAE has finally understood what her staff has been trying to tell her.\nCHARACTERS. NARAE, exactly <<<image_1>>>, face exactly <<<image_2>>>: young woman, warm kind face, her own hair, outfit and staff exactly as on her sheet; warm, quick, kind woman's voice, here fussing, then quiet. KAI at rank A with the sash, exactly <<<image_3>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly <<<image_4>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here light, a little too light.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the broken floating streets of <<<image_6>>>, violet light from below, no ground, no rain. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-4.5s) Like panel 3. EXTREME CLOSE-UP of the green light in the head of her staff trembling; RACK FOCUS to KAI climbing ahead over floating stones, looking back. KAI: \"Your staff's humming. Is somebody hurt?\"\n2 (4.5-12.5s) Like panel 4. TRACKING up with NARAE jumping from stone to stone after him, waving her free hand. NARAE: \"It's been doing that since the towers. I checked Sera. I checked Gunho. I even checked the cat!\"\n3 (12.5-17s) CLOSE-UP: she stops, the humming loud, and her voice drops. NARAE: \"It only hums when I stand next to you.\"\n4 (17-19s) CLOSE-UP on KAI from the front: he has heard; his smile stiffens, he turns away and walks faster.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "dbaefbc3-15af-4f0a-b7c9-c1b99ac24ffe"
+     },
+     {
+      "role": "image_references",
+      "value": "f66b30c4-4706-406f-98ea-78f954c1ffb6"
+     },
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "467cd37f-4c3e-40ef-a1c6-3cd817fb1add"
+     },
+     {
+      "role": "image_references",
+      "value": "50081e03-0edf-4642-9a7d-3bbd27d6f987"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 19,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: hundreds of claws and knees touching stone in a long wave, a staff humming, slow steps.\n23-second dark cinematic anime scene, frightening and then very kind: monsters kneel to KAI, and NARAE tells him why he is not one of them.\nCHARACTERS. NARAE, exactly <<<image_1>>>, face exactly <<<image_2>>>: young woman, warm kind face, her own hair, outfit and staff exactly as on her sheet; warm, quick, kind woman's voice, here shaken, then warm and firm. KAI at rank A with the sash, exactly <<<image_3>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly <<<image_4>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here begging. MONSTERS exactly <<<image_5>>>, kneeling.\nREFERENCES. <<<image_6>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the broken floating streets of <<<image_7>>>, violet light from below, no ground, no rain. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-5s) Like panel 7. WIDE TRACKING shot: they walk down a lane of kneeling monsters that goes on and on, heads bowing as KAI passes. NARAE: \"They're kneeling. Kai... they're kneeling to you.\"\n2 (5-9s) CLOSE-UP on KAI, looking straight ahead, jaw tight. KAI: \"Don't say it. Please don't say it.\"\n3 (9-20s) CLOSE-UP on NARAE walking beside him, then stepping in front of him, looking up. NARAE: \"You leave half your dinner out for that cat, and you think nobody sees. No monster does that. That's what I was going to say.\"\n4 (20-23s) CLOSE-UP on KAI: that hits him; he swallows and cannot answer. The golden chain on his LEFT wrist lifts and points straight ahead.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "dbaefbc3-15af-4f0a-b7c9-c1b99ac24ffe"
+     },
+     {
+      "role": "image_references",
+      "value": "f66b30c4-4706-406f-98ea-78f954c1ffb6"
+     },
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "447ac47e-b13c-4a5d-9ca0-aaa9f8e0bd0a"
+     },
+     {
+      "role": "image_references",
+      "value": "467cd37f-4c3e-40ef-a1c6-3cd817fb1add"
+     },
+     {
+      "role": "image_references",
+      "value": "50081e03-0edf-4642-9a7d-3bbd27d6f987"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 23,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a violet rush of sound breaking off; floating rocks, a chain clinking in shaking hands, stone starting to fold and groan.\n16-second dark cinematic anime scene: KAI comes back from a memory that changes his whole life.\nCHARACTERS. KAI at full rank A, exactly <<<image_1>>>: long black coat threaded with thin violet light, black fur collar, steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT arm in purple-bronze chitin, crimson sash, golden chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here stunned, quiet, sick with guilt.\nREFERENCES. <<<image_3>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the throne of <<<image_4>>>, violet light, floating stones, no rain. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-2.5s) Like panel 3. EXTREME CLOSE-UP: his two hands holding the golden chain exactly as a small boy would hold it, shaking.\n2 (2.5-7s) TILT UP to his face, violet light draining out of his eyes. KAI: \"It was her. She did this to all of us.\"\n3 (7-14s) Slow PUSH-IN, he looks down at the chain with horror. KAI: \"And the thing that held the door open... I've been wearing it since I was nine.\"\n4 (14-16s) WIDE: behind him the whole violet world folds in on itself; white light rushes over him.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "8f660616-bbe9-44d1-a1a1-3bef5ba9b2fc"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "c8640fdd-ecd8-4e9b-a9a2-eb4e875b6153"
+     },
+     {
+      "role": "image_references",
+      "value": "454ac15a-fb04-45e9-86dd-42d63cb34f31"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 16,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: soft rain, a long low crack rolling across the sky, a deep tone; chain links chiming one last time.\n27-second dark cinematic anime scene under a breaking sky: KAI understands that he has been turning the key all along.\nCHARACTERS. SERA, exactly <<<image_1>>>, face exactly <<<image_2>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice, here a frightened whisper. KAI at full rank A, exactly <<<image_3>>>: long black coat threaded with thin violet light, black fur collar, steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT arm in purple-bronze chitin, crimson sash, golden chain on his LEFT forearm; face exactly <<<image_4>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here broken, ashamed.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the wet night street of <<<image_6>>>, soft rain, warm lamps. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-8.5s) Like panel 7. CLOSE-UP on SERA in the rain, face lifted, thin white-gold light sliding over it. SERA: \"That's not what a door sounds like when it closes.\" She turns to him. \"Kai, what did we just do?\"\n2 (8.5-13s) CLOSE-UP on KAI, looking up, a black sun in his eyes. KAI: \"It was never a door. It was a lock.\"\n3 (13-23.5s) Like panel 8. Slow PUSH-IN: he looks down at the chain across his open hands, six small colored lights in its links. KAI: \"Every Echo I took, every rank I climbed, I was so proud of it... And all that time I was turning the key for her.\"\n4 (23.5-27s) EXTREME CLOSE-UP: the six lights go out one by one. In the wet black of the last link hangs a plain black disc with a thin gold ring.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "8f660616-bbe9-44d1-a1a1-3bef5ba9b2fc"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "c8640fdd-ecd8-4e9b-a9a2-eb4e875b6153"
+     },
+     {
+      "role": "image_references",
+      "value": "5d4cb980-766f-41c8-a549-e9fa08c41342"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 27,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

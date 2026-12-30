@@ -108,12 +108,12 @@ $END
 ===
 @ f4d | video 16 director
 $SND rain, a shard plinking into water, then at the very end one huge deep thud like a heartbeat under the street.
-16-second dark cinematic anime scene, a bitter old man against a stubborn boy: the officer shouts what everyone believes, and KAI answers.
+16-second dark cinematic anime scene, an argument in the rain between a bitter officer and a stubborn young hunter: the officer says what everyone believes, and KAI answers.
 CHARACTERS. $OF; $VO, here losing his temper, bitter. $KB; $VK, here fierce, certain.
 REFERENCES. {sb4o} $PG {sbx} is a second storyboard page, same rule. $PLTOW $STY
 SHOTS.
 1 (0-1.2s) A glass shard hits a puddle, rings run outward.
-2 (1.2-10s) Like panel 1 of the second page. CLOSE-UP on the OFFICER, handheld PUSH-IN, stepping up to KAI, jabbing a finger at his chest. OFFICER: "You think this is a joke? You're born with your rank, boy, and you die with it! Ten years, nine thousand hunters, and not one has ever climbed!"
+2 (1.2-10s) Like panel 1 of the second page. CLOSE-UP on the OFFICER, handheld PUSH-IN; he shakes the broken scanner in the air, rain flying off his glasses. OFFICER: "You think this is a joke? You're born with your rank, boy, and you die with it! Ten years, nine thousand hunters, and not one has ever climbed!"
 3 (10-14s) CLOSE-UP on KAI, rain running down his face; he does not step back, he leans in. KAI: "Then write my name down. Because I'm not done yet!"
 4 (14-16s) Like panel 6. Straight down on the puddle at their feet: it jumps, perfect rings running outward, and every window mirrored in it lights up blue.
 $END

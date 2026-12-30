@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Notes which Higgsfield job belongs to which picture or clip, and downloads the finished files.
+"""Notes which Higgsfield job belongs to which picture, clip or sound, and downloads the finished files.
 
 Usage: python3 film_jobs.py <folder> <session.jsonl> <download folder>
 Reads the batch calls and results out of a Claude session log. A batch must have been sent as
@@ -22,7 +22,7 @@ for line in open(log):
     except ValueError: continue
     if not isinstance(content, list): continue
     for c in content:
-        if c.get("type") == "tool_use" and re.search(r"generate_(image|video)_batch$", c["name"]):
+        if c.get("type") == "tool_use" and re.search(r"generate_(image|video|audio)_batch$", c["name"]):
             r = c["input"].get("requests")
             if isinstance(r, str):
                 try: r = json.loads(r)
@@ -42,7 +42,7 @@ for line in open(log):
                             n, p = byi[j["index"]]
                             takes.append({"name": n, "job": j["job_id"], "seconds": p.get("duration", 0), "file": os.path.basename(f)})
                 for m in re.finditer(r'"job_id":"([0-9a-f-]{36})"((?:(?!"job_id").)*)', t, flags=re.S):
-                    u = re.search(r'"(https://[^"]+\.(?:png|jpe?g|mp4|webp))"', m.group(2))
+                    u = re.search(r'"(https://[^"]+\.(?:png|jpe?g|mp4|webp|mp3|wav))"', m.group(2))
                     if u: urls[m.group(1)] = u.group(1)
 refs = json.load(open(os.path.join(folder, "refs.json")))
 last = {}
@@ -54,7 +54,7 @@ for t in takes:
     ext = os.path.splitext(t["url"])[1]
     newest = [x for x in takes if x["name"] == t["name"] and x["url"]][-1]
     name = t["name"] if t is newest else f'{t["name"]}~{t["take"]}'
-    if t is newest and not t["seconds"]: refs[t["name"]] = t["job"]
+    if t is newest and not t["seconds"] and ext not in (".mp3", ".wav"): refs[t["name"]] = t["job"]
     stamp, path = os.path.join(out, "." + t["job"]), os.path.join(out, name + ext)
     if not os.path.exists(stamp):
         subprocess.run(["curl", "-sf", "-o", stamp, t["url"]], check=True)
