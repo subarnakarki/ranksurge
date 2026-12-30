@@ -33,6 +33,7 @@ VOICES = {
     "doha":     dict(model="en_US-joe-medium", length=1.2, pitch=-2),
     "veyra":    dict(model="en_GB-alba-medium", length=1.12, pitch=-1,
                      fx="aecho=0.8:0.75:70|140:0.35|0.18"),
+    "officer":  dict(model="en_US-norman-medium", length=1.0),
     "boss":     dict(model="en_US-john-medium", length=1.12, pitch=-6,
                      fx="lowpass=f=3800,volume=6dB,asoftclip=type=tanh,aecho=0.8:0.6:45|95:0.3|0.18"),
 }
@@ -45,18 +46,12 @@ def strings(src):
     return re.findall(r'"((?:[^"\\]|\\.)*)"', src)
 
 
-def array_block(src, name):
-    m = re.search(r"string\[\]\[\]\[?\]?\s+" + name + r"\s*=\s*\{(.*?)\};", src, re.S)
-    return m.group(1)
-
-
 def script():
     """The scenes in Story.cs, in order: [(scene id, [(speaker, text), ...]), ...]."""
     src = open(STORY, encoding="utf-8").read()
     dists = re.findall(r'id = "([^"]+)", name = "([^"]+)"', open(GAMEDATA, encoding="utf-8").read()[
         open(GAMEDATA, encoding="utf-8").read().index("Districts ="):])
-    # Scenes written out line by line (the prologue and the approved chapters), then the tables for the rest.
-    written = src[src.index("PrologueId, title"):src.index("// One opening")]
+    written = src[src.index("PrologueId, title"):src.index("public static string OpeningId")]
     scenes, names = [], {"PrologueId": "prologue", "OpeningId": "open-", "EndingId": "end-"}
     for part in re.split(r"new StoryScene \{ id = ", "new StoryScene { id = " + written)[1:]:
         who, d = re.match(r"(\w+)(?:\((\d+)\))?", part).groups()
@@ -65,26 +60,6 @@ def script():
             args = strings(call.group(2))
             lines.append(("narrator", args[0]) if call.group(1) == "N" else ("boss", args[2]) if call.group(1) == "B" else (args[0], args[1]))
         scenes.append((names[who] + (dists[int(d)][0] if d else ""), lines))
-    # null in a table: that scene is written out line by line above.
-    opens = [strings(m.group(1)) if m.group(1) else None
-             for m in re.finditer(r"\bnull\b|new\[\]\s*\{([^{}]*)\}", array_block(src, "open"))]
-    boss = [strings(m.group(1)) if m.group(1) else None
-            for m in re.finditer(r"\bnull\b|new\[\]\s*\{([^{}]*)\}", array_block(src, "bossLine"))]
-    ends = []
-    for grp in re.finditer(r"\bnull\b|new\[\]\s*\{((?:\s*new\[\]\s*\{[^{}]*\},?)+)\s*\}", array_block(src, "end")):
-        ends.append([strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", grp.group(1))] if grp.group(1) else None)
-    extra_src = re.search(r"string\[\]\s+openExtra\s*=\s*\{(.*?)\};", src, re.S).group(1)
-    extra = [m.group(1) for m in re.finditer(r'null|"((?:[^"\\]|\\.)*)"', extra_src)]
-    assert len(opens) == len(boss) == len(ends) == len(extra), (len(opens), len(boss), len(ends), len(extra))
-    for d, (did, dname) in enumerate(dists[-len(opens):]):  # the tables end with the last district
-        if opens[d]:
-            opening = [("narrator", dname + "."), (opens[d][0], opens[d][1])]
-            if extra[d] is not None:
-                opening.append(("narrator", extra[d]))
-            opening.append(("narrator", "Somewhere at the end of the breach, it waits."))
-            scenes.append(("open-" + did, opening))
-        if ends[d]:
-            scenes.append(("end-" + did, [("boss", boss[d][2])] + [(w, t) for w, t in ends[d]]))
     return scenes
 
 

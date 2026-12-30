@@ -51,11 +51,9 @@ namespace Ranksurge.Core
             new StorySpeaker { id = "mina", name = "Narae Seol", hex = "#86EFAC", voice = "Gentle and careful, the healer who notices everything." },
             new StorySpeaker { id = "doha", name = "Gunho Pyo", hex = "#FCA5A5", voice = "Big, slow and kind. Short sentences." },
             new StorySpeaker { id = "veyra", name = "Veyra", hex = "#C4B5FD", voice = "Soft and almost kind, with an echo on the voice." },
+            new StorySpeaker { id = "officer", name = "Bureau Officer", hex = "#CBD5E1", voice = "Flat, dry and formal. An older man who has stopped being surprised." },
             new StorySpeaker { id = "boss", name = "", hex = "#F87171", voice = "A deep growl, processed and distorted." },
         }.ToDictionary(x => x.id);
-
-        static StoryLine N(string text, string bg = "arena", string cam = "pan", string fx = null, string show = null, string left = null, string right = null) =>
-            new StoryLine { speaker = "narrator", text = text, bg = bg, cam = cam, fx = fx, show = show, left = left, right = right };
 
         static StoryLine S(string speaker, string text, string left, string right = null, string bg = "arena", string cam = "still", string fx = null, string show = null) =>
             new StoryLine { speaker = speaker, text = text, bg = bg, cam = cam, fx = fx, show = show, left = left, right = right };
@@ -67,7 +65,7 @@ namespace Ranksurge.Core
 
         static StoryScene[] Build()
         {
-            var list = new List<StoryScene>
+            return new[]
             {
                 new StoryScene { id = PrologueId, title = "Prologue: The Night the Market Woke", kind = StoryKind.Prologue, district = 0, lines = new[]
                 {
@@ -83,8 +81,7 @@ namespace Ranksurge.Core
                     S("sera", "Then stay behind me, rookie. And try not to die.", "kai", "sera", "arena", "push", "rift,embers", "stallskulk"),
                     S("kai", "That was the night the market woke. And so did my chain.", "kai", "sera", "arena", "orbit", "embers", "stallskulk"),
                 }},
-                // Chapter 1 as approved on 2026-12-25 (plans/2026-12-24-cutscene-scripts-v6.md). What is not written out here comes from
-                // the tables below until its script is approved.
+                // Chapter 1 as approved on 2026-12-25 (plans/2026-12-24-cutscene-scripts-v6.md).
                 new StoryScene { id = OpeningId(0), title = "Chapter 1: Old Market", kind = StoryKind.Opening, district = 0, lines = new[]
                 {
                     S("sera", "Goblins don't share. So why is it all going into one pile?", "kai", "sera", "arena", "pan", "smoke", "strongbox"),
@@ -123,89 +120,97 @@ namespace Ranksurge.Core
                     S("kai", "Does it ever go out?", "kai", "sera", "arena", "still", "embers"),
                     S("sera", "Not while I'm here.", "kai", "sera", "arena", "push", "embers"),
                 }},
-            };
-
-            // One opening and one ending per district from the second on, in map order (null: written out above).
-            string[][] open =
-            {
-                null,
-                new[] { "doha", "Subway Line 9. The tunnels hum. Every tunnel points to the city centre." },
-                new[] { "sera", "The Skyline Towers are bending. The steel is moving on its own, and the Association has sealed off the streets." },
-                new[] { "kai", "Every guild in Kaelport is fighting over the Red Spire. Nobody's watching what's climbing out of it." },
-                new[] { "mina", "The Rift Core. This is where the first breach opened ten years ago. I can feel it breathing." },
-                new[] { "sera", "The Hollow Sun is rising over the city. If it opens all the way, there won't be a Kaelport to save." },
-            };
-            // An optional narrator line after the opening speaker, per district (null: none).
-            string[] openExtra =
-            {
-                null, null, null,
-                "The Spire never sleeps. Its clubs stayed open even after the breach climbed out of the basement.",
-                null,
-                "The wraiths fear one thing. Light.",
-            };
-            string[][] bossLine =
-            {
-                null,
-                new[] { "ant", "Hive Knight", "The hive guards the path. The path belongs to her." },
-                new[] { "golem", "Iron Colossus", "*steel screams as the towers rise to their feet*" },
-                new[] { "orc", "Crimson Warlord", "Guilds, Association, hunters. All of you bleed the same colour." },
-                new[] { "demon", "Rift Sovereign", "I remember the first door. I remember who opened it." },
-                new[] { "drake", "Eclipse Wyrm", "*the sun goes dark*" },
-            };
-            string[][][] end =
-            {
-                null,
-                new[] { new[] { "narrator", "The Hive Knight's Echo grew over Kai's left arm as living chitin, breathing green light." },
-                        new[] { "narrator", "Deep in the tunnels, the hive's walls were carved with a map of Kaelport. Every breach was drawn on it, joined by one line." },
-                        new[] { "doha", "They're connected. All of them." },
-                        new[] { "sera", "Then someone is joining them on purpose." } },
-                new[] { new[] { "narrator", "Kai bound the Colossus. Its blue core burned into his chest, and his right gauntlet came back riveted steel." },
-                        new[] { "narrator", "The Colossus came apart in the wind. The Association arrived an hour later and asked how last spring's E rank had done it." },
-                        new[] { "kai", "I'm not an E rank any more." },
-                        new[] { "sera", "Careful. They don't like hunters they can't measure." } },
-                new[] { new[] { "narrator", "The Crimson Warlord's banner tore free and knotted itself at Kai's waist, a skull for a clasp." },
-                        new[] { "narrator", "At the top of the Spire, someone was waiting." },
-                        new[] { "veyra", "Sera. You kept the lantern lit. How sweet." },
-                        new[] { "sera", "Veyra. You died in the first breach." },
-                        new[] { "veyra", "I found something better on the other side. Bring the boy to the Rift Core, and you'll see it too." } },
-                new[] { new[] { "narrator", "Kai bound the Sovereign. Rift light threaded violet through his coat, and his chain learned to strike through rifts." },
-                        new[] { "narrator", "Its memories poured in: Veyra, ten years ago, opening the first door on purpose." },
-                        new[] { "kai", "Veyra didn't die in the first breach. Veyra made it." },
-                        new[] { "mina", "And every breach since has been feeding something. The Hollow Sun." } },
-                new[] { new[] { "narrator", "The Wyrm was the last Echo. Black-gold scale closed over Kai's shoulders, a dark sun rose behind him, and every chain turned gold." },
-                        new[] { "narrator", "Kai turned every bound Echo against the Hollow Sun and closed it, one chain at a time." },
-                        new[] { "veyra", "You've only closed a door, little hunter. There are other cities, and other doors." },
-                        new[] { "narrator", "Veyra slipped through the last crack before it sealed. Kaelport slept under a quiet sky for the first time in ten years." },
-                        new[] { "sera", "Rest tonight. Tomorrow we find out where that crack leads." } },
-            };
-
-            for (int i = 0; i < open.Length; i++)
-            {
-                int d = i + 1;
-                string dName = GameData.Districts[d].name, boss = bossLine[i]?[0];
-                if (open[i] != null)
+                // Chapters 3 to 7, filmed on 2026-12-30 from the same scripts (plans/2026-12-30-chapters-3-to-7.md).
+                new StoryScene { id = OpeningId(2), title = "Chapter 3: Subway Line 9", kind = StoryKind.Opening, district = 2, lines = new[]
                 {
-                    var opening = new List<StoryLine>
-                    {
-                        N($"{dName}.", "arena", "rise", d >= 5 ? "rift,embers" : "smoke"),
-                        S(open[i][0], open[i][1], "kai", open[i][0] == "kai" ? "sera" : open[i][0], "arena", "pan", "rift"),
-                    };
-                    if (openExtra[i] != null) opening.Add(N(openExtra[i], "arena", "pan", d >= 5 ? "rift,embers" : "smoke"));
-                    opening.Add(N("Somewhere at the end of the breach, it waits.", "arena", "push", "rift,dark", boss));
-                    list.Add(new StoryScene { id = OpeningId(d), title = $"Chapter {d + 1}: {dName}", kind = StoryKind.Opening, district = d, lines = opening.ToArray() });
-                }
-
-                if (end[i] == null) continue;
-                var ending = new List<StoryLine> { B(boss, bossLine[i][1], bossLine[i][2], "kai", d >= 5 ? "shake,flash,rift" : "shake") };
-                foreach (var l in end[i])
+                    S("doha", "I took this train to work.", "kai", "doha", "arena", "pan", "smoke"),
+                    S("kai", "Do they always stare?", "kai", "doha", "arena", "push", "smoke", "broodling"),
+                    S("doha", "They are not looking at us.", "kai", "doha", "arena", "still", "smoke", "broodling"),
+                    S("kai", "They're all walking to the city center.", "kai", "doha", "arena", "pan", "smoke", "ant"),
+                    S("doha", "Behind me.", "kai", "doha", "arena", "still", "rift,dark"),
+                    S("kai", "Beside you.", "kai", "doha", "arena", "push", "rift,dark"),
+                }},
+                new StoryScene { id = EndingId(2), title = "Chapter 3: Subway Line 9 (ending)", kind = StoryKind.Ending, district = 2, lines = new[]
                 {
-                    string who = l[0];
-                    if (who == "narrator") ending.Add(N(l[1], "arena", "orbit", ending.Count == 1 ? "bind,embers" : "embers"));
-                    else ending.Add(S(who, l[1], "kai", who == "kai" ? "sera" : who, "arena", "still", who == "veyra" ? "rift,dark" : null));
-                }
-                list.Add(new StoryScene { id = EndingId(d), title = $"Chapter {d + 1}: {dName} (ending)", kind = StoryKind.Ending, district = d, lines = ending.ToArray() });
-            }
-            return list.ToArray();
+                    B("ant", "Hive Knight", "The path... belongs... to her."),
+                    S("kai", "To who?", "kai", "m:ant", "arena", "orbit", "bind,embers"),
+                    S("doha", "The market. The harbor. Here.", "kai", "doha", "arena", "pan", "smoke"),
+                    S("sera", "I know this hand.", "kai", "sera", "arena", "push", "smoke"),
+                    S("kai", "Whose?", "kai", "sera", "arena", "still", "smoke"),
+                    S("sera", "Someone who's dead.", "kai", "sera", "arena", "still", "smoke"),
+                    S("kai", "Then let's get ahead of the pen.", "kai", "sera", "arena", "push", "embers"),
+                }},
+                new StoryScene { id = OpeningId(3), title = "Chapter 4: Skyline Towers", kind = StoryKind.Opening, district = 3, lines = new[]
+                {
+                    S("officer", "Riftwarden Bureau. This street is closed.", "kai", null, "arena", "pan", "smoke", "rivetling"),
+                    S("officer", "You're registered as an E-rank.", "kai", null, "arena", "still", "smoke"),
+                    S("kai", "Your paperwork's slow.", "kai", null, "arena", "push", "smoke"),
+                    S("sera", "Arrest him later.", "kai", "sera", "arena", "still", "shake", "golem"),
+                    S("kai", "The city was building something. And it wasn't for us.", "kai", null, "arena", "rise", "rift,dark"),
+                }},
+                new StoryScene { id = EndingId(3), title = "Chapter 4: Skyline Towers (ending)", kind = StoryKind.Ending, district = 3, lines = new[]
+                {
+                    S("kai", "There you are again.", "kai", "m:golem", "arena", "push", "shake,rift", "golem"),
+                    S("sera", "Is that yours?", "kai", "sera", "arena", "orbit", "bind,embers"),
+                    S("kai", "Not all of it.", "kai", "sera", "arena", "still", "embers"),
+                    S("officer", "No hunter climbs four ranks. What are you?", "kai", null, "arena", "push", "smoke"),
+                    S("kai", "Ask who put that there.", "kai", "sera", "arena", "still", "embers"),
+                    S("sera", "They already know.", "kai", "sera", "arena", "push", "embers"),
+                }},
+                new StoryScene { id = OpeningId(4), title = "Chapter 5: Red Spire", kind = StoryKind.Opening, district = 4, lines = new[]
+                {
+                    S("sera", "Six guilds. One tower. Not one of them is looking up.", "kai", "sera", "arena", "pan", "smoke"),
+                    S("kai", "They're not fighting over the Spire. They're the bait.", "kai", "sera", "arena", "rise", "embers", "emberwing"),
+                    S("kai", "Sera?", "kai", "sera", "arena", "still", "embers"),
+                    S("sera", "...Nothing. I thought I knew that light.", "kai", "sera", "arena", "push", "rift,embers"),
+                }},
+                new StoryScene { id = EndingId(4), title = "Chapter 5: Red Spire (ending)", kind = StoryKind.Ending, district = 4, lines = new[]
+                {
+                    B("orc", "Crimson Warlord", "Guilds. Bureau. Hunters. You all bleed the same color."),
+                    S("kai", "So stop spilling it.", "kai", "m:orc", "arena", "orbit", "bind,embers"),
+                    S("veyra", "Sera. You kept my lantern lit.", "kai", "veyra", "arena", "push", "rift,dark"),
+                    S("sera", "I was thirteen. I looked for you for a year.", "kai", "sera", "arena", "still", "rift"),
+                    S("veyra", "I found something better.", "kai", "veyra", "arena", "still", "rift,dark"),
+                    S("veyra", "Bring me my chain, little hunter. The Rift Core.", "kai", "veyra", "arena", "push", "rift,dark,shake"),
+                    S("kai", "I'm not bringing you anything. I'm coming anyway.", "kai", "veyra", "arena", "push", "rift,embers"),
+                }},
+                new StoryScene { id = OpeningId(5), title = "Chapter 6: Rift Core", kind = StoryKind.Opening, district = 5, lines = new[]
+                {
+                    S("mina", "It's breathing.", "kai", "mina", "arena", "rise", "rift,embers"),
+                    S("kai", "It's sleeping. Don't wake it.", "kai", "mina", "arena", "still", "rift"),
+                    S("mina", "Why aren't they attacking?", "kai", "mina", "arena", "pan", "rift", "demon"),
+                    S("kai", "Because they think I'm supposed to be here.", "kai", "mina", "arena", "push", "rift", "demon"),
+                    S("mina", "We can still turn around.", "kai", "mina", "arena", "still", "rift,shake", "breachmaw"),
+                    S("kai", "If I turn around, it's still here.", "kai", "mina", "arena", "push", "rift,dark", "breachmaw"),
+                }},
+                new StoryScene { id = EndingId(5), title = "Chapter 6: Rift Core (ending)", kind = StoryKind.Ending, district = 5, lines = new[]
+                {
+                    B("demon", "Rift Sovereign", "I remember the first door. I remember who opened it.", "kai", "shake,flash,rift"),
+                    S("kai", "Veyra made the first breach. And this was hers.", "kai", "m:demon", "arena", "orbit", "bind,embers"),
+                    S("mina", "It's closed. Kai, you closed it!", "kai", "mina", "arena", "still", "embers"),
+                    S("sera", "That wasn't a door closing.", "kai", "sera", "arena", "rise", "crack,shake,dark"),
+                    S("kai", "It was a lock. And I just opened it.", "kai", "sera", "arena", "push", "crack,rift"),
+                }},
+                new StoryScene { id = OpeningId(6), title = "Chapter 7: Hollow Sun", kind = StoryKind.Opening, district = 6, lines = new[]
+                {
+                    S("kai", "I spent all year trying to climb. I never asked what I was climbing toward.", "kai", null, "arena", "rise", "embers", "wraith"),
+                    S("kai", "It's getting stronger than me. If I stay here, she can't have it.", "kai", "sera", "arena", "push", "embers"),
+                    S("sera", "She made a key. You were nine, and you picked it up. It's yours.", "kai", "sera", "arena", "still", "embers"),
+                    S("doha", "Beside you.", "kai", "doha", "arena", "still", "embers"),
+                    S("mina", "They hate the light. Good.", "kai", "mina", "arena", "pan", "rift,embers", "wraith"),
+                }},
+                new StoryScene { id = EndingId(6), title = "Chapter 7: Hollow Sun (ending)", kind = StoryKind.Ending, district = 6, lines = new[]
+                {
+                    B("drake", "Eclipse Wyrm", "*the sun goes dark*", "kai", "shake,flash,rift"),
+                    S("veyra", "Seven Echoes in one chain. Thank you, little hunter.", "kai", "veyra", "arena", "orbit", "bind,embers"),
+                    S("veyra", "That is the key to the last door.", "kai", "veyra", "arena", "push", "rift,dark"),
+                    S("kai", "A key turns both ways.", "kai", "veyra", "arena", "push", "embers,flash"),
+                    S("veyra", "There are other cities, Sera. Other doors.", "kai", "veyra", "arena", "still", "rift,dark"),
+                    S("sera", "Rest tonight.", "kai", "sera", "arena", "still", "embers"),
+                    S("kai", "And tomorrow?", "kai", "sera", "arena", "still", "embers"),
+                    S("sera", "Tomorrow we find that crack.", "kai", "sera", "arena", "push", "embers"),
+                }},
+            };
         }
 
         public static string OpeningId(int district) => "open-" + GameData.Districts[district].id;

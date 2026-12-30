@@ -90,7 +90,7 @@ namespace Ranksurge.Tests
             Assert.IsNull(Story.BeforeFight(s, 0, 0, Difficulty.Hard));
         }
 
-        /// <summary>The lines Subarna approved (plans/2026-12-24-cutscene-scripts-v6.md, Chapter 2 in ...-29-cutscene-scripts-v7-draft.md), word for word and in order.</summary>
+        /// <summary>The lines Subarna approved (plans/2026-12-24-cutscene-scripts-v6.md, Chapters 2 to 7 in ...-29-cutscene-scripts-v7-draft.md), word for word and in order.</summary>
         [Test]
         public void TheApprovedScenesSayTheApprovedLines()
         {
@@ -137,6 +137,75 @@ namespace Ranksurge.Tests
                 "Kai: Then we don't chase smugglers anymore. We chase that.",
                 "Kai: Does it ever go out?",
                 "Sera Vance: Not while I'm here.");
+            Says(Story.OpeningId(2),
+                "Gunho Pyo: I took this train to work.",
+                "Kai: Do they always stare?",
+                "Gunho Pyo: They are not looking at us.",
+                "Kai: They're all walking to the city center.",
+                "Gunho Pyo: Behind me.",
+                "Kai: Beside you.");
+            Says(Story.EndingId(2),
+                "Hive Knight: The path... belongs... to her.",
+                "Kai: To who?",
+                "Gunho Pyo: The market. The harbor. Here.",
+                "Sera Vance: I know this hand.",
+                "Kai: Whose?",
+                "Sera Vance: Someone who's dead.",
+                "Kai: Then let's get ahead of the pen.");
+            Says(Story.OpeningId(3),
+                "Bureau Officer: Riftwarden Bureau. This street is closed.",
+                "Bureau Officer: You're registered as an E-rank.",
+                "Kai: Your paperwork's slow.",
+                "Sera Vance: Arrest him later.",
+                "Kai: The city was building something. And it wasn't for us.");
+            Says(Story.EndingId(3),
+                "Kai: There you are again.",
+                "Sera Vance: Is that yours?",
+                "Kai: Not all of it.",
+                "Bureau Officer: No hunter climbs four ranks. What are you?",
+                "Kai: Ask who put that there.",
+                "Sera Vance: They already know.");
+            Says(Story.OpeningId(4),
+                "Sera Vance: Six guilds. One tower. Not one of them is looking up.",
+                "Kai: They're not fighting over the Spire. They're the bait.",
+                "Kai: Sera?",
+                "Sera Vance: ...Nothing. I thought I knew that light.");
+            Says(Story.EndingId(4),
+                "Crimson Warlord: Guilds. Bureau. Hunters. You all bleed the same color.",
+                "Kai: So stop spilling it.",
+                "Veyra: Sera. You kept my lantern lit.",
+                "Sera Vance: I was thirteen. I looked for you for a year.",
+                "Veyra: I found something better.",
+                "Veyra: Bring me my chain, little hunter. The Rift Core.",
+                "Kai: I'm not bringing you anything. I'm coming anyway.");
+            Says(Story.OpeningId(5),
+                "Narae Seol: It's breathing.",
+                "Kai: It's sleeping. Don't wake it.",
+                "Narae Seol: Why aren't they attacking?",
+                "Kai: Because they think I'm supposed to be here.",
+                "Narae Seol: We can still turn around.",
+                "Kai: If I turn around, it's still here.");
+            Says(Story.EndingId(5),
+                "Rift Sovereign: I remember the first door. I remember who opened it.",
+                "Kai: Veyra made the first breach. And this was hers.",
+                "Narae Seol: It's closed. Kai, you closed it!",
+                "Sera Vance: That wasn't a door closing.",
+                "Kai: It was a lock. And I just opened it.");
+            Says(Story.OpeningId(6),
+                "Kai: I spent all year trying to climb. I never asked what I was climbing toward.",
+                "Kai: It's getting stronger than me. If I stay here, she can't have it.",
+                "Sera Vance: She made a key. You were nine, and you picked it up. It's yours.",
+                "Gunho Pyo: Beside you.",
+                "Narae Seol: They hate the light. Good.");
+            Says(Story.EndingId(6),
+                "Eclipse Wyrm: *the sun goes dark*",
+                "Veyra: Seven Echoes in one chain. Thank you, little hunter.",
+                "Veyra: That is the key to the last door.",
+                "Kai: A key turns both ways.",
+                "Veyra: There are other cities, Sera. Other doors.",
+                "Sera Vance: Rest tonight.",
+                "Kai: And tomorrow?",
+                "Sera Vance: Tomorrow we find that crack.");
         }
 
         [Test]
