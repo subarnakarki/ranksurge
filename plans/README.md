@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Cutscene scripts v8, draft](2026-12-30-cutscene-scripts-v8-draft.md) | Chapters 3 to 7 rewritten: scenes that flow, narration, music, and one thread through the season | 0.1: waits for Subarna's approval, nothing filmed |
+| [Cutscene scripts v8, draft](2026-12-30-cutscene-scripts-v8-draft.md) | Chapters 3 to 7 rewritten: scenes that flow, narration, music, and one thread through the season | 0.3: story liked, new dialogue waits for Subarna's approval, nothing filmed |
 | [Chapters 3 to 7, filmed](2026-12-30-chapters-3-to-7.md) | Ten story videos, an opening and an ending for each chapter from Subway Line 9 to the Hollow Sun, with their lines and voice clips in the game | 1.1: live in the video bucket, waits for review and Subarna's check on a phone |
 | [One hunter page](2026-12-30-one-hunter-page.md) | The team pinned at the top of the hunter list and of every hunter's page, with gear, skills and training on that one page; best gear for all four in 2 taps instead of 14 | 1.0: built, waits for review and a phone check |
 | [Chapter 2 ending, draft 2](2026-12-30-chapter-2-ending-draft-2.md) | The Harbor 7 ending to the v7 script: the chain pulls by itself, Sera relights the old lantern | 1.2: approved, lines in the game, video not uploaded yet |
