@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace Ranksurge.Game
 {
     /// <summary>
-    /// The one place a team is changed. Tapping a hunter puts them in at once; a full team asks who they replace. Every
+    /// Picking the team for a fight, with who is good or weak in it. Tapping a hunter puts them in at once; a full team asks who they replace. Every
     /// change is saved as it is made and can be undone, so there is nothing to confirm.
     /// </summary>
     public sealed class TeamScreen : GameScreen
@@ -39,18 +39,15 @@ namespace Ranksurge.Game
 
         readonly Fight _fight;
         readonly Action _back;
-        readonly HashSet<string> _new;
         int _slot = -1, _filter;
         string _wants, _said;
         List<string> _undo;
 
         /// <param name="back">Where the main button and Back go. Left out, the hunter list.</param>
         /// <param name="slot">A slot to start on.</param>
-        /// <param name="fresh">Hunters to mark as new.</param>
-        /// <param name="wants">A hunter to bring into a full team: the screen opens asking who they replace.</param>
-        public TeamScreen(Fight fight = null, Action back = null, int slot = -1, IEnumerable<string> fresh = null, string wants = null)
+        public TeamScreen(Fight fight = null, Action back = null, int slot = -1)
         {
-            _fight = fight; _back = back; _slot = slot; _wants = wants; _new = new HashSet<string>(fresh ?? new string[0]);
+            _fight = fight; _back = back; _slot = slot;
         }
 
         public override string Place => $"{base.Place} {_filter}";
@@ -156,7 +153,7 @@ namespace Ranksurge.Game
         void Bench(RectTransform dock)
         {
             var keys = Progression.RosterKeys(Save).Where(k => _filter == 0 || (_filter == 1 ? Suits(k) > 0 : _filter == 2 ? TeamHelp.Shields(Save, k) : TeamHelp.Heals(Save, k)))
-                .OrderBy(k => Save.team.Contains(k)).ThenByDescending(k => _new.Contains(k)).ThenBy(k => Expeditions.Away(Save, k))
+                .OrderBy(k => Save.team.Contains(k)).ThenBy(k => Expeditions.Away(Save, k))
                 .ThenByDescending(k => Suits(k)).ThenByDescending(k => Progression.Power(Save, k)).ToList();
             var view = Scroll.Make(dock, "bench", 0, 378, 0, 302);
             int unmet = GameData.Hunters.Keys.Count(k => !Progression.Owns(Save, k));
@@ -174,7 +171,7 @@ namespace Ranksurge.Game
             Rift.Portrait(card.transform, key, w, 236);
             var tb = Icons.TypeBadgeFor(card.transform, key);
             if (tb) tb.rectTransform.At(0, 1, 10, -10, 60, 60);
-            if (inTeam || _new.Contains(key)) Tag(card.transform, inTeam ? "In team" : "New", inTeam ? Rift.Text : Rift.Ask);
+            if (inTeam) Tag(card.transform, "In team", Rift.Text);
             Rift.Words(card.transform, $"{Rift.First(key)}  <size=34><color=#B9B2C8>Lv {Progression.LevelOf(Save, key)}</color></size>", 42, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Strip(true, -244, 56, 14);
             Rift.Words(card.transform, TeamHelp.Role(key), Rift.Small, Rift.Dim, TextAnchor.UpperLeft).Fits().rectTransform.Strip(true, -298, 94, 14);
             if (away) Rift.Words(card.transform, AwayLine(key), Rift.Small, Rift.Ask, TextAnchor.MiddleLeft, true).Fits().rectTransform.Strip(false, 8, 46, 14);
@@ -203,7 +200,7 @@ namespace Ranksurge.Game
             if (!string.IsNullOrEmpty(on))
             {
                 Rift.Button(dock, "Take out " + Rift.First(on), TakeOut).Rt().At(0, 0, Rift.Side, 226, Rift.Wide / 2 - 10, 132);
-                Rift.Button(dock, Rift.Whose(on) + " gear", () => App.Show(new GearScreen(on, () => App.Show(this)))).Rt().At(1, 0, -Rift.Side, 226, Rift.Wide / 2 - 10, 132);
+                Rift.Button(dock, "Gear and skills", () => { _said = null; _undo = null; App.Show(new HunterScreen(on, () => App.Show(this))); }).Rt().At(1, 0, -Rift.Side, 226, Rift.Wide / 2 - 10, 132);
             }
             else if (AllIn) Rift.Button(dock, "Recruit more hunters", () => App.Show(new RecruitScreen())).Rt().Strip(false, 226, 132, Rift.Side);
             else Rift.Words(dock, "Changes are saved as you make them.", 38, Rift.Dim, TextAnchor.MiddleCenter).rectTransform.Strip(false, 240, 100, Rift.Side);

@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-30: The team always shows on the hunter pages, and one page holds a hunter's gear, skills and training, per Subarna ("We need to heavily reduce the amount of clicks"). Our choices, open to change: the separate Gear screen goes, and best gear goes on in one tap with Undo instead of a preview. See plans/2026-12-30-one-hunter-page.md.
 - 2026-12-30: The Chapter 2 opening, script and video, is approved and goes out without an HD version, per Subarna ("approved. this version is fine. we dont need hd but make the reccomended fixes"). See plans/2026-12-29-chapter-2-opening-draft-2.md.
 - 2026-12-29: Bosses become the hardest fight of their chapter and the story goes faster: about day 4, 9 and 14 for a busy player who spends well, instead of 7, 16 and 30, per Subarna (chose "Middle" of three measured options, quoted as day 4, 10 and 17 before the final tuning). Replaces the pace agreed on 2026-12-23. See plans/2026-12-29-difficulty-curve-and-boss-peaks.md.
 - 2026-12-29: Kai's chain was Veyra's, and he found it at nine, on the day the sky broke. One short line plays before the second and third fights of each chapter. Both per Subarna ("yes to all three"). The rest of the script draft is still to be approved. See plans/2026-12-29-cutscene-scripts-v7-draft.md.

@@ -308,10 +308,8 @@ namespace Ranksurge.Game
                 .rectTransform.AtC(0, 1, 500, -116, 560, 40);
             Ui.Text(panel.transform, $"Power <color=#FFCF6B>{Progression.Power(Save, key):N0}</color>", 28, Palette.TextDim, TextAnchor.MiddleLeft)
                 .rectTransform.AtC(0, 1, 500, -160, 560, 40);
-            var gear = Ui.Button(panel.transform, "Gear", () => App.Show(new GearScreen(key, () => App.Show(new HomeScreen()))), Ui.Style.Primary, 30);
-            gear.GetComponent<RectTransform>().AtC(0, 0, 330, 60, 200, 76);
-            var more = Ui.Button(panel.transform, "Details", () => App.Show(new HunterScreen(key, 0)), Ui.Style.Secondary, 30);
-            more.GetComponent<RectTransform>().AtC(0, 0, 550, 60, 200, 76);
+            var more = Ui.Button(panel.transform, "Gear and skills", () => App.Show(new HunterScreen(key, () => App.Show(new HomeScreen()))), Ui.Style.Primary, 30);
+            more.GetComponent<RectTransform>().AtC(0, 0, 440, 60, 420, 76);
             var close = Ui.Button(panel.transform, "✕", DismissCard, Ui.Style.Ghost, 30);
             close.GetComponent<RectTransform>().AtC(1, 1, -50, -50, 72, 72);
         }
