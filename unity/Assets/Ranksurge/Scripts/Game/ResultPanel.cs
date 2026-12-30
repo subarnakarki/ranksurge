@@ -54,6 +54,8 @@ namespace Ranksurge.Game
             {
                 if (!Tutorial.Active(_save))
                     _fixes = TeamAdvice.For(_save, Breach.Enemies(_district, _breach, _o.tier), _review, _oaths).Take(3).ToList();
+                // A free change is picked already. One that costs something never is: the main button would spend it unasked.
+                if (_fixes.Count > 0 && _fixes[0].Paid) _pick = -1;
                 Lost();
             }
             g.alpha = 0;

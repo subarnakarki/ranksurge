@@ -180,5 +180,54 @@ namespace Ranksurge.Tests
             Assert.Throws<RulesException>(() => TeamAdvice.Buy(s, f));
             Assert.AreEqual(0, s.inventory.Single().enhance); Assert.AreEqual(f.cost - 1, s.gold);
         }
+
+        [Test]
+        public void ManyLevelsAreBoughtTogetherOrNotAtAll()
+        {
+            var s = Rich(2000000);
+            var f = Paid(s).First(x => x.kind == TeamFix.Kind.Enhance);
+            Assert.Greater(f.steps, 1);
+            foreach (int now in new[] { 1, Gear.MaxEnhance - 1 })
+            {
+                s.inventory.Single().enhance = now;
+                Assert.Throws<RulesException>(() => TeamAdvice.Buy(s, f));
+                Assert.AreEqual(now, s.inventory.Single().enhance); Assert.AreEqual(2000000, s.gold);
+            }
+        }
+
+        [Test]
+        public void NoSkillTheOathForbidsIsOffered()
+        {
+            foreach (var oath in new[] { OathId.NoUltimate, OathId.NoHealing })
+            {
+                int without = 0;
+                foreach (var who in new[] { "haru", "mina" })
+                    foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
+                    {
+                        // Everything is maxed but this one move, so it is the only skill there is to offer.
+                        var s = Rich(50000);
+                        s.kai.skillLevels = new[] { 5, 5, 5 };
+                        foreach (var h in s.hunters) h.skillLevels = new[] { 5, 5, 5 };
+                        s.Hunter(who).skillLevels[(int)slot] = 1;
+                        var move = Battle.SkillsFor(Progression.UnitDefOf(s, who)).First(x => x.slot == slot);
+                        bool forbidden = oath == OathId.NoUltimate ? slot == SkillSlot.Ultimate : move.kind == SkillKind.Heal;
+                        Assert.IsTrue(Paid(s).Any(f => f.kind == TeamFix.Kind.Skill));
+                        Assert.AreEqual(!forbidden, TeamAdvice.For(s, Breach.Enemies(3, 0), null, new[] { oath }).Any(f => f.kind == TeamFix.Kind.Skill), $"{who} {slot} under {oath}");
+                        if (forbidden) without++;
+                    }
+                Assert.Greater(without, 0, "the oath forbids one of them");
+            }
+        }
+
+        [Test]
+        public void SpeedAndCritGearCanBeSuggestedToo()
+        {
+            foreach (var slot in new[] { GearSlot.Boots, GearSlot.Ring, GearSlot.Accessory })
+            {
+                var s = Rich(50000);
+                s.inventory.Single().slot = slot;
+                Assert.IsTrue(Paid(s).Any(f => f.kind == TeamFix.Kind.Enhance), slot.ToString());
+            }
+        }
     }
 }
