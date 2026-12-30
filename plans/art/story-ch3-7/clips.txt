@@ -28,15 +28,15 @@ The clip opens on the first picture and keeps it: same faces, same skin, same cl
 LEFT, $GU; $VG. RIGHT, $KC; $VK. Place {subway-1}.
 $SKIN
 
-ACTION, in order. (0-1s) Both look slowly up at the ceiling past the camera, pale blue light on their faces, lips closed. (1-3s) Only Kai speaks, dry, quiet. KAI: "Do they always stare?" (3-3.6s) A beat. (3.6-6.2s) Only Gunho speaks, slow. GUNHO: "They are not looking at us." (6.2-7s) Both hold still.
+ACTION, in order. (0-1s) Both look slowly up at the ceiling past the camera; the warm gold light of the shield stays on their faces the whole time, lips closed. (1-3s) Only Kai speaks, dry, quiet. KAI: "Do they always stare?" (3-3.6s) A beat. (3.6-6.2s) Only Gunho speaks, slow. GUNHO: "They are not looking at us." (6.2-7s) Both hold still.
 
 $TALK
 $LOOK
 ===
-@ o3d | video 7 precision
+@ o3d | video 7 from k3o3
 $SND hundreds of hard insect feet marching in step on tile, a low hum, clicking.
 
-The picture IS {k3o3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 FOREGROUND LEFT, $GU. FOREGROUND RIGHT, $KC; $VK. BEHIND, HIVE SOLDIERS and TUNNEL BROODLINGS exactly {mon3}.
 $SKIN
 
@@ -45,10 +45,10 @@ ACTION, in order. The column behind them marches steadily from left to right the
 $TALK
 $LOOK
 ===
-@ o3e | video 7 precision
+@ o3e | video 7 from k3o4
 $SND the hum drops lower, then two blades scrape together far off in the dark; one heavy armored step; the shield ringing on tile.
 
-The picture IS {k3o4}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 LEFT, $GU; $VG. RIGHT, $KC; $VK. Place {subway-1}.
 $SKIN
 
@@ -85,10 +85,10 @@ SHOTS. (0-2.5s) Wide, Kai left with his back half to us, the knight right in fro
 $MUTE
 $LOOK
 ===
-@ e3c | video 5 precision
+@ e3c | video 5 from k3e2
 $SND total silence, one drop of water, plates clicking softly.
 
-The picture IS {k3e2}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KB; $VK. Place {subway-4}.
 $SKIN
 
@@ -97,10 +97,10 @@ ACTION, in order. (0-1.5s) He turns the new arm a little, green light moving on 
 $TALK
 $LOOK
 ===
-@ e3d | video 9 precision
+@ e3d | video 9 from k3e3
 $SND silence, dripping, armor plates shifting, a faint hum from the shield.
 
-The picture IS {k3e3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $GU; $VG. Place {map-wall}.
 $SKIN
 
@@ -109,10 +109,10 @@ ACTION, in order. (0-2s) He lifts the shield; gold light slides over the wall an
 $TALK
 $LOOK
 ===
-@ e3e | video 11 precision
+@ e3e | video 11 from k3e4
 $SND silence, dripping, fingertips brushing stone.
 
-The picture IS {k3e4}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 RIGHT, $SE; $VS, here quiet. LEFT, $KB; $VK. The small stone lantern is carved into the wall.
 $SKIN
 
@@ -121,10 +121,10 @@ ACTION, in order. (0-2s) Her fingertips follow the green line and stop on the ca
 $TALK
 $LOOK
 ===
-@ e3f | video 8 precision
+@ e3f | video 8 from k3e5
 $SND chitin creaking under strain, a low pulse, leather gripping.
 
-The picture IS {k3e5}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KB; $VK. Place {map-wall}.
 $SKIN
 
@@ -150,10 +150,10 @@ ACTION, in order. The bent tower behind sways slowly, the small steel figures cl
 $TALK
 $LOOK
 ===
-@ o4b | video 9 precision
+@ o4b | video 9 from k4o2
 $SND rain, groaning steel, a scanner humming, one sharp electric crack.
 
-The picture IS {k4o2}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 RIGHT, $OF; a $VO. LEFT, $KB; $VK.
 $SKIN
 
@@ -162,10 +162,10 @@ ACTION, in order. (0-1.5s) The officer moves the scanner's blue light over Kai's
 $TALK
 $LOOK
 ===
-@ o4c | video 5 precision
+@ o4c | video 5 from k4o3
 $SND pavement breaking, a deep stone growl, a sword sliding free, rain.
 
-The picture IS {k4o3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $SE; $VS. BEHIND, a TOWER GOLEM exactly the right creature of {mon4}.
 $SKIN
 
@@ -202,10 +202,10 @@ ACTION, in order. The giant sinks onto its hands, dust falling from its shoulder
 $TALK
 $LOOK
 ===
-@ e4b | video 5 precision
+@ e4b | video 5 from k4e2
 $SND one huge slow heartbeat, wind.
 
-The picture IS {k4e2}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KB; $VK. Place {skyline-4}.
 $SKIN
 
@@ -290,10 +290,10 @@ $SND wind rushing past, thunder far off, then soft rain and lanterns creaking on
 
 The camera falls back from the rooftop through cloud and rain, down between the dark towers, over old tiled roofs with warm windows, and comes to rest in the street. $HOLD
 ===
-@ o5a | video 9 precision
+@ o5a | video 9 from k5o1
 $SND deep club bass through walls as a dull thump, a crowd fighting, shouts, steel on steel, all behind.
 
-The picture IS {k5o1}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 RIGHT, $SE; $VS. LEFT, $KE. Place {spire-1}.
 $SKIN
 
@@ -313,10 +313,10 @@ SHOTS. (0-3.5s) The camera tilts up along the giant red crystal: what looked lik
 $MUTE
 $LOOK
 ===
-@ o5c | video 8 precision
+@ o5c | video 8 from k5o2
 $SND wings overhead, the crowd still fighting far behind, wind.
 
-The picture IS {k5o2}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KE; $VK. Place {spire-1}.
 $SKIN
 
@@ -353,10 +353,10 @@ $SND a burning banner tearing loose, wind, fire crackling, then far thunder.
 
 A big burning crimson banner tears loose and blows right across the lens from right to left, filling the whole picture with fire. When it has passed, the plaza behind it is empty: the cracked road to the crystal tower. $HOLD
 ===
-@ e5a | video 10 precision
+@ e5a | video 10 from k5e1
 $SND fire crackling, a hoarse laugh, chains creaking.
 
-The picture IS {k5e1}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 The CRIMSON WARLORD exactly {warlord}; a $VW. Place {spire-4}.
 $SKIN
 
@@ -376,10 +376,10 @@ SHOTS. (0-3s) Wide, Kai left, the kneeling warlord right: Kai pulls the golden c
 $MUTE
 $LOOK
 ===
-@ e5c | video 5 precision
+@ e5c | video 5 from k5e2
 $SND the drums have stopped; wind, one last ember.
 
-The picture IS {k5e2}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KH; $VK. Place {spire-4}.
 $SKIN
 
@@ -388,10 +388,10 @@ ACTION, in order. (0-1.5s) The crimson cloth settles at his waist. He looks down
 $TALK
 $LOOK
 ===
-@ e5d | video 9 precision
+@ e5d | video 9 from k5e3
 $SND slow single hand claps with a soft echo, then only wind and rain.
 
-The picture IS {k5e3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $VE; a $VV. Place {spire-top}.
 $SKIN
 
@@ -400,10 +400,10 @@ ACTION, in order. The small black sun turns slowly over her palm the whole time,
 $TALK
 $LOOK
 ===
-@ e5e | video 9 precision
+@ e5e | video 9 from k5e4
 $SND wind, rain on steel, her breath shaking.
 
-The picture IS {k5e4}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $SE; $VS, here breaking with anger. Place {spire-top}.
 $SKIN
 
@@ -412,10 +412,10 @@ ACTION, in order. The blade trembles slightly the whole time. (0-1.5s) Lips clos
 $TALK
 $LOOK
 ===
-@ e5f | video 9 precision
+@ e5f | video 9 from k5e3
 $SND wind, rain, a low hum from the small black sun; a chain rattling once.
 
-The picture IS {k5e3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $VE; a $VV. Place {spire-top}.
 $SKIN
 
@@ -441,10 +441,10 @@ $SND a soft inward rush of air, one small chime, then soft rain and lanterns cre
 
 The woman folds away into violet light like cloth drawn through a ring; the light shrinks to one single small spark in the dark. The spark turns warm gold, swings, and is a lantern on a string in the rain; the camera draws back from it and comes to rest in the street. $HOLD
 ===
-@ o6a | video 9 precision
+@ o6a | video 9 from k6o1
 $SND a gigantic slow breath in and out, like wind in a cave, stones knocking softly.
 
-The picture IS {k6o1}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 RIGHT, $NA; $VN, here almost whispering. LEFT, $KH; $VK. Place {rift-1}.
 $SKIN
 
@@ -464,10 +464,10 @@ SHOTS. (0-3.5s) Camera gliding past street lamps that hang upside down in the vi
 One voice from off screen, nobody on screen speaks: NARAE, $VN, here whispering, between second 3 and second 5.5: "Why aren't they attacking?" Only these words. No subtitles, no text, no logos.
 $LOOK
 ===
-@ o6c | video 8 precision
+@ o6c | video 8 from k6o3
 $SND the slow giant breath, a chain humming under tension, slow steps, many knees touching stone.
 
-The picture IS {k6o3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KH; $VK. RIFT IMPS and SHARDLINGS exactly {mon6}. Place {rift-1}.
 $SKIN
 
@@ -476,10 +476,10 @@ ACTION, in order. He walks slowly toward us, the chain floating straight ahead o
 $TALK
 $LOOK
 ===
-@ o6d | video 9 precision
+@ o6d | video 9 from k6o4
 $SND a huge wet yawn of stone, the slow giant breath, cloth pulled tight.
 
-The picture IS {k6o4}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 RIGHT, $NA; $VN. LEFT, $KH; $VK. BEHIND, the BREACH MAW, the right creature of {mon6}.
 $SKIN
 
@@ -493,10 +493,10 @@ $SND the slow giant breath in, a rush of light, then the breath out and quiet.
 
 Violet light pours out of the huge round mouth and fills the whole picture, swallowing the two people. Then it draws back slowly like a breath and the same dark flat floor is there among floating streets, empty. $HOLD
 ===
-@ e6a | video 11 precision
+@ e6a | video 11 from k6e1
 $SND the giant breath, slower and slower; chains humming.
 
-The picture IS {k6e1}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 The RIFT SOVEREIGN exactly {sovereign}; a $VR. Place {rift-4}. It has no mouth: the voice comes from the dark face, nothing moves but the light in its eyes.
 $SKIN
 
@@ -574,10 +574,10 @@ SHOTS. One shot, low camera on the wet broken street looking up at the whole nig
 $MUTE
 $LOOK
 ===
-@ e6h | video 6 precision
+@ e6h | video 6 from k6e6
 $SND a very low note far away, wind dying.
 
-The picture IS {k6e6}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $SE; $VS, here flat with dread. Place {broken-sky}.
 $SKIN
 
@@ -586,10 +586,10 @@ ACTION, in order. (0-2s) The thin white-gold light spreads over her lifted face,
 $TALK
 $LOOK
 ===
-@ e6i | video 9 precision
+@ e6i | video 9 from k6e7
 $SND a very low note far away, links chiming softly.
 
-The picture IS {k6e7}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KA; $VK. Place {broken-sky}.
 $SKIN
 
@@ -603,10 +603,10 @@ $SND a very low note, wind, then soft rain and lanterns shaking on a string.
 
 The camera rises slowly to the black sun in the broken sky, then tilts down again under the same sky over old tiled roofs and comes to rest in the street, the lanterns on their strings shaking. $HOLD
 ===
-@ o7a | video 10 precision
+@ o7a | video 10 from k7o1
 $SND wind, snow hissing into fire bowls, one very low far note.
 
-The picture IS {k7o1}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $KA. ECLIPSE WRAITHS, the left creature of {mon7}, far behind. Place {terrace-snow}.
 $SKIN
 
@@ -615,10 +615,10 @@ ACTION, in order. He stands still on the steps, snow and embers falling, coat mo
 $TALK
 $LOOK
 ===
-@ o7b | video 11 precision
+@ o7b | video 11 from k7o2
 $SND wind, a chain pulled tight and humming, snow hissing.
 
-The picture IS {k7o2}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 LEFT, $KA; $VK. RIGHT, $SE. Place {terrace-snow}.
 $SKIN
 
@@ -627,10 +627,10 @@ ACTION, in order. The loose end of the golden chain strains straight up at the s
 $TALK
 $LOOK
 ===
-@ o7c | video 12 precision
+@ o7c | video 12 from k7o3
 $SND wind softer, links clicking as the fist closes, snow.
 
-The picture IS {k7o3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 RIGHT, $SE; $VS, warm here. LEFT, $KA. Place {terrace-snow}.
 $SKIN
 
@@ -639,10 +639,10 @@ ACTION, in order. (0-1.5s) Her two gloved hands close his fist round the chain, 
 $TALK
 $LOOK
 ===
-@ o7d | video 9 precision
+@ o7d | video 9 from k7o4
 $SND a shield ringing on stone, a staff lighting with a clear hum, ghostly hissing.
 
-The picture IS {k7o4}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 LEFT, $GU; $VG. RIGHT, $NA; $VN. BEHIND, ECLIPSE WRAITHS, the left creature of {mon7}. Place {terrace-snow}.
 $SKIN
 
@@ -662,10 +662,10 @@ SHOTS. (0-3.5s) On the top step the sentinel stands with its back half turned; i
 $MUTE
 $LOOK
 ===
-@ o7f | video 5 precision
+@ o7f | video 5 from k7o5
 $SND four pairs of boots on snowy stone, wind, a sword ringing.
 
-The picture IS {k7o5}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 From left to right GUNHO exactly {gunho}, KAI exactly {kai-a}, SERA exactly {sera}, NARAE exactly {narae}. Place {terrace-snow}.
 $SKIN
 
@@ -679,10 +679,10 @@ $SND a gust of snow, wind, a very low far note, fire in the bowls.
 
 A gust whips snow across the whole lens, white for a moment; the camera glides up over the last steps and settles on the wide empty terrace under the black sun. $HOLD
 ===
-@ e7a | video 7 precision
+@ e7a | video 7 from k7e1
 $SND stone breaking, a dying roar, a chain whipping and biting, embers.
 
-The picture IS {k7e1}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 The ECLIPSE WYRM exactly {wyrm}. KAI, small, from behind, the back view of {kai-a}. Place {sun-4}.
 $SKIN
 
@@ -702,10 +702,10 @@ SHOTS. (0-5s) Kai from the waist up, face whole and three-quarter front: black a
 One voice from off screen, Kai's lips stay closed: VEYRA, a $VV, between second 4.5 and second 9: "Seven Echoes in one chain. Thank you, little hunter." Only these words. No subtitles, no text, no logos.
 $LOOK
 ===
-@ e7c | video 8 precision
+@ e7c | video 8 from k7e3
 $SND a very low note, the sky cracking softly like ice, wind.
 
-The picture IS {k7e3}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $VE; a $VV. Place {sun-4}.
 $SKIN
 
@@ -714,10 +714,10 @@ ACTION, in order. Behind her the plain black sun stands still; thin white-gold c
 $TALK
 $LOOK
 ===
-@ e7d | video 11 precision
+@ e7d | video 11 from k7e4
 $SND a chain snapping tight, boots skidding on snowy stone, four people straining, then the skidding stops.
 
-The picture IS {k7e4}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 FRONT, $KS; $VK. BEHIND in a row GUNHO exactly {gunho}, NARAE exactly {narae}, SERA exactly {sera}, all gripping the same golden chain. Place {sun-4}.
 $SKIN
 
@@ -737,10 +737,10 @@ SHOTS. (0-2.5s) Kai throws the golden chain up into the sky with his whole body.
 $MUTE
 $LOOK
 ===
-@ e7f | video 9 precision
+@ e7f | video 9 from k7e6
 $SND a very low note growing thinner, wind.
 
-The picture IS {k7e6}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 $VE; a $VV.
 $SKIN
 
@@ -749,10 +749,10 @@ ACTION, in order. The crack of light slowly narrows round her the whole time. (0
 $TALK
 $LOOK
 ===
-@ e7g | video 14 precision
+@ e7g | video 14 from k7e7
 $SND quiet snow, four people breathing, far ordinary city noise: a tram bell, a dog, voices.
 
-The picture IS {k7e7}. $ONE
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
 From left to right GUNHO exactly {gunho}; $KS, but without the ring behind his head; $VK; SERA, exactly {sera} and {sera-faces}; $VS; NARAE exactly {narae}.
 $SKIN
 

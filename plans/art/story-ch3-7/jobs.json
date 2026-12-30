@@ -621,7 +621,7 @@
   "seconds": 7,
   "file": "req-v1.json",
   "take": 1,
-  "url": null
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_163806_7c989afd-94f7-4b9f-90f8-2762d00c9d76.mp4"
  },
  {
   "name": "o3e",
@@ -941,7 +941,7 @@
   "seconds": 9,
   "file": "req-v1-4.json",
   "take": 1,
-  "url": null
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_163850_758e1499-7a3a-4e16-8e0a-6ff387a213aa.mp4"
  },
  {
   "name": "o6e",
@@ -1117,7 +1117,7 @@
   "seconds": 14,
   "file": "req-v1-6.json",
   "take": 1,
-  "url": null
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_163930_61660e3d-0cea-446a-96ce-bf6067c8fbe8.mp4"
  },
  {
   "name": "e7h",
@@ -1166,5 +1166,125 @@
   "file": "req-v1b.json",
   "take": 1,
   "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_164145_45aa99f3-bdb3-4184-a7a0-bd389435508d.mp4"
+ },
+ {
+  "name": "o3a",
+  "job": "870e8ace-84a9-4e94-ae8b-7ebc101929ac",
+  "seconds": 7,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_870e8ace-84a9-4e94-ae8b-7ebc101929ac.mp4"
+ },
+ {
+  "name": "o3c",
+  "job": "ce3b63e8-4959-4ac1-be57-2c0286c914e9",
+  "seconds": 7,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_ce3b63e8-4959-4ac1-be57-2c0286c914e9.mp4"
+ },
+ {
+  "name": "e3a",
+  "job": "b1f7a3f8-8bcc-4536-a33a-f32d58054b0f",
+  "seconds": 7,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_b1f7a3f8-8bcc-4536-a33a-f32d58054b0f.mp4"
+ },
+ {
+  "name": "o4a",
+  "job": "4a73842b-9c3f-4dea-8a6c-d2be3d788ce2",
+  "seconds": 7,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165139_4a73842b-9c3f-4dea-8a6c-d2be3d788ce2.mp4"
+ },
+ {
+  "name": "e4a",
+  "job": "1bae038f-85d1-40e0-9c60-18bac6e4dc4b",
+  "seconds": 6,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_1bae038f-85d1-40e0-9c60-18bac6e4dc4b.mp4"
+ },
+ {
+  "name": "e4d",
+  "job": "e8333e02-f560-46e6-8087-2f73218ebe2a",
+  "seconds": 9,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": null
+ },
+ {
+  "name": "e4e",
+  "job": "9e3a5ee8-cf0e-41ba-919f-06897ac2c9ab",
+  "seconds": 8,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_9e3a5ee8-cf0e-41ba-919f-06897ac2c9ab.mp4"
+ },
+ {
+  "name": "e4f",
+  "job": "b7b6fe34-9295-468d-8611-baa2623d3b78",
+  "seconds": 5,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_b7b6fe34-9295-468d-8611-baa2623d3b78.mp4"
+ },
+ {
+  "name": "e4h",
+  "job": "b8ddaf02-8cfe-48c3-8950-5d63e7707ebe",
+  "seconds": 4,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_b8ddaf02-8cfe-48c3-8950-5d63e7707ebe.mp4"
+ },
+ {
+  "name": "e4i",
+  "job": "2a614d70-51d8-4893-9d3b-7259124d88c4",
+  "seconds": 5,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_2a614d70-51d8-4893-9d3b-7259124d88c4.mp4"
+ },
+ {
+  "name": "o5e",
+  "job": "09ddba7e-918e-4b43-bc82-8cb4a4f84909",
+  "seconds": 9,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165138_09ddba7e-918e-4b43-bc82-8cb4a4f84909.mp4"
+ },
+ {
+  "name": "e5h",
+  "job": "5d1ec039-660a-43ce-bde7-0b71c1e3012e",
+  "seconds": 10,
+  "file": "req-v2.json",
+  "take": 2,
+  "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3NPfa2KSVJrzmt428evHXhS66pq/hf_20261230_165143_5d1ec039-660a-43ce-bde7-0b71c1e3012e.mp4"
+ },
+ {
+  "name": "e6c",
+  "job": "0d6d7ac5-b80b-41ef-ae1c-1ca77567458b",
+  "seconds": 9,
+  "file": "req-v2-2.json",
+  "take": 2,
+  "url": null
+ },
+ {
+  "name": "e6e",
+  "job": "f6b35e0c-eeb6-49f2-97e8-af372736eb48",
+  "seconds": 10,
+  "file": "req-v2-2.json",
+  "take": 2,
+  "url": null
+ },
+ {
+  "name": "e6f",
+  "job": "f79995e2-9f9f-472e-8514-1124efbdb00a",
+  "seconds": 7,
+  "file": "req-v2-2.json",
+  "take": 2,
+  "url": null
  }
 ]

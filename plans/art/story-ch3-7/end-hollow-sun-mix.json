@@ -1,0 +1,12 @@
+{
+ "narration": [],
+ "effects": [
+  {
+   "file": "wind.wav",
+   "at": 0,
+   "loop_until": 75.46,
+   "volume": 3
+  }
+ ],
+ "out_db": 0.6
+}
