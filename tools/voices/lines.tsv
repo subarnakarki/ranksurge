@@ -21,9 +21,14 @@ end-old-market-04	mina	Hold still. I'm Narae. I fix people.
 end-old-market-05	doha	Gunho. I stand in front of them.
 end-old-market-06	sera	The Lantern House has a bed free.
 end-old-market-07	kai	Lead the way.
-open-harbor-7-00	narrator	Harbor 7.
-open-harbor-7-01	mina	Smugglers are selling breach cores at Harbor 7. Someone is buying all of them, and paying with gold that doesn't exist.
-open-harbor-7-02	narrator	Somewhere at the end of the breach, it waits.
+open-harbor-7-00	mina	Sera keeps asking how you did it.
+open-harbor-7-01	kai	So do I.
+open-harbor-7-02	mina	Where did you get that thing?
+open-harbor-7-03	kai	Off the street. The day the sky broke.
+open-harbor-7-04	mina	They're keeping breach hounds on a leash.
+open-harbor-7-05	kai	Who taught them that?
+open-harbor-7-06	kai	Stay up here.
+open-harbor-7-07	mina	I'm your medic. I go where the bleeding is.
 end-harbor-7-00	boss	*a howl that shakes the cranes*
 end-harbor-7-01	narrator	The Alpha's Echo settled on Kai's shoulders as a black pelt laced with embers. His blade curved like a fang.
 end-harbor-7-02	narrator	The shipment was full of breach cores, every one marked with the same black sun.

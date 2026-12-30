@@ -83,8 +83,8 @@ namespace Ranksurge.Core
                     S("sera", "Then stay behind me, rookie. And try not to die.", "kai", "sera", "arena", "push", "rift,embers", "stallskulk"),
                     S("kai", "That was the night the market woke. And so did my chain.", "kai", "sera", "arena", "orbit", "embers", "stallskulk"),
                 }},
-                // Chapter 1 as approved on 2026-12-25 (plans/2026-12-24-cutscene-scripts-v6.md). Chapters 2 to 7 come from the tables
-                // below until their scripts are approved.
+                // Chapter 1 as approved on 2026-12-25 (plans/2026-12-24-cutscene-scripts-v6.md). What is not written out here comes from
+                // the tables below until its script is approved.
                 new StoryScene { id = OpeningId(0), title = "Chapter 1: Old Market", kind = StoryKind.Opening, district = 0, lines = new[]
                 {
                     S("sera", "Goblins don't share. So why is it all going into one pile?", "kai", "sera", "arena", "pan", "smoke", "strongbox"),
@@ -102,12 +102,24 @@ namespace Ranksurge.Core
                     S("sera", "The Lantern House has a bed free.", "kai", "sera", "arena", "still", "embers"),
                     S("kai", "Lead the way.", "kai", "sera", "arena", "push", "embers"),
                 }},
+                // Approved on 2026-12-30 (plans/2026-12-29-cutscene-scripts-v7-draft.md). The chapter's ending is still in the tables.
+                new StoryScene { id = OpeningId(1), title = "Chapter 2: Harbor 7", kind = StoryKind.Opening, district = 1, lines = new[]
+                {
+                    S("mina", "Sera keeps asking how you did it.", "kai", "mina", "arena", "pan", "smoke"),
+                    S("kai", "So do I.", "kai", "mina", "arena", "still", "smoke"),
+                    S("mina", "Where did you get that thing?", "kai", "mina", "arena", "still", "smoke"),
+                    S("kai", "Off the street. The day the sky broke.", "kai", "mina", "arena", "push", "smoke"),
+                    S("mina", "They're keeping breach hounds on a leash.", "kai", "mina", "arena", "pan", "smoke", "dockfang"),
+                    S("kai", "Who taught them that?", "kai", "mina", "arena", "still", "smoke", "dockfang"),
+                    S("kai", "Stay up here.", "kai", "mina", "arena", "push", "rift,dark"),
+                    S("mina", "I'm your medic. I go where the bleeding is.", "kai", "mina", "arena", "still", "smoke"),
+                }},
             };
 
-            // One opening and one ending per district from the second on, in map order (chapter 1 is written out above).
+            // One opening and one ending per district from the second on, in map order (null: the opening is written out above).
             string[][] open =
             {
-                new[] { "mina", "Smugglers are selling breach cores at Harbor 7. Someone is buying all of them, and paying with gold that doesn't exist." },
+                null,
                 new[] { "doha", "Subway Line 9. The tunnels hum. Every tunnel points to the city centre." },
                 new[] { "sera", "The Skyline Towers are bending. The steel is moving on its own, and the Association has sealed off the streets." },
                 new[] { "kai", "Every guild in Kaelport is fighting over the Red Spire. Nobody's watching what's climbing out of it." },
@@ -165,14 +177,17 @@ namespace Ranksurge.Core
             {
                 int d = i + 1;
                 string dName = GameData.Districts[d].name, boss = bossLine[i][0];
-                var opening = new List<StoryLine>
+                if (open[i] != null)
                 {
-                    N($"{dName}.", "arena", "rise", d >= 5 ? "rift,embers" : "smoke"),
-                    S(open[i][0], open[i][1], "kai", open[i][0] == "kai" ? "sera" : open[i][0], "arena", "pan", "rift"),
-                };
-                if (openExtra[i] != null) opening.Add(N(openExtra[i], "arena", "pan", d >= 5 ? "rift,embers" : "smoke"));
-                opening.Add(N("Somewhere at the end of the breach, it waits.", "arena", "push", "rift,dark", boss));
-                list.Add(new StoryScene { id = OpeningId(d), title = $"Chapter {d + 1}: {dName}", kind = StoryKind.Opening, district = d, lines = opening.ToArray() });
+                    var opening = new List<StoryLine>
+                    {
+                        N($"{dName}.", "arena", "rise", d >= 5 ? "rift,embers" : "smoke"),
+                        S(open[i][0], open[i][1], "kai", open[i][0] == "kai" ? "sera" : open[i][0], "arena", "pan", "rift"),
+                    };
+                    if (openExtra[i] != null) opening.Add(N(openExtra[i], "arena", "pan", d >= 5 ? "rift,embers" : "smoke"));
+                    opening.Add(N("Somewhere at the end of the breach, it waits.", "arena", "push", "rift,dark", boss));
+                    list.Add(new StoryScene { id = OpeningId(d), title = $"Chapter {d + 1}: {dName}", kind = StoryKind.Opening, district = d, lines = opening.ToArray() });
+                }
 
                 var ending = new List<StoryLine> { B(boss, bossLine[i][1], bossLine[i][2], "kai", d >= 5 ? "shake,flash,rift" : "shake") };
                 foreach (var l in end[i])

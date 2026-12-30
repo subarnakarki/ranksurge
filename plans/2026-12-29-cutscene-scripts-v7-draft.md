@@ -1,6 +1,7 @@
 # Cutscene scripts v7, draft: Chapters 2 to 7
 
-**Version 0.1** (2026-12-29): first draft, for Subarna to read. **Not approved: nothing is filmed or put in the game from this file.**
+**Version 0.2** (2026-12-30): the Chapter 2 opening is approved, filmed and in the game ([plan](2026-12-29-chapter-2-opening-draft-2.md)). **The rest is not approved: nothing else is filmed or put in the game from this file.**
+**Version 0.1** (2026-12-29): first draft, for Subarna to read.
 Once approved, these scenes replace the same ones in [scripts v6](2026-12-24-cutscene-scripts-v6.md).
 
 The prologue and Chapter 1 are approved and filmed, so they do not change. All of v6's rules for every scene still apply.
@@ -37,6 +38,8 @@ Left open for Season 2: what Veyra found on the other side, and who "her" is in 
 ## Chapter 2: Harbor 7
 
 ### Opening (about 37 s, Kai D)
+*Approved by Subarna, 2026-12-30. The video is 43 s.*
+
 **Cast:** Kai (`kai-d`), Narae, smugglers in plain coats, Dockfang Hounds, an Anchorback Crab, a Bilge Serpent. **Place:** `backdrop-harbor-7`. **Sound:** waves, crane motors, a far howl.
 
 | Sec | Picture | Line |

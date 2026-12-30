@@ -90,9 +90,9 @@ namespace Ranksurge.Tests
             Assert.IsNull(Story.BeforeFight(s, 0, 0, Difficulty.Hard));
         }
 
-        /// <summary>The lines Subarna approved (plans/2026-12-24-cutscene-scripts-v6.md), word for word and in order.</summary>
+        /// <summary>The lines Subarna approved (plans/2026-12-24-cutscene-scripts-v6.md, Chapter 2 in ...-29-cutscene-scripts-v7-draft.md), word for word and in order.</summary>
         [Test]
-        public void ThePrologueAndChapterOneSayTheApprovedLines()
+        public void TheApprovedScenesSayTheApprovedLines()
         {
             void Says(string id, params string[] lines) =>
                 CollectionAssert.AreEqual(lines, Story.Get(id).lines.Select(l => Story.SpeakerOf(l).name + ": " + l.text).ToArray(), id);
@@ -121,6 +121,15 @@ namespace Ranksurge.Tests
                 "Gunho Pyo: Gunho. I stand in front of them.",
                 "Sera Vance: The Lantern House has a bed free.",
                 "Kai: Lead the way.");
+            Says(Story.OpeningId(1),
+                "Narae Seol: Sera keeps asking how you did it.",
+                "Kai: So do I.",
+                "Narae Seol: Where did you get that thing?",
+                "Kai: Off the street. The day the sky broke.",
+                "Narae Seol: They're keeping breach hounds on a leash.",
+                "Kai: Who taught them that?",
+                "Kai: Stay up here.",
+                "Narae Seol: I'm your medic. I go where the bleeding is.");
         }
 
         [Test]
