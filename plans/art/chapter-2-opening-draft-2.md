@@ -1,6 +1,6 @@
 # Chapter 2 opening, draft 2: shots, prompts and checks
 
-**Status (2026-12-30): script and draft approved by Subarna ("approved. this version is fine. we dont need hd but make the reccomended fixes"). No HD.** The slide is refilmed and one shot is colour-corrected. Not in the bucket yet.
+**Status (2026-12-30): script and draft approved by Subarna ("approved. this version is fine. we dont need hd but make the reccomended fixes"). No HD.** The slide is refilmed and one shot is colour-corrected. Live in the bucket as `open-harbor-7.v1.mp4`, release 3.
 Plan: [draft 2 plan](../2026-12-29-chapter-2-opening-draft-2.md). Draft 1's clips and prompts: [chapter-2-cinematic-prompts.md](chapter-2-cinematic-prompts.md).
 
 `ch2-opening-draft-2.mp4`: 43.4 s (the script says about 37 s), 480x848, 24 fps, -16.3 LUFS, peak -1.6 dBFS. Ends on the empty dock of `backdrop-harbor-7-1`.
