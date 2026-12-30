@@ -1,5 +1,6 @@
 # Chapter 2 ending, draft 2: the chain pulls, and Sera's lantern
 
+**Version 1.1** (2026-12-30): filmed, 59 credits, waiting for Subarna: [shots, prompts and checks](art/chapter-2-ending-draft-2.md). Kai's two harbor lines were refilmed too, because draft 1 showed Kai almost in profile.
 **Version 1.0** (2026-12-30): plan. Subarna: "yes, start the chapter 2 ending draft". The script is the Chapter 2 ending in
 [scripts v7](2026-12-29-cutscene-scripts-v7-draft.md), word for word. It is not approved yet: Chapter 2 may be filmed before that, as
 low-resolution drafts only.
@@ -8,11 +9,13 @@ low-resolution drafts only.
 
 | Part of the script | Source |
 |---|---|
-| The Alpha on guard, the howl, "You're not hunting. You're guarding." | Draft 1 |
+| The Alpha on guard, the howl | Draft 1 |
+| "You're not hunting. You're guarding." | **New**, whole face |
 | The rank-up | Draft 1 |
 | Narae wipes the cores, "Every one. The same black sun." | Draft 1 |
 | The chain pulls Kai's arm toward the core by itself; he pulls back | **New** |
-| His fist closes, the core goes dark, "Then we don't chase smugglers anymore. We chase that." | Draft 1 |
+| His fist closes, the core goes dark | Draft 1 |
+| "Then we don't chase smugglers anymore. We chase that." | **New**, whole face |
 | The Lantern House door in the rain: Sera relights the old lantern, Kai stops beside her | **New** |
 | "Does it ever go out?" "Not while I'm here." | **New** |
 | They go in, the door closes, the camera drifts back to the empty street | **New** |
