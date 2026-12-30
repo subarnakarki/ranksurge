@@ -7,6 +7,7 @@ Folder holds refs.json ({"kai-c": "<job or media id>"}) and text.json ({"LOOK": 
 notes.txt, one block per picture or clip, blocks split by a line of ===:
   @ name | video 6 precision            (or: video 8 director, image 9:16, image 3:2, image 9:16 edit)
   @ name | video 5 frames first last    (films from the picture called first to the picture called last, no other pictures)
+  @ name | video 6 from first           (starts on the exact picture called first; other names in the text become "the first picture")
   free text; {kai-c} becomes <<<image_n>>> and adds the picture, $LOOK is replaced from text.json ($ texts may use {names} too)
 Prints name, seconds and pictures. Next: give requests.json to generate_video_batch or generate_image_batch (12 at a time;
 --out gets a -2, -3 ... file for each further dozen), then note the jobs with film_jobs.py.
@@ -27,6 +28,8 @@ for block in re.split(r"^===\s*$", open(o.notes).read(), flags=re.M):
         continue
     for _ in range(3):
         body = re.sub(r"\$([A-Z_0-9]+)", lambda m: text[m.group(1)], body)
+    if " from " in kind:
+        body = re.sub(r"\{[a-z0-9-]+\}", "the first picture", body)
     used = []
     def pic(m):
         if m.group(1) not in refs:
@@ -43,6 +46,9 @@ for block in re.split(r"^===\s*$", open(o.notes).read(), flags=re.M):
             raise SystemExit(f"{name}: a frames clip cannot name other pictures")
         p["medias"] = [{"role": r, "value": refs[u]} for r, u in zip(("start_image", "end_image"), k[3:5])]
         used, k[2] = k[3:5], "precision"
+    if k[0] == "video" and k[2] == "from":
+        p["medias"] = [{"role": "start_image", "value": refs[k[3]]}]
+        used, k[2] = [k[3]], "precision"
     if k[0] == "video":
         p.update(model="kling_4_5_preview", duration=int(k[1]), prompt_mode=k[2], aspect_ratio="9:16", resolution="480p", draft=True)
     else:
