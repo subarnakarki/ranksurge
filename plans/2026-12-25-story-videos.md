@@ -1,5 +1,6 @@
 # Story videos in the game
 
+**Version 1.7** (2026-12-30): all fourteen downloaded scenes replaced by the story v8 videos (Release 5, 534 MB together), new prologue in the app.
 **Version 1.6** (2026-12-26): the bucket exists and downloads are on, with both Chapter 1 videos ([plan](2026-12-26-chapter-1-video-downloads.md)).
 **Version 1.5** (2026-12-25): the prologue is now draft 13, with narration and music ([plan](2026-12-25-prologue-narration-and-music.md)).
 **Version 1.4** (2026-12-25): the old list of videos is set aside until the new one is in place, so a failed or interrupted save never costs
@@ -23,7 +24,7 @@ Subarna, 2026-12-25:
 
 | Scene | Where the video is | What plays today |
 |---|---|---|
-| Prologue | Inside the app, 21.8 MB, 480x848 | The video |
+| Prologue | Inside the app, 39.8 MB, 480x848 | The video |
 | Chapter 1 opening | Downloaded after install, 35.1 MB, 1080x1920 | The video, once it is downloaded |
 | Chapter 1 ending | Downloaded after install, 28.5 MB, 480x848 | The video, once it is downloaded |
 | All other scenes | No finished video yet | The illustrated scene |
