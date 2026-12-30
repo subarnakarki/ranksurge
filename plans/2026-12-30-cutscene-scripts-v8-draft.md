@@ -1,5 +1,6 @@
 # Cutscene scripts v8: the whole season, rewritten
 
+**Version 1.2** (2026-12-30): Subarna, after the five scenes were added: "we have auto reload set for higgsfield so continue with all of the videos and make sure each look good in reviews". All fifteen scenes are filmed.
 **Version 1.1** (2026-12-30): the prologue and Chapters 1 and 2 added in the same style, because Subarna asked ("we should also do chapters 1-2 and prolouge with this better story style"). **These five scenes wait for Subarna's approval.** Their approved v6 and v7 videos stay in the game until then.
 **Version 1.0** (2026-12-30): Chapters 3 to 7 approved by Subarna ("okay this is good"). The Chapter 3 opening is filmed first, as a test, for at most 120 credits.
 **Version 0.3** (2026-12-30): every line rewritten. Subarna: "story overall looks good, but the character dialouges are just too simple [...] it feel so robotic and not like a shounen anime". The scenes, their order and the storyboards are the same.
