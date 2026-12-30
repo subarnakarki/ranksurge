@@ -18,7 +18,7 @@ shot hunter
 tap +1
 tap +1
 shot hunter-more
-tap Skills
+tap skill:Basic
 shot skills
 back
 tap Stars
@@ -32,7 +32,7 @@ back
 tap Story
 shot story
 back
-tap button:Art
+tap Art
 shot art
 back
 gold 900
@@ -41,7 +41,7 @@ shot hunter-poor
 gold 48200
 open hunter kai
 shot kai
-tap Skills
+tap skill:Basic
 scroll 1300
 shot kai-skills
 back

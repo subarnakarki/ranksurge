@@ -27,7 +27,7 @@ namespace Ranksurge.Core
         public static readonly Tip[] All =
         {
             new Tip { id = "gear", title = "New gear", where = "Hunters, then a hunter, then Gear",
-                body = "Breaches drop gear. Open a hunter, tap Gear, then Wear better gear. You see what changes before you say yes, and Undo takes it back.",
+                body = "Breaches drop gear. Open Hunters and tap Dress the team to put the best on all four, or Wear best on one hunter's page. Undo takes it back.",
                 unlocked = s => Any(s, g => !g.Equipped) },
             new Tip { id = "enhance", title = "Enhance your gear", where = "A hunter's Gear page, then tap a piece they wear",
                 body = "Spend gold to enhance a piece up to +10. Each level raises its main stat, and the cost grows with each level.",

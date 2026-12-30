@@ -188,7 +188,7 @@ namespace Ranksurge.Game
             var pic = Ui.Rect(chip.transform, "face").At(0, 1, 0, 0, 112, 112);
             Rift.Portrait(pic, "kai", 112, 112);
             Rift.Words(chip.transform, $"Kai, {Save.kai.level}", 44, Rift.Text, TextAnchor.MiddleLeft, true).Fits().rectTransform.Fill(130, 0, 16, 0);
-            chip.Tappable(() => App.Show(new HunterScreen("kai", 0)));
+            chip.Tappable(() => App.Show(new HunterScreen("kai", () => App.Show(new HomeScreen()))));
         }
 
         /// <summary>The next breach nobody has sealed: Normal first, then the story tier picked on the map. False when all is done.</summary>
@@ -303,9 +303,8 @@ namespace Ranksurge.Game
             Rift.Header(_ui, Rift.First(key), $"{GameData.TypeOf(key)}, level {Progression.LevelOf(Save, key)}, {TeamHelp.Role(key).ToLowerInvariant()}", StepBack);
             TurnButtons(_ui, DockH + 40, () => _team[_close], () => ZoomTo(_near < 0.5f ? 1 : _near - 0.25f));
             var dock = Rift.Dock(_ui, DockH);
-            float w = (Rift.Wide - 40) / 3;
-            Rift.Button(dock, "Hunter page", () => App.Show(new HunterScreen(key, 0))).Rt().At(0, 1, Rift.Side, -76, w, 132);
-            Rift.Button(dock, "Gear", () => App.Show(new GearScreen(key, () => App.Show(new HomeScreen())))).Rt().At(0.5f, 1, 0, -76, w, 132);
+            float w = (Rift.Wide - 20) / 3;
+            Rift.Button(dock, "Gear and skills", () => App.Show(new HunterScreen(key, () => App.Show(new HomeScreen())))).Rt().At(0, 1, Rift.Side, -76, w * 2, 132);
             Rift.Button(dock, "Step back", StepBack).Rt().At(1, 1, -Rift.Side, -76, w, 132);
             Rift.Words(dock, "Tap who stands here instead", 40, Rift.Dim, TextAnchor.MiddleLeft).rectTransform.Strip(true, -226, 60, Rift.Side);
             var bench = Progression.RosterKeys(Save).Where(k => !Save.team.Contains(k) && !Expeditions.Away(Save, k)).OrderByDescending(k => Progression.Power(Save, k)).ToList();

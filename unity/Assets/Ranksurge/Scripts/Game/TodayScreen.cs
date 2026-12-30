@@ -260,7 +260,7 @@ namespace Ranksurge.Game
                     switch (Missions.Dailies[c.index].kind)
                     {
                         case MissionKind.Recruit: return () => App.Show(new RecruitScreen());
-                        case MissionKind.Enhance: return () => App.Show(new GearScreen("kai", () => App.Show(new TodayScreen())));
+                        case MissionKind.Enhance: return () => App.Show(new HunterScreen("kai", () => App.Show(new TodayScreen()), improve: true));
                         case MissionKind.Train: return () => App.Show(new RosterScreen());
                         default: return () => App.Show(new WorldMapScreen());
                     }

@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Ranksurge.Game
 {
-    /// <summary>What opens over the hunter page: where the stats come from, skills, points, stars, sigils, looks and the story.</summary>
+    /// <summary>What opens over the hunter page: where the stats and set bonuses come from, skills, points, stars, sigils, looks and the story.</summary>
     public sealed partial class HunterScreen
     {
         /// <summary>A full page with a list. <paramref name="fill"/> draws it and returns how long it is; what it is handed draws it again, in place.</summary>
@@ -66,6 +66,9 @@ namespace Ranksurge.Game
                 if (i == 4 && total[i] > 1) line += $" Over 100% adds {(Battle.CritDamage(total[i]) - Battle.Rules.CritMult) * 100:0}% crit damage.";
                 y += 98 + Mathf.Max(106, Para(c, line, Rift.Side, y + 94, Rift.Wide, 38, Rift.Dim)) + 26;
             }
+            var sets = new GearFit(Save, _key).SetLines();
+            if (sets.Count > 0) y = Heading(c, "Gear sets", y);
+            foreach (var (complete, text) in sets) y += Para(c, text, Rift.Side, y, Rift.Wide, 38, complete ? Rift.Better : Rift.Text) + 16;
             return y;
         });
 
@@ -315,7 +318,7 @@ namespace Ranksurge.Game
         {
             Image sheet = null;
             bool changed = false;
-            void Shut() { Rift.Close(sheet); if (changed) App.Show(new HunterScreen(_key)); }
+            void Shut() { Rift.Close(sheet); if (changed) App.Show(this); }
             void Draw()
             {
                 Rift.Reset(sheet);
@@ -338,7 +341,7 @@ namespace Ranksurge.Game
                     var b = Rift.Choice(dock, have ? name : $"{name}, {note}", on, () =>
                     {
                         if (on) return;
-                        if (skin && !Skins.Owns(Save, id)) { App.Show(new SkinPreviewScreen(id, () => new HunterScreen(_key))); return; }
+                        if (skin && !Skins.Owns(Save, id)) { App.Show(new SkinPreviewScreen(id, () => this)); return; }
                         if (!Chrome.Try(() => Skins.Wear(Save, _key, id))) return;
                         Sfx.Play(Sfx.Reveal, 0.5f, 1.2f);
                         changed = true;
@@ -347,7 +350,7 @@ namespace Ranksurge.Game
                     b.Rt().At(i % 2, 1, i % 2 == 0 ? Rift.Side : -Rift.Side, -56 - i / 2 * 140, w, 124);
                     b.SetEnabled(have || skin, $"Opens at {Ascension.AwakenAt} stars");
                 }
-                if (Skins.Enabled) Rift.Button(dock, "Open the Wardrobe", () => App.Show(new WardrobeScreen(() => new HunterScreen(_key))), 42).Rt().At(0, 1, Rift.Side, -56 - rows * 140, Rift.Wide, 124);
+                if (Skins.Enabled) Rift.Button(dock, "Open the Wardrobe", () => App.Show(new WardrobeScreen(() => this)), 42).Rt().At(0, 1, Rift.Side, -56 - rows * 140, Rift.Wide, 124);
             }
             sheet = Rift.Sheet("looks", Shut);
             Draw();

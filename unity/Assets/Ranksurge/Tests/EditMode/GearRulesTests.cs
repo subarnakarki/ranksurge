@@ -109,6 +109,33 @@ namespace Ranksurge.Tests
         }
 
         [Test]
+        public void DressingTheTeamNeverTakesGearFromOthersAndLeavesNothingBetter()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var s = Save("haru", "toma", "mina", "yuna"); var rng = new Rng((uint)seed);
+                Progression.SetTeam(s, new[] { "kai", "haru", "toma", "" });
+                for (int i = 0; i < 80; i++) { var g = Gear.RollItem(rng, 1 + i % 20); g.id = "g" + i; g.equippedBy = ""; s.inventory.Add(g); }
+                Progression.AutoEquip(s, "yuna"); // not in the team
+                var hers = Progression.GearOf(s, "yuna").Select(g => g.id).OrderBy(x => x).ToList();
+                var before = s.inventory.ToDictionary(g => g.id, g => g.equippedBy);
+                var undo = new WornGear(s);
+
+                Assert.IsTrue(Progression.TeamHasBetterGear(s));
+                Assert.AreEqual(3, Progression.DressTeam(s), $"seed {seed}: all three had nothing on");
+                CollectionAssert.AreEqual(hers, Progression.GearOf(s, "yuna").Select(g => g.id).OrderBy(x => x).ToList(), "gear somebody wears is never taken");
+                Assert.IsFalse(s.inventory.Any(g => g.equippedBy == "mina"), "only the team is dressed");
+                foreach (var key in new[] { "kai", "haru", "toma" })
+                    Assert.IsFalse(Progression.GearOf(s, key).GroupBy(g => g.slot).Any(x => x.Count() > 1), $"seed {seed}: {key} wears two in one place");
+                Assert.IsFalse(Progression.TeamHasBetterGear(s), $"seed {seed}: the button must go away once it was used");
+                Assert.AreEqual(0, Progression.DressTeam(s));
+
+                undo.Restore(s);
+                foreach (var g in s.inventory) Assert.AreEqual(before[g.id], g.equippedBy);
+            }
+        }
+
+        [Test]
         public void ASwapOfWholeSetsIsCountedTogetherAndSaysWhy()
         {
             GearItem[] Four(string set, int level) => new[] { GearSlot.Weapon, GearSlot.Armor, GearSlot.Boots, GearSlot.Helm }.Select(x => Piece(x, level: level, set: set)).ToArray();
