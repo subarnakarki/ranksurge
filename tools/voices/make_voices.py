@@ -119,6 +119,13 @@ def sound(kind, seconds=3.2):
     return (x / np.max(np.abs(x)) * 0.9 * 32767).astype(np.int16)
 
 
+def pitch_filter(ratio):
+    """Changes the pitch and keeps the length: rubberband where ffmpeg has it, else a plain resample and stretch."""
+    if " rubberband " in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout:
+        return f"rubberband=pitch={ratio:.4f}"
+    return f"aresample=44100,asetrate={44100 * ratio:.0f},aresample=44100,atempo={1 / ratio:.4f}"
+
+
 def main():
     from piper import PiperVoice, SynthesisConfig
     only = sys.argv[1] if len(sys.argv) > 1 else ""
@@ -150,7 +157,7 @@ def main():
                     with wave.open(raw, "wb") as w:
                         loaded[v["model"]].synthesize_wav(say, w, syn_config=SynthesisConfig(length_scale=v["length"]))
                     pitch = v.get("pitch", 0)
-                    shift = f"rubberband=pitch={2 ** (pitch / 12):.4f}" if pitch else ""
+                    shift = pitch_filter(2 ** (pitch / 12)) if pitch else ""
                     ffmpeg(raw, dst, finish(",".join(x for x in [shift, v.get("fx", "")] if x)))
             print(key, who, "|", text)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lines.tsv"), "w", encoding="utf-8") as f:
