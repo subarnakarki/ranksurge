@@ -508,5 +508,394 @@
    ]
   ],
   "say": "Seven Echoes. Everybody said it couldn't be done. ... I should have asked who was counting. They all told me nobody can keep an Echo. Do you know what that makes you, little hunter? Your worst mistake! My key. I've got you! And I am not letting go! Not this time! Kai! Don't you dare tell me you're fine! We've got you! Everybody, pull! Now I get it. You can kill an Echo, but nobody can keep one. They were never things to keep. So go on! You carried me far enough! You're free! What are you doing?! I waited ten years for that chain! They'll leave you! They always leave! Maybe they will! But you can't lock somebody in and call it home! You leave a light on, and you let them choose! They stayed... You idiots, you stayed! Then come on! One last time, all of us together! TETHER STORM! Veyra! Take my hand! I'm angry, and I'm going to be angry for years! But there's a bed for you! There's always been a bed! Come home! Oh, Sera. You turned out so much better than me. There are other cities. Other doors. I can't stop now. But leave the light on. Just in case. You know, most E-ranks would have run. Most. Not all. So? How do you feel? I'm fine. ...Forty-three. No. I mean it this time. I know. That makes three."
+ },
+ "prologue": {
+  "whole": true,
+  "clips": [
+   "p0a",
+   "p0b",
+   "p0c",
+   "p0d",
+   "r0f",
+   "p0e",
+   "p0f",
+   "r0e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [
+   [
+    "n0a.wav",
+    "p0a",
+    3.2
+   ],
+   [
+    "n0b.wav",
+    "p0c",
+    11.8
+   ],
+   [
+    "n0e.wav",
+    "r0f",
+    4.9
+   ]
+  ],
+  "music": [
+   [
+    "grief",
+    "p0a",
+    0,
+    0.42
+   ],
+   [
+    "calm",
+    "p0b",
+    0.6,
+    0.32
+   ],
+   [
+    "none",
+    "p0c",
+    1.4,
+    0
+   ],
+   [
+    "dread",
+    "p0c",
+    3,
+    0.4
+   ],
+   [
+    "battle",
+    "p0d",
+    0,
+    0.36
+   ],
+   [
+    "none",
+    "r0f",
+    0,
+    0
+   ],
+   [
+    "calm",
+    "p0e",
+    3.5,
+    0.3
+   ],
+   [
+    "tense",
+    "p0f",
+    0,
+    0.36
+   ],
+   [
+    "none",
+    "r0e",
+    0,
+    0
+   ]
+  ],
+  "say": "Ten years ago, the sky broke. I was nine. Everybody ran. ... Nobody stopped. That's your third bowl, kid. And you still haven't paid for the first! Put it on my tab. When I'm S-rank, I'll buy you the whole street! You're an E-rank. So far! ...That's weird. Echoes. You can kill one. Nobody can keep one. Kid! The way out is over here! I know! Hey. Hey, look at me. I've got you. See the noodle man? Run to him, and don't look back. Go! Hunters are ranked from S down to E. I'm an E. That means I'm supposed to run too. I had that one! You really didn't. You're an E-rank. Most E-ranks run the first time a breach opens in front of them. Most. Not all. That wasn't a compliment. Too late, I'm keeping it! What is that chain doing? No idea! It's never done this before! Hey! Stop that! Heel! Then stay behind me, rookie. And try not to die. You say that to everybody? Only the ones I think might listen. That was the night the market woke. And so did my chain."
+ },
+ "open-old-market": {
+  "whole": true,
+  "clips": [
+   "h1a",
+   "h1b",
+   "h1c",
+   "r1h"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [],
+  "music": [
+   [
+    "tense",
+    "h1a",
+    0,
+    0.4
+   ],
+   [
+    "calm",
+    "h1b",
+    0,
+    0.3
+   ],
+   [
+    "dread",
+    "h1c",
+    0,
+    0.42
+   ],
+   [
+    "battle",
+    "h1c",
+    11,
+    0.42
+   ],
+   [
+    "none",
+    "r1h",
+    0,
+    0
+   ]
+  ],
+  "say": "Six streets in one night. And look, they're not eating any of it. Goblins never share. So why is it all going into one pile? Because somebody bigger told them to. Wait. That's the noodle man's pot! I eat out of that pot! Focus, rookie. My team is an hour away. We watch, we count, and we wait. There are people hiding in those houses, Sera. They don't have an hour! And you have one chain and no plan. I've got half a plan! Which half? The jumping. ...Okay. That's somebody bigger. You again? You want him? Yeah. Me too. Hey, Your Majesty! I want that pot back! That is NOT a plan!"
+ },
+ "end-old-market": {
+  "whole": true,
+  "clips": [
+   "i1a",
+   "i1b",
+   "i1c",
+   "i1d",
+   "r1i",
+   "i1e",
+   "i1f",
+   "i1g",
+   "i1h",
+   "r1e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [
+   [
+    "n1a.wav",
+    "r1i",
+    0.2
+   ]
+  ],
+  "music": [
+   [
+    "dread",
+    "i1a",
+    0,
+    0.38
+   ],
+   [
+    "battle",
+    "i1b",
+    0,
+    0.42
+   ],
+   [
+    "dread",
+    "i1c",
+    1.5,
+    0.4
+   ],
+   [
+    "battle",
+    "i1d",
+    0,
+    0.42
+   ],
+   [
+    "none",
+    "r1i",
+    0,
+    0
+   ],
+   [
+    "dread",
+    "i1e",
+    0,
+    0.34
+   ],
+   [
+    "calm",
+    "i1f",
+    0,
+    0.4
+   ],
+   [
+    "none",
+    "r1e",
+    0,
+    0
+   ]
+  ],
+  "say": "Little hunter. You come to me alone? Your bones will make a fine crown! Find somebody else's! I'm still using mine! You're fast for a big guy! But I'm faster! Surge Hook! And this one's for the noodle man! TETHER STORM! On my knees... to an E-rank? No! I was promised a kingdom! She promised me! She? Who's she?! Oh no, you don't! Everybody says nobody can keep an Echo! Well, nobody ever asked me! Get... IN HERE! It wanted that crown so badly. For one second... I wanted it too. You... bound it? Nobody can do that. Nobody has ever done that! How did you-- Move, move, coming through! Hold still. I'm Narae. I fix people. Who grabs a burning chain with his bare hand?! I'm fine. That's one. One what? Never mind. Give me the other hand. Gunho. I stand in front of people. That's it? That's the whole introduction? It's a big job. The Lantern House has a bed free. It's small, and the roof leaks. But there's always a light on, and nobody asks where you came from. What's the catch? Narae cooks. I heard that! ...Lead the way."
+ },
+ "end-harbor-7": {
+  "whole": true,
+  "clips": [
+   "k2a",
+   "k2b",
+   "r2r",
+   "k2c",
+   "k2d",
+   "k2e",
+   "k2f",
+   "k2g",
+   "r2e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [],
+  "music": [
+   [
+    "battle",
+    "k2a",
+    0,
+    0.38
+   ],
+   [
+    "grief",
+    "k2b",
+    0,
+    0.45
+   ],
+   [
+    "none",
+    "r2r",
+    0,
+    0
+   ],
+   [
+    "tense",
+    "k2c",
+    0,
+    0.38
+   ],
+   [
+    "dread",
+    "k2d",
+    0,
+    0.42
+   ],
+   [
+    "grief",
+    "k2e",
+    0,
+    0.4
+   ],
+   [
+    "calm",
+    "k2f",
+    0,
+    0.45
+   ],
+   [
+    "none",
+    "r2e",
+    0,
+    0
+   ]
+  ],
+  "say": "Come on, then! What are you waiting for?! ...It isn't coming. It can barely stand. And it still won't leave those crates. You're not hunting. You're guarding. Somebody told you to stay... and then they never came back for you. Then come with me! You've waited long enough! Nobody's leaving you behind again! Kai, there's a mark on this one. A black sun. This one too... They all have it! Somebody made these! Hey! What are you doing?! Let go! Kai, your arm! It isn't me! It's the chain! It wants them! I said... NO! Are you all right? I'm fine. Fourteen. Forget the smugglers, Narae. Somebody left that wolf here to die for a box. I want to meet whoever draws that sun. It's three in the morning, and it's pouring. Does that thing ever go out? Not while I'm here. Who is it for? Somebody who might be lost. Go to bed, Kai. You smell like wet wolf. Don't tell anybody."
+ },
+ "open-harbor-7": {
+  "whole": true,
+  "clips": [
+   "j2a",
+   "j2b",
+   "j2c",
+   "j2dl",
+   "j2e",
+   "r2o"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.25,
+  "narration": [],
+  "music": [
+   [
+    "calm",
+    "j2a",
+    0,
+    0.4
+   ],
+   [
+    "grief",
+    "j2b",
+    3,
+    0.4
+   ],
+   [
+    "tense",
+    "j2c",
+    0,
+    0.4
+   ],
+   [
+    "dread",
+    "j2dl",
+    0,
+    0.42
+   ],
+   [
+    "battle",
+    "j2e",
+    5.5,
+    0.32
+   ],
+   [
+    "none",
+    "r2o",
+    0,
+    0
+   ]
+  ],
+  "say": "Let me see that hand. Does it still hurt? I'm fine. That's nine. Are you counting something? Nope! Sera isn't sleeping, you know. She sits up all night drawing that chain and asking herself how you did it. If she finds out, I hope she tells me. Where did you even get it? Off the street, the day the sky broke. Everybody was running, and it was just lying there. I guess nobody wanted either of us. ...Well. That was stupid of them. Kai, look! Those are breach hounds! On a leash! And the men aren't even scared! You can't tame an Echo. Everybody knows that. So who taught them how? Okay. Something out there scares the monsters. You stay up here. Excuse me? I'm your medic! I go where the bleeding is, and you bleed all the time! That was once! That was Tuesday!"
+ },
+ "open-skyline": {
+  "whole": true,
+  "clips": [
+   "f4a",
+   "f4b",
+   "f4c",
+   "f4d",
+   "f4e",
+   "f4f",
+   "o4e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [
+   [
+    "n4a.wav",
+    "f4a",
+    0.4
+   ],
+   [
+    "n4b.wav",
+    "f4f",
+    2
+   ]
+  ],
+  "music": [
+   [
+    "calm",
+    "f4a",
+    0,
+    0.42
+   ],
+   [
+    "tense",
+    "f4b",
+    0,
+    0.38
+   ],
+   [
+    "dread",
+    "f4d",
+    9,
+    0.4
+   ],
+   [
+    "battle",
+    "f4e",
+    2,
+    0.42
+   ],
+   [
+    "dread",
+    "f4f",
+    1,
+    0.42
+   ]
+  ],
+  "say": "The day after the sky broke, this city started building. Higher every year. I used to think that was courage. Then the buildings started moving. Riftwarden Bureau! This street is closed. Rank and registration, hunter, and don't waste my evening. Okay, but you might want to sit down for this one. E-rank. No... D. C? It's still climbing! B?! That's impossible! Yeah, it does that. Sorry about your scanner. Was it expensive? You think this is a joke? Your rank is set the day you're tested, hunter, and it never changes! Ten years, nine thousand hunters, and not one has ever climbed! Then write my name down. Because I'm not done yet! Get your people off this street! Now! On whose authority? The Bureau gives the orders here, Miss Vance! On his! Go on, ask to see his papers! I could feel it through the whole street. One giant heartbeat. What scared me wasn't how big it was. What scared me was that mine kept time with it."
  }
 }

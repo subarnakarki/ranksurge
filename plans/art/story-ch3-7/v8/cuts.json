@@ -30,7 +30,7 @@
   null
  ],
  "e6b": [
-  3.4,
+  3.9,
   null,
   null
  ],
@@ -70,12 +70,37 @@
   null
  ],
  "g7a2": [
-  7.1,
+  7.25,
   null,
   null
  ],
  "e7h": [
-  4.6,
+  5.5,
+  null,
+  null
+ ],
+ "p0f": [
+  null,
+  21.9,
+  null
+ ],
+ "r1i": [
+  null,
+  null,
+  null
+ ],
+ "r0e": [
+  0.25,
+  null,
+  null
+ ],
+ "o4e": [
+  1.6,
+  null,
+  null
+ ],
+ "r2o": [
+  0.2,
   null,
   null
  ]

@@ -48,7 +48,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `check_take_lines.py <takes> <words.json> <notes.txt ...> --only a,b` | Hears raw takes and lists only the script words that are missing or extra |
 | `film_jobs.py <folder> <session.jsonl> <download folder>` | Finds the jobs a session started, downloads what is finished under its shot name, keeps older takes as `name~N` |
 | `clip_strips.py <out.jpg> <clip.mp4>... [--words]` | Lays takes out as rows of small pictures and writes down every spoken word with its time, to review many takes at once |
-| `build_story_scenes.py <folder> <takes> <out> [scene]...` | Turns takes into finished story videos: trims round the words, joins, mixes, levels, and checks black frames, cuts and lines. Example: `plans/art/story-ch3-7/` |
+| `build_story_scenes.py <folder> <takes> <out> [scene]...` | Turns takes into finished story videos: trims round the words, joins, mixes (room sound, narration, shared music themes), levels, and checks black frames, cuts and lines. Example: `plans/art/story-ch3-7/` |
 | `join_clips.py <pieces.json> <out.mp4>` | Cuts pieces out of video clips by frame number and joins them into one story video. Example: `plans/art/chapter-1-ending-draft-3-pieces.json` |
 | `swap_voice.py <picture clip> <voice clip> <config.json> <out.mp4>` | Puts the words of one take onto the picture of another, over its own rain. Example config: `plans/art/chapter-1-ending-draft-4-voice.json` |
 | `mix_story_audio.py <video> <config.json> <out.mp4>` | Lays music, effects and narration under a story video without touching its picture; everything dips under the narration. Example config: `plans/art/prologue-draft-13-mix.json` |
