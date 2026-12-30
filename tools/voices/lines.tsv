@@ -30,10 +30,11 @@ open-harbor-7-05	kai	Who taught them that?
 open-harbor-7-06	kai	Stay up here.
 open-harbor-7-07	mina	I'm your medic. I go where the bleeding is.
 end-harbor-7-00	boss	*a howl that shakes the cranes*
-end-harbor-7-01	narrator	The Alpha's Echo settled on Kai's shoulders as a black pelt laced with embers. His blade curved like a fang.
-end-harbor-7-02	narrator	The shipment was full of breach cores, every one marked with the same black sun.
-end-harbor-7-03	mina	Someone powerful wanted these. Someone who knew we'd come.
-end-harbor-7-04	kai	Then we keep following the cores.
+end-harbor-7-01	kai	You're not hunting. You're guarding.
+end-harbor-7-02	mina	Every one. The same black sun.
+end-harbor-7-03	kai	Then we don't chase smugglers anymore. We chase that.
+end-harbor-7-04	kai	Does it ever go out?
+end-harbor-7-05	sera	Not while I'm here.
 open-subway-9-00	narrator	Subway Line 9.
 open-subway-9-01	doha	Subway Line 9. The tunnels hum. Every tunnel points to the city centre.
 open-subway-9-02	narrator	Somewhere at the end of the breach, it waits.

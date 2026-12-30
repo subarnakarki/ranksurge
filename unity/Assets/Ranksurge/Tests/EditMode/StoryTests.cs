@@ -130,6 +130,13 @@ namespace Ranksurge.Tests
                 "Kai: Who taught them that?",
                 "Kai: Stay up here.",
                 "Narae Seol: I'm your medic. I go where the bleeding is.");
+            Says(Story.EndingId(1),
+                "Moonfang Alpha: *a howl that shakes the cranes*",
+                "Kai: You're not hunting. You're guarding.",
+                "Narae Seol: Every one. The same black sun.",
+                "Kai: Then we don't chase smugglers anymore. We chase that.",
+                "Kai: Does it ever go out?",
+                "Sera Vance: Not while I'm here.");
         }
 
         [Test]
