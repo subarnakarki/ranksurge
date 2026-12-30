@@ -80,7 +80,7 @@ public class Journey
             var o=Progression.FinishBreach(S,d,b,res.winner,R,Today,now,t); dq=o.dailyQuestCrystals;
             crystalBy["first clears"]=crystalBy.GetValueOrDefault("first clears")+o.crystals; crystalBy["daily quest"]=crystalBy.GetValueOrDefault("daily quest")+dq; crystalsIn+=o.crystals+dq;
             goldIn+=o.gold;
-            if(!o.won){fails++;lossesStory++;continue;}
+            if(!o.won){fails++;lossesStory++; if(mode>=5) Listen(d,b,t); continue;}
             if(Tutorial.Step(S)==TutorialStep.Stage1){ Tutorial.FinishStage1(S,new TutorialPacing(),Side.Ally,now); Tutorial.RankUpKai(S,new TutorialPacing(),now); Tutorial.FinishHook(S,new TutorialPacing(),now);}
             if (o.sigils>0 && firstSigilKai<0) firstSigilKai=S.kai.level;
             Clears[Next]=new Clear{day=day,session=k,tries=tries,turns=res.turns,winAtFirstTry=pFirst,kai=kl,team=tl,power=pw,save=saveFirst};
@@ -88,6 +88,14 @@ public class Journey
             if(o.echoOffer!=null) Progression.BindEcho(S,d,R);
             Invest(now);
         }
+    }
+    // Mode 5 makes the first change the defeat page offers after each loss, and spends gold on nothing else. Mode 6 is the
+    // same player with a page that only knows training.
+    void Listen(int d,int b,Difficulty t) {
+        var f=TeamAdvice.For(S,Breach.Enemies(d,b,t)).FirstOrDefault(x=>mode==5||!x.Paid||x.kind==TeamFix.Kind.Train); if(f==null) return;
+        if(f.Paid) { int g0=S.gold; TeamAdvice.Buy(S,f); goldSpent+=g0-S.gold; }
+        else if(f.kind==TeamFix.Kind.Gear) Progression.AutoEquip(S,f.who);
+        else { var now=S.team.ToList(); now[f.slot]=f.who; Progression.SetTeam(S,now); }
     }
     int farmAt=-1;
     int FarmTarget() {
@@ -131,6 +139,7 @@ public class Journey
         foreach(var e in S.echoes) while(e.tier<5&&e.shards>=EchoRank.CostToNext(e.tier)) EchoRank.RankUp(S,e.id);
         if(mode!=4) foreach(var key in S.team.Where(x=>x!="")) Progression.AutoEquip(S,key);
         Progression.BulkSalvage(S,2);
+        if(mode>=5) { ClaimMissions(); return; }
         if(mode==1||mode>=3){ for(int g=0;g<300;g++){ var low=S.team.Where(x=>x!=""&&x!="kai"&&Progression.LevelOf(S,x)<Progression.LevelCapOf(S,x)).OrderBy(x=>Progression.LevelOf(S,x)).FirstOrDefault(); if(low==null||Progression.TrainCost(S,low)>S.gold)break; Progression.Train(S,low);} ClaimMissions(); return; }
         foreach(var g in S.inventory.Where(g=>g.Equipped&&GearGrowth.Ready(g)).ToList()) while(GearGrowth.Block(S,g)==null) GearGrowth.Evolve(S,g.id,R);
         foreach(var g in S.inventory.Where(g=>g.Equipped&&g.slot==GearSlot.Weapon&&g.infusion==Affinity.Surge).ToList()) foreach(var a in new[]{Affinity.Frost,Affinity.Storm,Affinity.Ember}) if(Infusion.Block(S,g,a)==null){Infusion.Infuse(S,g.id,a);break;}

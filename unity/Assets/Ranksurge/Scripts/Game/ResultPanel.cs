@@ -53,8 +53,7 @@ namespace Ranksurge.Game
             else
             {
                 if (!Tutorial.Active(_save))
-                    _fixes = TeamAdvice.For(_save, Breach.Enemies(_district, _breach, _o.tier), _review, _oaths)
-                        .Where(f => f.kind != TeamFix.Kind.Train || _save.gold >= Progression.TrainCost(_save, f.who)).Take(3).ToList();
+                    _fixes = TeamAdvice.For(_save, Breach.Enemies(_district, _breach, _o.tier), _review, _oaths).Take(3).ToList();
                 Lost();
             }
             g.alpha = 0;

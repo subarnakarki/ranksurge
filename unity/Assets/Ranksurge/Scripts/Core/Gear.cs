@@ -201,6 +201,8 @@ namespace Ranksurge.Core
         }
 
         public static int EnhanceCost(GearItem it) => EnhanceCost(it.enhance, it.itemLevel, it.rarity);
+        /// <summary>What the next level would cost if the piece were at this one.</summary>
+        public static int EnhanceCost(GearItem it, int enhance) => EnhanceCost(enhance, it.itemLevel, it.rarity);
         static int EnhanceCost(int enhance, int itemLevel, int rarity) => JsMath.RoundInt(80 * (enhance + 1) * (1 + itemLevel / 8.0) * RarityMult[rarity]);
 
         /// <summary>Salvage pays the base value plus half of everything ever spent enhancing the item.

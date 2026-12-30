@@ -207,7 +207,7 @@ namespace Ranksurge.Game
                 if (button != null) Rift.Button(line, button, act, 38).Rt().At(1, 0.5f, 0, 0, 380, 108);
             }
             if (_said != null) { Say(_said, Rift.Better, "Undo", () => { if (Chrome.Try(_undo)) Settle(); }); return; }
-            // Changes at once and asks nothing, so it must be free: training waits for the defeat page.
+            // Changes at once and asks nothing, so it must be free: upgrades wait for the defeat page.
             if (!_known) { _fix = TeamAdvice.For(Save, Breach.Enemies(_d, _b, _t), null, _oaths, true).FirstOrDefault(); _known = true; }
             var fix = _fix;
             if (fix == null) return;
@@ -249,15 +249,17 @@ namespace Ranksurge.Game
             TeamFix.Kind.Heal => $"Nobody heals. {Rift.First(f.who)} can.",
             TeamFix.Kind.Type => $"{Rift.First(f.who)} is {GameData.TypeOf(f.who)}, strong against {f.type}.",
             TeamFix.Kind.Gear => $"{Rift.First(f.who)} has better gear waiting.",
+            TeamFix.Kind.Enhance => $"{Rift.First(f.who)}'s gear can be enhanced.",
+            TeamFix.Kind.Skill => $"{Rift.First(f.who)} can raise a skill.",
             _ => $"{Rift.First(f.who)} can be trained.",
         };
 
         /// <summary>The button on the page before a fight.</summary>
-        public static string Do(PlayerSave s, TeamFix f) => f.kind == TeamFix.Kind.Gear ? "Put it on" : f.kind == TeamFix.Kind.Train ? $"Train, {Progression.TrainCost(s, f.who):N0} gold"
+        public static string Do(PlayerSave s, TeamFix f) => f.kind == TeamFix.Kind.Gear ? "Put it on" : f.Paid ? Capital(Price(s, f))
             : f.instead == "" ? "Add " + Rift.First(f.who) : $"Swap out {Rift.First(f.instead)}";
 
         /// <summary>The main button on the defeat page.</summary>
-        public static string Retry(TeamFix f) => f == null ? "Retry" : f.kind == TeamFix.Kind.Gear ? $"Dress {Rift.First(f.who)} and retry" : f.kind == TeamFix.Kind.Train ? $"Train {Rift.First(f.who)} and retry" : $"Bring {Rift.First(f.who)} and retry";
+        public static string Retry(TeamFix f) => f == null ? "Retry" : f.kind == TeamFix.Kind.Gear ? $"Dress {Rift.First(f.who)} and retry" : f.kind == TeamFix.Kind.Train ? $"Train {Rift.First(f.who)} and retry" : f.kind == TeamFix.Kind.Enhance ? "Enhance and retry" : f.kind == TeamFix.Kind.Skill ? "Upgrade and retry" : $"Bring {Rift.First(f.who)} and retry";
 
         /// <summary>One of the choices on the defeat page: what it is, and what it takes.</summary>
         public static (string title, string about) Choice(PlayerSave s, TeamFix f) => f.kind switch
@@ -266,18 +268,29 @@ namespace Ranksurge.Game
             TeamFix.Kind.Heal => ("Bring a healer", $"{Rift.First(f.who)}{For(f)}"),
             TeamFix.Kind.Type => ($"Bring {GameData.TypeOf(f.who)}", $"{Rift.First(f.who)}{For(f)}, strong against {f.type}"),
             TeamFix.Kind.Gear => ($"Better gear for {Rift.First(f.who)}", "It is in your stash"),
-            _ => ($"Train {Rift.First(f.who)}", $"To level {Progression.LevelOf(s, f.who) + 1} for {Progression.TrainCost(s, f.who):N0} gold"),
+            TeamFix.Kind.Enhance => ($"Enhance {Rift.First(f.who)}'s {Gear.SlotName(Piece(s, f).slot).ToLowerInvariant()}", $"From +{Piece(s, f).enhance} to +{Piece(s, f).enhance + f.steps} {Price(s, f)}"),
+            TeamFix.Kind.Skill => ($"Upgrade {Move(s, f)}", $"{Rift.First(f.who)}, to level {Progression.SkillLevelsOf(s, f.who)[(int)f.skill] + 1} {Price(s, f)}"),
+            _ => ($"Train {Rift.First(f.who)}", $"To level {Progression.LevelOf(s, f.who) + f.steps} {Price(s, f)}"),
         };
+
+        static GearItem Piece(PlayerSave s, TeamFix f) => s.inventory.First(g => g.id == f.gear);
+        static string Move(PlayerSave s, TeamFix f)
+        {
+            var def = Progression.UnitDefOf(s, f.who);
+            return ((f.skill == SkillSlot.Ultimate ? KaiKit.UltimateFor(def) : null) ?? Battle.SkillsFor(def).First(x => x.slot == f.skill)).name;
+        }
+        static string Price(PlayerSave s, TeamFix f) => f.book ? $"with a skill book (you have {s.skillBooks:N0})" : $"for {f.cost:N0} gold";
+        static string Capital(string words) => char.ToUpperInvariant(words[0]) + words.Substring(1);
 
         static string For(TeamFix f) => f.instead == "" ? " in the empty place" : $" in for {Rift.First(f.instead)}";
 
-        public static string Done(TeamFix f) => f.kind == TeamFix.Kind.Gear ? $"{Rift.First(f.who)} wears the better gear." : f.kind == TeamFix.Kind.Train ? $"{Rift.First(f.who)} is one level up."
+        public static string Done(TeamFix f) => f.kind == TeamFix.Kind.Gear ? $"{Rift.First(f.who)} wears the better gear." : f.kind == TeamFix.Kind.Train ? $"{Rift.First(f.who)} leveled up." : f.kind == TeamFix.Kind.Enhance ? $"{Rift.First(f.who)}'s gear is stronger." : f.kind == TeamFix.Kind.Skill ? $"{Rift.First(f.who)}'s skill went up."
             : f.instead == "" ? $"{Rift.First(f.who)} joined the team." : $"{Rift.First(f.who)} is in for {Rift.First(f.instead)}.";
 
-        /// <summary>Makes the change. Returns how to take it back, or null when the rules refused it. Training can't be taken back.</summary>
+        /// <summary>Makes the change. Returns how to take it back, or null when the rules refused it. An upgrade can't be taken back.</summary>
         public static Action Apply(PlayerSave s, TeamFix f)
         {
-            if (f.kind == TeamFix.Kind.Train) return Chrome.Try(() => Progression.Train(s, f.who)) ? () => { } : (Action)null;
+            if (f.Paid) return Chrome.Try(() => TeamAdvice.Buy(s, f)) ? () => { } : (Action)null;
             if (f.kind == TeamFix.Kind.Gear)
             {
                 var worn = new WornGear(s);
