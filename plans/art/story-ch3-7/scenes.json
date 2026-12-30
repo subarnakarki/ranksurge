@@ -1,0 +1,133 @@
+{
+ "open-subway-9": {
+  "clips": [
+   "o3a",
+   "o3b",
+   "o3c",
+   "o3d",
+   "o3e",
+   "o3f"
+  ],
+  "bed": "hum.wav",
+  "volume": 0.35
+ },
+ "end-subway-9": {
+  "clips": [
+   "e3a",
+   "e3b",
+   "e3c",
+   "e3d",
+   "e3e",
+   "e3f",
+   "e3g"
+  ],
+  "bed": "hum.wav",
+  "volume": 0.35
+ },
+ "open-skyline": {
+  "clips": [
+   "o4a",
+   "o4b",
+   "o4c",
+   "o4d",
+   "o4e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.8
+ },
+ "end-skyline": {
+  "clips": [
+   "e4a",
+   "e4b",
+   "e4c",
+   "e4d",
+   "e4e",
+   "e4f",
+   "e4h",
+   "e4i",
+   "e4g"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.8
+ },
+ "open-red-spire": {
+  "clips": [
+   "o5a",
+   "o5b",
+   "o5c",
+   "o5d",
+   "o5e",
+   "o5f"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.8
+ },
+ "end-red-spire": {
+  "clips": [
+   "e5a",
+   "e5b",
+   "e5c",
+   "e5d",
+   "e5e",
+   "e5f",
+   "e5h",
+   "e5i"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.8
+ },
+ "open-rift-core": {
+  "clips": [
+   "o6a",
+   "o6b",
+   "o6c",
+   "o6d",
+   "o6e"
+  ],
+  "bed": "wind.wav",
+  "volume": 2.5
+ },
+ "end-rift-core": {
+  "clips": [
+   "e6a",
+   "e6b",
+   "e6c",
+   "e6d",
+   "e6e",
+   "e6f",
+   "e6g",
+   "e6h",
+   "e6i",
+   "e6j"
+  ],
+  "bed": "wind.wav",
+  "volume": 2.5
+ },
+ "open-hollow-sun": {
+  "clips": [
+   "o7a",
+   "o7b",
+   "o7c",
+   "o7d",
+   "o7e",
+   "o7f",
+   "o7g"
+  ],
+  "bed": "wind.wav",
+  "volume": 3
+ },
+ "end-hollow-sun": {
+  "clips": [
+   "e7a",
+   "e7b",
+   "e7c",
+   "e7d",
+   "e7e",
+   "e7f",
+   "e7g",
+   "e7h"
+  ],
+  "bed": "wind.wav",
+  "volume": 3
+ }
+}
