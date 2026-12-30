@@ -54,6 +54,6 @@ $BLOOK
 ===
 @ sb7e | image 1:1
 $BOARD
-KAI: $KS. VEYRA: $VE. SERA: $SE. GUNHO: $GU. NARAE: $NA. Place: the ruined snowy terrace of {terrace-snow}; panels 7 and 8 at the warm ramen stall of {ramen} in falling snow.
+KAI: $KS. VEYRA: $VE. SERA: $SE. GUNHO: $GU. NARAE: exactly {narae}: young woman, warm kind face, long braid, her own outfit and staff. Place: the ruined snowy terrace of {terrace-snow}; panels 7 and 8 at the warm ramen stall of {ramen} in falling snow.
 1: Veyra under the plain black sun, proud, one hand turning in the air as if turning a key. 2: Kai hauled off his feet by his golden chain, Gunho, Narae and Sera behind him holding on to him and to each other. 3: extreme close-up: Kai's hand OPENING, the golden chain sliding off his palm. 4: seven animal and giant shapes of pure gold light rising free around Kai, a golden wolf turning its head back to him. 5: Veyra, for the first time afraid. 6: Sera reaching out her hand to a narrow crack of light with Veyra inside it, Veyra looking at the hand, almost taking it. 7: the ramen stall counter: FOUR steaming white bowls in a row, a quiet dark chain lying beside them, one lantern above. 8: Kai and Sera on stools at the counter, tired, at peace, he slurping noodles, Narae asleep against big Gunho.
 $BLOOK
