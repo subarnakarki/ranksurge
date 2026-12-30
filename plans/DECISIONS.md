@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-29: Before the Surge the Lantern House was a shelter that Veyra ran, and Sera was a child she took in, per Subarna ("yes to both"). Sera is 23 now, so she was 13 when the sky broke. See plans/2026-12-29-cutscene-scripts-v7-draft.md.
 - 2026-12-26: Cloud save is built now, in four PRs, with a promo code that gives beta testers a lot of gold and crystals, per Subarna ("lets work on getting cloud saves up now", "start implementation of the plan"). Our choices, open to change: Play Games connects by itself at launch, and testers who used a code start fresh in the store game. See plans/2026-12-26-cloud-saves.md.
 - 2026-12-26: The battle report is built as mocked, per Subarna ("Looks good start implementation"), who was told that the tutorial's guided first fights get no button. See plans/2026-12-26-battle-report.md.
 - 2026-12-26: The battle report opens from a button, not by itself, and every battle type gets it, "even ones for the areas and features not built yet", per Subarna. Our reading, to confirm: the guided first fights of the tutorial are left out. See plans/2026-12-26-battle-report.md.
