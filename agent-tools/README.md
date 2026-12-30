@@ -46,6 +46,8 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `scene-shot.js <scene> <out.jpg>` | Every line of an illustrated story scene as `CutsceneScreen` stages it: backdrop, monster, portraits, subtitle box |
 | `film_batch.py <folder> <notes.txt> [--only a,b] [--out x.json]` | Builds a Higgsfield batch file from short shot notes: names stand in for picture ids, shared text is written once, 12 jobs a file. `video 6 from <picture>` opens the clip on that exact picture, which keeps faces and ink lines far better than naming it as a reference. Example: `plans/art/story-ch3-7/` |
 | `check_take_lines.py <takes> <words.json> <notes.txt ...> --only a,b` | Hears raw takes and lists only the script words that are missing or extra |
+| `cut_voice_clips.py <lines.txt> <folder of takes> <words.json> <out folder>` | Cuts one voice clip per story line out of the raw video takes and hears each clip again as a check. `--fix` takes hand-set times |
+| `story_scenes_cs.py <lines.txt> <Story.cs> <StoryTests.cs>` | Writes the illustrated scenes of a line sheet, and their word-for-word test, into the game code |
 | `film_jobs.py <folder> <session.jsonl> <download folder>` | Finds the jobs a session started, downloads what is finished under its shot name, keeps older takes as `name~N` |
 | `clip_strips.py <out.jpg> <clip.mp4>... [--words]` | Lays takes out as rows of small pictures and writes down every spoken word with its time, to review many takes at once |
 | `build_story_scenes.py <folder> <takes> <out> [scene]...` | Turns takes into finished story videos: trims round the words, joins, mixes (room sound, narration, shared music themes), levels, and checks black frames, cuts and lines. Example: `plans/art/story-ch3-7/` |

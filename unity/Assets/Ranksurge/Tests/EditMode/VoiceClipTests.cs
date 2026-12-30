@@ -6,7 +6,7 @@ namespace Ranksurge.Tests
 {
     public class VoiceClipTests
     {
-        /// <summary>Every story line has its clip. If a line changes, run tools/voices/make_voices.py again.</summary>
+        /// <summary>Every story line has its clip. The clips are cut from the story videos (agent-tools/cut_voice_clips.py); tools/voices/make_voices.py fills gaps.</summary>
         [Test]
         public void EveryStoryLineHasAVoiceClip()
         {

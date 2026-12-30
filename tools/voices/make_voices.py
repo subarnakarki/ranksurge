@@ -1,14 +1,16 @@
 """Make the story voice clips for Ranksurge with Piper (free, offline text to speech).
 
 Reads the Season 1 script straight from Story.cs, so the clips always match the subtitles,
-and writes one Ogg clip per line to unity/Assets/Resources/Voice/<scene>-<NN>.ogg
-(the names Story.VoiceKey gives). Lines in *asterisks* are sounds, not speech, and get a
+and writes one Ogg clip to unity/Assets/Resources/Voice/<scene>-<NN>.ogg (the names Story.VoiceKey gives)
+for each line that has no clip yet. The story v8 clips are cut from the videos by agent-tools/cut_voice_clips.py;
+this script never replaces a clip unless --force is given. Lines in *asterisks* are sounds, not speech, and get a
 made sound instead of a voice.
 
 Run (Python 3.10+, ffmpeg with rubberband on PATH):
     pip install piper-tts numpy
-    python tools/voices/make_voices.py            # all clips
+    python tools/voices/make_voices.py            # every line without a clip, and lines.tsv
     python tools/voices/make_voices.py prologue   # only scenes whose id starts with this
+    python tools/voices/make_voices.py prologue --force   # make them again, over the clips that are there
 
 Voice models download once into tools/voices/.models (gitignored) from the
 rhasspy/piper-voices repo on Hugging Face. Licenses are listed in tools/voices/README.md.
@@ -33,6 +35,8 @@ VOICES = {
     "doha":     dict(model="en_US-joe-medium", length=1.2, pitch=-2),
     "veyra":    dict(model="en_GB-alba-medium", length=1.12, pitch=-1,
                      fx="aecho=0.8:0.75:70|140:0.35|0.18"),
+    "noodle":   dict(model="en_US-norman-medium", length=0.98, pitch=-1),
+    "young":    dict(model="en_US-kristin-medium", length=0.98, pitch=3),
     "officer":  dict(model="en_US-john-medium", length=1.0, pitch=-1),
     "boss":     dict(model="en_US-john-medium", length=1.12, pitch=-6,
                      fx="lowpass=f=3800,volume=6dB,asoftclip=type=tanh,aecho=0.8:0.6:45|95:0.3|0.18"),
@@ -127,8 +131,8 @@ def pitch_filter(ratio):
 
 
 def main():
-    from piper import PiperVoice, SynthesisConfig
-    only = sys.argv[1] if len(sys.argv) > 1 else ""
+    force = "--force" in sys.argv
+    only = next((a for a in sys.argv[1:] if not a.startswith("--")), "")
     os.makedirs(OUT, exist_ok=True)
     loaded, manifest = {}, []
     for scene, lines in script():
@@ -138,6 +142,9 @@ def main():
             if not scene.startswith(only):
                 continue
             dst = os.path.join(OUT, key + ".ogg")
+            if os.path.exists(dst) and not force:
+                continue
+            from piper import PiperVoice, SynthesisConfig
             with tempfile.TemporaryDirectory() as tmp:
                 raw = os.path.join(tmp, "raw.wav")
                 cue = re.fullmatch(r"\*(.*)\*", text.strip())
