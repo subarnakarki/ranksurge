@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Notes which Higgsfield job belongs to which picture, clip or sound, and downloads the finished files.
 
-Usage: python3 film_jobs.py <folder> <session.jsonl> <download folder>
+Usage: python3 film_jobs.py <folder> <session.jsonl> <download folder> [history.json ...]
+history.json: saved results of show_generations; files are then found by the time each job was made, without waiting for each job.
 Reads the batch calls and results out of a Claude session log. A batch must have been sent as
 {"ref": "sandbox:<any path>/<file>.json#/requests"} with <file>.json (from film_batch.py) also in <folder>.
 Writes <folder>/jobs.json (every take, newest last) and puts finished pictures into refs.json under their name.
 Files are saved as <name>.<ext>; an older take is kept as <name>~1.<ext>, <name>~2.<ext> ...
 """
 import json, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 
 folder, log, out = sys.argv[1:4]
+made = {}
+for h in sys.argv[4:]:
+    for x in json.load(open(h))["items"]: made[x["id"]] = (x["createdAt"], x["type"])
 os.makedirs(out, exist_ok=True)
 calls, takes, urls = {}, [], {}
 def texts(c):
@@ -38,12 +44,22 @@ for line in open(log):
                     q = json.load(open(f))
                     byi = {r["index"]: (n, r["params"]) for n, r in zip(q["names"], q["requests"])}
                     for j in jobs:
-                        if j.get("job_id"):
+                        if j.get("job_id") and j["job_id"] not in {x["job"] for x in takes}:
                             n, p = byi[j["index"]]
                             takes.append({"name": n, "job": j["job_id"], "seconds": p.get("duration", 0), "file": os.path.basename(f)})
                 for m in re.finditer(r'"job_id":"([0-9a-f-]{36})"((?:(?!"job_id").)*)', t, flags=re.S):
                     u = re.search(r'"(https://[^"]+\.(?:png|jpe?g|mp4|webp|mp3|wav))"', m.group(2))
                     if u: urls[m.group(1)] = u.group(1)
+def find(job):
+    at, kind = made[job]
+    ext = {"video": "mp4", "image": "png", "audio": "mp3"}[kind]
+    for d in (0, 1, -1):
+        u = f"{base}/hf_{datetime.fromtimestamp(int(at) + d, timezone.utc):%Y%m%d_%H%M%S}_{job}.{ext}"
+        if subprocess.run(["curl", "-sfIo", os.devnull, u]).returncode == 0: return job, u
+    return job, None
+base = os.path.dirname(next(reversed(urls.values()), ""))
+with ThreadPoolExecutor(8) as ex:
+    urls.update((j, u) for j, u in ex.map(find, [x["job"] for x in takes if x["job"] in made and x["job"] not in urls]) if u)
 refs = json.load(open(os.path.join(folder, "refs.json")))
 last = {}
 for t in takes:

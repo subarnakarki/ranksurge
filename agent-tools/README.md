@@ -45,6 +45,7 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `map-art.py install\|spots\|sheet` | Puts new route maps, the loading banner and the key art into the game, measures how far each painted ring is from its tap spot, and draws before and after sheets with the spots marked |
 | `scene-shot.js <scene> <out.jpg>` | Every line of an illustrated story scene as `CutsceneScreen` stages it: backdrop, monster, portraits, subtitle box |
 | `film_batch.py <folder> <notes.txt> [--only a,b] [--out x.json]` | Builds a Higgsfield batch file from short shot notes: names stand in for picture ids, shared text is written once, 12 jobs a file. `video 6 from <picture>` opens the clip on that exact picture, which keeps faces and ink lines far better than naming it as a reference. Example: `plans/art/story-ch3-7/` |
+| `check_take_lines.py <takes> <words.json> <notes.txt ...> --only a,b` | Hears raw takes and lists only the script words that are missing or extra |
 | `film_jobs.py <folder> <session.jsonl> <download folder>` | Finds the jobs a session started, downloads what is finished under its shot name, keeps older takes as `name~N` |
 | `clip_strips.py <out.jpg> <clip.mp4>... [--words]` | Lays takes out as rows of small pictures and writes down every spoken word with its time, to review many takes at once |
 | `build_story_scenes.py <folder> <takes> <out> [scene]...` | Turns takes into finished story videos: trims round the words, joins, mixes, levels, and checks black frames, cuts and lines. Example: `plans/art/story-ch3-7/` |

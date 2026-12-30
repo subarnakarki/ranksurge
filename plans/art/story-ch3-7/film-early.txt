@@ -245,12 +245,12 @@ SHOTS.
 $END
 ===
 @ j2d | video 8 director
-$SND a long terrible howl, hounds whimpering, ropes dropped, boots running, water closing over something heavy.
-8-second frightening dark cinematic anime scene without words: something scares even the monsters.
+$SND a long low howl far away, ropes dropped, boots running, water closing over something heavy.
+8-second suspenseful cinematic anime scene without words: something big moves in the harbor and everybody leaves.
 CHARACTERS. SMUGGLERS exactly {smugglers}. Hounds exactly {dockfang}. A gigantic sea serpent exactly {serpent}. Nobody speaks.
 REFERENCES. $PLDOCK $STY
 SHOTS.
-1 (0-2.5s) The huge hounds press themselves flat on the concrete, shaking, ears back; the smugglers drop their ropes and run past the lens.
+1 (0-2.5s) The big sea hounds lower their heads and back away with their ears down; the smugglers let go of their ropes and run past the lens.
 2 (2.5-5s) Black harbor water: a long scaled back glides past the pier lamps and quickly sinks out of sight.
 3 (5-8s) TILT UP along a crane against the clouds: a thin crescent of cold white light glides along its arm.
 $MUTE

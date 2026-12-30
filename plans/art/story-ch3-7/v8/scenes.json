@@ -1,0 +1,48 @@
+{
+ "open-subway-9": {
+  "whole": true,
+  "clips": [
+   "black",
+   "f3a",
+   "f3b",
+   "f3cl",
+   "f3d",
+   "f3e",
+   "f3f",
+   "o3f"
+  ],
+  "bed": "hum.wav",
+  "volume": 0.35,
+  "narration": [
+   [
+    "n3a.wav",
+    "black",
+    0.5
+   ]
+  ],
+  "say": "Everyone in Kaelport knows somebody who took the train the day the sky broke, and never came home. Gunho remembers all of them. Careful. Step around that one. Please. Whoa. What kind of monster bends solid iron like that? A frightened one. Those are my hands, Kai. I was a riot officer. They ordered me to shut this gate, and there were still people on the stairs. So I held it open. All by yourself?! For how long? Until my arms gave out. Eleven people made it through. It wasn't long enough. Tell that to the eleven, big guy. Gunho... please tell me that ceiling always had eyes. Hundreds of them. Don't run. Don't even breathe. Hold on. We're standing right under them, and they don't even care. What are they looking at? They walked right past us! It's like rush hour down here. Every one of them is late for the same job. Then who do they work for? No, no, no. Not now! Why do you always pick the worst possible time?! Get behind me, Kai! This time I'll hold! I'll hold as long as it takes! You already held that gate alone, Gunho! You've been holding it for ten years! So move over. Tonight we hold it together!"
+ },
+ "end-subway-9": {
+  "whole": true,
+  "clips": [
+   "g3a",
+   "g3b",
+   "e3b",
+   "g3c",
+   "g3d",
+   "g3e",
+   "g3f",
+   "e3g"
+  ],
+  "bed": "hum.wav",
+  "volume": 0.35,
+  "narration": [
+   [
+    "n3b.wav",
+    "g3b",
+    9.2
+   ]
+  ],
+  "say": "None... shall pass. She told me... hold this gate... until I return. Look at you! You can't even stand! She's not coming back for you! Then I will hold it... a little longer. ...You and Gunho would have gotten along. The Warlord wanted a crown. The wolf wanted its pack back. This one only wanted somebody to say it: you did enough. You can rest now. Kai. You need to see this. It's the whole city. The market. The harbor. And this light... this is us. Every breach we ever fought, all on one line. They weren't accidents. Somebody planned this! That lantern's crooked. She always drew it crooked. I used to tease her about it. Sera... who did? Veyra. I was a kid with nowhere to go, and she opened the door. Where is she now? They said the Surge took her. I looked for a year. In the end I buried an empty box, just so I'd have somewhere to bring flowers. But if she drew this... Don't. Don't say it out loud. Not until I can. Uh, guys? This isn't me! My arm's moving by itself! It's pointing at the towers. It wants you to go there. So now my own arm gives me orders? Fine! Whoever drew this map, I'm going to be standing there when they show up!"
+ }
+}

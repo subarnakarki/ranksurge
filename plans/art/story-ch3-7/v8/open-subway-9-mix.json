@@ -1,0 +1,18 @@
+{
+ "narration": [
+  {
+   "file": "n3a.wav",
+   "at": 0.5
+  }
+ ],
+ "narration_volume": 1.0,
+ "effects": [
+  {
+   "file": "hum.wav",
+   "at": 0,
+   "loop_until": 98.83,
+   "volume": 0.35
+  }
+ ],
+ "out_db": 1.5
+}
