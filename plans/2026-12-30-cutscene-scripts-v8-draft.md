@@ -1,6 +1,7 @@
-# Cutscene scripts v8, draft: Chapters 3 to 7, rewritten
+# Cutscene scripts v8: the whole season, rewritten
 
-**Version 1.0** (2026-12-30): approved by Subarna ("okay this is good"). The Chapter 3 opening is filmed first, as a test, for at most 120 credits.
+**Version 1.1** (2026-12-30): the prologue and Chapters 1 and 2 added in the same style, because Subarna asked ("we should also do chapters 1-2 and prolouge with this better story style"). **These five scenes wait for Subarna's approval.** Their approved v6 and v7 videos stay in the game until then.
+**Version 1.0** (2026-12-30): Chapters 3 to 7 approved by Subarna ("okay this is good"). The Chapter 3 opening is filmed first, as a test, for at most 120 credits.
 **Version 0.3** (2026-12-30): every line rewritten. Subarna: "story overall looks good, but the character dialouges are just too simple [...] it feel so robotic and not like a shounen anime". The scenes, their order and the storyboards are the same.
 **Version 0.2** (2026-12-30): a storyboard for every scene, eight pictures each: [boards](art/story-ch3-7/boards/), notes in [boards.txt](art/story-ch3-7/boards.txt). `sbx` holds eight extra moments. Still nothing filmed.
 **Version 0.1** (2026-12-30): first draft, for Subarna to read. **Nothing here is in the game yet.**
@@ -43,8 +44,11 @@ Every exchange has somebody who wants something and somebody in the way. People 
 | Narae | Fast, bossy, warm. Scolds because she worries. |
 | Veyra | Talks like a loving mother. That is what makes her frightening. |
 | The officer | Hides behind rules, until he can't. |
+| The noodle man *(new, prologue)* | Grumpy and kind. Rough, warm older man's voice. We only see his hands. |
 
-**Lines that come back:** "hold it together" (Chapters 3 and 7), "I'm fine" and Narae's count (5, 6, 7), "I fix people" (1, 6), "Stay behind me, rookie" and "Most. Not all." (prologue, 7), the light in the window (5, 7).
+**Planted early:** nobody stops for the boy, and Kai stops for the girl (prologue); "She promised me!" and "That's one" (Chapter 1); "nobody wanted either of us" and the cat (Chapter 2).
+
+**Lines that come back:** "hold it together" (Chapters 3 and 7), "I'm fine" and Narae's count (1, 2, 5, 6, 7), "I fix people" (1, 6), "Stay behind me, rookie" and "Most. Not all." (prologue, 7), the light in the window (5, 7).
 
 **Kai's promise,** which he says out loud only in Chapter 7: when he was nine everybody ran past him, so one day he would be the one who stands in front.
 
@@ -62,6 +66,88 @@ One line from the prologue now carries the season: **"Echoes. You can kill one. 
 Unchanged: Veyra ran the Lantern House, Sera was 13, Kai was nine, the chain was Veyra's, closing the Rift Core opens the Hollow Sun, Kai's ranks, and the Bureau's secret.
 
 ---
+
+## Prologue: The Night the Market Woke
+
+### Opening: "Everybody ran" (about 105 s)
+**Kai, a noodle man, a lost child, Sera. The object:** a bowl of ramen nobody has paid for.
+
+| What we see | Line | Carries into the next |
+|---|---|---|
+| The sky cracks gold over the city. A crowd runs. One boy stands still and looks up. | **Kai (narration):** Ten years ago, the sky broke. I was nine. Everybody ran. *(beat)* Nobody stopped. | Into the boy's eye |
+| Out of the same eye, ten years older. A ramen stall in the rain. A hand puts down a third bowl. | **Noodle man:** That's your third bowl, kid. And you still haven't paid for the first! **Kai:** Put it on my tab. When I'm S-rank, I'll buy you the whole street! **Noodle man:** You're an E-rank. **Kai:** So far! | A ring runs across the broth |
+| The chopsticks rattle. Every lantern in the market bursts, one after another. In the dark, his chain lights up by itself. | **Kai:** ...That's weird. | The light points down the street |
+| The air tears open. Goblins pour over the stalls. | **Kai (narration):** Echoes. You can kill one. Nobody can keep one. | The crowd runs past us |
+| Everybody runs. In the middle of the street one small girl stands still, and nobody stops for her. | **Noodle man:** Kid! The way out is over here! **Kai:** I know! | Kai is already running the other way |
+| He slides in front of her and looks her in the eye. | **Kai:** Hey. Hey, look at me. I've got you. See the noodle man? Run to him, and don't look back. Go! | She runs; a club comes down where she stood |
+| The fight *(have it)*: under the club, over his head, a ring of chain. | **Kai (narration):** Hunters are ranked from S down to E. I'm an E. *(beat)* That means I'm supposed to run too. | He is still catching his breath |
+| A Stallskulk drops on him out of the dark. Lightning cuts it in half. Sera stands up out of the light. | **Kai:** I had that one! **Sera:** You really didn't. | She looks at him properly |
+| Side by side in the rain. | **Sera:** You're an E-rank. Most E-ranks run the first time a breach opens in front of them. **Kai:** Most. *(catching his breath)* Not all. **Sera:** That wasn't a compliment. **Kai:** Too late, I'm keeping it! | The chain rises off his wrist |
+| Gold links pull toward the breach like a dog on a lead. | **Sera:** What is that chain doing? **Kai:** No idea! It's never done this before! *(to the chain)* Hey! Stop that! Heel! | The breach roars |
+| Sera steps past him. He steps up level. | **Sera:** Then stay behind me, rookie. And try not to die. **Kai:** You say that to everybody? **Sera:** Only the ones I think might listen. | Two goblins step out of the light |
+| **To the game** *(have it)***:** blades up, side by side. | **Kai (narration):** That was the night the market woke. And so did my chain. | |
+
+## Chapter 1: Old Market
+
+### Opening: "Half a plan" (about 60 s, Kai E)
+**Kai, Sera, goblins. The object:** the noodle man's pot.
+
+| What we see | Line | Carries into the next |
+|---|---|---|
+| Through smoke: goblins strip the stalls. Everything goes past us in one direction. | **Sera:** Six streets in one night. And look, they're not eating any of it. Goblins never share. So why is it all going into one pile? | We follow a goblin with a pot on its head |
+| Kai, on the roof beside her, leans out too far. | **Kai:** Because somebody bigger told them to. *(beat)* Wait. That's the noodle man's pot! I eat out of that pot! **Sera:** Focus, rookie. | He is already standing up |
+| She pulls him down by the scarf. | **Sera:** My team is an hour away. We watch, we count, and we wait. **Kai:** There are people hiding in those houses, Sera. They don't have an hour! **Sera:** And you have one chain and no plan. **Kai:** I've got half a plan! **Sera:** Which half? **Kai:** The jumping. | A horn |
+| Every goblin freezes and bows. A huge crowned shadow crosses the wall. | **Kai** *(whisper)***:** ...Okay. That's somebody bigger. | The chain pulls toward the shadow |
+| He wraps it round his fist. | **Kai** *(to the chain)***:** You again? You want him? *(grins)* Yeah. Me too. | He steps off the roof |
+| He drops. Sera grabs for him and misses. | **Kai:** Hey, Your Majesty! I want that pot back! **Sera:** That is NOT a plan! | He runs past us into the smoke |
+| **To the game** *(have it)***:** the smoke thins over the empty street. | | |
+
+### Ending: "That's one" (about 105 s, Kai E to D)
+**Kai, Goblin Warlord, Sera, Narae, Gunho. The object:** Kai's burned hand.
+
+| What we see | Line | Carries into the next |
+|---|---|---|
+| The Warlord walks out of the fire. | **Goblin Warlord:** Little hunter. You come to me alone? Your bones will make a fine crown! **Kai:** Find somebody else's! I'm still using mine! | The chain snaps tight |
+| The fight *(have it)*. | **Kai:** You're fast for a big guy! But I'm faster! Surge Hook! *(the armor tears)* And this one's for the noodle man! TETHER STORM! | The ring of gold closes |
+| The Warlord crashes to one knee. | **Goblin Warlord:** On my knees... to an E-rank? No! I was promised a kingdom! She promised me! **Kai:** She? Who's she?! | He falls, and gold light opens in him |
+| The Echo rises, already fading. Kai grabs the burning chain with his bare hand. | **Kai:** Oh no, you don't! Everybody says nobody can keep an Echo! Well, nobody ever asked me! Get... IN HERE! | The light slams into him |
+| Goblin iron grows over his shoulder. | **Kai (narration):** It wanted that crown so badly. For one second, I wanted it too. | A ring of light bursts out |
+| Sera skids to a stop. | **Sera:** You... bound it? Nobody can do that. Nobody has ever done that! How did you-- | Somebody shoves in between them |
+| Narae grabs his hand. Green light. | **Narae:** Move, move, coming through! Hold still. I'm Narae. I fix people. Who grabs a burning chain with his bare hand?! **Kai:** I'm fine. **Narae:** That's one. **Kai:** One what? **Narae:** Never mind. Give me the other hand. | A shield slides over them like a roof |
+| Gunho, out of the rain, enormous. | **Gunho:** Gunho. I stand in front of people. **Kai:** That's it? That's the whole introduction? **Gunho:** It's a big job. | Kai laughs, and it surprises him |
+| Sera holds out her hand. | **Sera:** The Lantern House has a bed free. It's small, and the roof leaks. But there's always a light on, and nobody asks where you came from. **Kai:** What's the catch? **Sera:** Narae cooks. **Narae:** I heard that! **Kai:** ...Lead the way. | He takes it |
+| **To the game** *(have it)***:** the four of them walk off, and the lanterns light up ahead. | | |
+
+## Chapter 2: Harbor 7
+
+### Opening: "Nobody wanted either of us" (about 75 s, Kai D)
+**Kai, Narae. The object:** one old, plain link in the chain.
+
+| What we see | Line | Carries into the next |
+|---|---|---|
+| Flat on a container in the drizzle. She pulls his glove off; he pretends to watch the dock. | **Narae:** Let me see that hand. Does it still hurt? **Kai:** I'm fine. **Narae:** That's nine. **Kai:** Are you counting something? **Narae:** Nope! | The burn is the shape of the chain |
+| | **Narae:** Sera isn't sleeping, you know. She sits up all night drawing that chain and asking herself how you did it. **Kai:** If she finds out, I hope she tells me. | He turns the chain over |
+| One old, plain link catches the light. | **Narae:** Where did you even get it? **Kai:** Off the street, the day the sky broke. Everybody was running, and it was just lying there. *(shrugs)* I guess nobody wanted either of us. **Narae:** ...Well. That was stupid of them. | He looks away first. A growl below. |
+| Smugglers load glowing cores. A hound walks between them on a rope. | **Narae:** Kai, look! Those are breach hounds! On a leash! And the men aren't even scared! **Kai:** You can't tame an Echo. Everybody knows that. *(beat)* So who taught them how? | A howl |
+| The hounds drop flat. The smugglers run. Something in the water sinks out of sight. | | A crescent of light moves along the crane |
+| Kai is already climbing down. | **Kai:** Okay. Something out there scares the monsters. You stay up here. **Narae:** Excuse me? I'm your medic! I go where the bleeding is, and you bleed all the time! **Kai:** That was once! **Narae:** That was Tuesday! | They slide down together |
+| **To the game** *(have it)***:** past the swinging lamps to the empty dock. | | |
+
+### Ending: "Who is it for?" (about 80 s, Kai D to C)
+**Kai, Moonfang Alpha, Narae, Sera. The object:** the lantern over the door.
+
+| What we see | Line | Carries into the next |
+|---|---|---|
+| The Alpha plants itself in front of the crates and howls. | **Kai:** Come on, then! What are you waiting for?! *(stops)* ...It isn't coming. **Narae:** It can barely stand. And it still won't leave those crates. | He lowers the dagger |
+| Kai, close, quiet. | **Kai:** You're not hunting. You're guarding. Somebody told you to stay... and then they never came back for you. | The wolf looks at him |
+| **The rank-up** *(have it)***.** It leaps, the chain catches it, and it settles on his shoulders as a black pelt. | **Kai:** Then come with me! You've waited long enough! Nobody's leaving you behind again! | The embers go out one by one |
+| Narae wipes soot off a core, then the next, and the next. | **Narae:** Kai, there's a mark on this one. A black sun. This one too... They all have it! Somebody made these! | The mark glows |
+| The chain drags his arm toward the core by itself. | **Kai:** Hey! What are you doing?! Let go! **Narae:** Kai, your arm! **Kai:** It isn't me! It's the chain! It wants them! *(he crushes the core)* I said... NO! | Dark. Only their breathing. |
+| | **Narae:** Are you all right? **Kai:** I'm fine. **Narae:** Fourteen. **Kai:** Forget the smugglers, Narae. Somebody left that wolf here to die for a box. I want to meet whoever draws that sun. | Rain falls on a match |
+| Sera shelters a small flame with her hand and relights the lantern over the door. | **Kai:** It's three in the morning, and it's pouring. Does that thing ever go out? **Sera:** Not while I'm here. **Kai:** Who is it for? **Sera:** Somebody who might be lost. *(beat)* Go to bed, Kai. You smell like wet wolf. | She goes in. He stays on the step. |
+| He puts half his dinner down for a thin black cat. Narae sees it from the window, and says nothing. | **Kai:** Don't tell anybody. | The cat looks up at the lantern |
+| **To the game** *(have it)***:** the street, the lantern burning, nobody there. | | |
+
 
 ## Chapter 3: Subway Line 9
 
@@ -223,13 +309,6 @@ Unchanged: Veyra ran the Lantern House, Sera was 13, Kai was nine, the chain was
 
 ---
 
-## Chapters 1 and 2
-
-- **The prologue and the Chapter 1 ending** stay. They are as lively as each other.
-- **The Chapter 1 opening** stays for now.
-- **Chapter 2:** Subarna approved both scripts, so the words stay. The pictures have the same trouble in places, because clips from two
-  rounds are cut together. They get music, a new cut and a few joining shots once Chapters 3 to 7 are right.
-
 ## Order and cost
 
 1. **One scene first:** the Chapter 3 opening, about 100 s and 120 credits with retakes, with music. It tests the method before anything else is spent.
@@ -238,6 +317,9 @@ Unchanged: Veyra ran the Lantern House, Sera was 13, Kai was nine, the chain was
 The fuller dialogue makes the ten scenes about 950 s in all, of which about 100 s can use shots we already have, so roughly 850 s is new film. With a
 quarter on top for retakes that is about 1,060 credits. There are 612. In story order they cover Chapters 3 and 4 and most of Chapter 5.
 These lengths are worked out from the word count (2.7 words a second plus pauses), not measured.
+
+**The prologue and Chapters 1 and 2** come to about 425 s with the new lines. Reusing only the marked shots, that is about 460 credits with retakes, so
+about 1,520 for the whole season against the 610 there are. Filmed last, after Subarna approves these five scenes.
 
 **Known risk:** in long clips with several shots the faces drifted from the sheets in the first filming. The test scene has to show
 that starting each clip on the last picture of the one before, with the sheets passed in as well, holds them.
