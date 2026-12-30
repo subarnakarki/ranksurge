@@ -4,25 +4,23 @@ open team
 shot team
 tap haru
 shot team-picked
-open gear kai
+open hunter kai
 shot gear
-tap Wear better gear
-shot gear-better
-tap Wear these
+tap best-gear
 shot gear-worn
 tap place-Weapon
 shot pick
-open gear haru
+open hunter haru
 tap place-Ring
 shot pick-ring
-open gear kai
+open hunter kai
 tap Stash
 shot stash
 open roster
 shot roster
 open hunter haru
 shot hunter
-open gear haru
+open hunter haru
 tap place-Weapon
 tap Worn by others
 shot pick-others
@@ -30,7 +28,7 @@ back
 tap place-Ring
 tap Improve
 shot improve
-open gear kai
+open hunter kai
 tap Stash
 tap tile#2
 shot stash-piece

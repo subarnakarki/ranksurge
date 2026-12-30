@@ -19,11 +19,9 @@ open team
 shot n7-team
 open hunter kai
 shot n8-hunter
-tap Skills
+tap skill:Basic
 shot n8-skills
 back
-open gear kai
-shot n9-gear
 tap Stash
 shot n10-stash
 open fight 0 0

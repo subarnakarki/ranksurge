@@ -704,6 +704,31 @@ namespace Ranksurge.Core
             }
         }
 
+        /// <summary>
+        /// Puts the best free gear on everyone in the team, in team order, never taking a piece from anybody who wears it.
+        /// What one takes off can suit another, so it goes round until nothing changes. Returns how many hunters got something new.
+        /// </summary>
+        public static int DressTeam(PlayerSave s)
+        {
+            var dressed = new HashSet<string>();
+            for (int round = 0; round < 3; round++)
+            {
+                bool any = false;
+                foreach (var key in s.team.Where(k => !string.IsNullOrEmpty(k)))
+                {
+                    var best = BestGear(s, key);
+                    if (best.All(g => g.equippedBy == key)) continue;
+                    AutoEquip(s, key, best);
+                    dressed.Add(key); any = true;
+                }
+                if (!any) break;
+            }
+            return dressed.Count;
+        }
+
+        /// <summary>Whether <see cref="DressTeam"/> would change anything.</summary>
+        public static bool TeamHasBetterGear(PlayerSave s) => s.team.Any(k => !string.IsNullOrEmpty(k) && BestGear(s, k).Any(g => g.equippedBy != k));
+
         public static void Enhance(PlayerSave s, string itemId)
         {
             var it = Item(s, itemId);

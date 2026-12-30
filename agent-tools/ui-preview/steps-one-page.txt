@@ -1,0 +1,51 @@
+# One hunter page (plans/2026-12-30-one-hunter-page.md). Each block starts on Home and is tapped as a player would: the tap lines are the tap count.
+save kai,haru,toma,noelle,mina,doha,yuna,lio,jax,aya,sera,anselm,mirelle 31 31 2 60
+sealed 11
+open home
+tap Hunters
+shot a1-list
+# Raise a teammate's skill, then the next one's: 3 taps, then 2.
+tap team3
+shot a2-page
+tap upgrade:Basic
+shot a3-skill
+tap team1
+tap upgrade:Skill
+shot a4-next
+# Best gear on this hunter: 1 more.
+tap best-gear
+shot a5-dressed
+tap Undo
+tap place-Helm
+shot a6-pick
+back
+# Swap a hunter in from the list: + and who they replace.
+open home
+tap Hunters
+tap join:doha
+shot b1-ask
+tap team2
+shot b2-in
+tap Dress the team
+shot b3-dressed
+# The same from a hunter's own page.
+tap hunter:mina
+tap Join team
+shot c1-ask
+tap team0
+shot c2-in
+tap Leave team
+shot c3-out
+tap team1
+tap team0
+shot c4-fill
+tap join:kai
+shot c5-filled
+open hunter kai
+shot d-kai
+points 5 2
+open hunter kai
+shot d-kai-points
+gold 100
+open hunter yuna
+shot d-poor

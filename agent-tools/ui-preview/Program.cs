@@ -1,6 +1,6 @@
 // Runs the game's real menu screens without Unity and writes what each one draws, for draw.js to turn into pictures.
 //   dotnet run -- <out-dir> <WxH> <steps.txt>    then    node draw.js <out-dir> [pictures of hunters]
-// Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|gear <who>|roster|hunter <who>|fight <district 0-6> <breach 0-3>|map [district 0-6]|today|goals | day [hunter back from a trip] [hunter away] | sealed <normal> [medium] | close <team slot> (Home, step close) |
+// Steps, one a line: save <hunters> <kai level> <hunter level> <district> <pieces> | open home|team|roster|hunter <who>|fight <district 0-6> <breach 0-3>|map [district 0-6]|today|goals | day [hunter back from a trip] [hunter away] | sealed <normal> [medium] | close <team slot> (Home, step close) |
 // away <hours> [boss district] [who struck last] [turns] (then open home: the Night Post) | points <Kai's stat points> [sigils] | echo <boss> <level> <shards> | gold <amount> |
 // result <district> <breach> won|lost | repeat <district> <breach> <times> (needs the breach sealed and the energy) | rival easy|even|hard (an arena fight's end) | back |
 // kept (keeps the current save as a replaced one) | choose | account (the cloud save questions) |
@@ -35,7 +35,7 @@ static class Program
     {
         var w = rest.Split(' ');
         if (what == "save") { _app.Save = MakeSave(w); _app.Save.guideSeen = -1; foreach (var t in Tips.All) Tips.Mark(_app.Save, t.id); }
-        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "map" => w.Length > 1 ? new MapScreen(int.Parse(w[1])) : new WorldMapScreen(), "today" => new TodayScreen(), "goals" => new GoalsScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "gear" => new GearScreen(w[1]), "roster" => new RosterScreen(), "recruit" => new RecruitScreen(), "shop" => new ShardShopScreen(), "arena" => new ArenaScreen(), "trips" => new ExpeditionsScreen(), "settings" => new SettingsScreen(() => new HomeScreen()), "handbook" => new HandbookScreen(() => new HomeScreen()), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
+        else if (what == "open") _app.Show(w[0] switch { "team" => new TeamScreen(), "home" => new HomeScreen(), "map" => w.Length > 1 ? new MapScreen(int.Parse(w[1])) : new WorldMapScreen(), "today" => new TodayScreen(), "goals" => new GoalsScreen(), "fight" => new FightScreen(int.Parse(w[1]), int.Parse(w[2]), Difficulty.Normal), "roster" => new RosterScreen(), "recruit" => new RecruitScreen(), "shop" => new ShardShopScreen(), "arena" => new ArenaScreen(), "trips" => new ExpeditionsScreen(), "settings" => new SettingsScreen(() => new HomeScreen()), "handbook" => new HandbookScreen(() => new HomeScreen()), "hunter" => new HunterScreen(w[1]), _ => throw new Exception("no such screen") });
         else if (what == "close") { ((HomeScreen)_app.Current).StepClose(int.Parse(w[0])); }
         else if (what == "day") Day(w);
         else if (what == "sealed") { _app.Save.cleared = int.Parse(w[0]); _app.Save.clearedMedium = w.Length > 1 ? int.Parse(w[1]) : 0; }
