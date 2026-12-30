@@ -1,8 +1,9 @@
 # Cutscene scripts v8, draft: Chapters 3 to 7, rewritten
 
+**Version 1.0** (2026-12-30): approved by Subarna ("okay this is good"). The Chapter 3 opening is filmed first, as a test, for at most 120 credits.
 **Version 0.3** (2026-12-30): every line rewritten. Subarna: "story overall looks good, but the character dialouges are just too simple [...] it feel so robotic and not like a shounen anime". The scenes, their order and the storyboards are the same.
 **Version 0.2** (2026-12-30): a storyboard for every scene, eight pictures each: [boards](art/story-ch3-7/boards/), notes in [boards.txt](art/story-ch3-7/boards.txt). `sbx` holds eight extra moments. Still nothing filmed.
-**Version 0.1** (2026-12-30): first draft, for Subarna to read. **Nothing here is filmed or in the game.**
+**Version 0.1** (2026-12-30): first draft, for Subarna to read. **Nothing here is in the game yet.**
 
 Subarna, on the videos made from [v7](2026-12-29-cutscene-scripts-v7-draft.md): "pretty much all chapters have different cuts that dont flow together at all [...] better lines that acutally feel like a anime or movie. I feel like some of the details and depth that was there in the prolouge are missing".
 
