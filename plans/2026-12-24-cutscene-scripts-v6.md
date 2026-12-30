@@ -1,5 +1,6 @@
 # Cutscene scripts v6: all 15 scenes
 
+**Version 1.21** (2026-12-29): Chapter 1 ending: Sera asks Kai how he did it and Narae cuts her off, and Kai's last line is "Lead the way." Script approved by Subarna; the new video is a draft ([plan](2026-12-29-chapter-1-ending-lines.md)).
 **Version 1.20** (2026-12-26): Chapter 1 ending draft 3, approved by Subarna ("okay its good now"): the shot of a hand coming up from nowhere is cut, so the scene is 87.5 s and everything after 0:32 comes 1.4 s earlier than its table says. Lines unchanged.
 **Version 1.19** (2026-12-26): Chapter 1 ending rewritten to draft 2, 89 s, with one new line for the Warlord. The flying pot is gone from the Chapter 1 opening.
 **Version 1.18** (2026-12-25): Subarna on the Chapter 1 ending, draft 1: "Voices are approved, but Sarah needs to act surprised of how Kai found the echo, and make it more shonen like." The voices of Narae, Gunho and the Goblin Warlord are in the voice table. Draft 2's changes are written under that scene as a proposal, not approved yet.
@@ -125,7 +126,7 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 *Script approved by Subarna, 2026-12-26 ("Yes, go ahead and film draft 2"). The burned hand, the recognisable Echo and Sera's stronger look were asked for during filming. Timings are draft 2's; draft 3 is approved and downloaded by the game.*
 **Plays after the last Old Market battle**, from the win screen, so the first half is a short movie of the fight the player has just won. The same for every player; only Kai fights, because the team is the player's choice.
 **Cast:** Kai (`kai` then `kai-d`), Goblin Warlord and his Echo (the same face, crown and armor, made of gold light), Sera, Narae, Gunho.
-**Sound:** menace, battle music, a hit when the Warlord kneels; it climbs through the binding, stops dead for Sera, comes back warm.
+**Sound:** menace, battle music, a hit when the Warlord kneels; it climbs through the binding, thins to one held note for Sera, a heartbeat for Kai, and turns warm as Narae slides in.
 
 | Time | Picture | Line |
 |---|---|---|
@@ -135,11 +136,12 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | 0:23-0:30 | He grabs for his cleaver; the chain rips it away. Kai says nothing. The Warlord falls and gold light opens in him. | |
 | 0:30-0:44 | **The binding.** The Echo rises, clearly the Warlord, and roars. The chain burns; Kai grabs it with his bare left hand and does not let go. He plants his feet and hauls the Echo in with a shout. | |
 | 0:44-0:49 | **The rank-up.** Goblin iron grows over his shoulder, the dagger turns jagged, a ring of light bursts out. | |
-| 0:49-0:56 | Sera runs in, the light hits her, she skids to a stop. Serious and strong, but shaken: eyes wider, lips parted, never gaping, never angry. | **Sera:** Nobody binds an Echo. *(silence)* Nobody. |
-| 0:56-0:59 | Kai, new armor, opens burning gold eyes. | |
-| 0:59-1:08 | Narae heals the burned hand. Gunho's boot comes down beside them. | **Narae:** Hold still. I'm Narae. I fix people. |
+| after the rank-up | Sera runs in, the light hits her, she skids to a stop. Serious and strong, but surprised and puzzled: eyes wider, brows drawn a little together, never gaping, never angry. | **Sera:** You... bound it? |
+| | Kai, new armor, opens burning gold eyes. He does not answer. | |
+| | Back on Sera, her voice rising. Running footsteps splash closer and she breaks off. | **Sera:** How did you-- |
+| | Narae slides in, cutting her off, and heals the burned hand. Gunho's boot comes down beside them. | **Narae:** Hold still. I'm Narae. I fix people. |
 | 1:08-1:12 | Gunho holds his shield over them like a roof. | **Gunho:** Gunho. I stand in front of them. |
-| 1:12-1:20 | Sera holds out a hand; Kai takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Then I'm staying. |
+| 1:12-1:20 | Sera holds out a hand; Kai takes it. | **Sera:** The Lantern House has a bed free. **Kai:** Lead the way. |
 | 1:20-1:29 | **To the game.** The four walk off together down the freed street. Lanterns light up ahead of them. They are gone in the rain; the street holds still, exactly as the home screen shows it. → **Home** | |
 
 ## Chapter 2: Harbor 7

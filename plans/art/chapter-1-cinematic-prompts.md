@@ -1,5 +1,6 @@
 # Chapter 1 video prompts, cinematic look (Kling 4.5)
 
+**Version 1.4** (2026-12-29): ending draft 4, with Sera's question and Kai's new last line.
 **Version 1.3** (2026-12-26): ending draft 2, and the flying pot taken out of the finished opening.
 **Version 1.2** (2026-12-25): Subarna's notes on draft 1: Sera's skin was brown (the cause was her two reference sheets, now corrected), and every scene must hand over properly to the next game screen. Sera's shot is redone and a hand-over shot is added.
 **Version 1.1** (2026-12-25): second half redone (see below). Draft 1 sent to Subarna for review.
@@ -1199,4 +1200,77 @@ From left to right: SERA, the woman of picture 3, back view: short silver hair, 
 
 ```text
 Instrumental score for a dark shonen anime boss-fight finale, 90 seconds, following this timing exactly. 0-8s: menacing low brass and slow heavy war drums, a giant villain approaches, held back under dialogue. 8-17s: explodes into fast, aggressive hybrid orchestral battle music, pounding taiko drums, distorted bass, driving staccato strings, heroic brass, one huge hit at 17s. 17-26s: drops to a low tense pulse with uneasy strings, minimal, under dialogue. 26-31s: one deep falling hit, then an eerie shimmering riser. 31-43s: enormous choir and full orchestra, relentless drums, a desperate struggle that keeps climbing. 43-49s: triumphant peak, soaring heroic main theme with brass and choir, one giant final hit at 48s. 49-57s: complete silence except one faint high string note. 57-60s: a soft low heartbeat drum. 60-80s: gentle, warm, hopeful theme on solo piano with soft strings, quiet, under dialogue. 80-90s: the heroic main theme returns slow, warm and full with strings, horns and light drums, and resolves on one long peaceful chord at 88 seconds. Minor key turning to major at the end, modern, epic, no vocals with words.
+```
+
+## Ending, draft 4 (84.6 s, 480p, 2026-12-29, not approved yet)
+
+Subarna on the ending in the game: Sera's line sounds weird, she should be confused or surprised and ask Kai how he did it, with Narae interrupting; the music does not go over nicely into the next scene; "Then I'm staying." does not make sense. Script and reasons: [plan](../2026-12-29-chapter-1-ending-lines.md). Cost: 37 credits of the 40 agreed.
+
+| Starts | Piece | Clip and frames |
+|---|---|---|
+| 0:49.3 | "You... bound it?" | `seraAC.mp4` 60-103 |
+| 0:51.1 | Kai's armor and eyes | `o_b2.mp4` 197-272, unchanged |
+| 0:54.3 | "How did you--" | `seraAC.mp4` 122-148 |
+| 0:55.4 | Narae cuts her off | `c6.mp4` 22-225, starts 8 frames later than before |
+| 1:03.9 | Gunho, then Sera's offer | unchanged |
+| 1:11.8 | "Lead the way." | `kaiC.mp4` 24-79 |
+| 1:14.1 | the hands | `o_c.mp4` 378-420, unchanged |
+| 1:15.9 | walk home | `walk2.mp4`: the last 209 frames of the approved `end-old-market.v1.mp4`, with the sound of clip 20 from 1 s |
+
+Everything before 0:49.3 is draft 3. Pieces, mix and voice settings: `chapter-1-ending-draft-4-*.json`.
+
+**Sera is two takes.** Take A (`7c78e792-8ddf-4491-ae38-e8a9b21140d6`) has the right face but "bound" sounded like "found". Take C (`0d04786f-aad8-4fb5-9570-f30e37509459`) says it clearly but looks angry. `seraAC` is A's picture with C's voice, made with `swap_voice.py`. Not used: `65e3d665-e921-41d3-8a36-3a6884f7a3ec` (angry, in profile, sitting in water).
+
+**Kai** is job `51af1323-ef8c-4d79-b92f-b5586688b5b8`. Not used: `25bebfb5-6f26-48f9-b13d-85b4db23ccf2` (too close, speaks late), `8eaaa375-9bb4-49c0-99c4-77eb50300d89` and `0ae97e19-e65e-49e6-9491-3f907bfd07f3` (grins, skin too dark: the prompt said "warm" and "a little relieved", and had no picture of the approved shot).
+
+**Music.** Same track. Draft 3 was fully silent from 0:49.5 to 0:54.5. Now a held note stays under Sera, the heartbeat starts on Kai's armor and the warm theme on Narae. -15.9 LUFS, peak -2.2 dBFS, all 8 lines heard.
+
+**Sera asks** (take A, 7 s). Pictures: 1 key-sera (skin lifted), 2 sera-turnaround, 3 sera-faces, 4 market-square. Take C had the same prompt plus: she is STANDING; what she saw is a rookie binding a monster's spirit to his chain; no hands; never a side profile; and after the line 'The word is bound, with a clear strong B like in "boundary": her lips press together for the B.'
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: a rush of light and wind dying away, one short caught breath, sparks hissing in rain, soft rain, and at the very end quick running footsteps splashing closer from the right.
+
+7-second dark cinematic shonen anime shot, night, rain, one continuous take, no cuts, no fades: SERA, a hardened top hunter, has just seen a rookie do something impossible. She is surprised and confused, and she asks him about it, but someone runs in and she never finishes the question.
+
+PICTURES
+<<<image_1>>> is the exact face, look, light and drawing of this shot.
+<<<image_2>>> is SERA, adult woman: her body, white coat, dark shoulder armor, skin. Only her. Calm, clear, confident woman's voice.
+<<<image_3>>> is SERA's face and short silver hair cut above the jaw.
+<<<image_4>>> is the place, dark and far behind her.
+The model sheets never appear on screen. She is the only person. Nobody else, the rookie and the runner stay out of frame. No sword in the picture.
+
+EXPRESSION, the most important thing, one steady expression: SERIOUS, STRONG, SURPRISED AND PUZZLED. Her face stays sharp, composed and dignified, chin level, posture upright. Her eyes are clearly wider than usual, the whole teal iris visible; her brows are lifted a little and drawn slightly together, the look of someone trying to understand what she just saw. Never a wide-open gaping mouth, never bulging round eyes, never frightened, never comical. Also never angry: no scowl, no clenched or bared teeth, no shouting.
+
+SKIN, first frame to last: fair, light warm peach, exactly as in <<<image_1>>>, clearly lit from the front by a cool white light with a gold rim from the right; never brown, never tan, never recoloured by the golden light.
+
+SHOT (0-7 s). Chest up, three-quarter front, looking to the RIGHT at someone level with her, out of frame. The last golden light and wind blow her short silver hair and high collar back to the left, a few sparks fly past, then everything settles. The camera pushes in slowly and steadily to a close-up of her whole face, both eyes always in frame. 0-0.8s: one short caught breath. 0.8-2.6s: quiet disbelief, speaking directly to him, a tiny hesitation after the first word, her voice rising like a real question. SERA: "You... bound it?" 2.6-4.4s: silence, lips closed, she searches his face. 4.4-5.4s: quicker, a real, puzzled question, her voice rising. SERA: "How did you" and she is cut off there: the sentence breaks off suddenly in the middle, her lips stay a little open, and her eyes flick toward the running footsteps at the lower right. 5.4-7s: she says nothing more.
+
+LOOK. Big-budget modern dark-fantasy shonen action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face, crisp teal irises, fine separate pointed hair strands, flat hard-edged near-black cel shadows, crushed blacks, fine rain. No soft gradients, no airbrush, no cute round face, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Only the written words, in English, by Sera, mouth moving, every word clear, natural conversational pace, no drawn-out words. No subtitles.
+```
+
+**Kai: "Lead the way."** (4 s). Pictures: 1 key-kai-offer (frame 366 of `o_c.mp4`, media `6fc68a77-09f2-4911-93a1-48279d4ab53b`), 2 kai-d-turnaround, 3 kai-faces, 4 market-square.
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. Only one voice, breathing and sound effects: soft rain, dying fires far away, leather creaking, one quiet breath.
+
+4-second dark cinematic anime shot, night, rain, one continuous take, no cuts, no fades: KAI, exhausted after a boss fight, quietly accepts an offer.
+
+PICTURES
+<<<image_1>>> is the exact face, skin, framing, light, background and drawing of this shot: it looks like this picture from the first frame to the last.
+<<<image_2>>> is KAI, young adult man: his body, black jacket, brown leather straps, spiked dark green iron pauldron on HIS RIGHT shoulder only (at the LEFT of the picture). No scarf.
+<<<image_3>>> is only KAI's face and hair (ignore the red scarf and jacket there). Low, dry young voice.
+<<<image_4>>> is the place, dark and far behind him.
+The model sheets never appear on screen. He is the only person. Nobody else, no hands in the picture, no weapon.
+
+EXPRESSION, the most important thing, one steady expression from the first frame to the last, also while he speaks: SERIOUS, TIRED, CALM, SURE, exactly as in <<<image_1>>>. He never smiles, never grins, never smirks; the corners of his mouth stay level. His mouth opens only a little when he speaks and no teeth show. Eyes half-lidded and steady, never wide.
+
+SKIN, first frame to last: LIGHT, fair and warm exactly as on the lit side of his face in <<<image_1>>>, his whole face evenly and clearly lit from the front by a soft cool light; only a small shadow under the jaw and hair. Never brown, never tan, never dark. His face is clean: no scratches, no blood.
+
+SHOT (0-4 s). Framed like <<<image_1>>>: chest up, his whole face in frame, both eyes visible, the spiked iron pauldron at the left edge. Camera almost still, a very slow push-in. 0-0.8s: he looks down, one quiet breath out. 0.8-1.4s: he lifts his eyes and chin toward the UPPER LEFT of the picture, at someone standing there out of frame. 1.4-2.4s: he says it quietly and plainly, matter-of-fact. KAI: "Lead the way." 2.4-4s: his mouth closes, he keeps looking to the upper left, one small nod.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the crisp drawing of <<<image_1>>>: very thin razor-sharp tapered ink lines, sharp angular adult face, fine separate pointed hair strands, crisp layered irises, flat hard-edged cel shadows, crushed blacks in the clothes, thin rim light, fine rain. No soft gradients, no airbrush, no thick outlines, no brushstrokes, no 3D look. No text.
+
+TALK. Only the written line, in English, by Kai, mouth moving, every word clear, natural pace, no drawn-out words. No subtitles.
 ```

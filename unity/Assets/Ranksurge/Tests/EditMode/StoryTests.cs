@@ -116,11 +116,11 @@ namespace Ranksurge.Tests
                 "Goblin Warlord: Little hunter. Your bones will make a fine crown.",
                 "Kai: Find another one.",
                 "Goblin Warlord: Beaten... by an E-rank?",
-                "Sera Vance: Nobody binds an Echo. Nobody.",
+                "Sera Vance: You... bound it? How did you--",
                 "Narae Seol: Hold still. I'm Narae. I fix people.",
                 "Gunho Pyo: Gunho. I stand in front of them.",
                 "Sera Vance: The Lantern House has a bed free.",
-                "Kai: Then I'm staying.");
+                "Kai: Lead the way.");
         }
 
         [Test]
