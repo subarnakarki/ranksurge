@@ -1,5 +1,6 @@
 # Difficulty: a steady climb, bosses as the peak, and better help after a loss
 
+**Version 1.2** (2026-12-29): PR 2 is built.
 **Version 1.1** (2026-12-29): PR 1 is built. The pace is faster than first planned, chosen by Subarna from measured options.
 **Version 1.0** (2026-12-29): plan only, asked for by Subarna after the game review.
 
@@ -83,19 +84,30 @@ Measured with 60 players of each kind over 36 days, before and after:
 Days are for the players who finished. Crystals arrive sooner, but the total is about the same. The boss is the hardest fight of
 its chapter on average, not in every single chapter.
 
-## PR 2: help after a loss
+## PR 2: help after a loss (built)
 
-`TeamAdvice` suggests a shield, a healer, a type, better gear or training. It never mentions two of the strongest upgrades.
+The defeat page suggested a shield, a healer, a type, better gear or one level of training. It never mentioned two of the
+strongest upgrades.
 
-1. Two new suggestions: **Enhance** (the worn piece that gains most for its gold) and **Skill** (a skill book first, then gold). Only
-   when the player can afford it, and it can be done from the button, as Train is today.
-2. Order after a loss: free fixes first (swap, gear), then whichever paid upgrade adds most Power for its gold.
-3. The same suggestions on the page before a fight when the team is under the suggested Power.
+1. Two new suggestions: **Enhance** a worn piece and **Upgrade** a skill, with a skill book when there is one. Picking one and
+   tapping the main button pays for it and starts the fight again, as training already did.
+2. Free changes come first. Then the upgrades the player can pay for now, the most added Power first.
+3. One suggestion can buy several levels, up to a quarter of the player's gold. The row says exactly what it buys and costs.
 4. Never a win rate or odds (Subarna, 2026-12-24).
-5. Tests in `TeamAdviceTests.cs`: each suggestion appears when it applies, never when it is unaffordable or at its limit, and tapping it
-   changes the save once.
-6. A third simulated player who only does what the defeat screen says. **Done when** that player finishes Hard within 36 days at least
-   half the time. (After PR 1, Basic already does in 37 of 60 accounts, so the bar is now: clearly better than Basic.)
+
+**Changed from the first plan.** The page before a fight does not get the paid suggestions: its button acts at once without
+asking, so it offers only free changes. And ranking by Power *per gold* was tried first and dropped: it kept suggesting tiny
+cheap upgrades and left most of the gold unused.
+
+Measured with 60 players who change only what the defeat page tells them, 36 days, on PR 1's table:
+
+| | Training only | With the new suggestions |
+|---|---|---|
+| Finishes Hard | 46 of 60 | 60 of 60 |
+| Finishes Normal / Medium / Hard | day 6 / 18 / 29 | day 6 / 13 / 20 |
+| Losses | 340 | 220 |
+
+Both columns buy several levels at once. The old page bought one level at a time, and did a little worse still.
 
 ## Order and risk
 

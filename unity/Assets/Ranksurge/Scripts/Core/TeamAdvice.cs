@@ -55,10 +55,10 @@ namespace Ranksurge.Core
         public string MostHurt => Totals.fighters.Where(f => f.side == Side.Ally && f.taken > 0).OrderByDescending(f => f.taken).FirstOrDefault()?.key;
     }
 
-    /// <summary>One thing to change before a fight: a swap, training or gear.</summary>
+    /// <summary>One thing to change before a fight: a swap, gear, or an upgrade that costs something.</summary>
     public sealed class TeamFix
     {
-        public enum Kind { Shield, Heal, Type, Train, Gear }
+        public enum Kind { Shield, Heal, Type, Train, Gear, Enhance, Skill }
         public Kind kind;
         /// <summary>Who to bring in, train or dress, and who a swap takes out ("" for an empty slot).</summary>
         public string who, instead;
@@ -67,6 +67,15 @@ namespace Ranksurge.Core
         /// <summary>The foe's type that <see cref="Kind.Type"/> answers.</summary>
         public Affinity type;
         public bool Swap => slot >= 0;
+        /// <summary>Spends gold or a skill book, so it can't be taken back.</summary>
+        public bool Paid => kind == Kind.Train || kind == Kind.Enhance || kind == Kind.Skill;
+        /// <summary>The worn piece to enhance.</summary>
+        public string gear;
+        public SkillSlot skill;
+        /// <summary>The skill is paid with a book instead of gold.</summary>
+        public bool book;
+        /// <summary>How many levels it buys, and the gold for all of them.</summary>
+        public int steps = 1, cost;
     }
 
     /// <summary>
@@ -88,7 +97,8 @@ namespace Ranksurge.Core
         }
 
         /// <summary>
-        /// The changes worth making, most useful first, each about a different thing. Can be empty. With
+        /// The changes worth making, most useful first, each about a different thing: what is free, then upgrades the player can
+        /// pay for now. Can be empty. With
         /// <paramref name="firstFree"/> it stops at the first one that costs nothing, so the slower look through the stash
         /// only runs when no swap was found.
         /// </summary>
@@ -126,10 +136,79 @@ namespace Ranksurge.Core
             var dress = team.FirstOrDefault(k => Progression.BestGear(s, k).Any(g => g.equippedBy != k));
             if (dress != null) Add(new TeamFix { kind = TeamFix.Kind.Gear, who = dress });
             if (firstFree) return fixes;
-            var train = team.Where(k => k != "kai" && Progression.LevelOf(s, k) < Progression.LevelCapOf(s, k));
-            train = fight?.MostHurt != null ? train.OrderByDescending(fight.Taken) : train.OrderBy(k => Progression.LevelOf(s, k));
-            if (train.FirstOrDefault() is string t) Add(new TeamFix { kind = TeamFix.Kind.Train, who = t });
+            foreach (var f in Upgrades(s, team, fight)) Add(f);
             return fixes;
+        }
+
+        /// <summary>One suggestion spends at most this share of the player's gold, unless a single level costs more.</summary>
+        public const double Share = 0.25;
+
+        /// <summary>
+        /// The upgrades the player can pay for now, at most one of each kind, the most added Power first. By Power and not by
+        /// Power for its gold: that put a few hundred gold of small change first and left the rest of the purse unused.
+        /// </summary>
+        static List<TeamFix> Upgrades(PlayerSave s, List<string> team, FightReview fight)
+        {
+            var best = new Dictionary<TeamFix.Kind, (TeamFix fix, double gain)>();
+            // As many levels as fit in the share, or the first one alone when that is all the player can pay for.
+            void Offer(TeamFix f, int most, Func<int, int> cost, double gainEach)
+            {
+                if (most < 1 || cost(0) > s.gold) return;
+                f.cost = cost(0);
+                while (f.steps < most && f.cost + cost(f.steps) <= s.gold * Share) f.cost += cost(f.steps++);
+                double gain = gainEach * f.steps;
+                if (gain > 0 && (!best.TryGetValue(f.kind, out var was) || gain > was.gain)) best[f.kind] = (f, gain);
+            }
+
+            // Whoever was hit hardest, else the lowest level.
+            var train = team.Where(k => k != "kai" && Progression.LevelOf(s, k) < Progression.LevelCapOf(s, k) && Progression.TrainCost(s, k) <= s.gold);
+            train = fight?.MostHurt != null ? train.OrderByDescending(fight.Taken) : train.OrderBy(k => Progression.LevelOf(s, k));
+            if (train.FirstOrDefault() is string t)
+            {
+                int lv = Progression.LevelOf(s, t);
+                Offer(new TeamFix { kind = TeamFix.Kind.Train, who = t }, Progression.LevelCapOf(s, t) - lv, n => Training.CostAt(lv + n), PowerAt(s, t, lv + 1) - PowerAt(s, t, lv));
+            }
+
+            foreach (var k in team)
+            {
+                foreach (var g in Progression.GearOf(s, k).Where(g => g.enhance < Gear.MaxEnhance))
+                    Offer(new TeamFix { kind = TeamFix.Kind.Enhance, who = k, gear = g.id }, Gear.MaxEnhance - g.enhance, n => Gear.EnhanceCost(g, g.enhance + n), EnhanceGain(s, k, g));
+
+                // Power leaves skills out. A level adds its bonus to one of the three moves a fighter shares their turns between.
+                double skill = Progression.Power(s, k) * Battle.Rules.SkillLevelBonus / 3;
+                foreach (var move in Battle.SkillsFor(Progression.UnitDefOf(s, k)).Where(x => x.slot <= SkillSlot.Ultimate))
+                {
+                    bool book = Progression.SkillUpgradeBlock(s, k, move.slot, true) == null;
+                    if (!book && Progression.SkillUpgradeBlock(s, k, move.slot) != null) continue;
+                    Offer(new TeamFix { kind = TeamFix.Kind.Skill, who = k, skill = move.slot, book = book }, 1, _ => book ? 0 : Progression.SkillUpgradeCost(s, k, move.slot), skill);
+                }
+            }
+            return best.Values.OrderByDescending(x => x.gain).Select(x => x.fix).ToList();
+        }
+
+        static double PowerAt(PlayerSave s, string key, int level)
+        {
+            var b = Progression.BaseStats(s, key, level); var g = Gear.GearBonus(b, Progression.GearOf(s, key));
+            return (b.hp + g.hp) / 10 + (b.atk + g.atk) * 2 + b.def + g.def;
+        }
+
+        static double EnhanceGain(PlayerSave s, string key, GearItem g)
+        {
+            int lv = Progression.LevelOf(s, key), was = g.enhance;
+            double before = PowerAt(s, key, lv);
+            g.enhance++;
+            try { return PowerAt(s, key, lv) - before; }
+            finally { g.enhance = was; }
+        }
+
+        /// <summary>Pays for a suggested upgrade. Throws, and changes nothing, when it can no longer be bought.</summary>
+        public static void Buy(PlayerSave s, TeamFix f)
+        {
+            if (!f.Paid) throw new RulesException("Not an upgrade");
+            if (s.gold < f.cost) throw new RulesException("Not enough gold");
+            if (f.kind == TeamFix.Kind.Skill) { Progression.UpgradeSkill(s, f.who, f.skill, f.book); return; }
+            for (int i = 0; i < f.steps; i++)
+                if (f.kind == TeamFix.Kind.Train) Progression.Train(s, f.who); else Progression.Enhance(s, f.gear);
         }
     }
 }

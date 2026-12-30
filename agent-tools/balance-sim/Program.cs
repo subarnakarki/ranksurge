@@ -1,7 +1,9 @@
 // Plays the real rules in unity/Assets/Ranksurge/Scripts/Core without Unity (plans/2026-12-23-balance-review.md).
-//   dotnet run -c Release --project agent-tools/balance-sim -- journey <players> <days> [habits 0-4] [story fights a session]
+//   dotnet run -c Release --project agent-tools/balance-sim -- journey <players> <days> [habits 0-6] [story fights a session]
 //   dotnet run -c Release --project agent-tools/balance-sim -- hunters|kits|gear|ladder|status|play|teams|require|misc|odds <battles>, or margin <battles> <stage 0-83>
 //   dotnet run -c Release --project agent-tools/balance-sim -- calibrate <players> <rounds>   (prints Breach.Strength and Power; use 24 players and 12 rounds)
+// Habits: 0 buys every upgrade, 1 only trains and wears the best gear, 2 spends nothing, 3 is 1 without summons, 4 is 1 without gear,
+// 5 changes only what the defeat page says, 6 is 5 with training as the only upgrade.
 // Run journey first: some of the others read the saves it writes. OUT sets the folder (default: a balance-sim folder in temp),
 // SAVES reads saves from elsewhere, VIT=1 makes players put Kai's points in Vitality.
 using System; using System.IO; using System.Collections.Generic; using System.Linq; using System.Threading.Tasks; using Ranksurge.Core;
