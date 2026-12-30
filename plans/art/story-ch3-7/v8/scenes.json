@@ -845,7 +845,6 @@
    "f4a",
    "f4b",
    "f4c",
-   "f4d",
    "f4e",
    "f4f",
    "o4e"
@@ -879,14 +878,14 @@
    ],
    [
     "dread",
-    "f4d",
-    9,
+    "f4e",
+    0,
     0.4
    ],
    [
     "battle",
     "f4e",
-    2,
+    2.4,
     0.42
    ],
    [
@@ -896,6 +895,6 @@
     0.42
    ]
   ],
-  "say": "The day after the sky broke, this city started building. Higher every year. I used to think that was courage. Then the buildings started moving. Riftwarden Bureau! This street is closed. Rank and registration, hunter, and don't waste my evening. Okay, but you might want to sit down for this one. E-rank. No... D. C? It's still climbing! B?! That's impossible! Yeah, it does that. Sorry about your scanner. Was it expensive? You think this is a joke? Your rank is set the day you're tested, hunter, and it never changes! Ten years, nine thousand hunters, and not one has ever climbed! Then write my name down. Because I'm not done yet! Get your people off this street! Now! On whose authority? The Bureau gives the orders here, Miss Vance! On his! Go on, ask to see his papers! I could feel it through the whole street. One giant heartbeat. What scared me wasn't how big it was. What scared me was that mine kept time with it."
+  "say": "The day after the sky broke, this city started building. Higher every year. I used to think that was courage. Then the buildings started moving. Riftwarden Bureau! This street is closed. Rank and registration, hunter, and don't waste my evening. Okay, but you might want to sit down for this one. E-rank. No... D. C? It's still climbing! B?! That's impossible! Yeah, it does that. Sorry about your scanner. Was it expensive? Get your people off this street! Now! On whose authority? The Bureau gives the orders here, Miss Vance! On his! Go on, ask to see his papers! I could feel it through the whole street. One giant heartbeat. What scared me wasn't how big it was. What scared me was that mine kept time with it."
  }
 }
