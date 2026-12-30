@@ -10,37 +10,37 @@ namespace Ranksurge.Core
     {
         /// <summary>
         /// Health and attack of each breach's monsters, as a multiple of what their level gives: Normal, then Medium, then
-        /// Hard, 28 each, a district in each row. Printed by "balance-sim calibrate", which sets every district to what a
-        /// free player's team can just about beat on the day the story plan wants them there, and its boss a little
-        /// below that. Run it again after any change to stats, gear, skills or rewards. Don't edit by hand.
+        /// Hard, 28 each, a district in each row. Printed by "balance-sim calibrate". The first districts climb evenly; from
+        /// the fourth on, it aims for how often a free player wins each stage the first time they reach it, less often each
+        /// stage, with the boss hardest. Run it again after any change to stats, gear, skills or rewards. Don't edit by hand.
         /// </summary>
         public static readonly double[] Strength =
         {
             1.00, 1.00, 1.00, 1.00, // Normal 1
-            1.95, 1.95, 1.95, 1.69, // Normal 2
-            3.82, 3.82, 3.82, 2.86, // Normal 3
-            7.26, 7.37, 7.37, 4.82, // Normal 4
-            8.22, 8.75, 9.30, 4.98, // Normal 5
-            5.05, 5.68, 5.68, 3.23, // Normal 6
-            4.79, 4.86, 4.86, 3.87, // Normal 7
-            9.96, 10.45, 10.45, 6.89, // Medium 1
-            8.56, 9.60, 9.99, 6.27, // Medium 2
-            7.69, 8.27, 8.27, 4.81, // Medium 3
-            5.76, 6.27, 6.59, 4.92, // Medium 4
-            5.28, 6.12, 6.32, 3.63, // Medium 5
-            3.52, 4.00, 4.11, 2.60, // Medium 6
-            2.90, 3.06, 3.06, 2.55, // Medium 7
-            6.97, 7.68, 7.68, 4.92, // Hard 1
-            5.75, 6.83, 7.07, 4.33, // Hard 2
-            5.95, 6.38, 6.38, 3.67, // Hard 3
-            4.57, 5.15, 5.83, 3.88, // Hard 4
-            4.48, 5.24, 5.97, 2.93, // Hard 5
-            2.95, 3.54, 3.68, 2.17, // Hard 6
-            2.53, 2.79, 2.89, 2.27, // Hard 7
+            1.18, 1.40, 1.66, 1.40, // Normal 2
+            2.33, 2.76, 3.27, 2.76, // Normal 3
+            4.58, 4.74, 5.20, 5.21, // Normal 4
+            5.09, 5.46, 6.00, 4.22, // Normal 5
+            3.29, 3.63, 3.76, 2.72, // Normal 6
+            2.87, 2.87, 2.87, 3.02, // Normal 7
+            9.18, 6.58, 5.81, 5.16, // Medium 1
+            5.08, 5.55, 6.17, 4.62, // Medium 2
+            4.80, 4.88, 4.89, 3.56, // Medium 3
+            3.57, 3.82, 4.20, 3.82, // Medium 4
+            3.38, 3.47, 3.87, 2.76, // Medium 5
+            2.21, 2.49, 2.60, 1.90, // Medium 6
+            1.90, 1.95, 1.94, 2.11, // Medium 7
+            6.35, 4.39, 3.92, 3.56, // Hard 1
+            3.46, 3.85, 4.22, 3.15, // Hard 2
+            3.35, 3.46, 3.41, 2.55, // Hard 3
+            2.54, 2.73, 3.02, 2.78, // Hard 4
+            2.46, 2.67, 3.04, 2.07, // Hard 5
+            1.63, 1.83, 1.95, 1.44, // Hard 6
+            1.41, 1.47, 1.48, 1.63, // Hard 7
         };
 
-        /// <summary>Team Power a free player has when each district is set to be beaten, from the same tool. 0: no suggestion.</summary>
-        static readonly int[] Power = { 0, 0, 0, 8500, 11100, 12400, 15500, 16900, 18600, 19400, 20100, 20900, 21900, 22700, 24300, 25500, 26500, 28200, 29600, 31100, 32300 };
+        /// <summary>Team Power a free player has when they beat each district's first stage, from the same tool. 0: no suggestion.</summary>
+        static readonly int[] Power = { 0, 0, 0, 6990, 8759, 10382, 12064, 13503, 14658, 15842, 16678, 17627, 19296, 19862, 20643, 21398, 22009, 22802, 23293, 24250, 25005 };
 
         public static int PowerFor(int district, Difficulty tier) => Power[(int)tier * GameData.Districts.Length + district];
 

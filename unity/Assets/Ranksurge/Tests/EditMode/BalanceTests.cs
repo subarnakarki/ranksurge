@@ -169,6 +169,18 @@ namespace Ranksurge.Tests
                 }
         }
 
+        [Test]
+        public void NormalClimbsWithoutASuddenWall()
+        {
+            // Chapter 4 once opened nearly twice as strong as the stages before it, and everyone got stuck there. Bosses are
+            // tougher than their number says, so each stage is held to the last ordinary one.
+            for (int i = 1; i < Total; i++)
+            {
+                int before = i % 4 == 0 ? i - 2 : i - 1;
+                Assert.LessOrEqual(Breach.Strength[i], Breach.Strength[before] * 1.5, $"Normal {i / 4 + 1}-{i % 4 + 1}");
+            }
+        }
+
         // ---------- weekly Ladder reward
 
         const string Sun = "2026-12-20", NextMon = "2026-12-21", NextTue = "2026-12-22", WeekAfter = "2026-12-28";
