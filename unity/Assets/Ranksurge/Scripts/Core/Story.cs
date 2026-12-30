@@ -102,7 +102,7 @@ namespace Ranksurge.Core
                     S("sera", "The Lantern House has a bed free.", "kai", "sera", "arena", "still", "embers"),
                     S("kai", "Lead the way.", "kai", "sera", "arena", "push", "embers"),
                 }},
-                // Approved on 2026-12-30 (plans/2026-12-29-cutscene-scripts-v7-draft.md). The chapter's ending is still in the tables.
+                // Approved on 2026-12-30 (plans/2026-12-29-cutscene-scripts-v7-draft.md).
                 new StoryScene { id = OpeningId(1), title = "Chapter 2: Harbor 7", kind = StoryKind.Opening, district = 1, lines = new[]
                 {
                     S("mina", "Sera keeps asking how you did it.", "kai", "mina", "arena", "pan", "smoke"),
@@ -114,9 +114,18 @@ namespace Ranksurge.Core
                     S("kai", "Stay up here.", "kai", "mina", "arena", "push", "rift,dark"),
                     S("mina", "I'm your medic. I go where the bleeding is.", "kai", "mina", "arena", "still", "smoke"),
                 }},
+                new StoryScene { id = EndingId(1), title = "Chapter 2: Harbor 7 (ending)", kind = StoryKind.Ending, district = 1, lines = new[]
+                {
+                    B("wolf", "Moonfang Alpha", "*a howl that shakes the cranes*"),
+                    S("kai", "You're not hunting. You're guarding.", "kai", "m:wolf", "arena", "push", "embers", "wolf"),
+                    S("mina", "Every one. The same black sun.", "kai", "mina", "arena", "orbit", "bind,embers"),
+                    S("kai", "Then we don't chase smugglers anymore. We chase that.", "kai", "mina", "arena", "push", "embers"),
+                    S("kai", "Does it ever go out?", "kai", "sera", "arena", "still", "embers"),
+                    S("sera", "Not while I'm here.", "kai", "sera", "arena", "push", "embers"),
+                }},
             };
 
-            // One opening and one ending per district from the second on, in map order (null: the opening is written out above).
+            // One opening and one ending per district from the second on, in map order (null: written out above).
             string[][] open =
             {
                 null,
@@ -136,7 +145,7 @@ namespace Ranksurge.Core
             };
             string[][] bossLine =
             {
-                new[] { "wolf", "Moonfang Alpha", "*a howl that shakes the cranes*" },
+                null,
                 new[] { "ant", "Hive Knight", "The hive guards the path. The path belongs to her." },
                 new[] { "golem", "Iron Colossus", "*steel screams as the towers rise to their feet*" },
                 new[] { "orc", "Crimson Warlord", "Guilds, Association, hunters. All of you bleed the same colour." },
@@ -145,10 +154,7 @@ namespace Ranksurge.Core
             };
             string[][][] end =
             {
-                new[] { new[] { "narrator", "The Alpha's Echo settled on Kai's shoulders as a black pelt laced with embers. His blade curved like a fang." },
-                        new[] { "narrator", "The shipment was full of breach cores, every one marked with the same black sun." },
-                        new[] { "mina", "Someone powerful wanted these. Someone who knew we'd come." },
-                        new[] { "kai", "Then we keep following the cores." } },
+                null,
                 new[] { new[] { "narrator", "The Hive Knight's Echo grew over Kai's left arm as living chitin, breathing green light." },
                         new[] { "narrator", "Deep in the tunnels, the hive's walls were carved with a map of Kaelport. Every breach was drawn on it, joined by one line." },
                         new[] { "doha", "They're connected. All of them." },
@@ -176,7 +182,7 @@ namespace Ranksurge.Core
             for (int i = 0; i < open.Length; i++)
             {
                 int d = i + 1;
-                string dName = GameData.Districts[d].name, boss = bossLine[i][0];
+                string dName = GameData.Districts[d].name, boss = bossLine[i]?[0];
                 if (open[i] != null)
                 {
                     var opening = new List<StoryLine>
@@ -189,6 +195,7 @@ namespace Ranksurge.Core
                     list.Add(new StoryScene { id = OpeningId(d), title = $"Chapter {d + 1}: {dName}", kind = StoryKind.Opening, district = d, lines = opening.ToArray() });
                 }
 
+                if (end[i] == null) continue;
                 var ending = new List<StoryLine> { B(boss, bossLine[i][1], bossLine[i][2], "kai", d >= 5 ? "shake,flash,rift" : "shake") };
                 foreach (var l in end[i])
                 {

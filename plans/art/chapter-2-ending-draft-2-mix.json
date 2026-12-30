@@ -1,0 +1,7 @@
+{
+ "narration": [],
+ "effects": [
+  {"file": "rain.wav", "at": 0, "loop_until": 61.292, "volume": 0.3}
+ ],
+ "out_db": 2.2
+}

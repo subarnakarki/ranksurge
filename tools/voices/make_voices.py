@@ -55,7 +55,7 @@ def script():
     src = open(STORY, encoding="utf-8").read()
     dists = re.findall(r'id = "([^"]+)", name = "([^"]+)"', open(GAMEDATA, encoding="utf-8").read()[
         open(GAMEDATA, encoding="utf-8").read().index("Districts ="):])
-    # Scenes written out line by line (the prologue, chapter 1 and later openings), then the tables for the districts after them.
+    # Scenes written out line by line (the prologue and the approved chapters), then the tables for the rest.
     written = src[src.index("PrologueId, title"):src.index("// One opening")]
     scenes, names = [], {"PrologueId": "prologue", "OpeningId": "open-", "EndingId": "end-"}
     for part in re.split(r"new StoryScene \{ id = ", "new StoryScene { id = " + written)[1:]:
@@ -65,25 +65,26 @@ def script():
             args = strings(call.group(2))
             lines.append(("narrator", args[0]) if call.group(1) == "N" else ("boss", args[2]) if call.group(1) == "B" else (args[0], args[1]))
         scenes.append((names[who] + (dists[int(d)][0] if d else ""), lines))
-    first = sum(1 for sid, _ in scenes if sid.startswith("end-"))
-    # null in the table: that opening is written out line by line above.
+    # null in a table: that scene is written out line by line above.
     opens = [strings(m.group(1)) if m.group(1) else None
              for m in re.finditer(r"\bnull\b|new\[\]\s*\{([^{}]*)\}", array_block(src, "open"))]
-    boss = [strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", array_block(src, "bossLine"))]
+    boss = [strings(m.group(1)) if m.group(1) else None
+            for m in re.finditer(r"\bnull\b|new\[\]\s*\{([^{}]*)\}", array_block(src, "bossLine"))]
     ends = []
-    for grp in re.findall(r"new\[\]\s*\{((?:\s*new\[\]\s*\{[^{}]*\},?)+)\s*\}", array_block(src, "end")):
-        ends.append([strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", grp)])
+    for grp in re.finditer(r"\bnull\b|new\[\]\s*\{((?:\s*new\[\]\s*\{[^{}]*\},?)+)\s*\}", array_block(src, "end")):
+        ends.append([strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", grp.group(1))] if grp.group(1) else None)
     extra_src = re.search(r"string\[\]\s+openExtra\s*=\s*\{(.*?)\};", src, re.S).group(1)
     extra = [m.group(1) for m in re.finditer(r'null|"((?:[^"\\]|\\.)*)"', extra_src)]
     assert len(opens) == len(boss) == len(ends) == len(extra), (len(opens), len(boss), len(ends), len(extra))
-    for d, (did, dname) in enumerate(dists[first:first + len(opens)]):
+    for d, (did, dname) in enumerate(dists[-len(opens):]):  # the tables end with the last district
         if opens[d]:
             opening = [("narrator", dname + "."), (opens[d][0], opens[d][1])]
             if extra[d] is not None:
                 opening.append(("narrator", extra[d]))
             opening.append(("narrator", "Somewhere at the end of the breach, it waits."))
             scenes.append(("open-" + did, opening))
-        scenes.append(("end-" + did, [("boss", boss[d][2])] + [(w, t) for w, t in ends[d]]))
+        if ends[d]:
+            scenes.append(("end-" + did, [("boss", boss[d][2])] + [(w, t) for w, t in ends[d]]))
     return scenes
 
 
