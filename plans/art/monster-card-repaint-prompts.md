@@ -89,6 +89,8 @@ Attach the present card.
 
 ## wolf
 
+Done 2026-12-29 with a different prompt: [the plan](../2026-12-29-breach-wolf-card.md).
+
 Save as: `monster-wolf.png`
 
 ```

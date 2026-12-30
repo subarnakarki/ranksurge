@@ -4,6 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
+| [The Breach Wolf's own picture](2026-12-29-breach-wolf-card.md) | The ordinary Breach Wolf gets its own card, painted from its 3D model, so it no longer looks like the Moonfang Alpha | 1.1: built, waits for review and a phone check |
 | [Ines's new model and Doha's new shield](2026-12-26-ines-model-doha-shield.md) | Ines gets a standing model with legs and the staff from her portrait, rigged in Blender; Doha gets a steel shield behind a see-through gold honeycomb dome | 1.1: built, Doha's shield made 1.8 times bigger, waits for review and a phone check |
 | [Cloud saves](2026-12-26-cloud-saves.md) | Sync made safe for two phones, Google Play Games sign-in, promo codes for beta testers, then switched on for the store | 1.1: PR 1 merged, guest saves for beta builds in review |
 | [Repeat runs: the result popup](2026-12-26-repeat-result-fix.md) | Why ×3, ×5 and ×10 could end on an empty dark screen, the fix, and a test | 1.0: fixed, waiting for a phone check |

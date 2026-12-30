@@ -31,7 +31,7 @@ def main(out, front=None, back=None, turns=None, fights=None):
         im = Image.open(f).convert('RGB'); im.resize((1000, 1000 * im.height // im.width), Image.LANCZOS).save(f'{out}/{k}.jpg', quality=84)
     Image.open(ART + 'haru-cutin.png').convert('RGB').save(out + '/haru-full.jpg', quality=88)
     Image.open(ART + 'ant-boss-cutin.png').convert('RGB').save(out + '/hive-photo.jpg', quality=88)
-    for k, f in dict(boss='ant-boss', soldier='monster-ant', wolf='wolf-boss', **{'monster-lurker': 'monster-lurker', 'monster-stallskulk': 'monster-stallskulk', 'golem': 'golem-boss', 'monster-rivetling': 'monster-rivetling', 'monster-broodling': 'monster-broodling'}).items(): shutil.copy(ART + f + '.png', f'{out}/{k}.png')
+    for k, f in dict(boss='ant-boss', soldier='monster-ant', wolf='monster-wolf', **{'monster-lurker': 'monster-lurker', 'monster-stallskulk': 'monster-stallskulk', 'golem': 'golem-boss', 'monster-rivetling': 'monster-rivetling', 'monster-broodling': 'monster-broodling'}).items(): shutil.copy(ART + f + '.png', f'{out}/{k}.png')
     for k in ICONS: Image.open(f'{ART}Icons/{k}.png').convert('RGBA').resize((128, 128), Image.LANCZOS).save(f'{out}/{k}.png')
     for k in ITEMS: Image.open(f'{ART}Items/{k}.png').convert('RGBA').resize((128, 128), Image.LANCZOS).save(f'{out}/it-{k}.png')
     for folder, pre in ((front, 'front'), (back, 'back')):

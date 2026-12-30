@@ -107,7 +107,7 @@ namespace Ranksurge.Game
 
         /// <summary>
         /// A creature's full body. Painted art imported with tools/art/import_art.py wins: "&lt;id&gt;-boss" for a boss,
-        /// "monster-&lt;id&gt;" otherwise. Each falls back to the other (the wolf has only boss art), then the drawn crystal creature.
+        /// "monster-&lt;id&gt;" otherwise. Each falls back to the other, then the drawn crystal creature.
         /// </summary>
         public static Sprite MonsterBody(string monsterId, bool boss)
         {
