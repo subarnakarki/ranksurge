@@ -1,35 +1,34 @@
-// Works out Breach.Strength; usage is at the top of Program.cs.
+// Works out Breach.Strength and Breach.Power; usage is at the top of Program.cs.
 using System; using System.Collections.Generic; using System.Linq; using System.Threading.Tasks; using Ranksurge.Core;
 public static partial class Program {
-    // The day a free player should be able to finish each district: about day 7, 16 and 30 for the three difficulties.
-    // 0: not a gate. Those districts step up evenly to the first one that is, so day one stays quick.
-    static readonly double[] TargetDay = { 0, 0, 0, 1.7, 3.2, 4.8, 6.6,  7.8, 9.1, 10.4, 11.7, 13, 14.3, 15.6,  17.5, 19.5, 21.5, 23.5, 25.5, 27.5, 29.5 };
-    // How often the median team wins on that day: the three stages of a district, harder each time, then its boss. A loss
-    // costs nothing, so players try several times a day and get through at the lower numbers.
-    static readonly double[] TargetWin = { 0.6, 0.48, 0.36, 0.68 };
+    // The first district that is tuned. The ones before it climb to it in even steps, so day one is quick and has no wall.
+    const int Gate = 3;
+    // How often a player who spends well should win each stage of a district the first time they reach it: harder each time,
+    // and the boss hardest. These set the pace too: losing less finishes the story sooner, so the two can't be chosen apart
+    // (plans/2026-12-29-difficulty-curve-and-boss-peaks.md).
+    static readonly double[] FirstTry = { 0.52, 0.47, 0.42, 0.37 };
+    const int Averaged = 4; // the last rounds are averaged, because each one is a few accounts' luck
 
-    static double WinAtDay(List<PlayerSave> saves, int stage, int n) {
-        int w=0; Parallel.For(0,n,()=>0,(k,_,acc)=>acc+(Battle.Run(new BattleSetup{seed=k*7919L+stage,allies=Team(saves[k%saves.Count]),enemies=Breach.Enemies(stage%28/4,stage%4,(Difficulty)(stage/28))}).winner==Side.Ally?1:0),x=>System.Threading.Interlocked.Add(ref w,x)); return (double)w/n; }
+    static double Logit(double p) { p=Math.Clamp(p,0.03,0.97); return Math.Log(p/(1-p)); }
 
-    // Each round plays the accounts, then moves every number part of the way to what those accounts could beat on the target
-    // day: how strong they are depends on how far they got, so jumping all the way swings back and forth.
+    // Each round plays the accounts through, then moves every number part of the way: how strong players are when they reach
+    // a stage depends on the numbers before it, so jumping all the way swings back and forth.
     static void Calibrate(int players,int rounds) {
-        var power=new double[21];
+        var tables=new List<double[]>(); Journey[] js=null;
         for(int round=0;round<=rounds;round++) {
-            var js=new Journey[players]; Parallel.For(0,players,i=>{var j=new Journey(i+1+round*1000){perSession=8,probe=0,keepDays=true};j.Run(33);js[i]=j;});
-            Console.WriteLine($"// round {round}: median day each district was finished {string.Join(" ",Enumerable.Range(0,21).Select(d=>Med(js.Select(j=>j.Clears[d*4+3]?.day??99.0))))}");
+            if(round==rounds) for(int i=0;i<84;i++) Breach.Strength[i]=Math.Round(Math.Exp(tables.TakeLast(Averaged).Average(t=>Math.Log(t[i]))),2);
+            js=new Journey[players]; Parallel.For(0,players,i=>{var j=new Journey(i+1+round*1000){perSession=8,probe=12};j.Run(36);js[i]=j;});
+            Console.WriteLine($"// round {round}: median day each district was finished {string.Join(" ",Enumerable.Range(0,21).Select(d=>Med(js.Select(j=>j.Clears[d*4+3]?.day??99.0))))}, losses {js.Average(j=>j.lossesStory):0}");
             if(round==rounds) break;
-            var next=(double[])Breach.Strength.Clone(); double step=round<rounds-2?0.6:0.4;
-            for(int d=0;d<21;d++) { double day=TargetDay[d]; if(day<1) continue;
-                var saves=js.SelectMany(j=>new[]{j.DaySaves[(int)Math.Floor(day)-1],j.DaySaves[(int)Math.Ceiling(day)-1]}).ToList(); power[d]=Med(saves.Select(x=>(double)Progression.TeamPower(x)));
-                for(int stage=d*4;stage<d*4+4;stage++) {
-                    double was=Breach.Strength[stage],lo=0.3,hi=20; for(int it=0;it<8;it++){ double m=Math.Sqrt(lo*hi); Breach.Strength[stage]=m; if(WinAtDay(saves,stage,160)>TargetWin[stage%4]) lo=m; else hi=m; }
-                    Breach.Strength[stage]=was; next[stage]=was*Math.Pow(Math.Sqrt(lo*hi)/was,step); } }
-            int gate=Array.FindIndex(TargetDay,x=>x>0);
-            for(int d=0;d<gate;d++) for(int b=0;b<4;b++) next[d*4+b]=Math.Pow(b==3?next[gate*4+3]:(next[gate*4]*next[gate*4+1]*next[gate*4+2])is var p?Math.Pow(p,1/3.0):1,(double)d/gate);
-            for(int i=0;i<84;i++) Breach.Strength[i]=Math.Round(next[i],2);
+            double step=round<rounds-Averaged?0.10:0.05;
+            for(int i=Gate*4;i<84;i++) { var got=js.Where(j=>j.Clears[i]!=null).ToList(); if(got.Count*2<players) continue;
+                Breach.Strength[i]=Math.Max(1,Breach.Strength[i]*Math.Exp(Math.Clamp(step*(Logit(got.Average(j=>j.Clears[i].winAtFirstTry))-Logit(FirstTry[i%4])),-0.25,0.25))); }
+            // District 1 stays at 1; the last stage before the gate is one step below it. A boss is already tougher than its level,
+            // so it gets the strength of two stages before: any more stops players who have not learned to upgrade yet.
+            int from=3,to=Gate*4; for(int i=from+1;i<to;i++) Breach.Strength[i]=Math.Pow(Breach.Strength[to],(double)(i-from-(i%4==3?2:0))/(to-from));
+            tables.Add((double[])Breach.Strength.Clone());
         }
         for(int d=0;d<21;d++) Console.WriteLine("            "+string.Join(" ",Enumerable.Range(0,4).Select(b=>Breach.Strength[d*4+b].ToString("0.00")+","))+$" // {(Difficulty)(d/7)} {d%7+1}");
-        Console.WriteLine("            "+string.Join(", ",power.Select(x=>x.ToString("0")))+" // team Power on the target day, by district");
+        Console.WriteLine("            "+string.Join(", ",Enumerable.Range(0,21).Select(d=>d<Gate?"0":Med(js.Where(j=>j.Clears[d*4]!=null).Select(j=>(double)j.Clears[d*4].power)).ToString("0")))+" // team Power when each district's first stage is beaten");
     }
 }

@@ -244,6 +244,7 @@ in-game voices, like the illustrated scenes.
 
 ## Questions for Subarna
 
-1. **Is it right that the chain was Veyra's, and Kai found it at nine?** Everything in Chapters 6 and 7 rests on it.
-2. **Should Sera's line in Chapter 5 give her age?** "I was thirteen" is the quickest way to make their past clear.
-3. **Do you want the short lines before fights?** They can be built without the videos, or left out.
+1. **Should Sera's line in Chapter 5 give her age?** "I was thirteen" is the quickest way to make their past clear.
+2. **Are the scenes approved as written?**
+
+Answered 2026-12-29: the chain was Veyra's and Kai found it at nine (yes); keep the short lines before fights (yes).
