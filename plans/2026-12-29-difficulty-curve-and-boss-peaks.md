@@ -1,12 +1,13 @@
 # Difficulty: a steady climb, bosses as the peak, and better help after a loss
 
+**Version 1.3** (2026-12-29): PR 2 fixed after its review.
 **Version 1.2** (2026-12-29): PR 2 is built.
 **Version 1.1** (2026-12-29): PR 1 is built. The pace is faster than first planned, chosen by Subarna from measured options.
 **Version 1.0** (2026-12-29): plan only, asked for by Subarna after the game review.
 
 **Goal.** No sudden wall in Chapter 4, a boss that is the hardest fight of its chapter, and a defeat screen that shows the upgrades
-players miss. The pace becomes about day 4 / 10 / 17 for a
-busy player who spends well (it was 7 / 16 / 30; see PR 1).
+players miss. The pace becomes about day 4 / 9 / 14 for a
+busy player who spends well (it was 7 / 16 / 30; Subarna was quoted 4 / 10 / 17 before the final tuning; see PR 1).
 
 ## What is wrong today
 
@@ -92,20 +93,22 @@ strongest upgrades.
 1. Two new suggestions: **Enhance** a worn piece and **Upgrade** a skill, with a skill book when there is one. Picking one and
    tapping the main button pays for it and starts the fight again, as training already did.
 2. Free changes come first. Then the upgrades the player can pay for now, the most added Power first.
-3. One suggestion can buy several levels, up to a quarter of the player's gold. The row says exactly what it buys and costs.
+3. One suggestion can buy several levels, up to a quarter of the player's gold, or a single level that costs more. The row says exactly what it buys and costs.
 4. Never a win rate or odds (Subarna, 2026-12-24).
+5. A paid suggestion is never picked in advance, so the main button spends nothing the player did not choose.
+6. No skill the current oath forbids is suggested. Speed and crit gear counts, at the worth auto-equip gives it.
 
 **Changed from the first plan.** The page before a fight does not get the paid suggestions: its button acts at once without
 asking, so it offers only free changes. And ranking by Power *per gold* was tried first and dropped: it kept suggesting tiny
 cheap upgrades and left most of the gold unused.
 
-Measured with 60 players who change only what the defeat page tells them, 36 days, on PR 1's table:
+Measured with 60 players who buy upgrades only when the defeat page suggests one (they choose team, gear and stat points as Basic does), 36 days, on PR 1's table:
 
 | | Training only | With the new suggestions |
 |---|---|---|
 | Finishes Hard | 46 of 60 | 60 of 60 |
-| Finishes Normal / Medium / Hard | day 6 / 18 / 29 | day 6 / 13 / 20 |
-| Losses | 340 | 220 |
+| Finishes Normal / Medium / Hard | day 6 / 18 / 29 | day 5 / 12 / 19 |
+| Losses | 340 | 211 |
 
 Both columns buy several levels at once. The old page bought one level at a time, and did a little worse still.
 

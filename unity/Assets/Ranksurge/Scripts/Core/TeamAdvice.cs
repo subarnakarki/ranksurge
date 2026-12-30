@@ -136,7 +136,7 @@ namespace Ranksurge.Core
             var dress = team.FirstOrDefault(k => Progression.BestGear(s, k).Any(g => g.equippedBy != k));
             if (dress != null) Add(new TeamFix { kind = TeamFix.Kind.Gear, who = dress });
             if (firstFree) return fixes;
-            foreach (var f in Upgrades(s, team, fight)) Add(f);
+            foreach (var f in Upgrades(s, team, fight, oaths)) Add(f);
             return fixes;
         }
 
@@ -147,7 +147,7 @@ namespace Ranksurge.Core
         /// The upgrades the player can pay for now, at most one of each kind, the most added Power first. By Power and not by
         /// Power for its gold: that put a few hundred gold of small change first and left the rest of the purse unused.
         /// </summary>
-        static List<TeamFix> Upgrades(PlayerSave s, List<string> team, FightReview fight)
+        static List<TeamFix> Upgrades(PlayerSave s, List<string> team, FightReview fight, IEnumerable<OathId> oaths)
         {
             var best = new Dictionary<TeamFix.Kind, (TeamFix fix, double gain)>();
             // As many levels as fit in the share, or the first one alone when that is all the player can pay for.
@@ -178,6 +178,8 @@ namespace Ranksurge.Core
                 double skill = Progression.Power(s, k) * Battle.Rules.SkillLevelBonus / 3;
                 foreach (var move in Battle.SkillsFor(Progression.UnitDefOf(s, k)).Where(x => x.slot <= SkillSlot.Ultimate))
                 {
+                    // The retry keeps the oaths, and these moves can't be used under them.
+                    if (move.slot == SkillSlot.Ultimate && oaths?.Contains(OathId.NoUltimate) == true || move.kind == SkillKind.Heal && oaths?.Contains(OathId.NoHealing) == true) continue;
                     bool book = Progression.SkillUpgradeBlock(s, k, move.slot, true) == null;
                     if (!book && Progression.SkillUpgradeBlock(s, k, move.slot) != null) continue;
                     Offer(new TeamFix { kind = TeamFix.Kind.Skill, who = k, skill = move.slot, book = book }, 1, _ => book ? 0 : Progression.SkillUpgradeCost(s, k, move.slot), skill);
@@ -186,10 +188,12 @@ namespace Ranksurge.Core
             return best.Values.OrderByDescending(x => x.gain).Select(x => x.fix).ToList();
         }
 
+        /// <summary>Power, plus what it leaves out: speed and crit, at the worth auto-equip gives them (see GearWorth).</summary>
         static double PowerAt(PlayerSave s, string key, int level)
         {
             var b = Progression.BaseStats(s, key, level); var g = Gear.GearBonus(b, Progression.GearOf(s, key));
-            return (b.hp + g.hp) / 10 + (b.atk + g.atk) * 2 + b.def + g.def;
+            return (b.hp + g.hp) / 10 + (b.atk + g.atk) * 2 + b.def + g.def
+                + b.atk * 2 * (GearWorth.CritShare * (b.crit + g.crit) + GearWorth.SpdShare * (b.spd + g.spd) / Math.Max(1, Progression.BaseStats(s, key).spd));
         }
 
         static double EnhanceGain(PlayerSave s, string key, GearItem g)
@@ -207,6 +211,21 @@ namespace Ranksurge.Core
             if (!f.Paid) throw new RulesException("Not an upgrade");
             if (s.gold < f.cost) throw new RulesException("Not enough gold");
             if (f.kind == TeamFix.Kind.Skill) { Progression.UpgradeSkill(s, f.who, f.skill, f.book); return; }
+            // All the levels must still be there at the price shown, or none is bought.
+            int cost = 0;
+            if (f.kind == TeamFix.Kind.Train)
+            {
+                int lv = Progression.LevelOf(s, f.who);
+                if (lv + f.steps > Progression.LevelCapOf(s, f.who)) throw new RulesException("Already at the level cap");
+                for (int i = 0; i < f.steps; i++) cost += Training.CostAt(lv + i);
+            }
+            else
+            {
+                var g = s.inventory.FirstOrDefault(x => x.id == f.gear) ?? throw new RulesException("No item " + f.gear);
+                if (g.enhance + f.steps > Gear.MaxEnhance) throw new RulesException("Item is at max enhance");
+                for (int i = 0; i < f.steps; i++) cost += Gear.EnhanceCost(g, g.enhance + i);
+            }
+            if (cost != f.cost) throw new RulesException("The price has changed");
             for (int i = 0; i < f.steps; i++)
                 if (f.kind == TeamFix.Kind.Train) Progression.Train(s, f.who); else Progression.Enhance(s, f.gear);
         }

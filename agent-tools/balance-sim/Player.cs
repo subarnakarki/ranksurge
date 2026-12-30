@@ -89,7 +89,7 @@ public class Journey
             Invest(now);
         }
     }
-    // Mode 5 makes the first change the defeat page offers after each loss, and spends gold on nothing else. Mode 6 is the
+    // Mode 5 makes the first change the defeat page offers after each loss, and spends gold on nothing else. Its team, gear, summons and stat points are chosen as in mode 1. Mode 6 is the
     // same player with a page that only knows training.
     void Listen(int d,int b,Difficulty t) {
         var f=TeamAdvice.For(S,Breach.Enemies(d,b,t)).FirstOrDefault(x=>mode==5||!x.Paid||x.kind==TeamFix.Kind.Train); if(f==null) return;
