@@ -96,11 +96,11 @@ namespace Ranksurge.Core
                     B("goblin", "Goblin Warlord", "Little hunter. Your bones will make a fine crown."),
                     S("kai", "Find another one.", "kai", "m:goblin", "arena", "push", "shake,flash", "goblin"),
                     B("goblin", "Goblin Warlord", "Beaten... by an E-rank?"),
-                    S("sera", "Nobody binds an Echo. Nobody.", "kai", "sera", "arena", "orbit", "bind,embers"),
+                    S("sera", "You... bound it? How did you--", "kai", "sera", "arena", "orbit", "bind,embers"),
                     S("mina", "Hold still. I'm Narae. I fix people.", "kai", "mina"),
                     S("doha", "Gunho. I stand in front of them.", "kai", "doha"),
                     S("sera", "The Lantern House has a bed free.", "kai", "sera", "arena", "still", "embers"),
-                    S("kai", "Then I'm staying.", "kai", "sera", "arena", "push", "embers"),
+                    S("kai", "Lead the way.", "kai", "sera", "arena", "push", "embers"),
                 }},
             };
 
