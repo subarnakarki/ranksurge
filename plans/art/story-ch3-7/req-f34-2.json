@@ -1,0 +1,248 @@
+{
+ "names": [
+  "g4a",
+  "g4b",
+  "g4c",
+  "g4d",
+  "g4e",
+  "g4f"
+ ],
+ "requests": [
+  {
+   "index": 12,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a colossal body grinding down onto its knees, rain, stone cracking open, one huge slow heartbeat, a chain rattling.\n14-second dark cinematic anime scene: inside a beaten giant KAI finds the black sun again.\nCHARACTERS. KAI at rank B, exactly <<<image_1>>>: black wolf pelt with ember cracks, ONE spiked dark iron pauldron on HIS RIGHT shoulder only, HIS LEFT arm in purple-bronze insect chitin with thin green glowing seams, chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here breathless, angry, then determined. IRON COLOSSUS: exactly <<<image_3>>>.\nREFERENCES. <<<image_4>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the rooftop of <<<image_5>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-3s) WIDE, impact shake: the COLOSSUS crashes to its knees on the roof, water leaping up in a ring round KAI, small in front of it.\n2 (3-8.5s) Like panel 1. Its stone chest grinds open: in the blue core floats a plain black disc with a thin gold ring, beating. PUSH-IN on KAI, blue light on his wet face. KAI: \"There you are again. The same black sun. Somebody put that thing inside you, didn't they?\"\n3 (8.5-12.5s) LOW ANGLE: he winds the golden chain round his LEFT fist and sets his feet. KAI: \"Then hold still, big guy. I'm taking it out! Surge Hook!\"\n4 (12.5-14s) He hurls the chain straight past the lens into the core; blue light bursts.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "a653cca6-8440-496a-b10a-45c983fcdd76"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "f6100030-ba22-450d-aef3-f0882b1e5422"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 14,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 13,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: heavy rain and one slow heartbeat; the beat stops at 5.0s and from then on COMPLETE SILENCE, not even rain, to the last frame.\n13-second shocking dark cinematic anime scene: KAI's heart stops.\nCHARACTERS. KAI at early rank A, exactly <<<image_1>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here weak, freezing. SERA, exactly <<<image_3>>>, face exactly <<<image_4>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet, screaming without any sound.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. The Colossus is gone. PLACE, first frame to last: the rooftop of <<<image_6>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-5s) CLOSE-UP on KAI standing, swaying, his breath smoking, both hands on the small round core in his chest plate, its blue light stuttering. KAI: \"Ngh... it's cold. Why is it so cold...?\"\n2 (5-7.5s) Like panel 2. The core goes DARK. His eyes empty. He drops to his knees, then onto his side, in slow motion, water rising round him without a sound.\n3 (7.5-10s) LOW, from beside his face on the wet roof: SERA runs toward us through the rain, slides in on her knees and pulls him up.\n4 (10-13s) Like panel 3. CLOSE-UP on SERA screaming his name, twice, no sound at all; she slams her gloved palm flat on the dark core on his chest.\nTALK. The only spoken line is KAI's, word for word, in English. SERA's mouth moves but nothing is heard. No subtitles, text or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 13,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 14,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: at 1.0s ONE heartbeat like a drum, and all the rain comes back at once; a huge gasp, coughing, wet armor.\n17-second dark cinematic anime scene, terror turning into anger turning into love: KAI comes back.\nCHARACTERS. KAI at early rank A, exactly <<<image_1>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here hoarse, joking weakly. SERA, exactly <<<image_3>>>, face exactly <<<image_4>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice, here shaking, shouting, close to tears.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. The Colossus is gone. PLACE, first frame to last: the rooftop of <<<image_6>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-2.5s) Like panel 4. EXTREME CLOSE-UP: SERA's gloved palm on the dark core in KAI's chest plate, raindrops hanging still in the air. The core flares blue under her fingers and all the drops fall.\n2 (2.5-6s) Like panel 5. CLOSE-UP: KAI arches up with a huge gasp, coughs, blinks at her. KAI: \"...Ow. Did we win?\"\n3 (6-10.5s) CLOSE-UP on SERA, shaking him by the collar, rain and tears. SERA: \"You idiot! Your heart stopped! I was counting the seconds, and you were gone!\"\n4 (10.5-13.5s) KAI, head against her arm, tries to smile. KAI: \"Sorry. I'll try to die quieter next time.\"\n5 (13.5-17s) Faces almost touching, she shouts, her palm still on his chest. SERA: \"There is no next time! Do you hear me?!\"\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 17,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 15,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: rain growing quiet, and two heartbeats, one quick and one slow and deep, not in time.\n13-second very close, hushed dark cinematic anime scene: SERA counts his heartbeats and gets the wrong number.\nCHARACTERS. SERA, exactly <<<image_1>>>, face exactly <<<image_2>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice, here a frightened whisper. KAI at early rank A, exactly <<<image_3>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_4>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here confused, hoarse.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. The Colossus is gone. PLACE, first frame to last: the rooftop of <<<image_6>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-5s) Like panel 6. CLOSE-UP on SERA, her palm on his chest, about to speak; she stops, tilts her head, listens. SERA: \"Wait. Stop talking.\" Her eyes widen. \"...Kai, there are two.\"\n2 (5-7s) CLOSE-UP on KAI. KAI: \"Two what?\"\n3 (7-10.5s) EXTREME CLOSE-UP of her fingers on the blue core, light pulsing twice, out of step; TILT UP to her face. SERA: \"Heartbeats. One of them is yours.\"\n4 (10.5-13s) They stare at each other in the rain. A steel door bangs; both heads snap round.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 13,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 16,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: rain, a door banging in the wind, a heavy stone core rolling on wet concrete and stopping.\n19-second dark cinematic anime scene, two people accusing each other: the officer saw everything, and he knows more than he says.\nCHARACTERS. the BUREAU OFFICER, exactly <<<image_1>>>: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye; flat, dry, formal older man's voice, here shaken. KAI at early rank A, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here hoarse, then angry. SERA, exactly <<<image_4>>>, face exactly <<<image_5>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet beside KAI, silent.\nREFERENCES. <<<image_6>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. The Colossus is gone. PLACE, first frame to last: the rooftop of <<<image_7>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-7s) Slow PUSH-IN on the OFFICER in the open doorway of the roof, soaked, his glasses white with light, then clear: he is afraid. OFFICER: \"I saw that. You died on this roof, and then you got back up. What in the world are you?\"\n2 (7-9.5s) KAI, getting to his feet on SERA's arm, kicks a dead cracked core. It rolls across the roof. KAI: \"You first!\"\n3 (9.5-11.5s) Like panel 7. EXTREME CLOSE-UP: it bumps against the OFFICER's wet shoe and stops, a plain black disc with a thin gold ring on top.\n4 (11.5-17s) CLOSE-UP on KAI, pointing at it. KAI: \"That black sun was in the harbor, and now it's here. Everyone else screams when they see it. So why aren't you even surprised?!\"\n5 (17-19s) Like panel 8. CLOSE-UP: the OFFICER's hand has already closed over the round badge on his coat.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "4d29d0d6-bf56-4969-9a54-7e0201b93703"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 19,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 17,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: rain, a coat brushing, slow footsteps going away, a door closing, and under the rain two soft heartbeats.\n21-second dark cinematic anime scene: a frightened man lets them go.\nCHARACTERS. the BUREAU OFFICER, exactly <<<image_1>>>: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye; flat, dry, formal older man's voice, here broken, almost gentle. SERA, exactly <<<image_2>>>, face exactly <<<image_3>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice, here puzzled. KAI at early rank A, exactly <<<image_4>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_5>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here quiet, serious.\nREFERENCES. <<<image_6>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. <<<image_7>>> is a second storyboard page, same rule. The Colossus is gone. PLACE, first frame to last: the rooftop of <<<image_8>>>, night, heavy rain, wet hair and coats. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-5s) CLOSE-UP on the OFFICER; he puts his handcuffs slowly back into his coat and cannot look at them. OFFICER: \"Go home. Both of you. I was never on this roof.\"\n2 (5-10.5s) Closer: he takes his wet glasses off, he looks old. OFFICER: \"Please. My daughter still thinks we're the ones protecting this city.\"\n3 (10.5-15.5s) Like panel 3 of the second page. From behind and beside KAI and SERA: the OFFICER walks away small through the doorway. SERA, frowning after him: \"He should have arrested us. He had every reason to.\"\n4 (15.5-21s) CLOSE-UP on KAI, rain on his face, the core in his chest plate pulsing softly. KAI: \"He wasn't angry, Sera. He was terrified.\" He looks at the black sun on the ground. \"And not of me.\"\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "4d29d0d6-bf56-4969-9a54-7e0201b93703"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "61b6618f-9a17-4fe5-822e-0ee40acfa5ab"
+     },
+     {
+      "role": "image_references",
+      "value": "e46b2c6c-07a3-4d3f-af92-4b7661bac36d"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 21,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

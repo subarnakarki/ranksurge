@@ -1,0 +1,351 @@
+@ p0a | video 12 director
+$SND a quiet city morning; one enormous crack like ice across the whole sky; screaming crowd without words, hundreds of running feet; then every sound sucked away.
+12-second cinematic anime scene, bright day: the sky breaks, everybody runs, and nobody stops for one small boy.
+CHARACTERS. KAI AT NINE exactly {kai-nine}, a boy with black hair and ONE orange streak, light warm skin. A crowd. Nobody speaks.
+PLACE, first frame to last: the city street of {city-sky}. $STY
+SHOTS.
+1 (0-3s) LOW ANGLE between tall buildings: a jagged gold crack tears across the whole blue sky, light pouring through; people in the street stop and look up.
+2 (3-6.5s) FAST TRACKING against the crowd: everybody runs toward us and past the lens, bags falling, shoulders knocking; in the gaps between them, one boy standing still.
+3 (6.5-9s) MEDIUM at the boy's own height: grown-up legs and coats rush past him on both sides, one knocks his shoulder; he reaches a hand out to somebody, and nobody takes it.
+4 (9-12s) CLOSE-UP pushing in on his face lifted to the sky, into his amber eye, until the eye fills the frame with the gold crack mirrored in it.
+$MUTE
+===
+@ p0b | video 19 director
+$SND rain on a cloth roof, a pot bubbling, chopsticks, market voices far off without words; at the end a low shake, chopsticks rattling.
+19-second warm, funny cinematic anime scene at a ramen stall: KAI has a big dream and no money.
+CHARACTERS. $K0; $VK, here cheeky, mouth half full. $NM.
+REFERENCES. {sbp} $PG $PLNIGHT The stall is warm and lantern-lit, like {market-lit}. $STY
+SHOTS.
+1 (0-1.5s) EXTREME CLOSE-UP of KAI's amber eye; it blinks, and the camera PULLS BACK fast to his whole grinning face at the counter of a ramen stall, noodles hanging out of his mouth.
+2 (1.5-7s) Like panel 1. Over the counter: a big old hand bangs a third steaming bowl down beside two empty ones. NOODLE MAN, off screen: "That's your third bowl, kid. And you still haven't paid for the first!"
+3 (7-12s) CLOSE-UP on KAI, pointing his chopsticks at the sky like a sword. KAI: "Put it on my tab. When I'm S-rank, I'll buy you the whole street!"
+4 (12-16s) The old hand flicks a wet towel at him. NOODLE MAN, off screen: "You're an E-rank." KAI, ducking, grinning: "So far!"
+5 (16-19s) EXTREME CLOSE-UP down into the bowl: rings run across the broth, one after another; the chopsticks lying on it begin to rattle.
+$END
+===
+@ p0c | video 15 director
+$SND a row of glass lanterns bursting one after another toward us, then silence and rain; a low electric chain hum; the air tearing open; goblin shrieks.
+15-second dark cinematic anime scene: the lights of the market die, and something opens.
+CHARACTERS. $K0; $VK, here a puzzled mutter. MONSTERS: goblins exactly {goblin}.
+REFERENCES. $PLNIGHT $STY
+SHOTS.
+1 (0-3.5s) Down the whole market street the paper lanterns burst one after another, racing toward us, sparks raining, until everything is dark.
+2 (3.5-8.5s) CLOSE-UP in the dark: gold light grows from below on KAI's face; he looks down at his RIGHT wrist, where the old iron chain is glowing by itself, link by link. KAI: "...That's weird." He raises his eyes, following where the light points.
+3 (8.5-11.5s) LOW ANGLE, end of the street: a violet line rips open in the air like cloth, wind blasting the awnings outward.
+4 (11.5-15s) Goblins pour out of it and over the stalls, clubs swinging, eyes burning yellow; the crowd turns and runs straight at the lens.
+$END
+===
+@ p0d | video 15 director
+$SND a screaming crowd without words, running feet in rain, stalls crashing, a goblin's snarl, a club cracking stone.
+15-second emotional cinematic anime scene, the heart of the prologue: nobody stops for the girl, so KAI does.
+CHARACTERS. $K0; $VK, here loud, then very gentle. A SMALL GIRL of about six in a yellow raincoat with a toy rabbit, silent. $NM, seen only as an arm waving from a side alley. MONSTERS: goblins exactly {goblin}.
+REFERENCES. {sbp} $PG $PLNIGHT $STY
+SHOTS.
+1 (0-2.5s) Like panel 2. LOW WIDE: the crowd streams past us; in the middle of the street the small girl stands completely still, violet light behind her. Nobody stops.
+2 (2.5-6s) TRACKING with KAI, running the wrong way through the crowd. NOODLE MAN, off screen: "Kid! The way out is over here!" KAI, not turning: "I know!"
+3 (6-13s) Like panel 3. He slides on his knees through a puddle, stops in front of the girl with his back to the monsters, takes her shoulders. KAI, calm, warm: "Hey. Hey, look at me. I've got you. See the noodle man? Run to him, and don't look back. Go!"
+4 (13-15s) She runs. KAI's eyes flick sideways; he rolls, and a huge goblin club smashes the stone where they were.
+$END
+===
+@ p0e | video 23 director
+$SND rain, lightning fading, a sword sliding home, his hard breathing, monsters far down the street.
+23-second cinematic anime scene, quick and funny, two people meeting for the first time in the rain after a fight.
+CHARACTERS. $K0; $VK, here breathless, cheeky. $SE; $VS, here cool, unimpressed.
+REFERENCES. $PLNIGHT $STY
+SHOTS.
+1 (0-4.5s) Blue-white light fades; SERA rises slowly out of a crouch, lightning running off her blade. KAI, bent over, hands on his knees, dagger dangling: "I had that one!" SERA, not looking at him: "You really didn't."
+2 (4.5-7s) CLOSE-UP on SERA; now she turns and looks at him properly, at the scarf, at the cheap dagger. SERA: "You're an E-rank."
+3 (7-12s) SIDE TWO-SHOT in the rain, camera circling. SERA: "Most E-ranks run the first time a breach opens in front of them."
+4 (12-16.5s) CLOSE-UP on KAI, still catching his breath, he straightens up and wipes his mouth. KAI: "Most." One breath. "Not all."
+5 (16.5-23s) CLOSE-UP on SERA, one eyebrow up. SERA: "That wasn't a compliment." KAI swings into frame, all teeth. KAI: "Too late, I'm keeping it!"
+$END
+===
+@ p0f | video 24 director
+$SND rain, chain links ringing and straining, a deep roar from the breach, claws on stone.
+24-second cinematic anime scene, funny, then heroic: the chain behaves like a dog that wants to go out, and SERA gives KAI his first order.
+CHARACTERS. $K0; $VK, here embarrassed, then eager. $SE; $VS, here suspicious, then commanding. MONSTERS: two goblins exactly {goblin}.
+REFERENCES. $PLNIGHT $STY
+SHOTS.
+1 (0-4.5s) CLOSE-UP: the chain on KAI's RIGHT wrist lifts by itself, glowing gold, and strains toward the violet breach down the street like a dog on a lead. SERA, off screen, then in frame, staring: "What is that chain doing?"
+2 (4.5-11s) KAI is dragged two steps forward, heels sliding, hauling back with both hands. KAI: "No idea! It's never done this before!" He scolds the chain: "Hey! Stop that! Heel!"
+3 (11-16s) The breach roars, violet wind hits them. SERA walks past him, sword rising, coat whipping. SERA: "Then stay behind me, rookie. And try not to die."
+4 (16-20.5s) KAI steps up level with her, dagger spinning into his grip. KAI: "You say that to everybody?" SERA, eyes ahead: "Only the ones I think might listen."
+5 (20.5-24s) FROM BEHIND them, low: side by side, sword and chain, facing the violet light; two goblins step out of it.
+$END
+===
+@ h1a | video 13 director
+$SND fire crackling, goblins grunting and cackling, pots clanking, cartwheels, rain.
+13-second dark cinematic anime scene: from a roof, SERA works out that something is wrong with this robbery.
+CHARACTERS. $SE; $VS, here low, sharp. MONSTERS: goblins exactly {goblin}; a big one with a strongbox on its back exactly {brute}.
+REFERENCES. {sbp} $PG $PLSQ $STY
+SHOTS.
+1 (0-3.5s) LOW TRACKING through smoke: goblins strip market stalls and trot past the lens, all in the same direction, arms full.
+2 (3.5-9.5s) CRANE UP over a wet roof edge to SERA lying flat, eyes moving, the fires in them. SERA: "Six streets in one night. And look, they're not eating any of it. Goblins never share."
+3 (9.5-13s) HER VIEW: the line of goblins throws everything on one mountain of loot in the middle of the square. SERA: "So why is it all going into one pile?"
+$END
+===
+@ h1b | video 24 director
+$SND fire crackling far below, rain on roof tiles, goblins cackling, hissed whispers; at the very end a deep war horn.
+24-second funny, quick dark cinematic anime argument in whispers on a roof: KAI wants to jump, SERA wants to wait.
+CHARACTERS. $K0; $VK, here a loud whisper, outraged. $SE; $VS, here a strict whisper. MONSTERS: goblins exactly {goblin}.
+REFERENCES. {sbp} $PG $PLSQ $STY
+SHOTS.
+1 (0-5.5s) KAI beside her leans out much too far. KAI: "Because somebody bigger told them to. Wait. That's the noodle man's pot!" Cut to like panel 4: a goblin trots by below with a big ramen pot on its head.
+2 (5.5-8.5s) KAI, betrayed. KAI: "I eat out of that pot!" SERA: "Focus, rookie."
+3 (8.5-13s) Like panel 5. He is already standing up; she pulls him down by his scarf, faces close. SERA: "My team is an hour away. We watch, we count, and we wait."
+4 (13-17.5s) CLOSE-UP on KAI, not joking any more, pointing at dark windows with frightened eyes behind them. KAI: "There are people hiding in those houses, Sera. They don't have an hour!"
+5 (17.5-24s) SERA: "And you have one chain and no plan." KAI: "I've got half a plan!" SERA: "Which half?" KAI, a slow grin: "The jumping." The horn sounds; both heads turn.
+$END
+===
+@ h1c | video 20 director
+$SND a deep war horn echoing, every goblin silent at once, heavy steps, fire; chain links ringing; wind, a scarf snapping, boots landing in water.
+20-second dark cinematic anime scene, fear, a grin, and a terrible idea: KAI jumps.
+CHARACTERS. $K0; $VK, here a whisper, then a big cheerful shout. $SE; $VS, here furious. MONSTERS: goblins exactly {goblin}; only the crowned SHADOW of the goblin king.
+REFERENCES. {sbp} $PG $PLSQ $STY
+SHOTS.
+1 (0-3.5s) WIDE: every goblin drops to its knees; a gigantic crowned shadow with a cleaver slides across a burning wall.
+2 (3.5-7s) CLOSE-UP on KAI and SERA, flat on the tiles, eyes wide. KAI, whispering: "...Okay. That's somebody bigger."
+3 (7-12s) CLOSE-UP: the chain on his RIGHT wrist glows and pulls toward the shadow; he wraps it round his fist. KAI, to the chain: "You again? You want him?" He grins. "Yeah. Me too."
+4 (12-17s) Like panel 6. He steps off the roof; SLOW MOTION, he falls toward us, scarf flying, SERA above him grabbing empty air. KAI, shouting: "Hey, Your Majesty! I want that pot back!" SERA: "That is NOT a plan!"
+5 (17-20s) He lands in a crouch, water leaping, and sprints straight past the lens into the smoke; the smoke fills the frame.
+$END
+===
+@ i1a | video 15 director
+$SND fire, heavy iron steps, a cleaver scraping on stone, chain links snapping tight.
+15-second dark cinematic anime scene: a king made of iron and stolen crowns laughs at a boy.
+CHARACTERS. GOBLIN WARLORD exactly {goblin-king}; $VGW, here amused. $K0; $VK, here cheeky, scared underneath.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-3s) LOW ANGLE: the WARLORD walks slowly out of a wall of fire, dragging his cleaver, sparks along the stone; the camera backs away from him.
+2 (3-9.5s) He bends down until his huge face fills the frame. WARLORD: "Little hunter. You come to me alone? Your bones will make a fine crown!"
+3 (9.5-13s) CLOSE-UP on KAI, looking up, swallowing, then the grin. KAI: "Find somebody else's! I'm still using mine!"
+4 (13-15s) EXTREME CLOSE-UP: the chain snaps tight between his fists and flares gold; the cleaver comes down.
+$END
+===
+@ i1b | video 17 director
+$SND a cleaver splitting stone, chain whipping, iron tearing, boots running on wood, one enormous ring of chain closing.
+17-second spectacular dark cinematic anime fight, one breathless movement: KAI is faster.
+CHARACTERS. $K0; $VK, here shouting, exhilarated. GOBLIN WARLORD exactly {goblin-king}.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-5s) FAST TRACKING: KAI slides under the cleaver, runs up a broken cart, jumps over the WARLORD's shoulder. KAI: "You're fast for a big guy! But I'm faster!"
+2 (5-8.5s) In mid-air he hurls the chain; its end bites into the chest armor. KAI: "Surge Hook!" He pulls with his whole body and the armor plate tears off.
+3 (8.5-13.5s) LOW ANGLE, he lands sliding, swings the glowing chain once round his head. KAI: "And this one's for the noodle man! TETHER STORM!"
+4 (13.5-17s) TOP-DOWN: a ring of gold chain races round the WARLORD in a spiral and closes on him; gold light and dust burst outward.
+$END
+===
+@ i1c | video 16 director
+$SND a huge armored body hitting its knees, fire hissing in rain, a crown rolling on stone, a low golden hum.
+16-second dark cinematic anime scene: the beaten king lets a secret slip.
+CHARACTERS. GOBLIN WARLORD exactly {goblin-king}; $VGW, here broken, outraged like a betrayed child. $K0; $VK, here panting, alarmed.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-2.5s) Impact shake: out of the dust the WARLORD crashes onto one knee, armor torn open.
+2 (2.5-10.5s) CLOSE-UP on his face, unbelieving. WARLORD: "On my knees... to an E-rank? No! I was promised a kingdom! She promised me!"
+3 (10.5-13s) KAI steps closer, grabs the rim of his armor. KAI: "She? Who's she?!"
+4 (13-16s) The WARLORD's eyes go empty; he falls past us like a tower; behind him, in the settling dust, gold light starts to rise.
+$END
+===
+@ i1d | video 16 director
+$SND a deep golden hum, a ghostly roar fading, chain burning and hissing on skin, wind rushing inward, one heavy blow of light.
+16-second intense dark cinematic anime scene: KAI does what nobody has ever done.
+CHARACTERS. $K0; $VK, here screaming with pain and stubbornness. THE ECHO: a huge transparent figure of gold light, exactly the shape of {goblin-king}.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-3s) LOW ANGLE: the golden ECHO stands up out of the fallen body, already breaking into sparks that blow away.
+2 (3-6.5s) KAI looks at it, at his chain, and grabs the burning gold chain with his bare LEFT hand; steam bursts between his fingers. KAI: "Oh no, you don't!"
+3 (6.5-13.5s) CLOSE-UP, handheld, PUSH-IN, teeth clenched, boots sliding, he pulls as if hauling a ship. KAI: "Everybody says nobody can keep an Echo! Well, nobody ever asked me! Get... IN HERE!"
+4 (13.5-16s) The ECHO is torn along the chain and slams into his chest; everything goes gold.
+$END
+===
+@ i1e | video 13 director
+$SND rain hissing on hot iron, running boots sliding on wet stone, a shaking breath.
+13-second dark cinematic anime scene: SERA sees something impossible.
+CHARACTERS. $SE; $VS, here completely shaken, rising. $KD, standing in the rain, looking at his own burned left hand, silent.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-3s) TRACKING with SERA running through the smoke, sword drawn; she skids to a stop, water spraying.
+2 (3-5.5s) HER VIEW: KAI with his back half to us, smoke rising off the new iron pauldron on his right shoulder, gold light fading in the chain.
+3 (5.5-13s) CLOSE-UP on SERA, the sword sinking, slow PUSH-IN, disbelief turning into fear. SERA: "You... bound it? Nobody can do that. Nobody has ever done that! How did you--"
+$END
+===
+@ i1f | video 23 director
+$SND quick steps, a bag dropped, a soft green healing chime, rain; at the end a big shield sliding over them and the rain drumming on it.
+23-second fast, funny, warm cinematic anime scene: NARAE pushes in, takes KAI's hand, and starts to count.
+CHARACTERS. $NA; $VN, here bossy, scolding, very fast. $KD; $VK, here dazed. $SE pushed aside, silent.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-4s) NARAE shoulders straight in between SERA and KAI, braid swinging, and grabs his wrist. NARAE: "Move, move, coming through! Hold still."
+2 (4-7s) CLOSE-UP on her, a quick bright smile, green light under her palm. NARAE: "I'm Narae. I fix people."
+3 (7-12.5s) She sees the burn, the shape of a chain in his palm; horrified. NARAE: "Who grabs a burning chain with his bare hand?!" KAI, dazed: "I'm fine."
+4 (12.5-17s) CLOSE-UP on NARAE, eyes narrowing, one finger up. NARAE: "That's one." KAI, blinking: "One what?"
+5 (17-23s) NARAE, already bandaging. NARAE: "Never mind. Give me the other hand." A big golden-lit shield slides in over their heads like a roof; the rain stops falling on them; they look up.
+$END
+===
+@ i1g | video 14 director
+$SND rain drumming on a big shield, heavy armor, a surprised laugh.
+14-second warm, funny cinematic anime scene: a giant introduces himself.
+CHARACTERS. $GU; $VG, here shy and kind. $KD; $VK, here disbelieving, then laughing. $NA between them, bandaging, silent.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-5.5s) TILT UP from the shield's glowing honeycomb along a huge steel arm to GUNHO's face, rain running off it, looking down at them gently. GUNHO: "Gunho. I stand in front of people."
+2 (5.5-9s) CLOSE-UP on KAI, head tipped far back. KAI: "That's it? That's the whole introduction?"
+3 (9-11.5s) CLOSE-UP on GUNHO; he thinks about it, seriously. GUNHO: "It's a big job."
+4 (11.5-14s) KAI bursts out laughing, and it surprises him; he stops, touches his own mouth, as if he had not laughed with anybody for a long time.
+$END
+===
+@ i1h | video 21 director
+$SND rain growing softer, embers hissing out, a leather glove, quiet laughter.
+21-second warm, tender cinematic anime scene: SERA offers KAI a place to sleep.
+CHARACTERS. $SE; $VS, here softer than before, a little awkward. $KD; $VK, here careful, hopeful. $NA behind them; $VN, one offended shout. $GU behind them, silent.
+REFERENCES. $PLSQ $STY
+SHOTS.
+1 (0-3.5s) SERA holds out her gloved hand to KAI, looking a little to the side. SERA: "The Lantern House has a bed free."
+2 (3.5-11s) CLOSE-UP on SERA, rain on her lashes. SERA: "It's small, and the roof leaks. But there's always a light on, and nobody asks where you came from."
+3 (11-13.5s) CLOSE-UP on KAI: that hit him; he hides it behind a crooked smile. KAI: "What's the catch?"
+4 (13.5-17s) SERA, perfectly serious: "Narae cooks." NARAE, off screen, from behind: "I heard that!"
+5 (17-21s) EXTREME CLOSE-UP on the two hands; KAI's bandaged hand hesitates, then takes hers. TILT UP to his face. KAI: "...Lead the way."
+$END
+===
+@ j2a | video 19 director
+$SND drizzle on steel, a far ship horn, crane chains creaking, cloth, a soft green healing chime.
+19-second quiet, funny cinematic anime scene: two friends on lookout; NARAE checks a burn KAI pretends does not hurt.
+CHARACTERS. $NA; $VN, here nosy, warm, in a low voice. $KD; $VK, here evasive.
+REFERENCES. {sbp} $PG $PLDOCK $STY
+SHOTS.
+1 (0-5s) CRANE UP over a wet container edge: KAI and NARAE lie flat side by side; she pulls the glove off his LEFT hand while he pretends to watch the dock. NARAE: "Let me see that hand. Does it still hurt?"
+2 (5-9s) Like panel 8. KAI, looking away: "I'm fine." NARAE: "That's nine." KAI, turning: "Are you counting something?" NARAE, very innocent: "Nope!"
+3 (9-11.5s) EXTREME CLOSE-UP: under her green light, the burn across his palm has exactly the shape of chain links.
+4 (11.5-19s) CLOSE-UP on NARAE, softer, eyes on the burn. NARAE: "Sera isn't sleeping, you know. She sits up all night drawing that chain and asking herself how you did it."
+$END
+===
+@ j2b | video 21 director
+$SND drizzle on steel, one chain link turning and clicking, far water; at the end a low growl below.
+21-second intimate, honest cinematic anime scene: KAI says something sad as if it were a joke, and NARAE does not let him.
+CHARACTERS. $KD; $VK, here light on top, lonely underneath. $NA; $VN, here gentle, then firm.
+REFERENCES. {sbp} $PG $PLDOCK $STY
+SHOTS.
+1 (0-3s) CLOSE-UP on KAI, half a smile. KAI: "If she finds out, I hope she tells me."
+2 (3-6.5s) EXTREME CLOSE-UP: he turns the dark chain in his fingers; among its links one is older, plainer and worn smooth; lamplight catches it. NARAE, off screen: "Where did you even get it?"
+3 (6.5-15s) Slow PUSH-IN on KAI, eyes on that link. KAI: "Off the street, the day the sky broke. Everybody was running, and it was just lying there." He shrugs. "I guess nobody wanted either of us."
+4 (15-19s) CLOSE-UP on NARAE; she stops bandaging and looks straight at him. NARAE: "...Well. That was stupid of them."
+5 (19-21s) KAI looks away first, ears red. A low growl from below; both flatten and look over the edge.
+$END
+===
+@ j2c | video 17 director
+$SND boots on wet concrete, crates scraping, a rope creaking, a beast panting; at the end a long wolf howl from far off.
+17-second dark cinematic anime scene: men lead monsters on ropes like dogs, and it makes no sense.
+CHARACTERS. $NA; $VN, here an excited whisper. $KD; $VK, here a puzzled, serious whisper. SMUGGLERS exactly {smugglers}. MONSTERS: breach hounds exactly {dockfang}. Crates of glowing violet CORES exactly {cores}.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-4s) HIGH ANGLE past the container edge: smugglers in long coats load glowing cores into crates; one of them walks a huge black hound on a rope, and it obeys.
+2 (4-9s) CLOSE-UP on NARAE gripping KAI's sleeve. NARAE: "Kai, look! Those are breach hounds! On a leash! And the men aren't even scared!"
+3 (9-15s) CLOSE-UP on KAI, eyes following the rope. KAI: "You can't tame an Echo. Everybody knows that." His eyes narrow. "So who taught them how?"
+4 (15-17s) A howl. Every head on the dock snaps up.
+$END
+===
+@ j2d | video 8 director
+$SND a long terrible howl, hounds whimpering, ropes dropped, boots running, water closing over something heavy.
+8-second frightening dark cinematic anime scene without words: something scares even the monsters.
+CHARACTERS. SMUGGLERS exactly {smugglers}. Hounds exactly {dockfang}. A gigantic sea serpent exactly {serpent}. Nobody speaks.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-2.5s) The huge hounds press themselves flat on the concrete, shaking, ears back; the smugglers drop their ropes and run past the lens.
+2 (2.5-5s) Black harbor water: a long scaled back glides past the pier lamps and quickly sinks out of sight.
+3 (5-8s) TILT UP along a crane against the clouds: a thin crescent of cold white light glides along its arm.
+$MUTE
+===
+@ j2e | video 19 director
+$SND a howl dying away, boots on a steel ladder, drizzle, a quick argument, two people sliding down wet steel.
+19-second fast, funny dark cinematic anime argument on the edge of a container: KAI wants to go alone; NARAE is not having it.
+CHARACTERS. $KD; $VK, here trying to be the boss. $NA; $VN, here loud, offended.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-6s) KAI already has one leg over the edge. KAI: "Okay. Something out there scares the monsters. You stay up here."
+2 (6-13.5s) CLOSE-UP on NARAE, slinging her medic bag round, climbing straight over him. NARAE: "Excuse me? I'm your medic! I go where the bleeding is, and you bleed all the time!"
+3 (13.5-16.5s) Nose to nose. KAI: "That was once!" NARAE: "That was Tuesday!"
+4 (16.5-19s) FAST TRACKING: they slide side by side down the wet slope of steel, spray flying, he laughing in spite of himself, straight past the lens.
+$END
+===
+@ k2a | video 18 director
+$SND rain, a howl breaking into a cough, claws dragging on wood, his hard breathing.
+18-second dark cinematic anime scene: in the middle of a fight KAI notices that the wolf is not attacking.
+CHARACTERS. $KD; $VK, here shouting, then confused. MOONFANG ALPHA: giant black wolf exactly {moonfang}, wounded, a broken chain at its neck. $NA; $VN, here low, full of pity. Crates of violet CORES exactly {cores}.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-3s) LOW ANGLE: the giant wolf plants its shaking legs in front of a stack of glowing crates and howls at the clouds.
+2 (3-9s) KAI circles it, dagger up, soaked. KAI: "Come on, then! What are you waiting for?!" He stops. "...It isn't coming."
+3 (9-15s) CLOSE-UP on NARAE behind him, seeing what he sees. NARAE: "It can barely stand. And it still won't leave those crates."
+4 (15-18s) CLOSE-UP: the wolf's leg buckles; it drags itself up again, eyes never leaving them. KAI's dagger sinks.
+$END
+===
+@ k2b | video 16 director
+$SND rain, a low growl fading into heavy breathing, chain links.
+16-second quiet, moving dark cinematic anime scene: KAI talks to the wolf, because he knows how it feels.
+CHARACTERS. $KD; $VK, here soft and sad, then calling out from the heart. MOONFANG ALPHA: giant black wolf exactly {moonfang}, a broken chain at its neck.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-9.5s) Slow PUSH-IN on KAI, walking closer with empty hands, rain on his face. KAI: "You're not hunting. You're guarding. Somebody told you to stay... and then they never came back for you."
+2 (9.5-11s) EXTREME CLOSE-UP: the wolf's amber eye; the growl stops.
+3 (11-16s) KAI holds out his open LEFT hand, the chain on it beginning to glow. KAI: "Then come with me! You've waited long enough! Nobody's leaving you behind again!" The wolf gathers itself and leaps straight at us.
+$END
+===
+@ k2c | video 18 director
+$SND rain, straw rustling, crystal squeaking under a sleeve, a low hum waking.
+18-second dark cinematic anime scene, a discovery: every core carries the same mark.
+CHARACTERS. $NA; $VN, here faster and faster, frightened. $KC, behind her, silent. Violet CORES in a wooden crate exactly {cores}: each marked with a plain black disc with a thin gold ring.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-3s) CLOSE-UP: NARAE's hands lift a dark, glowing core out of the straw and rub the soot away with her sleeve; a black disc with a thin gold ring appears.
+2 (3-8s) CLOSE-UP on NARAE, violet light on her face. NARAE: "Kai, there's a mark on this one. A black sun."
+3 (8-14.5s) She digs faster: a second, a third, wiping, straw flying; she looks up. NARAE: "This one too... They all have it! Somebody made these!"
+4 (14.5-18s) TOP-DOWN on the crate: all the black suns light up at their rims at once; RACK FOCUS to KAI's chain, trembling.
+$END
+===
+@ k2d | video 17 director
+$SND a rising hum, chain rattling violently, boots scraping, crystal cracking and bursting; then no sound but two people breathing in the dark.
+17-second frightening dark cinematic anime scene: the chain wants the cores, and KAI fights his own arm.
+CHARACTERS. $KC; $VK, here alarmed, then roaring. $NA; $VN, here scared for him. Violet CORES exactly {cores}.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-4.5s) The chain drags KAI's LEFT arm forward by itself, his boots sliding toward the crate. KAI: "Hey! What are you doing?! Let go!"
+2 (4.5-6.5s) NARAE grabs his jacket with both hands. NARAE: "Kai, your arm!"
+3 (6.5-11s) CLOSE-UP, violet light in his eyes, he fights it with his whole body; his fingers close round a core. KAI: "It isn't me! It's the chain! It wants them!"
+4 (11-14s) EXTREME CLOSE-UP on his fist. KAI: "I said... NO!" The core bursts in his hand; violet light flashes, and every core goes out.
+5 (14-17s) Almost dark, thin blue moonlight: the two of them on their knees, breathing hard, looking at each other.
+$END
+===
+@ k2e | video 19 director
+$SND rain, slow breathing, broken crystal under a boot.
+19-second quiet, determined dark cinematic anime scene: KAI decides who his real enemy is.
+CHARACTERS. $NA; $VN, here shaken, dry. $KC; $VK, here hoarse, then low and hard.
+REFERENCES. $PLDOCK $STY
+SHOTS.
+1 (0-5.5s) CLOSE TWO-SHOT on their knees in blue moonlight. NARAE: "Are you all right?" KAI, too fast: "I'm fine." NARAE, wiping rain off her face: "Fourteen."
+2 (5.5-8.5s) KAI stands up, black fur on his shoulders stirring; he picks a broken piece of core off the ground. KAI: "Forget the smugglers, Narae."
+3 (8.5-16s) CLOSE-UP on KAI, the black sun in his palm, slow PUSH-IN. KAI: "Somebody left that wolf here to die for a box. I want to meet whoever draws that sun."
+4 (16-19s) He closes his fist. The camera tilts up from it into the falling rain, until only rain fills the frame.
+$END
+===
+@ k2f | video 22 director
+$SND heavy rain, a match striking and hissing, a small flame catching, a lantern door clicking shut.
+22-second tender cinematic anime scene in the rain, three in the morning: KAI asks who the lantern is for.
+CHARACTERS. $SE; $VS, here quiet, private, then dry. $KC; $VK, here curious, soft.
+REFERENCES. $PLDOOR $STY
+SHOTS.
+1 (0-3s) EXTREME CLOSE-UP: a match flares behind a cupped black glove; it touches the wick, and the old lantern wakes, warm light spreading on SERA's face.
+2 (3-9s) KAI, dripping, stops at the foot of the step. KAI: "It's three in the morning, and it's pouring. Does that thing ever go out?" SERA, without turning: "Not while I'm here."
+3 (9-16s) CLOSE-UP on KAI, looking up at the flame. KAI: "Who is it for?" CLOSE-UP on SERA; her hand stays on the glass a moment too long. SERA: "Somebody who might be lost."
+4 (16-22s) She catches herself, opens the door, looks him up and down. SERA: "Go to bed, Kai. You smell like wet wolf." She goes in. He sniffs his sleeve and nearly laughs.
+$END
+===
+@ k2g | video 10 director
+$SND rain on a roof, a lantern creaking, a bowl set on wood, a small cat purring.
+10-second gentle cinematic anime scene: KAI has a secret.
+CHARACTERS. $KC; $VK, here a soft whisper. $NA behind a lit window, smiling, silent. A thin black cat.
+REFERENCES. {sbp} $PG $PLDOOR $STY
+SHOTS.
+1 (0-4s) Like panel 7. KAI crouches on the dry step under the lantern and puts down half his own dinner in a small bowl; a thin black cat comes out of the rain and eats.
+2 (4-7s) CLOSE-UP on KAI, scratching its ear, finger to his lips. KAI, whispering: "Don't tell anybody."
+3 (7-10s) RACK FOCUS past him to the lit window: NARAE is standing there and has seen it; she smiles and quietly draws the curtain. The cat looks up at the lantern, and the camera follows its look up into the warm light.
+$END
