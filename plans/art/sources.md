@@ -70,6 +70,7 @@ what the repository shows, not proof. Fill in the tool, the person, the date and
 | Painted item icons in `Items`, and the skill and `forged-` icons | 2026-12-21 | None found |
 | 3D models, their textures, clips and weapon props | 2026-12-14 on | Meshy, by the model plans; the terms of the plan in use at the time are not written down |
 | Voice clips and any sound that is not made in code | see tools/voices/README.md | The tool is named there; the terms are not in this list |
+| monster-wolf.png (new 2026-12-29) | Higgsfield `seedream_5_5` from wolf-boss.png as the family reference, prompt in [the plan](../2026-12-29-breach-wolf-card.md); cut out with tools/art/import_art.py | Claude, for Subarna | 2026-12-29 |
 
 `harbor-7-bg.jpg`, `subway-9-bg.jpg`, `skyline-bg.jpg`, `red-spire-bg.jpg`, `rift-core-bg.jpg` and `hollow-sun-bg.jpg`, listed above, are no longer shipped.
 
