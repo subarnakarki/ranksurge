@@ -1,0 +1,35 @@
+@ kai-b | image 3:2 characters
+$TURN KAI at rank B, exactly the outfit of {src-kai-b}: black jacket, crossed brown straps, heavy black wolf pelt with ember cracks over both shoulders, ONE spiked dark iron pauldron on HIS RIGHT shoulder only (at the left of the front view), HIS LEFT arm from shoulder to wrist closed in purple-bronze insect chitin with thin glowing GREEN seams (at the right of the front view), HIS RIGHT arm normal with a bracer, armored boots, short broad fang-shaped dagger with a faint green edge in his right hand, dark iron chain wound round his left wrist. $KSKIN $SHEET
+===
+@ kai-a-early | image 3:2 characters
+$TURN KAI at early rank A, exactly the outfit of {src-kai-a-early}: black jacket with black fur collar, dark riveted steel chest plate with ONE round glowing BLUE core in the middle of the chest, HIS RIGHT arm from shoulder to fingers in dark riveted steel (at the left of the front view), HIS LEFT forearm in purple-bronze chitin with thin green seams (at the right of the front view), black trousers with straps, armored boots, short broad golden dagger with a small blue gem in his right hand, golden chain wound round his left forearm, a short loose end hanging. NO red cloth, NO long coat. $KSKIN $SHEET
+===
+@ kai-a-sash | image 3:2 characters
+$TURN KAI at rank A with the crimson sash, exactly the outfit of {src-kai-a-sash}: black jacket with black fur collar, dark riveted steel chest plate with ONE round glowing BLUE core in the middle, HIS RIGHT arm from shoulder to fingers in dark riveted steel (at the left of the front view), HIS LEFT forearm in purple-bronze chitin with thin green seams (at the right of the front view), a torn CRIMSON SASH round the waist with a small skull clasp, armored boots, short broad golden dagger with a small blue gem in his right hand, golden chain wound round his left forearm, a short loose end hanging. NO long coat, no violet. $KSKIN $SHEET
+===
+@ kai-a | image 3:2 characters
+$TURN KAI at full rank A, exactly the outfit of {src-kai-a}: long torn black coat threaded with thin glowing VIOLET light, black fur collar, steel chest plate with ONE round glowing BLUE core, HIS RIGHT arm in dark riveted steel (at the left of the front view), HIS LEFT arm in purple-bronze chitin with thin green seams (at the right of the front view), crimson sash with skull clasp, armored boots, short broad golden dagger with a small blue gem in his right hand, golden chain wound round his left forearm, a short loose end hanging. $KSKIN $SHEET
+===
+@ kai-s | image 3:2 characters
+$TURN KAI at rank S, exactly the outfit of {src-kai-s}: long black coat edged in gold, chest plate with a small black eclipse disc in a gold ring, black-gold dragon scale over both shoulders, a short dark scaled wing-cape falling from HIS LEFT shoulder (at the right of the front view), black-gold armor on both forearms, armored boots, short broad glowing gold dagger in his right hand, bright gold chain wound round his left forearm, a plain black eclipse disc with a thin gold ring floating behind his head like a halo. $KSKIN $SHEET
+===
+@ veyra | image 3:2 characters
+$TURN VEYRA, a tall adult woman of about forty, exactly the person and outfit of {src-veyra}: very long straight silver-white hair, pale violet eyes, pale fair skin, calm faint smile, long flowing black coat with thin violet glowing edges, black high collar, black gloves, black boots, a small violet gem on her chest. In the front view a SMALL plain black sun with one thin violet-white ring floats over her open left palm. No large eclipse behind her, no rings, no planets. $SHEET
+===
+@ veyra-young | image 3:2 characters
+$TURN YOUNG VEYRA, an adult woman of about thirty, exactly the person of {src-veyra-young}: long dark brown hair, violet-grey eyes, fair skin, warm open smile. Clothes: a simple long cream-white shelter-keeper's coat with rolled sleeves over a plain dark blue shirt, brown belt, dark trousers, brown boots. One old PLAIN DARK IRON CHAIN wound three times round her LEFT wrist, its short end hanging. No armor, no weapon, no glow. $SHEET
+===
+@ sera-13 | image 3:2 characters
+$TURN SERA as a child of thirteen, a skinny girl clearly 13 years old: the same person as the adult in {sera} and {sera-faces} but a young teenager: SILVER short choppy hair, teal eyes, fair light skin, round young face. Clothes: a too-large plain grey-blue hooded sweater, dark long trousers, worn plain canvas shoes. No armor, no weapon, no gloves. Innocent, serious. $SHEET
+===
+@ officer | image 3:2 characters
+$TURN The BUREAU OFFICER, a man of about fifty, exactly the person and outfit of {src-officer}: short grey hair combed back, clean-shaven lined face, thin glasses, light skin, long dark grey coat, dark suit and tie, black gloves, on the coat's chest one small plain round silver badge with a simple CLOSED EYE on it, a small flat hand scanner with a pale blue screen in his right hand. Cold, correct. $SHEET
+===
+@ knight | image 3:2 characters
+A monster reference sheet, 3:2, two large views side by side, front and side: the HIVE KNIGHT, exactly the creature of {src-knight}: a huge black-green armored insect knight, horned crest, two glowing green eyes, long blade-like forelegs, plated shell with green light in the seams, thin insect legs. $SHEET
+===
+@ colossus | image 3:2 characters
+A monster reference sheet, 3:2, two large views side by side, full body front and close-up of the open chest: the IRON COLOSSUS, exactly the giant of {src-colossus}: a building-sized humanoid of cracked concrete blocks, blue glass and steel girders, blocky stone face, one big round glowing BLUE core in the chest. In the close-up the chest is split open and in the middle of the blue core sits a plain solid BLACK DISC with one thin pale gold ring, no rays. $SHEET
+===
+@ warlord | image 3:2 characters
+A monster reference sheet, 3:2, two large views side by side, full body front and close-up of the head: the CRIMSON WARLORD, exactly {src-warlord}: a huge green-skinned orc in spiked blood-red and iron armor, horned helmet, tusks, red eyes, chains and small skulls on the chest, torn crimson war banner on a pole on his back, heavy jagged red axe. $SHEET
