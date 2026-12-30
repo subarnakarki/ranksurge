@@ -53,8 +53,9 @@ namespace Ranksurge.Game
             else
             {
                 if (!Tutorial.Active(_save))
-                    _fixes = TeamAdvice.For(_save, Breach.Enemies(_district, _breach, _o.tier), _review, _oaths)
-                        .Where(f => f.kind != TeamFix.Kind.Train || _save.gold >= Progression.TrainCost(_save, f.who)).Take(3).ToList();
+                    _fixes = TeamAdvice.For(_save, Breach.Enemies(_district, _breach, _o.tier), _review, _oaths).Take(3).ToList();
+                // A free change is picked already. One that costs something never is: the main button would spend it unasked.
+                if (_fixes.Count > 0 && _fixes[0].Paid) _pick = -1;
                 Lost();
             }
             g.alpha = 0;

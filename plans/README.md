@@ -4,9 +4,9 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [Difficulty curve and boss peaks](2026-12-29-difficulty-curve-and-boss-peaks.md) | A steady climb instead of the Chapter 4 wall, bosses as the hardest fight of their chapter, and enhancing and skills suggested after a loss | 1.0: plan only, one question for Subarna |
-| [Chapter 2 opening, draft 2](2026-12-29-chapter-2-opening-draft-2.md) | The Harbor 7 opening refilmed to the v7 script: the burned hand, the old link in the chain, a hound on a real rope, a new slide | 1.1: low-resolution draft made, waiting for Subarna |
-| [Cutscene scripts v7, draft](2026-12-29-cutscene-scripts-v7-draft.md) | Chapters 2 to 7 rewritten around Veyra's shelter and Kai's chain, and one short line before the second and third fights | 0.1: draft, waiting for Subarna to approve |
+| [Chapter 2 opening, draft 2](2026-12-29-chapter-2-opening-draft-2.md) | The Harbor 7 opening refilmed to the v7 script: the burned hand, the old link in the chain, a hound on a real rope, a new slide | 1.2: script and draft approved 2026-12-30; slide and one shot fixed, lines in the game, video waits for upload |
+| [Difficulty curve and boss peaks](2026-12-29-difficulty-curve-and-boss-peaks.md) | A steady climb instead of the Chapter 4 wall, bosses as the hardest fight of their chapter, and enhancing and skills suggested after a loss | 1.2: both PRs built, wait for review and a phone check |
+| [Cutscene scripts v7, draft](2026-12-29-cutscene-scripts-v7-draft.md) | Chapters 2 to 7 rewritten around Veyra's shelter and Kai's chain, and one short line before the second and third fights | 0.2: Chapter 2 opening approved, the rest waits for Subarna |
 | [The Breach Wolf's own picture](2026-12-29-breach-wolf-card.md) | The ordinary Breach Wolf gets its own card, painted from its 3D model, so it no longer looks like the Moonfang Alpha | 1.1: built, waits for review and a phone check |
 | [Ines's new model and Doha's new shield](2026-12-26-ines-model-doha-shield.md) | Ines gets a standing model with legs and the staff from her portrait, rigged in Blender; Doha gets a steel shield behind a see-through gold honeycomb dome | 1.1: built, Doha's shield made 1.8 times bigger, waits for review and a phone check |
 | [Cloud saves](2026-12-26-cloud-saves.md) | Sync made safe for two phones, Google Play Games sign-in, promo codes for beta testers, then switched on for the store | 1.1: PR 1 merged, guest saves for beta builds in review |

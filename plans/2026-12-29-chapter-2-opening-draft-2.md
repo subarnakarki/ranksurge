@@ -1,8 +1,9 @@
 # Chapter 2 opening, draft 2: the burned hand and the chain
 
-**Version 1.1** (2026-12-30): draft made, 43.4 s, 51 of 60 credits, waiting for Subarna. Shots, prompts, checks and known flaws: [the record](art/chapter-2-opening-draft-2.md). Subarna: "continue building the next cutscene based on the new story draft that was just merged".
-The script is the Chapter 2 opening in [scripts v7](2026-12-29-cutscene-scripts-v7-draft.md), word for word. That file is still a draft:
-Chapter 2 is the one chapter that may be filmed before its script is approved, as low-resolution drafts only.
+**Version 1.2** (2026-12-30): script and draft approved by Subarna ("approved. this version is fine. we dont need hd but make the reccomended fixes"). The slide and the warm shot are fixed, 56 of 60 credits, and the eight lines are in the game. The video still has to go into the bucket.
+**Version 1.1** (2026-12-30): draft made, 43.4 s, 51 of 60 credits. Shots, prompts, checks and known flaws: [the record](art/chapter-2-opening-draft-2.md). Subarna: "continue building the next cutscene based on the new story draft that was just merged".
+The script is the Chapter 2 opening in [scripts v7](2026-12-29-cutscene-scripts-v7-draft.md), word for word. Only this scene of that
+file is approved; the rest is still a draft.
 
 ## What is filmed
 
@@ -24,7 +25,15 @@ Cut: "Those cores hum like a heartbeat. I don't like it.", as in v7.
 
 - Kling 4.5, director mode (precision mode for the shot of the link), 480p drafts. **At most 60 credits**, reference pictures included.
 - Every clip gets the sheets of everyone in it, at the right rank, plus the place.
-- Nothing is uploaded to the game, no HD, and `Story.cs` keeps its old lines until Subarna approves script and draft.
+- No HD, per Subarna.
+
+## In the game
+
+- `Story.cs` writes the opening out line by line, as Chapter 1's scenes are, and `StoryTests` holds the approved words. This is the illustrated
+  version, played until the video is on the phone. It has eight new voice clips.
+- `make_voices.py` skips a district whose opening is written out, and `scene-shot.js` can draw this scene.
+- **Still to do:** put `open-harbor-7.v1.mp4` (17.9 MB, SHA-256 starts with `809951c1`) and the new `videos.txt` in the bucket and make a release.
+  Builds without the new lines play the video too.
 
 ## Checks
 

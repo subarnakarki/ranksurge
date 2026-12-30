@@ -106,11 +106,127 @@ namespace Ranksurge.Tests
             for (int n = 0; n < 12; n++)
             {
                 var foes = Breach.Enemies(n % 7, n % 4);
-                var all = TeamAdvice.For(s, foes).FirstOrDefault(f => f.kind != TeamFix.Kind.Train);
+                var all = TeamAdvice.For(s, foes).FirstOrDefault(f => !f.Paid);
                 var one = TeamAdvice.For(s, foes, firstFree: true);
                 Assert.LessOrEqual(one.Count, 1);
                 Assert.AreEqual(all?.kind, one.FirstOrDefault()?.kind);
                 Assert.AreEqual(all?.who, one.FirstOrDefault()?.who);
+            }
+        }
+
+        // ---------- upgrades after a loss
+
+        static List<TeamFix> Paid(PlayerSave s) => TeamAdvice.For(s, Breach.Enemies(3, 0)).Where(f => f.Paid).ToList();
+
+        static PlayerSave Rich(int gold, int books = 0)
+        {
+            var s = Save(new[] { "kai", "haru", "toma", "mina" });
+            s.gold = gold; s.skillBooks = books;
+            s.inventory.Add(new GearItem { id = "w", slot = GearSlot.Weapon, rarity = 2, itemLevel = 15, name = "Blade", equippedBy = "haru" });
+            return s;
+        }
+
+        [Test]
+        public void UpgradesAreOfferedOnlyWhenTheyCanBeBought()
+        {
+            CollectionAssert.AreEquivalent(new[] { TeamFix.Kind.Train, TeamFix.Kind.Enhance, TeamFix.Kind.Skill }, Paid(Rich(50000)).Select(f => f.kind));
+            Assert.IsEmpty(Paid(Rich(0)));
+            var book = Paid(Rich(0, 1)).Single();
+            Assert.AreEqual(TeamFix.Kind.Skill, book.kind); Assert.IsTrue(book.book); Assert.AreEqual(0, book.cost);
+        }
+
+        [Test]
+        public void NothingAtItsLimitIsOffered()
+        {
+            var s = Rich(1000000);
+            foreach (var h in s.hunters) { h.level = Breach.HunterLevelCap; h.skillLevels = new[] { 5, 5, 5 }; }
+            s.kai.skillLevels = new[] { 5, 5, 5 };
+            foreach (var g in s.inventory) g.enhance = Gear.MaxEnhance;
+            Assert.IsEmpty(Paid(s));
+        }
+
+        [Test]
+        public void BuyingDoesWhatTheRowSaysAndCostsWhatItSays()
+        {
+            foreach (int gold in new[] { 700, 5000, 50000, 2000000 })
+                foreach (var kind in Paid(Rich(gold, 1)).Select(f => f.kind))
+                {
+                    var s = Rich(gold, 1);
+                    var f = Paid(s).First(x => x.kind == kind);
+                    int Level() => kind == TeamFix.Kind.Train ? Progression.LevelOf(s, f.who) : kind == TeamFix.Kind.Enhance ? s.inventory.First(g => g.id == f.gear).enhance : Progression.SkillLevelsOf(s, f.who)[(int)f.skill];
+                    int was = Level();
+                    TeamAdvice.Buy(s, f);
+                    Assert.AreEqual(was + f.steps, Level(), $"{kind} at {gold}");
+                    Assert.AreEqual(gold - f.cost, s.gold, $"{kind} at {gold}");
+                    Assert.AreEqual(f.book ? 0 : 1, s.skillBooks);
+                    Assert.IsTrue(f.steps == 1 || f.cost <= gold * TeamAdvice.Share, $"{kind} spends {f.cost} of {gold}");
+                }
+        }
+
+        [Test]
+        public void LookingForAdviceChangesNothing()
+        {
+            var s = Rich(50000, 2);
+            Paid(s);
+            Assert.AreEqual(50000, s.gold); Assert.AreEqual(2, s.skillBooks); Assert.AreEqual(0, s.inventory.Single().enhance);
+        }
+
+        [Test]
+        public void AnUpgradeThatCanNoLongerBePaidChangesNothing()
+        {
+            var s = Rich(50000);
+            var f = Paid(s).First(x => x.kind == TeamFix.Kind.Enhance);
+            s.gold = f.cost - 1;
+            Assert.Throws<RulesException>(() => TeamAdvice.Buy(s, f));
+            Assert.AreEqual(0, s.inventory.Single().enhance); Assert.AreEqual(f.cost - 1, s.gold);
+        }
+
+        [Test]
+        public void ManyLevelsAreBoughtTogetherOrNotAtAll()
+        {
+            var s = Rich(2000000);
+            var f = Paid(s).First(x => x.kind == TeamFix.Kind.Enhance);
+            Assert.Greater(f.steps, 1);
+            foreach (int now in new[] { 1, Gear.MaxEnhance - 1 })
+            {
+                s.inventory.Single().enhance = now;
+                Assert.Throws<RulesException>(() => TeamAdvice.Buy(s, f));
+                Assert.AreEqual(now, s.inventory.Single().enhance); Assert.AreEqual(2000000, s.gold);
+            }
+        }
+
+        [Test]
+        public void NoSkillTheOathForbidsIsOffered()
+        {
+            foreach (var oath in new[] { OathId.NoUltimate, OathId.NoHealing })
+            {
+                int without = 0;
+                foreach (var who in new[] { "haru", "mina" })
+                    foreach (var slot in new[] { SkillSlot.Basic, SkillSlot.Skill, SkillSlot.Ultimate })
+                    {
+                        // Everything is maxed but this one move, so it is the only skill there is to offer.
+                        var s = Rich(50000);
+                        s.kai.skillLevels = new[] { 5, 5, 5 };
+                        foreach (var h in s.hunters) h.skillLevels = new[] { 5, 5, 5 };
+                        s.Hunter(who).skillLevels[(int)slot] = 1;
+                        var move = Battle.SkillsFor(Progression.UnitDefOf(s, who)).First(x => x.slot == slot);
+                        bool forbidden = oath == OathId.NoUltimate ? slot == SkillSlot.Ultimate : move.kind == SkillKind.Heal;
+                        Assert.IsTrue(Paid(s).Any(f => f.kind == TeamFix.Kind.Skill));
+                        Assert.AreEqual(!forbidden, TeamAdvice.For(s, Breach.Enemies(3, 0), null, new[] { oath }).Any(f => f.kind == TeamFix.Kind.Skill), $"{who} {slot} under {oath}");
+                        if (forbidden) without++;
+                    }
+                Assert.Greater(without, 0, "the oath forbids one of them");
+            }
+        }
+
+        [Test]
+        public void SpeedAndCritGearCanBeSuggestedToo()
+        {
+            foreach (var slot in new[] { GearSlot.Boots, GearSlot.Ring, GearSlot.Accessory })
+            {
+                var s = Rich(50000);
+                s.inventory.Single().slot = slot;
+                Assert.IsTrue(Paid(s).Any(f => f.kind == TeamFix.Kind.Enhance), slot.ToString());
             }
         }
     }

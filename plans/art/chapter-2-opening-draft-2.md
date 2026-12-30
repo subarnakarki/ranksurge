@@ -1,9 +1,9 @@
 # Chapter 2 opening, draft 2: shots, prompts and checks
 
-**Status (2026-12-30): low-resolution draft, waiting for Subarna. The v7 script is not approved either.** Nothing is in the game, no HD.
+**Status (2026-12-30): script and draft approved by Subarna ("approved. this version is fine. we dont need hd but make the reccomended fixes"). No HD.** The slide is refilmed and one shot is colour-corrected. Not in the bucket yet.
 Plan: [draft 2 plan](../2026-12-29-chapter-2-opening-draft-2.md). Draft 1's clips and prompts: [chapter-2-cinematic-prompts.md](chapter-2-cinematic-prompts.md).
 
-`ch2-opening-draft-2.mp4`: 43.4 s (the script says about 37 s), 480x848, 24 fps, -16.2 LUFS, peak -1.6 dBFS. Ends on the empty dock of `backdrop-harbor-7-1`.
+`ch2-opening-draft-2.mp4`: 43.4 s (the script says about 37 s), 480x848, 24 fps, -16.3 LUFS, peak -1.6 dBFS. Ends on the empty dock of `backdrop-harbor-7-1`.
 
 ## Edit
 
@@ -15,7 +15,7 @@ Built with `agent-tools/join_clips.py` from [chapter-2-opening-draft-2-pieces.js
 | 0:00.0 | Narae checks the burn | `h1`: H1, new | Sera keeps asking how you did it. / So do I. |
 | 0:06.8 | Kai turns the old link | `link`: H4, new | |
 | 0:09.5 | Narae, then Kai | `h3`: H3, new | Where did you get that thing? / Off the street. The day the sky broke. |
-| 0:15.5 | Over their shoulders to the dock | `n1`: N1, draft 1 | |
+| 0:15.5 | Over their shoulders to the dock | `n1-g`: N1, draft 1, colour-corrected | |
 | 0:16.4 | The hound on a rope | `leash`: L1, new | |
 | 0:18.4 | Narae sees it | `r4`: R4, draft 1 | They're keeping breach hounds on a leash. |
 | 0:21.5 | Kai, then the crab | `o1`: O1, draft 1 | Who taught them that? |
@@ -23,20 +23,24 @@ Built with `agent-tools/join_clips.py` from [chapter-2-opening-draft-2-pieces.js
 | 0:29.9 | The crescent on the crane | `o2`: O2, draft 1 | |
 | 0:32.0 | Kai at the edge | `stay-g`: K1, new, colour-corrected | Stay up here. |
 | 0:34.2 | Narae | `r2`: R2, draft 1 | I'm your medic. I go where the bleeding is. |
-| 0:38.8 | The slide | `slide`: S2, new | |
+| 0:38.8 | The slide | `slide2-g`: S3, new, colour-corrected | |
 | 0:41.3 | The empty dock, held | `o2`: O2, draft 1 | |
 
 - `stay-g.mp4` is K1 after this ffmpeg filter, because the clip came out grey:
   `curves=all='0/0 0.25/0.13 0.5/0.45 0.75/0.8 1/1',colorbalance=rs=-.03:gs=-.03:bs=.1:rm=.03:gm=-.03:rh=.04:gh=-.02:bh=-.03,eq=saturation=1.15`
+- `n1-g.mp4` is N1 with its warm lamp light cooled:
+  `huesaturation=colors=r+y:saturation=-0.5:intensity=-0.15:strength=3,colorbalance=rh=-.15:bh=.18:rm=-.05:bm=.05`
+- `slide2-g.mp4` is S3 with deeper blacks and a little more blue:
+  `curves=all='0/0 0.12/0.085 0.3/0.28 0.6/0.62 1/1',colorbalance=rs=-.01:bs=.03:bm=.03`
 - `rain.wav` is a loop cut from O2 (10.4 s to 12.45 s, last 0.5 s faded into the start), laid quietly under the whole scene so the rain does not jump at the cuts.
 
-## Jobs and credits: 51 of the 60 allowed
+## Jobs and credits: 56 of the 60 allowed
 
 | What | Job | Credits | Result |
 |---|---|---|---|
 | key-roof, first try | `be3396f8-cd95-4656-9577-b383e7be7901` | 2 | rejected: burn and chain on the wrong arm |
 | key-roof | `1ead5f78-b4b7-4281-94eb-bb909fb03c86` | 2 | [picture](cutscene-refs/cinematic/key-roof.jpg) |
-| S2, slide, 5 s | `55049889-be28-48e5-9cb7-5c9048fccd06` | 5 | used |
+| S2, slide, 5 s | `55049889-be28-48e5-9cb7-5c9048fccd06` | 5 | replaced: water and containers on the wrong sides |
 | H1, burn, 9 s | `7a246379-5198-435a-bc50-3e679c7c17ae` | 9 | used |
 | H2, chain, 9 s | `796be600-c609-48a4-b305-deb4885ee543` | 9 | replaced: distorted hand, tiny heads behind it |
 | L1, leash, 5 s | `7643b50b-2d4d-4746-b5c6-0419545357af` | 5 | used |
@@ -44,6 +48,7 @@ Built with `agent-tools/join_clips.py` from [chapter-2-opening-draft-2-pieces.js
 | H3, chain again, 9 s | `f97e04a1-d006-48af-9955-0fa0977146fc` | 9 | faces and lines used; first shot had a third hand |
 | K1, "Stay up here.", 4 s | `76736b33-4f46-4f04-9760-1e111ac435b9` | 4 | used: draft 1's Kai was too dark here |
 | H4, the link alone, 4 s | `3ff0d755-04d0-45b5-8b5d-35410834c5a4` | 4 | used |
+| S3, slide again, 5 s | `31d74fbe-fce1-4c81-bbbf-5e493e6d50ab` | 5 | used, up to the splash: after it they bounce back up |
 
 ## Checks
 
@@ -52,17 +57,19 @@ Built with `agent-tools/join_clips.py` from [chapter-2-opening-draft-2-pieces.js
   Narae's sheet 227 169 140; H1 223 176 150, H3 231 187 152, R4 217 167 141, R2 218 159 136.
 - **Last picture:** same view as `backdrop-harbor-7-1`, a little further back.
 
-## Seen in review, to fix or decide
+## Seen in review
 
 - It is about 6 s longer than the script says.
-- In the slide the water is on the right and the containers on the left, the other way round from the rest of the scene. Flipping it would put Kai's pauldron on the wrong shoulder.
+- **Fixed:** in the slide the water was on the right and the containers on the left, the other way round from the rest of the scene.
 - Narae ends "Where did you get that thing?" with a small smile, and her face is rounder in the new close-ups than in draft 1's.
-- The shot over their shoulders (0:15.5) has warm lamp light; the shots around it are cold.
+- **Fixed:** the shot over their shoulders (0:15.5) had warm lamp light; the shots around it are cold.
 - Kai's pauldron has more spikes in H4 than on his sheet.
+- H1, H2 and H3 left (say "nah-RAY") out of Narae's voice description. Her name is not spoken in any of the eight lines, so nothing is heard wrong, but any retake must use the full wording from the voice table in [scripts v6](../2026-12-24-cutscene-scripts-v6.md).
 
 ## What worked
 
 - "Precision" mode with one simple action kept the picture's pose. "Director" mode added a third hand twice.
+- To swap the sides of a place without swapping the people: mirror only the background of a good frame and pass it in as the opening picture ([key-slide](cutscene-refs/cinematic/key-slide.jpg)).
 - Good frames of an accepted clip, passed back in as pictures, kept faces and skin the same in the next clip.
 
 ## Prompts, exactly as sent
@@ -135,7 +142,7 @@ TALK. Only the written lines, in English, in order, each by its named speaker, m
 ```
 
 
-### S2, the slide
+### S2, the slide, first take (replaced)
 Job `55049889-be28-48e5-9cb7-5c9048fccd06`, 5 s. Pictures: 1 kai-d-turnaround, 2 kai-faces, 3 narae-turnaround-2 (media), 4 dock-above, 5 game backdrop harbor-7-1 (media `1a40ed6a-5d8b-4011-ad85-b1a1539e8414`).
 
 ```text
@@ -149,6 +156,35 @@ PICTURES
 <<<image_3>>> is NARAE, adult woman: chestnut braid, cream tunic, hood down on her back, olive skirt, dark leggings, brown boots, satchel. Her wooden staff is strapped flat across her back and stays there; no green glow.
 <<<image_4>>> is the container roof and dock at night, <<<image_5>>> the dock below.
 The sheets never appear on screen. Exactly two people. Each has two arms and two legs.
+
+SKIN, first frame to last: Kai light and warm as <<<image_1>>>, Narae light sun-kissed peach as <<<image_3>>>. Never brown.
+
+HOW THEY SLIDE, the most important thing: SITTING, like on a very steep playground slide. Their backs and hips lie against the steel wall, knees bent up, both boot heels pressed on the steel in front of them, one hand flat on the wall beside them as a brake. They have weight: the steel shudders, water sprays up from heels and hands in two trails. They never stand, never surf, never skate, never fly.
+
+SHOT (0-5 s). HIGH ANGLE from the roof edge, looking steeply down the dark ribbed corrugated steel wall to the wet dock far below. 0-0.4s: Kai at the LEFT and Narae at the RIGHT, an arm's length apart, have just dropped over the edge, close to us, backs to the wall, feet pointing down and away from us. 0.4-2.6s: they rush down away from us, faster and faster, his jacket and her braid streaming up toward the lens; the camera tips over the edge and plunges after them. 2.6-3.6s: both reach the bottom, spring off the wall and run out of the picture at the lower edge; the wall is empty. 3.6-5s: the camera keeps falling alone, two amber harbor lamps swing past close to the lens, and streaks of rain and white spray fill the whole frame on the last frames.
+
+LOOK. Big-budget modern dark-fantasy action anime, exactly the crisp drawing of <<<image_1>>> and <<<image_4>>>: very thin razor-sharp tapered ink lines, flat hard-edged near-black cel shadows, crushed blacks, cold blue night against hot amber lamps, fine rain, mirror-wet steel. No thick outlines, no brushstrokes, no soft airbrush, no 3D look. No text, no lettering, no logos.
+
+TALK. Nobody speaks. No subtitles.
+```
+
+### S3, the slide, second take (used)
+Job `31d74fbe-fce1-4c81-bbbf-5e493e6d50ab`, 5 s, director mode. Pictures: 1 kai-d-turnaround, 2 kai-faces, 3 narae-turnaround-2 (media), 4 dock-above, 5 game backdrop harbor-7-1, 6 key-slide (media `a5589aea-bbc0-426a-96f1-99d4795d0b52`).
+
+```text
+SOUND. No music: no score, instruments, drums or singing, first frame to last. No voices, no words. Only sound effects: rain, leather and boot heels grinding down wet steel, cloth snapping, a rush of air, lamps creaking past.
+
+5-second dark cinematic anime action shot, night, rain, one continuous take, no cuts, no fades: two hunters slide down the tall steel side of a container stack toward the dock of <<<image_5>>>, and the camera falls after them.
+
+PICTURES
+<<<image_6>>> is the exact opening picture of this shot: the two people, their places, the camera angle, the steel wall, the light, and the SIDES of the harbor. Match it.
+<<<image_1>>> is KAI, young adult man: black jacket, brown leather straps, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, dark chain round his left forearm, short jagged dagger sheathed at his belt. No scarf.
+<<<image_2>>> is only KAI's face and hair (ignore the red scarf and jacket there).
+<<<image_3>>> is NARAE, adult woman: chestnut braid, cream tunic, hood down on her back, olive skirt, dark leggings, brown boots, satchel. Her wooden staff is strapped flat across her back and stays there; no green glow.
+<<<image_4>>> is the container roof and dock at night, <<<image_5>>> the dock below.
+The sheets never appear on screen. Exactly two people. Each has two arms and two legs.
+
+SIDES OF THE HARBOR, very important, first frame to last, exactly as <<<image_6>>>: the black open WATER is on the LEFT side of the picture, the wet dock runs up the middle, the stacked CONTAINERS are on the RIGHT side of the picture. Never water on the right. Never containers on the left.
 
 SKIN, first frame to last: Kai light and warm as <<<image_1>>>, Narae light sun-kissed peach as <<<image_3>>>. Never brown.
 
