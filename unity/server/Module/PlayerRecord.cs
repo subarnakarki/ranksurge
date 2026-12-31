@@ -6,34 +6,33 @@ using Ranksurge.Core;
 
 namespace Ranksurge.Server
 {
-    /// <summary>One player in the database: their progress, and the answers to their latest requests.</summary>
+    /// <summary>One player in the database.</summary>
     public sealed class PlayerRecord
     {
-        public const int Remembered = 50;
+        /// <summary>Phones that can be open at the same time. The one not heard from for longest gives way and must open again.</summary>
+        public const int MostSessions = 4;
 
-        public PlayerSave progress = Progression.NewSave(storyStart: true);
-        public List<Answer> answers = new List<Answer>();
+        public Account account = new Account();
+        /// <summary>Goes up with every change.</summary>
+        public long version;
+        public List<Session> sessions = new List<Session>();
 
-        public sealed class Answer { public string request, reply; }
+        /// <summary>One start of the game on one phone, with its last request and the answer to it.</summary>
+        public sealed class Session { public string id = ""; public int number; public GameReply reply; }
+    }
 
-        /// <summary>The answer already given to this request, or null. A repeat after a lost reply gets it again and changes nothing.</summary>
-        public string AnswerTo(string request) => answers.Find(a => a.request == request)?.reply;
-
-        public void Remember(string request, string reply)
-        {
-            answers.Add(new Answer { request = request, reply = reply });
-            if (answers.Count > Remembered) answers.RemoveRange(0, answers.Count - Remembered);
-        }
-
-        public string ToJson() => JsonConvert.SerializeObject(this, Json);
-        public static PlayerRecord Read(string json) => JsonConvert.DeserializeObject<PlayerRecord>(json, Json);
-
-        /// <summary>Fields only, as Unity's JsonUtility does. Lists are replaced, or the ones a new save starts with would be added to.</summary>
-        static readonly JsonSerializerSettings Json = new JsonSerializerSettings
+    /// <summary>Text to objects and back. Fields only, as Unity's JsonUtility does. Lists are replaced, or the ones a new object starts with would be added to.</summary>
+    public static class Json
+    {
+        static readonly JsonSerializerSettings Settings = new JsonSerializerSettings
         {
             ContractResolver = new FieldsOnly(),
             ObjectCreationHandling = ObjectCreationHandling.Replace,
+            DateParseHandling = DateParseHandling.None,
         };
+
+        public static string Write(object o) => JsonConvert.SerializeObject(o, Settings);
+        public static T Read<T>(string text) => JsonConvert.DeserializeObject<T>(text, Settings);
 
         sealed class FieldsOnly : DefaultContractResolver
         {

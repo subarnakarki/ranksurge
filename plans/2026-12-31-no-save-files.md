@@ -1,5 +1,6 @@
 # No save files: every player's progress in the database
 
+**Version 1.2** (2026-12-31): PR 1 is merged (#245). PR 2, the server, is built and live in `beta`. The game doesn't use it yet: that is PR 3.
 **Version 1.1** (2026-12-31): approved ("1 yes, 2 yes"). PR 1, the trial, passed on Subarna's phone. PR 2, the server, is next.
 **Version 1.0** (2026-12-31): plan only.
 
@@ -31,8 +32,7 @@ project we already use, so there is no second service to run. It allows 5 MiB fo
 2. The server loads the player's record, runs the same rule, and writes the record back with its write lock.
 3. It returns what changed, and the screen shows that.
 
-- **Each request has an id.** The server remembers them, so a repeat after a lost reply never pays or charges twice. The trial keeps the last 50;
-  PR 2 must also refuse a request that is too old to be remembered.
+- **Each request has an id.** The server remembers them, so a repeat after a lost reply never pays or charges twice. Older requests are refused.
 - **Random results and the clock are the server's:** summons, loot, energy, daily resets, expeditions.
 - **Small free changes** (team, equip, lock, hints seen) show at once and are sent together. If the server disagrees, its answer wins.
 - **Fights.** The server gives the seed at the start. The phone plays the fight, then sends the list of moves. The server plays the
@@ -99,6 +99,40 @@ Payments come after 6, in an update. Purchases get their own list in the databas
 1. "No connection, no game" is fine, fights included.
 2. Testers start fresh at launch and only Subarna's progress is copied.
 
+## PR 2: how the server is built
+
+**One list of actions, run on both sides.** `Core/Actions.cs` holds every way progress can change, about 60 by name. The server runs one with its
+own dice and time and answers with just those; the phone then runs the same one and gets the same result. So answers are tiny, and
+the screens keep the result objects they draw today. `Account.Mark` compares the two after every action. If they ever differ, the
+phone takes the server's copy.
+
+| File | What it is |
+|---|---|
+| `Core/Actions.cs` | Every action, with its checks |
+| `Core/Account.cs` | What the server keeps: progress, the fight in progress, the last sale (for Undo), time and day |
+| `Core/OnlineGame.cs` | The messages, and the phone's side: one request at a time, repeats, a second phone. PR 3 puts the screens on it |
+| `Core/GameClock.cs` | Holds the server's time while an action runs, also for rules that used to read the phone's clock |
+| `unity/server/Module` | The server: `Game.cs` (the rules of a request), `Records.cs` (the database), `Endpoints.cs` (Open, Play, Delete, Wake) |
+
+- **Nothing twice.** Each start of the game is a session with numbered requests. The server knows the last one and its answer; an older
+  number is refused. This replaces the trial's list of 50. Four phones can be open at once.
+- **Free choices** (team, gear on and off, hints) show at once and are sent with the next action.
+- **Your day** starts at the player's own midnight, as now. The day never goes back, so changing the time zone gives at most one day early, once.
+- **A new player's record** gets a name of its own, and the oldest is used, because the database can't write "only if there is none".
+- **After any change to the rules or actions, raise `GameRequest.RulesNow`** and release game and server together. An older game is told to update.
+
+**Closed while building:** the same oath sent twice would have added its attack bonus twice; the free ten summons could be taken again by
+an account that skipped the guide; energy could be spent elsewhere between starting and winning a replay.
+
+**Checked:** 24 server tests, one of which fails when an action has no test. They cover lost answers, late requests, two phones, made-up wins,
+about 25 kinds of cheating, and the time zone. Live in `beta`, an automatic player went through the guide, first fights, summons and
+two phones at once: 9 of 9 runs ended the same on both sides. An action usually takes 80 to 95 ms from a cloud computer.
+
+**Not measured yet:** a full account (600 pieces, 172 KB) on the real server, and all of this from a phone.
+
+**Left as it is today:** quitting an arena fight costs no ticket, so a player can retry until they win. The server could take the
+ticket at the start instead. For Subarna to decide.
+
 ## PR 1: what the trial is
 
 - **`unity/server`:** the Cloud Code module `RanksurgeServer` with three calls: load, ten summons, and check fights. It works in `beta` only
@@ -140,8 +174,6 @@ deal with slow answers: wake the server early, keep it awake, and show that the 
 
 **Passes when** all 200 fights match on Subarna's phone, a repeated request pays once, and a usual summon takes under half a second.
 
-**Known gap for PR 2:** two first requests of a brand-new player at the same moment can both make a record, because Cloud Save has no
-"only if empty" write.
 
 Sources, read 2026-12-31 through search results:
 [Cloud Save player data](https://docs.unity.com/en-us/cloud-save/concepts/player-data),

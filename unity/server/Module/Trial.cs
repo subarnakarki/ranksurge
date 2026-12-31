@@ -1,19 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
-using Microsoft.Extensions.DependencyInjection;
 using Ranksurge.Core;
 using Unity.Services.CloudCode.Apis;
 using Unity.Services.CloudCode.Core;
 
 namespace Ranksurge.Server
 {
-    public sealed class ModuleSetup : ICloudCodeSetup
-    {
-        public void Setup(ICloudCodeConfig config) => config.Dependencies.AddSingleton(GameApiClient.Create());
-    }
-
     /// <summary>
     /// The trial of plans/2026-12-31-no-save-files.md: one read, one summon, and fights played again. It keeps its own "trial"
     /// record and never touches a player's save. Every reply is plain text.
@@ -29,12 +24,37 @@ namespace Ranksurge.Server
         public async Task<string> Load(IExecutionContext context)
         {
             var (json, _) = await Store(context).Load();
-            return json == null ? "none" : PlayerRecord.Read(json).progress.crystals.ToString();
+            return json == null ? "none" : Json.Read<TrialRecord>(json).progress.crystals.ToString();
         }
 
         [CloudCodeFunction("TrialSummon")]
         public Task<string> Summon(IExecutionContext context, string request) =>
-            Records.Change(Store(context), request, s => TenSummons(s, new Rng(RandomNumberGenerator.GetInt32(int.MaxValue))));
+            Change(Store(context), request, s => TenSummons(s, new Rng(RandomNumberGenerator.GetInt32(int.MaxValue))));
+
+        /// <summary>The trial's own small record: progress, and the answers to the last requests.</summary>
+        public sealed class TrialRecord
+        {
+            public const int Remembered = 50;
+            public PlayerSave progress = Progression.NewSave(storyStart: true);
+            public List<Answer> answers = new List<Answer>();
+            public sealed class Answer { public string request, reply; }
+        }
+
+        public static async Task<string> Change(IRecordStore store, string request, Func<PlayerSave, string> change)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var (json, writeLock) = await store.Load();
+                var record = json == null ? new TrialRecord() : Json.Read<TrialRecord>(json);
+                var before = record.answers.Find(a => a.request == request)?.reply;
+                if (before != null) return before;
+                var reply = change(record.progress);
+                record.answers.Add(new TrialRecord.Answer { request = request, reply = reply });
+                if (record.answers.Count > TrialRecord.Remembered) record.answers.RemoveAt(0);
+                if (await store.Save(Json.Write(record), writeLock)) return reply;
+            }
+            throw new RulesException("The server is busy, try again");
+        }
 
         [CloudCodeFunction("TrialFights")]
         public Task<string> Fights(IExecutionContext context, int seed, int first, string fights)
