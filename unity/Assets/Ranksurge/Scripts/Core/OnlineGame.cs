@@ -24,8 +24,9 @@ namespace Ranksurge.Core
         public List<ActionCall> actions = new List<ActionCall>();
 
         /// <summary>The most actions, and the most heavy ones, the server does in one request.</summary>
-        public const int MostActions = 40, MostHeavy = 3;
-        public static bool Fits(List<ActionCall> actions) => actions.Count <= MostActions && actions.Count(a => Actions.IsHeavy(a?.name)) <= MostHeavy;
+        public const int MostActions = 40, MostHeavy = 3, MostText = 200_000;
+        public static bool Fits(List<ActionCall> actions) => actions.Count <= MostActions && actions.Count(a => Actions.IsHeavy(a?.name)) <= MostHeavy
+            && actions.Sum(a => (a?.name?.Length ?? 0) + (a?.words?.Sum(w => w?.Length ?? 0) ?? 0)) <= MostText;
     }
 
     public enum ReplyKind
@@ -84,10 +85,9 @@ namespace Ranksurge.Core
         readonly string _session = Guid.NewGuid().ToString("N");
         readonly List<ActionCall> _waiting = new List<ActionCall>();
         Task _busy = Task.CompletedTask;
-        int _number;
-        bool _asking;
-        /// <summary>The account as it was before choices made while a request is on its way. Null when there are none.</summary>
-        string _clean;
+        int _number, _reopened;
+        /// <summary>The account as the server last confirmed it, from before the choices that wait. Null when none do.</summary>
+        string _confirmed;
         long _version, _now;
         double _nowAt;
 
@@ -119,10 +119,11 @@ namespace Ranksurge.Core
         public object Choose(string name, params string[] words)
         {
             if (!Actions.IsFree(name)) throw new ArgumentException(name + " must wait for the server");
-            // The server does what was asked first and this after it. So must the phone, once the answer is here.
-            if (_asking && _clean == null) _clean = _server.Write(Account);
+            var call = new ActionCall { name = name, words = words };
+            if (!GameRequest.Fits(new List<ActionCall> { call })) throw new RulesException("That is too much at once");
+            if (_waiting.Count == 0) _confirmed = _server.Write(Account);
             var result = Actions.Run(Account, name, words, 0, Now, Day);
-            _waiting.Add(new ActionCall { name = name, words = words });
+            _waiting.Add(call);
             if (_waiting.Count >= GameRequest.MostActions && _busy.IsCompleted) _ = Send();
             return result;
         }
@@ -153,7 +154,6 @@ namespace Ranksurge.Core
             var request = new GameRequest { session = _session, number = _number, minutesAhead = _minutesAhead() };
             var reply = await Answer(() => _server.Open(request));
             if (reply.kind != ReplyKind.Ok) throw new RulesException(reply.message);
-            _clean = null;
             Account = _server.Read(reply.after).Exact();
             Time(reply);
             ChooseAgain();
@@ -172,8 +172,9 @@ namespace Ranksurge.Core
         /// <summary>Puts the choices that wait on a copy that was just taken from the server. One that no longer fits is dropped.</summary>
         void ChooseAgain()
         {
+            _confirmed = null;
             if (_waiting.Count == 0) return;
-            var was = _server.Write(Account);
+            var was = _confirmed = _server.Write(Account);
             for (int i = 0; i < _waiting.Count; i++)
                 try { Actions.Run(Account, _waiting[i].name, _waiting[i].words, 0, Now, Day); }
                 catch (RulesException) { _waiting.RemoveAt(i); Account = _server.Read(was).Exact(); i = -1; } // it may be half done: start over without it
@@ -200,22 +201,23 @@ namespace Ranksurge.Core
             while (true)
             {
                 var sent = Batch(main);
+                if (sent.Count == 0 && _waiting.Count > 0) sent = Batch(null); // together with the main action not even one fits
                 int free = sent.Count;
                 bool withMain = main != null && free == _waiting.Count;
                 if (withMain) sent.Add(main);
                 var request = new GameRequest { session = _session, number = ++_number, version = _version, minutesAhead = _minutesAhead(), actions = sent };
-                GameReply reply;
-                _asking = true;
-                try { reply = await Answer(() => _server.Play(request)); }
-                finally { _asking = false; }
+                var reply = await Answer(() => _server.Play(request));
 
                 if (reply.kind == ReplyKind.Update) throw new RulesException(reply.message);
                 if (reply.kind == ReplyKind.Reopen)
                 {
-                    await OpenNow(); // the choices still wait and go on again
+                    // The choices still wait and go on again. Not for ever: if the server won't have them, they go.
+                    if (++_reopened > 1) _waiting.Clear();
+                    await OpenNow();
                     if (main == null) return null;
                     throw new RulesException("Your game was open somewhere else. This is how it is now");
                 }
+                _reopened = 0;
                 bool mainRefused = false;
                 if (reply.kind == ReplyKind.Refused)
                 {
@@ -226,11 +228,11 @@ namespace Ranksurge.Core
                 }
                 else _waiting.RemoveRange(0, free);
 
-                bool later = _clean != null, replaced = later || reply.before != "" || reply.after != "";
+                // Choices this request didn't hold are on the phone's copy too. The server hasn't done them, so they come off and go on again.
+                bool more = _waiting.Count > 0, replaced = more || reply.before != "" || reply.after != "";
                 if (reply.after != "") Account = _server.Read(reply.after).Exact();
                 else if (reply.before != "") Account = _server.Read(reply.before).Exact();
-                else if (later) Account = _server.Read(_clean).Exact();
-                _clean = null;
+                else if (more) Account = _server.Read(_confirmed).Exact();
 
                 object result = null;
                 bool lost = reply.after != "";
@@ -239,8 +241,8 @@ namespace Ranksurge.Core
                     try
                     {
                         Account.Settle(reply.now, reply.day);
-                        // Choices are on the phone's copy already, unless it is the server's from before them.
-                        for (int i = reply.before != "" ? 0 : free; i < sent.Count; i++)
+                        // The choices sent are on the phone's copy already, unless it was just put back to before them.
+                        for (int i = replaced ? 0 : free; i < sent.Count; i++)
                             result = Actions.Run(Account, sent[i].name, sent[i].words, reply.seeds[i], reply.now, reply.day);
                         Account.Settle(reply.now, reply.day);
                     }
@@ -248,9 +250,7 @@ namespace Ranksurge.Core
                     catch (Exception) { lost = true; }
                 }
                 Time(reply);
-                // Choices for the next request are on this copy already: then it can only be compared after that one.
-                bool ahead = !replaced && _waiting.Count > 0;
-                if (!ahead && Account.Mark() != reply.mark) { Differences++; await OpenNow(); }
+                if (Account.Mark() != reply.mark) { Differences++; await OpenNow(); }
                 else if (replaced) { ChooseAgain(); Replaced?.Invoke(); }
 
                 if (mainRefused) throw new RulesException(reply.message);

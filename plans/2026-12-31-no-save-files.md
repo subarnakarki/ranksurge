@@ -138,9 +138,15 @@ an account that skipped the guide; energy could be spent elsewhere between start
 **Still true:** a changed game knows the dice of its own fight, so it can try moves offline and send the best ones (15 of 30 Hard arena wins
 instead of 5). It can't invent a win. Closing that would need an answer from the server for every move.
 
+The reviewer checked the fixes again and would merge. Two small cases from that second look are fixed too: a request the server never accepts
+is no longer sent for ever, and a choice made while only some were sent no longer reloads the account.
+
+**Still to check on a phone:** arena rivals. They are worked out from the player's team, and the first phone test only had breach fights. The
+"Server test" now has 50 arena fights among its 200, and compares every fighter too.
+
 **Before launch:** a limit on requests per player, a billing alert, and a rule for "Start a new game" that keeps bought crystals once they exist.
 
-**Checked:** 73 server tests, one of which fails when an action has no test. They cover lost answers, late requests, made-up wins, cheating, the
+**Checked:** 75 server tests, one of which fails when an action has no test. They cover lost answers, late requests, made-up wins, cheating, the
 time zone, and two phones doing random things in any order. Live in `beta`, an automatic player went through the guide, first fights, summons and
 two phones at once: 9 of 9 runs ended the same on both sides. An action usually takes 80 to 95 ms from a cloud computer.
 

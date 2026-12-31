@@ -292,6 +292,39 @@ namespace Ranksurge.Server.Tests
         }
 
         [Test]
+        public async Task AChoiceMadeWhileOnlySomeAreSentIsNoDifference()
+        {
+            foreach (var (name, n) in new[] { ("best-gear", 4), ("tier", 41) })
+            {
+                var (w, p) = await StartStrong();
+                w.Hold = new TaskCompletionSource<bool>();
+                for (int i = 0; i < n; i++) p.Choose(name, name == "tier" ? (i % 3).ToString() : "kai");
+                var going = p.Send();
+                Assert.IsFalse(going.IsCompleted);
+                p.Choose("move-gear", p.Save.inventory.First(g => g.equippedBy == "kai").id, p.Save.hunters[0].id, "0");
+                var h = w.Hold; w.Hold = null; h.SetResult(true);
+                await going;
+                Assert.IsFalse(p.Unsent);
+                Same(w, p);
+            }
+        }
+
+        [Test]
+        public async Task ChoicesTheServerWontHaveDontLoopForEver()
+        {
+            var (w, p) = await StartStrong();
+            Assert.Throws<RulesException>(() => p.Choose("team", new string('x', GameRequest.MostText + 1)));
+            p.Choose("tier", "1");
+            w.RefuseAll = true;
+            await p.Send();
+            Assert.Less(w.Calls, 12);
+            Assert.IsFalse(p.Unsent);
+            w.RefuseAll = false;
+            await p.Do("recruit", "1");
+            Same(w, p);
+        }
+
+        [Test]
         public async Task AChoiceOnlyTheServerRefusesDoesNotStopTheRest()
         {
             var (w, p) = await StartStrong();

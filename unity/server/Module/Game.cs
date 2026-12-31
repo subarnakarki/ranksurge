@@ -12,7 +12,7 @@ namespace Ranksurge.Server
     /// </summary>
     public sealed class Game
     {
-        const int Tries = 5, MostText = 200_000;
+        const int Tries = 5;
         const string Update = "There is a new version of the game. Update it to go on playing";
 
         readonly IRecordStore _store;
@@ -68,7 +68,7 @@ namespace Ranksurge.Server
                 if (old.after == Later) { old.after = Json.Write(record.account); old.version = record.version; old.mark = record.account.Mark(); }
                 return Task.FromResult((old, false));
             }
-            if (q.actions == null || !GameRequest.Fits(q.actions) || q.actions.Sum(x => (x?.name?.Length ?? 0) + (x?.words?.Sum(w => w?.Length ?? 0) ?? 0)) > MostText)
+            if (q.actions == null || !GameRequest.Fits(q.actions))
                 return Task.FromResult((new GameReply { kind = ReplyKind.Reopen }, false));
 
             long now = Math.Max(_clock(), record.account.now);

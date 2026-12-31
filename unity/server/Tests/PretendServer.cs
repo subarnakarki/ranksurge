@@ -88,7 +88,9 @@ namespace Ranksurge.Server.Tests
         }
 
         public Task<GameReply> Open(GameRequest q) => Pass(q, Server.Open);
-        public Task<GameReply> Play(GameRequest q) => Pass(q, Server.Play);
+        public Task<GameReply> Play(GameRequest q) => Pass(q, x => RefuseAll ? Task.FromResult(new GameReply { kind = ReplyKind.Reopen }) : Server.Play(x));
+        /// <summary>The server answers every request with Reopen.</summary>
+        public bool RefuseAll;
         public Account Read(string account) => Json.Read<Account>(account);
         public string Write(Account account) => Json.Write(account);
         public Task Lost(int tries, Exception why) { Lost_++; return tries > 10 ? throw new Exception("Gave up", why) : Task.CompletedTask; }

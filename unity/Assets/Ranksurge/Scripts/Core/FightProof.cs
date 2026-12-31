@@ -112,6 +112,8 @@ namespace Ranksurge.Core
         public static BattleSetup Setup(PlayerSave s, int seed, int fight)
         {
             var rng = new Rng(seed * 7919L + fight);
+            // Every fourth is an arena fight: its rivals are worked out from the player's own team.
+            if (fight % 4 == 3) return Ladder.Setup(s, Ladder.Drawn(s, "2026-12-31")[rng.Int(3)], seed + fight, "2026-12-31");
             return Progression.TeamSetup(s, rng.Int(GameData.Districts.Length), rng.Int(GameData.BreachesPerDistrict), seed + fight, null, (Difficulty)rng.Int(3));
         }
 
@@ -119,7 +121,8 @@ namespace Ranksurge.Core
         public static string Play(PlayerSave s, int seed, int fight)
         {
             var pick = new Rng(seed * 31L + fight);
-            var b = new Battle(Setup(s, seed, fight));
+            var setup = Setup(s, seed, fight);
+            var b = new Battle(setup);
             string actor;
             while (b.Outcome == null && (actor = b.NextActor()) != null)
             {
@@ -130,7 +133,7 @@ namespace Ranksurge.Core
                 var skill = ready[pick.Int(ready.Count)];
                 b.Act(new BattleAction(actor, skill.id, skill.picksEnemy ? foes[pick.Int(foes.Count)].id : null));
             }
-            return FightProof.Moves(b) + ":" + FightProof.Mark(b);
+            return FightProof.Moves(b) + ":" + FightProof.Mark(b) + StateMark.Of(setup);
         }
 
         /// <summary>Replays fights from <paramref name="first"/> on, one per line. Returns a line for each that came out differently.</summary>
@@ -147,7 +150,8 @@ namespace Ranksurge.Core
                 var p = lines[i].Split(':');
                 try
                 {
-                    var mark = FightProof.Mark(FightProof.Replay(Setup(s, seed, fight), p[0]));
+                    var setup = Setup(s, seed, fight);
+                    var mark = FightProof.Mark(FightProof.Replay(setup, p[0])) + StateMark.Of(setup);
                     if (p.Length != 2 || mark != p[1]) bad.Add($"fight {fight}: phone {(p.Length == 2 ? p[1] : "?")}, server {mark}");
                 }
                 catch (RulesException e) { bad.Add($"fight {fight}: {e.Message}"); }
