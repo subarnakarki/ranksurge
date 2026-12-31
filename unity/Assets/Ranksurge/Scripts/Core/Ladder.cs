@@ -211,7 +211,6 @@ namespace Ranksurge.Core
         public static BattleSetup Setup(PlayerSave s, Rival rival, long seed, string today)
         {
             if (!Unlocked(s)) throw new RulesException("The arena opens after the first district is cleared");
-            if (State(s, today).tickets <= 0) throw new RulesException("No arena tickets left today");
             return new BattleSetup
             {
                 seed = seed,
@@ -220,13 +219,20 @@ namespace Ranksurge.Core
             };
         }
 
-        /// <summary>Uses a ticket, moves points and pays a win. A loss costs a few points, never below zero.</summary>
+        /// <summary>Uses a ticket. Called when a fight starts, so leaving one is no free second try (Subarna, 2026-12-31).</summary>
+        public static void TakeTicket(PlayerSave s, string today)
+        {
+            if (!Unlocked(s)) throw new RulesException("The arena opens after the first district is cleared");
+            var l = State(s, today);
+            if (l.tickets <= 0) throw new RulesException("No arena tickets left today");
+            l.tickets--;
+        }
+
+        /// <summary>Moves points and pays a win. A loss costs a few points, never below zero. The ticket went when the fight started.</summary>
         public static LadderOutcome Finish(PlayerSave s, Rival rival, Side winner, string today)
         {
             var l = State(s, today);
-            if (l.tickets <= 0) throw new RulesException("No arena tickets left today");
             var o = new LadderOutcome { won = winner == Side.Ally, pointsBefore = l.points, tierBefore = Tier(l.points) };
-            l.tickets--;
             l.fights++;
             l.weekFights++;
             s.stats.battles++;

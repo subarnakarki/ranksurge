@@ -357,6 +357,17 @@ namespace Ranksurge.Server.Tests
         }
 
         [Test]
+        public async Task LeavingAnArenaFightCostsItsTicket()
+        {
+            var (w, p) = await StartStrong();
+            for (int i = 0; i < Ladder.TicketsPerDay - 1; i++) await p.Do("fight-arena", "0");
+            Assert.AreEqual(1, w.Store.Progress.ladder.tickets);
+            Assert.IsNotNull((await Fight(p, "fight-arena", "0")).arena, "the last ticket's fight can be finished");
+            StringAssert.Contains("tickets", await Refused(() => p.Do("fight-arena", "0")));
+            Same(w, p);
+        }
+
+        [Test]
         public async Task ASaleCanOnlyBeTakenBackOnce()
         {
             var (w, p) = await StartStrong();

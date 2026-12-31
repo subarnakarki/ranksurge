@@ -79,6 +79,7 @@ namespace Ranksurge.Core
             {
                 var f = new StartedFight { kind = FightKind.Arena, rival = w.One<RivalLevel>(), seed = c.seed, day = c.today };
                 var setup = f.Setup(a.progress);
+                Ladder.TakeTicket(a.progress, c.today);
                 a.fight = f;
                 return setup;
             },

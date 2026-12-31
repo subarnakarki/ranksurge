@@ -112,6 +112,8 @@ namespace Ranksurge.Game
                     ? Ladder.Setup(Save, _rival, seed, LoginCalendar.Today)
                     : Progression.TeamSetup(Save, _district, _breach, seed, _oaths, _tier));
 
+            if (_rival != null) { Ladder.TakeTicket(Save, LoginCalendar.Today); App.Persist(); }
+
             _review = new FightReview(_battle.Units);
             App.Camera3D(Arena.BattleCamPos, Arena.BattleCamLook, Arena.BattleHFov);
             // Breach battles stand in front of the district's painted stage (stage 4 is the boss); arena fights keep the 3D district.
@@ -154,7 +156,7 @@ namespace Ranksurge.Game
         {
             if (_over) return;
             if (_rival != null)
-                PauseSheet.Open("Leave", "Leaving ends this fight. Your ticket is kept.", () => App.Show(new ArenaScreen()));
+                PauseSheet.Open("Leave", "Leaving ends this fight. Its ticket is used.", () => App.Show(new ArenaScreen()));
             else
                 PauseSheet.Open("Retreat", "Retreating loses nothing, but wins nothing.", () => App.Show(new MapScreen(_district)));
         }

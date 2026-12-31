@@ -134,8 +134,7 @@ two phones at once: 9 of 9 runs ended the same on both sides. An action usually 
 
 **Not measured yet:** a full account (600 pieces, 172 KB) on the real server, and all of this from a phone.
 
-**Left as it is today:** quitting an arena fight costs no ticket, so a player can retry until they win. The server could take the
-ticket at the start instead. For Subarna to decide.
+**Arena tickets** are used when the fight starts, so leaving one is no free second try (Subarna, 2026-12-31). A crash costs the ticket too.
 
 ## PR 1: what the trial is
 

@@ -45,7 +45,7 @@ public class Journey
         // ladder: 5 tickets on the last session
         if (last && Ladder.Unlocked(S)) while (Ladder.State(S,Today).tickets>0) {
             var riv=Ladder.Rivals(S,Today)[(int)RivalLevel.Even]; int c0=S.crystals;
-            var res=Battle.Run(Ladder.Setup(S,riv,R.Int(1<<30),Today)); Ladder.Finish(S,riv,res.winner,Today); Cr("ladder",c0); ladderFights++; if(res.winner==Side.Ally) ladderWins++;
+            Ladder.TakeTicket(S,Today); var res=Battle.Run(Ladder.Setup(S,riv,R.Int(1<<30),Today)); Ladder.Finish(S,riv,res.winner,Today); Cr("ladder",c0); ladderFights++; if(res.winner==Side.Ally) ladderWins++;
         }
         for (int loop=0; loop<4; loop++) {
             Farm(now);
