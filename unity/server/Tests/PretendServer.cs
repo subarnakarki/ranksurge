@@ -34,6 +34,31 @@ namespace Ranksurge.Server.Tests
         public void Quietly(Action<Account> how) { var r = Record; how(r.account); Record = r; }
     }
 
+    /// <summary>Runs a test on one thread, as the game does on Unity's main thread.</summary>
+    static class OneThread
+    {
+        sealed class Line : System.Threading.SynchronizationContext
+        {
+            public readonly System.Collections.Concurrent.BlockingCollection<Action> Work = new System.Collections.Concurrent.BlockingCollection<Action>();
+            public override void Post(System.Threading.SendOrPostCallback d, object state) => Work.Add(() => d(state));
+        }
+
+        public static void Run(Func<Task> what)
+        {
+            var was = System.Threading.SynchronizationContext.Current;
+            var line = new Line();
+            System.Threading.SynchronizationContext.SetSynchronizationContext(line);
+            try
+            {
+                var task = what();
+                task.ContinueWith(_ => line.Work.CompleteAdding(), TaskScheduler.Default);
+                foreach (var next in line.Work.GetConsumingEnumerable()) next();
+                task.GetAwaiter().GetResult();
+            }
+            finally { System.Threading.SynchronizationContext.SetSynchronizationContext(was); }
+        }
+    }
+
     /// <summary>The way between a phone and the real server code: everything passes as text, and answers can get lost.</summary>
     sealed class Wire : IGameServer
     {
@@ -42,6 +67,8 @@ namespace Ranksurge.Server.Tests
         public int Lost_, Calls;
         /// <summary>The numbers of the calls (from 1) whose answer never arrives, and those that never reach the server.</summary>
         public readonly HashSet<int> LoseAnswer = new HashSet<int>(), LoseRequest = new HashSet<int>();
+        /// <summary>While set, answers are ready but stay on the way until it is finished.</summary>
+        public TaskCompletionSource<bool> Hold;
         public readonly List<string> Broken = new List<string>();
         int _dice = 7;
 
@@ -53,7 +80,9 @@ namespace Ranksurge.Server.Tests
         {
             int n = ++Calls;
             if (LoseRequest.Contains(n)) throw new TimeoutException();
+            var hold = Hold;
             var reply = await to(Json.Read<GameRequest>(Json.Write(q)));
+            if (hold != null) await hold.Task; // the rest runs when the test lets go
             if (LoseAnswer.Contains(n)) throw new TimeoutException();
             return Json.Read<GameReply>(Json.Write(reply));
         }
@@ -61,6 +90,7 @@ namespace Ranksurge.Server.Tests
         public Task<GameReply> Open(GameRequest q) => Pass(q, Server.Open);
         public Task<GameReply> Play(GameRequest q) => Pass(q, Server.Play);
         public Account Read(string account) => Json.Read<Account>(account);
+        public string Write(Account account) => Json.Write(account);
         public Task Lost(int tries, Exception why) { Lost_++; return tries > 10 ? throw new Exception("Gave up", why) : Task.CompletedTask; }
 
         public OnlineGame Phone(int minutesAhead = 0) => new OnlineGame(this, () => minutesAhead, () => Clock);

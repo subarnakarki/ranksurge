@@ -83,6 +83,18 @@ namespace Ranksurge.Core
         /// <summary>The day the rivals were drawn for.</summary>
         public string day = "";
         public int seed;
+        /// <summary>
+        /// The mark of everyone in the fight as they were at the start. The phone knows the dice once it has started, so a
+        /// team or gear changed after that would let a changed game pick the one that wins.
+        /// </summary>
+        public string fighters = "";
+
+        /// <summary>The setup of a fight that is being ended. Refused when anyone in it has changed since the start.</summary>
+        public BattleSetup Again(PlayerSave s)
+        {
+            var setup = Setup(s);
+            return StateMark.Of(setup) == fighters ? setup : throw new RulesException("Your team changed after this fight started, so it doesn't count");
+        }
 
         public BattleSetup Setup(PlayerSave s) =>
             kind == FightKind.Breach ? Progression.TeamSetup(s, district, breach, seed, oaths.Select(o => (OathId)o), tier)
@@ -91,7 +103,7 @@ namespace Ranksurge.Core
             : throw new RulesException("That fight isn't running any more");
 
         public Battle.Options Options => kind == FightKind.Prologue ? Tutorial.PrologueOptions() : null;
-        public Rival Rival(PlayerSave s) => Ladder.Rivals(s, day)[(int)rival];
+        public Rival Rival(PlayerSave s) => Ladder.Drawn(s, day)[(int)rival];
     }
 
     [Serializable]
@@ -100,8 +112,10 @@ namespace Ranksurge.Core
         public List<int> places = new List<int>();
         public List<GearItem> items = new List<GearItem>();
         public int gold;
+        /// <summary>Pieces in the stash before the sale.</summary>
+        public int stash;
 
-        public static HeldSale Of(Sale sale) => new HeldSale { places = sale.items.Select(x => x.at).ToList(), items = sale.items.Select(x => x.item).ToList(), gold = sale.gold };
+        public static HeldSale Of(Sale sale, int stash) => new HeldSale { stash = stash, places = sale.items.Select(x => x.at).ToList(), items = sale.items.Select(x => x.item).ToList(), gold = sale.gold };
 
         public Sale Back()
         {

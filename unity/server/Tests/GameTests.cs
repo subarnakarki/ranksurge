@@ -239,18 +239,117 @@ namespace Ranksurge.Server.Tests
             Same(w, a);
         }
 
+        /// <summary>Starts an action, makes choices while its answer is on the way, then lets the answer through.</summary>
+        static async Task<object> Meanwhile(Wire w, Task<object> going, Action choices)
+        {
+            Assert.IsFalse(going.IsCompleted, "nothing is on its way");
+            choices();
+            var hold = w.Hold; w.Hold = null;
+            hold.SetResult(true);
+            return await going;
+        }
+
+        static Task<object> Held(Wire w, OnlineGame p, string name, params string[] words) { w.Hold = new TaskCompletionSource<bool>(); return p.Do(name, words); }
+
         [Test]
-        public async Task ChoicesMadeWhileWaitingAreKept()
+        public async Task ChoicesMadeWhileWaitingComeAfterTheAnswer()
         {
             var (w, p) = await StartStrong();
-            var going = p.Do("recruit", "10");
-            p.Choose("tier", "2");
-            await going;
-            p.Choose("tier", "1");
+            p.Choose("team", "kai", "", "", "");
+            // Recruits fill empty places; the choice, made second, must win on both sides.
+            var a = p.Save.hunters[0].id;
+            Assert.AreEqual(10, ((List<RecruitResult>)await Meanwhile(w, Held(w, p, "recruit", "10"), () => p.Choose("team", "kai", a, "", ""))).Count);
             await p.Send();
+            CollectionAssert.AreEqual(new[] { "kai", a, "", "" }, p.Save.team);
+            Same(w, p);
+        }
+
+        [Test]
+        public async Task AChoiceTheAnswerMadeImpossibleIsDropped()
+        {
+            var (w, p) = await StartStrong();
+            var piece = p.Save.inventory.First(g => !g.Equipped).id;
+            var sale = (Sale)await Meanwhile(w, Held(w, p, "sell", piece), () => { p.Choose("equip", piece, "kai"); p.Choose("tier", "2"); });
+            Assert.AreEqual(1, sale.items.Count, "the sale was done and is told so");
+            Assert.IsFalse(p.Save.inventory.Any(g => g.id == piece));
+            await p.Do("recruit", "1");
+            Assert.AreEqual(2, w.Store.Progress.tier, "the other choice is kept");
+            Same(w, p);
+        }
+
+        [Test]
+        public async Task ManyChoicesGoInSeveralRequests()
+        {
+            var (w, p) = await StartStrong();
+            var ids = p.Save.inventory.Take(20).Select(g => g.id).ToList();
+            await Meanwhile(w, Held(w, p, "recruit", "1"), () =>
+            {
+                for (int i = 0; i < 101; i++) p.Choose("keep-safe", ids[i % ids.Count], i % 3 == 0 ? "1" : "0");
+                for (int i = 0; i < 9; i++) p.Choose("dress-team");
+            });
+            Assert.AreEqual(10, ((List<RecruitResult>)await p.Do("recruit", "10")).Count);
+            Same(w, p);
+        }
+
+        [Test]
+        public async Task AChoiceOnlyTheServerRefusesDoesNotStopTheRest()
+        {
+            var (w, p) = await StartStrong();
+            var b = w.Phone();
+            await b.Open();
+            var piece = b.Save.inventory.First(g => !g.Equipped).id;
+            await b.Do("sell", piece);
+            p.Choose("equip", piece, "kai"); p.Choose("tier", "1");
+            Assert.AreEqual(1, ((List<RecruitResult>)await p.Do("recruit", "1")).Count);
             Assert.AreEqual(1, w.Store.Progress.tier);
             Same(w, p);
         }
+
+        /// <summary>Two phones doing anything at any time, with answers held back and lost. Whatever happens, both must end the same as the server.</summary>
+        [Test]
+        public void TwoPhonesInAnyOrderEndTheSame([Range(1, 40)] int seed) => OneThread.Run(async () =>
+        {
+            var r = new Rng(seed);
+            var (w, a) = await StartStrong();
+            var b = w.Phone();
+            await b.Open();
+            for (int i = 0; i < 400; i++) { if (r.Int(9) == 0) w.LoseAnswer.Add(i); if (r.Int(9) == 0) w.LoseRequest.Add(i); }
+            var going = new List<Task>();
+            async Task Try(Task<object> what) { try { await what; } catch (RulesException) { } }
+            for (int i = 0; i < 60; i++)
+            {
+                var p = r.Int(2) == 0 ? a : b;
+                if (w.Hold == null && r.Int(3) == 0) w.Hold = new TaskCompletionSource<bool>();
+                else if (w.Hold != null && r.Int(3) == 0) { var h = w.Hold; w.Hold = null; h.SetResult(true); }
+                var g = p.Save.inventory[r.Int(p.Save.inventory.Count)].id;
+                var h1 = p.Save.hunters[r.Int(p.Save.hunters.Count)].id;
+                try
+                {
+                    switch (r.Int(8))
+                    {
+                        case 0: going.Add(Try(p.Do("recruit", "1"))); break;
+                        case 1: going.Add(Try(p.Do("sell", g))); break;
+                        case 2: going.Add(Try(p.Do("enhance", g))); break;
+                        case 3: going.Add(Try(p.Do("sell-undo"))); break;
+                        case 4: p.Choose("equip", g, h1); break;
+                        case 5: p.Choose("team", "kai", h1, "", ""); break;
+                        case 6: p.Choose("best-gear", "kai"); break;
+                        default: p.Choose("keep-safe", g, r.Int(2).ToString()); break;
+                    }
+                }
+                catch (RulesException) { }
+                w.Clock += r.Int(500);
+                await Task.Yield(); // a frame passes
+            }
+            var last = w.Hold; w.Hold = null; last?.SetResult(true);
+            await Task.WhenAll(going);
+            w.LoseAnswer.Clear(); w.LoseRequest.Clear();
+            foreach (var p in new[] { a, b }) { await p.Send(); await Try(p.Do("tier", "0")); }
+            await Try(a.Do("tier", "1"));
+            CollectionAssert.IsEmpty(w.Broken);
+            Assert.AreEqual(0, a.Differences + b.Differences);
+            Assert.AreEqual(w.Store.Record.account.Exact().Mark(), a.Account.Mark());
+        });
 
         // ---------- refusals ----------
 
@@ -319,6 +418,11 @@ namespace Ranksurge.Server.Tests
             await p.Do("fight-end", moves);
             int wins = p.Save.stats.wins;
             await Refused(() => p.Do("fight-end", moves)); // the same win again
+            // In a fight that is running: another fight's moves, made-up ones, and too few.
+            setup = (BattleSetup)await p.Do("fight-breach", "6", "3", "2");
+            var real = Auto(setup);
+            foreach (var bad in new[] { "2-2-2-2-", "0a0a0a", real + "0a", real.Substring(0, real.Length - 2), "" })
+                await Refused(() => p.Do("fight-end", bad));
             Assert.AreEqual(wins, w.Store.Progress.stats.wins);
         }
 
@@ -342,6 +446,7 @@ namespace Ranksurge.Server.Tests
             await Cheat(null, "sell", "nothing");
             await Cheat(null, "worn", "nothing", "kai");
             await Cheat(null, "infuse", "nothing", "77");
+            await Cheat(null, "infuse", "nothing", "1");
             await Cheat(null, "recruit");
             await Cheat(null, "not-an-action");
             await Cheat(a => a.progress.energy.amount = 0, "fight-breach", "0", "0", "0");
@@ -354,6 +459,74 @@ namespace Ranksurge.Server.Tests
             var (w, p) = await StartStrong();
             var two = p.Save.inventory.Where(g => g.slot == GearSlot.Weapon).Take(2).ToList();
             Assert.Throws<RulesException>(() => Actions.Run(p.Account, "worn", new[] { two[0].id, "kai", two[1].id, "kai" }, 0, w.Clock, "2027-01-15"));
+        }
+
+        [Test]
+        public async Task AFightCountsOnlyWithTheTeamThatStartedIt()
+        {
+            var (w, p) = await StartStrong();
+            foreach (var start in new[] { new[] { "fight-arena", "2" }, new[] { "fight-breach", "0", "0", "0" } })
+            {
+                var setup = (BattleSetup)await p.Do(start[0], start.Skip(1).ToArray());
+                var moves = Auto(setup);
+                var worn = Actions.Worn(p.Save); var team = p.Save.team.ToArray();
+                var weapon = p.Save.inventory.First(g => g.equippedBy == "kai");
+                p.Choose("equip", weapon.id, "");
+                StringAssert.Contains("team changed", await Refused(() => p.Do("fight-end", moves)));
+                p.Choose("worn", worn);
+                p.Choose("team", team[1], team[0], team[2], team[3]);
+                StringAssert.Contains("team changed", await Refused(() => p.Do("fight-end", moves)));
+                p.Choose("team", team);
+                Assert.IsNotNull(await p.Do("fight-end", moves), "back as it was, it counts");
+            }
+            Same(w, p);
+        }
+
+        [Test]
+        public async Task AnOldArenaFightLeavesTodaysTicketsAlone()
+        {
+            var (w, p) = await StartStrong();
+            var moves = Auto((BattleSetup)await p.Do("fight-arena", "0"));
+            w.Clock += 15 * 86400;
+            await p.Do("arena-ticket");
+            int tickets = w.Store.Progress.ladder.tickets;
+            await p.Do("fight-end", moves);
+            Assert.AreEqual(tickets, w.Store.Progress.ladder.tickets);
+            Same(w, p);
+        }
+
+        [Test]
+        public async Task TakingASaleBackCannotOverfillTheStash()
+        {
+            var (w, p) = await StartStrong();
+            void Fill(Account a) { var r = new Rng(4); while (Progression.StashFree(a.progress) > 0) a.progress.inventory.Add(Gear.RollItem(r, 5)); }
+            w.Store.Change(Fill); await p.Open();
+            await p.Do("sell", p.Save.inventory.Where(g => !g.Equipped && !g.locked).Take(50).Select(g => g.id).ToArray());
+            w.Store.Change(Fill); await p.Open();
+            StringAssert.Contains("no room", await Refused(() => p.Do("sell-undo")));
+            Assert.AreEqual(Progression.StashLimit, Progression.StashCount(w.Store.Progress));
+        }
+
+        [Test]
+        public async Task TooMuchWorkInOneRequestIsNotDone()
+        {
+            var (w, p) = await StartStrong();
+            var r = w.Store.Record;
+            GameRequest Ask(string name, int n) => new GameRequest { session = r.sessions.Last().id, number = 1, version = r.version, actions = Enumerable.Range(0, n).Select(_ => new ActionCall { name = name, words = new[] { "1" } }).ToList() };
+            Assert.AreEqual(ReplyKind.Reopen, (await w.Server.Play(Ask("dress-team", GameRequest.MostHeavy + 1))).kind);
+            Assert.AreEqual(ReplyKind.Reopen, (await w.Server.Play(Ask("tier", GameRequest.MostActions + 1))).kind);
+            Assert.AreEqual(ReplyKind.Ok, (await w.Server.Play(Ask("tier", GameRequest.MostActions))).kind);
+        }
+
+        [Test]
+        public async Task ARefusalTellsNoDiceThatWereNotUsed()
+        {
+            var (w, p) = await StartStrong();
+            var r = w.Store.Record;
+            var q = new GameRequest { session = r.sessions.Last().id, number = 1, version = r.version, actions = { new ActionCall { name = "tier", words = new[] { "1" } }, new ActionCall { name = "goal", words = new[] { "-1" } }, new ActionCall { name = "tier", words = new[] { "2" } } } };
+            var reply = await w.Server.Play(q);
+            Assert.AreEqual(ReplyKind.Refused, reply.kind);
+            Assert.AreEqual(1, reply.seeds.Count);
         }
 
         [Test]

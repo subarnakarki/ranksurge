@@ -72,6 +72,7 @@ namespace Ranksurge.Core
                 var f = new StartedFight { kind = FightKind.Breach, district = w.Number(), breach = w.Number(), tier = w.One<Difficulty>(), oaths = OathList(w), seed = c.seed, day = c.today };
                 var setup = f.Setup(a.progress);
                 if (Energy.Amount(a.progress, c.now) < Energy.CostFor(a.progress, f.district, f.breach, f.tier)) throw new RulesException("Not enough energy");
+                f.fighters = StateMark.Of(setup);
                 a.fight = f;
                 return setup;
             },
@@ -80,6 +81,7 @@ namespace Ranksurge.Core
                 var f = new StartedFight { kind = FightKind.Arena, rival = w.One<RivalLevel>(), seed = c.seed, day = c.today };
                 var setup = f.Setup(a.progress);
                 Ladder.TakeTicket(a.progress, c.today);
+                f.fighters = StateMark.Of(setup);
                 a.fight = f;
                 return setup;
             },
@@ -87,7 +89,9 @@ namespace Ranksurge.Core
             {
                 if (Tutorial.Step(a.progress) != TutorialStep.PrologueBattle) throw new RulesException("The prologue is over");
                 a.fight = new StartedFight { kind = FightKind.Prologue, seed = c.seed, day = c.today };
-                return a.fight.Setup(a.progress);
+                var setup = a.fight.Setup(a.progress);
+                a.fight.fighters = StateMark.Of(setup);
+                return setup;
             },
             ["fight-end"] = (a, w, c) => EndFight(a, w.Text(), c),
             ["repeat"] = (a, w, c) =>
@@ -124,11 +128,18 @@ namespace Ranksurge.Core
                 var going = new HashSet<string>(w.Rest(MostGear));
                 var items = a.progress.inventory.Where(g => going.Contains(g.id)).ToList();
                 if (items.Count == 0 || items.Count != going.Count) throw new RulesException("Some of that gear is gone");
+                int stash = Progression.StashCount(a.progress);
                 var sale = Selling.Sell(a.progress, items);
-                a.sale = HeldSale.Of(sale);
+                a.sale = HeldSale.Of(sale, stash);
                 return sale;
             },
-            ["sell-undo"] = (a, w, c) => Did(() => { Selling.Undo(a.progress, a.sale.Back()); a.sale = new HeldSale(); }),
+            ["sell-undo"] = (a, w, c) => Did(() =>
+            {
+                // Without this, selling and taking back after new drops would fill the stash past its limit.
+                if (Progression.StashCount(a.progress) + a.sale.items.Count > Math.Max(Progression.StashLimit, a.sale.stash)) throw new RulesException("Your stash has no room for it any more");
+                Selling.Undo(a.progress, a.sale.Back());
+                a.sale = new HeldSale();
+            }),
             ["advice"] = (a, w, c) => Did(() => TeamAdvice.Buy(a.progress, new TeamFix
                 { kind = w.One<TeamFix.Kind>(), who = w.Text(), gear = w.Text(), skill = Skill(w), book = w.Yes(), steps = w.Number(1, 100), cost = w.Number() })),
 
@@ -203,6 +214,10 @@ namespace Ranksurge.Core
             "seen-hunters", "seen-guide", "seen-tip", "tips-again", "seen-story",
         };
 
+        /// <summary>Actions that search all the gear or play several fights, so only a few fit in one request.</summary>
+        static readonly HashSet<string> Heavy = new HashSet<string> { "best-gear", "dress-team", "repeat" };
+        public static bool IsHeavy(string name) => Heavy.Contains(name ?? "");
+
         public static IEnumerable<string> Names => All.Keys;
         /// <summary>True when the phone may show it at once: it costs nothing, gives nothing and rolls no dice.</summary>
         public static bool IsFree(string name) => Free.Contains(name);
@@ -218,7 +233,7 @@ namespace Ranksurge.Core
         {
             var f = a.fight;
             var s = a.progress;
-            var winner = FightProof.Replay(f.Setup(s), moves, f.Options).Outcome ?? throw new RulesException("That fight isn't over");
+            var winner = FightProof.Replay(f.Again(s), moves, f.Options).Outcome ?? throw new RulesException("That fight isn't over");
             var r = new FightResult { winner = winner };
             if (f.kind == FightKind.Breach)
             {

@@ -157,8 +157,14 @@ namespace Ranksurge.Core
         /// <summary>The three rivals on offer now: easy, even and hard.</summary>
         public static List<Rival> Rivals(PlayerSave s, string today)
         {
-            var l = State(s, today);
-            long seed = Hash(today ?? "") * 31 + l.fights * 7919 + 17;
+            State(s, today);
+            return Drawn(s, today);
+        }
+
+        /// <summary>The rivals drawn on a day for the player's next fight. Changes nothing, so an older day can be asked for.</summary>
+        public static List<Rival> Drawn(PlayerSave s, string today)
+        {
+            long seed = Hash(today ?? "") * 31 + (s.ladder?.fights ?? 0) * 7919 + 17;
             var r = new Rng(seed);
             var names = Guilds.OrderBy(_ => r.Next()).Take(3).ToList();
             return Enum.GetValues(typeof(RivalLevel)).Cast<RivalLevel>()
@@ -211,6 +217,7 @@ namespace Ranksurge.Core
         public static BattleSetup Setup(PlayerSave s, Rival rival, long seed, string today)
         {
             if (!Unlocked(s)) throw new RulesException("The arena opens after the first district is cleared");
+            if (today == null) throw new RulesException("No date");
             return new BattleSetup
             {
                 seed = seed,

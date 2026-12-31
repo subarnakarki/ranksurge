@@ -12,7 +12,7 @@ namespace Ranksurge.Server
     /// </summary>
     public sealed class Game
     {
-        const int Tries = 5, MostActions = 60, MostText = 200_000;
+        const int Tries = 5, MostText = 200_000;
         const string Update = "There is a new version of the game. Update it to go on playing";
 
         readonly IRecordStore _store;
@@ -38,8 +38,12 @@ namespace Ranksurge.Server
             if (isNew) record.account = Account.New(now, day);
             var a = record.account;
             if (a.progress.version > PlayerSave.Version) return Task.FromResult((new GameReply { kind = ReplyKind.Update, message = Update }, false));
-            Progression.Migrate(a.progress);
-            Progression.Validate(a.progress);
+            try { Progression.Migrate(a.progress); Progression.Validate(a.progress); }
+            catch (Exception e)
+            {
+                _log("open", e);
+                return Task.FromResult((new GameReply { kind = ReplyKind.Refused, message = "Your game can't be opened right now. Nothing is lost. Please tell us" }, false));
+            }
             a.Settle(now, day);
             // The numbers go on where they were, so a request from before that arrives late is still known as old.
             var session = record.sessions.Find(s => s.id == q.session) ?? new PlayerRecord.Session { id = q.session };
@@ -64,7 +68,7 @@ namespace Ranksurge.Server
                 if (old.after == Later) { old.after = Json.Write(record.account); old.version = record.version; old.mark = record.account.Mark(); }
                 return Task.FromResult((old, false));
             }
-            if (q.actions == null || q.actions.Count > MostActions || q.actions.Sum(x => (x?.name?.Length ?? 0) + (x?.words?.Sum(w => w?.Length ?? 0) ?? 0)) > MostText)
+            if (q.actions == null || !GameRequest.Fits(q.actions) || q.actions.Sum(x => (x?.name?.Length ?? 0) + (x?.words?.Sum(w => w?.Length ?? 0) ?? 0)) > MostText)
                 return Task.FromResult((new GameReply { kind = ReplyKind.Reopen }, false));
 
             long now = Math.Max(_clock(), record.account.now);
@@ -88,6 +92,7 @@ namespace Ranksurge.Server
                 // The refused action may have changed something before it stopped: start over and do only the good ones.
                 account = Json.Read<Account>(before).Exact();
                 account.Settle(now, day);
+                reply.seeds.RemoveRange(done, reply.seeds.Count - done);
                 for (int i = 0; i < done; i++) Actions.Run(account, q.actions[i].name, q.actions[i].words, reply.seeds[i], now, day);
             }
             account.Settle(now, day);

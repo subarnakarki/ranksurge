@@ -124,8 +124,24 @@ phone takes the server's copy.
 **Closed while building:** the same oath sent twice would have added its attack bonus twice; the free ten summons could be taken again by
 an account that skipped the guide; energy could be spent elsewhere between starting and winning a replay.
 
-**Checked:** 24 server tests, one of which fails when an action has no test. They cover lost answers, late requests, two phones, made-up wins,
-about 25 kinds of cheating, and the time zone. Live in `beta`, an automatic player went through the guide, first fights, summons and
+**From the independent review (2026-12-31).** It found no way to make crystals, pay twice or roll again, and these, now fixed:
+
+| Finding | Fix |
+|---|---|
+| The dice are known once a fight starts, and the team could still be changed: Hard arena wins went from 5 to 26 of 30 | A fight counts only with the team and gear that started it |
+| A choice made while an answer was on its way could make a finished sale look refused | The phone goes back to before the choice, does what the server did, then makes the choice again |
+| More than 60 waiting choices were lost with a wrong message | They go in several requests, and stay until the server has them |
+| One small request could keep the server busy for most of a second | At most 40 actions and 3 heavy ones in a request |
+| Selling and taking back could fill the stash past 600 | Taking back needs room |
+| Ending an old arena fight reset today's tickets | Rivals of an older day are drawn without touching today |
+
+**Still true:** a changed game knows the dice of its own fight, so it can try moves offline and send the best ones (15 of 30 Hard arena wins
+instead of 5). It can't invent a win. Closing that would need an answer from the server for every move.
+
+**Before launch:** a limit on requests per player, a billing alert, and a rule for "Start a new game" that keeps bought crystals once they exist.
+
+**Checked:** 73 server tests, one of which fails when an action has no test. They cover lost answers, late requests, made-up wins, cheating, the
+time zone, and two phones doing random things in any order. Live in `beta`, an automatic player went through the guide, first fights, summons and
 two phones at once: 9 of 9 runs ended the same on both sides. An action usually takes 80 to 95 ms from a cloud computer.
 
 **The slow first call, measured after 21 quiet minutes:** 15.2 s in all, of which our own code took 0.4 s. The server process had been up for

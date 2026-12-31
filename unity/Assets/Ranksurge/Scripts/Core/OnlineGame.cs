@@ -22,6 +22,10 @@ namespace Ranksurge.Core
         /// <summary>How many minutes the phone's clock is ahead of UTC, for when its day starts.</summary>
         public int minutesAhead;
         public List<ActionCall> actions = new List<ActionCall>();
+
+        /// <summary>The most actions, and the most heavy ones, the server does in one request.</summary>
+        public const int MostActions = 40, MostHeavy = 3;
+        public static bool Fits(List<ActionCall> actions) => actions.Count <= MostActions && actions.Count(a => Actions.IsHeavy(a?.name)) <= MostHeavy;
     }
 
     public enum ReplyKind
@@ -40,7 +44,7 @@ namespace Ranksurge.Core
     {
         public ReplyKind kind;
         public string message = "";
-        /// <summary>The dice for each action that was done, in order.</summary>
+        /// <summary>The dice for each action that was done, in order. As many as were done.</summary>
         public List<int> seeds = new List<int>();
         public long now;
         public string day = "";
@@ -62,6 +66,7 @@ namespace Ranksurge.Core
         Task<GameReply> Open(GameRequest request);
         Task<GameReply> Play(GameRequest request);
         Account Read(string account);
+        string Write(Account account);
         /// <summary>No answer came, or an unusable one. Waits, or shows "No connection" until the player taps Try again.</summary>
         Task Lost(int tries, Exception why);
     }
@@ -69,18 +74,20 @@ namespace Ranksurge.Core
     /// <summary>
     /// The phone's side: a copy of the account to draw from, and one request at a time to change it. Nothing is written to the
     /// phone. Without Unity, so the tests play it against the real server code (unity/server/Tests).
+    /// Everything must happen on one thread, as Unity's main thread does by itself.
     /// </summary>
     public sealed class OnlineGame
     {
-        const int MostWaiting = 40;
-
         readonly IGameServer _server;
         readonly Func<int> _minutesAhead;
         readonly Func<double> _seconds;
         readonly string _session = Guid.NewGuid().ToString("N");
         readonly List<ActionCall> _waiting = new List<ActionCall>();
         Task _busy = Task.CompletedTask;
-        int _number, _freeDone;
+        int _number;
+        bool _asking;
+        /// <summary>The account as it was before choices made while a request is on its way. Null when there are none.</summary>
+        string _clean;
         long _version, _now;
         double _nowAt;
 
@@ -112,15 +119,16 @@ namespace Ranksurge.Core
         public object Choose(string name, params string[] words)
         {
             if (!Actions.IsFree(name)) throw new ArgumentException(name + " must wait for the server");
+            // The server does what was asked first and this after it. So must the phone, once the answer is here.
+            if (_asking && _clean == null) _clean = _server.Write(Account);
             var result = Actions.Run(Account, name, words, 0, Now, Day);
             _waiting.Add(new ActionCall { name = name, words = words });
-            _freeDone++;
-            if (_waiting.Count >= MostWaiting && _busy.IsCompleted) _ = Send();
+            if (_waiting.Count >= GameRequest.MostActions && _busy.IsCompleted) _ = Send();
             return result;
         }
 
         /// <summary>Sends the free changes that wait. Called a moment after the last one and when the game goes to the back.</summary>
-        public Task Send() => Next(async () => { if (_waiting.Count > 0) await Ask(null); });
+        public Task Send() => Next(async () => { while (_waiting.Count > 0) await Ask(null); });
 
         /// <summary>
         /// Does an action on the server and returns its result. Throws RulesException, with words for the player, when it was
@@ -144,12 +152,11 @@ namespace Ranksurge.Core
         {
             var request = new GameRequest { session = _session, number = _number, minutesAhead = _minutesAhead() };
             var reply = await Answer(() => _server.Open(request));
-            if (reply.kind == ReplyKind.Update) throw new RulesException(reply.message);
-            Take(reply);
-            // Choices made before this answer, on the copy it replaces.
-            for (int i = 0; i < _waiting.Count; i++)
-                try { Actions.Run(Account, _waiting[i].name, _waiting[i].words, 0, Now, Day); }
-                catch (RulesException) { _waiting.RemoveAt(i--); }
+            if (reply.kind != ReplyKind.Ok) throw new RulesException(reply.message);
+            _clean = null;
+            Account = _server.Read(reply.after).Exact();
+            Time(reply);
+            ChooseAgain();
             Replaced?.Invoke();
         }
 
@@ -160,50 +167,97 @@ namespace Ranksurge.Core
                 catch (Exception e) when (!(e is RulesException)) { await _server.Lost(tries, e); }
         }
 
-        void Take(GameReply r)
+        void Time(GameReply r) { _version = r.version; _now = r.now; _nowAt = _seconds(); }
+
+        /// <summary>Puts the choices that wait on a copy that was just taken from the server. One that no longer fits is dropped.</summary>
+        void ChooseAgain()
         {
-            _version = r.version;
-            _now = r.now; _nowAt = _seconds();
-            if (r.after != "") Account = _server.Read(r.after).Exact();
+            if (_waiting.Count == 0) return;
+            var was = _server.Write(Account);
+            for (int i = 0; i < _waiting.Count; i++)
+                try { Actions.Run(Account, _waiting[i].name, _waiting[i].words, 0, Now, Day); }
+                catch (RulesException) { _waiting.RemoveAt(i); Account = _server.Read(was).Exact(); i = -1; } // it may be half done: start over without it
+        }
+
+        /// <summary>The first choices that wait, as many as fit in one request beside the main action.</summary>
+        List<ActionCall> Batch(ActionCall main)
+        {
+            var sent = new List<ActionCall>();
+            foreach (var w in _waiting)
+            {
+                sent.Add(w);
+                if (main != null) sent.Add(main);
+                bool fits = GameRequest.Fits(sent);
+                if (main != null) sent.RemoveAt(sent.Count - 1);
+                if (!fits) { sent.RemoveAt(sent.Count - 1); break; }
+            }
+            return sent;
         }
 
         async Task<object> Ask(ActionCall main)
         {
             if (Account == null) await OpenNow();
-            var sent = _waiting.ToList();
-            int free = sent.Count, freeDone = _freeDone;
-            if (main != null) sent.Add(main);
-            var request = new GameRequest { session = _session, number = ++_number, version = _version, minutesAhead = _minutesAhead(), actions = sent };
-            var reply = await Answer(() => _server.Play(request));
-            _waiting.RemoveRange(0, free);
-            if (reply.kind == ReplyKind.Update) throw new RulesException(reply.message);
-            if (reply.kind == ReplyKind.Reopen)
+            while (true)
             {
-                await OpenNow();
-                throw new RulesException("Your game was open somewhere else. This is how it is now");
+                var sent = Batch(main);
+                int free = sent.Count;
+                bool withMain = main != null && free == _waiting.Count;
+                if (withMain) sent.Add(main);
+                var request = new GameRequest { session = _session, number = ++_number, version = _version, minutesAhead = _minutesAhead(), actions = sent };
+                GameReply reply;
+                _asking = true;
+                try { reply = await Answer(() => _server.Play(request)); }
+                finally { _asking = false; }
+
+                if (reply.kind == ReplyKind.Update) throw new RulesException(reply.message);
+                if (reply.kind == ReplyKind.Reopen)
+                {
+                    await OpenNow(); // the choices still wait and go on again
+                    if (main == null) return null;
+                    throw new RulesException("Your game was open somewhere else. This is how it is now");
+                }
+                bool mainRefused = false;
+                if (reply.kind == ReplyKind.Refused)
+                {
+                    int done = reply.seeds.Count;
+                    mainRefused = done >= free;
+                    // A choice that was refused goes too. The rest were not tried.
+                    _waiting.RemoveRange(0, mainRefused ? free : done + 1);
+                }
+                else _waiting.RemoveRange(0, free);
+
+                bool later = _clean != null, replaced = later || reply.before != "" || reply.after != "";
+                if (reply.after != "") Account = _server.Read(reply.after).Exact();
+                else if (reply.before != "") Account = _server.Read(reply.before).Exact();
+                else if (later) Account = _server.Read(_clean).Exact();
+                _clean = null;
+
+                object result = null;
+                bool lost = reply.after != "";
+                if (reply.after == "")
+                {
+                    try
+                    {
+                        Account.Settle(reply.now, reply.day);
+                        // Choices are on the phone's copy already, unless it is the server's from before them.
+                        for (int i = reply.before != "" ? 0 : free; i < sent.Count; i++)
+                            result = Actions.Run(Account, sent[i].name, sent[i].words, reply.seeds[i], reply.now, reply.day);
+                        Account.Settle(reply.now, reply.day);
+                    }
+                    // The server did it, so this copy must be wrong. Never told as a refusal.
+                    catch (Exception) { lost = true; }
+                }
+                Time(reply);
+                // Choices for the next request are on this copy already: then it can only be compared after that one.
+                bool ahead = !replaced && _waiting.Count > 0;
+                if (!ahead && Account.Mark() != reply.mark) { Differences++; await OpenNow(); }
+                else if (replaced) { ChooseAgain(); Replaced?.Invoke(); }
+
+                if (mainRefused) throw new RulesException(reply.message);
+                if (reply.kind == ReplyKind.Refused || !withMain) { if (main == null) return null; continue; }
+                if (lost) throw new RulesException("That went through. This is how your game is now");
+                return result;
             }
-            bool outdated = reply.before != "" || reply.after != "";
-            if (reply.before != "") Account = _server.Read(reply.before).Exact();
-            object result = null;
-            if (reply.after == "")
-            {
-                Account.Settle(reply.now, reply.day);
-                // Free changes are on the phone's copy already, unless it was just replaced.
-                for (int i = reply.before != "" ? 0 : free; i < sent.Count; i++)
-                    result = Actions.Run(Account, sent[i].name, sent[i].words, reply.seeds[i], reply.now, reply.day);
-                Account.Settle(reply.now, reply.day);
-            }
-            Take(reply);
-            // Choices made while this was on its way are not in the server's mark yet. If this copy was replaced, they go on again.
-            bool more = _freeDone != freeDone;
-            if (more && outdated) for (int i = 0; i < _waiting.Count; i++)
-                try { Actions.Run(Account, _waiting[i].name, _waiting[i].words, 0, Now, Day); }
-                catch (RulesException) { _waiting.RemoveAt(i--); }
-            if (!more && Account.Mark() != reply.mark) { Differences++; await OpenNow(); }
-            else if (outdated) Replaced?.Invoke();
-            if (reply.kind == ReplyKind.Refused) throw new RulesException(reply.message);
-            if (main != null && reply.after != "") throw new RulesException("That went through. This is how your game is now");
-            return result;
         }
     }
 }

@@ -67,6 +67,7 @@ sealed class Cloud : IGameServer
     public Task<GameReply> Open(GameRequest q) => Game("Open", q);
     public Task<GameReply> Play(GameRequest q) => Game("Play", q);
     public Account Read(string account) => JsonSerializer.Deserialize<Account>(account, Fields);
+    public string Write(Account account) => JsonSerializer.Serialize(account, Fields);
     public Task Lost(int tries, Exception why)
     {
         Console.WriteLine($"no answer ({tries}): {why.Message}");
