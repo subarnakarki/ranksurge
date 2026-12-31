@@ -1,0 +1,15 @@
+/home/user/ranksurge/agent-tools/server-check/bin/Release/net8.0/server-check
+/home/user/ranksurge/agent-tools/server-check/bin/Release/net8.0/server-check.deps.json
+/home/user/ranksurge/agent-tools/server-check/bin/Release/net8.0/server-check.runtimeconfig.json
+/home/user/ranksurge/agent-tools/server-check/bin/Release/net8.0/server-check.dll
+/home/user/ranksurge/agent-tools/server-check/bin/Release/net8.0/server-check.pdb
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.GeneratedMSBuildEditorConfig.editorconfig
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.AssemblyInfoInputs.cache
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.AssemblyInfo.cs
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.csproj.CoreCompileInputs.cache
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.sourcelink.json
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.dll
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/refint/server-check.dll
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.pdb
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/server-check.genruntimeconfig.cache
+/home/user/ranksurge/agent-tools/server-check/obj/Release/net8.0/ref/server-check.dll

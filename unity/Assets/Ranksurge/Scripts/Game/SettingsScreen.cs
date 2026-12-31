@@ -52,6 +52,7 @@ namespace Ranksurge.Game
             y = TipsAgainRow(body, y);
             y = Section(body, y, "About");
             y = ErrorRow(body, y);
+            y = ServerTestRow(body, y);
             string build = ErrorReport.BuildLine;
             var guide = TutorialFlow.FinishedLine(App.Save);
             if (guide != null) build += "\n" + guide;
@@ -196,6 +197,10 @@ namespace Ranksurge.Game
                 Chrome.Toast("Error report copied. Paste it in a message to us.");
             });
         }
+
+        /// <summary>The server trial (plans/2026-12-31-no-save-files.md), in test builds only. It has its own record online and never touches the game's save.</summary>
+        float ServerTestRow(RectTransform body, float y) => !CloudServer.Available || CloudSync.IsOff ? y :
+            Act(body, y, "Server test", "Checks the new server from this phone. Your game isn't touched", "Run", CloudServer.Test);
 
         float BackupRow(RectTransform body, float y) => Act(body, y, "Backup code", "Copy your progress as a code to keep in a note", "Copy", () =>
         {

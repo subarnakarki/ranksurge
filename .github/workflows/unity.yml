@@ -88,6 +88,7 @@ jobs:
       - run: dotnet test unity/ci/CoreTests/CoreTests.csproj
       - run: dotnet build unity/ci/GameCheck/GameCheck.csproj
       - run: dotnet build unity/ci/UgsCheck/UgsCheck.csproj
+      - run: dotnet test unity/server/Tests/RanksurgeServer.Tests.csproj
 
   license:
     # The Unity jobs need UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD repository secrets.

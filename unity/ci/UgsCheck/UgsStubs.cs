@@ -31,6 +31,7 @@ namespace Unity.Services.Authentication
         bool IsAuthorized { get; }
         bool SessionTokenExists { get; }
         string PlayerId { get; }
+        string AccessToken { get; }
         Task DeleteAccountAsync();
         Task SignInAnonymouslyAsync(SignInOptions options = null);
     }

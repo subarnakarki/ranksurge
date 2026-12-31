@@ -1,6 +1,7 @@
 # No save files: every player's progress in the database
 
-**Version 1.0** (2026-12-31): plan only, nothing is built. Waits for Subarna's approval.
+**Version 1.1** (2026-12-31): approved ("1 yes, 2 yes"). PR 1, the trial, is built and tested here, but not yet run on Unity's servers or a phone.
+**Version 1.0** (2026-12-31): plan only.
 
 Subarna, 2026-12-31: "I would want to remove save files altogether before launch. Everything in the db".
 
@@ -92,12 +93,29 @@ Payments come after 6, in an update. Purchases get their own list in the databas
 - **Keep the phone's save and only move crystals:** less work, but it leaves the save files Subarna wants gone.
 - **Uploading the whole record from the phone:** easy, but an edited phone could still upload anything.
 
-## For Subarna to decide
+## Decided by Subarna, 2026-12-31
 
-1. Is "no connection, no game" fine, fights included? The plan assumes yes.
-2. Testers start fresh at launch and only Subarna's progress is copied. The plan assumes yes, as in the cloud saves plan.
+1. "No connection, no game" is fine, fights included.
+2. Testers start fresh at launch and only Subarna's progress is copied.
 
-**Needed for PR 1:** Cloud Code switched on in the Unity dashboard, and the `beta` environment there.
+## PR 1: what the trial is
+
+- **`unity/server`:** the Cloud Code module `RanksurgeServer` with three calls: load, ten summons, and check fights. It works in `beta` only
+  and keeps its own `trial` record. It never reads or changes anyone's save.
+- **`Core/FightProof.cs`:** a fight as two characters per move of the player's team. Enemy moves are not sent; the server works them out,
+  or a changed game could make the enemies play badly. The mark compares every number in the fight to the last bit.
+- **"Server test" in Settings**, in beta builds: the phone plays 200 fights with 10 teams, over all chapters and tiers, and the server
+  replays them. It also times 8 summons and sends one of them twice. The result has a Copy button.
+- **`agent-tools/deploy_server.py`** puts the module online. **`agent-tools/server-check`** runs the same test from a computer.
+- No new Unity package: the calls are plain HTTPS with the sign-in we already have.
+
+**To run it:** Cloud Code on and a `beta` environment in the Unity dashboard, and a Unity service account that may edit Cloud Code in
+`beta`. Then deploy, run `server-check`, build the game, and Subarna taps "Server test".
+
+**Passes when** all 200 fights match on Subarna's phone, a repeated request pays once, and a usual summon takes under half a second.
+
+**Known gap for PR 2:** two first requests of a brand-new player at the same moment can both make a record, because Cloud Save has no
+"only if empty" write.
 
 Sources, read 2026-12-31 through search results:
 [Cloud Save player data](https://docs.unity.com/en-us/cloud-save/concepts/player-data),

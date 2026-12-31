@@ -2,7 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
-- 2026-12-31: Save files are removed before launch and all progress lives in the online database, per Subarna ("remove save files altogether before launch. Everything in the db"). How it is built is still to be approved. See plans/2026-12-31-no-save-files.md.
+- 2026-12-31: Save files are removed before launch and all progress lives in the online database, per Subarna ("remove save files altogether before launch. Everything in the db"). The plan is approved: no connection means no game, and testers start fresh ("1 yes, 2 yes"). See plans/2026-12-31-no-save-files.md.
 - 2026-12-30: All fifteen story videos, prologue to Chapter 7, are filmed again from scripts v8, and each is reviewed before it is used, per Subarna ("continue with all of the videos and make sure each look good in reviews"). Higgsfield credits reload by themselves.
 - 2026-12-30: The rewritten story and dialogue of Chapters 3 to 7 (scripts v8) are approved per Subarna ("story overall looks good", then "okay this is good" on the fuller, shounen-style lines). They replace the filmed v7 versions. See plans/2026-12-30-cutscene-scripts-v8-draft.md.
 - 2026-12-30: The team always shows on the hunter pages, and one page holds a hunter's gear, skills and training, per Subarna ("We need to heavily reduce the amount of clicks"). Our choices, open to change: the separate Gear screen goes, and best gear goes on in one tap with Undo instead of a preview. See plans/2026-12-30-one-hunter-page.md.

@@ -28,7 +28,9 @@ namespace Ranksurge.CloudUgs
         static void Register()
         {
             // Play mode and tests must not make accounts in the real service.
-            if (!Application.isEditor) CloudSync.Backend = new UgsCloudSave();
+            if (Application.isEditor) return;
+            CloudSync.Backend = new UgsCloudSave();
+            CloudServer.Token = () => AuthenticationService.Instance.AccessToken;
         }
 
         public string Name => "Unity Cloud Save";
