@@ -681,9 +681,10 @@ namespace Ranksurge.Tests
         {
             var s = Ready();
             var rival = Ladder.Rivals(s, "2026-12-11")[0];
-            for (int i = 0; i < Ladder.TicketsPerDay; i++) Ladder.Finish(s, rival, Side.Enemy, "2026-12-11");
-            Assert.Throws<RulesException>(() => Ladder.Setup(s, rival, 1, "2026-12-11"));
-            Assert.Throws<RulesException>(() => Ladder.Finish(s, rival, Side.Ally, "2026-12-11"));
+            for (int i = 0; i < Ladder.TicketsPerDay; i++) Ladder.TakeTicket(s, "2026-12-11");
+            Assert.Throws<RulesException>(() => Ladder.TakeTicket(s, "2026-12-11"));
+            Ladder.Finish(s, rival, Side.Ally, "2026-12-11"); // the fight the last ticket started still counts
+            Assert.AreEqual(0, Ladder.State(s, "2026-12-11").tickets);
             Assert.AreEqual(Ladder.TicketsPerDay, Ladder.State(s, "2026-12-12").tickets);
         }
 

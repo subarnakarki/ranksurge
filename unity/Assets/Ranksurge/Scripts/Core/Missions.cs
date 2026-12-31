@@ -114,7 +114,7 @@ namespace Ranksurge.Core
         /// <summary>Counts an action toward today's missions. Does nothing when no day is known.</summary>
         public static void Track(PlayerSave s, MissionKind kind, int n = 1, string today = null)
         {
-            today = today ?? Clock?.Invoke();
+            today = today ?? GameClock.Today ?? Clock?.Invoke();
             if (string.IsNullOrEmpty(today)) return;
             var m = State(s, today);
             for (int i = 0; i < Dailies.Length; i++) if (Dailies[i].kind == kind) m.counts[i] += n;

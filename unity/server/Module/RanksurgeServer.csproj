@@ -11,6 +11,7 @@
   <ItemGroup>
     <PackageReference Include="Com.Unity.Services.CloudCode.Core" Version="0.0.9" />
     <PackageReference Include="Com.Unity.Services.CloudCode.Apis" Version="0.0.29" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../ci/Rules/Rules.csproj" />

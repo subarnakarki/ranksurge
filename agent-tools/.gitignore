@@ -1,4 +1,3 @@
-server-check/bin/
-server-check/obj/
-max-save/bin/
-max-save/obj/
+# Build output of the .NET tools
+*/bin/
+*/obj/

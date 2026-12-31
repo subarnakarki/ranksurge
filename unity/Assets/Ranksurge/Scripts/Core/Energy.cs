@@ -33,7 +33,7 @@ namespace Ranksurge.Core
 
         static readonly string[] Ranks = { "E", "D", "C", "B", "A", "S" };
 
-        public static long Now() => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        public static long Now() => GameClock.Now;
 
         static EnergyState Of(PlayerSave s) => s.energy ?? (s.energy = new EnergyState());
 
