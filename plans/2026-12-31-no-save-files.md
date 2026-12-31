@@ -128,6 +128,10 @@ an account that skipped the guide; energy could be spent elsewhere between start
 about 25 kinds of cheating, and the time zone. Live in `beta`, an automatic player went through the guide, first fights, summons and
 two phones at once: 9 of 9 runs ended the same on both sides. An action usually takes 80 to 95 ms from a cloud computer.
 
+**The slow first call, measured after 21 quiet minutes:** 15.2 s in all, of which our own code took 0.4 s. The server process had been up for
+11 s by then, so nearly all of it is Unity starting a sleeping server. Faster code can't fix that. The server must be kept awake
+(a scheduled call at least every 10 minutes, which needs one more role on the Unity key), and the game calls `Wake` as soon as it opens.
+
 **Not measured yet:** a full account (600 pieces, 172 KB) on the real server, and all of this from a phone.
 
 **Left as it is today:** quitting an arena fight costs no ticket, so a player can retry until they win. The server could take the
