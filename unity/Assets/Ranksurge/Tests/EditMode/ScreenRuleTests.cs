@@ -63,7 +63,8 @@ namespace Ranksurge.Tests
             StringAssert.IsMatch(@"^if \(_prologue != null\) TutorialPrompt\.Show\([^;]*\); else if \(_rival != null\) ArenaResult\.Open\([^;]*, _review\); else new ResultPanel\([^;]*, _review\)\.Open\(\);\s*$", ends, "a new way for a fight to end");
 
             // Fights that are only worked out: repeats are the one kind, run from one place.
-            CollectionAssert.AreEqual(new[] { "Battle.cs" }, With(core, @"\bnew Battle\("), "only Battle.Run");
+            // FightProof.cs has two that no player sees: the server playing a finished fight again, and the server test in Settings.
+            CollectionAssert.AreEqual(new[] { "Battle.cs", "FightProof.cs", "FightProof.cs" }, With(core, @"\bnew Battle\("), "only Battle.Run and the server's replay");
             CollectionAssert.AreEqual(new[] { "Save.cs" }, With(core, @"\bBattle\.Run\("), "a new mode runs fights in Core");
             CollectionAssert.IsEmpty(With(game, @"\bBattle\.Run\("));
             CollectionAssert.AreEqual(new[] { "MapScreen.cs" }, With(game, @"\.RepeatBreach\("));

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The Cloud Code module: the game's own rules plus the calls the game makes. Published by agent-tools/deploy_server.py. -->
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>RanksurgeServer</AssemblyName>
+    <RootNamespace>Ranksurge.Server</RootNamespace>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Com.Unity.Services.CloudCode.Core" Version="0.0.9" />
+    <PackageReference Include="Com.Unity.Services.CloudCode.Apis" Version="0.0.29" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../ci/Rules/Rules.csproj" />
+  </ItemGroup>
+</Project>
