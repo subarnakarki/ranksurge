@@ -1,0 +1,178 @@
+@ g6m | video 13 director
+$SND birdsong, a bicycle bell far away, leaves, then a thin clear rising tone; running feet.
+13-second bright, dreamlike cinematic anime memory of a morning ten years ago, told by VEYRA's voice over the pictures.
+CHARACTERS. YOUNG VEYRA exactly {veyra-young}, plain dark iron chain on her LEFT wrist. SERA AT THIRTEEN exactly {sera-13}. VEYRA's voice is heard OVER the pictures, soft, low, calm woman's voice with a faint echo; nobody's lips move with it.
+PLACE, first frame to last: the bright morning street of {shelter-day}. $STY
+SHOTS.
+1 (0-4.5s) TRACKING with YOUNG VEYRA's hand gliding along a sunny wall, then into empty air, where it stops as if it touched glass. VEYRA's voice over: "Everyone told me there was nothing behind the sky."
+2 (4.5-9s) CLOSE-UP on her face, curious and happy, white-gold light opening on it; under her palm the air opens like a tall narrow door. VEYRA's voice over: "I only wanted to look. Just once. Just a little."
+3 (9-13s) WIDE: far behind her down the street a silver-haired girl drops her bag and runs, arm stretched out. YOUNG SERA, far off, a girl's scream: "Veyra! Come back! Please, come back!"
+$TALK2
+===
+@ f7a | video 9 director
+$SND soft wind, boots crunching in snow, chain links ringing faintly upward.
+9-second lonely cinematic anime scene without words: KAI leaves alone in the snow.
+CHARACTERS. $KA. Nobody speaks.
+REFERENCES. {sb7o} $PG $PLSNOW $STY
+SHOTS.
+1 (0-3.5s) Like panel 1. LOW: a boot sinks into fresh snow; the camera rises over one single line of footprints to KAI walking away, collar up, small under the huge black sun.
+2 (3.5-6.5s) CLOSE-UP on his face, breath smoking, eyes on the ground; the loose end of the golden chain on his LEFT wrist strains straight up at the sky.
+3 (6.5-9s) His boots stop at the edge of a circle of warm yellow light on the snow. TILT UP slowly from the light toward the steps.
+$MUTE
+===
+@ f7b | video 22 director
+$SND soft wind, a tiny lantern flame, snow sliding off a coat, chain links straining.
+22-second quiet cinematic anime scene: SERA has been waiting for him, and KAI cannot pretend any more.
+CHARACTERS. $SE; $VS, here dry and tender. $KA; $VK, here caught, then desperate, close to tears.
+REFERENCES. {sb7o} $PG $PLSNOW $LANT $STY
+SHOTS.
+1 (0-4.5s) Like panel 2. SERA sits on the steps beside the small lantern, snow on her hair and shoulders. SERA: "You're very loud for somebody who's sneaking out."
+2 (4.5-9s) Like panel 3. KAI, caught, half turned away. KAI: "Go back inside, Sera. It's freezing." SERA, not moving: "You first."
+3 (9-15.5s) Like panel 4. The chain yanks his arm up at the sky; he fights it down, tears it off his wrist and holds it out to her, hand shaking. KAI: "Then take it! Lock it up, throw it in the sea, I don't care! She needs this chain, and I can't hold it much longer!"
+4 (15.5-22s) CLOSE-UP on KAI, voice cracking, he looks nine years old. KAI: "I'm not a hero, Sera! I'm just a kid who picked up the wrong thing in the street!"
+$END
+===
+@ f7c | video 24 director
+$SND soft wind, a tiny lantern flame, a glove on snow, chain links settling and going quiet.
+24-second warm, very emotional cinematic anime scene: SERA tells KAI who he is.
+CHARACTERS. $SE; $VS, here gentle, sure, moved. $KA, listening, eyes wet, silent.
+REFERENCES. {sb7o} $PG $PLSNOW $LANT $STY
+SHOTS.
+1 (0-5.5s) Like panel 5. CLOSE-UP on SERA lit warm by the lantern, looking at it, not at the chain. SERA: "This lantern was never mine either. She left it behind, same as she left me."
+2 (5.5-12s) She lifts it by its ring, the flame lights her eyes. SERA: "But I'm the one who lit it, every night, for ten years. That makes it mine."
+3 (12-20s) She stands up in front of him, snow sliding off her shoulders, face to face. SERA: "And every time somebody needed saving, you ran toward them. That was never the chain, Kai. That was you."
+4 (20-24s) Like panel 6. EXTREME CLOSE-UP: her two gloved hands close his fist round the chain; the chain stops straining and hangs still. TILT UP to KAI, one tear, breathing out.
+$END
+===
+@ f7d | video 22 director
+$SND snow crunching under several boots, armor, soft wind, a great shield landing in snow with a thud.
+22-second funny, warm cinematic anime scene: the friends he was leaving behind are already dressed for war.
+CHARACTERS. $GU; $VG, here hurt, then proud. $NA; $VN, here triumphant, scolding. $KA; $VK, here protesting. $SE smiling, silent.
+REFERENCES. {sb7o} $PG $PLSNOW $STY
+SHOTS.
+1 (0-5s) Like panel 7. KAI turns: GUNHO and NARAE stand in the snow at the foot of the steps. GUNHO: "You were going to fight without us. That hurts my feelings."
+2 (5-8.5s) NARAE marches up to KAI, finger in the air. NARAE: "Forty-two!" KAI, hands up: "I didn't even say it!"
+3 (8.5-12.5s) CLOSE-UP on NARAE, nose to nose with him, eyes wet, grinning. NARAE: "You were about to! It's all over your stupid face!"
+4 (12.5-18s) CLOSE-UP on GUNHO, looking down at KAI. GUNHO: "Somebody once told me to move over, and hold it together."
+5 (18-22s) He plants his great glowing shield in the snow right beside KAI. GUNHO: "So move over, Kai." KAI laughs, wiping his eyes. A huge shadow slides over all of them.
+$END
+===
+@ f7e | video 21 director
+$SND enormous slow wings beating far above, wind rising, a sword drawn, four pairs of boots on stone and snow.
+21-second heroic cinematic anime scene, the promise of the whole season: KAI finally says why he fights.
+CHARACTERS. $SE; $VS, here firm, then almost smiling. $KA; $VK, here fierce, full of heart. $GU and $NA beside them, silent.
+REFERENCES. {sb7o} $PG $PLSNOW $STY
+SHOTS.
+1 (0-3s) Like panel 8. FROM BEHIND: the four of them small, side by side, looking up at vast dark wings crossing the black sun.
+2 (3-7.5s) SERA draws her sword and steps in front of KAI, from habit, one arm out. SERA: "Stay behind me, rookie. And try not to die."
+3 (7.5-14.5s) KAI steps up level with her, gently pushes her arm down; PUSH-IN on his burning eyes, snow whirling. KAI: "Not this time! When I was nine, everybody ran right past me. I swore that one day I'd be the one who stands in front!"
+4 (14.5-17.5s) CLOSE-UP on SERA, looking at him, almost smiling, eyes bright. SERA: "...Took you long enough."
+5 (17.5-21s) LOW ANGLE: all four come down the steps side by side straight at us, coats flying, and stride past the lens on both sides.
+$TALK2 $ACT
+===
+@ g7a | video 23 director
+$SND slow clapping of gloved hands, soft wind, snow, chain links ringing.
+23-second dark cinematic anime scene: VEYRA is proud of KAI, and that is the worst thing that could happen.
+CHARACTERS. $VE; $VV, here loving, proud. $KS; $VK, here breathless, defiant.
+REFERENCES. {sb7e} $PG $PLTERR $STY
+SHOTS.
+1 (0-3s) CLOSE-UP on KAI on one knee in the snow, panting, golden light fading off him; slow clapping behind him; he turns his head.
+2 (3-13s) Like panel 1. LOW ANGLE, slow PUSH-IN: VEYRA under the black sun, clapping slowly, snow on her white hair. VEYRA: "They all told me nobody can keep an Echo. And you kept seven, because you were kind to them." She comes closer. "Do you know what that makes you, little hunter?"
+3 (13-16.5s) KAI pushes himself up, chain in his fist. KAI: "Your worst mistake!"
+4 (16.5-23s) CLOSE-UP on VEYRA, almost sorry for him. VEYRA: "My key." She lifts one gloved hand and turns it in the air like a key in a lock. The sky behind her cracks with white-gold light.
+$END
+===
+@ g7b | video 17 director
+$SND the sky tearing open, a hurricane sucked upward, chain screaming taut, a shield slammed into stone, everyone straining.
+17-second desperate cinematic anime action scene: the sky pulls KAI in, and his friends make a chain of their own.
+CHARACTERS. $KS. $GU; $VG, here roaring. $NA; $VN, here screaming. $SE; $VS, here shouting.
+REFERENCES. {sb7e} $PG $PLTERR $STY
+SHOTS.
+1 (0-2.5s) The white-gold crack opens round the black sun; the golden chain on KAI's LEFT wrist shoots up into it and rips him off his feet.
+2 (2.5-8s) Like panel 2. GUNHO dives and catches KAI's ankle with both steel hands, boots ploughing through snow. GUNHO: "I've got you! And I am not letting go! Not this time!"
+3 (8-12s) NARAE throws her arms round GUNHO's waist, hair flying upward, and screams up at KAI. NARAE: "Kai! Don't you dare tell me you're fine!"
+4 (12-15s) SERA drives her sword into the stone, grabs NARAE's coat. SERA: "We've got you! Everybody, pull!"
+5 (15-17s) CLOSE-UP on KAI in the air, wind tearing at him, looking back down at their joined hands.
+$END
+===
+@ g7c | video 17 director
+$SND the storm muffled as if under water, one slow heartbeat, then seven soft chimes, one for each link let go.
+17-second slow-motion cinematic anime scene, the turning point: KAI understands, and lets go.
+CHARACTERS. $KS; $VK, here calm, full of wonder, then calling out with love.
+REFERENCES. {sb7e} $PG $PLTERR $STY
+SHOTS.
+1 (0-8.5s) SLOW MOTION, CLOSE-UP on KAI floating, snowflakes hanging round him; he looks from his friends' hands to his own fist, clenched round the chain. KAI: "Now I get it. You can kill an Echo, but nobody can keep one. They were never things to keep."
+2 (8.5-13.5s) He smiles, eyes wet, and shouts up at the chain. KAI: "So go on! You carried me far enough! You're free!"
+3 (13.5-17s) Like panel 3. EXTREME CLOSE-UP: his hand OPENS; the golden chain slides off his palm, link after link, and gold light pours out of it until it fills the frame.
+$END
+===
+@ g7d | video 25 director
+$SND a great rush of soft wings and paws and breath, then stillness, snow, a low warm hum.
+25-second emotional cinematic anime scene: the Echoes are free, VEYRA is afraid, and KAI shouts what he believes.
+CHARACTERS. $KS; $VK, here shouting from the heart. $VE; $VV, here for the first time not calm: frightened, shrill. SEVEN ECHOES, huge figures of pure transparent gold light: a crowned goblin, a wolf, an insect knight, a square stone giant, a horned warlord, a tall faceless king with horns, a winged dragon.
+REFERENCES. {sb7e} $PG $PLTERR $STY
+SHOTS.
+1 (0-4s) Like panel 4. KAI lands in the snow; round him the seven golden figures rise and turn toward the open sky; the golden wolf stops and looks back at him.
+2 (4-11.5s) Like panel 5. CLOSE-UP on VEYRA, her smile gone, hand clawing at the empty air. VEYRA: "What are you doing?! I waited ten years for that chain! They'll leave you! They always leave!"
+3 (11.5-21.5s) FAST PUSH-IN on KAI, golden light on his face, he shouts. KAI: "Maybe they will! But you can't lock somebody in and call it home! You leave a light on, and you let them choose!"
+4 (21.5-25s) SLOW: the golden wolf turns round, comes back through the snow and lays its forehead against his hand. Behind it, the other six turn back too.
+$END
+===
+@ g7e | video 16 director
+$SND a low warm hum swelling, seven roars together, chains ringing like bells, the sky slamming.
+16-second triumphant cinematic anime action scene: they stayed.
+CHARACTERS. $KS; $VK, here laughing and crying at once, then the biggest shout of his life. The seven ECHOES of pure gold light, exactly those of the storyboard panel 4.
+REFERENCES. {sb7e} $PG $PLTERR $STY
+SHOTS.
+1 (0-6.5s) CLOSE-UP on KAI, tears running, laughing. KAI: "They stayed... You idiots, you stayed!"
+2 (6.5-11s) LOW ANGLE, camera circling: he throws his arm up, all seven rear up round him, the chain leaps back into his hand by itself. KAI: "Then come on! One last time, all of us together! TETHER STORM!"
+3 (11-16s) WIDE: seven streaks of gold race up into the sky trailing golden chains, wind round the black sun and drag it back into the crack; white-gold light floods down.
+$END
+===
+@ g7f | video 18 director
+$SND a howling wind going thin, light humming, snow.
+18-second heartbreaking cinematic anime scene: SERA offers VEYRA the bed she once gave her.
+CHARACTERS. $SE; $VS, here screaming, crying, loving. $VE, silent, inside a narrow closing crack of white-gold light.
+REFERENCES. {sb7e} $PG $PLTERR $STY
+SHOTS.
+1 (0-5.5s) SERA runs across the snow, past the lens, to the last narrow crack of light, VEYRA inside it, and throws out her open gloved hand. SERA: "Veyra! Take my hand! I'm angry, and I'm going to be angry for years!"
+2 (5.5-12.5s) CLOSE-UP on SERA, leaning in as far as she can, tears blowing sideways. SERA: "But there's a bed for you! There's always been a bed! Come home!"
+3 (12.5-18s) Like panel 6. OVER SERA'S HAND on VEYRA: she looks at the hand; her own hand rises, trembling, until the fingertips nearly touch. Then it stops.
+$END
+===
+@ g7g | video 21 director
+$SND wind going thin, a tone fading out; at 17s the light closes with a soft click, then only falling snow.
+21-second quiet cinematic anime goodbye: VEYRA cannot come home.
+CHARACTERS. $VE; $VV, here tender, ashamed, small. $SE, silent, crying.
+REFERENCES. {sb7e} $PG {sbx} is a second storyboard page, same rule. $PLTERR $STY
+SHOTS.
+1 (0-6s) CLOSE-UP on VEYRA inside the crack of light, tears in her pale eyes, she looks at SERA as if at a grown daughter. VEYRA: "Oh, Sera. You turned out so much better than me."
+2 (6-11.5s) She draws her hand slowly back. VEYRA: "There are other cities. Other doors. I can't stop now."
+3 (11.5-16.5s) EXTREME CLOSE-UP, almost a whisper, like a child. VEYRA: "But leave the light on. Just in case."
+4 (16.5-21s) Like panel 8 of the second page. The crack closes to a hair-thin line and is gone; SERA's open hand reaches into empty, falling snow. She slowly closes it.
+$END
+===
+@ g7h | video 17 director
+$SND soft snow, a pot bubbling, bowls set on wood, a lantern creaking, quiet slurping.
+17-second warm, peaceful cinematic anime scene at the ramen stall after the war.
+CHARACTERS. $KS, his armor dimmed, tired and at peace, no floating disc; $VK, here soft. $SE; $VS, here soft, teasing. $GU, awake, eating carefully with his left hand. $NA, asleep against his arm.
+REFERENCES. {sb7e} $PG $PLRAMEN $STY
+SHOTS.
+1 (0-4s) Like panel 7. CLOSE TRACKING along the wooden counter: old weathered hands set down one, two, three, FOUR steaming white bowls; beside them the golden chain lies quietly.
+2 (4-8s) Like panel 8. WIDE from outside through the snow: four friends on stools under one lantern, NARAE asleep against big GUNHO.
+3 (8-14s) TWO-SHOT on SERA and KAI, shoulder to shoulder. SERA, turning her cup: "You know, most E-ranks would have run." KAI, half a smile: "Most. Not all."
+4 (14-17s) CLOSE-UP on SERA, looking at him sideways. SERA: "So? How do you feel?" KAI slurps his noodles and thinks about it.
+$END
+===
+@ g7i | video 20 director
+$SND soft snow, a pot bubbling, a lantern creaking, slow breathing.
+20-second warm, funny, very tender cinematic anime scene, the last words of the season.
+CHARACTERS. $KS, tired and at peace, no floating disc; $VK, here soft, honest. $NA, eyes closed, half asleep against GUNHO's arm; $VN, here sleepy, mumbling. $GU, still, smiling. $SE, smiling, silent.
+REFERENCES. {sb7e} $PG $PLRAMEN $STY
+SHOTS.
+1 (0-3s) CLOSE-UP on KAI, noodles in his mouth. He swallows. KAI: "I'm fine."
+2 (3-6s) CLOSE-UP on NARAE, eyes closed, not moving, cheek on GUNHO's steel arm. NARAE: "...Forty-three."
+3 (6-10s) KAI puts his chopsticks down, looks at the three of them, and it is true. KAI: "No. I mean it this time."
+4 (10-15s) CLOSE-UP on NARAE, eyes still closed, a slow smile. NARAE: "I know. That makes three."
+5 (15-20s) EXTREME CLOSE-UP straight down on KAI's bowl: one single ring runs across the broth, warm lantern mirrored in it; the camera TILTS UP to the paper lantern swaying in the snow, until its warm light fills the picture.
+$END

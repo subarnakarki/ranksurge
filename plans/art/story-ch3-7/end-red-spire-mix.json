@@ -1,0 +1,12 @@
+{
+ "narration": [],
+ "effects": [
+  {
+   "file": "rain.wav",
+   "at": 0,
+   "loop_until": 60.38,
+   "volume": 0.8
+  }
+ ],
+ "out_db": 2.0
+}

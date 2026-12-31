@@ -1,0 +1,9 @@
+@ g5i | video 9 director
+$SND steady rain, one paper lantern creaking on a string, a small flame.
+9-second quiet, sad cinematic anime scene: SERA, home again, finally says it.
+CHARACTERS. $SE; $VS, here empty, very quiet, close to tears. Nobody else.
+$PLDOOR $STY
+SHOTS.
+1 (0-3s) EXTREME CLOSE-UP: one golden spark drifts down through the rain and becomes the flame inside the old lantern; the camera slides off the flame to SERA's face beside it, wet, lit warm, eyes red.
+2 (3-9s) CLOSE-UP, very slow PUSH-IN, she looks only at the flame. SERA: "She could see it, Kai. Every single night. And I never once let it go out."
+$END

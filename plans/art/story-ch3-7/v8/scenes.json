@@ -1,0 +1,900 @@
+{
+ "open-subway-9": {
+  "whole": true,
+  "clips": [
+   "black",
+   "f3a",
+   "f3b",
+   "f3cl",
+   "f3d",
+   "f3e",
+   "f3f",
+   "o3f"
+  ],
+  "bed": "hum.wav",
+  "volume": 0.35,
+  "narration": [
+   [
+    "n3a.wav",
+    "black",
+    0.5
+   ]
+  ],
+  "say": "Everyone in Kaelport knows somebody who took the train the day the sky broke, and never came home. Gunho remembers all of them. Careful. Step around that one. Please. Whoa. What kind of monster bends solid iron like that? A frightened one. Those are my hands, Kai. I was a riot officer. They ordered me to shut this gate, and there were still people on the stairs. So I held it open. All by yourself?! For how long? Until my arms gave out. Eleven people made it through. It wasn't long enough. Tell that to the eleven, big guy. Gunho... please tell me that ceiling always had eyes. Hundreds of them. Don't run. Don't even breathe. Hold on. We're standing right under them, and they don't even care. What are they looking at? They walked right past us! It's like rush hour down here. Every one of them is late for the same job. Then who do they work for? No, no, no. Not now! Why do you always pick the worst possible time?! Get behind me, Kai! This time I'll hold! I'll hold as long as it takes! You already held that gate alone, Gunho! You've been holding it for ten years! So move over. Tonight we hold it together!",
+  "music": [
+   [
+    "calm",
+    "black",
+    0,
+    0.4
+   ],
+   [
+    "tense",
+    "f3cl",
+    10.8,
+    0.35
+   ],
+   [
+    "none",
+    "f3e",
+    10.5,
+    0
+   ],
+   [
+    "battle",
+    "f3f",
+    1.5,
+    0.4
+   ]
+  ]
+ },
+ "end-subway-9": {
+  "whole": true,
+  "clips": [
+   "g3a",
+   "g3b",
+   "e3b",
+   "g3c",
+   "g3d",
+   "g3e",
+   "g3f",
+   "e3g"
+  ],
+  "bed": "hum.wav",
+  "volume": 0.35,
+  "narration": [
+   [
+    "n3b.wav",
+    "g3b",
+    9.2
+   ]
+  ],
+  "say": "None... shall pass. She told me... hold this gate... until I return. Look at you! You can't even stand! She's not coming back for you! Then I will hold it... a little longer. ...You and Gunho would have gotten along. The Warlord wanted a crown. The wolf wanted its pack back. This one only wanted somebody to say it: you did enough. You can rest now. Kai. You need to see this. It's the whole city. The market. The harbor. And this light... this is us. Every breach we ever fought, all on one line. They weren't accidents. Somebody planned this! That lantern's crooked. She always drew it crooked. I used to tease her about it. Sera... who did? Veyra. I was a kid with nowhere to go, and she opened the door. Where is she now? They said the Surge took her. I looked for a year. In the end I buried an empty box, just so I'd have somewhere to bring flowers. But if she drew this... Don't. Don't say it out loud. Not until I can. Uh, guys? This isn't me! My arm's moving by itself! It's pointing at the towers. It wants you to go there. So now my own arm gives me orders? Fine! Whoever drew this map, I'm going to be standing there when they show up!",
+  "music": [
+   [
+    "tense",
+    "g3a",
+    0,
+    0.35
+   ],
+   [
+    "grief",
+    "g3b",
+    3.5,
+    0.45
+   ],
+   [
+    "tense",
+    "g3c",
+    0,
+    0.35
+   ],
+   [
+    "grief",
+    "g3d",
+    1.5,
+    0.42
+   ],
+   [
+    "tense",
+    "g3f",
+    0,
+    0.35
+   ],
+   [
+    "calm",
+    "e3g",
+    0.5,
+    0.5
+   ]
+  ]
+ },
+ "end-skyline": {
+  "whole": true,
+  "clips": [
+   "g4a",
+   "e4c",
+   "g4b",
+   "g4c",
+   "g4d",
+   "g4e",
+   "g4f",
+   "e4g"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.5,
+  "music": [
+   [
+    "battle",
+    "g4a",
+    0,
+    0.38
+   ],
+   [
+    "none",
+    "g4b",
+    4.4,
+    0
+   ],
+   [
+    "grief",
+    "g4c",
+    3,
+    0.4
+   ],
+   [
+    "tense",
+    "g4d",
+    0.5,
+    0.35
+   ],
+   [
+    "dread",
+    "g4e",
+    8.5,
+    0.4
+   ],
+   [
+    "calm",
+    "g4f",
+    3.5,
+    0.42
+   ]
+  ],
+  "say": "There you are again. The same black sun. Somebody put that thing inside you, didn't they? Then hold still, big guy. I'm taking it out! Surge Hook! Ngh... it's cold. Why is it so cold...? ...Ow. Did we win? You idiot! Your heart stopped! I was counting the seconds, and you were gone! Sorry. I'll try to die quieter next time. There is no next time! Do you hear me?! Wait. Stop talking. ...Kai, there are two. Two what? Heartbeats. One of them is yours. I saw that. You died on this roof, and then you got back up. What in the world are you? You first! That black sun was in the harbor, and now it's here. Everyone else screams when they see it. So why aren't you even surprised?! Go home. Both of you. I was never on this roof. Please. My daughter still thinks we're the ones protecting this city. He should have arrested us. He had every reason to. He wasn't angry, Sera. He was terrified. And not of me."
+ },
+ "open-red-spire": {
+  "whole": true,
+  "clips": [
+   "f5a",
+   "f5b",
+   "f5c",
+   "f5d",
+   "f5e",
+   "f5f",
+   "o5f"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.5,
+  "narration": [
+   [
+    "n5a.wav",
+    "f5a",
+    0.4
+   ]
+  ],
+  "music": [
+   [
+    "tense",
+    "f5a",
+    0,
+    0.4
+   ],
+   [
+    "calm",
+    "f5c",
+    0,
+    0.4
+   ],
+   [
+    "grief",
+    "f5d",
+    1,
+    0.42
+   ],
+   [
+    "battle",
+    "f5e",
+    0.8,
+    0.42
+   ],
+   [
+    "grief",
+    "f5f",
+    1,
+    0.42
+   ]
+  ],
+  "say": "Six guilds came for the Red Spire. For the money, for the glory, for the front page. They were so busy fighting each other that nobody asked why it was glowing. Shouldn't we help somebody? Which side? I don't know, the one that's losing? Look closer. They're all losing. Okay, stop. You haven't yelled at me since the subway. I tripped over my own chain this morning and you didn't say one word. What's wrong? I'm fine. Hey, that's my line. I only say it when it isn't true. What if she's up there, Kai? What if she's been alive this whole time? Half of me wants to run up those stairs and hug her. The other half brought a sword. They waited for us. They let all six guilds walk right in... It wanted a crowd! Everybody get away from the tower! Move! She used to put a light in the highest window. It meant: come in, there's room for you. Kai... that's her light. Then let's go knock. And if it's a trap, I'll carry you out myself. You'd drop me. Only once!"
+ },
+ "end-red-spire": {
+  "whole": true,
+  "clips": [
+   "g5a",
+   "g5b",
+   "g5c",
+   "g5d",
+   "g5e",
+   "g5f",
+   "g5g",
+   "g5h",
+   "g5i",
+   "e5i"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.4,
+  "music": [
+   [
+    "battle",
+    "g5a",
+    0,
+    0.35
+   ],
+   [
+    "dread",
+    "g5c",
+    0,
+    0.42
+   ],
+   [
+    "battle",
+    "g5g",
+    1,
+    0.4
+   ],
+   [
+    "dread",
+    "g5h",
+    0,
+    0.42
+   ],
+   [
+    "grief",
+    "g5i",
+    0,
+    0.5
+   ]
+  ],
+  "say": "Ha! All of you came running, for one shiny rock! She said you would! She knows this city's greed better than you do! Who's she?! Who sent you?! You will see, little chain! She is... No. No! I did everything you asked! Your war's over, big mouth! You're coming with me! Oh, look at you. You cut your hair. It suits you, Sera. Don't. Don't you dare talk like you just came back from the shops! I was thirteen! I slept beside that door for a year, so I'd hear you knock! And you kept my lantern lit. All this time. So you could find your way home! I know, sweetheart. I could see it. You... could see it? From where? From the other side. Every single night, that one little light. I could have come home whenever I liked. I'd just found something better. That's enough! You don't get to smile at her like that! And you must be the boy. You've taken such good care of my chain. It's my chain! I've bled on every link of it! Have you? Then let's see which of us it remembers. I don't care who made you! I'm the one who picked you up! So hold... ON! Wonderful! Five Echoes, and still so stubborn! Bring me two more, little hunter. I'll be waiting where it all began. I'm not bringing you anything! I'm coming to drag you home, and you're going to look her in the eye and say you're sorry! She could see it, Kai. Every single night. And I never once let it go out."
+ },
+ "open-rift-core": {
+  "whole": true,
+  "clips": [
+   "f6a",
+   "f6b",
+   "f6c",
+   "f6d",
+   "f6e",
+   "f6f",
+   "o6e"
+  ],
+  "bed": "wind.wav",
+  "volume": 1.2,
+  "narration": [
+   [
+    "n6a.wav",
+    "f6a",
+    0.4
+   ]
+  ],
+  "music": [
+   [
+    "calm",
+    "f6a",
+    0,
+    0.42
+   ],
+   [
+    "tense",
+    "f6d",
+    0,
+    0.38
+   ],
+   [
+    "grief",
+    "f6e",
+    8,
+    0.38
+   ],
+   [
+    "battle",
+    "f6f",
+    14,
+    0.35
+   ]
+  ],
+  "say": "Ten years ago this was just a street. Somebody was hanging up laundry. Somebody was late for school. ... That one was me. Your staff's humming. Is somebody hurt? It's been doing that since the towers. I checked Sera. I checked Gunho. I even checked the cat! It only hums when I stand next to you. I'm fine. Forty-one! Forty-one what? Times you've told me you're fine! I write them down! And you know how many were true? Two! ...You write them down? I'm your medic, dummy! I can't fix it if you won't tell me where it hurts! Kai, there must be a hundred of them. Why aren't they attacking? Maybe they're shy. They're kneeling. Kai... they're kneeling to you. Don't say it. Please don't say it. You leave half your dinner out for that cat, and you think nobody sees. No monster does that. That's what I was going to say. Narae. If I come out of there and I'm not me anymore... Then I'll drag you back by this sleeve and fix you! I fix people, remember? So hold still. I'm not letting go."
+ },
+ "end-rift-core": {
+  "whole": true,
+  "clips": [
+   "g6a",
+   "e6b",
+   "g6m",
+   "e6d",
+   "g6b",
+   "g6c",
+   "e6g",
+   "g6d",
+   "e6j"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.25,
+  "narration": [],
+  "music": [
+   [
+    "dread",
+    "g6a",
+    0,
+    0.4
+   ],
+   [
+    "grief",
+    "g6m",
+    0,
+    0.45
+   ],
+   [
+    "dread",
+    "e6d",
+    1,
+    0.42
+   ],
+   [
+    "calm",
+    "g6c",
+    0,
+    0.42
+   ],
+   [
+    "none",
+    "g6c",
+    13,
+    0
+   ],
+   [
+    "dread",
+    "e6g",
+    0.6,
+    0.45
+   ],
+   [
+    "grief",
+    "g6d",
+    12,
+    0.38
+   ]
+  ],
+  "say": "I remember that chain, child. I was the first to walk through the door it held open. Then you saw who opened it. Show me! I've carried this thing for ten years. I've got a right to know! Yes. But you will not thank me. Everyone told me there was nothing behind the sky. I only wanted to look. Just once. Just a little. Veyra! Come back! Please, come back! It was her. She did this to all of us. And the thing that held the door open... I've been wearing it since I was nine. It's closed! You did it, you really did it! Ten years, Kai! It's over! Ow, ow! Ribs! Medic! I am the medic! I'm sorry, I'm just so happy, I... Kai. Why is it still humming? That's not what a door sounds like when it closes. Kai, what did we just do? It was never a door. It was a lock. Every Echo I took, every rank I climbed, I was so proud of it... And all that time I was turning the key for her."
+ },
+ "open-hollow-sun": {
+  "whole": true,
+  "clips": [
+   "f7a",
+   "f7b",
+   "f7c",
+   "f7d",
+   "o7e",
+   "f7e",
+   "o7g"
+  ],
+  "bed": "wind.wav",
+  "volume": 1.0,
+  "narration": [
+   [
+    "n7a.wav",
+    "f7a",
+    2
+   ]
+  ],
+  "music": [
+   [
+    "calm",
+    "f7a",
+    0,
+    0.45
+   ],
+   [
+    "tense",
+    "f7b",
+    8.5,
+    0.3
+   ],
+   [
+    "grief",
+    "f7c",
+    0,
+    0.42
+   ],
+   [
+    "dread",
+    "f7d",
+    19.5,
+    0.42
+   ],
+   [
+    "battle",
+    "f7e",
+    3,
+    0.42
+   ]
+  ],
+  "say": "All year I wanted to be stronger. I never once asked who needed me to be. You're very loud for somebody who's sneaking out. Go back inside, Sera. It's freezing. You first. Then take it! Lock it up, throw it in the sea, I don't care! She needs this chain, and I can't hold it much longer! I'm not a hero, Sera! I'm just a kid who picked up the wrong thing in the street! This lantern was never mine either. She left it behind, same as she left me. But I'm the one who lit it, every night, for ten years. That makes it mine. And every time somebody needed saving, you ran toward them. That was never the chain, Kai. That was you. You were going to fight without us. That hurts my feelings. Forty-two! I didn't even say it! You were about to! It's all over your stupid face! Somebody once told me to move over, and hold it together. So move over, Kai. Stay behind me, rookie. And try not to die. Not this time! When I was nine, everybody ran right past me. I swore that one day I'd be the one who stands in front! ...Took you long enough."
+ },
+ "end-hollow-sun": {
+  "whole": true,
+  "clips": [
+   "e7a",
+   "e7b",
+   "g7a1",
+   "g7a2",
+   "g7b",
+   "g7c",
+   "g7d",
+   "g7e",
+   "g7f",
+   "g7g",
+   "g7h",
+   "g7i",
+   "e7h"
+  ],
+  "bed": "wind.wav",
+  "volume": 0.7,
+  "narration": [
+   [
+    "n7b.wav",
+    "e7a",
+    0.5
+   ]
+  ],
+  "music": [
+   [
+    "battle",
+    "e7a",
+    0,
+    0.35
+   ],
+   [
+    "dread",
+    "g7a1",
+    0,
+    0.42
+   ],
+   [
+    "battle",
+    "g7b",
+    0,
+    0.4
+   ],
+   [
+    "grief",
+    "g7c",
+    3,
+    0.45
+   ],
+   [
+    "dread",
+    "g7d",
+    3,
+    0.38
+   ],
+   [
+    "battle",
+    "g7d",
+    16,
+    0.4
+   ],
+   [
+    "grief",
+    "g7f",
+    0,
+    0.42
+   ],
+   [
+    "calm",
+    "g7h",
+    0,
+    0.5
+   ]
+  ],
+  "say": "Seven Echoes. Everybody said it couldn't be done. ... I should have asked who was counting. They all told me nobody can keep an Echo. Do you know what that makes you, little hunter? Your worst mistake! My key. I've got you! And I am not letting go! Not this time! Kai! Don't you dare tell me you're fine! We've got you! Everybody, pull! Now I get it. You can kill an Echo, but nobody can keep one. They were never things to keep. So go on! You carried me far enough! You're free! What are you doing?! I waited ten years for that chain! They'll leave you! They always leave! Maybe they will! But you can't lock somebody in and call it home! You leave a light on, and you let them choose! They stayed... You idiots, you stayed! Then come on! One last time, all of us together! TETHER STORM! Veyra! Take my hand! I'm angry, and I'm going to be angry for years! But there's a bed for you! There's always been a bed! Come home! Oh, Sera. You turned out so much better than me. There are other cities. Other doors. I can't stop now. But leave the light on. Just in case. You know, most E-ranks would have run. Most. Not all. So? How do you feel? I'm fine. ...Forty-three. No. I mean it this time. I know. That makes three."
+ },
+ "prologue": {
+  "whole": true,
+  "clips": [
+   "p0a",
+   "p0b",
+   "p0c",
+   "p0d",
+   "r0f",
+   "p0e",
+   "p0f",
+   "r0e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [
+   [
+    "n0a.wav",
+    "p0a",
+    3.2
+   ],
+   [
+    "n0b.wav",
+    "p0c",
+    11.8
+   ],
+   [
+    "n0e.wav",
+    "r0f",
+    4.9
+   ]
+  ],
+  "music": [
+   [
+    "grief",
+    "p0a",
+    0,
+    0.42
+   ],
+   [
+    "calm",
+    "p0b",
+    0.6,
+    0.32
+   ],
+   [
+    "none",
+    "p0c",
+    1.4,
+    0
+   ],
+   [
+    "dread",
+    "p0c",
+    3,
+    0.4
+   ],
+   [
+    "battle",
+    "p0d",
+    0,
+    0.36
+   ],
+   [
+    "none",
+    "r0f",
+    0,
+    0
+   ],
+   [
+    "calm",
+    "p0e",
+    3.5,
+    0.3
+   ],
+   [
+    "tense",
+    "p0f",
+    0,
+    0.36
+   ],
+   [
+    "none",
+    "r0e",
+    0,
+    0
+   ]
+  ],
+  "say": "Ten years ago, the sky broke. I was nine. Everybody ran. ... Nobody stopped. That's your third bowl, kid. And you still haven't paid for the first! Put it on my tab. When I'm S-rank, I'll buy you the whole street! You're an E-rank. So far! ...That's weird. Echoes. You can kill one. Nobody can keep one. Kid! The way out is over here! I know! Hey. Hey, look at me. I've got you. See the noodle man? Run to him, and don't look back. Go! Hunters are ranked from S down to E. I'm an E. That means I'm supposed to run too. I had that one! You really didn't. You're an E-rank. Most E-ranks run the first time a breach opens in front of them. Most. Not all. That wasn't a compliment. Too late, I'm keeping it! What is that chain doing? No idea! It's never done this before! Hey! Stop that! Heel! Then stay behind me, rookie. And try not to die. You say that to everybody? Only the ones I think might listen. That was the night the market woke. And so did my chain."
+ },
+ "open-old-market": {
+  "whole": true,
+  "clips": [
+   "h1a",
+   "h1b",
+   "h1c",
+   "r1h"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [],
+  "music": [
+   [
+    "tense",
+    "h1a",
+    0,
+    0.4
+   ],
+   [
+    "calm",
+    "h1b",
+    0,
+    0.3
+   ],
+   [
+    "dread",
+    "h1c",
+    0,
+    0.42
+   ],
+   [
+    "battle",
+    "h1c",
+    11,
+    0.42
+   ],
+   [
+    "none",
+    "r1h",
+    0,
+    0
+   ]
+  ],
+  "say": "Six streets in one night. And look, they're not eating any of it. Goblins never share. So why is it all going into one pile? Because somebody bigger told them to. Wait. That's the noodle man's pot! I eat out of that pot! Focus, rookie. My team is an hour away. We watch, we count, and we wait. There are people hiding in those houses, Sera. They don't have an hour! And you have one chain and no plan. I've got half a plan! Which half? The jumping. ...Okay. That's somebody bigger. You again? You want him? Yeah. Me too. Hey, Your Majesty! I want that pot back! That is NOT a plan!"
+ },
+ "end-old-market": {
+  "whole": true,
+  "clips": [
+   "i1a",
+   "i1b",
+   "i1c",
+   "i1d",
+   "r1i",
+   "i1e",
+   "i1f",
+   "i1g",
+   "i1h",
+   "r1e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [
+   [
+    "n1a.wav",
+    "r1i",
+    0.2
+   ]
+  ],
+  "music": [
+   [
+    "dread",
+    "i1a",
+    0,
+    0.38
+   ],
+   [
+    "battle",
+    "i1b",
+    0,
+    0.42
+   ],
+   [
+    "dread",
+    "i1c",
+    1.5,
+    0.4
+   ],
+   [
+    "battle",
+    "i1d",
+    0,
+    0.42
+   ],
+   [
+    "none",
+    "r1i",
+    0,
+    0
+   ],
+   [
+    "dread",
+    "i1e",
+    0,
+    0.34
+   ],
+   [
+    "calm",
+    "i1f",
+    0,
+    0.4
+   ],
+   [
+    "none",
+    "r1e",
+    0,
+    0
+   ]
+  ],
+  "say": "Little hunter. You come to me alone? Your bones will make a fine crown! Find somebody else's! I'm still using mine! You're fast for a big guy! But I'm faster! Surge Hook! And this one's for the noodle man! TETHER STORM! On my knees... to an E-rank? No! I was promised a kingdom! She promised me! She? Who's she?! Oh no, you don't! Everybody says nobody can keep an Echo! Well, nobody ever asked me! Get... IN HERE! It wanted that crown so badly. For one second... I wanted it too. You... bound it? Nobody can do that. Nobody has ever done that! How did you-- Move, move, coming through! Hold still. I'm Narae. I fix people. Who grabs a burning chain with his bare hand?! I'm fine. That's one. One what? Never mind. Give me the other hand. Gunho. I stand in front of people. That's it? That's the whole introduction? It's a big job. The Lantern House has a bed free. It's small, and the roof leaks. But there's always a light on, and nobody asks where you came from. What's the catch? Narae cooks. I heard that! ...Lead the way."
+ },
+ "end-harbor-7": {
+  "whole": true,
+  "clips": [
+   "k2a",
+   "k2b",
+   "r2r",
+   "k2c",
+   "k2d",
+   "k2e",
+   "k2fs",
+   "k2g",
+   "r2e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [],
+  "music": [
+   [
+    "battle",
+    "k2a",
+    0,
+    0.38
+   ],
+   [
+    "grief",
+    "k2b",
+    0,
+    0.45
+   ],
+   [
+    "none",
+    "r2r",
+    0,
+    0
+   ],
+   [
+    "tense",
+    "k2c",
+    0,
+    0.38
+   ],
+   [
+    "dread",
+    "k2d",
+    0,
+    0.42
+   ],
+   [
+    "grief",
+    "k2e",
+    0,
+    0.4
+   ],
+   [
+    "calm",
+    "k2fs",
+    0,
+    0.45
+   ],
+   [
+    "none",
+    "r2e",
+    0,
+    0
+   ]
+  ],
+  "say": "Come on, then! What are you waiting for?! ...It isn't coming. It can barely stand. And it still won't leave those crates. You're not hunting. You're guarding. Somebody told you to stay... and then they never came back for you. Then come with me! You've waited long enough! Nobody's leaving you behind again! Kai, there's a mark on this one. A black sun. This one too... They all have it! Somebody made these! Hey! What are you doing?! Let go! Kai, your arm! It isn't me! It's the chain! It wants them! I said... NO! Are you all right? I'm fine. Fourteen. Forget the smugglers, Narae. Somebody left that wolf here to die for a box. I want to meet whoever draws that sun. It's three in the morning, and it's pouring. Does that thing ever go out? Not while I'm here. Who is it for? Somebody who might be lost. Go to bed, Kai. You smell like wet wolf. Don't tell anybody."
+ },
+ "open-harbor-7": {
+  "whole": true,
+  "clips": [
+   "j2a",
+   "j2b",
+   "j2c",
+   "j2dl",
+   "j2e",
+   "r2o"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.25,
+  "narration": [],
+  "music": [
+   [
+    "calm",
+    "j2a",
+    0,
+    0.4
+   ],
+   [
+    "grief",
+    "j2b",
+    3,
+    0.4
+   ],
+   [
+    "tense",
+    "j2c",
+    0,
+    0.4
+   ],
+   [
+    "dread",
+    "j2dl",
+    0,
+    0.42
+   ],
+   [
+    "battle",
+    "j2e",
+    5.5,
+    0.32
+   ],
+   [
+    "none",
+    "r2o",
+    0,
+    0
+   ]
+  ],
+  "say": "Let me see that hand. Does it still hurt? I'm fine. That's nine. Are you counting something? Nope! Sera isn't sleeping, you know. She sits up all night drawing that chain and asking herself how you did it. If she finds out, I hope she tells me. Where did you even get it? Off the street, the day the sky broke. Everybody was running, and it was just lying there. I guess nobody wanted either of us. ...Well. That was stupid of them. Kai, look! Those are breach hounds! On a leash! And the men aren't even scared! You can't tame an Echo. Everybody knows that. So who taught them how? Okay. Something out there scares the monsters. You stay up here. Excuse me? I'm your medic! I go where the bleeding is, and you bleed all the time! That was once! That was Tuesday!"
+ },
+ "open-skyline": {
+  "whole": true,
+  "clips": [
+   "f4a",
+   "f4b",
+   "f4c",
+   "f4e",
+   "f4f",
+   "o4e"
+  ],
+  "bed": "rain.wav",
+  "volume": 0.3,
+  "narration": [
+   [
+    "n4a.wav",
+    "f4a",
+    0.4
+   ],
+   [
+    "n4b.wav",
+    "f4f",
+    2
+   ]
+  ],
+  "music": [
+   [
+    "calm",
+    "f4a",
+    0,
+    0.42
+   ],
+   [
+    "tense",
+    "f4b",
+    0,
+    0.38
+   ],
+   [
+    "dread",
+    "f4e",
+    0,
+    0.4
+   ],
+   [
+    "battle",
+    "f4e",
+    2.4,
+    0.42
+   ],
+   [
+    "dread",
+    "f4f",
+    1,
+    0.42
+   ]
+  ],
+  "say": "The day after the sky broke, this city started building. Higher every year. I used to think that was courage. Then the buildings started moving. Riftwarden Bureau! This street is closed. Rank and registration, hunter, and don't waste my evening. Okay, but you might want to sit down for this one. E-rank. No... D. C? It's still climbing! B?! That's impossible! Yeah, it does that. Sorry about your scanner. Was it expensive? Get your people off this street! Now! On whose authority? The Bureau gives the orders here, Miss Vance! On his! Go on, ask to see his papers! I could feel it through the whole street. One giant heartbeat. What scared me wasn't how big it was. What scared me was that mine kept time with it."
+ }
+}

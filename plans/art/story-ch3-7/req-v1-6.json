@@ -1,0 +1,200 @@
+{
+ "names": [
+  "e7b",
+  "e7c",
+  "e7d",
+  "e7e",
+  "e7g",
+  "e7h"
+ ],
+ "requests": [
+  {
+   "index": 60,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: metal scales locking one by one, a deep bell-like ring, then wind.\n\nKAI starts at full rank A, exactly <<<image_1>>>, and ends at rank S, exactly <<<image_2>>> and exactly the picture <<<image_3>>>; face exactly <<<image_4>>>, black hair with one orange streak. Place <<<image_5>>>.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nSHOTS. (0-5s) Kai from the waist up, face whole and three-quarter front: black and gold embers whirl round him; black-gold dragon scales close over both shoulders plate by plate, the edges of his coat turn gold, a plain black disc with a thin gold ring opens behind his head. (5-10s) The picture <<<image_3>>>: every link of the chain on his LEFT forearm lights gold, one after another. He opens his eyes, stunned.\n\nOne voice from off screen, Kai's lips stay closed: VEYRA, a soft, low, calm woman's voice with a faint echo, between second 4.5 and second 9: \"Seven Echoes in one chain. Thank you, little hunter.\" Only these words. No subtitles, no text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "8f660616-bbe9-44d1-a1a1-3bef5ba9b2fc"
+     },
+     {
+      "role": "image_references",
+      "value": "655b579b-cc60-484b-a147-3dbc4abf6124"
+     },
+     {
+      "role": "image_references",
+      "value": "729b455f-1b00-4afa-87b3-b7769e08ed75"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "f48bb991-c6c3-4c2e-b64c-82c0efea48ae"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 10,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 61,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a very low note, the sky cracking softly like ice, wind.\n\nThe picture IS <<<image_1>>>. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nVEYRA, exactly <<<image_2>>>: tall woman, very long silver-white hair, pale violet eyes, very fair skin, black coat with thin violet edges, black gloves; a soft, low, calm woman's voice with a faint echo. Place <<<image_3>>>.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. Behind her the plain black sun stands still; thin white-gold cracks spread slowly through the sky. (0-2s) She opens her hand toward us, hair drifting, lips closed. (2-5.5s) VEYRA, gentle, sure of it: \"That is the key to the last door.\" (5.5-8s) Her fingers curl, calling the chain.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "78cec776-fdf8-4af7-a651-f980104b71a1"
+     },
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     },
+     {
+      "role": "image_references",
+      "value": "f48bb991-c6c3-4c2e-b64c-82c0efea48ae"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 8,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 62,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a chain snapping tight, boots skidding on snowy stone, four people straining, then the skidding stops.\n\nThe picture IS <<<image_1>>>. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nFRONT, KAI at rank S, exactly <<<image_2>>>: long black coat edged in gold, black-gold dragon scale on both shoulders, dark scaled wing-cape, small black eclipse disc in a gold ring on the chest, a plain black disc with a thin gold ring floating behind his head, bright gold chain; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice. BEHIND in a row GUNHO exactly <<<image_4>>>, NARAE exactly <<<image_5>>>, SERA exactly <<<image_6>>>, all gripping the same golden chain. Place <<<image_7>>>.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-3s) The chain drags Kai a step toward the upper left past the camera; the three behind him throw their weight back and it stops, everybody shaking with effort, lips closed. (3-5s) He looks back at them over his shoulder, surprised, moved. (5-6.5s) He turns his eyes up to the sky past the camera and plants his feet. (6.5-8.8s) KAI, calm, sure: \"A key turns both ways.\" (8.8-11s) He starts to pull.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "602e85e4-6f22-4572-ad96-76f96fd04c8b"
+     },
+     {
+      "role": "image_references",
+      "value": "655b579b-cc60-484b-a147-3dbc4abf6124"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "dbaefbc3-15af-4f0a-b7c9-c1b99ac24ffe"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "f48bb991-c6c3-4c2e-b64c-82c0efea48ae"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 11,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 63,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a chain singing through the air, seven deep rings like bells, one after another, a wolf's howl far off; then one huge door falling shut and SILENCE.\n\nKAI at rank S, exactly <<<image_1>>>, small at the bottom, from behind. The sky and the huge plain black sun with one thin gold ring as in <<<image_2>>>. No other people.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nSHOTS. (0-2.5s) Kai throws the golden chain up into the sky with his whole body. (2.5-6.5s) Seven big shapes made only of gold light ride up along the chain one after another: a goblin crown, a running wolf, an insect knight, a stone giant, a great axe, a horned mask, a winged dragon. (6.5-10s) They circle the black sun, wrap it in golden chains and pull its edges together until it is only a thin closing crack of light.\n\nNobody speaks, all lips closed. No subtitles, no text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "655b579b-cc60-484b-a147-3dbc4abf6124"
+     },
+     {
+      "role": "image_references",
+      "value": "f48bb991-c6c3-4c2e-b64c-82c0efea48ae"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 10,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 64,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: quiet snow, four people breathing, far ordinary city noise: a tram bell, a dog, voices.\n\nThe picture IS <<<image_1>>>. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nFrom left to right GUNHO exactly <<<image_2>>>; KAI at rank S, exactly <<<image_3>>>: long black coat edged in gold, black-gold dragon scale on both shoulders, dark scaled wing-cape, small black eclipse disc in a gold ring on the chest, a plain black disc with a thin gold ring floating behind his head, bright gold chain; face exactly <<<image_4>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin, but without the ring behind his head; low, dry young voice; SERA, exactly <<<image_5>>> and <<<image_6>>>; calm, clear, confident woman's voice; NARAE exactly <<<image_7>>>.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. The chain lies still in Kai's lap the whole time. (0-3s) They sit and breathe, breath white, snow falling, lips closed. (3-4.6s) SERA, soft: \"Rest tonight.\" (4.6-5.8s) Kai turns his eyes to her. (5.8-7.2s) KAI, tired half smile: \"And tomorrow?\" (7.2-8.4s) Sera looks up at the stars. (8.4-11s) SERA, calm: \"Tomorrow we find that crack.\" (11-14s) Nobody moves. All four look up.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f39b9f5e-1823-4e4b-902b-0bc27d26128c"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "655b579b-cc60-484b-a147-3dbc4abf6124"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "dbaefbc3-15af-4f0a-b7c9-c1b99ac24ffe"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 14,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 65,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: quiet snow, wind, a far tram bell, then small flames and lanterns creaking on a string.\n\nThe camera rises slowly from the four people into the sky full of quiet stars, until only stars are in the picture, drifts, and then comes down over warm snowy roofs and comes to rest in the snowy street, one old lantern burning beside the door. The camera arrives by two thirds of the clip and then holds completely still on the last picture: empty, no people, no animals, only the light, the reflections and the weather move. No voices. No text, no logos. Crisp dark cinematic anime, very thin sharp ink lines, hard-edged cel shadows, crushed blacks. No fade, no black frame.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "f39b9f5e-1823-4e4b-902b-0bc27d26128c"
+     },
+     {
+      "role": "end_image",
+      "value": "397da7c9-0b49-41ce-8af8-da16ad80a7d7"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 8,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

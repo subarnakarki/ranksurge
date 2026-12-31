@@ -1,0 +1,386 @@
+{
+ "names": [
+  "k4e2",
+  "k4e3",
+  "k4e4",
+  "k4e5",
+  "k5o1",
+  "k5o2",
+  "k5o4",
+  "k5e1",
+  "k5e2",
+  "k5e3",
+  "k5e4",
+  "k5e5"
+ ],
+ "requests": [
+  {
+   "index": 12,
+   "params": {
+    "prompt": "On the storm rooftops of <<<image_1>>> at night. CLOSE-UP, chest up: KAI at rank B, exactly <<<image_2>>>: black wolf pelt with ember cracks, ONE spiked dark iron pauldron on HIS RIGHT shoulder only, HIS LEFT arm in purple-bronze insect chitin with thin green glowing seams, chain on his LEFT forearm; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. Strong blue light from the right on his face, wind in the pelt, eyes fixed on something huge up to the right past the camera. Cold recognition. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_4>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     },
+     {
+      "role": "image_references",
+      "value": "a653cca6-8440-496a-b10a-45c983fcdd76"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 13,
+   "params": {
+    "prompt": "On the wet rooftop of <<<image_1>>> at night, the storm quiet, dust drifting. Close two-shot from the chest up. LEFT: KAI at early rank A, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin, breathing hard, looking down at his own chest. RIGHT: SERA, exactly <<<image_4>>>, face exactly <<<image_5>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet, one black-gloved hand laid flat on the glowing blue core in his chest plate, blue light between her fingers, looking at his face, worried. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_6>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 14,
+   "params": {
+    "prompt": "On the wet rooftop of <<<image_1>>> at night, a broken stair door behind. From the waist up, facing us: the BUREAU OFFICER, exactly <<<image_2>>>: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye, coat blowing, wet hair, scanner forgotten in his lowered right hand, staring, frightened behind a stiff face. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_3>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     },
+     {
+      "role": "image_references",
+      "value": "4d29d0d6-bf56-4969-9a54-7e0201b93703"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 15,
+   "params": {
+    "prompt": "On the wet rooftop of <<<image_1>>> at night. LEFT: KAI at early rank A, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin, holding out toward us in his RIGHT steel hand a broken dull blue core the size of a melon with a plain BLACK DISC in one thin gold ring burned into it. RIGHT beside him: SERA, exactly <<<image_4>>>, face exactly <<<image_5>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet, her eyes narrowed, looking past the camera. Both from the waist up. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_6>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 16,
+   "params": {
+    "prompt": "The plaza below the red crystal tower of <<<image_1>>> at night, neon red and violet light, wet black stone, six different plain guild banners without lettering. BEHIND, slightly out of focus, a crowd of hunters in different armors brawling with each other. FOREGROUND, from the waist up: LEFT KAI at early rank A, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; RIGHT SERA, exactly <<<image_4>>>, face exactly <<<image_5>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet, arms folded, looking over the brawl past us, dry. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_6>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "2b6dc903-0419-4845-8aa3-a24c228ea6eb"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 17,
+   "params": {
+    "prompt": "The plaza below the red crystal tower of <<<image_1>>> at night. CLOSE-UP from the chest up, slightly low camera: KAI at early rank A, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin, looking UP past the camera, red light sliding over his face, understanding something bad. Winged shadows behind him in the red sky. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_4>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "2b6dc903-0419-4845-8aa3-a24c228ea6eb"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 18,
+   "params": {
+    "prompt": "The plaza below <<<image_1>>> at night, guild banners burning behind, sparks in the air. FOREGROUND RIGHT, chest up: SERA, exactly <<<image_2>>>, face exactly <<<image_3>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet, frozen, looking UP past the camera, a cold thin VIOLET light on her face from above, eyes wide. BEHIND her LEFT: KAI at early rank A, exactly <<<image_4>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_5>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin, looking at her, concerned. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_6>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "2b6dc903-0419-4845-8aa3-a24c228ea6eb"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 19,
+   "params": {
+    "prompt": "On the cracked stone arena of <<<image_1>>> at night: the CRIMSON WARLORD, exactly <<<image_2>>>, on one knee, the broken shaft of his axe in his fist, armor cracked, golden chain wound round his chest, head thrown forward toward us, laughing with bared tusks, red firelight. From the waist up, whole head and horns in the frame. No other people. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_3>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f575c766-c7c4-4b4e-9089-aaac0ea81e62"
+     },
+     {
+      "role": "image_references",
+      "value": "48157466-5973-4078-a736-e1cd4b8897fe"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 20,
+   "params": {
+    "prompt": "On the stone arena of <<<image_1>>> at night, red sparks and a few torn crimson rags in the air. From the waist up: KAI at rank A with the sash, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. The crimson cloth is just settling round his waist. He looks down to the left past the camera, quiet, tired of all this. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_4>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f575c766-c7c4-4b4e-9089-aaac0ea81e62"
+     },
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 21,
+   "params": {
+    "prompt": "At the top of the tower, exactly the place <<<image_1>>>: on the broken steps at the far edge, now seen closer, from the knees up, facing us: VEYRA, exactly <<<image_2>>>: tall woman, very long silver-white hair, pale violet eyes, very fair skin, black coat with thin violet edges, black gloves, a SMALL plain black sun with one thin violet-white ring floating over her raised left palm, violet light behind her, red crystal blades left and right. Calm faint warm smile. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_3>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f86eb96c-39de-4efa-9195-ace747cf1632"
+     },
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 22,
+   "params": {
+    "prompt": "At the top of the tower, <<<image_1>>>, red crystal blades and rain behind. From the chest up: SERA, exactly <<<image_2>>>, face exactly <<<image_3>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet, her sword raised across her body in both black-gloved hands, violet light from the left on her face, eyes wet and furious, fighting to keep the blade still. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_4>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f86eb96c-39de-4efa-9195-ace747cf1632"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 23,
+   "params": {
+    "prompt": "At the top of the tower, <<<image_1>>>. From the thighs up: KAI at rank A with the sash, exactly <<<image_2>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly <<<image_3>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. The golden chain on his LEFT forearm is pulled out straight and tight toward the LEFT edge of the picture by an invisible force, dragging that arm; he leans back against it, one boot dug into the cracked stone, teeth set, glaring to the left past the camera. One single frame of a film, vertical 9:16, not a sheet, not a collage. Exactly the rendering of <<<image_4>>>: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light, high contrast. No brushstrokes, no airbrushed skin, no 3D look. No text, no lettering, no logos. Every face is whole, well inside the frame, three-quarter front, both eyes visible, never in profile, lips closed. Every person has exactly two arms and two hands with five fingers. Skin keeps each person's own sheet tone, never darker, never orange. Nobody except the people named.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f86eb96c-39de-4efa-9195-ace747cf1632"
+     },
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  }
+ ]
+}

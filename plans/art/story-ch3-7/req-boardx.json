@@ -1,0 +1,56 @@
+{
+ "names": [
+  "sbx"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "A film storyboard page in full color, square: a perfectly even grid of EIGHT tall vertical panels, exactly 4 columns and 2 rows, every panel exactly the same size, divided by thin straight solid white lines, no outer border. Read left to right, top row first. Each panel is one finished film frame, framed like a real movie: very different shot sizes and angles from panel to panel (extreme close-ups, over-the-shoulder, low angle, wide), people in motion or in the middle of a feeling, never standing in a row posing for the camera. Eyes look at each other or at what matters, not at us. Nothing crosses from one panel into the next.\nEight separate moments from different scenes. SERA: SERA, exactly <<<image_1>>>, face exactly <<<image_2>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet. OFFICER: exactly <<<image_3>>>, man of about fifty, short grey hair combed back, thin glasses, long dark grey coat, round silver badge. VEYRA: exactly <<<image_4>>>, tall woman, very long silver-white hair, pale violet eyes, black coat with thin violet edges. GUNHO: exactly <<<image_5>>>, big broad man in grey steel armor with gold trim, tall shield with glowing gold honeycomb. KAI changes armor from panel to panel, his face always exactly <<<image_6>>>: black messy hair with ONE bright orange streak, amber eyes, clean light warm skin.\n1: rainy night street, blue storm light: close on the officer, water on his glasses, tired and bitter, looking up at a bent tower. 2: the same street, every window of the tower behind blazing blue: Sera landing in a crouch between us and the officer, coat flying, lightning on her sword. 3: rainy rooftop: Kai as in <<<image_7>>> and Sera from behind and to the side, close together in the rain, watching the officer walk away small through a doorway, Sera frowning. 4: burning terrace, red crystals, violet light: Kai as in <<<image_8>>> stepping in between Sera behind him and Veyra in front; Veyra looks down at the golden chain on his LEFT wrist, not at his face. 5: the same terrace: extreme close-up of Veyra's delighted smile and pale violet eyes, coat dissolving into violet light. 6: snowy stone steps at night: Gunho's great glowing shield planted in the snow right beside Kai, who is as in <<<image_9>>>; Gunho looks ahead, Kai looks up at him. 7: the same steps: Kai stepping up level with Sera, her sword drawn, both seen from the side, she almost smiles. 8: black sky, snow: Sera's open gloved hand reaching for a crack of white-gold light that has closed to a hair-thin line, nothing left to hold.\nRendering: exactly the crisp dark cinematic anime of the character pictures: very thin sharp ink lines, hard-edged cel shadows, deep blacks, blooming light, thin rim light, high contrast, atmosphere, rain or dust in the air. Skin of every person is the clean light tone of their own sheet, never brown, grey or violet. The sheets themselves never appear. No text, letters, numbers, captions, speech bubbles or logos anywhere. No blood.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "4d29d0d6-bf56-4969-9a54-7e0201b93703"
+     },
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "79f7abc4-dd24-4982-adea-4c0c82579672"
+     },
+     {
+      "role": "image_references",
+      "value": "8f660616-bbe9-44d1-a1a1-3bef5ba9b2fc"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  }
+ ]
+}

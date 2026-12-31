@@ -1,14 +1,16 @@
 """Make the story voice clips for Ranksurge with Piper (free, offline text to speech).
 
 Reads the Season 1 script straight from Story.cs, so the clips always match the subtitles,
-and writes one Ogg clip per line to unity/Assets/Resources/Voice/<scene>-<NN>.ogg
-(the names Story.VoiceKey gives). Lines in *asterisks* are sounds, not speech, and get a
+and writes one Ogg clip to unity/Assets/Resources/Voice/<scene>-<NN>.ogg (the names Story.VoiceKey gives)
+for each line that has no clip yet. The story v8 clips are cut from the videos by agent-tools/cut_voice_clips.py;
+this script never replaces a clip unless --force is given. Lines in *asterisks* are sounds, not speech, and get a
 made sound instead of a voice.
 
 Run (Python 3.10+, ffmpeg with rubberband on PATH):
     pip install piper-tts numpy
-    python tools/voices/make_voices.py            # all clips
+    python tools/voices/make_voices.py            # every line without a clip, and lines.tsv
     python tools/voices/make_voices.py prologue   # only scenes whose id starts with this
+    python tools/voices/make_voices.py prologue --force   # make them again, over the clips that are there
 
 Voice models download once into tools/voices/.models (gitignored) from the
 rhasspy/piper-voices repo on Hugging Face. Licenses are listed in tools/voices/README.md.
@@ -33,6 +35,9 @@ VOICES = {
     "doha":     dict(model="en_US-joe-medium", length=1.2, pitch=-2),
     "veyra":    dict(model="en_GB-alba-medium", length=1.12, pitch=-1,
                      fx="aecho=0.8:0.75:70|140:0.35|0.18"),
+    "noodle":   dict(model="en_US-norman-medium", length=0.98, pitch=-1),
+    "young":    dict(model="en_US-kristin-medium", length=0.98, pitch=3),
+    "officer":  dict(model="en_US-john-medium", length=1.0, pitch=-1),
     "boss":     dict(model="en_US-john-medium", length=1.12, pitch=-6,
                      fx="lowpass=f=3800,volume=6dB,asoftclip=type=tanh,aecho=0.8:0.6:45|95:0.3|0.18"),
 }
@@ -45,18 +50,12 @@ def strings(src):
     return re.findall(r'"((?:[^"\\]|\\.)*)"', src)
 
 
-def array_block(src, name):
-    m = re.search(r"string\[\]\[\]\[?\]?\s+" + name + r"\s*=\s*\{(.*?)\};", src, re.S)
-    return m.group(1)
-
-
 def script():
     """The scenes in Story.cs, in order: [(scene id, [(speaker, text), ...]), ...]."""
     src = open(STORY, encoding="utf-8").read()
     dists = re.findall(r'id = "([^"]+)", name = "([^"]+)"', open(GAMEDATA, encoding="utf-8").read()[
         open(GAMEDATA, encoding="utf-8").read().index("Districts ="):])
-    # Scenes written out line by line (the prologue and the approved chapters), then the tables for the rest.
-    written = src[src.index("PrologueId, title"):src.index("// One opening")]
+    written = src[src.index("PrologueId, title"):src.index("public static string OpeningId")]
     scenes, names = [], {"PrologueId": "prologue", "OpeningId": "open-", "EndingId": "end-"}
     for part in re.split(r"new StoryScene \{ id = ", "new StoryScene { id = " + written)[1:]:
         who, d = re.match(r"(\w+)(?:\((\d+)\))?", part).groups()
@@ -65,26 +64,6 @@ def script():
             args = strings(call.group(2))
             lines.append(("narrator", args[0]) if call.group(1) == "N" else ("boss", args[2]) if call.group(1) == "B" else (args[0], args[1]))
         scenes.append((names[who] + (dists[int(d)][0] if d else ""), lines))
-    # null in a table: that scene is written out line by line above.
-    opens = [strings(m.group(1)) if m.group(1) else None
-             for m in re.finditer(r"\bnull\b|new\[\]\s*\{([^{}]*)\}", array_block(src, "open"))]
-    boss = [strings(m.group(1)) if m.group(1) else None
-            for m in re.finditer(r"\bnull\b|new\[\]\s*\{([^{}]*)\}", array_block(src, "bossLine"))]
-    ends = []
-    for grp in re.finditer(r"\bnull\b|new\[\]\s*\{((?:\s*new\[\]\s*\{[^{}]*\},?)+)\s*\}", array_block(src, "end")):
-        ends.append([strings(r) for r in re.findall(r"new\[\]\s*\{([^{}]*)\}", grp.group(1))] if grp.group(1) else None)
-    extra_src = re.search(r"string\[\]\s+openExtra\s*=\s*\{(.*?)\};", src, re.S).group(1)
-    extra = [m.group(1) for m in re.finditer(r'null|"((?:[^"\\]|\\.)*)"', extra_src)]
-    assert len(opens) == len(boss) == len(ends) == len(extra), (len(opens), len(boss), len(ends), len(extra))
-    for d, (did, dname) in enumerate(dists[-len(opens):]):  # the tables end with the last district
-        if opens[d]:
-            opening = [("narrator", dname + "."), (opens[d][0], opens[d][1])]
-            if extra[d] is not None:
-                opening.append(("narrator", extra[d]))
-            opening.append(("narrator", "Somewhere at the end of the breach, it waits."))
-            scenes.append(("open-" + did, opening))
-        if ends[d]:
-            scenes.append(("end-" + did, [("boss", boss[d][2])] + [(w, t) for w, t in ends[d]]))
     return scenes
 
 
@@ -144,9 +123,16 @@ def sound(kind, seconds=3.2):
     return (x / np.max(np.abs(x)) * 0.9 * 32767).astype(np.int16)
 
 
+def pitch_filter(ratio):
+    """Changes the pitch and keeps the length: rubberband where ffmpeg has it, else a plain resample and stretch."""
+    if " rubberband " in subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True).stdout:
+        return f"rubberband=pitch={ratio:.4f}"
+    return f"aresample=44100,asetrate={44100 * ratio:.0f},aresample=44100,atempo={1 / ratio:.4f}"
+
+
 def main():
-    from piper import PiperVoice, SynthesisConfig
-    only = sys.argv[1] if len(sys.argv) > 1 else ""
+    force = "--force" in sys.argv
+    only = next((a for a in sys.argv[1:] if not a.startswith("--")), "")
     os.makedirs(OUT, exist_ok=True)
     loaded, manifest = {}, []
     for scene, lines in script():
@@ -156,6 +142,9 @@ def main():
             if not scene.startswith(only):
                 continue
             dst = os.path.join(OUT, key + ".ogg")
+            if os.path.exists(dst) and not force:
+                continue
+            from piper import PiperVoice, SynthesisConfig
             with tempfile.TemporaryDirectory() as tmp:
                 raw = os.path.join(tmp, "raw.wav")
                 cue = re.fullmatch(r"\*(.*)\*", text.strip())
@@ -175,7 +164,7 @@ def main():
                     with wave.open(raw, "wb") as w:
                         loaded[v["model"]].synthesize_wav(say, w, syn_config=SynthesisConfig(length_scale=v["length"]))
                     pitch = v.get("pitch", 0)
-                    shift = f"rubberband=pitch={2 ** (pitch / 12):.4f}" if pitch else ""
+                    shift = pitch_filter(2 ** (pitch / 12)) if pitch else ""
                     ffmpeg(raw, dst, finish(",".join(x for x in [shift, v.get("fx", "")] if x)))
             print(key, who, "|", text)
     with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "lines.tsv"), "w", encoding="utf-8") as f:

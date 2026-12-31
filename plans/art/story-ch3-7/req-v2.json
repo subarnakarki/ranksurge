@@ -1,0 +1,234 @@
+{
+ "names": [
+  "o3a",
+  "o3c",
+  "e3a",
+  "o4a",
+  "e4a",
+  "e4d",
+  "e4e",
+  "e4f",
+  "e4h",
+  "e4i",
+  "o5e",
+  "e5h"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a low hum that never stops, slow dripping, one far metal creak.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nLEFT, GUNHO, exactly the first picture, face exactly the first picture: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice. RIGHT, KAI at rank C, exactly the first picture: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-2s) The gold light of the shield grows and slides over the cracked tiles and the dead train; both look round, lips closed. (2-5s) Only Gunho speaks, eyes on the empty train, plain and a little sad. GUNHO: \"I took this train to work.\" (5-7s) Silence. Kai glances at him. Very slow push-in.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "ed6eae9e-1d57-49a2-aa6e-a30563d41f82"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 7,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a low hum, soft clicking from above, dripping.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nLEFT, GUNHO, exactly the first picture, face exactly the first picture: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice. RIGHT, KAI at rank C, exactly the first picture: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-1s) Both look slowly up at the ceiling past the camera, pale blue light on their faces, lips closed. (1-3s) Only Kai speaks, dry, quiet. KAI: \"Do they always stare?\" (3-3.6s) A beat. (3.6-6.2s) Only Gunho speaks, slow. GUNHO: \"They are not looking at us.\" (6.2-7s) Both hold still.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "ed6eae9e-1d57-49a2-aa6e-a30563d41f82"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 7,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: cracking shell, dripping resin, a low hum.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nThe HIVE KNIGHT, exactly the first picture; a hollow, clicking, very slow deep voice. Place the first picture. No people.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-1.5s) It drags itself half a step forward, shell cracking, and blocks the tunnel. (1.5-6s) Its jaws move with the words, broken by pain. HIVE KNIGHT: \"The path... belongs... to her.\" (6-7s) Its green eyes flicker.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "045b5f69-5200-47a8-a7df-3c9a00c15f13"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 7,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: groaning steel high above, wind, thin glass falling far away, rain.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nthe BUREAU OFFICER, exactly the first picture: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye; a flat, dry, formal older man's voice. RIVETLINGS as the first picture far behind. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. The bent tower behind sways slowly, the small steel figures climb it. (0-1.8s) He raises his palm at us, lips closed. (1.8-5.5s) OFFICER: \"Riftwarden Bureau. This street is closed.\" (5.5-7s) He lowers the hand and looks down at the scanner.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "24d6c45c-81d3-413f-8ca1-add1c892789d"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 7,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: screaming steel, concrete cracking, then one huge slow heartbeat, wind.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nThe IRON COLOSSUS exactly the first picture. KAI, small, from behind, the back view of the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. The giant sinks onto its hands, dust falling from its shoulders; the plates of its chest grind apart and blue light pours out; in the blue core the plain black disc with its thin gold ring stands perfectly still. Kai stands before it, pelt and chain blowing. Slow push-in toward the black disc. Nobody speaks.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "fbe130d0-1782-4f98-84fc-d3fbf77b9ccf"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 6,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a slow deep heartbeat that will not stop, soft wind; when her hand presses, it slows.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nLEFT, KAI at early rank A, exactly the first picture: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice. RIGHT, SERA, exactly the first picture, face exactly the first picture: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. The blue core pulses with the heartbeat. (0-2.5s) Sera presses her flat hand on it; the pulse grows slower and softer. Lips closed. (2.5-4.3s) SERA, low, worried: \"Is that yours?\" (4.3-5.8s) He looks at her hand. (5.8-7.5s) KAI, honest: \"Not all of it.\" (7.5-9s) Neither moves.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "6eca5409-b4bd-4fca-9977-e864e84c41e3"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 9,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 6,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: soft wind, dripping, a broken door creaking.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nthe BUREAU OFFICER, exactly the first picture: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye; a flat, dry, formal older man's voice, shaken here. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-1.5s) He takes one step toward us and stops, lips closed. (1.5-4.3s) OFFICER: \"No hunter climbs four ranks.\" (4.3-5.2s) He swallows. (5.2-6.6s) OFFICER, almost a whisper: \"What are you?\" (6.6-8s) He holds, staring.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "895641f3-65c2-4f09-9a5e-ee32abd594e0"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 8,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 7,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: soft wind, a last spark in the broken core.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nLEFT, KAI at early rank A, exactly the first picture: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice. RIGHT, SERA, exactly the first picture, face exactly the first picture: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-1.2s) Kai holds the broken core out toward us, the plain black disc with its thin gold ring facing the camera, lips closed. (1.2-3.4s) KAI, level: \"Ask who put that there.\" (3.4-5s) Sera's eyes move to something past the camera.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "0f6559a8-7848-40fa-b37a-fb4a37539546"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 5,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 8,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: soft wind, a leather glove on cloth.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nthe BUREAU OFFICER, exactly the first picture: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. He says nothing, lips closed the whole time. His eyes drop. Slowly his LEFT black-gloved hand comes up and covers the round silver badge on his own chest. Nobody speaks.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "895641f3-65c2-4f09-9a5e-ee32abd594e0"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 4,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 9,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: soft wind, far thunder.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nLEFT, KAI at early rank A, exactly the first picture: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. RIGHT, SERA, exactly the first picture, face exactly the first picture: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-1.5s) Sera has seen it; her eyes narrow, looking past the camera, lips closed. (1.5-3.2s) SERA, quiet, cold: \"They already know.\" (3.2-5s) Kai turns his eyes to her. Hold.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "0f6559a8-7848-40fa-b37a-fb4a37539546"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 5,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 10,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: fire crackling, wind, a very thin high tone.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nRIGHT, SERA, exactly the first picture, face exactly the first picture: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet; calm, clear, confident woman's voice, here shaken. BEHIND LEFT, KAI at early rank A, exactly the first picture: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-1.5s) Sera stares up, violet light trembling on her face, lips closed. (1.5-2.5s) KAI, from behind her, concerned: \"Sera?\" (2.5-4s) She blinks. (4-5s) SERA: \"Nothing.\" (5-6s) A beat. (6-8s) SERA, soft, to herself: \"I thought I knew that light.\" (8-9s) She holds.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "7668f1fe-e976-4831-8a8b-1db62dac7185"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 9,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 11,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a chain pulled tight and humming, a boot scraping over stone, then grinding to a stop.\n\nThe clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. One single shot, no cuts, no fades. The same framing, the same people in the same places and clothes, the same place, the same crisp ink lines and contrast. Every face stays whole, inside the frame, three-quarter front, never in profile. Exactly two arms and two hands each. Nobody else.\nKAI at rank A with the sash, exactly the first picture: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, torn crimson sash at the waist, golden chain on his LEFT forearm; face exactly the first picture: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here through effort. Place the first picture.\nSKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\n\nACTION, in order. (0-3s) The chain jerks toward the left edge and drags him one step; he throws his weight back, digs his heel into the cracked stone and stops it. Lips closed. (3-4s) He breathes. (4-6s) KAI, hard: \"I'm not bringing you anything.\" (6-6.8s) A beat. (6.8-8.5s) KAI, quieter, a promise: \"I'm coming anyway.\" (8.5-10s) He holds the chain still.\n\nTALK. Only the written lines, in English, each by its named speaker, only the speaker's mouth moving, natural pace, no drawn-out words. One steady expression per line. Every mouth is closed in the first second and after the last word. No subtitles. No text, no logos.\nLOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats.",
+    "medias": [
+     {
+      "role": "start_image",
+      "value": "96fb7997-c85f-4415-b7f1-be2cdf79a318"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 10,
+    "prompt_mode": "precision",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

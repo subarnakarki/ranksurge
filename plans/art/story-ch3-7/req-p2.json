@@ -1,0 +1,290 @@
+{
+ "names": [
+  "sovereign",
+  "wyrm",
+  "mon3",
+  "mon4",
+  "mon5",
+  "mon6",
+  "mon7",
+  "map-wall",
+  "spire-top",
+  "shelter-day",
+  "broken-sky",
+  "terrace-snow"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two large views side by side, full body front and close-up of the head: the RIFT SOVEREIGN, exactly <<<image_1>>>: a tall faceless horned demon king in a high-collared torn dark violet robe, crown of curved black horns with floating stone splinters, no face, only darkness with two thin violet eyes, long clawed hands, violet light in the cracks. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "0b836347-b201-45aa-bff7-8f39ac6d9250"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two large views side by side, full body side and close-up of the head and chest: the ECLIPSE WYRM, exactly <<<image_1>>>: a gigantic black dragon, exactly four legs, two huge torn dark wings with faint stars in them, horned head, embers along the neck, in the middle of the chest a plain black disc with a glowing orange-gold ring. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "2f616841-2a00-41f4-979e-41cecdcdaaea"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two creatures side by side, full body, same heights as in <<<image_1>>>. LEFT: TUNNEL BROODLING, exactly the left creature: a pale lilac upright young ant with big glowing pale BLUE eyes. RIGHT: HIVE SOLDIER, exactly the right creature: a dog-sized to man-sized brown-grey ant on six legs with pale GREEN glowing eyes. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "954f2824-850f-40f9-8d40-34fce55654e5"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two creatures side by side, full body, exactly <<<image_1>>>. LEFT: RIVETLING, a small man-sized dark steel robot with one round blue eye and blue sparks. RIGHT: TOWER GOLEM, a hulking golem of grey broken concrete with blue light in the cracks. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "77ec66f4-24dc-4bcd-9fd4-cfb6daadc538"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two creatures side by side, full body, exactly <<<image_1>>>. LEFT: SPIRE EMBERWING, a slim horned dragon-bat with red-orange leather wings and a glowing chest. RIGHT: RED ORC, a big red-skinned orc in dark iron armor with a jagged cleaver. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "459519ad-3528-422f-b1a9-3ffd76e677ce"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, three creatures side by side, full body, exactly <<<image_1>>>. LEFT: RIFT IMP, a violet winged horned imp with a long tail and a magenta flame in one hand. MIDDLE: RIFT SHARDLING, a slim figure of floating blue-violet crystal shards. RIGHT: BREACH MAW, a huge pale violet worm rising from rock whose whole head is one round open mouth ringed with teeth, dark green light deep inside. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "81458cc6-be2b-4770-bf0b-f3bd0410846b"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 6,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, three creatures side by side, full body, exactly <<<image_1>>>. LEFT: ECLIPSE WRAITH, a hooded ghost in torn dark teal cloth with pale blue light in its hands. MIDDLE: STARFALL WHELP, a small upright blue-grey dragon with dark wings and embers on its head. RIGHT: ORRERY SENTINEL, a dull bronze suit of armor whose head is a polished GOLD GLOBE face, thin gold orbit rings turning round its chest. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f39e98a9-34ae-4c2e-bd75-f952ce378ada"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 7,
+   "params": {
+    "prompt": "A place picture, 9:16: deep in the tunnels of <<<image_1>>>, seen from the dark platform of <<<image_2>>>: one huge flat wall of black-green resin and stone, and carved deep into it a MAP of a harbor city seen from above: streets, river, coast. SEVEN round breach marks are cut deep, joined by ONE single thin glowing green line that ends in the middle of the city at a small ring. Low on the wall at the height of a person's face, near one of the marks, one tiny carved OLD LANTERN hanging from a hook, exactly the shape of the lantern in <<<image_3>>>. Warm gold light falls on it from the left, as if from a shield. No letters or numbers on the map. Exactly the rendering of <<<image_4>>>: big-budget modern dark-fantasy action anime background, very thin sharp ink lines, hard-edged deep cel shadows, crushed blacks, light that blooms, mist, mirror-wet ground, high contrast. No brushstrokes, no paint texture, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "25072c8b-b3d5-41b0-9851-efd189a46017"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     },
+     {
+      "role": "image_references",
+      "value": "4bb4b5bb-940d-48e3-a7f0-b50a5b348823"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "places"
+   }
+  },
+  {
+   "index": 8,
+   "params": {
+    "prompt": "A place picture, 9:16: the TOP of the crystal tower of <<<image_1>>>: a wide round platform of cracked black stone high above the city, giant RED crystal blades rising on both sides like a crown, burning torn crimson banners, storm clouds, far below the lights of the city. At the far edge in the middle a cold VIOLET light burns above a short flight of broken steps. Same red and black colors as <<<image_2>>>. Exactly the rendering of <<<image_3>>>: big-budget modern dark-fantasy action anime background, very thin sharp ink lines, hard-edged deep cel shadows, crushed blacks, light that blooms, mist, mirror-wet ground, high contrast. No brushstrokes, no paint texture, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "2b6dc903-0419-4845-8aa3-a24c228ea6eb"
+     },
+     {
+      "role": "image_references",
+      "value": "f575c766-c7c4-4b4e-9089-aaac0ea81e62"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "places"
+   }
+  },
+  {
+   "index": 9,
+   "params": {
+    "prompt": "A place picture, 9:16: the same house as <<<image_1>>> and <<<image_2>>>, but TEN YEARS EARLIER, on a bright clear spring MORNING: blue sky, soft white clouds, sunlight, dry pale cobblestones, fresh painted timber, open window boxes with flowers, the wooden double door open. The same OLD LANTERN hangs on its curled iron hook beside the door, clean and lit although it is day. A few ordinary houses, a parked bicycle, a tram wire overhead. No crystals, no eclipse, no floating rock, no portal, no harbor cranes on fire: an ordinary happy street. Crisp thin ink lines and hard-edged cel shadows as in <<<image_3>>>, but bright, warm and clear. No brushstrokes, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "4bb4b5bb-940d-48e3-a7f0-b50a5b348823"
+     },
+     {
+      "role": "image_references",
+      "value": "f52e1971-3916-4ed5-8f1b-0d1de26b33be"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "places"
+   }
+  },
+  {
+   "index": 10,
+   "params": {
+    "prompt": "A place picture, 9:16: a wet empty street on the edge of a crater in the city of <<<image_1>>> at night, broken paving in front, old roofs and far towers behind. The whole dark sky above is SPLIT by ONE long jagged glowing white-gold crack from the left edge down to the horizon at the right, like broken black glass, and in the middle of the crack a huge plain solid BLACK SUN with one thin pale gold ring pushes through, no rays. Absolute stillness, no rain. Exactly the rendering of <<<image_2>>>: big-budget modern dark-fantasy action anime background, very thin sharp ink lines, hard-edged deep cel shadows, crushed blacks, light that blooms, mist, mirror-wet ground, high contrast. No brushstrokes, no paint texture, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f52e1971-3916-4ed5-8f1b-0d1de26b33be"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "places"
+   }
+  },
+  {
+   "index": 11,
+   "params": {
+    "prompt": "A place picture, 9:16: the wide observatory steps in front of <<<image_1>>> at night: broad stone steps leading up to the terrace, fire bowls left and right, brass observatory domes behind, snow lying on the stone, snowflakes and glowing embers falling together. Above, the huge plain BLACK SUN with one thin gold ring. Same colors as <<<image_1>>> and <<<image_2>>>. Exactly the rendering of <<<image_3>>>: big-budget modern dark-fantasy action anime background, very thin sharp ink lines, hard-edged deep cel shadows, crushed blacks, light that blooms, mist, mirror-wet ground, high contrast. No brushstrokes, no paint texture, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "08f6cdb8-c0f1-4b22-b212-ec7b58810b76"
+     },
+     {
+      "role": "image_references",
+      "value": "f48bb991-c6c3-4c2e-b64c-82c0efea48ae"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "places"
+   }
+  }
+ ]
+}

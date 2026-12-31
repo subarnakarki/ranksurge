@@ -1,0 +1,37 @@
+{
+ "names": [
+  "j2d"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a long low howl far away, ropes dropped, boots running, water closing over something heavy.\n8-second suspenseful cinematic anime scene without words: something big moves in the harbor and everybody leaves.\nCHARACTERS. SMUGGLERS exactly <<<image_1>>>. Hounds exactly <<<image_2>>>. A gigantic sea serpent exactly <<<image_3>>>. Nobody speaks.\nREFERENCES. PLACE, first frame to last: the dark container harbor of <<<image_4>>> at night, drizzle, swinging crane lamps, wet steel; no readable signs. EDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-2.5s) The big sea hounds lower their heads and back away with their ears down; the smugglers let go of their ropes and run past the lens.\n2 (2.5-5s) Black harbor water: a long scaled back glides past the pier lamps and quickly sinks out of sight.\n3 (5-8s) TILT UP along a crane against the clouds: a thin crescent of cold white light glides along its arm.\nNobody speaks, all lips closed. No subtitles, no text, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "4fe73f0c-e4e8-494c-820d-e4b4d725f063"
+     },
+     {
+      "role": "image_references",
+      "value": "1b919dde-eceb-4538-a32a-d40afab3ee68"
+     },
+     {
+      "role": "image_references",
+      "value": "994da8f8-832c-4522-b76b-15ca2ded6ca0"
+     },
+     {
+      "role": "image_references",
+      "value": "8665537e-dbd4-4950-aedd-8a1c20996b1f"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 8,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

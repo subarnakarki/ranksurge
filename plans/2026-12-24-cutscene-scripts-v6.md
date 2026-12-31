@@ -84,6 +84,11 @@ but Kai may speak **at most one short voice-over line in a scene**, always as "I
 | Narae | warm, quick, kind woman's voice (say "nah-RAY") | Approved 2026-12-25 |
 | Gunho | very deep, slow, gentle voice (say "GOON-ho") | Approved 2026-12-25 |
 | Goblin Warlord | very deep, slow, rough voice | Approved 2026-12-25 |
+| Veyra | soft, low, calm woman's voice with a faint echo | Chosen by Claude for chapters 3 to 7 (Subarna away, 2026-12-30); waits for Subarna's ear |
+| Bureau officer | flat, dry, formal older man's voice | Chosen by Claude for chapters 3 to 7 (Subarna away, 2026-12-30); waits for Subarna's ear |
+| Hive Knight | hollow, clicking, very slow deep voice | Chosen by Claude for chapters 3 to 7 (Subarna away, 2026-12-30); waits for Subarna's ear |
+| Crimson Warlord | huge, hoarse, laughing deep voice | Chosen by Claude for chapters 3 to 7 (Subarna away, 2026-12-30); waits for Subarna's ear |
+| Rift Sovereign | very deep slow whisper, like many voices at once | Chosen by Claude for chapters 3 to 7 (Subarna away, 2026-12-30); waits for Subarna's ear |
 
 ---
 

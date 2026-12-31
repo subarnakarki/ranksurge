@@ -1,0 +1,45 @@
+{
+ "names": [
+  "f3b"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a glove rasping on rusted iron, armor creaking, low hum of the shield, far dripping, his breath.\n17-second dark cinematic anime scene, two friends at an iron gate: KAI finds huge handprints in the metal, and learns whose they are.\nCHARACTERS. KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here curious and lively. GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_6>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person has fair, light skin, exactly the light tone of their own sheet, on face, ears, neck and hands. Also in dark places a soft key light keeps every face clearly light and readable; the shadowed side is still light skin, never brown, orange or grey.\nSHOTS.\n1 (0-4s) Like panel 3. CLOSE TRACKING along the plain rusty vertical bars of an old station gate: in two places the bars are bowed outward, with smooth finger-wide grooves squeezed INTO the metal, only bent bars and grooves, no hand and no sculpture on the gate. KAI's own fingers slide along the grooves, and the camera rides his arm up to his face, amazed, half laughing. 1.3s KAI: \"Whoa. What kind of monster bends solid iron like that?\"\n2 (4-8.5s) Like panel 4. CLOSE-UP of the empty grooves in the bars: GUNHO's steel gauntlet closes slowly round them. Every finger fits exactly. TILT UP to his face, eyes on the iron. 5.0s GUNHO: \"A frightened one.\" He breathes out. \"Those are my hands, Kai.\"\n3 (8.5-10s) CLOSE-UP: KAI's grin falls off his face. He takes his hand off the iron as if it were hot.\n4 (10-17s) Slow PUSH-IN on GUNHO, his hand still in the dent, looking through the bars at dark stairs behind them, gold light trembling on his face. GUNHO: \"I was a riot officer. They ordered me to shut this gate, and there were still people on the stairs. So I held it open.\" His fingers close on the bar.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 17,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "names": [
+  "n0a",
+  "n0b",
+  "n0c",
+  "n0d",
+  "n1a",
+  "n3a",
+  "n3b",
+  "n4a",
+  "n4b",
+  "n5a",
+  "n6a",
+  "n7a"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[quiet, remembering] Ten years ago, the sky broke. I was nine. Everybody ran. ... [softly] Nobody stopped.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[quiet, remembering] Ten years ago, the sky broke. I was nine. Everybody ran. ... [softly] Nobody stopped.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[low] Echoes. You can kill one. Nobody can keep one.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[low] Echoes. You can kill one. Nobody can keep one.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "Hunters are ranked from S down to E. I'm an E. ... [wry] That means I'm supposed to run too.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "Hunters are ranked from S down to E. I'm an E. ... [wry] That means I'm supposed to run too.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[quiet] That was the night the market woke. And so did my chain.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[quiet] That was the night the market woke. And so did my chain.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[shaken, low] It wanted that crown so badly. For one second... I wanted it too.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[shaken, low] It wanted that crown so badly. For one second... I wanted it too.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[quiet] Everyone in Kaelport knows somebody who took the train the day the sky broke, and never came home. Gunho remembers all of them.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[quiet] Everyone in Kaelport knows somebody who took the train the day the sky broke, and never came home. Gunho remembers all of them.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 6,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[gentle] The Warlord wanted a crown. The wolf wanted its pack back. This one only wanted somebody to say it: you did enough. You can rest now.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[gentle] The Warlord wanted a crown. The wolf wanted its pack back. This one only wanted somebody to say it: you did enough. You can rest now.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 7,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[wry] The day after the sky broke, this city started building. Higher every year. I used to think that was courage. Then the buildings started moving.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[wry] The day after the sky broke, this city started building. Higher every year. I used to think that was courage. Then the buildings started moving.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 8,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[breathless, awed] I could feel it through the whole street. One giant heartbeat. What scared me wasn't how big it was. What scared me was that mine kept time with it.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[breathless, awed] I could feel it through the whole street. One giant heartbeat. What scared me wasn't how big it was. What scared me was that mine kept time with it.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 9,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[dry] Six guilds came for the Red Spire. For the money, for the glory, for the front page. They were so busy fighting each other that nobody asked why it was glowing.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[dry] Six guilds came for the Red Spire. For the money, for the glory, for the front page. They were so busy fighting each other that nobody asked why it was glowing.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 10,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[quiet] Ten years ago this was just a street. Somebody was hanging up laundry. Somebody was late for school. ... [softly] That one was me.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[quiet] Ten years ago this was just a street. Somebody was hanging up laundry. Somebody was late for school. ... [softly] That one was me.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  },
+  {
+   "index": 11,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[quiet, honest] All year I wanted to be stronger. I never once asked who needed me to be.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[quiet, honest] All year I wanted to be stronger. I never once asked who needed me to be.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "names": [
+  "sb3e",
+  "sb4e",
+  "sb7e"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "A film storyboard page in full color, square: a perfectly even grid of EIGHT tall vertical panels, exactly 4 columns and 2 rows, every panel exactly the same size, divided by thin straight solid white lines, no outer border. Read left to right, top row first. Each panel is one finished film frame, framed like a real movie: very different shot sizes and angles from panel to panel (extreme close-ups, over-the-shoulder, low angle, wide), people in motion or in the middle of a feeling, never standing in a row posing for the camera. Eyes look at each other or at what matters, not at us. Nothing crosses from one panel into the next.\nKAI: KAI at rank B, exactly <<<image_1>>>: black wolf pelt with ember cracks, ONE spiked dark iron pauldron on HIS RIGHT shoulder only, HIS LEFT arm in purple-bronze insect chitin with thin green glowing seams, chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. SERA: SERA, exactly <<<image_3>>>, face exactly <<<image_4>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet. GUNHO: GUNHO, exactly <<<image_5>>>, face exactly <<<image_6>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm. HIVE KNIGHT: exactly <<<image_7>>>. Place: panel 1 and 2 in the hive chamber of <<<image_8>>>; the others at the dark carved wall of <<<image_9>>>. Everything is deep UNDERGROUND: no rain at all, dry faces, only dust and tiny green sparks in the air.\n1: the huge Hive Knight on one knee, blade broken, one arm still stretched out to bar the tunnel, exhausted. 2: Kai seen from below, panting, dagger lowered, pity in his face. 3: wide: Gunho tiny, lifting his gold light in the dark, an enormous carved map of a city appears on the wall. 4: extreme close-up of the flat stone wall: a TINY CROOKED LANTERN, only a few thin shallow lines scratched into the stone like a child's simple drawing, leaning to one side, no bigger than a coin, not a real lamp, not glowing; Sera's black-gloved fingertip touches it. 5: close on Sera, a small unwilling smile, eyes far away. 6: the same moment broken: Sera turned away, eyes wet, Kai behind her shoulder watching her. 7: close: Kai's insect-armored left arm risen by itself, one claw touching a glowing green point on the map. 8: Kai staring at his own arm in horror, Gunho and Sera behind him staring too.\nRendering: exactly the crisp dark cinematic anime of the character pictures: very thin sharp ink lines, hard-edged cel shadows, deep blacks, blooming light, thin rim light, high contrast, atmosphere. Weather only where the notes name it. Skin of every person is the clean light tone of their own sheet, never brown, grey or violet. The sheets themselves never appear. No text, letters, numbers, captions, speech bubbles or logos anywhere. No blood.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "a653cca6-8440-496a-b10a-45c983fcdd76"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "50b2c600-8900-4299-975d-1c28d9f3b27d"
+     },
+     {
+      "role": "image_references",
+      "value": "25072c8b-b3d5-41b0-9851-efd189a46017"
+     },
+     {
+      "role": "image_references",
+      "value": "c71f8e3d-98a3-4cfc-9c78-52d0ce933944"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "A film storyboard page in full color, square: a perfectly even grid of EIGHT tall vertical panels, exactly 4 columns and 2 rows, every panel exactly the same size, divided by thin straight solid white lines, no outer border. Read left to right, top row first. Each panel is one finished film frame, framed like a real movie: very different shot sizes and angles from panel to panel (extreme close-ups, over-the-shoulder, low angle, wide), people in motion or in the middle of a feeling, never standing in a row posing for the camera. Eyes look at each other or at what matters, not at us. Nothing crosses from one panel into the next.\nKAI: KAI at early rank A, exactly <<<image_1>>>: black fur collar, dark riveted steel chest plate with ONE round glowing blue core, HIS RIGHT arm in dark riveted steel, HIS LEFT forearm in purple-bronze chitin with green seams, golden chain on his LEFT forearm, no red cloth; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. SERA: SERA, exactly <<<image_3>>>, face exactly <<<image_4>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet. OFFICER: the BUREAU OFFICER, exactly <<<image_5>>>: man of about fifty, short grey hair combed back, thin glasses, light skin, long dark grey coat, round silver badge with a closed eye. IRON COLOSSUS: exactly <<<image_6>>>. Place: the rainy rooftop of <<<image_7>>>.\n1: the kneeling Colossus, chest open, in its blue core a plain black disc with a thin gold ring; Kai tiny before it. The Colossus appears ONLY in panel 1 and is gone afterwards. The round core of panels 2 to 5 is the small one, fist-sized, in the middle of KAI'S OWN chest plate. 2: Kai collapsed on his knees in the rain, head down, that core DARK. 3: Sera sliding in on her knees in front of KAI, holding his shoulder with one hand, shouting at him, her other gloved palm slamming flat on the dark core on KAI'S CHEST, his head hanging. 4: extreme close-up of KAI'S CHEST PLATE, black fur collar at the top edge: the small core flares blue under her gloved fingers, raindrops hanging still in the air. 5: two faces very close: Kai gasping awake, Sera not taking her hand away. 6: close on Sera, listening, eyes widening. 7: a dead cracked core with a black disc on it lying against the officer's wet shoe, his long coat above. 8: the officer, frightened behind his glasses, one hand covering the round badge on his coat, an open door behind him.\nRendering: exactly the crisp dark cinematic anime of the character pictures: very thin sharp ink lines, hard-edged cel shadows, deep blacks, blooming light, thin rim light, high contrast, atmosphere. Weather only where the notes name it. Skin of every person is the clean light tone of their own sheet, never brown, grey or violet. The sheets themselves never appear. No text, letters, numbers, captions, speech bubbles or logos anywhere. No blood.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "db43a63e-985c-4403-a8d7-ab7bc76481ca"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "4d29d0d6-bf56-4969-9a54-7e0201b93703"
+     },
+     {
+      "role": "image_references",
+      "value": "f6100030-ba22-450d-aef3-f0882b1e5422"
+     },
+     {
+      "role": "image_references",
+      "value": "ec40e74e-0206-4d3a-94a0-730f8e531c50"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "A film storyboard page in full color, square: a perfectly even grid of EIGHT tall vertical panels, exactly 4 columns and 2 rows, every panel exactly the same size, divided by thin straight solid white lines, no outer border. Read left to right, top row first. Each panel is one finished film frame, framed like a real movie: very different shot sizes and angles from panel to panel (extreme close-ups, over-the-shoulder, low angle, wide), people in motion or in the middle of a feeling, never standing in a row posing for the camera. Eyes look at each other or at what matters, not at us. Nothing crosses from one panel into the next.\nKAI: KAI at rank S, exactly <<<image_1>>>: long black coat edged in gold, black-gold dragon scale on both shoulders, dark scaled wing-cape, small black eclipse disc in a gold ring on the chest, a plain black disc with a thin gold ring floating behind his head, bright gold chain; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. VEYRA: VEYRA, exactly <<<image_3>>>: tall woman, very long silver-white hair, pale violet eyes, very fair skin, black coat with thin violet edges, black gloves. SERA: SERA, exactly <<<image_4>>>, face exactly <<<image_5>>>: adult woman, short choppy silver hair, teal eyes, fair light warm-peach skin, pale white armored coat over a dark blue vest, long black gloves, her armor on the same side as on her sheet. GUNHO: GUNHO, exactly <<<image_6>>>, face exactly <<<image_7>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm. NARAE: exactly <<<image_8>>>: young woman, warm kind face, long braid, her own outfit and staff. Weather in every panel: soft slow SNOW, big white flakes, never rain, dry faces. Place: the ruined snowy terrace of <<<image_9>>>; panels 7 and 8 at the warm ramen stall of <<<image_10>>> in falling snow.\n1: Veyra under the plain black sun, proud, one hand turning in the air as if turning a key. 2: Kai hauled off his feet by his golden chain, Gunho, Narae and Sera behind him holding on to him and to each other. 3: extreme close-up: Kai's hand OPENING, the golden chain sliding off his palm. 4: seven huge figures of pure transparent gold light rising free around small Kai, no other animals: a horned hooded goblin king, a wolf, an insect knight with antennae, a square stone giant, a horned orc warlord, a tall faceless king with a crown of horns, a winged dragon; the golden wolf turns its head back to him. 5: Veyra, for the first time afraid. 6: Sera reaching out her hand to a narrow crack of light with Veyra inside it, Veyra looking at the hand, almost taking it. 7: the ramen stall counter: FOUR steaming white bowls in a row, a quiet dark chain lying beside them, one lantern above. 8: Kai and Sera on stools at the counter, tired, at peace, he slurping noodles, Narae asleep against big Gunho.\nRendering: exactly the crisp dark cinematic anime of the character pictures: very thin sharp ink lines, hard-edged cel shadows, deep blacks, blooming light, thin rim light, high contrast, atmosphere. Weather only where the notes name it. Skin of every person is the clean light tone of their own sheet, never brown, grey or violet. The sheets themselves never appear. No text, letters, numbers, captions, speech bubbles or logos anywhere. No blood.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "655b579b-cc60-484b-a147-3dbc4abf6124"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "dbaefbc3-15af-4f0a-b7c9-c1b99ac24ffe"
+     },
+     {
+      "role": "image_references",
+      "value": "62df6ad4-47ad-4225-a8d4-0a2cddadae47"
+     },
+     {
+      "role": "image_references",
+      "value": "e8d84be8-d0e6-422b-8038-f1161217142a"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  }
+ ]
+}

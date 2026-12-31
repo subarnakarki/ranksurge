@@ -1,0 +1,62 @@
+@ k6o1 | image 9:16
+In the broken world of {rift-1}: they stand on the edge of a floating piece of street, violet light from below, broken streets and houses drifting behind. LEFT: $KH. RIGHT: $NA. Both from the waist up, looking out past the camera, voices low, careful. $KEY
+===
+@ k6o3 | image 9:16
+On the dark flat floor of {rift-1}. In the MIDDLE, walking toward us, from the knees up: $KH, the golden chain on his LEFT forearm floating out straight toward the camera like a compass needle. On both sides of his path RIFT IMPS and RIFT SHARDLINGS, exactly the left and middle creatures of {mon6}, KNEEL with bowed heads, none attacks. He is uneasy. $KEY
+===
+@ k6o4 | image 9:16
+On the dark flat floor of {rift-1}. BEHIND them a gigantic BREACH MAW, exactly the right creature of {mon6}, has risen with its round mouth open like a gate, violet light deep inside. FOREGROUND, from the waist up, turned to us: LEFT $KH; RIGHT $NA, one hand holding his sleeve above the elbow, pleading; he has turned his head back toward her. $KEY
+===
+@ k6e1 | image 9:16
+On the floating stone before the throne of {rift-4}: the RIFT SOVEREIGN, exactly {sovereign}, bound tight in glowing golden chain round arms and chest, upright, calm, the faceless dark head with two thin violet eyes turned to us. From the waist up, the whole crown of horns in the frame. No other people. $KEY
+===
+@ k6e2 | image 9:16
+A bright spring morning on the street in front of {shelter-day}. FOREGROUND LEFT, from the knees up: YOUNG VEYRA, exactly {veyra-young}, long dark brown hair, long cream coat, ONE plain dark iron chain round her LEFT wrist, one hand laid flat on the empty air, where a thin upright line of white-gold light has begun to open; she smiles in wonder. BEHIND RIGHT, small, running toward her with one arm stretched out: SERA AT THIRTEEN, exactly {sera-13}, short silver hair, grey-blue hooded sweater, frightened. Sunny, warm colors, crisp thin ink lines. $KEY
+===
+@ k6e3 | image 9:16
+The same cobbled street as {shelter-day} a moment after a disaster: dust, broken cobbles, the sky darkening. In the MIDDLE, crouching, whole figure in the frame: KAI AT NINE, exactly {kai-nine}, a boy with black hair and ONE bright orange streak, plain grey T-shirt, dark shorts, sneakers, unhurt, picking up ONE plain dark iron chain that lies against his shoe with both hands. High above him the sky is split by one jagged gold crack. $KEY
+===
+@ k6e4 | image 9:16
+On the floating stone of {rift-4}, violet light. CLOSE-UP, chest up: $KA, thin violet light still moving in his eyes, holding the golden chain up in his LEFT fist in front of his chest and staring at it, shocked, very quiet. $KEY
+===
+@ k6e5 | image 9:16
+On a wet ruined city street at night, warm lamps, dust settling, behind them the last thin violet seam of a closed breach. From the waist up: RIGHT $NA, laughing with relief, both hands on Kai's arm; LEFT $KA, tired, not laughing, looking at her. $KEY
+===
+@ k6e6 | image 9:16
+On the wet crater-edge street of {broken-sky} at night. CLOSE-UP, chest up, slightly low camera: $SE, face lifted, looking UP past the camera, thin white-gold light of the crack on her fair face, utterly still, dread. $KEY
+===
+@ k6e7 | image 9:16
+On the wet crater-edge street exactly as {broken-sky}, the split sky and the huge plain black sun above. From the waist up: $KA, holding the golden chain across BOTH open hands, small lights of six colors in its links: amber, white, green, blue, red, violet. Looking down at it, guilt and calm. $KEY
+===
+@ k7o1 | image 9:16
+The observatory steps exactly as {terrace-snow}, black sun above, snow and embers falling. On the steps in the lower half, from the knees up, facing us: $KA, head slightly bowed under the falling snow, eyes lifted to something far above and past us. In the sky far behind, a few hooded ECLIPSE WRAITHS, the left creature of {mon7}, drift down like ash. $KEY
+===
+@ k7o2 | image 9:16
+On the observatory steps of {terrace-snow}, snow and embers. Two-shot from the waist up. LEFT: $KA, the golden chain unwound and lying in his open RIGHT steel hand, held out to her, its loose end floating UP toward the sky; his arm shakes with the strain, eyes on her, honest, afraid. RIGHT: $SE, looking at the chain, then at him. $KEY
+===
+@ k7o3 | image 9:16
+On the observatory steps of {terrace-snow}, snow and embers. Close two-shot from the chest up. LEFT: $KA. RIGHT: $SE. Both of her black-gloved hands close HIS RIGHT steel fist round the golden chain between them; she looks straight into his eyes, warm, certain. $KEY
+===
+@ k7o4 | image 9:16
+On the observatory steps of {terrace-snow}, snow and embers. Two-shot from the waist up, facing us: LEFT $GU, shield planted, gold honeycomb light; RIGHT $NA, her staff lit with clear warm light, chin up. Behind them a few hooded ECLIPSE WRAITHS, the left creature of {mon7}, shrink back from the light. $KEY
+===
+@ k7o5 | image 9:16
+On the wide observatory steps of {terrace-snow}, the four stand in one line across the steps facing us, whole figures in the frame, from left to right: GUNHO, exactly {gunho}, with his gold honeycomb shield; KAI at full rank A, exactly {kai-a}; SERA, exactly {sera}, sword drawn; NARAE, exactly {narae}, staff lit. Snow, embers, black sun above. Determined. $KEY
+===
+@ k7e1 | image 9:16
+On the ruined observatory terrace of {sun-4}, snow: the ECLIPSE WYRM, exactly {wyrm}, crashed on its side across broken stone, head low, the black disc with its orange ring in its chest flickering. In front, small, from behind, KAI at full rank A, exactly the back view of {kai-a}, golden chain in hand. $KEY
+===
+@ k7e2 | image 9:16
+On the ruined terrace of {sun-4}, snow and golden sparks. From the waist up, facing us, slightly low camera: $KS. Every link of the chain on his LEFT forearm burns gold. He opens his eyes, stunned at his own strength. $KEY
+===
+@ k7e3 | image 9:16
+High over the ruined terrace of {sun-4}, right in front of the huge plain BLACK SUN with one thin pale gold ring: $VE, standing on air, from the knees up, facing us, ONE open hand held out toward the camera, hair and coat drifting, white-gold cracks of light spreading through the dark sky round her. Gentle, victorious. $KEY
+===
+@ k7e4 | image 9:16
+On the ruined terrace of {sun-4}, snow. FRONT, large, from the waist up: $KS, dragged forward toward us by the golden chain that runs taut from his LEFT fist out past the camera at the upper left; he looks back over his shoulder with his face still toward us. BEHIND him in a row, all three gripping the same golden chain with both hands and leaning back: GUNHO exactly {gunho}, NARAE exactly {narae}, SERA exactly {sera}, faces visible, straining. $KEY
+===
+@ k7e6 | image 9:16
+In the dark sky: one narrow jagged crack of white-gold light, closing. Inside it stands $VE, from the chest up, looking down at us, calm, almost tender, the plain BLACK SUN with its thin ring wrapped in golden chains behind her. $KEY
+===
+@ k7e7 | image 9:16
+On the quiet snowy steps of the observatory of {terrace-snow}, but the black sun and the colored lights are GONE: a plain dark blue night sky full of small real stars. The four sit close together on the steps in the snow, whole figures, facing us, tired, at peace, from left to right: GUNHO, exactly {gunho}, shield laid down; KAI at rank S, exactly {kai-s}, without the ring behind his head, the golden chain lying still in his lap; SERA, exactly {sera}, face exactly {sera-faces}; NARAE, exactly {narae}. $KEY

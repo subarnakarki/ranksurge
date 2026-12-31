@@ -1,0 +1,116 @@
+{
+ "names": [
+  "k3o3",
+  "k4e3",
+  "k7o2",
+  "k7o3",
+  "k7e6"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "Edit of <<<image_1>>>. Keep the camera, both people, their poses and faces, the marching column, the light and the crisp ink rendering exactly. Change only this: Kai (the right person, black hair with the orange streak) wears his ONE spiked iron pauldron on HIS RIGHT shoulder, the shoulder at the LEFT in the picture, next to Gunho, exactly as in the front view of <<<image_2>>>. His other shoulder, at the RIGHT edge of the picture, has only black wolf fur, no metal, no spikes. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "6710f111-21dc-4935-bc3b-dc8622a1b5ff"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "edit"
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "Edit of <<<image_1>>>. Keep the camera, both people, their poses, faces, the hand on the blue core, the light and the crisp ink rendering exactly. Change only this: Sera (right, silver hair) has NO dark metal shoulder armor on the shoulder at the RIGHT edge of the picture: there is only the pale white coat with its seam. Her dark layered shoulder armor is on HER RIGHT shoulder, the shoulder at the LEFT in the picture, nearer to Kai, exactly as in the front view of <<<image_2>>>. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "e29d6d2f-215f-4563-8215-84ee898ed735"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "edit"
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "Edit of <<<image_1>>>. Keep the camera, both people, their poses, faces, the floating chain, the light and the crisp ink rendering exactly. Change only this: Sera (right, silver hair) has NO dark metal shoulder armor on the shoulder at the RIGHT edge of the picture: there is only the pale white coat with its seam. Her dark layered shoulder armor is on HER RIGHT shoulder, the shoulder at the LEFT in the picture, nearer to Kai, exactly as in the front view of <<<image_2>>>. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "2dcd586e-0138-4dbd-829d-6e637bfb7e65"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "edit"
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "prompt": "Edit of <<<image_1>>>. Keep the camera, both people, the hands, the light and the crisp ink rendering exactly. Change only this: both turn their faces a little more toward the camera, three-quarter front, both eyes of each visible, still looking at each other; and Sera (right, silver hair) has NO dark metal shoulder armor on the shoulder at the RIGHT edge of the picture: there is only the pale white coat with its seam. Her dark layered shoulder armor is on HER RIGHT shoulder, at the LEFT in the picture, nearer to Kai, exactly as in the front view of <<<image_2>>>. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "79ca480e-7f99-479b-9968-11465c5b4c2c"
+     },
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "edit"
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "prompt": "One single frame of a film, vertical 9:16, exactly the rendering of <<<image_1>>>. The whole picture is a dark night sky with torn clouds, nothing else: no ground, no buildings, no street, no lantern. In the middle one tall narrow jagged crack of white-gold light, closing. Inside the crack stands VEYRA, exactly the woman of <<<image_1>>> and <<<image_2>>>, from the waist up, large in the frame, whole face three-quarter front, looking down at us, lips closed, calm, almost tender; behind her inside the crack a plain solid black sun with one thin ring wrapped in golden chains. Nobody else, exactly ONE person in the picture. Very thin sharp ink lines, hard-edged cel shadows, crushed blacks. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "78cec776-fdf8-4af7-a651-f980104b71a1"
+     },
+     {
+      "role": "image_references",
+      "value": "e1940172-6db9-4691-a979-9f92759d5238"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  }
+ ]
+}

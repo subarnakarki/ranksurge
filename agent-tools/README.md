@@ -44,6 +44,14 @@ version its release targets: the rigs here were built with Python 3.11 and bpy 4
 | `backdrops.py install\|sheet\|floor` | Puts new battle backdrops into the game at the right size, draws before and after sheets with the floor line, and compares how bright the floors are |
 | `map-art.py install\|spots\|sheet` | Puts new route maps, the loading banner and the key art into the game, measures how far each painted ring is from its tap spot, and draws before and after sheets with the spots marked |
 | `scene-shot.js <scene> <out.jpg>` | Every line of an illustrated story scene as `CutsceneScreen` stages it: backdrop, monster, portraits, subtitle box |
+| `film_batch.py <folder> <notes.txt> [--only a,b] [--out x.json]` | Builds a Higgsfield batch file from short shot notes: names stand in for picture ids, shared text is written once, 12 jobs a file. `video 6 from <picture>` opens the clip on that exact picture, which keeps faces and ink lines far better than naming it as a reference. Example: `plans/art/story-ch3-7/` |
+| `check_take_lines.py <takes> <words.json> <notes.txt ...> --only a,b` | Hears raw takes and lists only the script words that are missing or extra |
+| `cut_voice_clips.py <lines.txt> <folder of takes> <words.json> <out folder>` | Cuts one voice clip per story line out of the raw video takes and hears each clip again as a check. `--fix` takes hand-set times |
+| `story_scenes_cs.py <lines.txt> <Story.cs> <StoryTests.cs>` | Writes the illustrated scenes of a line sheet, and their word-for-word test, into the game code |
+| `film_jobs.py <folder> <session.jsonl> <download folder>` | Finds the jobs a session started, downloads what is finished under its shot name, keeps older takes as `name~N` |
+| `clip_strips.py <out.jpg> <clip.mp4>... [--words]` | Lays takes out as rows of small pictures and writes down every spoken word with its time, to review many takes at once |
+| `build_story_scenes.py <folder> <takes> <out> [scene]...` | Turns takes into finished story videos: trims round the words, joins, mixes (room sound, narration, shared music themes), levels, and checks black frames, cuts and lines. Example: `plans/art/story-ch3-7/` |
+| `join_story_videos.py <out.mp4> <video> [video]...` | Joins finished story videos into one review video, with a title card and a chapter mark before each |
 | `join_clips.py <pieces.json> <out.mp4>` | Cuts pieces out of video clips by frame number and joins them into one story video. Example: `plans/art/chapter-1-ending-draft-3-pieces.json` |
 | `swap_voice.py <picture clip> <voice clip> <config.json> <out.mp4>` | Puts the words of one take onto the picture of another, over its own rain. Example config: `plans/art/chapter-1-ending-draft-4-voice.json` |
 | `mix_story_audio.py <video> <config.json> <out.mp4>` | Lays music, effects and narration under a story video without touching its picture; everything dips under the narration. Example config: `plans/art/prologue-draft-13-mix.json` |
