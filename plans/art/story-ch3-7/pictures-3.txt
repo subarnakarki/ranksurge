@@ -1,0 +1,71 @@
+@ k3o1 | image 9:16
+On the dark dead platform of {subway-1}, green resin on the pillars, an unlit train behind them. LEFT: $GU, shield raised in front, its warm gold honeycomb light falling on cracked tiles and on both faces. RIGHT, a step behind: $KC, dagger low. Both from the waist up, looking off into the dark past the camera, alert. $KEY
+===
+@ k3o3 | image 9:16
+On the dark platform of {subway-1}. FOREGROUND: LEFT $GU, his shield lowered and dimmed; RIGHT $KC, both from the waist up, half hidden beside a resin-covered pillar, turned to us, eyes following something to the right. BEHIND them, across the whole platform, a long column of HIVE SOLDIERS and a few TUNNEL BROODLINGS, exactly {mon3}, all marching in one direction from left to right, every head turned to the right, none looking at the hunters. $KEY
+===
+@ k3o4 | image 9:16
+On the dark platform of {subway-1}. The two stand shoulder to shoulder facing us, from the thighs up, braced: LEFT $GU, shield planted in front, bright gold honeycomb light; RIGHT, level with him, $KC, chain-dagger ready in his right hand. Calm, certain. $KEY
+===
+@ k3e1 | image 9:16
+In the resin cavern of {subway-4}: the HIVE KNIGHT, exactly {knight}, huge, blocking the round tunnel behind it, damaged: its LEFT blade foreleg is broken off short, shell cracked, green light leaking, head low, eyes burning. Low camera, the whole head and upper body in the frame. No people at all. $KEY
+===
+@ k3e2 | image 9:16
+In the resin cavern of {subway-4}. Medium close-up: $KB. He holds HIS LEFT chitin arm up in front of his chest, green light in the seams on his face, and looks past it down to the lower right, wary, puzzled. Fading green sparks in the air. $KEY
+===
+@ k3e3 | image 9:16
+In front of the carved map wall of {map-wall}. $GU stands LEFT, from the waist up, turned three-quarters to us, holding his glowing shield up so warm gold light falls on the wall beside and behind him; the carved city, its round breach marks and the one green line fill the right side. His free right hand points at a mark. Grave face. $KEY
+===
+@ k3e4 | image 9:16
+Close at the carved map wall of {map-wall}. In the MIDDLE of the picture at face height one small OLD LANTERN carved INTO the dark stone in relief, the shape of the lantern in {key-lantern}. RIGHT: $SE, her black-gloved fingertips resting on the carved lantern, eyes on it, shaken but controlled. LEFT, a step behind: $KB, watching her. Both from the chest up, warm gold light from the left. $KEY
+===
+@ k3e5 | image 9:16
+In front of the dark carved map wall of {map-wall}. Medium shot, waist up: $KB. HIS LEFT chitin arm has risen by itself toward the wall, fingers spread, green seams blazing, and HIS normal RIGHT hand grips that forearm hard and holds it down. Jaw set, eyes on the wall past the camera. $KEY
+===
+@ k4o1 | image 9:16
+A sealed city street at night at the foot of the towers of {skyline-1}: striped barriers without lettering, blue emergency lamps, wet asphalt, and behind, one tall glass tower BENT sideways like a reed, small RIVETLINGS (left creature of {mon4}) climbing its side carrying bolts. In front, from the waist up, facing us: $OF, one black-gloved palm raised to stop us, a small flat scanner with a pale blue screen in the other hand. $KEY
+===
+@ k4o2 | image 9:16
+Same sealed street at night as {skyline-1}, striped barriers without lettering, blue lamps, rain. LEFT: $KB. RIGHT: $OF, holding a small flat scanner toward Kai's chest, its pale blue screen lit on both faces. Both from the waist up, turned half to us. Kai dry and unimpressed, the officer cold. $KEY
+===
+@ k4o3 | image 9:16
+Same sealed street at night as {skyline-1}, rain, blue lamps. FOREGROUND RIGHT, from the waist up: $SE, sword drawn, looking past us, impatient. BEHIND her to the left a huge TOWER GOLEM (right creature of {mon4}) is pushing itself up out of the broken street, blue light in its cracks. $KEY
+===
+@ k4e1 | image 9:16
+On the storm rooftops of {skyline-4} at night: the IRON COLOSSUS, exactly {colossus}, enormous, kneeling across two rooftops, its chest split open: a blazing blue core and in its middle a plain solid BLACK DISC with one thin pale gold ring. Small in the foreground, seen from behind, KAI at rank B, exactly the back view of {kai-b}, his chain hanging. Wind, dust, blue lightning. $KEY
+===
+@ k4e2 | image 9:16
+On the storm rooftops of {skyline-4} at night. CLOSE-UP, chest up: $KB. Strong blue light from the right on his face, wind in the pelt, eyes fixed on something huge up to the right past the camera. Cold recognition. $KEY
+===
+@ k4e3 | image 9:16
+On the wet rooftop of {skyline-4} at night, the storm quiet, dust drifting. Close two-shot from the chest up. LEFT: $KE, breathing hard, looking down at his own chest. RIGHT: $SE, one black-gloved hand laid flat on the glowing blue core in his chest plate, blue light between her fingers, looking at his face, worried. $KEY
+===
+@ k4e4 | image 9:16
+On the wet rooftop of {skyline-4} at night, a broken stair door behind. From the waist up, facing us: $OF, coat blowing, wet hair, scanner forgotten in his lowered right hand, staring, frightened behind a stiff face. $KEY
+===
+@ k4e5 | image 9:16
+On the wet rooftop of {skyline-4} at night. LEFT: $KE, holding out toward us in his RIGHT steel hand a broken dull blue core the size of a melon with a plain BLACK DISC in one thin gold ring burned into it. RIGHT beside him: $SE, her eyes narrowed, looking past the camera. Both from the waist up. $KEY
+===
+@ k5o1 | image 9:16
+The plaza below the red crystal tower of {spire-1} at night, neon red and violet light, wet black stone, six different plain guild banners without lettering. BEHIND, slightly out of focus, a crowd of hunters in different armors brawling with each other. FOREGROUND, from the waist up: LEFT $KE; RIGHT $SE, arms folded, looking over the brawl past us, dry. $KEY
+===
+@ k5o2 | image 9:16
+The plaza below the red crystal tower of {spire-1} at night. CLOSE-UP from the chest up, slightly low camera: $KE, looking UP past the camera, red light sliding over his face, understanding something bad. Winged shadows behind him in the red sky. $KEY
+===
+@ k5o4 | image 9:16
+The plaza below {spire-1} at night, guild banners burning behind, sparks in the air. FOREGROUND RIGHT, chest up: $SE, frozen, looking UP past the camera, a cold thin VIOLET light on her face from above, eyes wide. BEHIND her LEFT: $KE, looking at her, concerned. $KEY
+===
+@ k5e1 | image 9:16
+On the cracked stone arena of {spire-4} at night: the CRIMSON WARLORD, exactly {warlord}, on one knee, the broken shaft of his axe in his fist, armor cracked, golden chain wound round his chest, head thrown forward toward us, laughing with bared tusks, red firelight. From the waist up, whole head and horns in the frame. No other people. $KEY
+===
+@ k5e2 | image 9:16
+On the stone arena of {spire-4} at night, red sparks and a few torn crimson rags in the air. From the waist up: $KH. The crimson cloth is just settling round his waist. He looks down to the left past the camera, quiet, tired of all this. $KEY
+===
+@ k5e3 | image 9:16
+At the top of the tower, exactly the place {spire-top}: on the broken steps at the far edge, now seen closer, from the knees up, facing us: $VE, a SMALL plain black sun with one thin violet-white ring floating over her raised left palm, violet light behind her, red crystal blades left and right. Calm faint warm smile. $KEY
+===
+@ k5e4 | image 9:16
+At the top of the tower, {spire-top}, red crystal blades and rain behind. From the chest up: $SE, her sword raised across her body in both black-gloved hands, violet light from the left on her face, eyes wet and furious, fighting to keep the blade still. $KEY
+===
+@ k5e5 | image 9:16
+At the top of the tower, {spire-top}. From the thighs up: $KH. The golden chain on his LEFT forearm is pulled out straight and tight toward the LEFT edge of the picture by an invisible force, dragging that arm; he leans back against it, one boot dug into the cracked stone, teeth set, glaring to the left past the camera. $KEY

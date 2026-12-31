@@ -1,0 +1,28 @@
+{
+ "names": [
+  "street-snow"
+ ],
+ "requests": [
+  {
+   "index": 12,
+   "params": {
+    "prompt": "Edit of <<<image_1>>>: exactly the same camera, framing and buildings, but AFTER the danger is over: the black sun, the floating violet rock and the red crystal are GONE from the sky; instead a clear quiet dark blue night sky with many small real stars. Soft snow lies on the roofs and the street and falls slowly. All windows and string lanterns warm. Beside the front door of the big house one small old lantern burns brightly. Exactly the rendering of <<<image_2>>>: big-budget modern dark-fantasy action anime background, very thin sharp ink lines, hard-edged deep cel shadows, crushed blacks, light that blooms, mist, mirror-wet ground, high contrast. No brushstrokes, no paint texture, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "f52e1971-3916-4ed5-8f1b-0d1de26b33be"
+     },
+     {
+      "role": "image_references",
+      "value": "dda45234-4c06-4463-830b-c419db5c4c72"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "places"
+   }
+  }
+ ]
+}

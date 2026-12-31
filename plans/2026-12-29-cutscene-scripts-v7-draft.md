@@ -1,6 +1,8 @@
 # Cutscene scripts v7, draft: Chapters 2 to 7
 
-**Version 0.3** (2026-12-30): the Chapter 2 ending is approved and filmed too, and its lines are in the game ([plan](2026-12-30-chapter-2-ending-draft-2.md)). **Chapters 3 to 7 are not approved: nothing of them is filmed or put in the game from this file.**
+**Version 0.5** (2026-12-30): Subarna found the filmed Chapters 3 to 7 choppy and thin next to the prologue. They are rewritten in [scripts v8](2026-12-30-cutscene-scripts-v8-draft.md).
+**Version 0.4** (2026-12-30): Subarna asked for the remaining chapters to be finished without asking for approvals, so Chapters 3 to 7 are filmed and their lines are in the game from this file. What changed while filming is in the [plan](2026-12-30-chapters-3-to-7.md). The short lines before the second and third fights are not built.
+**Version 0.3** (2026-12-30): the Chapter 2 ending is approved and filmed too, and its lines are in the game ([plan](2026-12-30-chapter-2-ending-draft-2.md)).
 **Version 0.2** (2026-12-30): the Chapter 2 opening is approved, filmed and in the game ([plan](2026-12-29-chapter-2-opening-draft-2.md)).
 **Version 0.1** (2026-12-29): first draft, for Subarna to read.
 Once approved, these scenes replace the same ones in [scripts v6](2026-12-24-cutscene-scripts-v6.md).

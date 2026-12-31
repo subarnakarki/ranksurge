@@ -1,17 +1,20 @@
 # Story voices
 
-`make_voices.py` makes one voice clip for every line of the Season 1 story with [Piper](https://github.com/OHF-Voice/piper1-gpl),
-a free text-to-speech engine that runs offline. It reads the script from `Story.cs`, so a changed line only needs the
-script run again. Clips go to `unity/Assets/Resources/Voice/<scene>-<NN>.ogg`, and `lines.tsv` lists which clip is which line.
-The edit-mode test `VoiceClipTests` fails if a line has no clip.
+**The clips in the game are cut from the story videos** (since 2026-12-30), so the illustrated scenes and the videos have the
+same voices. `agent-tools/cut_voice_clips.py` cuts them; the line sheet is `plans/art/story-ch3-7/v8/lines.txt`.
+
+`make_voices.py` fills a gap: it makes a clip for each story line that has none, with
+[Piper](https://github.com/OHF-Voice/piper1-gpl), a free text-to-speech engine that runs offline. It never replaces a clip
+unless you add `--force`. It also writes `lines.tsv`, which lists which clip is which line.
+Clips go to `unity/Assets/Resources/Voice/<scene>-<NN>.ogg`. The edit-mode test `VoiceClipTests` fails if a line has no clip.
 
 ```
 pip install piper-tts numpy        # ffmpeg with rubberband must be on PATH
-python tools/voices/make_voices.py              # every clip
+python tools/voices/make_voices.py              # every line without a clip
 python tools/voices/make_voices.py end-red      # only scenes whose id starts with this
 ```
 
-## Who sounds like whom
+## Who sounds like whom (Piper clips only)
 
 | Speaker | Piper voice | Treatment |
 |---|---|---|

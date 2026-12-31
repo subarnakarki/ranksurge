@@ -1,0 +1,252 @@
+{
+ "names": [
+  "f3a",
+  "f3b",
+  "f3c",
+  "f3d",
+  "f3e",
+  "f3f"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a jammed metal shutter groaning open, grit falling, slow armored footsteps on wet tiles, a low electric hum of light, water dripping far away.\n11-second dark cinematic anime scene: GUNHO forces open a station nobody has entered for ten years, and finds what people dropped when they ran.\nCHARACTERS. GUNHO, exactly <<<image_1>>>, face exactly <<<image_2>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice. KAI is behind him: KAI at rank C, exactly <<<image_3>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_4>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_6>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-3.5s) Like panel 1. EXTREME LOW ANGLE from the dark inside: black, then a blade of gold light cuts along the floor under a jammed shutter. Two big steel gauntlets grip its edge and heave; it shrieks upward, dust pours through the light, the shutter rises past the lens. Cut on the shutter wiping the frame.\n2 (3.5-7.5s) Like panel 2. LOW TRACKING shot just above the floor, following the gold light as it slides over things left behind: a folded umbrella, a child's lunch box, one very small shoe, all furred with green resin. A huge armored boot comes down beside the shoe, and stops dead.\n3 (7.5-11s) MEDIUM CLOSE-UP from the floor up: GUNHO looks down at the shoe, his face soft and heavy, and puts one arm out behind him to hold KAI back. 8.0s GUNHO, quietly, gently: \"Careful. Step around that one. Please.\" He steps over it, and his shield light throws the tall shadow of iron gate bars across his face.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 11,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a glove rasping on rusted iron, armor creaking, low hum of the shield, far dripping, his breath.\n17-second dark cinematic anime scene, two friends at an iron gate: KAI finds huge handprints in the metal, and learns whose they are.\nCHARACTERS. KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here curious and lively. GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_6>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-4s) Like panel 3. CLOSE TRACKING along the iron bars of an old station gate, bent outward in the clear shape of two big hands; KAI's fingers run along the dent, and the camera rides his arm up to his face, amazed, half laughing. 1.3s KAI: \"Whoa. What kind of monster bends solid iron like that?\"\n2 (4-8.5s) Like panel 4. CLOSE-UP of the dent: GUNHO's steel gauntlet slides slowly into it. It fits exactly. TILT UP to his face, eyes on the iron. 5.0s GUNHO: \"A frightened one.\" He breathes out. \"Those are my hands, Kai.\"\n3 (8.5-10s) CLOSE-UP: KAI's grin falls off his face. He takes his hand off the iron as if it were hot.\n4 (10-17s) Slow PUSH-IN on GUNHO, his hand still in the dent, looking through the bars at dark stairs behind them, gold light trembling on his face. GUNHO: \"I was a riot officer. They ordered me to shut this gate, and there were still people on the stairs. So I held it open.\" His fingers close on the bar.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 17,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: armor creaking, low hum of the shield, far dripping, one wet drop landing, then a faint dry clicking from above.\n14-second dark cinematic anime scene at the bent iron gate: KAI will not let GUNHO blame himself, and then something drips on him.\nCHARACTERS. KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here upset and warm. GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice.\nREFERENCES. <<<image_5>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_6>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-3s) Like panel 5. OVER GUNHO'S SHOULDER on KAI, who steps in closer, stunned. 0.8s KAI: \"All by yourself?! For how long?\"\n2 (3-9s) CLOSE-UP on GUNHO, slow PUSH-IN: he lets go of the bar and looks at his open steel hand. GUNHO: \"Until my arms gave out. Eleven people made it through.\" A beat, his jaw tightens. \"It wasn't long enough.\"\n3 (9-11.8s) TWO-SHOT from the side: KAI knocks his fist lightly against GUNHO's chest plate and looks up at him, serious and kind. KAI: \"Tell that to the eleven, big guy.\" GUNHO looks at him, surprised, almost smiling.\n4 (11.8-14s) CLOSE-UP on KAI: one thick green glowing drop lands on his cheek. He wipes it with a thumb, frowns at it, and slowly lifts his face to look straight UP; the camera tilts up with his eyes into the dark.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 14,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: near silence, tiny dry clicking of hundreds of claws, held breaths, a low insect hum that grows, then hundreds of claws scraping at once.\n16-second dark cinematic anime scene, funny and frightening: KAI and GUNHO stand under a ceiling full of monsters and dare not move.\nCHARACTERS. KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here a scared, joking whisper. GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice, here a whisper. MONSTERS: small pale violet insects with one glowing blue eye, exactly the small ones of <<<image_5>>>.\nREFERENCES. <<<image_6>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_7>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-3s) Like panel 6. STRAIGHT UP, slow push into the dark ceiling: one blue eye opens. Then five. Then a wave of hundreds opens away down the whole ceiling.\n2 (3-9s) LOW TWO-SHOT from the floor, the blue lights far above them: KAI and GUNHO frozen shoulder to shoulder, heads tipped back, only their eyes move. KAI, whispering out of the corner of his mouth: \"Gunho... please tell me that ceiling always had eyes.\" GUNHO, whispering, not moving: \"Hundreds of them. Don't run. Don't even breathe.\"\n3 (9-14s) CLOSE-UP on KAI, blue light sliding over his face; fear turns into curiosity, he squints. KAI, whispering: \"Hold on. We're standing right under them, and they don't even care. What are they looking at?\"\n4 (14-16s) STRAIGHT UP: all the blue eyes turn at once, the same way, down the tunnel. The camera WHIP-PANS after their look into motion blur.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "49541fc4-9243-4fac-bfeb-e48c2c7ab259"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 16,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: a heavy marching rhythm of hundreds of hard feet, armor plates clacking; then a chain link ringing, and every sound stops dead at 11.5s; then only a thin electric chain hum.\n17-second dark cinematic anime scene: monsters march past KAI and GUNHO like commuters, until KAI's own chain gives them away.\nCHARACTERS. KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin; low, dry young voice, here amazed, then panicking. GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice. MONSTERS: tall violet-grey armored insect soldiers with glowing blue eyes, exactly the big ones of <<<image_5>>>.\nREFERENCES. <<<image_6>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_7>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-3s) Starts in motion blur that settles into a LOW TRACKING shot down the platform: rows of insect soldiers marching in step toward the tunnel, legs crossing the lens.\n2 (3-8.5s) Like panel 7. MEDIUM shot inside the column: soldiers stream past KAI on both sides and one bumps his shoulder without looking. He turns on the spot, arms pulled in, staring after them. KAI: \"They walked right past us! It's like rush hour down here. Every one of them is late for the same job.\"\n3 (8.5-11s) CLOSE-UP on GUNHO between passing silhouettes, watching the tunnel, uneasy. GUNHO: \"Then who do they work for?\"\n4 (11-13s) EXTREME CLOSE-UP: the dark iron chain on KAI's LEFT forearm lights up gold link by link, by itself. All the marching feet behind it stop at the same instant. Silence.\n5 (13-17s) CLOSE-UP on KAI, gold light from below on his face, clapping his right hand over the glowing chain and hissing at it like at a badly behaved dog; behind him, out of focus, hundreds of blue eyes turn toward us. KAI: \"No, no, no. Not now! Why do you always pick the worst possible time?!\"\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "49541fc4-9243-4fac-bfeb-e48c2c7ab259"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 17,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "prompt": "SOUND. No music: no score, instruments, singing, first frame to last. Only the named voices and these sound effects: silence, one claw scraping, then a shriek of hundreds, a huge shield slamming into tiles, stone cracking, honeycomb light roaring up, a chain whipping, running feet.\n16-second dark cinematic anime scene, the emotional peak: GUNHO wants to stand alone in front again, and KAI will not let him.\nCHARACTERS. KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin, chain on his LEFT forearm glowing gold, short broad dagger in his right hand; low, dry young voice, here shouting, fierce, full of heart. GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm; very deep, slow, gentle voice, here a deep desperate shout. MONSTERS exactly <<<image_5>>>.\nREFERENCES. <<<image_6>>> is a storyboard page: use only the panels named below, for pose, angle and framing. Never show the page, its panels or white lines. The character sheets never appear on screen. PLACE, first frame to last: the abandoned underground station of <<<image_7>>>, dark, green glowing resin webs on tiles and pillars, still pools on the floor, dust in the air. Deep underground: NO rain, no falling water, dry faces and hair.\nEDITING. Continuity editing, like a big-budget anime film: every cut is hidden inside a matching movement, sound or look. No fades, black frames, jump cuts or repeats. The camera, hair, dust or light always moves; nobody stands posing for the camera; people look at each other, not at us. LOOK. Exactly the rendering of the pictures: big-budget modern dark-fantasy action anime, very thin sharp ink lines, sharp angular faces, hard-edged deep cel shadows, crushed blacks, light that blooms, thin rim light. High contrast, never grey. No brushstrokes, no 3D look. The reference sheets never appear on screen. No black frames, no fades, no freeze frames, no repeats. SKIN, first frame to last: every person keeps the light skin tone of their own sheet, face, ears, neck, hands; the shadowed side is still clearly the same light skin, never orange, never darker.\nSHOTS.\n1 (0-1.8s) WIDE, still: every blue eye in the dark station is turned on us. One claw scrapes forward. They all leap.\n2 (1.8-6.5s) Like panel 8. LOW ANGLE, impact shake: GUNHO slams his great shield into the floor in front of KAI, tiles crack, gold honeycomb light bursts up and the first monsters smash against it. He looks back over his shoulder, straining. GUNHO, shouting: \"Get behind me, Kai! This time I'll hold! I'll hold as long as it takes!\"\n3 (6.5-11s) FAST PUSH-IN on KAI behind him, claws hammering on the light; his fear is gone, his eyes burn. KAI, shouting: \"You already held that gate alone, Gunho! You've been holding it for ten years!\"\n4 (11-14.3s) SIDE TWO-SHOT: KAI strides up level with GUNHO and plants his shoulder and forearm against the shield beside him. KAI: \"So move over. Tonight we hold it together!\" GUNHO looks at him, eyes wide, and then for the first time he grins.\n5 (14.3-16s) FROM BEHIND, racing after them: together they drive the shield forward and charge into the swarm, chain whipping gold; the gold light swells until it fills the whole frame.\nACTING. Real shounen anime voice acting: emotional, quick, alive, people answering each other almost on top of each other; faces act with the voice (brows, eyes, jaw, breath, hands). Never flat, never robotic, no drawn-out words. TALK. Only the written lines, in English, word for word, each by its named speaker with that speaker's mouth moving, everyone else's mouth closed. No other words. No subtitles, text, letters or logos.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "49541fc4-9243-4fac-bfeb-e48c2c7ab259"
+     },
+     {
+      "role": "image_references",
+      "value": "565fec9e-de00-4189-8769-eb392741ad73"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     }
+    ],
+    "model": "kling_4_5_preview",
+    "duration": 16,
+    "prompt_mode": "director",
+    "aspect_ratio": "9:16",
+    "resolution": "480p",
+    "draft": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "names": [
+  "kai-b",
+  "kai-a-early",
+  "kai-a-sash",
+  "kai-a",
+  "kai-s",
+  "veyra",
+  "veyra-young",
+  "sera-13",
+  "officer",
+  "knight",
+  "colossus",
+  "warlord"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. KAI at rank B, exactly the outfit of <<<image_1>>>: black jacket, crossed brown straps, heavy black wolf pelt with ember cracks over both shoulders, ONE spiked dark iron pauldron on HIS RIGHT shoulder only (at the left of the front view), HIS LEFT arm from shoulder to wrist closed in purple-bronze insect chitin with thin glowing GREEN seams (at the right of the front view), HIS RIGHT arm normal with a bracer, armored boots, short broad fang-shaped dagger with a faint green edge in his right hand, dark iron chain wound round his left wrist. Face exactly <<<image_2>>>: young adult man, black messy hair with ONE bright orange streak, amber eyes, light warm skin, clean, no scars, no stubble. Crisp cinematic anime style, exactly the rendering of <<<image_3>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "ea465d63-6937-4dd5-be0f-99e469336106"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. KAI at early rank A, exactly the outfit of <<<image_1>>>: black jacket with black fur collar, dark riveted steel chest plate with ONE round glowing BLUE core in the middle of the chest, HIS RIGHT arm from shoulder to fingers in dark riveted steel (at the left of the front view), HIS LEFT forearm in purple-bronze chitin with thin green seams (at the right of the front view), black trousers with straps, armored boots, short broad golden dagger with a small blue gem in his right hand, golden chain wound round his left forearm, a short loose end hanging. NO red cloth, NO long coat. Face exactly <<<image_2>>>: young adult man, black messy hair with ONE bright orange streak, amber eyes, light warm skin, clean, no scars, no stubble. Crisp cinematic anime style, exactly the rendering of <<<image_3>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "7aa388de-6e2b-49e8-a179-4c0a351ce093"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 2,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. KAI at rank A with the crimson sash, exactly the outfit of <<<image_1>>>: black jacket with black fur collar, dark riveted steel chest plate with ONE round glowing BLUE core in the middle, HIS RIGHT arm from shoulder to fingers in dark riveted steel (at the left of the front view), HIS LEFT forearm in purple-bronze chitin with thin green seams (at the right of the front view), a torn CRIMSON SASH round the waist with a small skull clasp, armored boots, short broad golden dagger with a small blue gem in his right hand, golden chain wound round his left forearm, a short loose end hanging. NO long coat, no violet. Face exactly <<<image_2>>>: young adult man, black messy hair with ONE bright orange streak, amber eyes, light warm skin, clean, no scars, no stubble. Crisp cinematic anime style, exactly the rendering of <<<image_3>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "e10b08ff-092b-4634-b071-1becca5c10d7"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 3,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. KAI at full rank A, exactly the outfit of <<<image_1>>>: long torn black coat threaded with thin glowing VIOLET light, black fur collar, steel chest plate with ONE round glowing BLUE core, HIS RIGHT arm in dark riveted steel (at the left of the front view), HIS LEFT arm in purple-bronze chitin with thin green seams (at the right of the front view), crimson sash with skull clasp, armored boots, short broad golden dagger with a small blue gem in his right hand, golden chain wound round his left forearm, a short loose end hanging. Face exactly <<<image_2>>>: young adult man, black messy hair with ONE bright orange streak, amber eyes, light warm skin, clean, no scars, no stubble. Crisp cinematic anime style, exactly the rendering of <<<image_3>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "a6bcafe7-4202-478c-8c21-c68a6c372276"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 4,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. KAI at rank S, exactly the outfit of <<<image_1>>>: long black coat edged in gold, chest plate with a small black eclipse disc in a gold ring, black-gold dragon scale over both shoulders, a short dark scaled wing-cape falling from HIS LEFT shoulder (at the right of the front view), black-gold armor on both forearms, armored boots, short broad glowing gold dagger in his right hand, bright gold chain wound round his left forearm, a plain black eclipse disc with a thin gold ring floating behind his head like a halo. Face exactly <<<image_2>>>: young adult man, black messy hair with ONE bright orange streak, amber eyes, light warm skin, clean, no scars, no stubble. Crisp cinematic anime style, exactly the rendering of <<<image_3>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "b0213913-d3ba-4cc8-aaef-ff71ad59541f"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 5,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. VEYRA, a tall adult woman of about forty, exactly the person and outfit of <<<image_1>>>: very long straight silver-white hair, pale violet eyes, pale fair skin, calm faint smile, long flowing black coat with thin violet glowing edges, black high collar, black gloves, black boots, a small violet gem on her chest. In the front view a SMALL plain black sun with one thin violet-white ring floats over her open left palm. No large eclipse behind her, no rings, no planets. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "094ca62f-0ef6-4b53-9167-494f1fa2fc58"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 6,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. YOUNG VEYRA, an adult woman of about thirty, exactly the person of <<<image_1>>>: long dark brown hair, violet-grey eyes, fair skin, warm open smile. Clothes: a simple long cream-white shelter-keeper's coat with rolled sleeves over a plain dark blue shirt, brown belt, dark trousers, brown boots. One old PLAIN DARK IRON CHAIN wound three times round her LEFT wrist, its short end hanging. No armor, no weapon, no glow. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "73922bac-a20e-41db-90e5-9bd1465b98a8"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 7,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. SERA as a child of thirteen, a skinny girl clearly 13 years old: the same person as the adult in <<<image_1>>> and <<<image_2>>> but a young teenager: SILVER short choppy hair, teal eyes, fair light skin, round young face. Clothes: a too-large plain grey-blue hooded sweater, dark long trousers, worn plain canvas shoes. No armor, no weapon, no gloves. Innocent, serious. Crisp cinematic anime style, exactly the rendering of <<<image_3>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "8f86475d-7185-414e-9aba-42cbf283d506"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 8,
+   "params": {
+    "prompt": "A character turnaround sheet, 3:2: the SAME person three times side by side, full body from hair to boots, feet on one line: front view, three-quarter view, back view. The BUREAU OFFICER, a man of about fifty, exactly the person and outfit of <<<image_1>>>: short grey hair combed back, clean-shaven lined face, thin glasses, light skin, long dark grey coat, dark suit and tie, black gloves, on the coat's chest one small plain round silver badge with a simple CLOSED EYE on it, a small flat hand scanner with a pale blue screen in his right hand. Cold, correct. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "637be51f-0284-440c-ba9d-a9b83906d26d"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 9,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two large views side by side, front and side: the HIVE KNIGHT, exactly the creature of <<<image_1>>>: a huge black-green armored insect knight, horned crest, two glowing green eyes, long blade-like forelegs, plated shell with green light in the seams, thin insect legs. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "9c37d631-b6c8-4671-bcdd-6ad812702da6"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 10,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two large views side by side, full body front and close-up of the open chest: the IRON COLOSSUS, exactly the giant of <<<image_1>>>: a building-sized humanoid of cracked concrete blocks, blue glass and steel girders, blocky stone face, one big round glowing BLUE core in the chest. In the close-up the chest is split open and in the middle of the blue core sits a plain solid BLACK DISC with one thin pale gold ring, no rays. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "453b1058-5c0d-4a8d-86f3-c42414b3758d"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  },
+  {
+   "index": 11,
+   "params": {
+    "prompt": "A monster reference sheet, 3:2, two large views side by side, full body front and close-up of the head: the CRIMSON WARLORD, exactly <<<image_1>>>: a huge green-skinned orc in spiked blood-red and iron armor, horned helmet, tusks, red eyes, chains and small skulls on the chest, torn crimson war banner on a pole on his back, heavy jagged red axe. Crisp cinematic anime style, exactly the rendering of <<<image_2>>>: very thin sharp tapered ink lines, sharp angular planes, hard-edged cel shadows, deep blacks, thin cold blue and warm rim light. Plain flat dark charcoal background, nothing else in the picture. No painterly brushwork, no soft airbrushing, no 3D look, no thick outlines. No text, no lettering, no logos, no frames.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "5c850b95-0a00-414f-917c-49b1f4201868"
+     },
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "3:2",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "characters"
+   }
+  }
+ ]
+}

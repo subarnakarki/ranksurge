@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Draws the lines of an illustrated story scene the way CutsceneScreen stages them: the district's backdrop, the monster on it, the two portraits, the subtitle box and the black bars.
-//   node scene-shot.js <scene> <out.jpg> [--kai kai-d] [--cols 4]      scene: prologue, open-old-market, end-old-market, open-harbor-7, end-harbor-7 (the scenes written out line by line in Core/Story.cs)
+//   node scene-shot.js <scene> <out.jpg> [--kai kai-d] [--cols 4]      scene: prologue, or open- or end- and the district, such as open-old-market or end-hollow-sun
 // Numbers come from Game/CutsceneScreen.cs, SubtitleBox.cs and ArenaField.cs (StoryCamPos and below); keep them in step. Particles, flashes and the sky that is drawn in code are left out. Previews, not in-engine screenshots.
 const fs = require('fs'), path = require('path'), { withThree, run, REPO } = require('./lib'), { monsterItem } = require('./game-items');
 const read = f => fs.readFileSync(path.join(REPO, 'unity/Assets/Ranksurge/Scripts', f), 'utf8'), ART = path.join(REPO, 'unity/Assets/Resources/Art/');
@@ -8,7 +8,7 @@ run(async () => {
   const args = process.argv.slice(2), opt = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; }, kai = opt('--kai', 'kai'), cols = +opt('--cols', 4), [scene, out] = args;
   if (!out) throw new Error('usage: node scene-shot.js <scene> <out.jpg> [--kai kai-d] [--cols 4]');
   const story = read('Core/Story.cs'), art = read('Game/Art.cs'), field = read('Game/ArenaField.cs');
-  const id = { 'prologue': 'PrologueId', 'open-old-market': 'OpeningId(0)', 'end-old-market': 'EndingId(0)', 'open-harbor-7': 'OpeningId(1)', 'end-harbor-7': 'EndingId(1)' }[scene]; if (!id) throw new Error('unknown scene ' + scene);
+  const id = { 'prologue': 'PrologueId', 'open-old-market': 'OpeningId(0)', 'end-old-market': 'EndingId(0)', 'open-harbor-7': 'OpeningId(1)', 'end-harbor-7': 'EndingId(1)', ...Object.fromEntries(['subway-9', 'skyline', 'red-spire', 'rift-core', 'hollow-sun'].flatMap((d, n) => [['open-' + d, `OpeningId(${n + 2})`], ['end-' + d, `EndingId(${n + 2})`]])) }[scene]; if (!id) throw new Error('unknown scene ' + scene);
   const body = story.split('id = ' + id)[1].split('}},')[0], speaker = s => { const m = story.match(new RegExp('id = "' + s + '", name = "([^"]+)", hex = "(#\\w{6})"')); return m ? { name: m[1], hex: m[2] } : { name: s, hex: '#F5C451' }; };
   const lines = [...body.matchAll(/^\s*([SB])\((.*)\),?\s*$/gm)].map(([, k, a]) => { const v = [...a.matchAll(/"((?:[^"\\]|\\.)*)"|null/g)].map(m => m[1]);
     return k === 'B' ? { boss: v[1], text: v[2], left: 'kai', right: 'm:' + v[0], bg: 'arena', cam: 'push', fx: '', show: v[0] } : { speaker: v[0], text: v[1], left: v[2], right: v[3], bg: v[4] || 'arena', cam: v[5] || 'still', fx: v[6] || '', show: v[7] }; });

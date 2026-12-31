@@ -1,0 +1,768 @@
+@ o3a | video 7 from k3o1
+$SND a low hum that never stops, slow dripping, one far metal creak.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $GU; $VG. RIGHT, $KC. Place {subway-1}.
+$SKIN
+
+ACTION, in order. (0-2s) The gold light of the shield grows and slides over the cracked tiles and the dead train; both look round, lips closed. (2-5s) Only Gunho speaks, eyes on the empty train, plain and a little sad. GUNHO: "I took this train to work." (5-7s) Silence. Kai glances at him. Very slow push-in.
+
+$TALK
+$LOOK
+===
+@ o3b | video 5 director
+$SND a low hum, soft clicking that spreads along the ceiling, dripping.
+
+Place: the dark platform of {subway-1}. Creatures: only TUNNEL BROODLINGS, exactly the pale lilac left creature of {mon3}. No people.
+$SKIN
+
+SHOTS. One shot, camera gliding slowly along the dark ceiling between glowing green resin veins: about eight broodlings hang there upside down in a row, still. Their big pale blue eyes open one after another toward us, then all heads turn the same way at once, to the RIGHT.
+
+$MUTE
+$LOOK
+===
+@ o3c | video 7 from k3o1
+$SND a low hum, soft clicking from above, dripping.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $GU; $VG. RIGHT, $KC; $VK. Place {subway-1}.
+$SKIN
+
+ACTION, in order. (0-1s) Both look slowly up at the ceiling past the camera; the warm gold light of the shield stays on their faces the whole time, lips closed. (1-3s) Only Kai speaks, dry, quiet. KAI: "Do they always stare?" (3-3.6s) A beat. (3.6-6.2s) Only Gunho speaks, slow. GUNHO: "They are not looking at us." (6.2-7s) Both hold still.
+
+$TALK
+$LOOK
+===
+@ o3d | video 7 from k3o3
+$SND hundreds of hard insect feet marching in step on tile, a low hum, clicking.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+FOREGROUND LEFT, $GU. FOREGROUND RIGHT, $KC; $VK. BEHIND, HIVE SOLDIERS and TUNNEL BROODLINGS exactly {mon3}.
+$SKIN
+
+ACTION, in order. The column behind them marches steadily from left to right the whole time and never looks at them. (0-2s) Both hunters keep still, eyes following the column, lips closed. (2-5s) Only Kai speaks, low, working it out. KAI: "They're all walking to the city center." (5-7s) Gunho looks at him. Hold.
+
+$TALK
+$LOOK
+===
+@ o3e | video 7 from k3o4
+$SND the hum drops lower, then two blades scrape together far off in the dark; one heavy armored step; the shield ringing on tile.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $GU; $VG. RIGHT, $KC; $VK. Place {subway-1}.
+$SKIN
+
+ACTION, in order. (0-1.5s) A scrape in the dark; Gunho plants his shield in front, eyes on the dark past the camera. (1.5-3s) Only Gunho speaks, calm. GUNHO: "Behind me." (3-4.2s) Kai takes one step forward and stands level with him, shoulder to shoulder. (4.2-5.6s) Only Kai speaks, small half smile. KAI: "Beside you." (5.6-7s) Gunho almost smiles. The shield light grows.
+
+$TALK
+$LOOK
+===
+@ o3f | video 5 frames k3o4 subway-1
+$SND one deep ring of the shield, a rush of light, then a low hum and slow dripping.
+
+The gold light of the shield flares and washes over the whole lens until the two hunters are lost in warm white light. The light sinks into a green glow and the same platform is there, empty. $HOLD
+===
+@ e3a | video 7 from k3e1
+$SND cracking shell, dripping resin, a low hum.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+The HIVE KNIGHT, exactly {knight}; a $VH. Place {subway-4}. No people.
+$SKIN
+
+ACTION, in order. (0-1.5s) It drags itself half a step forward, shell cracking, and blocks the tunnel. (1.5-6s) Its jaws move with the words, broken by pain. HIVE KNIGHT: "The path... belongs... to her." (6-7s) Its green eyes flicker.
+
+$TALK
+$LOOK
+===
+@ e3b | video 8 director
+$SND a chain whipping through air, one hard crack of shell, a rush of green light, plates locking one by one; then the hum STOPS and there is silence.
+
+KAI starts at rank C, exactly {kai-c}, and ends at rank B, exactly {kai-b}; face exactly {kai-faces}, black hair with one orange streak. The HIVE KNIGHT, exactly {knight}. Place {subway-4}. Short broad dagger on the end of the chain.
+$SKIN
+
+SHOTS. (0-2.5s) Wide, Kai left with his back half to us, the knight right in front of the tunnel: Kai throws the chain-dagger, the glowing chain goes straight through the knight's chest. (2.5-4.5s) The knight breaks into green sparks that stream back along the chain to the left. (4.5-8s) Close on Kai from the waist up, face whole: the sparks reach HIS LEFT arm and purple-bronze chitin plates close over it one by one, from wrist to shoulder, green light in the seams. His pelt and the pauldron on his RIGHT shoulder stay.
+
+$MUTE
+$LOOK
+===
+@ e3c | video 5 from k3e2
+$SND total silence, one drop of water, plates clicking softly.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KB; $VK. Place {subway-4}.
+$SKIN
+
+ACTION, in order. (0-1.5s) He turns the new arm a little, green light moving on his face, lips closed. (1.5-3s) His eyes go to where the knight stood. KAI, quiet, puzzled: "To who?" (3-5s) No answer. He holds.
+
+$TALK
+$LOOK
+===
+@ e3d | video 9 from k3e3
+$SND silence, dripping, armor plates shifting, a faint hum from the shield.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$GU; $VG. Place {map-wall}.
+$SKIN
+
+ACTION, in order. (0-2s) He lifts the shield; gold light slides over the wall and the carved city comes out of the dark. (2-7.5s) Only Gunho speaks, slow, pointing at three marks one after the other, his voice sinking. GUNHO: "The market. The harbor. Here." (7.5-9s) His hand stops. He stares.
+
+$TALK
+$LOOK
+===
+@ e3e | video 11 from k3e4
+$SND silence, dripping, fingertips brushing stone.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $SE; $VS, here quiet. LEFT, $KB; $VK. The small stone lantern is carved into the wall.
+$SKIN
+
+ACTION, in order. (0-2s) Her fingertips follow the green line and stop on the carved lantern. She goes still. (2-4s) Only Sera speaks, eyes on it. SERA: "I know this hand." (4-5s) Kai looks from the lantern to her. (5-6s) KAI: "Whose?" (6-7.5s) Silence. (7.5-9.5s) SERA, very quiet: "Someone who's dead." (9.5-11s) Her hand stays on the lantern.
+
+$TALK
+$LOOK
+===
+@ e3f | video 8 from k3e5
+$SND chitin creaking under strain, a low pulse, leather gripping.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KB; $VK. Place {map-wall}.
+$SKIN
+
+ACTION, in order. (0-2.5s) HIS LEFT chitin arm pulls upward toward the wall by itself, shaking, seams blazing; HIS RIGHT hand clamps on it and forces it down. (2.5-3.5s) It stops. He breathes out. (3.5-6.5s) KAI, cold, decided: "Then let's get ahead of the pen." (6.5-8s) He holds, eyes on the wall past the camera.
+
+$TALK
+$LOOK
+===
+@ e3g | video 7 frames map-wall street
+$SND a low hum that fades, then soft rain, small flames and lanterns creaking on a string.
+
+The glowing green line on the carved map runs off the wall toward us like a lit thread, turns warm gold, and its marks become round paper lanterns on a string. The camera flies along the string of lanterns out of the dark tunnel into the open night and comes to rest in the street. $HOLD
+===
+@ o4a | video 7 from k4o1
+$SND groaning steel high above, wind, thin glass falling far away, rain.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$OF; a $VO. RIVETLINGS as {mon4} far behind. Place {skyline-1}.
+$SKIN
+
+ACTION, in order. The bent tower behind sways slowly, the small steel figures climb it. (0-1.8s) He raises his palm at us, lips closed. (1.8-5.5s) OFFICER: "Riftwarden Bureau. This street is closed." (5.5-7s) He lowers the hand and looks down at the scanner.
+
+$TALK
+$LOOK
+===
+@ o4b | video 9 from k4o2
+$SND rain, groaning steel, a scanner humming, one sharp electric crack.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $OF; a $VO. LEFT, $KB; $VK.
+$SKIN
+
+ACTION, in order. (0-1.5s) The officer moves the scanner's blue light over Kai's chest, lips closed. (1.5-4.2s) OFFICER, cold: "You're registered as an E-rank." (4.2-5.5s) The scanner's screen flares white, cracks with a spark and goes dark in the officer's hand. (5.5-7.5s) KAI, dry, not even smiling: "Your paperwork's slow." (7.5-9s) The officer stares at the dead scanner.
+
+$TALK
+$LOOK
+===
+@ o4c | video 5 from k4o3
+$SND pavement breaking, a deep stone growl, a sword sliding free, rain.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$SE; $VS. BEHIND, a TOWER GOLEM exactly the right creature of {mon4}.
+$SKIN
+
+ACTION, in order. The golem behind her heaves itself up to its full height the whole time. (0-1.2s) She looks past us, lips closed. (1.2-3s) SERA, brisk, impatient: "Arrest him later." (3-5s) She turns toward the golem, sword coming up.
+
+$TALK
+$LOOK
+===
+@ o4d | video 8 director
+$SND wind, groaning steel, a chain whipping and biting into metal, one deep electric hum.
+
+KAI at rank B, exactly {kai-b}, face exactly {kai-faces}. RIVETLINGS, the left creature of {mon4}, small on the walls. Place: the towers of {skyline-1} at night.
+$SKIN
+
+SHOTS. (0-3s) Looking straight up between two skyscrapers that lean slowly together at the top like closing hands, a blue glow growing between them, small steel figures carrying girders. (3-8s) Kai runs in from the left, throws his chain up, it bites into a girder, and he is pulled up into the air between the towers toward the blue light, growing smaller.
+
+Voice-over only, from off screen, Kai's lips stay closed: KAI, $VK, from second 1 to second 6, quiet and even: "The city was building something. And it wasn't for us." Only these words, natural pace. No subtitles, no text, no logos.
+$LOOK
+===
+@ o4e | video 6 frames skyline-4 skyline-1
+$SND a gust of wind, distant thunder, rain on leaves.
+
+A gust of wind swings the camera in one smooth arc round the storm-lit tower, down and back, until it settles on the wet rooftop garden with the city lights behind. $HOLD
+===
+@ e4a | video 6 from k4e1
+$SND screaming steel, concrete cracking, then one huge slow heartbeat, wind.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+The IRON COLOSSUS exactly {colossus}. KAI, small, from behind, the back view of {kai-b}.
+$SKIN
+
+ACTION, in order. The giant sinks onto its hands, dust falling from its shoulders; the plates of its chest grind apart and blue light pours out; in the blue core the plain black disc with its thin gold ring stands perfectly still. Kai stands before it, pelt and chain blowing. Slow push-in toward the black disc. Nobody speaks.
+
+$TALK
+$LOOK
+===
+@ e4b | video 5 from k4e2
+$SND one huge slow heartbeat, wind.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KB; $VK. Place {skyline-4}.
+$SKIN
+
+ACTION, in order. (0-1.5s) Blue light beats on his face, lips closed, eyes narrowing. (1.5-3.2s) KAI, very quiet, cold: "There you are again." (3.2-5s) His hand tightens on the chain; he holds.
+
+$TALK
+$LOOK
+===
+@ e4c | video 10 director
+$SND a chain whipping, one crack like ice, steel screaming, stones falling; the huge heartbeat goes on; then rivets locking one by one.
+
+KAI starts at rank B, exactly {kai-b}, and ends at early rank A, exactly {kai-a-early}; face exactly {kai-faces}, black hair with one orange streak. The IRON COLOSSUS exactly {colossus}. Place {skyline-4}. Short broad dagger.
+$SKIN
+
+SHOTS. (0-3s) Wide: Kai swings in on his chain from the left and drives the dagger into the blue core. (3-5.5s) The giant cracks with blue light and comes apart into dust and glass in the wind, off to the right. (5.5-10s) Close on Kai from the waist up, face whole, on the rooftop: blue light flows into his chest, riveted dark steel plates close over his chest round ONE glowing blue core, then over HIS RIGHT arm down to the fingers. HIS LEFT forearm stays purple-bronze chitin.
+
+$MUTE
+$LOOK
+===
+@ e4d | video 9 from k4e3
+$SND a slow deep heartbeat that will not stop, soft wind; when her hand presses, it slows.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $KE; $VK. RIGHT, $SE; $VS.
+$SKIN
+
+ACTION, in order. The blue core pulses with the heartbeat. (0-2.5s) Sera presses her flat hand on it; the pulse grows slower and softer. Lips closed. (2.5-4.3s) SERA, low, worried: "Is that yours?" (4.3-5.8s) He looks at her hand. (5.8-7.5s) KAI, honest: "Not all of it." (7.5-9s) Neither moves.
+
+$TALK
+$LOOK
+===
+@ e4e | video 8 from k4e4
+$SND soft wind, dripping, a broken door creaking.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$OF; a $VO, shaken here. Place {skyline-4}.
+$SKIN
+
+ACTION, in order. (0-1.5s) He takes one step toward us and stops, lips closed. (1.5-4.3s) OFFICER: "No hunter climbs four ranks." (4.3-5.2s) He swallows. (5.2-6.6s) OFFICER, almost a whisper: "What are you?" (6.6-8s) He holds, staring.
+
+$TALK
+$LOOK
+===
+@ e4f | video 5 from k4e5
+$SND soft wind, a last spark in the broken core.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $KE; $VK. RIGHT, $SE.
+$SKIN
+
+ACTION, in order. (0-1.2s) Kai holds the broken core out toward us, the plain black disc with its thin gold ring facing the camera, lips closed. (1.2-3.4s) KAI, level: "Ask who put that there." (3.4-5s) Sera's eyes move to something past the camera.
+
+$TALK
+$LOOK
+===
+@ e4h | video 4 from k4e4
+$SND soft wind, a leather glove on cloth.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$OF. Place {skyline-4}.
+$SKIN
+
+ACTION, in order. He says nothing, lips closed the whole time. His eyes drop. Slowly his LEFT black-gloved hand comes up and covers the round silver badge on his own chest. Nobody speaks.
+
+$TALK
+$LOOK
+===
+@ e4i | video 5 from k4e5
+$SND soft wind, far thunder.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $KE. RIGHT, $SE; $VS.
+$SKIN
+
+ACTION, in order. (0-1.5s) Sera has seen it; her eyes narrow, looking past the camera, lips closed. (1.5-3.2s) SERA, quiet, cold: "They already know." (3.2-5s) Kai turns his eyes to her. Hold.
+
+$TALK
+$LOOK
+===
+@ e4g | video 7 frames skyline-4 street
+$SND wind rushing past, thunder far off, then soft rain and lanterns creaking on a string.
+
+The camera falls back from the rooftop through cloud and rain, down between the dark towers, over old tiled roofs with warm windows, and comes to rest in the street. $HOLD
+===
+@ o5a | video 9 from k5o1
+$SND deep club bass through walls as a dull thump, a crowd fighting, shouts, steel on steel, all behind.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $SE; $VS. LEFT, $KE. Place {spire-1}.
+$SKIN
+
+ACTION, in order. The crowd behind keeps brawling, small and out of focus. (0-1.5s) Sera looks the brawl over, lips closed. (1.5-7s) SERA, dry: "Six guilds. One tower. Not one of them is looking up." (7-9s) Kai looks up. Very slow push-in.
+
+$TALK
+$LOOK
+===
+@ o5b | video 6 director
+$SND leather wings opening one after another, a hiss, claws on crystal, the crowd far below.
+
+Creatures: SPIRE EMBERWINGS, the left creature of {mon5}, and RED ORCS, the right creature of {mon5}. Place: the red crystal tower of {spire-1}. No people in the picture.
+$SKIN
+
+SHOTS. (0-3.5s) The camera tilts up along the giant red crystal: what looked like dark crystal edges are EMBERWINGS hanging there like bats; one after another they open orange wings and peel off into the red sky. (3.5-6s) Lower down, RED ORCS climb over the dark barricades at the foot of the tower and drop into the shadow, cleavers in hand.
+
+$MUTE
+$LOOK
+===
+@ o5c | video 8 from k5o2
+$SND wings overhead, the crowd still fighting far behind, wind.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KE; $VK. Place {spire-1}.
+$SKIN
+
+ACTION, in order. (0-1.5s) Shadows of wings slide over his face, lips closed. (1.5-4s) KAI, low: "They're not fighting over the Spire." (4-4.8s) A beat, it sinks in. (4.8-6.3s) KAI, grim: "They're the bait." (6.3-8s) He holds.
+
+$TALK
+$LOOK
+===
+@ o5d | video 5 director
+$SND three slow blows of one huge far war drum, cloth catching fire with a whoosh, one after another; the crowd falls silent.
+
+Place: the plaza of {spire-1} at night, wet black stone, tall poles with six different plain guild banners without lettering. No people in the picture.
+$SKIN
+
+SHOTS. One shot, camera gliding sideways past the row of banners: with every blow of the drum the next banner catches fire from the top and burns, red and orange light jumping over the wet stone, the red crystal tower behind.
+
+$MUTE
+$LOOK
+===
+@ o5e | video 9 from k5o4
+$SND fire crackling, wind, a very thin high tone.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $SE; $VS, here shaken. BEHIND LEFT, $KE; $VK. Place {spire-1}.
+$SKIN
+
+ACTION, in order. (0-1.5s) Sera stares up, violet light trembling on her face, lips closed. (1.5-2.5s) KAI, from behind her, concerned: "Sera?" (2.5-4s) She blinks. (4-5s) SERA: "Nothing." (5-6s) A beat. (6-8s) SERA, soft, to herself: "I thought I knew that light." (8-9s) She holds.
+
+$TALK
+$LOOK
+===
+@ o5f | video 5 frames k5o4 spire-1
+$SND a burning banner tearing loose, wind, fire crackling, then far thunder.
+
+A big burning crimson banner tears loose and blows right across the lens from right to left, filling the whole picture with fire. When it has passed, the plaza behind it is empty: the cracked road to the crystal tower. $HOLD
+===
+@ e5a | video 10 from k5e1
+$SND fire crackling, a hoarse laugh, chains creaking.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+The CRIMSON WARLORD exactly {warlord}; a $VW. Place {spire-4}.
+$SKIN
+
+ACTION, in order. (0-1.8s) He lifts his head and laughs through his tusks, chain tight round his chest. (1.8-8.5s) WARLORD, amused, looking straight at us: "Guilds. Bureau. Hunters. You all bleed the same color." (8.5-10s) He grins.
+
+$TALK
+$LOOK
+===
+@ e5b | video 8 director
+$SND a chain snapping tight, one deep blow, a rush of sparks, heavy cloth flapping, then wind.
+
+KAI starts at early rank A, exactly {kai-a-early}, and ends exactly {kai-a-sash}; face exactly {kai-faces}, black hair with one orange streak. The CRIMSON WARLORD exactly {warlord}. Place {spire-4}. No blood.
+$SKIN
+
+SHOTS. (0-3s) Wide, Kai left, the kneeling warlord right: Kai pulls the golden chain tight with both hands; the warlord breaks into red sparks that stream along the chain to the left. (3-5s) Only his torn crimson banner is left in the air; it blows to the left. (5-8s) Kai from the thighs up, face whole: the crimson cloth wraps itself round his waist and knots at his hip, a small skull clasp closing on it.
+
+$MUTE
+$LOOK
+===
+@ e5c | video 5 from k5e2
+$SND the drums have stopped; wind, one last ember.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KH; $VK. Place {spire-4}.
+$SKIN
+
+ACTION, in order. (0-1.5s) The crimson cloth settles at his waist. He looks down past the camera, lips closed. (1.5-3.2s) KAI, quiet, tired: "So stop spilling it." (3.2-5s) He holds.
+
+$TALK
+$LOOK
+===
+@ e5d | video 9 from k5e3
+$SND slow single hand claps with a soft echo, then only wind and rain.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$VE; a $VV. Place {spire-top}.
+$SKIN
+
+ACTION, in order. The small black sun turns slowly over her palm the whole time, plain black with one thin ring. (0-2.5s) Two slow claps are heard; she lowers her free right hand and tilts her head, lips closed. (2.5-3.4s) VEYRA, warm: "Sera." (3.4-4.4s) A beat. (4.4-7s) VEYRA: "You kept my lantern lit." (7-9s) She smiles faintly.
+
+$TALK
+$LOOK
+===
+@ e5e | video 9 from k5e4
+$SND wind, rain on steel, her breath shaking.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$SE; $VS, here breaking with anger. Place {spire-top}.
+$SKIN
+
+ACTION, in order. The blade trembles slightly the whole time. (0-1.5s) Lips closed, eyes wet. (1.5-3s) SERA, low: "I was thirteen." (3-4s) She breathes in. (4-6.8s) SERA: "I looked for you for a year." (6.8-9s) Lips closed, the sword stays up.
+
+$TALK
+$LOOK
+===
+@ e5f | video 9 from k5e3
+$SND wind, rain, a low hum from the small black sun; a chain rattling once.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$VE; a $VV. Place {spire-top}.
+$SKIN
+
+ACTION, in order. The small black sun turns slowly over her palm the whole time. (0-1s) Lips closed. (1-3s) VEYRA, gentle, without regret: "I found something better." (3-4.3s) Her eyes move slowly from the right to the lower left, to something that interests her far more. (4.3-6.6s) VEYRA, soft: "Bring me my chain, little hunter." (6.6-7.2s) A beat. (7.2-8.4s) VEYRA: "The Rift Core." (8.4-9s) Hold.
+
+$TALK
+$LOOK
+===
+@ e5h | video 10 from k5e5
+$SND a chain pulled tight and humming, a boot scraping over stone, then grinding to a stop.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KH; $VK, here through effort. Place {spire-top}.
+$SKIN
+
+ACTION, in order. (0-3s) The chain jerks toward the left edge and drags him one step; he throws his weight back, digs his heel into the cracked stone and stops it. Lips closed. (3-4s) He breathes. (4-6s) KAI, hard: "I'm not bringing you anything." (6-6.8s) A beat. (6.8-8.5s) KAI, quieter, a promise: "I'm coming anyway." (8.5-10s) He holds the chain still.
+
+$TALK
+$LOOK
+===
+@ e5i | video 7 frames k5e3 street
+$SND a soft inward rush of air, one small chime, then soft rain and lanterns creaking on a string.
+
+The woman folds away into violet light like cloth drawn through a ring; the light shrinks to one single small spark in the dark. The spark turns warm gold, swings, and is a lantern on a string in the rain; the camera draws back from it and comes to rest in the street. $HOLD
+===
+@ o6a | video 9 from k6o1
+$SND a gigantic slow breath in and out, like wind in a cave, stones knocking softly.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $NA; $VN, here almost whispering. LEFT, $KH; $VK. Place {rift-1}.
+$SKIN
+
+ACTION, in order. The floating rocks behind them rise and sink slowly with the breath. (0-2s) Both listen, lips closed. (2-3.5s) NARAE: "It's breathing." (3.5-4.3s) A beat. (4.3-7.3s) KAI, very low: "It's sleeping. Don't wake it." (7.3-9s) She presses her lips together.
+
+$TALK
+$LOOK
+===
+@ o6b | video 7 director
+$SND the slow giant breath, crystal clinking, small claws on iron.
+
+Creatures: RIFT IMPS and RIFT SHARDLINGS, the left and middle creatures of {mon6}. Place {rift-1}. No people in the picture.
+$SKIN
+
+SHOTS. (0-3.5s) Camera gliding past street lamps that hang upside down in the violet air: imps hang from them by their tails, watching us with magenta eyes, not moving. (3.5-7s) From a floating rock wall crystal shards unfold into SHARDLINGS, one after another, stand up and only look at us.
+
+One voice from off screen, nobody on screen speaks: NARAE, $VN, here whispering, between second 3 and second 5.5: "Why aren't they attacking?" Only these words. No subtitles, no text, no logos.
+$LOOK
+===
+@ o6c | video 8 from k6o3
+$SND the slow giant breath, a chain humming under tension, slow steps, many knees touching stone.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KH; $VK. RIFT IMPS and SHARDLINGS exactly {mon6}. Place {rift-1}.
+$SKIN
+
+ACTION, in order. He walks slowly toward us, the chain floating straight ahead of him; to both sides the creatures go down on their knees one after another as he passes. (0-2.5s) He looks left and right without turning his head, lips closed. (2.5-6s) KAI, low, uneasy: "Because they think I'm supposed to be here." (6-8s) He looks at the chain.
+
+$TALK
+$LOOK
+===
+@ o6d | video 9 from k6o4
+$SND a huge wet yawn of stone, the slow giant breath, cloth pulled tight.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $NA; $VN. LEFT, $KH; $VK. BEHIND, the BREACH MAW, the right creature of {mon6}.
+$SKIN
+
+ACTION, in order. The round mouth behind them opens wider, violet light growing. (0-1.5s) Narae catches his sleeve, lips closed. (1.5-3.5s) NARAE, pleading: "We can still turn around." (3.5-4.5s) He looks at her. (4.5-7.5s) KAI, gentle, certain: "If I turn around, it's still here." (7.5-9s) She lets go of the sleeve and nods.
+
+$TALK
+$LOOK
+===
+@ o6e | video 6 frames k6o4 rift-1
+$SND the slow giant breath in, a rush of light, then the breath out and quiet.
+
+Violet light pours out of the huge round mouth and fills the whole picture, swallowing the two people. Then it draws back slowly like a breath and the same dark flat floor is there among floating streets, empty. $HOLD
+===
+@ e6a | video 11 from k6e1
+$SND the giant breath, slower and slower; chains humming.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+The RIFT SOVEREIGN exactly {sovereign}; a $VR. Place {rift-4}. It has no mouth: the voice comes from the dark face, nothing moves but the light in its eyes.
+$SKIN
+
+ACTION, in order. It does not struggle. Violet light pulses in its cracks with the words. (0-1.5s) Stillness. (1.5-4.5s) SOVEREIGN: "I remember the first door." (4.5-5.8s) A long beat. (5.8-8.8s) SOVEREIGN: "I remember who opened it." (8.8-11s) The violet light runs out of it into the chain, to the lower left.
+
+$TALK
+$LOOK
+===
+@ e6b | video 5 director
+$SND a rising electric rush, then every sound sucked away.
+
+$KH. Place {rift-4}.
+$SKIN
+
+SHOTS. One shot, CLOSE-UP, chest up, his whole face three-quarter front in the frame: violet light races up the golden chain in his fist, over his chest and into his eyes; both amber eyes fill with violet light; his lips part in shock. The picture brightens to soft white at the very end.
+
+$MUTE
+$LOOK
+===
+@ e6c | video 9 from k6e2
+$SND birdsong, a bicycle bell far away, leaves; then a thin clear rising tone; running feet.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+FOREGROUND LEFT, YOUNG VEYRA exactly {veyra-young}. BEHIND RIGHT, SERA AT THIRTEEN exactly {sera-13}. Place {shelter-day}. Bright morning.
+$SKIN
+
+ACTION, in order. A quiet memory, nobody's voice is heard. (0-3s) The woman's hand rests flat on the air; the plain dark iron chain on her LEFT wrist trembles. (3-6s) Under her palm the air opens like a tall narrow door of white-gold light; she smiles, amazed. (6-9s) Behind her the silver-haired girl runs toward her, arm stretched out, mouth open in a soundless shout, not reaching her.
+
+$TALK
+$LOOK
+===
+@ e6d | video 10 director
+$SND a burst like a thunderclap, glass, iron links skidding and ringing over stone, then a high silence; far sirens; at the end the sky cracking like ice.
+
+YOUNG VEYRA exactly {veyra-young}. KAI AT NINE exactly {kai-nine}, a boy with black hair and ONE orange streak. Place {shelter-day}; the boy's moment is {k6e3}. Nobody is hurt, no blood.
+$SKIN
+
+SHOTS. (0-3s) Medium: the tall door of white-gold light in front of the woman BURSTS outward in white light and dust; the plain dark iron chain is torn off her left wrist. (3-5.5s) Low on the cobbles: the chain skids across the stones toward us through the dust and stops against a small dark sneaker. (5.5-10s) Exactly the picture {k6e3}: the boy crouches and picks the chain up with both hands, looks at it, then looks up; high above him one jagged gold crack splits the whole sky.
+
+$MUTE
+$LOOK
+===
+@ e6e | video 10 from k6e4
+$SND silence, a faint ringing, coat cloth moving, links clicking.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KA; $VK, here almost without voice. Place {rift-4}.
+$SKIN
+
+ACTION, in order. Thin violet light threads slowly through the seams of his coat. (0-2s) He stares at the chain in his fist, lips closed. (2-4.6s) KAI: "Veyra made the first breach." (4.6-6.2s) Silence. His eyes go along the links. (6.2-8s) KAI, very quiet: "And this was hers." (8-10s) He holds.
+
+$TALK
+$LOOK
+===
+@ e6f | video 7 from k6e5
+$SND a last heavy boom fading, dust falling, wind, a breathless laugh.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $NA; $VN, laughing with relief. LEFT, $KA.
+$SKIN
+
+ACTION, in order. (0-1.5s) The last violet seam behind them closes; Narae breathes out and starts to laugh. (1.5-5s) NARAE: "It's closed. Kai, you closed it!" (5-7s) She shakes his arm. He does not laugh; he looks at the chain.
+
+$TALK
+$LOOK
+===
+@ e6g | video 6 director
+$SND complete silence; then ONE crack like a gunshot; then a very low note.
+
+Place: exactly {broken-sky}. No people.
+$SKIN
+
+SHOTS. One shot, low camera on the wet broken street looking up at the whole night sky, first unbroken and dark, no crack, no sun. (0-1.5s) Stillness. (1.5-3s) With one bang a jagged white-gold crack races across the whole sky from the left edge down to the horizon on the right. (3-6s) In the middle of the crack a huge plain solid black disc with one thin pale gold ring pushes slowly through, no rays, until the picture is {broken-sky}.
+
+$MUTE
+$LOOK
+===
+@ e6h | video 6 from k6e6
+$SND a very low note far away, wind dying.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$SE; $VS, here flat with dread. Place {broken-sky}.
+$SKIN
+
+ACTION, in order. (0-2s) The thin white-gold light spreads over her lifted face, lips closed. (2-4.2s) SERA, quiet: "That wasn't a door closing." (4.2-6s) She does not look away.
+
+$TALK
+$LOOK
+===
+@ e6i | video 9 from k6e7
+$SND a very low note far away, links chiming softly.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KA; $VK. Place {broken-sky}.
+$SKIN
+
+ACTION, in order. The six small colored lights move slowly from link to link. (0-2s) He looks at the chain in his hands, lips closed. (2-3.8s) KAI: "It was a lock." (3.8-5.2s) He looks up, past the camera. (5.2-7.2s) KAI, quiet, owning it: "And I just opened it." (7.2-9s) The colors in the links fade out one by one.
+
+$TALK
+$LOOK
+===
+@ e6j | video 6 frames broken-sky street
+$SND a very low note, wind, then soft rain and lanterns shaking on a string.
+
+The camera rises slowly to the black sun in the broken sky, then tilts down again under the same sky over old tiled roofs and comes to rest in the street, the lanterns on their strings shaking. $HOLD
+===
+@ o7a | video 10 from k7o1
+$SND wind, snow hissing into fire bowls, one very low far note.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$KA. ECLIPSE WRAITHS, the left creature of {mon7}, far behind. Place {terrace-snow}.
+$SKIN
+
+ACTION, in order. He stands still on the steps, snow and embers falling, coat moving, wraiths drifting down slowly far behind him. Slow push-in. His lips stay CLOSED the whole time. Voice-over only, his thoughts: KAI, $VK, from second 1 to second 8.5, quiet and even: "I spent all year trying to climb. I never asked what I was climbing toward." (8.5-10s) He looks up at the black sun.
+
+$TALK
+$LOOK
+===
+@ o7b | video 11 from k7o2
+$SND wind, a chain pulled tight and humming, snow hissing.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $KA; $VK. RIGHT, $SE. Place {terrace-snow}.
+$SKIN
+
+ACTION, in order. The loose end of the golden chain strains straight up at the sky the whole time and his arm shakes. (0-2s) He holds the chain out to her, lips closed. (2-4.5s) KAI, honest, afraid: "It's getting stronger than me." (4.5-5.5s) He swallows. (5.5-9s) KAI: "If I stay here, she can't have it." (9-11s) Sera looks at the chain, then at him.
+
+$TALK
+$LOOK
+===
+@ o7c | video 12 from k7o3
+$SND wind softer, links clicking as the fist closes, snow.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+RIGHT, $SE; $VS, warm here. LEFT, $KA. Place {terrace-snow}.
+$SKIN
+
+ACTION, in order. (0-1.5s) Her two gloved hands close his fist round the chain, lips closed. (1.5-3.2s) SERA: "She made a key." (3.2-4s) A beat. (4-7.6s) SERA: "You were nine, and you picked it up." (7.6-8.6s) She looks straight into his eyes. (8.6-9.8s) SERA, certain: "It's yours." (9.8-12s) The chain goes still. He breathes out.
+
+$TALK
+$LOOK
+===
+@ o7d | video 9 from k7o4
+$SND a shield ringing on stone, a staff lighting with a clear hum, ghostly hissing.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+LEFT, $GU; $VG. RIGHT, $NA; $VN. BEHIND, ECLIPSE WRAITHS, the left creature of {mon7}. Place {terrace-snow}.
+$SKIN
+
+ACTION, in order. (0-1.5s) Gunho plants his shield, lips closed. (1.5-3s) GUNHO, looking to the side past the camera, simple: "Beside you." (3-4.5s) Narae raises her staff; its light flares; the wraiths behind shrink back. (4.5-7.5s) NARAE, pleased: "They hate the light. Good." (7.5-9s) Both hold.
+
+$TALK
+$LOOK
+===
+@ o7e | video 7 director
+$SND brass gears turning, a bell-like ring, then two slow beats of enormous wings and a low growl.
+
+ORRERY SENTINEL, exactly the right creature of {mon7}: bronze armor, gold globe head, thin orbit rings. Place {terrace-snow}. In the sky only the huge dark wings of the ECLIPSE WYRM, {wyrm}. No people.
+$SKIN
+
+SHOTS. (0-3.5s) On the top step the sentinel stands with its back half turned; its gold globe face turns slowly toward us, light running round its rings. (3.5-7s) Tilt up to the huge plain black sun: a gigantic dark shape with vast wings slides across it from right to left and covers its thin gold ring.
+
+$MUTE
+$LOOK
+===
+@ o7f | video 5 from k7o5
+$SND four pairs of boots on snowy stone, wind, a sword ringing.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+From left to right GUNHO exactly {gunho}, KAI exactly {kai-a}, SERA exactly {sera}, NARAE exactly {narae}. Place {terrace-snow}.
+$SKIN
+
+ACTION, in order. All four start walking together straight toward the camera, down the steps, determined, faster and faster, lips closed, and pass out of the picture left and right of the lens. By the last second the steps are empty. Nobody speaks.
+
+$TALK
+$LOOK
+===
+@ o7g | video 5 frames terrace-snow sun-1
+$SND a gust of snow, wind, a very low far note, fire in the bowls.
+
+A gust whips snow across the whole lens, white for a moment; the camera glides up over the last steps and settles on the wide empty terrace under the black sun. $HOLD
+===
+@ e7a | video 7 from k7e1
+$SND stone breaking, a dying roar, a chain whipping and biting, embers.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+The ECLIPSE WYRM exactly {wyrm}. KAI, small, from behind, the back view of {kai-a}. Place {sun-4}.
+$SKIN
+
+ACTION, in order. (0-2.5s) The gigantic dragon slams down across the broken terrace, snow and dust bursting up, its chest light flickering. (2.5-5s) Kai throws the golden chain with one big swing of HIS RIGHT arm; it flies straight into the black disc in the dragon's chest. (5-7s) The dragon breaks into black and gold embers that stream back along the chain toward him. No blood. Nobody speaks.
+
+$TALK
+$LOOK
+===
+@ e7b | video 10 director
+$SND metal scales locking one by one, a deep bell-like ring, then wind.
+
+KAI starts at full rank A, exactly {kai-a}, and ends at rank S, exactly {kai-s} and exactly the picture {k7e2}; face exactly {kai-faces}, black hair with one orange streak. Place {sun-4}.
+$SKIN
+
+SHOTS. (0-5s) Kai from the waist up, face whole and three-quarter front: black and gold embers whirl round him; black-gold dragon scales close over both shoulders plate by plate, the edges of his coat turn gold, a plain black disc with a thin gold ring opens behind his head. (5-10s) The picture {k7e2}: every link of the chain on his LEFT forearm lights gold, one after another. He opens his eyes, stunned.
+
+One voice from off screen, Kai's lips stay closed: VEYRA, a $VV, between second 4.5 and second 9: "Seven Echoes in one chain. Thank you, little hunter." Only these words. No subtitles, no text, no logos.
+$LOOK
+===
+@ e7c | video 8 from k7e3
+$SND a very low note, the sky cracking softly like ice, wind.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$VE; a $VV. Place {sun-4}.
+$SKIN
+
+ACTION, in order. Behind her the plain black sun stands still; thin white-gold cracks spread slowly through the sky. (0-2s) She opens her hand toward us, hair drifting, lips closed. (2-5.5s) VEYRA, gentle, sure of it: "That is the key to the last door." (5.5-8s) Her fingers curl, calling the chain.
+
+$TALK
+$LOOK
+===
+@ e7d | video 11 from k7e4
+$SND a chain snapping tight, boots skidding on snowy stone, four people straining, then the skidding stops.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+FRONT, $KS; $VK. BEHIND in a row GUNHO exactly {gunho}, NARAE exactly {narae}, SERA exactly {sera}, all gripping the same golden chain. Place {sun-4}.
+$SKIN
+
+ACTION, in order. (0-3s) The chain drags Kai a step toward the upper left past the camera; the three behind him throw their weight back and it stops, everybody shaking with effort, lips closed. (3-5s) He looks back at them over his shoulder, surprised, moved. (5-6.5s) He turns his eyes up to the sky past the camera and plants his feet. (6.5-8.8s) KAI, calm, sure: "A key turns both ways." (8.8-11s) He starts to pull.
+
+$TALK
+$LOOK
+===
+@ e7e | video 10 director
+$SND a chain singing through the air, seven deep rings like bells, one after another, a wolf's howl far off; then one huge door falling shut and SILENCE.
+
+KAI at rank S, exactly {kai-s}, small at the bottom, from behind. The sky and the huge plain black sun with one thin gold ring as in {sun-4}. No other people.
+$SKIN
+
+SHOTS. (0-2.5s) Kai throws the golden chain up into the sky with his whole body. (2.5-6.5s) Seven big shapes made only of gold light ride up along the chain one after another: a goblin crown, a running wolf, an insect knight, a stone giant, a great axe, a horned mask, a winged dragon. (6.5-10s) They circle the black sun, wrap it in golden chains and pull its edges together until it is only a thin closing crack of light.
+
+$MUTE
+$LOOK
+===
+@ e7f | video 9 from k7e6
+$SND a very low note growing thinner, wind.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+$VE; a $VV.
+$SKIN
+
+ACTION, in order. The crack of light slowly narrows round her the whole time. (0-1.5s) She looks down at us, lips closed. (1.5-4.3s) VEYRA, tender, calm: "There are other cities, Sera." (4.3-5.3s) A beat. (5.3-6.8s) VEYRA: "Other doors." (6.8-9s) The crack closes over her until only one thin line of light is left.
+
+$TALK
+$LOOK
+===
+@ e7g | video 14 from k7e7
+$SND quiet snow, four people breathing, far ordinary city noise: a tram bell, a dog, voices.
+
+The clip opens on the first picture and keeps it: same faces, same skin, same clothes, same place, same size of everyone in the frame, same ink lines, same deep blacks and strong light to the last frame. $ONE
+From left to right GUNHO exactly {gunho}; $KS, but without the ring behind his head; $VK; SERA, exactly {sera} and {sera-faces}; $VS; NARAE exactly {narae}.
+$SKIN
+
+ACTION, in order. The chain lies still in Kai's lap the whole time. (0-3s) They sit and breathe, breath white, snow falling, lips closed. (3-4.6s) SERA, soft: "Rest tonight." (4.6-5.8s) Kai turns his eyes to her. (5.8-7.2s) KAI, tired half smile: "And tomorrow?" (7.2-8.4s) Sera looks up at the stars. (8.4-11s) SERA, calm: "Tomorrow we find that crack." (11-14s) Nobody moves. All four look up.
+
+$TALK
+$LOOK
+===
+@ e7h | video 8 frames k7e7 street-snow
+$SND quiet snow, wind, a far tram bell, then small flames and lanterns creaking on a string.
+
+The camera rises slowly from the four people into the sky full of quiet stars, until only stars are in the picture, drifts, and then comes down over warm snowy roofs and comes to rest in the snowy street, one old lantern burning beside the door. $HOLD
+===

@@ -1,0 +1,290 @@
+@ f5a | video 13 director
+$SND a street brawl: steel on steel, shouts without words, boots in puddles, cloth tearing, a helmet flying past and being caught with a clang.
+13-second dark cinematic anime action comedy without words: two people walk calmly through a battle.
+CHARACTERS. $KE. $SE. Around them dozens of brawling hunters in plain colored guild coats. No monsters. Nobody speaks words.
+REFERENCES. {sb5o} $PG $PLPLAZA $STY
+SHOTS.
+1 (0-4s) Like panel 1. FAST HANDHELD inside the brawl: a fist crosses the lens, a banner rips, a boot splashes; between the bodies KAI and SERA come walking toward us side by side, in no hurry.
+2 (4-7.5s) TRACKING backwards in front of them: a hunter is thrown past behind them; KAI leans his head aside so a spear shaft misses him, SERA sidesteps a falling man, neither even looks.
+3 (7.5-10s) Like panel 2. A steel helmet flies at SERA's head; she catches it with one hand without turning.
+4 (10-13s) She puts it into the arms of its confused, bald owner and walks on; the camera follows the two of them from behind, the red spire huge above.
+$MUTE
+===
+@ f5b | video 13 director
+$SND the brawl a little farther off, footsteps in puddles, light rain, armor plates clicking.
+13-second dark cinematic anime walk-and-talk: KAI tries to make SERA laugh and fails.
+CHARACTERS. $KE; $VK, here playful. $SE; $VS, here dry, far away in her thoughts.
+REFERENCES. {sb5o} $PG $PLPLAZA $STY
+SHOTS.
+1 (0-5s) Like panel 3. TRACKING with them from the side, fighters rushing past in front of the lens. KAI, thumb over his shoulder: "Shouldn't we help somebody?" SERA, not turning: "Which side?"
+2 (5-8s) CLOSE-UP on KAI, walking, he looks left and right, shrugs. KAI: "I don't know, the one that's losing?"
+3 (8-11s) CLOSE-UP on SERA. SERA: "Look closer. They're all losing."
+4 (11-13s) KAI bursts out laughing and looks at her to share it. She is looking up at the spire and does not smile. His laugh stops.
+$END
+===
+@ f5c | video 18 director
+$SND the brawl muffled, rain on cloth, one puddle step, then quiet.
+18-second dark cinematic anime scene between two close friends: KAI makes SERA stop and tell him the truth.
+CHARACTERS. $KE; $VK, here worried, warm. $SE; $VS, here trying to sound normal.
+REFERENCES. {sb5o} $PG $PLPLAZA $STY
+SHOTS.
+1 (0-2.5s) Like panel 4. KAI stops dead; SERA walks two steps more before she notices. KAI: "Okay, stop."
+2 (2.5-9.5s) CLOSE-UP on KAI, counting on his fingers, then lowering his hand. KAI: "You haven't yelled at me since the subway. I tripped over my own chain this morning and you didn't say one word. What's wrong?"
+3 (9.5-12s) SERA, half turned, eyes on the ground. SERA: "I'm fine."
+4 (12-16.5s) KAI walks up and leans round to find her eyes. KAI: "Hey, that's my line. I only say it when it isn't true."
+5 (16.5-18s) Like panel 5. CLOSE-UP: SERA lifts her eyes and looks at him properly for the first time.
+$END
+===
+@ f5d | video 15 director
+$SND the brawl fading away under rain, a slow breath, then ONE enormous drum beat at 13.0s, and every other sound stops.
+15-second dark cinematic anime confession: SERA says what she is afraid of.
+CHARACTERS. $SE; $VS, here honest, voice almost breaking, then hard. $KE, listening, silent.
+REFERENCES. {sb5o} $PG $PLPLAZA $STY
+SHOTS.
+1 (0-6s) Like panel 5. CLOSE-UP on SERA, slow PUSH-IN, blurred fighters behind her. SERA: "What if she's up there, Kai? What if she's been alive this whole time?"
+2 (6-10s) Her eyes shine, a tiny helpless smile. SERA: "Half of me wants to run up those stairs and hug her."
+3 (10-13s) CLOSE-UP of her gloved hand closing on her sword hilt, TILT UP to her cold eyes. SERA: "The other half brought a sword."
+4 (13-15s) Like panel 6. A single red shock of light rolls over the whole plaza; every fighter freezes mid-blow and turns their face up.
+$END
+===
+@ f5e | video 15 director
+$SND total silence, then crystal cracking, dozens of burning wings opening, a roar of fire coming closer, people screaming without words.
+15-second dark cinematic anime action scene: the trap closes.
+CHARACTERS. $KE; $VK, here horrified, then shouting orders. MONSTERS: burning winged creatures exactly {mon5}. Crowd of hunters.
+REFERENCES. {sb5o} $PG $PLPLAZA $STY
+SHOTS.
+1 (0-3.5s) LOW ANGLE: shapes unfold out of the red crystal of the spire, wing after burning wing, hundreds of ember eyes opening.
+2 (3.5-8s) CLOSE-UP on KAI, fire growing in his eyes. KAI: "They waited for us. They let all six guilds walk right in..."
+3 (8-10.5s) TRACKING BACK fast down the plaza: the banners catch fire one after another, toward us.
+4 (10.5-15s) KAI running against the crowd, pushing people ahead of him, arm sweeping. KAI: "It wanted a crowd! Everybody get away from the tower! Move!"
+$END
+===
+@ f5f | video 21 director
+$SND fire crackling, wind, the screaming far away, one soft low tone.
+21-second tender dark cinematic anime scene in the middle of a fire: SERA sees a light she knows.
+CHARACTERS. $SE; $VS, here small and soft like a child, then dry. $KE; $VK, here gentle, then grinning.
+REFERENCES. {sb5o} $PG $PLPLAZA $STY
+SHOTS.
+1 (0-3s) Like panel 7. The last banner burns out; the camera TILTS UP the whole dark spire to its very top: one small, steady violet light, like a lamp in a window.
+2 (3-9.5s) Like panel 8. CLOSE-UP on SERA looking up, violet light in wet eyes. SERA: "She used to put a light in the highest window. It meant: come in, there's room for you."
+3 (9.5-11.5s) Closer. SERA: "Kai... that's her light."
+4 (11.5-16.5s) KAI steps up beside her and looks up too. KAI: "Then let's go knock. And if it's a trap, I'll carry you out myself."
+5 (16.5-21s) TWO-SHOT, fire behind them; she glances sideways at him, and there it is, the corner of a smile. SERA: "You'd drop me." KAI: "Only once!" They start to run; a burning banner sweeps across the whole lens.
+$END
+===
+@ g5a | video 17 director
+$SND a huge hoarse laugh echoing, chain links straining, embers crackling, the laugh breaking off.
+17-second dark cinematic anime scene: the loudest monster in the city laughs in chains, until it sees who is behind KAI.
+CHARACTERS. CRIMSON WARLORD exactly {warlord}, wrapped in golden chain; $VW. $KE; $VK, here breathless, furious.
+REFERENCES. {sb5e} $PG $PLTOP $STY
+SHOTS.
+1 (0-7.5s) LOW ANGLE, handheld: the WARLORD on his knees, wrapped in golden chain, throws his head back and laughs. WARLORD: "Ha! All of you came running, for one shiny rock! She said you would! She knows this city's greed better than you do!"
+2 (7.5-10s) CLOSE-UP on KAI hauling the chain tight with both hands. KAI: "Who's she?! Who sent you?!"
+3 (10-13s) CLOSE-UP on the WARLORD leaning down to him, grinning. WARLORD: "You will see, little chain! She is..."
+4 (13-17s) Like panel 1. The laugh dies; his eyes slide past KAI, up the steps, and fill with terror. WARLORD: "No. No! I did everything you asked!"
+$END
+===
+@ g5b | video 8 director
+$SND a chain snapping tight, fire roaring inward, cloth whipping, then sudden silence; then slow footsteps on stone.
+8-second dark cinematic anime action scene: KAI binds the Warlord, and a red sash ties itself round him.
+CHARACTERS. KAI starts exactly {kai-a-early} and ends exactly {kai-a-sash}; face exactly {kai-faces}, black hair with one orange streak; $VK, here shouting. CRIMSON WARLORD exactly {warlord}.
+REFERENCES. $PLTOP $STY
+SHOTS.
+1 (0-3s) KAI yanks the golden chain with his whole body, the WARLORD bursts into red embers. KAI: "Your war's over, big mouth! You're coming with me!"
+2 (3-6s) The embers spin along the chain round KAI; a torn crimson banner whips out of the fire and knots itself round his waist as a sash.
+3 (6-8s) CLOSE-UP on KAI, breathing; every flame on the terrace bows down and goes quiet. Behind him, footsteps on stone, in no hurry. His eyes slide to the side.
+$END
+===
+@ g5c | video 13 director
+$SND slow unhurried heels on stone, lightning crackling and stuttering, soft wind.
+13-second chilling dark cinematic anime scene: a woman comes down the stairs as if she were coming home from work.
+CHARACTERS. $VE; $VV, here fond, motherly. $SE, unable to speak. $KH in the background.
+REFERENCES. {sb5e} $PG $PLTOP $STY
+SHOTS.
+1 (0-3s) Like panel 2. LOW on the steps: only black boots and the hem of a black coat coming down, one stair, another, violet light at the edges.
+2 (3-5.5s) Like panel 4. OVER HER SHOULDER, her long white hair moving: SERA below, sword raised and blazing teal, frozen like a child.
+3 (5.5-10.5s) Like panel 3. CLOSE-UP on VEYRA, head tilted, a warm loving smile. VEYRA: "Oh, look at you. You cut your hair. It suits you, Sera."
+4 (10.5-13s) EXTREME CLOSE-UP: SERA's lips open and nothing comes out; the lightning along her blade flickers on her face.
+$END
+===
+@ g5d | video 17 director
+$SND lightning crackling, embers, soft wind, a shaking breath.
+17-second dark cinematic anime scene, the most emotional of the season: SERA screams ten years of waiting at the woman she waited for.
+CHARACTERS. $SE; $VS, here breaking, crying and furious. $VE; $VV, here tender.
+REFERENCES. {sb5e} $PG $PLTOP $STY
+SHOTS.
+1 (0-5s) Like panel 5. CLOSE-UP on SERA, sword shaking in front of her. SERA: "Don't. Don't you dare talk like you just came back from the shops!"
+2 (5-11s) PUSH-IN, tears spill over, her voice cracks. SERA: "I was thirteen! I slept beside that door for a year, so I'd hear you knock!"
+3 (11-15.5s) CLOSE-UP on VEYRA, truly touched, coming one step lower. VEYRA: "And you kept my lantern lit. All this time."
+4 (15.5-17s) VEYRA stops walking. Silence. SERA's sword holds between them.
+$END
+===
+@ g5e | video 21 director
+$SND lightning weakening, soft wind, embers; at the very end the lightning goes out with a small sad crackle.
+21-second quiet, cruel dark cinematic anime scene: one gentle sentence takes away everything SERA waited for.
+CHARACTERS. $SE; $VS, here pleading, then hollow. $VE; $VV, here loving and terrible.
+REFERENCES. {sb5e} $PG $PLTOP $STY
+SHOTS.
+1 (0-2.5s) CLOSE-UP on SERA. SERA: "So you could find your way home!"
+2 (2.5-5.5s) CLOSE-UP on VEYRA, softly. VEYRA: "I know, sweetheart. I could see it."
+3 (5.5-9.5s) Like panel 6. The sword sinks an inch; TILT UP to SERA's face, not understanding. SERA: "You... could see it? From where?"
+4 (9.5-19s) Slow PUSH-IN on VEYRA, violet light in her eyes, kind as a bedtime story. VEYRA: "From the other side. Every single night, that one little light. I could have come home whenever I liked. I'd just found something better."
+5 (19-21s) EXTREME CLOSE-UP: the last teal spark on SERA's blade goes out.
+$END
+===
+@ g5f | video 21 director
+$SND a quick step on stone, chain links stirring and humming, embers, wind.
+21-second tense dark cinematic anime face-off: KAI steps in between, and VEYRA only looks at his chain.
+CHARACTERS. $KH; $VK, here furious. $VE; $VV, here amused, polite. $SE behind KAI, silent.
+REFERENCES. {sb5e} $PG {sbx} is a second storyboard page, same rule. $PLTOP $STY
+SHOTS.
+1 (0-4.5s) Like panel 4 of the second page. KAI strides in between them, one arm out in front of SERA. KAI: "That's enough! You don't get to smile at her like that!"
+2 (4.5-10.5s) CLOSE-UP on VEYRA; her eyes go down, not to his face but to the golden chain on his LEFT wrist, and she lights up. VEYRA: "And you must be the boy. You've taken such good care of my chain."
+3 (10.5-14.5s) CLOSE-UP on KAI, pulling that fist against his chest. KAI: "It's my chain! I've bled on every link of it!"
+4 (14.5-21s) CLOSE-UP on VEYRA, slowly raising one black-gloved hand, opening it. VEYRA: "Have you? Then let's see which of us it remembers."
+$END
+===
+@ g5g | video 12 director
+$SND the chain screaming taut, boots and armor scraping over stone, a dagger driven into rock, one deep hum.
+12-second violent dark cinematic anime action scene: the chain obeys VEYRA, and KAI refuses.
+CHARACTERS. $KH; $VK, here screaming with effort. $VE, standing still, one hand open.
+REFERENCES. {sb5e} $PG $PLTOP $STY
+SHOTS.
+1 (0-3s) Like panel 7. The golden chain snaps straight toward VEYRA's open hand and rips KAI off his feet; he is dragged across the stones on his side, sparks flying, straight past the lens.
+2 (3-8.5s) CLOSE TRACKING with him, his fingers clawing the ground. KAI: "I don't care who made you! I'm the one who picked you up! So hold... ON!"
+3 (8.5-10s) On the last word he slams his short broad dagger into the stone; it splits, and he stops dead.
+4 (10-12s) Like panel 8. LOW ANGLE: he kneels at her feet, an arm's length away, the chain quivering between them, glaring up at her.
+$END
+===
+@ g5h | video 22 director
+$SND the taut chain humming, soft wind, one delighted breath of a laugh, violet light tearing like silk.
+22-second dark cinematic anime scene: VEYRA is delighted, and KAI makes her a promise.
+CHARACTERS. $VE; $VV, here delighted, proud of him. $KH; $VK, here hoarse, burning with anger.
+REFERENCES. {sb5e} $PG {sbx} is a second storyboard page, same rule. $PLTOP $STY
+SHOTS.
+1 (0-9.5s) CLOSE-UP on VEYRA bending down to him, her white hair falling round her face, eyes shining. VEYRA: "Wonderful! Five Echoes, and still so stubborn! Bring me two more, little hunter. I'll be waiting where it all began."
+2 (9.5-19s) CLOSE-UP on KAI, he pushes himself up on the dagger until his face is level with hers. KAI: "I'm not bringing you anything! I'm coming to drag you home, and you're going to look her in the eye and say you're sorry!"
+3 (19-22s) Like panel 5 of the second page. EXTREME CLOSE-UP of her smile; she closes her hand, folds away into violet light, and one spark floats up and turns warm gold.
+$END
+===
+@ f6a | video 13 director
+$SND wind from very deep below, stone grinding softly, a street lamp buzzing, laundry flapping.
+13-second dreamlike dark cinematic anime scene without words: KAI walks out onto a street that has no ground.
+CHARACTERS. $KH. Nobody speaks.
+REFERENCES. {sb6o} $PG $PLRIFT $STY
+SHOTS.
+1 (0-4s) Like panel 1. TOP-DOWN: KAI's boot steps off a curb into nothing; far below only violet light. At the last moment a paving stone floats up and catches his foot.
+2 (4-7.5s) The camera drops past him and drifts through a broken street in the air: a washing line with shirts still on it, turning slowly; a child's school bag hanging open, pages floating out.
+3 (7.5-10s) Like panel 2. It rolls until up is down: a street lamp hanging upside down, still lit.
+4 (10-13s) CLOSE-UP on KAI's face, lamplight on it; he reaches out and lets one floating page brush past his fingers.
+$MUTE
+===
+@ f6b | video 19 director
+$SND wind from below, a wooden staff humming one shaky note that grows, boots on floating stone.
+19-second dark cinematic anime scene: NARAE has finally understood what her staff has been trying to tell her.
+CHARACTERS. $NA; $VN, here fussing, then quiet. $KH; $VK, here light, a little too light.
+REFERENCES. {sb6o} $PG $PLRIFT $STY
+SHOTS.
+1 (0-4.5s) Like panel 3. EXTREME CLOSE-UP of the green light in the head of her staff trembling; RACK FOCUS to KAI climbing ahead over floating stones, looking back. KAI: "Your staff's humming. Is somebody hurt?"
+2 (4.5-12.5s) Like panel 4. TRACKING up with NARAE jumping from stone to stone after him, waving her free hand. NARAE: "It's been doing that since the towers. I checked Sera. I checked Gunho. I even checked the cat!"
+3 (12.5-17s) CLOSE-UP: she stops, the humming loud, and her voice drops. NARAE: "It only hums when I stand next to you."
+4 (17-19s) CLOSE-UP on KAI from the front: he has heard; his smile stiffens, he turns away and walks faster.
+$END
+===
+@ f6c | video 23 director
+$SND wind from below, a staff humming, hurried steps on stone, a small notebook slapping open.
+23-second fast, warm, funny dark cinematic anime argument on floating stones: NARAE has been keeping count.
+CHARACTERS. $NA; $VN, here loud, bossy, then hurt. $KH; $VK, here caught.
+REFERENCES. {sb6o} $PG $PLRIFT $STY
+SHOTS.
+1 (0-3.5s) TRACKING with KAI, not turning round. KAI: "I'm fine." Behind him NARAE's finger shoots up. NARAE: "Forty-one!"
+2 (3.5-5.5s) KAI turns his head. KAI: "Forty-one what?"
+3 (5.5-12.5s) NARAE jumps onto his stone, pulls a small worn notebook out of her bag and shakes it under his nose. NARAE: "Times you've told me you're fine! I write them down! And you know how many were true? Two!"
+4 (12.5-15.5s) CLOSE-UP on KAI, completely disarmed. KAI: "...You write them down?"
+5 (15.5-21s) Like panel 5. CLOSE-UP on NARAE, angry tears in her eyes, she pokes his chest plate with the notebook. NARAE: "I'm your medic, dummy! I can't fix it if you won't tell me where it hurts!"
+6 (21-23s) He nearly smiles. Then the whole street rises and sinks under them, like a breath.
+$END
+===
+@ f6d | video 14 director
+$SND the whole street breathing slowly, claws on metal, then complete stillness, two whispering voices.
+14-second eerie dark cinematic anime scene: a hundred monsters watch them, and none attacks.
+CHARACTERS. $NA; $VN, here a whisper. $KH; $VK, here a joking, frightened whisper. MONSTERS exactly {mon6}.
+REFERENCES. {sb6o} $PG $PLRIFT $STY
+SHOTS.
+1 (0-3s) Like panel 6. The camera glides past floating stones: rift imps hang from every lamp and sit on every ledge, all staring at us, completely still.
+2 (3-8.5s) KAI and NARAE back to back, turning slowly, barely moving their lips. NARAE: "Kai, there must be a hundred of them. Why aren't they attacking?"
+3 (8.5-11s) CLOSE-UP on KAI, eyes going left and right. KAI: "Maybe they're shy."
+4 (11-14s) CLOSE-UP on the nearest imp: it looks at him, and slowly lowers its head to the stone. Behind it, the next. And the next.
+$END
+===
+@ f6e | video 23 director
+$SND hundreds of claws and knees touching stone in a long wave, a staff humming, slow steps.
+23-second dark cinematic anime scene, frightening and then very kind: monsters kneel to KAI, and NARAE tells him why he is not one of them.
+CHARACTERS. $NA; $VN, here shaken, then warm and firm. $KH; $VK, here begging. MONSTERS exactly {mon6}, kneeling.
+REFERENCES. {sb6o} $PG $PLRIFT $STY
+SHOTS.
+1 (0-5s) Like panel 7. WIDE TRACKING shot: they walk down a lane of kneeling monsters that goes on and on, heads bowing as KAI passes. NARAE: "They're kneeling. Kai... they're kneeling to you."
+2 (5-9s) CLOSE-UP on KAI, looking straight ahead, jaw tight. KAI: "Don't say it. Please don't say it."
+3 (9-20s) CLOSE-UP on NARAE walking beside him, then stepping in front of him, looking up. NARAE: "You leave half your dinner out for that cat, and you think nobody sees. No monster does that. That's what I was going to say."
+4 (20-23s) CLOSE-UP on KAI: that hits him; he swallows and cannot answer. The golden chain on his LEFT wrist lifts and points straight ahead.
+$END
+===
+@ f6f | video 20 director
+$SND a gigantic body rising, wind being sucked inward, stones tumbling, a staff humming loudly.
+20-second dark cinematic anime scene at the mouth of a monster: KAI is afraid of what he will become, and NARAE will not let go.
+CHARACTERS. $KH; $VK, here quiet, afraid. $NA; $VN, here fierce, loving. MONSTER: the gigantic round mouth of {mon6}.
+REFERENCES. {sb6o} $PG $PLRIFT $STY
+SHOTS.
+1 (0-3.5s) WIDE: a gigantic round mouth rises beyond the end of the street and opens like a gate of violet light; loose stones fly into it, their hair and clothes pulled toward it.
+2 (3.5-9.5s) CLOSE-UP on KAI, violet light on his face, not looking at her. KAI: "Narae. If I come out of there and I'm not me anymore..."
+3 (9.5-17s) Like panel 8. Her hand clamps on his sleeve; she pulls him round to face her. NARAE: "Then I'll drag you back by this sleeve and fix you! I fix people, remember? So hold still. I'm not letting go."
+4 (17-20s) He looks at her hand, nods once; side by side they jump into the light, and it fills the frame.
+$END
+===
+@ g6a | video 23 director
+$SND a voice that shakes the stones, a chain humming, floating rocks knocking softly.
+23-second solemn dark cinematic anime scene: a beaten king recognises KAI's chain.
+CHARACTERS. RIFT SOVEREIGN exactly {sovereign}, golden chain round its shoulders; $VR. $KA; $VK, here demanding, tired.
+REFERENCES. {sb6e} $PG $PLTHR $STY
+SHOTS.
+1 (0-9s) Like panel 1. LOW ANGLE: the SOVEREIGN bends its horned, faceless head slowly down to the chain, almost tenderly. SOVEREIGN: "I remember that chain, child. I was the first to walk through the door it held open."
+2 (9-18.5s) CLOSE-UP on KAI, he steps closer and holds the chain up in his fist. KAI: "Then you saw who opened it. Show me! I've carried this thing for ten years. I've got a right to know!"
+3 (18.5-23s) Like panel 2. The faceless head reflected in KAI's eyes. SOVEREIGN: "Yes. But you will not thank me." Violet light races up the chain into his eyes, filling the frame.
+$END
+===
+@ g6b | video 16 director
+$SND a violet rush of sound breaking off; floating rocks, a chain clinking in shaking hands, stone starting to fold and groan.
+16-second dark cinematic anime scene: KAI comes back from a memory that changes his whole life.
+CHARACTERS. $KA; $VK, here stunned, quiet, sick with guilt.
+REFERENCES. {sb6e} $PG $PLTHR $STY
+SHOTS.
+1 (0-2.5s) Like panel 3. EXTREME CLOSE-UP: his two hands holding the golden chain exactly as a small boy would hold it, shaking.
+2 (2.5-7s) TILT UP to his face, violet light draining out of his eyes. KAI: "It was her. She did this to all of us."
+3 (7-14s) Slow PUSH-IN, he looks down at the chain with horror. KAI: "And the thing that held the door open... I've been wearing it since I was nine."
+4 (14-16s) WIDE: behind him the whole violet world folds in on itself; white light rushes over him.
+$END
+===
+@ g6c | video 21 director
+$SND soft rain, far cheering without words, running feet, a hug knocking the air out of him, laughter; a staff humming, soft at first, then clear.
+21-second dark cinematic anime scene, joy that slowly goes wrong: they have won, and NARAE's staff will not stop humming.
+CHARACTERS. $NA; $VN, here laughing, crying with relief, then afraid. $KA; $VK, here laughing in pain.
+REFERENCES. {sb6e} $PG $PLSKY $STY
+SHOTS.
+1 (0-6.5s) Like panel 4. NARAE runs into frame and throws her arms round KAI so hard they spin. NARAE: "It's closed! You did it, you really did it! Ten years, Kai! It's over!"
+2 (6.5-9.5s) CLOSE-UP on KAI, squeezed. KAI: "Ow, ow! Ribs! Medic!"
+3 (9.5-11.5s) CLOSE-UP on NARAE, laughing. NARAE: "I am the medic!" He closes his eyes and holds on.
+4 (11.5-18.5s) Like panel 5. OVER KAI'S SHOULDER: her face against him, the laugh slowly fading. NARAE: "I'm sorry, I'm just so happy, I..." Green light flickers on her cheek. "Kai. Why is it still humming?"
+5 (18.5-21s) Like panel 6. WIDE: the two of them, small in the wet street, slowly look up.
+$END
+===
+@ g6d | video 27 director
+$SND soft rain, a long low crack rolling across the sky, a deep tone; chain links chiming one last time.
+27-second dark cinematic anime scene under a breaking sky: KAI understands that he has been turning the key all along.
+CHARACTERS. $SE; $VS, here a frightened whisper. $KA; $VK, here broken, ashamed.
+REFERENCES. {sb6e} $PG $PLSKY $STY
+SHOTS.
+1 (0-8.5s) Like panel 7. CLOSE-UP on SERA in the rain, face lifted, thin white-gold light sliding over it. SERA: "That's not what a door sounds like when it closes." She turns to him. "Kai, what did we just do?"
+2 (8.5-13s) CLOSE-UP on KAI, looking up, a black sun in his eyes. KAI: "It was never a door. It was a lock."
+3 (13-23.5s) Like panel 8. Slow PUSH-IN: he looks down at the chain across his open hands, six small colored lights in its links. KAI: "Every Echo I took, every rank I climbed, I was so proud of it... And all that time I was turning the key for her."
+4 (23.5-27s) EXTREME CLOSE-UP: the six lights go out one by one. In the wet black of the last link hangs a plain black disc with a thin gold ring.
+$END

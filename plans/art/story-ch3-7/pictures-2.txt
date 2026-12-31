@@ -1,0 +1,38 @@
+@ sovereign | image 3:2 characters
+A monster reference sheet, 3:2, two large views side by side, full body front and close-up of the head: the RIFT SOVEREIGN, exactly {src-sovereign}: a tall faceless horned demon king in a high-collared torn dark violet robe, crown of curved black horns with floating stone splinters, no face, only darkness with two thin violet eyes, long clawed hands, violet light in the cracks. $SHEET
+===
+@ wyrm | image 3:2 characters
+A monster reference sheet, 3:2, two large views side by side, full body side and close-up of the head and chest: the ECLIPSE WYRM, exactly {src-wyrm}: a gigantic black dragon, exactly four legs, two huge torn dark wings with faint stars in them, horned head, embers along the neck, in the middle of the chest a plain black disc with a glowing orange-gold ring. $SHEET
+===
+@ mon3 | image 3:2 characters
+A monster reference sheet, 3:2, two creatures side by side, full body, same heights as in {src-mon3}. LEFT: TUNNEL BROODLING, exactly the left creature: a pale lilac upright young ant with big glowing pale BLUE eyes. RIGHT: HIVE SOLDIER, exactly the right creature: a dog-sized to man-sized brown-grey ant on six legs with pale GREEN glowing eyes. $SHEET
+===
+@ mon4 | image 3:2 characters
+A monster reference sheet, 3:2, two creatures side by side, full body, exactly {src-mon4}. LEFT: RIVETLING, a small man-sized dark steel robot with one round blue eye and blue sparks. RIGHT: TOWER GOLEM, a hulking golem of grey broken concrete with blue light in the cracks. $SHEET
+===
+@ mon5 | image 3:2 characters
+A monster reference sheet, 3:2, two creatures side by side, full body, exactly {src-mon5}. LEFT: SPIRE EMBERWING, a slim horned dragon-bat with red-orange leather wings and a glowing chest. RIGHT: RED ORC, a big red-skinned orc in dark iron armor with a jagged cleaver. $SHEET
+===
+@ mon6 | image 3:2 characters
+A monster reference sheet, 3:2, three creatures side by side, full body, exactly {src-mon6}. LEFT: RIFT IMP, a violet winged horned imp with a long tail and a magenta flame in one hand. MIDDLE: RIFT SHARDLING, a slim figure of floating blue-violet crystal shards. RIGHT: BREACH MAW, a huge pale violet worm rising from rock whose whole head is one round open mouth ringed with teeth, dark green light deep inside. $SHEET
+===
+@ mon7 | image 3:2 characters
+A monster reference sheet, 3:2, three creatures side by side, full body, exactly {src-mon7}. LEFT: ECLIPSE WRAITH, a hooded ghost in torn dark teal cloth with pale blue light in its hands. MIDDLE: STARFALL WHELP, a small upright blue-grey dragon with dark wings and embers on its head. RIGHT: ORRERY SENTINEL, a dull bronze suit of armor whose head is a polished GOLD GLOBE face, thin gold orbit rings turning round its chest. $SHEET
+===
+@ map-wall | image 9:16 places
+A place picture, 9:16: deep in the tunnels of {subway-4}, seen from the dark platform of {subway-1}: one huge flat wall of black-green resin and stone, and carved deep into it a MAP of a harbor city seen from above: streets, river, coast. SEVEN round breach marks are cut deep, joined by ONE single thin glowing green line that ends in the middle of the city at a small ring. Low on the wall at the height of a person's face, near one of the marks, one tiny carved OLD LANTERN hanging from a hook, exactly the shape of the lantern in {door}. Warm gold light falls on it from the left, as if from a shield. No letters or numbers on the map. $PLACE
+===
+@ spire-top | image 9:16 places
+A place picture, 9:16: the TOP of the crystal tower of {spire-1}: a wide round platform of cracked black stone high above the city, giant RED crystal blades rising on both sides like a crown, burning torn crimson banners, storm clouds, far below the lights of the city. At the far edge in the middle a cold VIOLET light burns above a short flight of broken steps. Same red and black colors as {spire-4}. $PLACE
+===
+@ shelter-day | image 9:16 places
+A place picture, 9:16: the same house as {door} and {street}, but TEN YEARS EARLIER, on a bright clear spring MORNING: blue sky, soft white clouds, sunlight, dry pale cobblestones, fresh painted timber, open window boxes with flowers, the wooden double door open. The same OLD LANTERN hangs on its curled iron hook beside the door, clean and lit although it is day. A few ordinary houses, a parked bicycle, a tram wire overhead. No crystals, no eclipse, no floating rock, no portal, no harbor cranes on fire: an ordinary happy street. Crisp thin ink lines and hard-edged cel shadows as in {key-lantern}, but bright, warm and clear. No brushstrokes, no 3D look. Completely empty: no people, no animals. No text, no lettering, no logos.
+===
+@ broken-sky | image 9:16 places
+A place picture, 9:16: a wet empty street on the edge of a crater in the city of {street} at night, broken paving in front, old roofs and far towers behind. The whole dark sky above is SPLIT by ONE long jagged glowing white-gold crack from the left edge down to the horizon at the right, like broken black glass, and in the middle of the crack a huge plain solid BLACK SUN with one thin pale gold ring pushes through, no rays. Absolute stillness, no rain. $PLACE
+===
+@ terrace-snow | image 9:16 places
+A place picture, 9:16: the wide observatory steps in front of {sun-1} at night: broad stone steps leading up to the terrace, fire bowls left and right, brass observatory domes behind, snow lying on the stone, snowflakes and glowing embers falling together. Above, the huge plain BLACK SUN with one thin gold ring. Same colors as {sun-1} and {sun-4}. $PLACE
+===
+@ street-snow | image 9:16 places
+Edit of {street}: exactly the same camera, framing and buildings, but AFTER the danger is over: the black sun, the floating violet rock and the red crystal are GONE from the sky; instead a clear quiet dark blue night sky with many small real stars. Soft snow lies on the roofs and the street and falls slowly. All windows and string lanterns warm. Beside the front door of the big house one small old lantern burns brightly. $PLACE

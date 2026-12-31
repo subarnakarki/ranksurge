@@ -1,0 +1,22 @@
+{
+ "names": [
+  "n7b"
+ ],
+ "requests": [
+  {
+   "index": 12,
+   "params": {
+    "model": "elevenlabs_v4",
+    "prompt": "[exhausted] Seven Echoes. Everybody said it couldn't be done. ... I should have asked who was counting.",
+    "use_case": "voiceover",
+    "dialogue": [
+     {
+      "text": "[exhausted] Seven Echoes. Everybody said it couldn't be done. ... I should have asked who was counting.",
+      "voice_type": "preset",
+      "voice_id": "d8061b90-ff25-5882-8384-7a6a28806f30"
+     }
+    ]
+   }
+  }
+ ]
+}

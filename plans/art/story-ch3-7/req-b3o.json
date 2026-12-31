@@ -1,0 +1,44 @@
+{
+ "names": [
+  "sb3o"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "A film storyboard page in full color, square: a perfectly even grid of EIGHT tall vertical panels, exactly 4 columns and 2 rows, every panel exactly the same size, divided by thin straight solid white lines, no outer border. Read left to right, top row first. Each panel is one finished film frame, framed like a real movie: very different shot sizes and angles from panel to panel (extreme close-ups, over-the-shoulder, low angle, wide), people in motion or in the middle of a feeling, never standing in a row posing for the camera. Eyes look at each other or at what matters, not at us. Nothing crosses from one panel into the next.\nKAI: KAI at rank C, exactly <<<image_1>>>: black jacket, crossed straps, black wolf pelt with ember cracks, ONE spiked dark green iron pauldron on HIS RIGHT shoulder only, both forearms normal, dark iron chain on his LEFT forearm; face exactly <<<image_2>>>: black messy hair WITH the bright orange streak, amber eyes, clean light warm skin. GUNHO: GUNHO, exactly <<<image_3>>>, face exactly <<<image_4>>>: big broad man, short black hair, light-skinned, fair beige face, thin old scars, grey steel armor with gold trim, tall shield with glowing gold honeycomb on his LEFT arm. Place: the dead subway station of <<<image_5>>>, green glowing resin, darkness, lit mainly by the warm gold light of Gunho's shield, which falls clearly on the faces: clean light skin. Deep UNDERGROUND: no rain at all, no water falling, dry faces and hair, only dust in the air. Monsters exactly <<<image_6>>>.\n1: black; two big steel gauntlets heave up a jammed metal shutter, a blade of gold light under it. 2: extreme low angle on the floor: an umbrella, a lunch box and one small child's shoe grown over with green resin, Gunho's armored boot stopping beside them. 3: an old iron station gate, its bars bent outward in the clear shape of two big hands; Kai's thumb runs along the bent iron. 4: close on Gunho's face half in shadow, looking down, old grief, his gauntlet resting in the dent. 5: Kai seen over Gunho's shoulder, listening, his guard down. 6: straight up at the ceiling: hundreds of insect broodlings, blue eyes opening in a wave. 7: a marching column of hive soldiers brushes past Kai's shoulder like commuters, Kai frozen among them, eyes wide. 8: low angle, dust flying: Gunho's great glowing shield planted, Kai stepping up shoulder to shoulder with him, both looking into the dark.\nRendering: exactly the crisp dark cinematic anime of the character pictures: very thin sharp ink lines, hard-edged cel shadows, deep blacks, blooming light, thin rim light, high contrast, atmosphere. Weather only where the notes name it. Skin of every person is the clean light tone of their own sheet, never brown, grey or violet. The sheets themselves never appear. No text, letters, numbers, captions, speech bubbles or logos anywhere. No blood.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "764bcccc-aa0b-47d3-88b5-dc7213231805"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     },
+     {
+      "role": "image_references",
+      "value": "74f62953-450b-4c8f-b393-9ed1b0beb402"
+     },
+     {
+      "role": "image_references",
+      "value": "7dbb976c-b59d-44fc-ab99-3ee6f2458fc6"
+     },
+     {
+      "role": "image_references",
+      "value": "b22686e7-3b4c-41e3-9c24-11ebc4177d59"
+     },
+     {
+      "role": "image_references",
+      "value": "49541fc4-9243-4fac-bfeb-e48c2c7ab259"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "1:1",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "film_story"
+   }
+  }
+ ]
+}

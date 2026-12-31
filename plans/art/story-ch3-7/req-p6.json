@@ -1,0 +1,54 @@
+{
+ "names": [
+  "k5o4",
+  "k5o2"
+ ],
+ "requests": [
+  {
+   "index": 0,
+   "params": {
+    "prompt": "Edit the first picture <<<image_1>>>. Change ONLY the light on the two faces and necks. SERA, the silver-haired woman in front: her face, ears and neck become clearly fair, light warm-peach skin, the same as in <<<image_2>>>, lit by a soft clear light from the front; only small thin shadows under the brow, nose and chin. KAI behind her: his face and neck become clean light warm skin as in <<<image_3>>>. Nobody's skin is brown, grey or violet. A thin violet rim light may stay on the hair and shoulders only. Everything else stays exactly as it is: faces, expression, eyes, hair, clothes, armour, poses, framing, background, fires, crystal, rain, ink lines, contrast. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "7668f1fe-e976-4831-8a8b-1db62dac7185"
+     },
+     {
+      "role": "image_references",
+      "value": "3194d7d9-a66f-425e-a0c8-1b3a368e0b6a"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "edit"
+   }
+  },
+  {
+   "index": 1,
+   "params": {
+    "prompt": "Edit the first picture <<<image_1>>>. Change ONLY the light on the face, ears and neck: KAI's skin becomes clean light warm skin as in <<<image_2>>>, clearly lit from the front, only small thin shadows under the hair, nose and chin. The skin is not red, not orange, not brown. The red light stays in the sky, on the crystal and as a thin rim on hair and armour. Everything else stays exactly as it is: face, expression, eyes, hair, armour, pose, framing, background, ink lines, contrast. No text.",
+    "medias": [
+     {
+      "role": "image_references",
+      "value": "7f47eaac-0f4d-43ec-b8f1-08362f7a4e3f"
+     },
+     {
+      "role": "image_references",
+      "value": "927451e9-a8a7-4a67-94a8-7a4ba10414ea"
+     }
+    ],
+    "model": "gpt_image_2_6",
+    "aspect_ratio": "9:16",
+    "resolution": "2k",
+    "quality": "high",
+    "use_case": "edit"
+   }
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Chapter 2 ending, draft 2: shots, prompts and checks
 
-**Status (2026-12-30): script and draft approved by Subarna ("its good"), in this resolution. The five lines are in the game. The video is not in the bucket yet.**
+**Status (2026-12-30): script and draft approved by Subarna ("its good"), in this resolution. The five lines are in the game. The video is live in the bucket (release 4).**
 Plan: [draft 2 plan](../2026-12-30-chapter-2-ending-draft-2.md). Draft 1's clips and prompts: [chapter-2-cinematic-prompts.md](chapter-2-cinematic-prompts.md).
 
 `ch2-ending-draft-2.mp4`: 61.3 s (the script says about 46 s), 480x848, 24 fps, -17.2 LUFS, peak -0.9 dBFS.

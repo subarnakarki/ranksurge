@@ -1,5 +1,6 @@
 # Chapter 2 ending, draft 2: the chain pulls, and Sera's lantern
 
+**Version 1.3** (2026-12-30): live in the video bucket (release 4).
 **Version 1.2** (2026-12-30): approved by Subarna ("its good"), script and draft as they are. The five lines are in the game. Not in the video bucket yet.
 **Version 1.1** (2026-12-30): filmed, 59 credits: [shots, prompts and checks](art/chapter-2-ending-draft-2.md). Kai's two harbor lines were refilmed too, because draft 1 showed Kai almost in profile.
 **Version 1.0** (2026-12-30): plan. Subarna: "yes, start the chapter 2 ending draft". The script is the Chapter 2 ending in

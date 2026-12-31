@@ -1,0 +1,218 @@
+@ g3a | video 15 director
+$SND a huge armored body creaking, resin cracking, hard breathing, a broken blade scraping stone, a low hive hum.
+15-second dark cinematic anime scene after a terrible fight: a dying monster still guards its door, and KAI cannot understand why.
+CHARACTERS. $KC, exhausted, dagger in his right hand; $VK, here breathless and shouting. HIVE KNIGHT: giant insect knight exactly {knight}; $VQ.
+REFERENCES. {sb3e} $PG $PLHIVE $STY
+SHOTS.
+1 (0-7s) Like panel 1. LOW ANGLE, slow PUSH-IN through drifting green sparks: the HIVE KNIGHT on one knee, its blade broken, one shaking arm still stretched out to bar the tunnel behind it. HIVE KNIGHT: "None... shall pass. She told me... hold this gate... until I return."
+2 (7-8.5s) CLOSE-UP on KAI's boots staggering, his free hand catching his own knee; TILT UP to his face, sweat, panting.
+3 (8.5-13.5s) MEDIUM CLOSE-UP, handheld, KAI shouts at it, angry because he feels sorry for it. KAI: "Look at you! You can't even stand! She's not coming back for you!"
+4 (13.5-15s) CLOSE-UP: the KNIGHT's blue eyes flicker; it drags its arm one hand's width higher.
+$END
+===
+@ g3b | video 12 director
+$SND a deep tired breath, resin cracking, chain links settling, a hive hum fading lower and lower.
+12-second quiet dark cinematic anime scene: KAI understands the monster he has beaten.
+CHARACTERS. $KC; $VK, here soft and sad. HIVE KNIGHT: giant insect knight exactly {knight}; $VQ.
+REFERENCES. {sb3e} $PG $PLHIVE $STY
+SHOTS.
+1 (0-4.5s) CLOSE-UP on the HIVE KNIGHT's cracked faceplate, dust falling past it, its arm trembling at the edge of frame. HIVE KNIGHT: "Then I will hold it... a little longer."
+2 (4.5-9s) Like panel 2. LOW ANGLE on KAI: his anger goes out of him, the dagger sinks to his side, he nearly smiles. KAI, quietly: "...You and Gunho would have gotten along."
+3 (9-12s) OVER KAI'S SHOULDER: he lifts his LEFT hand gently toward the Knight; the dark iron chain on that forearm lights gold link by link, uncoils through the air between them and winds slowly round the Knight's outstretched arm, like someone taking a hand. Gold light swells.
+$END
+===
+@ g3c | video 18 director
+$SND deep silence, a faint shield hum, boots on grit, dust trickling, a soft tone as green light wakes in stone.
+18-second dark cinematic anime scene: by the light of a shield, two friends find a map that explains everything.
+CHARACTERS. $GU; $VG, here shaken. $KB; $VK, here quick, putting it together out loud.
+REFERENCES. {sb3e} $PG $PLMAP $STY
+SHOTS.
+1 (0-4s) Like panel 3. WIDE: GUNHO small in the dark raises his glowing shield; gold light climbs a wall and a gigantic carved map of a city appears, street after street. GUNHO: "Kai. You need to see this."
+2 (4-10.5s) TRACKING CLOSE along the carved streets, GUNHO's steel fingertip following a thin green glowing line from point to point, his face sliding into frame, gold light on it. GUNHO: "It's the whole city. The market. The harbor. And this light... this is us."
+3 (10.5-13.5s) KAI pushes in beside him, eyes racing along the line, breath quickening. KAI: "Every breach we ever fought, all on one line."
+4 (13.5-18s) FAST PUSH-IN on KAI's face, green light in his eyes; he slaps his palm on the stone. KAI: "They weren't accidents. Somebody planned this!" Dust falls; into the edge of the light comes a black-gloved woman's hand.
+$END
+===
+@ g3d | video 18 director
+$SND deep silence, a glove brushing stone, a faint shield hum, one soft breath of laughter.
+18-second intimate dark cinematic anime scene: SERA finds a tiny drawing in the wall, smiles before she can stop herself, and then stops.
+CHARACTERS. $SE; $VS, here soft, caught off guard. $KB; $VK, here careful.
+REFERENCES. {sb3e} $PG $PLMAP $STY
+SHOTS.
+1 (0-3s) Like panel 4. EXTREME CLOSE-UP of the flat stone: SERA's black-gloved fingertip follows the thin green line and stops at a tiny crooked lantern, a few thin lines scratched in the stone like a child's drawing, no bigger than a coin.
+2 (3-9s) Like panel 5. CLOSE-UP on SERA, warm light, a small smile she did not plan, eyes far away. SERA: "That lantern's crooked. She always drew it crooked. I used to tease her about it."
+3 (9-11.5s) OVER HER SHOULDER on KAI, who has never seen her smile like that. KAI, quietly: "Sera... who did?"
+4 (11.5-18s) CLOSE-UP on SERA, slow PUSH-IN: the smile goes. SERA: "Veyra. I was a kid with nowhere to go, and she opened the door." She pulls her hand off the stone as if it burned.
+$END
+===
+@ g3e | video 20 director
+$SND deep silence, slow breathing, a leather glove tightening, dust trickling.
+20-second intimate dark cinematic anime scene: SERA tells KAI about an empty grave, and begs him not to say what they both think.
+CHARACTERS. $SE; $VS, here holding herself together, nearly breaking. $KB; $VK, here gentle.
+REFERENCES. {sb3e} $PG $PLMAP $STY
+SHOTS.
+1 (0-2.5s) Like panel 6. SERA has turned from the wall, arms folded tight; KAI steps in behind her shoulder. KAI: "Where is she now?"
+2 (2.5-11.5s) CLOSE-UP on SERA, very slow PUSH-IN, gold light trembling, she looks at the floor. SERA: "They said the Surge took her. I looked for a year. In the end I buried an empty box, just so I'd have somewhere to bring flowers."
+3 (11.5-14s) CLOSE-UP on KAI, glancing from her to the tiny lantern on the wall. KAI: "But if she drew this..."
+4 (14-20s) SERA spins round, one gloved hand up to stop him, eyes wet; then almost a whisper. SERA: "Don't. Don't say it out loud." Her hand sinks. "Not until I can." Stone scrapes loudly behind them; both heads turn.
+$END
+===
+@ g3f | video 19 director
+$SND a claw scraping stone, chitin clicking, a deep hum rising, boots on grit.
+19-second dark cinematic anime scene, uncanny and then defiant: KAI's new arm moves by itself.
+CHARACTERS. $KB; $VK, here frightened, joking, then angry. $GU; $VG. $SE stands beside them, silent.
+REFERENCES. {sb3e} $PG $PLMAP $STY
+SHOTS.
+1 (0-2.5s) Like panel 7. CLOSE-UP: KAI's LEFT insect-armored arm is rising by itself; one claw scrapes along the carved line to the next green point, a cluster of tall towers. His right hand grabs that wrist and pulls. It does not move.
+2 (2.5-6.5s) Like panel 8. MEDIUM: KAI leaning his whole weight back, staring at his own arm; GUNHO and SERA behind him. KAI: "Uh, guys? This isn't me! My arm's moving by itself!"
+3 (6.5-10.5s) CLOSE-UP on GUNHO looking from the arm to the wall. GUNHO: "It's pointing at the towers. It wants you to go there."
+4 (10.5-17s) CLOSE-UP on KAI: fear turns into anger, he leans in to the wall, green light on his face. KAI: "So now my own arm gives me orders? Fine! Whoever drew this map, I'm going to be standing there when they show up!"
+5 (17-19s) EXTREME CLOSE-UP: the green point flares under the claw; light races away along the carved line, and the camera races after it.
+$END
+===
+@ f4a | video 13 director
+$SND heavy rain, a steel bolt rolling on wet stone, metal ticking, a screw turning, a whole building groaning, boots splashing.
+13-second dark cinematic anime scene without words: a bolt rolls uphill, and a tower bends down to look.
+MONSTERS: small machine creatures exactly {mon4}. OFFICER seen only from the knees down at the end: long dark grey coat, exactly {officer}. Nobody speaks.
+REFERENCES. {sb4o} $PG $PLTOW $STY
+SHOTS.
+1 (0-4s) Like panel 1. EXTREME LOW TRACKING shot: one steel bolt rolls UPHILL on the wet street by itself, cutting a line in the rainwater; the camera chases it.
+2 (4-7.5s) The bolt climbs straight up the glass wall of a tower, camera climbing with it, into the claw of a small machine creature with one blue eye, which screws it into the steel with quick turns.
+3 (7.5-11s) Like panel 2. PULL BACK and TILT UP: hundreds of them work on the tower, and the whole skyscraper slowly bends over the street, like a giant leaning down to look at us.
+4 (11-13s) Back at street level: heavy black boots and the hem of a long grey coat splash down in front of the lens.
+$MUTE
+===
+@ f4b | video 15 director
+$SND heavy rain on coats, a radio crackling, boots, a scanner humming awake.
+15-second dark cinematic anime comedy scene in the rain: a tired officer stops the wrong boy.
+CHARACTERS. $OF; $VO, here annoyed. $KB; $VK, here dry and friendly.
+REFERENCES. {sb4o} $PG $PLTOW $STY
+SHOTS.
+1 (0-3s) TILT UP from the OFFICER's wet boots, along his coat and silver badge, to his face, water running off his glasses, one gloved palm up at us. OFFICER: "Riftwarden Bureau! This street is closed."
+2 (3-8s) Like panel 3. OVER KAI'S SHOULDER on the OFFICER, who does not even look at him properly while pulling a small handheld scanner from his coat. OFFICER: "Rank and registration, hunter, and don't waste my evening."
+3 (8-12s) CLOSE-UP on KAI, soaked, scratching his neck, honestly sorry for him. KAI: "Okay, but you might want to sit down for this one."
+4 (12-15s) Like panel 4. The scanner clicks on: a thin line of blue light slides slowly down over KAI's unimpressed face.
+$END
+===
+@ f4c | video 14 director
+$SND rain, an electronic whine climbing higher and higher, a sharp crack of glass, sparks fizzing, shards plinking into water.
+14-second fast dark cinematic anime comedy scene: a scanner cannot cope with KAI.
+CHARACTERS. $OF; $VO, here more and more shocked. $KB; $VK, here apologetic.
+REFERENCES. {sb4o} $PG $PLTOW $STY
+SHOTS.
+1 (0-7.5s) CLOSE-UP on the OFFICER lit blue from below by the scanner in his hand, the camera pushing closer with every word, his eyebrows climbing. OFFICER: "E-rank. No... D. C? It's still climbing! B?! That's impossible!"
+2 (7.5-9s) Like panel 5. EXTREME CLOSE-UP: the scanner bursts in his gloved hand in a shower of blue sparks, reflected in his glasses.
+3 (9-13s) TWO-SHOT from the side, smoke curling between them, KAI leaning over to look at the wreck. KAI: "Yeah, it does that. Sorry about your scanner. Was it expensive?"
+4 (13-14s) EXTREME CLOSE-UP: the last piece of glass drops off the glove and falls toward a puddle.
+$END
+===
+@ f4d | video 16 director
+$SND rain, a shard plinking into water, then at the very end one huge deep thud like a heartbeat under the street.
+16-second dark cinematic anime scene, a talk in the rain on a rooftop between two adults, a proud officer and an adult hunter: the officer says what everyone believes, and KAI answers.
+CHARACTERS. $OF; $VO, here loud and sure of himself. $KB; $VK, here fierce, certain.
+REFERENCES. {sb4o} $PG {sbx} is a second storyboard page, same rule. $PLTOW $STY
+SHOTS.
+1 (0-1.2s) A glass shard hits a puddle, rings run outward.
+2 (1.2-10s) Like panel 1 of the second page. CLOSE-UP on the OFFICER, handheld PUSH-IN; he shakes the broken scanner in the air, rain flying off his glasses. OFFICER: "You think this is a joke? Your rank is set the day you're tested, hunter, and it never changes! Ten years, nine thousand hunters, and not one has ever climbed!"
+3 (10-14s) CLOSE-UP on KAI, rain running down his face; he smiles a little, very sure of himself. KAI: "Then write my name down. Because I'm not done yet!"
+4 (14-16s) Like panel 6. Straight down on the puddle at their feet: it jumps, perfect rings running outward, and every window mirrored in it lights up blue.
+$END
+===
+@ f4e | video 17 director
+$SND rain, a colossal slow heartbeat, windows humming, lightning cracking, stone grinding, steel barriers crumpling.
+17-second fast dark cinematic anime action scene: the tower wakes, SERA lands, and nobody has time for rules.
+CHARACTERS. $SE; $VS, here commanding, sharp. $OF; $VO, here rattled, clinging to rules. $KB, running. MONSTER: a gigantic hand of stone and riveted steel, blue light in its joints.
+REFERENCES. {sb4o} $PG {sbx} is a second storyboard page, same rule. $PLTOW $STY
+SHOTS.
+1 (0-2.5s) LOW ANGLE: every window of the tower blazes blue, goes dark, blazes again, like a pulse.
+2 (2.5-6s) Like panel 2 of the second page. Lightning strikes the street; SERA lands out of it in a crouch between us and the OFFICER, coat flying, and rises. SERA: "Get your people off this street! Now!"
+3 (6-10.5s) CLOSE-UP on the OFFICER, straightening his coat with shaking hands. OFFICER: "On whose authority? The Bureau gives the orders here, Miss Vance!"
+4 (10.5-13s) Like panel 7. A gigantic stone hand comes down out of the rain behind him and crushes the steel barrier like paper; he stumbles back.
+5 (13-17s) WHIP-PAN to SERA, pointing her sword past him at KAI, who is already sprinting at the giant hand, chain flying out of his LEFT hand. SERA: "On his! Go on, ask to see his papers!"
+$END
+===
+@ f4f | video 14 director
+$SND a chain whipping and ringing taut, wind roaring, rain, concrete grinding, and under everything one huge slow heartbeat.
+14-second breathtaking dark cinematic anime action scene without words: KAI climbs a living tower.
+CHARACTERS. $KB, golden chain from his LEFT forearm. Nobody speaks.
+REFERENCES. {sb4o} $PG $PLTOW $STY
+SHOTS.
+1 (0-3s) The golden chain bites into a steel beam high above and rips KAI off the street; the camera flies up with him, rain streaking down past us.
+2 (3-7s) Like panel 8. WIDE LOW ANGLE: he swings in a huge arc between two skyscrapers that are bending together like closing hands, windows pulsing blue.
+3 (7-11s) CLOSE-UP in the air, everything slows: wind in his hair, he presses his right palm flat on his own chest and his eyes widen, blue light pulsing on his face.
+4 (11-14s) He lets go of the chain at the top of the swing and shoots up over the roof edge; the camera swings round the tower with the wind, up into rain and cloud.
+$MUTE
+===
+@ g4a | video 14 director
+$SND a colossal body grinding down onto its knees, rain, stone cracking open, one huge slow heartbeat, a chain rattling.
+14-second dark cinematic anime scene: inside a beaten giant KAI finds the black sun again.
+CHARACTERS. $KB; $VK, here breathless, angry, then determined. IRON COLOSSUS: exactly {colossus}.
+REFERENCES. {sb4e} $PG $PLROOF $STY
+SHOTS.
+1 (0-3s) WIDE, impact shake: the COLOSSUS crashes to its knees on the roof, water leaping up in a ring round KAI, small in front of it.
+2 (3-8.5s) Like panel 1. Its stone chest grinds open: in the blue core floats a plain black disc with a thin gold ring, beating. PUSH-IN on KAI, blue light on his wet face. KAI: "There you are again. The same black sun. Somebody put that thing inside you, didn't they?"
+3 (8.5-12.5s) LOW ANGLE: he winds the golden chain round his LEFT fist and sets his feet. KAI: "Then hold still, big guy. I'm taking it out! Surge Hook!"
+4 (12.5-14s) He hurls the chain straight past the lens into the core; blue light bursts.
+$END
+===
+@ g4b | video 13 director
+$SND heavy rain and one slow heartbeat; the beat stops at 5.0s and from then on COMPLETE SILENCE, not even rain, to the last frame.
+13-second shocking dark cinematic anime scene: KAI's heart stops.
+CHARACTERS. $KE; $VK, here weak, freezing. $SE, screaming without any sound.
+REFERENCES. {sb4e} $PG The Colossus is gone. $PLROOF $STY
+SHOTS.
+1 (0-5s) CLOSE-UP on KAI standing, swaying, his breath smoking, both hands on the small round core in his chest plate, its blue light stuttering. KAI: "Ngh... it's cold. Why is it so cold...?"
+2 (5-7.5s) Like panel 2. The core goes DARK. His eyes empty. He drops to his knees, then onto his side, in slow motion, water rising round him without a sound.
+3 (7.5-10s) LOW, from beside his face on the wet roof: SERA runs toward us through the rain, slides in on her knees and pulls him up.
+4 (10-13s) Like panel 3. CLOSE-UP on SERA screaming his name, twice, no sound at all; she slams her gloved palm flat on the dark core on his chest.
+TALK. The only spoken line is KAI's, word for word, in English. SERA's mouth moves but nothing is heard. No subtitles, text or logos.
+===
+@ g4c | video 17 director
+$SND at 1.0s ONE heartbeat like a drum, and all the rain comes back at once; a huge gasp, coughing, wet armor.
+17-second dark cinematic anime scene, terror turning into anger turning into love: KAI comes back.
+CHARACTERS. $KE; $VK, here hoarse, joking weakly. $SE; $VS, here shaking, shouting, close to tears.
+REFERENCES. {sb4e} $PG The Colossus is gone. $PLROOF $STY
+SHOTS.
+1 (0-2.5s) Like panel 4. EXTREME CLOSE-UP: SERA's gloved palm on the dark core in KAI's chest plate, raindrops hanging still in the air. The core flares blue under her fingers and all the drops fall.
+2 (2.5-6s) Like panel 5. CLOSE-UP: KAI arches up with a huge gasp, coughs, blinks at her. KAI: "...Ow. Did we win?"
+3 (6-10.5s) CLOSE-UP on SERA, shaking him by the collar, rain and tears. SERA: "You idiot! Your heart stopped! I was counting the seconds, and you were gone!"
+4 (10.5-13.5s) KAI, head against her arm, tries to smile. KAI: "Sorry. I'll try to die quieter next time."
+5 (13.5-17s) Faces almost touching, she shouts, her palm still on his chest. SERA: "There is no next time! Do you hear me?!"
+$END
+===
+@ g4d | video 13 director
+$SND rain growing quiet, and two heartbeats, one quick and one slow and deep, not in time.
+13-second very close, hushed dark cinematic anime scene: SERA counts his heartbeats and gets the wrong number.
+CHARACTERS. $SE; $VS, here a frightened whisper. $KE; $VK, here confused, hoarse.
+REFERENCES. {sb4e} $PG The Colossus is gone. $PLROOF $STY
+SHOTS.
+1 (0-5s) Like panel 6. CLOSE-UP on SERA, her palm on his chest, about to speak; she stops, tilts her head, listens. SERA: "Wait. Stop talking." Her eyes widen. "...Kai, there are two."
+2 (5-7s) CLOSE-UP on KAI. KAI: "Two what?"
+3 (7-10.5s) EXTREME CLOSE-UP of her fingers on the blue core, light pulsing twice, out of step; TILT UP to her face. SERA: "Heartbeats. One of them is yours."
+4 (10.5-13s) They stare at each other in the rain. A steel door bangs; both heads snap round.
+$END
+===
+@ g4e | video 19 director
+$SND rain, a door banging in the wind, a heavy stone core rolling on wet concrete and stopping.
+19-second dark cinematic anime scene, two people accusing each other: the officer saw everything, and he knows more than he says.
+CHARACTERS. $OF; $VO, here shaken. $KE; $VK, here hoarse, then angry. $SE beside KAI, silent.
+REFERENCES. {sb4e} $PG The Colossus is gone. $PLROOF $STY
+SHOTS.
+1 (0-7s) Slow PUSH-IN on the OFFICER in the open doorway of the roof, soaked, his glasses white with light, then clear: he is afraid. OFFICER: "I saw that. You died on this roof, and then you got back up. What in the world are you?"
+2 (7-9.5s) KAI, getting to his feet on SERA's arm, kicks a dead cracked core. It rolls across the roof. KAI: "You first!"
+3 (9.5-11.5s) Like panel 7. EXTREME CLOSE-UP: it bumps against the OFFICER's wet shoe and stops, a plain black disc with a thin gold ring on top.
+4 (11.5-17s) CLOSE-UP on KAI, pointing at it. KAI: "That black sun was in the harbor, and now it's here. Everyone else screams when they see it. So why aren't you even surprised?!"
+5 (17-19s) Like panel 8. CLOSE-UP: the OFFICER's hand has already closed over the round badge on his coat.
+$END
+===
+@ g4f | video 21 director
+$SND rain, a coat brushing, slow footsteps going away, a door closing, and under the rain two soft heartbeats.
+21-second dark cinematic anime scene: a frightened man lets them go.
+CHARACTERS. $OF; $VO, here broken, almost gentle. $SE; $VS, here puzzled. $KE; $VK, here quiet, serious.
+REFERENCES. {sb4e} $PG {sbx} is a second storyboard page, same rule. The Colossus is gone. $PLROOF $STY
+SHOTS.
+1 (0-5s) CLOSE-UP on the OFFICER; he puts his handcuffs slowly back into his coat and cannot look at them. OFFICER: "Go home. Both of you. I was never on this roof."
+2 (5-10.5s) Closer: he takes his wet glasses off, he looks old. OFFICER: "Please. My daughter still thinks we're the ones protecting this city."
+3 (10.5-15.5s) Like panel 3 of the second page. From behind and beside KAI and SERA: the OFFICER walks away small through the doorway. SERA, frowning after him: "He should have arrested us. He had every reason to."
+4 (15.5-21s) CLOSE-UP on KAI, rain on his face, the core in his chest plate pulsing softly. KAI: "He wasn't angry, Sera. He was terrified." He looks at the black sun on the ground. "And not of me."
+$END
