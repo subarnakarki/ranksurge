@@ -1,6 +1,6 @@
 # No save files: every player's progress in the database
 
-**Version 1.1** (2026-12-31): approved ("1 yes, 2 yes"). PR 1, the trial, is built and tested here, but not yet run on Unity's servers or a phone.
+**Version 1.1** (2026-12-31): approved ("1 yes, 2 yes"). PR 1, the trial, is live in `beta` and passes from a computer. The phone test is next.
 **Version 1.0** (2026-12-31): plan only.
 
 Subarna, 2026-12-31: "I would want to remove save files altogether before launch. Everything in the db".
@@ -112,6 +112,19 @@ Payments come after 6, in an update. Purchases get their own list in the databas
 
 **To run it:** Cloud Code on and a `beta` environment in the Unity dashboard, and a Unity service account that may edit Cloud Code in
 `beta`. Then deploy, run `server-check`, build the game, and Subarna taps "Server test".
+
+**First run, from a cloud computer, 2026-12-31** (`server-check`, right after the upload):
+
+| | Result |
+|---|---|
+| Fights the same on the server | 200 of 200 |
+| A summon | usually 120 ms, slowest 244 ms |
+| Loading | 68 to 80 ms once awake |
+| A repeated request | paid once |
+| **The very first calls** | **13.4 s, then 4.2 s** |
+
+The slow start needs an answer before launch. It was measured straight after an upload, so how it is after a quiet spell is still to be
+measured. Ideas: start the server's wake-up while the loading screen shows, and keep it awake with a scheduled call.
 
 **Passes when** all 200 fights match on Subarna's phone, a repeated request pays once, and a usual summon takes under half a second.
 

@@ -4,7 +4,7 @@ Every plan for the game lives here, newest first, and [DECISIONS.md](DECISIONS.m
 
 | Plan | What it covers | Status |
 |---|---|---|
-| [No save files](2026-12-31-no-save-files.md) | Every player's progress in the online database, changed only by server code: no save on the phone, no backup codes, fights checked by the server, a connection always needed | 1.1: approved; the server trial is built, waits for a Unity key, review and a phone test |
+| [No save files](2026-12-31-no-save-files.md) | Every player's progress in the online database, changed only by server code: no save on the phone, no backup codes, fights checked by the server, a connection always needed | 1.1: approved; the server trial is live in beta and passes from a computer, waits for review and a phone test |
 | [Cutscene scripts v8, draft](2026-12-30-cutscene-scripts-v8-draft.md) | Chapters 3 to 7 rewritten: scenes that flow, narration, music, and one thread through the season | 1.3: filmed; all 15 scenes are built and wait for the owner's verdict |
 | [Story v8 lines and voices in the game](2026-12-30-story-lines-and-voice-clips.md) | The illustrated scenes say the lines of the new videos, with 301 voice clips cut from the takes | 1.1: built, waits for review |
 | [Chapters 3 to 7, filmed](2026-12-30-chapters-3-to-7.md) | Ten story videos, an opening and an ending for each chapter from Subway Line 9 to the Hollow Sun, with their lines and voice clips in the game | 1.1: live in the video bucket, waits for review and Subarna's check on a phone |
