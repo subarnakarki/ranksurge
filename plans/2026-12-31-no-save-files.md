@@ -31,7 +31,8 @@ project we already use, so there is no second service to run. It allows 5 MiB fo
 2. The server loads the player's record, runs the same rule, and writes the record back with its write lock.
 3. It returns what changed, and the screen shows that.
 
-- **Each request has an id.** The server remembers the recent ones, so a repeat after a lost reply never pays or charges twice.
+- **Each request has an id.** The server remembers them, so a repeat after a lost reply never pays or charges twice. The trial keeps the last 50;
+  PR 2 must also refuse a request that is too old to be remembered.
 - **Random results and the clock are the server's:** summons, loot, energy, daily resets, expeditions.
 - **Small free changes** (team, equip, lock, hints seen) show at once and are sent together. If the server disagrees, its answer wins.
 - **Fights.** The server gives the seed at the start. The phone plays the fight, then sends the list of moves. The server plays the

@@ -70,7 +70,10 @@ namespace Ranksurge.Core
                 foreach (var u in b.Units)
                 {
                     AddNumber(u.hp); AddNumber(u.shield); AddNumber(u.spd); AddNumber(u.crit); AddNumber(u.turnMeter); AddNumber(u.ultCharge);
-                    Add(u.maxHp); Add(u.atk); Add(u.def);
+                    Add(u.maxHp); Add(u.atk); Add(u.def); AddNumber(u.atkUp);
+                    foreach (var k in u.skills) Add(k.cooldownLeft);
+                    Add(u.statuses.Count);
+                    foreach (var x in u.statuses) { Add((int)x.id); Add(x.turns); Add(x.stacks); }
                 }
                 return h.ToString("x16", CultureInfo.InvariantCulture);
             }

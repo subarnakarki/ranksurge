@@ -59,5 +59,19 @@ namespace Ranksurge.Tests
             var lines = ServerTrial.Play(Strong, 7, 0).Split(':');
             Assert.AreEqual(1, ServerTrial.Check(7, 0, lines[0] + ":0000000000000000").Count);
         }
+
+        [Test]
+        public void TheMarkSeesCooldowns()
+        {
+            // The same fight twice, but the relics recharge for longer in one: at the start only that counter differs.
+            string After(int cooldown)
+            {
+                var setup = ServerTrial.Setup(Strong, 7, 0);
+                foreach (var u in setup.allies) { u.relic = GameData.Hunters["sera"].skills[1].Clone(); u.relic.cooldown = cooldown; }
+                return FightProof.Mark(new Battle(setup));
+            }
+            Assert.AreEqual(After(4), After(4));
+            Assert.AreNotEqual(After(4), After(8));
+        }
     }
 }
