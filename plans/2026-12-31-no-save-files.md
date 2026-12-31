@@ -1,6 +1,6 @@
 # No save files: every player's progress in the database
 
-**Version 1.1** (2026-12-31): approved ("1 yes, 2 yes"). PR 1, the trial, is live in `beta` and passes from a computer. The phone test is next.
+**Version 1.1** (2026-12-31): approved ("1 yes, 2 yes"). PR 1, the trial, passed on Subarna's phone. PR 2, the server, is next.
 **Version 1.0** (2026-12-31): plan only.
 
 Subarna, 2026-12-31: "I would want to remove save files altogether before launch. Everything in the db".
@@ -124,6 +124,19 @@ Payments come after 6, in an update. Purchases get their own list in the databas
 | **The very first calls** | **13.4 s, then 4.2 s** |
 
 The slow start needs an answer before launch. After 19 quiet minutes the first call took 14.8 s again, so it is not only after an upload. Ideas: start the server's wake-up while the loading screen shows, and keep it awake with a scheduled call.
+
+**On Subarna's phone, build 662, 2026-12-31** (Samsung SM-S948U, ARM64, Wi-Fi, test number 522132): **passed.**
+
+| | Result |
+|---|---|
+| Fights the same on the server | 200 of 200 |
+| A summon | usually 266 ms, slowest 4.4 s |
+| Loading | 133 to 183 ms once awake |
+| A repeated request | paid once |
+| The very first call | 12.2 s |
+
+So a phone's processor and the server get exactly the same fights. One summon of eight took 4.4 s; the cause is not known. PR 2 must
+deal with slow answers: wake the server early, keep it awake, and show that the game is waiting.
 
 **Passes when** all 200 fights match on Subarna's phone, a repeated request pays once, and a usual summon takes under half a second.
 
