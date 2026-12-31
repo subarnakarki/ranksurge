@@ -2,6 +2,7 @@
 
 One line per decision, newest first. Each decision is committed straight to main as its own docs commit.
 
+- 2026-12-31: Save files are removed before launch and all progress lives in the online database, per Subarna ("remove save files altogether before launch. Everything in the db"). How it is built is still to be approved. See plans/2026-12-31-no-save-files.md.
 - 2026-12-30: The team always shows on the hunter pages, and one page holds a hunter's gear, skills and training, per Subarna ("We need to heavily reduce the amount of clicks"). Our choices, open to change: the separate Gear screen goes, and best gear goes on in one tap with Undo instead of a preview. See plans/2026-12-30-one-hunter-page.md.
 - 2026-12-30: The Chapter 2 ending, script and video, is approved as drafted, per Subarna ("its good"). Still open: whether the home screen should open on the Lantern House street after it. See plans/2026-12-30-chapter-2-ending-draft-2.md.
 - 2026-12-30: The Chapter 2 opening, script and video, is approved and goes out without an HD version, per Subarna ("approved. this version is fine. we dont need hd but make the reccomended fixes"). See plans/2026-12-29-chapter-2-opening-draft-2.md.

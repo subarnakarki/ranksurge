@@ -1,0 +1,105 @@
+# No save files: every player's progress in the database
+
+**Version 1.0** (2026-12-31): plan only, nothing is built. Waits for Subarna's approval.
+
+Subarna, 2026-12-31: "I would want to remove save files altogether before launch. Everything in the db".
+
+Once approved, this replaces the two-phone sync, Undo and backup codes of [cloud saves](2026-12-26-cloud-saves.md). It keeps that
+plan's Google sign-in, promo codes and Delete, and it is the base for [payments](2026-12-12-release-readiness.md).
+
+## What changes for a player
+
+- **The game needs a connection.** Without one it shows "No connection" and Try again. No screen or fight can be played offline.
+- Progress is the same on every phone signed in to the same Google account. There is no question about which copy to keep.
+- Uninstalling loses nothing once signed in. A guest who uninstalls can still lose the account, and Settings keeps saying so.
+- Backup codes, "Undo" and "couldn't read your save" go away.
+
+## What stays on the phone
+
+Nothing that is progress: volume, shake and similar settings, the downloaded videos, the error list and the sign-in token.
+Which hints were seen and the Night Post marks move to the database only if losing them would annoy someone on a new phone.
+
+## How it works
+
+**Database: Unity Cloud Save, Protected data.** The player can read it, only our server code can write it. It is in the Unity
+project we already use, so there is no second service to run. It allows 5 MiB for each player.
+
+**Server code: Unity Cloud Code, C#.** It runs the same `Ranksurge.Core` rules as the game.
+
+1. The game sends what the player did ("recruit 10", "enhance item 57"), never the result.
+2. The server loads the player's record, runs the same rule, and writes the record back with its write lock.
+3. It returns what changed, and the screen shows that.
+
+- **Each request has an id.** The server remembers the recent ones, so a repeat after a lost reply never pays or charges twice.
+- **Random results and the clock are the server's:** summons, loot, energy, daily resets, expeditions.
+- **Small free changes** (team, equip, lock, hints seen) show at once and are sent together. If the server disagrees, its answer wins.
+- **Fights.** The server gives the seed at the start. The phone plays the fight, then sends the list of moves. The server plays the
+  same moves again and pays only for the result it gets itself. A changed game can't invent a win.
+- **Lost connection in a fight.** The fight can be finished and the result is sent when the connection returns. If the game is closed
+  first, that fight is lost. Nothing was charged for it, because energy is taken with the result.
+- **Old game versions.** The server says "please update" when a game is too old for its rules. The rules in the game and on the
+  server must match, so they are released together.
+
+## Measured, 2026-12-31
+
+A throwaway program ran the current Core rules on .NET 8 in a Linux container, not in Cloud Code.
+
+| | Result |
+|---|---|
+| New player's record | 2 KB |
+| Full stash (600 items) and 45 hunters | 172 KB |
+| Reading and writing that full record | about 16 ms |
+| Replaying a recorded fight | 5,000 of 5,000 identical, 0.2 ms each |
+
+**Not known yet:** that a phone's processor gives exactly the same fight as the server. Both ran on one machine here. PR 1 checks it
+on Subarna's phone, because the whole fight check depends on it.
+
+## Cost
+
+Listed free each month: 1 million Cloud Code calls, 20 compute hours, 1 million Cloud Save writes and 1 million reads. At a guessed 40 calls
+a player a day, that is about 800 daily players. After that, calls cost $1.50 a million, plus compute and storage traffic.
+**Billing must be set up before launch:** Unity's docs say that passing a free limit blocks all its services, and now that would stop
+the whole game. Prices were read from search results, so check them on Unity's page first.
+
+## Work, in order
+
+Each PR is reviewed by a different agent and passes CoreTests, GameCheck and UgsCheck.
+
+1. **Prove it.** A small Cloud Code module with the Core rules, in `beta`: load, one summon, one fight replayed from a real phone.
+   Measure waiting time and cost. **Stop and rethink if fights differ or a tap takes over about half a second.**
+2. **The server.** Every action as a request, with request ids, server time and server randomness. Tests: lost reply, the same request
+   twice, two phones at once, out-of-order requests, made-up fights.
+3. **The game.** `Persist` and `Chrome.Try` are used on 89 lines in 29 files under `Scripts/Game`. Each one that changes progress sends a request
+   instead. Waiting, retry and "No connection" are built once and shared. First launch and the tutorial are included.
+4. **Google Play Games sign-in**, linking a guest, and Delete account. Needs the Play account.
+5. **Remove the old way:** `SaveStore`, `SaveVault`, `SaveKeeper`, `SaveCode`, `SaveSync`, `CloudEngine`, `SaveTroubleScreen`, and their
+   Settings rows. Subarna's own progress is copied in once before this. The old save on a phone is deleted only after the server confirms its copy.
+6. **Switch on `production`**, a daily backup of the database we can restore from, an alert when errors rise, and the privacy policy and data safety answers.
+
+Payments come after 6, in an update. Purchases get their own list in the database, so none can pay out twice.
+
+## Risks
+
+- **Unity's service down means the game is down.** Today it would still run. Accepted by going online only.
+- **Launch moves back.** This touches every screen that spends or earns. The 14-day closed test should start after PR 3, so testers
+  try the real thing.
+- **Waiting on taps.** The first call after a quiet 15 minutes can be slow. PR 1 measures it.
+- **A bad server release reaches everyone at once.** Every release goes to `beta` first, and the last one can be put back.
+
+## Rejected
+
+- **Our own database (Postgres) and server:** more freedom, but we would run logins, security, backups and scaling ourselves.
+- **Keep the phone's save and only move crystals:** less work, but it leaves the save files Subarna wants gone.
+- **Uploading the whole record from the phone:** easy, but an edited phone could still upload anything.
+
+## For Subarna to decide
+
+1. Is "no connection, no game" fine, fights included? The plan assumes yes.
+2. Testers start fresh at launch and only Subarna's progress is copied. The plan assumes yes, as in the cloud saves plan.
+
+**Needed for PR 1:** Cloud Code switched on in the Unity dashboard, and the `beta` environment there.
+
+Sources, read 2026-12-31 through search results:
+[Cloud Save player data](https://docs.unity.com/en-us/cloud-save/concepts/player-data),
+[Cloud Code limits](https://docs.unity.com/en-us/cloud-code/modules/reference/limits),
+[prices](https://unity.com/products/gaming-services/pricing), [billing](https://docs.unity.com/en-us/services/pricing-and-billing).
