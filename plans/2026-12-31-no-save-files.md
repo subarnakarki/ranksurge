@@ -123,8 +123,7 @@ Payments come after 6, in an update. Purchases get their own list in the databas
 | A repeated request | paid once |
 | **The very first calls** | **13.4 s, then 4.2 s** |
 
-The slow start needs an answer before launch. It was measured straight after an upload, so how it is after a quiet spell is still to be
-measured. Ideas: start the server's wake-up while the loading screen shows, and keep it awake with a scheduled call.
+The slow start needs an answer before launch. After 19 quiet minutes the first call took 14.8 s again, so it is not only after an upload. Ideas: start the server's wake-up while the loading screen shows, and keep it awake with a scheduled call.
 
 **Passes when** all 200 fights match on Subarna's phone, a repeated request pays once, and a usual summon takes under half a second.
 
